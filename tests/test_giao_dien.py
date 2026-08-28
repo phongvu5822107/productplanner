@@ -8,6 +8,7 @@ ra internet, một mã màu viết cứng, một lời gọi `openpyxl` mở fil
 """
 import json
 import re
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -281,10 +282,33 @@ class TestCauHinhBuild(unittest.TestCase):
         self.assertLess(total, 400 * 1024,
                         f"bundle JS {total // 1024}KB, vượt ngưỡng 400KB")
 
-    def test_ban_cu_van_con_de_lui_ve_duoc(self):
-        for d in ("web-legacy", "web-spatial"):
-            self.assertTrue((ROOT / d / "index.html").is_file(),
-                            f"{d} phải còn nguyên để lùi về được")
+    def test_duong_lui_nam_trong_git(self):
+        """Đường lùi là lịch sử git, không còn là hai thư mục UI cũ.
+
+        `web-spatial/` và `web-legacy/` từng giữ vai này. Chúng đã bị xoá, và
+        thay chỗ là git. Ba điều kiện dưới đây là thứ giữ cho đường lùi đó
+        thật sự dùng được — thiếu một là mất khả năng khôi phục.
+        """
+        if not (ROOT / ".git").is_dir():
+            self.skipTest("chưa có repo git")
+        tracked = subprocess.run(
+            ["git", "ls-files"], cwd=ROOT, capture_output=True,
+            text=True, encoding="utf-8", check=True).stdout.splitlines()
+
+        # 1. web/ phải được track: đây là thứ duy nhất cho phép chạy tool trên
+        #    máy không cài Node. Quên commit nó là mất khả năng đó.
+        self.assertIn("web/index.html", tracked,
+                      "web/index.html chưa được git track — mất bản chạy sẵn")
+
+        # 2. Không một file nào trong data/ được track. DB 37MB cộng WAL là
+        #    binary đổi mỗi lần clone; lỡ commit là repo phình không cứu được.
+        self.assertEqual([], [p for p in tracked if p.startswith("data/")],
+                         "có file trong data/ bị git track")
+
+        # 3. Không có .pyc hay node_modules lọt vào.
+        self.assertEqual([], [p for p in tracked
+                              if p.endswith(".pyc") or "node_modules" in p],
+                         "có file sinh tự động bị git track")
 
 
 if __name__ == "__main__":

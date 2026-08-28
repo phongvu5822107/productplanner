@@ -304,7 +304,7 @@ python -m unittest discover -s tests
 
 | File | Số test | Nội dung |
 |---|---|---|
-| `test_giao_dien.py` | 29 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được |
+| `test_giao_dien.py` | 31 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
 | `test_tong_quan.py` | 25 | Ba nhóm chỉ số, hai endpoint mới, chỉ đọc |
 | `test_clone.py` | 20 | Phát hiện thay đổi từng ô, vòng đời SKU, chống trôi cấu trúc cột |
 | `test_tra_nhieu_ma.py` | 20 | Tra danh sách mã, mã không có, mã lặp, giới hạn 500 |
@@ -336,6 +336,7 @@ Ba bộ bắt ba loại lỗi khác nhau. Vài lỗi thật đã bị bắt tron
 | Lỗi nạp dữ liệu làm biến mất luôn ô tìm kiếm và nút Clone ngay | Vitest |
 | Chữ trắng trên nút chính chỉ đạt 2,9:1 | Python, tính tương phản |
 | Panel chồng nhau vì góc đặt nhỏ hơn góc panel chiếm | test hình học |
+| DB 37MB lọt vào git, hoặc `web/` quên không commit | Python, đọc `git ls-files` |
 
 ---
 
@@ -363,26 +364,59 @@ npm run dev       # cổng 5199, cần tool Python chạy song song để có AP
 
 ---
 
-## Lùi về bản giao diện cũ
+## Git
 
-Hai bản trước còn nguyên. Muốn quay lại, sửa một dòng trong `app/server.py`:
+Dự án nằm dưới git. Bốn commit đầu chia theo lớp — backend, nguồn frontend,
+bản build `web/`, rồi tài liệu và test — nên `git log` đọc được như một bản
+mục lục.
 
-```python
-WEB_DIR = ROOT / "web-spatial"     # bản kho 3D + bảng 55 cột
-WEB_DIR = ROOT / "web-legacy"      # bản vanilla đầu tiên
+Danh tính đặt **cục bộ** trong `.git/config`, không đụng cấu hình toàn máy.
+Hai khoá dưới đây cũng đặt sẵn và đừng đổi:
+
+| Khoá | Giá trị | Vì sao |
+|---|---|---|
+| `core.filemode` | `false` | Không thì mở bằng Git for Windows sẽ báo cả trăm file "đã đổi" chỉ vì khác bit quyền |
+| `core.autocrlf` | `false` | Giữ nguyên byte. Đổi ký tự xuống dòng làm hỏng so sánh trên `web/` và các file `.woff2` |
+
+### Cái gì không vào git
+
+`.gitignore` bỏ bốn nhóm:
+
+| Bỏ | Vì sao |
+|---|---|
+| `data/` | Excel là nguồn chân lý — xoá DB đi thì lần clone sau dựng lại đủ. DB là binary 37MB đổi mỗi lần clone; commit nó là làm repo phình mà diff chẳng nói gì |
+| `node_modules/` | `npm install` dựng lại |
+| `__pycache__/`, `*.pyc` | Python tự sinh |
+| Rác Windows | `Thumbs.db`, `desktop.ini`, `~$*.xlsx` |
+
+**`web/` thì ngược lại — nó được commit**, dù là bản build sinh ra tự động. Đó
+là điều kiện để tool chạy trên máy chỉ có Python. Bỏ nó khỏi git là mất luôn
+lời hứa "không cần cài Node".
+
+Bất biến này có test canh: `test_duong_lui_nam_trong_git` kiểm cả ba chiều —
+`web/index.html` phải được track, `data/` phải không, và không file `.pyc` hay
+`node_modules` nào lọt vào.
+
+### Lịch sử thay đổi vẫn cần backup riêng
+
+Xoá `data/productplanner.db` thì clone lại dựng đủ danh mục, nhưng **168 nghìn
+bản ghi `cell_changes` thì không** — đó là thứ duy nhất trong dự án không tái
+tạo được từ Excel. Git không giữ hộ bạn thứ đó. Muốn giữ thì copy file DB đi
+chỗ khác định kỳ.
+
+### Đường lùi
+
+Trước đây `web-spatial/` và `web-legacy/` đóng vai này. Chúng đã bị xoá vì git
+làm việc đó tốt hơn: nó lùi được cả `app/`, không chỉ giao diện.
+
+```
+git log --oneline -- web/       # xem các bản build đã qua
+git checkout <commit> -- web/   # lấy lại một bản cũ
+git diff                        # xem đã đổi gì trước khi commit
 ```
 
-Không cần đụng tới cơ sở dữ liệu — cả ba bản dùng chung schema. Hai bản cũ
-không có khung Thiếu giá và Trùng mã vì hai endpoint đó mới thêm, nhưng phần
-còn lại chạy bình thường.
-
-| | Bundle | Có gì |
-|---|---|---|
-| `web/` | **236KB** | Trống xoay 5 khung, card chi tiết |
-| `web-spatial/` | 1.181KB | Kho 3D, bảng 55 cột, bộ chọn cột |
-| `web-legacy/` | 84KB | Hai màn hình, không 3D |
-
-Xoá hai thư mục cũ khi bạn đã dùng bản mới đủ lâu để yên tâm.
+**Repo chỉ nằm trên máy này.** Hỏng ổ cứng là mất cả lịch sử. Đẩy lên một
+remote private, hoặc copy thư mục `.git` sang ổ ngoài, là việc còn thiếu.
 
 ---
 
@@ -394,9 +428,8 @@ Xoá hai thư mục cũ khi bạn đã dùng bản mới đủ lâu để yên t
   SKU theo một cột thì chưa có cách.
 - **Sắp xếp theo cột `extra`.** Tám cột chưa được map nằm trong JSON nên không
   sắp xếp đáng tin được. Muốn dùng thì thêm một dòng vào `app/columns.py`.
-- **Version control.** Dự án vẫn chưa có git. Mọi thay đổi đều là một chiều, và
-  `web-spatial/` với `web-legacy/` là đường lùi duy nhất — mà chúng chỉ lùi được
-  giao diện, không lùi được `app/`.
+- **Bản sao ngoài máy này.** Git đã có, nhưng chỉ nằm trên một ổ cứng. Chưa có
+  remote nào, và chưa có lịch backup nào cho `cell_changes`.
 
 ---
 
@@ -404,6 +437,7 @@ Xoá hai thư mục cũ khi bạn đã dùng bản mới đủ lâu để yên t
 
 ```
 productplanner/
+├── .gitignore             ← bỏ data/, node_modules, __pycache__
 ├── ProductPlanner.pyw     ← double-click để chạy
 ├── chay.py                ← bản có console, dùng khi cần xem lỗi
 ├── tao_shortcut.py        ← tạo lối tắt Desktop (chạy 1 lần)
@@ -428,15 +462,13 @@ productplanner/
 │       ├── styles/        ← tokens (hai nền) · global · fonts
 │       └── test/          ← 72 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
-├── web-spatial/           ← bản Spatial Lab, giữ để lùi về
-├── web-legacy/            ← bản vanilla đầu tiên, giữ để lùi về
-├── data/                  ← cơ sở dữ liệu và nhật ký
+├── data/                  ← cơ sở dữ liệu và nhật ký (git bỏ qua)
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
 │   └── superpowers/specs/ ← tài liệu thiết kế
 └── tests/                 ← 157 test Python
 ```
 
-Bốn thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build
-sinh ra tự động, **`web-spatial/`** và **`web-legacy/`** là hai bản cũ đứng yên
-để lùi về.
+Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build
+sinh ra tự động từ nó. Sửa nhầm vào `web/` thì lần `npm run build` sau ghi đè
+mất.
