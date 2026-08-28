@@ -279,8 +279,23 @@ lần clone sau dựng lại được toàn bộ. Thứ duy nhất mất là l�
 47 cột được ánh xạ sang tên kỹ thuật ổn định, chia tám nhóm: định danh, mô tả,
 đóng gói, tài liệu, giá nhập, giá bán, phân quyền Tủ Bảng, phân quyền Đại Lý.
 
-8 cột còn lại (`% Chi phí vận chuyển`, `Chi phí Marketing`…) vào phần mở rộng.
-Vẫn được clone đủ, chỉ là chưa có tên riêng cho tới khi có tính năng cần đến.
+10 cột còn lại (`Stock bán được MN`, `% Chi phí vận chuyển`, `Chi phí Marketing`…)
+vào phần mở rộng. Vẫn được clone đủ, chỉ là chưa có tên riêng cho tới khi có
+tính năng cần đến.
+
+**Vị trí 16 cột lợi nhuận phân quyền được dò động, không ghi cứng.** Excel dùng
+lặp đúng bốn tiêu đề `TBP`/`BUH`/`GDKD`/`TGD` cho hai khối, nên tên cột không đủ
+để phân biệt. Tool tìm mẫu tám tên liên tiếp trong hàng tiêu đề, rồi đọc tiêu đề
+khối ở hàng 1 để biết khối nào là Tủ Bảng. Chèn thêm cột ở bất kỳ đâu cũng không
+phá được cách này.
+
+Bản trước ghi cứng chữ cột và đã hỏng đúng như vậy: Excel chèn hai cột `Stock bán
+được` vào vị trí T–U, đẩy mọi thứ sang phải hai cột, và 16 cột phân quyền rỗng
+suốt 20 lần clone mà không ai biết. Tám cột lợi nhuận Tủ Bảng còn mất hẳn — chúng
+rơi vào phần mở rộng và bị khối Đại Lý trùng tên ghi đè.
+
+**Nhãn phần mở rộng luôn duy nhất.** Hai cột cùng tên thì cột sau mang thêm chữ
+cột: `TBP (AX)`. Không có nó thì cột sau đè cột trước, im lặng.
 
 Mỗi SKU có một `sku_id` **không bao giờ đổi**, kể cả khi bạn sửa chính tả mã
 hàng trong Excel. Đây là móc để các tính năng sau này — tồn kho, vận chuyển,
@@ -296,7 +311,7 @@ xem ở thanh đáy và màn hình Lịch sử, không chép cứng vào tài li
 
 ## Chạy kiểm thử
 
-**157 test Python** — logic clone, tra cứu, API, và quét mã nguồn:
+**171 test Python** — logic clone, tra cứu, API, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -307,6 +322,7 @@ python -m unittest discover -s tests
 | `test_giao_dien.py` | 31 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
 | `test_tong_quan.py` | 25 | Ba nhóm chỉ số, hai endpoint mới, chỉ đọc |
 | `test_clone.py` | 20 | Phát hiện thay đổi từng ô, vòng đời SKU, chống trôi cấu trúc cột |
+| `test_cot_phan_quyen.py` | 14 | Dò khối phân quyền, nhãn extra duy nhất, bất biến không mất cột |
 | `test_tra_nhieu_ma.py` | 20 | Tra danh sách mã, mã không có, mã lặp, giới hạn 500 |
 | `test_mau_sac.py` | 15 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định |
 | `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
@@ -337,6 +353,7 @@ Ba bộ bắt ba loại lỗi khác nhau. Vài lỗi thật đã bị bắt tron
 | Chữ trắng trên nút chính chỉ đạt 2,9:1 | Python, tính tương phản |
 | Panel chồng nhau vì góc đặt nhỏ hơn góc panel chiếm | test hình học |
 | DB 37MB lọt vào git, hoặc `web/` quên không commit | Python, đọc `git ls-files` |
+| Excel chèn hai cột làm 16 cột phân quyền rỗng suốt 20 lần clone | test bất biến |
 
 ---
 
@@ -466,7 +483,7 @@ productplanner/
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
 │   └── superpowers/specs/ ← tài liệu thiết kế
-└── tests/                 ← 157 test Python
+└── tests/                 ← 171 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build
