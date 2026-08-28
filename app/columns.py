@@ -368,7 +368,22 @@ def map_headers(header_row, block_title_row=None):
 
     missing = [c.key for c in CORE if c.key not in resolved]
     dup_indexes = {i for i, _ in duplicates}
-    extra = [(i, headers[i]) for i in sorted(headers)
-             if i not in used_indexes and i not in dup_indexes]
+
+    # Nhãn extra phải duy nhất. Nó thành khoá của dict `products.extra` ở
+    # clone.py, nên hai cột cùng tên thì cột sau ghi đè cột trước và dữ liệu cột
+    # trước biến mất không dấu vết. Đúng lỗi này đã xoá sạch tám cột lợi nhuận
+    # Tủ Bảng khỏi DB — chúng có trong Excel và không có ở đâu trong tool.
+    extra = []
+    da_thay = set()
+    for i in sorted(headers):
+        if i in used_indexes or i in dup_indexes:
+            continue
+        label = headers[i]
+        khoa = norm_header(label)
+        if khoa in da_thay:
+            label = f"{label} ({col_index_to_letter(i)})"
+        else:
+            da_thay.add(khoa)
+        extra.append((i, label))
 
     return HeaderMap(resolved, extra, missing, duplicates, headers)

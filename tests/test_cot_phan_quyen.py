@@ -150,3 +150,32 @@ class TestCloneGhiDuCotPhanQuyen(unittest.TestCase):
         self.assertEqual(p["pct_profit_panel_tgd"], 107)
         self.assertEqual(p["profit_dealer_tbp"], 200)
         self.assertEqual(p["pct_profit_dealer_tgd"], 207)
+
+
+class TestExtraKhongDeNhau(unittest.TestCase):
+    def test_hai_cot_trung_ten_khong_de_len_nhau(self):
+        """Đây là lỗi đã làm mất tám cột lợi nhuận Tủ Bảng.
+
+        extra là dict khoá theo tên. Hai cột cùng tên thì cột sau ghi đè cột
+        trước, và không có gì báo.
+        """
+        header = [None] * 60
+        header[0] = "Hãng"
+        header[4] = "Model"
+        header[19] = "Ghi chú riêng"
+        header[24] = "Ghi chú riêng"
+        hm = C.map_headers(header)
+
+        nhan = [label for _, label in hm.extra]
+        self.assertEqual(len(nhan), len(set(nhan)),
+                         f"nhãn extra bị trùng: {nhan}")
+        self.assertIn("Ghi chú riêng", nhan)
+        self.assertIn("Ghi chú riêng (Y)", nhan)
+
+    def test_ten_khong_trung_thi_giu_nguyen(self):
+        header = [None] * 60
+        header[0] = "Hãng"
+        header[4] = "Model"
+        header[19] = "Cột lạ"
+        hm = C.map_headers(header)
+        self.assertEqual([label for _, label in hm.extra], ["Cột lạ"])
