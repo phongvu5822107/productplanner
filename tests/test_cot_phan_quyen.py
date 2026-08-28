@@ -5,6 +5,7 @@ Excel dùng lặp đúng bốn tiêu đề TBP/BUH/GDKD/TGD cho hai khối khác
 thì mười sáu cột phân quyền rỗng suốt mà không ai biết. Bộ này canh đúng chỗ đó.
 """
 import shutil
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -16,6 +17,8 @@ import openpyxl  # noqa: E402
 
 from app import clone, columns as C, db  # noqa: E402
 from tests.helpers import BASIC_HEADERS, make_workbook, perm_headers, sku  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
 
 PERM_NAMES = ["TBP", "BUH", "GDKD", "TGD", "% TBP", "% BUH", "% GDKD", "% TGD"]
 
@@ -179,3 +182,68 @@ class TestExtraKhongDeNhau(unittest.TestCase):
         header[19] = "Cột lạ"
         hm = C.map_headers(header)
         self.assertEqual([label for _, label in hm.extra], ["Cột lạ"])
+
+
+class TestBatBienKhongMatCot(unittest.TestCase):
+    """Mọi cột có tiêu đề phải tới được đúng một chỗ. Không cột nào đè cột nào.
+
+    Đây là loại lỗi không test hành vi nào bắt được: clone vẫn chạy, vẫn báo
+    'Xong', tra cứu vẫn ra kết quả, giao diện vẫn bình thường. Chỉ là mười sáu
+    cột rỗng và tám cột không tồn tại. Phải đếm mới thấy.
+    """
+
+    def _duong_dan_excel(self):
+        """Đọc đường dẫn Excel từ DB thật, chỉ đọc, không đụng gì tới nó.
+
+        Không dùng db.open_db vì hàm đó chạy executescript(SCHEMA) — một thao
+        tác ghi. Một bài test không được ghi vào cơ sở dữ liệu đang chạy thật.
+        """
+        db_path = ROOT / "data" / "productplanner.db"
+        if not db_path.is_file():
+            self.skipTest("chưa có data/productplanner.db")
+
+        path = None
+        # immutable=1 là đường lùi cho môi trường không khoá được file (mount
+        # mạng, thư mục chia sẻ). Nó bỏ qua WAL nên có thể đọc ra giá trị của
+        # lần checkpoint gần nhất — chấp nhận được với một setting hiếm khi đổi.
+        for uri in (f"file:{db_path}?mode=ro",
+                    f"file:{db_path}?mode=ro&immutable=1"):
+            try:
+                conn = sqlite3.connect(uri, uri=True)
+                try:
+                    row = conn.execute(
+                        "SELECT value FROM settings WHERE key = 'source_path'"
+                    ).fetchone()
+                    path = row[0] if row else None
+                finally:
+                    conn.close()
+                break
+            except sqlite3.Error:
+                continue
+
+        if not path or not Path(path).is_file():
+            self.skipTest("chưa cấu hình đường dẫn Excel, hoặc file không có")
+        return path
+
+    def test_khong_cot_nao_roi_mat(self):
+        path = self._duong_dan_excel()
+        header_map, _, _ = clone.read_sheet(path)
+
+        so_tieu_de = len(header_map.headers)
+        so_mapped = len(header_map.resolved)
+        nhan_extra = [label for _, label in header_map.extra]
+        so_dup = len(header_map.duplicates)
+
+        self.assertEqual(len(nhan_extra), len(set(nhan_extra)),
+                         "có nhãn extra trùng nhau, dữ liệu sẽ bị đè")
+        self.assertEqual(
+            so_tieu_de, so_mapped + len(nhan_extra) + so_dup,
+            f"cột rơi mất: {so_tieu_de} tiêu đề nhưng chỉ tới được "
+            f"{so_mapped} cột riêng + {len(nhan_extra)} extra + {so_dup} trùng")
+
+    def test_16_cot_phan_quyen_deu_duoc_map(self):
+        path = self._duong_dan_excel()
+        header_map, _, _ = clone.read_sheet(path)
+        thieu = [c.key for c in C.CORE
+                 if c.by_position and c.key in header_map.missing]
+        self.assertEqual(thieu, [], f"cột phân quyền không map được: {thieu}")
