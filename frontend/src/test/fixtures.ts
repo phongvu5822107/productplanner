@@ -1,0 +1,105 @@
+import type { Duplicates, Facets, Meta, MissingPage, Overview, Product, Run, Status } from '@/services/types'
+
+export const meta: Meta = {
+  columns: [
+    { key: 'model', label: 'Model', full_label: 'Model', kind: 'text' },
+    { key: 'brand', label: 'Hãng', full_label: 'Hãng', kind: 'text' },
+    { key: 'category', label: 'Nhóm sản phẩm', full_label: 'Nhóm sản phẩm', kind: 'text' },
+    { key: 'series', label: 'Series', full_label: 'Series', kind: 'text' },
+    { key: 'product_name', label: 'Sản phẩm', full_label: 'Sản phẩm', kind: 'text' },
+    { key: 'specs', label: 'Thông số', full_label: 'Thông số', kind: 'text' },
+    { key: 'catalogue', label: 'Catalogue', full_label: 'Catalogue', kind: 'text' },
+    { key: 'fob_usd', label: 'FOB', full_label: 'FOB', kind: 'num' },
+    { key: 'cost_vnd', label: 'Giá vốn', full_label: 'Giá vốn', kind: 'num' },
+    { key: 'list_price', label: 'Giá List', full_label: 'Giá List', kind: 'num' },
+    { key: 'price_dealer', label: 'Đại lý', full_label: 'Đại lý', kind: 'num' },
+    { key: 'pack_qty', label: 'Quy cách đóng gói', full_label: 'Quy cách đóng gói', kind: 'int' },
+  ],
+  groups: [
+    { title: 'Định danh', keys: ['brand', 'category', 'series', 'product_name', 'model'] },
+    { title: 'Mô tả', keys: ['specs'] },
+    { title: 'Giá nhập', keys: ['fob_usd', 'cost_vnd'] },
+    { title: 'Giá bán', keys: ['list_price', 'price_dealer'] },
+    { title: 'Đóng gói', keys: ['pack_qty', 'catalogue'] },
+  ],
+  numeric_kinds: ['int', 'num'],
+  source_path: 'C:\\Excel\\Product Master Database.xlsx',
+  fts: true,
+}
+
+export const run: Run = {
+  run_id: 4, started_at: '2026-08-28T16:00:00', finished_at: '2026-08-28T16:00:04',
+  trigger: 'scheduled', status: 'OK',
+  rows_read: 1598, rows_new: 7, rows_changed: 4, rows_gone: 0, rows_returned: 0,
+  cells_changed: 326, note: null, error: null,
+}
+
+export const status: Status = { total: 1598, present: 1598, gone: 0, last_run: run, needs_review: 0 }
+
+export const facets: Facets = {
+  brand: [
+    { value: 'Tengen', count: 1270 }, { value: 'Shizuma', count: 247 },
+    { value: 'Megmeet', count: 76 }, { value: 'Hao Phuong', count: 5 },
+  ],
+  category: [{ value: 'MCCB', count: 400 }, { value: 'Biến tần', count: 120 }],
+  series: [{ value: 'TGM1', count: 88 }, { value: 'MV520', count: 40 }],
+}
+
+export const overview: Overview = {
+  totals: { total: 1598, present: 1598, gone: 0 },
+  brands: [
+    { brand: 'Tengen', total: 1270, present: 1270, gone: 0 },
+    { brand: 'Shizuma', total: 247, present: 247, gone: 0 },
+    { brand: 'Megmeet', total: 76, present: 76, gone: 0 },
+    { brand: 'Hao Phuong', total: 5, present: 5, gone: 0 },
+  ],
+  latest_run: run,
+  recent_changes: [],
+  missing_price: {
+    count: 124,
+    by_brand: [
+      { brand: 'Shizuma', total: 247, missing: 118 },
+      { brand: 'Hao Phuong', total: 5, missing: 5 },
+      { brand: 'Megmeet', total: 76, missing: 1 },
+    ],
+  },
+  duplicates: { count: 8, run_id: 3 },
+}
+
+export const missingPage: MissingPage = {
+  total: 124, limit: 40, offset: 0,
+  items: [
+    { sku_id: 91, model: 'SOLARPACK1P7.5KW', product_name: 'Solar pack 7.5kW 1P', brand: 'Hao Phuong', series: 'Solar' },
+    { sku_id: 92, model: 'BA9S-XG220', product_name: 'Tiếp điểm phụ xanh 220V', brand: 'Shizuma', series: 'Tiếp điểm' },
+    { sku_id: 93, model: 'FH1M-05T', product_name: 'Đế Relay 5 chân', brand: 'Shizuma', series: 'Đế Relay' },
+  ],
+}
+
+export const duplicates: Duplicates = {
+  count: 8, run_id: 3, started_at: '2026-08-27T14:01:53',
+  items: [
+    { id: 1, model: 'TGU3-C40 20KA/40KA 385V 1P', excel_row: 1204, detail: 'Trùng với dòng 1198, dòng này bị bỏ qua' },
+    { id: 2, model: 'TGU3-C40 20KA/40KA 385V 1P', excel_row: 1205, detail: 'Trùng với dòng 1199, dòng này bị bỏ qua' },
+    { id: 3, model: 'Slink-LZ034G-VFD', excel_row: 1597, detail: 'Trùng với dòng 1596, dòng này bị bỏ qua' },
+  ],
+}
+
+export function product(over: Partial<Product> = {}): Product {
+  return {
+    sku_id: 1, model: 'MV520G1-4T0.75B', model_norm: 'MV520G14T075B', is_present: 1,
+    brand: 'Megmeet', category: 'Biến tần', series: 'MV520',
+    product_name: 'Biến tần 380/480V 3 pha 0.75kW',
+    specs: '380/480V, 3 pha', catalogue: null,
+    fob_usd: 88.2, cost_vnd: 2843200, list_price: 3163000, price_dealer: 2214100,
+    pack_qty: 6, extra: {}, ...over,
+  } as Product
+}
+
+export const products: Product[] = [
+  product(),
+  product({ sku_id: 2, model: 'MV520G1-2S0.4B', model_norm: 'MV520G12S04B',
+            product_name: 'Biến tần 220V 1 pha 0.4kW', list_price: null, fob_usd: null }),
+  product({ sku_id: 3, model: 'TGM1NE-160L/3300 160A', model_norm: 'TGM1NE160L3300160A',
+            brand: 'Tengen', series: 'TGM1', category: 'MCCB',
+            product_name: 'Aptomat khối chỉnh dòng 160A 3P', list_price: 4186000 }),
+]

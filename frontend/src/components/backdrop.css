@@ -1,0 +1,40 @@
+.bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.bg__glow {
+  position: absolute; left: 50%; top: 54%; width: 150vw; height: 94vh;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse 46% 40% at 50% 50%, var(--glow), transparent 68%);
+}
+.bg__grid {
+  position: absolute; left: 50%; bottom: -12vh; width: 300vw; height: 56vh;
+  transform: translateX(-50%) perspective(300px) rotateX(64deg);
+  background-image:
+    linear-gradient(var(--line-2) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-2) 1px, transparent 1px);
+  background-size: 80px 80px;
+  -webkit-mask-image: linear-gradient(to top, #000 2%, transparent 66%);
+  mask-image: linear-gradient(to top, #000 2%, transparent 66%);
+}
+.bg__horizon {
+  position: absolute; left: 0; right: 0; top: 53%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-3) 18%,
+              var(--horizon) 50%, var(--line-3) 82%, transparent);
+}
+.bg__vig {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 86% 74% at 50% 46%, transparent 48%, var(--ink-0) 100%);
+}
+
+.petals { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.petal {
+  position: absolute; top: -6vh; opacity: 0;
+  background: var(--sakura); border-radius: 100% 0 100% 0;
+  animation: petal-fall linear infinite;
+}
+/* Chỉ animate transform và opacity: hai thứ trình duyệt xử lý trên GPU. */
+@keyframes petal-fall {
+  0%   { opacity: 0; transform: translate3d(0, -8vh, 0) rotate(0); }
+  8%   { opacity: var(--petal-o1); }
+  92%  { opacity: var(--petal-o2); }
+  100% { opacity: 0; transform: translate3d(13vw, 108vh, 0) rotate(520deg); }
+}
+@media (prefers-reduced-motion: reduce) { .petals { display: none; } }

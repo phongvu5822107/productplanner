@@ -1,0 +1,172 @@
+/** Card chi tiết SKU, nổi đè lên toàn bộ trống xoay.
+ *
+ *  Mặc định chỉ hiện bốn thứ: hãng · series, mã, tên, và Giá List. Phần còn
+ *  lại thu gọn sau mũi tên ở góc phải phía dưới. Lý do: phần lớn SKU chỉ có dữ
+ *  liệu ở khoảng một phần ba trong số 47 trường, mở hết ra là một trang toàn
+ *  chữ "chưa có".
+ */
+import { useCallback, useEffect, useState } from 'react'
+import { CaretDown, X } from '@phosphor-icons/react'
+import { api, ApiError } from '@/services/api'
+import { ErrorState, Pill, Spinner } from '@/components/Bits'
+import { brandVar } from '@/services/brands'
+import { cellText, num, when } from '@/services/format'
+import { changeLabel, changeTone } from '@/services/runStatus'
+import type { Change, Meta, Product } from '@/services/types'
+import './card.css'
+
+const HIDDEN_IN_HEAD = new Set(['brand', 'series', 'model', 'product_name', 'list_price'])
+
+export function ProductCard({ meta, skuId, onClose }: {
+  meta: Meta; skuId: number; onClose: () => void
+}) {
+  const [product, setProduct] = useState<Product | null>(null)
+  const [history, setHistory] = useState<Change[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    setLoading(true); setError(null); setOpen(false)
+    api.product(skuId)
+      .then((r) => { if (alive) { setProduct(r.product); setHistory(r.history) } })
+      .catch((e: unknown) => {
+        if (alive) setError(e instanceof ApiError ? e.message : String(e))
+      })
+      .finally(() => { if (alive) setLoading(false) })
+    return () => { alive = false }
+  }, [skuId])
+
+  // Esc đóng card. Chặn lan lên trên để nó không đồng thời xoá ô tìm kiếm.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') { e.stopPropagation(); onClose() }
+    }
+    document.addEventListener('keydown', onKey, true)
+    return () => document.removeEventListener('keydown', onKey, true)
+  }, [onClose])
+
+  const onScrim = useCallback((e: React.MouseEvent) => {
+    if (e.target === e.currentTarget) onClose()
+  }, [onClose])
+
+  const byKey = new Map(meta.columns.map((c) => [c.key, c]))
+  let hidden = 0
+  const groups = meta.groups.map((g) => {
+    const rows = g.keys.flatMap((k) => {
+      if (HIDDEN_IN_HEAD.has(k)) return []
+      const col = byKey.get(k)
+      if (!col || !product) return []
+      const text = cellText(product[k], col.kind)
+      if (!text) { hidden++; return [] }
+      return [{ key: k, label: col.label, kind: col.kind, text }]
+    })
+    return { title: g.title, rows }
+  }).filter((g) => g.rows.length > 0)
+
+  const price = product?.list_price as number | null | undefined
+  const shown = groups.reduce((n, g) => n + g.rows.length, 0)
+
+  return (
+    <div className="scrim is-on" onClick={onScrim} role="presentation">
+      <div className={`card ${open ? 'is-open' : ''}`} role="dialog" aria-modal="true"
+           aria-label={product ? `Chi tiết ${product.model}` : 'Chi tiết SKU'}>
+        <button type="button" className="card__x" onClick={onClose} aria-label="Đóng">
+          <X size={13} weight="bold" />
+        </button>
+
+        {loading && <div className="card__hd"><Spinner /></div>}
+        {!loading && error && <div className="card__hd"><ErrorState message={error} /></div>}
+
+        {!loading && !error && product && (
+          <>
+            <div className="card__hd">
+              <span className="card__brand"
+                    style={{ ['--bc' as string]: `var(${brandVar(product.brand as string)})` }}>
+                <i aria-hidden="true" />
+                {(product.brand as string) || 'Chưa phân loại'}
+                {product.series ? ` · ${product.series as string}` : ''}
+              </span>
+              {product.is_present === 0 && <Pill tone="err">Đã rời khỏi Excel</Pill>}
+
+              <p className="card__m mono">{product.model}</p>
+              {product.product_name ? (
+                <p className="card__n">{product.product_name as string}</p>
+              ) : null}
+
+              <div className="card__price">
+                <span className="card__pl">Giá List</span>
+                {price ? (
+                  <>
+                    <span className="card__pv mono">{num(price)}</span>
+                    <span className="card__pu">VNĐ</span>
+                  </>
+                ) : (
+                  <span className="card__pv card__pv--none">chưa có</span>
+                )}
+              </div>
+            </div>
+
+            <div className="card__more">
+              {groups.map((g) => (
+                <section className="card__grp" key={g.title}>
+                  <p className="card__gt">{g.title}</p>
+                  <dl>
+                    {g.rows.map((r) => (
+                      <div className="kv" key={r.key}>
+                        <dt>{r.label}</dt>
+                        <dd className={r.kind === 'text' ? '' : 'n'}>{r.text}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              ))}
+
+              <section className="card__grp card__grp--last">
+                <p className="card__gt">Lịch sử thay đổi</p>
+                {history.length === 0 ? (
+                  <p className="card__none">Chưa có thay đổi nào được ghi lại.</p>
+                ) : (
+                  <ul className="chist">
+                    {history.slice(0, 20).map((h, i) => (
+                      <li key={h.id ?? i}>
+                        <span className="chist__t mono">
+                          {when(h.started_at ?? h.changed_at, true)}
+                        </span>
+                        <Pill tone={changeTone(h.change_type)}>
+                          {changeLabel(h.change_type)}
+                        </Pill>
+                        {h.change_type === 'CELL_UPDATE' && (
+                          <span className="chist__d mono">
+                            {h.column_label ?? h.column_key}:{' '}
+                            <span className="old">{h.old_value || 'trống'}</span>
+                            {' → '}
+                            <span className="new">{h.new_value || 'trống'}</span>
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </div>
+
+            <div className="card__ft">
+              <span className="card__hint">
+                {open
+                  ? `${shown} trường có dữ liệu · ${hidden} trường trống đã ẩn`
+                  : `Còn ${shown + hidden} trường nữa`}
+              </span>
+              <button type="button" className="card__exp" onClick={() => setOpen((o) => !o)}
+                      aria-expanded={open}>
+                {open ? 'Thu gọn' : 'Mở rộng'}
+                <CaretDown size={12} weight="bold" />
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}

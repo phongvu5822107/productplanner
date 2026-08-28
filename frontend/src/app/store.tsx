@@ -1,0 +1,172 @@
+/** State toàn cục: chỉ những thứ mọi màn hình đều cần.
+ *
+ *  Cố tình giữ nhỏ. Kết quả tìm kiếm, run đang chọn, zone đang chọn trong
+ *  scene — tất cả là state của riêng feature. Đẩy chúng lên đây sẽ khiến mỗi
+ *  lần gõ vào ô tìm kiếm render lại cả app, kể cả canvas 3D.
+ */
+import {
+  createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
+  type ReactNode,
+} from 'react'
+import { api, ApiError } from '@/services/api'
+import { load, save } from '@/services/storage'
+import type { Facets, Meta, Overview, Status, Theme } from '@/services/types'
+
+export interface Toast {
+  id: number
+  text: string
+  tone: 'ok' | 'warn' | 'err' | 'info'
+  detail?: string
+}
+
+interface Ctx {
+  theme: Theme
+  setTheme: (t: Theme) => void
+
+  meta: Meta | null
+  status: Status | null
+  facets: Facets | null
+  overview: Overview | null
+
+  booting: boolean
+  bootError: string | null
+  retryBoot: () => void
+
+  cloning: boolean
+  cloneNow: () => Promise<void>
+
+  toasts: Toast[]
+  pushToast: (t: Omit<Toast, 'id'>) => void
+  dropToast: (id: number) => void
+
+  /** Bộ đếm tăng sau mỗi lần clone; feature nào cần thì nghe để tự nạp lại. */
+  dataVersion: number
+
+  /** Số lần clone, để thanh điều hướng hiện được con số mà không phải tải runs. */
+  runsCount: number
+}
+
+const AppCtx = createContext<Ctx | null>(null)
+
+export function useApp(): Ctx {
+  const c = useContext(AppCtx)
+  if (!c) throw new Error('useApp phải nằm trong AppProvider')
+  return c
+}
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [theme, setThemeState] = useState<Theme>(() => load<Theme>('theme', 'light'))
+
+  const [meta, setMeta] = useState<Meta | null>(null)
+  const [status, setStatus] = useState<Status | null>(null)
+  const [facets, setFacets] = useState<Facets | null>(null)
+  const [overview, setOverview] = useState<Overview | null>(null)
+
+  const [booting, setBooting] = useState(true)
+  const [bootError, setBootError] = useState<string | null>(null)
+  const [bootNonce, setBootNonce] = useState(0)
+
+  const [cloning, setCloning] = useState(false)
+  const [dataVersion, setDataVersion] = useState(0)
+  const [toasts, setToasts] = useState<Toast[]>([])
+  const [runsCount, setRunsCount] = useState(0)
+  const toastId = useRef(0)
+
+  // -- theme lên thẻ <html>, để CSS và JS cùng đọc một nguồn -----------------
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.documentElement.style.colorScheme = theme
+  }, [theme])
+
+  const setTheme = useCallback((t: Theme) => {
+    setThemeState(t)
+    save('theme', t)
+  }, [])
+
+  const pushToast = useCallback((t: Omit<Toast, 'id'>) => {
+    const id = ++toastId.current
+    setToasts((list) => [...list, { ...t, id }])
+    const ms = t.tone === 'err' ? 9000 : 4500
+    setTimeout(() => setToasts((list) => list.filter((x) => x.id !== id)), ms)
+  }, [])
+
+  const dropToast = useCallback((id: number) => {
+    setToasts((list) => list.filter((x) => x.id !== id))
+  }, [])
+
+  // -- boot: bốn lời gọi song song ------------------------------------------
+  useEffect(() => {
+    let alive = true
+    setBooting(true)
+    setBootError(null)
+    Promise.all([api.meta(), api.status(), api.facets(), api.overview(), api.runs(60)])
+      .then(([m, s, f, o, r]) => {
+        if (!alive) return
+        setMeta(m); setStatus(s); setFacets(f); setOverview(o)
+        setRunsCount(r.items.length)
+        setBooting(false)
+      })
+      .catch((e: unknown) => {
+        if (!alive) return
+        setBootError(e instanceof ApiError ? e.message : String(e))
+        setBooting(false)
+      })
+    return () => { alive = false }
+  }, [bootNonce])
+
+  const retryBoot = useCallback(() => setBootNonce((n) => n + 1), [])
+
+  // -- clone ----------------------------------------------------------------
+  const cloneNow = useCallback(async () => {
+    setCloning(true)
+    try {
+      const { run } = await api.cloneNow()
+      const st = run.status
+
+      if (st === 'OK') {
+        pushToast({ text: 'Clone xong', tone: 'ok' })
+      } else if (st === 'SKIPPED') {
+        pushToast({ text: 'File Excel không đổi — không có gì để clone', tone: 'info' })
+      } else if (st === 'NEEDS_REVIEW') {
+        pushToast({
+          text: 'Cấu trúc cột đã đổi — chưa ghi gì cả',
+          tone: 'warn',
+          detail: run.note ?? undefined,
+        })
+      } else {
+        pushToast({ text: 'Clone lỗi', tone: 'err', detail: run.error ?? undefined })
+      }
+
+      const [s, f, o, r] = await Promise.all([
+        api.status(), api.facets(), api.overview(), api.runs(60),
+      ])
+      setStatus(s); setFacets(f); setOverview(o); setRunsCount(r.items.length)
+      setDataVersion((n) => n + 1)
+    } catch (e: unknown) {
+      pushToast({
+        text: 'Không chạy được clone',
+        tone: 'err',
+        detail: e instanceof ApiError ? e.message : String(e),
+      })
+    } finally {
+      // Nút phải sống lại kể cả khi clone hỏng — nếu không người dùng phải
+      // tải lại trang mới thử được lần nữa.
+      setCloning(false)
+    }
+  }, [pushToast])
+
+  const value = useMemo<Ctx>(() => ({
+    theme, setTheme,
+    meta, status, facets, overview,
+    booting, bootError, retryBoot,
+    cloning, cloneNow,
+    toasts, pushToast, dropToast,
+    dataVersion, runsCount,
+  }), [
+    theme, setTheme, meta, status, facets, overview,
+    booting, bootError, retryBoot, cloning, cloneNow,
+    toasts, pushToast, dropToast, dataVersion, runsCount,
+  ])
+
+  return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>
+}

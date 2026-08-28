@@ -1,0 +1,118 @@
+/* Nút chỉnh hình học, nằm ở hàng đáy trang cạnh thanh điều hướng.
+ *
+ *  Trước đây nó nổi trong `.drum__stage`, tức là đè lên cảnh 3D — ở kích
+ *  thước panel lớn thì panel bên phải trườn ra dưới nó. Đáy trang cũng là nơi
+ *  đã có sẵn điều khiển toàn cục, nên nó về đúng nhóm. */
+.dial {
+  position: relative;
+  display: inline-flex;
+}
+
+.dial__btn {
+  width: 30px; height: 30px;
+  display: grid; place-items: center;
+  color: var(--tx-3);
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  cursor: pointer;
+  transition: background .18s var(--ease), border-color .18s var(--ease),
+              color .18s var(--ease);
+}
+.dial__btn:hover { border-color: var(--line-2); color: var(--tx); }
+.dial__btn.is-on { color: var(--sakura); border-color: var(--line-3); }
+
+/* Bung LÊN TRÊN. Nút nằm sát mép dưới cửa sổ nên popover xổ xuống sẽ bị cắt. */
+.dial__pop {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 40;
+  width: 292px;
+  padding: 11px 13px 10px;
+  background: linear-gradient(168deg, var(--panel-a), var(--panel-b));
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow), var(--inset);
+  animation: dial-in .16s var(--ease);
+}
+
+@keyframes dial-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.dial__hd {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 9px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px; font-weight: 500; color: var(--tx);
+}
+
+.dial__x {
+  width: 18px; height: 18px;
+  display: grid; place-items: center;
+  color: var(--tx-3);
+  background: none; border: none; border-radius: 5px; cursor: pointer;
+}
+.dial__x:hover { background: var(--raise-2); color: var(--tx); }
+
+.dial__row {
+  display: grid;
+  grid-template-columns: 74px 1fr 58px;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 7px;
+}
+
+.dial__lb { font-size: 11.5px; color: var(--tx-2); }
+
+/* Số dùng font mono và tabular-nums để bề rộng không nhảy khi giá trị đổi —
+   nếu không, cả hàng giật sang trái phải trong lúc kéo. */
+.dial__px {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 11px;
+  color: var(--tx-3);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dial__row input[type='range'] {
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  background: none;
+  accent-color: var(--sakura);
+  cursor: pointer;
+}
+.dial__row input[type='range']:disabled { opacity: .4; cursor: default; }
+
+.dial__ft {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; margin-top: 6px; padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.dial__hint {
+  font-size: 10.5px;
+  color: var(--tx-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.dial__reset {
+  flex: none;
+  padding: 4px 9px;
+  font: inherit; font-size: 11px;
+  color: var(--tx-2);
+  background: none;
+  border: 1px solid var(--line-2);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background .16s var(--ease), color .16s var(--ease);
+}
+.dial__reset:hover:not(:disabled) { background: var(--raise-2); color: var(--tx); }
+.dial__reset:disabled { opacity: .45; cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dial__pop { animation: none; }
+}

@@ -1,0 +1,73 @@
+/** Client cho API JSON của server Python.
+ *
+ *  Mọi endpoint đều là POST tới /api/<tên>. Lỗi được chuẩn hoá thành một loại
+ *  Error duy nhất: giao diện chỉ cần bắt `ApiError`, không phải phân biệt giữa
+ *  lỗi mạng, HTTP 500 và JSON hỏng — ba thứ đó với người dùng là một.
+ */
+import type {
+  CloneResult, Duplicates, Facets, Meta, MissingPage, Overview, Product,
+  LookupResult, RunDetail, Run, SearchFilters, SearchResult, SortDir, Status, Change,
+} from './types'
+
+export class ApiError extends Error {
+  constructor(message: string, readonly status?: number) {
+    super(message)
+    this.name = 'ApiError'
+  }
+}
+
+async function post<T>(name: string, payload: unknown = {}): Promise<T> {
+  let res: Response
+  try {
+    res = await fetch(`api/${name}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload ?? {}),
+    })
+  } catch {
+    throw new ApiError('Không kết nối được tới tool. Cửa sổ chạy tool còn mở không?')
+  }
+
+  const text = await res.text()
+  let data: unknown
+  try {
+    data = text ? JSON.parse(text) : {}
+  } catch {
+    throw new ApiError(`Máy chủ trả về dữ liệu không đọc được (HTTP ${res.status})`, res.status)
+  }
+
+  const err = (data as { error?: string } | null)?.error
+  if (err) throw new ApiError(err, res.status)
+  if (!res.ok) throw new ApiError(`Lỗi HTTP ${res.status}`, res.status)
+  return data as T
+}
+
+export const api = {
+  meta: () => post<Meta>('meta'),
+  status: () => post<Status>('status'),
+  facets: () => post<Facets>('facets'),
+  overview: () => post<Overview>('overview'),
+  missingPrice: (limit = 40, offset = 0) =>
+    post<MissingPage>('missing_price', { limit, offset }),
+  duplicates: () => post<Duplicates>('duplicates'),
+
+  search: (p: {
+    query?: string
+    filters?: SearchFilters
+    limit?: number
+    offset?: number
+    order?: string
+    direction?: SortDir
+  }) => post<SearchResult>('search', p),
+
+  lookupMany: (models: string[]) => post<LookupResult>('lookup_many', { models }),
+
+  product: (sku_id: number) =>
+    post<{ product: Product; history: Change[] }>('product', { sku_id }),
+
+  runs: (limit = 60, offset = 0) => post<{ items: Run[] }>('runs', { limit, offset }),
+  runDetail: (run_id: number) => post<RunDetail>('run_detail', { run_id }),
+  cloneNow: (force = false) => post<CloneResult>('clone_now', { force }),
+  setSource: (source_path: string) =>
+    post<{ source_path: string }>('set_source', { source_path }),
+}

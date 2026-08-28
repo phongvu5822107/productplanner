@@ -1,0 +1,206 @@
+/** Chỉnh hình học trống xoay ngay trên giao diện.
+ *
+ *  Bốn thanh trượt ghi thẳng vào biến CSS trên thẻ <html>. Inline style thắng
+ *  mọi khai báo trong stylesheet, kể cả trong media query — nên người đã tự
+ *  chọn kích thước sẽ không bị ba breakpoint trong tokens.css viết đè. Người
+ *  chưa chạm thanh trượt không có inline style nào và tokens.css chạy y như cũ.
+ *
+ *  Mỗi thanh trượt lấy min/max từ ba giá trị còn lại, nên không kéo tới cấu
+ *  hình hỏng được. Toàn bộ số học nằm trong `geometry.ts`.
+ */
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Sliders, X } from '@phosphor-icons/react'
+import { load, save } from '@/services/storage'
+import {
+  angRange, defaults, fit, hRange, pRange, wRange, type Geo,
+} from './geometry'
+import './sizedial.css'
+
+const KEY = 'drum'
+
+function viewport() {
+  return { w: window.innerWidth, h: window.innerHeight }
+}
+
+/** Đọc giá trị đang có hiệu lực, kể cả khi nó đến từ media query của
+ *  tokens.css chứ không phải từ inline style. */
+function currentFromCss(): Geo {
+  const cs = getComputedStyle(document.documentElement)
+  const num = (name: string) => parseFloat(cs.getPropertyValue(name)) || 0
+  return { W: num('--W'), H: num('--H'), P: num('--P'), ANG: num('--ANG') }
+}
+
+function applyCss(g: Geo): void {
+  const el = document.documentElement.style
+  el.setProperty('--W', `${g.W}px`)
+  el.setProperty('--H', `${g.H}px`)
+  el.setProperty('--P', `${g.P}px`)
+  el.setProperty('--ANG', `${g.ANG}deg`)
+}
+
+function clearCss(): void {
+  const el = document.documentElement.style
+  for (const n of ['--W', '--H', '--P', '--ANG']) el.removeProperty(n)
+}
+
+export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
+  const [open, setOpen] = useState(false)
+  const [geo, setGeo] = useState<Partial<Geo> | null>(() => load<Partial<Geo> | null>(KEY, null))
+  const [vp, setVp] = useState(viewport)
+  const box = useRef<HTMLDivElement>(null)
+  const writeTimer = useRef<number | undefined>(undefined)
+
+  // Áp giá trị đã lưu, kẹp về vùng hợp lệ của khung nhìn hiện tại.
+  //
+  // Điểm dễ làm sai: KHÔNG ghi giá trị đã kẹp trở lại localStorage. Cắm laptop
+  // vào màn ngoài rồi rút ra, nếu ghi đè thì cấu hình lớn mất vĩnh viễn. Giữ
+  // nguyên bản lưu thì cắm lại là nó tự trở về.
+  useEffect(() => {
+    if (!geo) { clearCss(); return }
+    applyCss(fit(geo, vp.w, vp.h))
+  }, [geo, vp])
+
+  useEffect(() => {
+    let raf = 0
+    function onResize() {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => setVp(viewport()))
+    }
+    window.addEventListener('resize', onResize)
+    return () => { window.removeEventListener('resize', onResize); cancelAnimationFrame(raf) }
+  }, [])
+
+  // Esc đóng, bấm ra ngoài đóng. Không bẫy focus — đây là tiện ích phụ, không
+  // phải hộp thoại; bẫy focus sẽ chặn người dùng quay lại ô tìm kiếm.
+  useEffect(() => {
+    if (!open) return
+    function onKey(e: KeyboardEvent) { if (e.key === 'Escape') setOpen(false) }
+    function onDown(e: MouseEvent) {
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('mousedown', onDown)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('mousedown', onDown)
+    }
+  }, [open])
+
+  useEffect(() => () => window.clearTimeout(writeTimer.current), [])
+
+  const live: Geo = geo ? fit(geo, vp.w, vp.h) : currentFromCss()
+
+  // Ghi sau khi kéo dừng 250ms. Kéo một lượt sinh một lần ghi, không phải hai
+  // trăm lần.
+  const commit = useCallback((next: Geo) => {
+    setGeo(next)
+    window.clearTimeout(writeTimer.current)
+    writeTimer.current = window.setTimeout(() => save(KEY, next), 250)
+  }, [])
+
+  const reset = useCallback(() => {
+    setGeo(null)
+    window.clearTimeout(writeTimer.current)
+    save(KEY, null)
+    clearCss()
+  }, [])
+
+  // Đổi W thì kéo P và ANG về vùng hợp lệ của W mới — `fit` lo việc đó, nên
+  // chỉ cần gửi W mới vào là đủ.
+  const setW = (W: number) => commit(fit({ ...live, W }, vp.w, vp.h))
+  const setH = (H: number) => commit({ ...live, H })
+  const setP = (P: number) => commit(fit({ ...live, P }, vp.w, vp.h))
+  const setAng = (ANG: number) => commit(fit({ ...live, ANG }, vp.w, vp.h))
+
+  const [wLo, wHi] = wRange(live.P, live.ANG, vp.w)
+  const [hLo, hHi] = hRange(vp.h)
+  const [pLo, pHi] = pRange(live.W, live.ANG)
+  const [aLo, aHi] = angRange(live.W, live.P)
+
+  const def = defaults(live.W)
+  const isDefault = !geo
+
+  return (
+    <div className="dial" ref={box}>
+      {open && (
+        <div className="dial__pop" role="group" aria-label="Hình học khung">
+          <div className="dial__hd">
+            <span>Hình học khung</span>
+            <button type="button" className="dial__x" onClick={() => setOpen(false)}
+                    aria-label="Đóng">
+              <X size={11} weight="bold" />
+            </button>
+          </div>
+
+          <Row id="w" label="Rộng" unit="px"
+               min={wLo} max={wHi} step={10} value={live.W} onChange={setW}
+               onSizing={onSizing} />
+          <Row id="h" label="Cao" unit="px"
+               min={hLo} max={hHi} step={10} value={live.H} onChange={setH}
+               onSizing={onSizing} />
+          <Row id="p" label="Khoảng cách" unit="px"
+               min={pLo} max={pHi} step={10} value={live.P} onChange={setP}
+               onSizing={onSizing} />
+          <Row id="a" label="Góc" unit="°"
+               min={aLo} max={aHi} step={0.5} value={live.ANG} onChange={setAng}
+               onSizing={onSizing} />
+
+          <div className="dial__ft">
+            <span className="dial__hint">
+              {isDefault ? 'Đang dùng mặc định' : `Mặc định: ${def.P}px · ${def.ANG}°`}
+            </span>
+            <button type="button" className="dial__reset" onClick={reset} disabled={isDefault}>
+              Mặc định
+            </button>
+          </div>
+        </div>
+      )}
+
+      <button
+        type="button" className={`dial__btn ${open ? 'is-on' : ''}`}
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-label="Chỉnh hình học khung"
+        title="Chỉnh hình học khung"
+      >
+        <Sliders size={15} />
+      </button>
+    </div>
+  )
+}
+
+interface RowProps {
+  id: string
+  label: string
+  unit: string
+  min: number
+  max: number
+  step: number
+  value: number
+  onChange: (v: number) => void
+  onSizing: (on: boolean) => void
+}
+
+function Row({ id, label, unit, min, max, step, value, onChange, onSizing }: RowProps) {
+  // Giá trị hiển thị phải kẹp trong [min, max] hiện hành: khi người dùng đổi
+  // một thanh khác, khoảng của thanh này co lại và giá trị cũ có thể rơi ra
+  // ngoài. Không kẹp thì thumb dính vào mép mà số lại hiện giá trị khác.
+  const v = Math.max(min, Math.min(value, max))
+  const shown = step < 1 ? v.toFixed(1) : Math.round(v)
+  const stuck = max - min < step
+
+  return (
+    <label className="dial__row" htmlFor={`dial-${id}`}>
+      <span className="dial__lb">{label}</span>
+      <input
+        id={`dial-${id}`} type="range"
+        min={min} max={max} step={step} value={v} disabled={stuck}
+        onPointerDown={() => onSizing(true)}
+        onPointerUp={() => onSizing(false)}
+        onPointerCancel={() => onSizing(false)}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
+      <span className="dial__px" aria-live="polite">{shown} {unit}</span>
+    </label>
+  )
+}

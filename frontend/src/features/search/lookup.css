@@ -1,0 +1,26 @@
+.lk__miss {
+  margin-bottom: 12px; padding: 10px 11px;
+  border: 1px solid color-mix(in srgb, var(--err) 30%, transparent);
+  border-radius: 10px; background: var(--err-s);
+}
+.lk__mt {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11.5px; font-weight: 500; color: var(--err);
+}
+.lk__codes {
+  list-style: none; display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px;
+}
+.lk__codes li {
+  padding: 2px 8px; border-radius: 6px;
+  background: var(--raise); border: 1px solid var(--line-2);
+  font-size: 10.5px; color: var(--tx-2);
+}
+.lk__run {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  width: 100%; height: 34px; margin-top: 4px;
+  border: 1px solid var(--sakura-btn); border-radius: var(--r);
+  background: var(--sakura-btn); color: var(--sakura-ink);
+  font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  transition: filter .16s var(--ease);
+}
+.lk__run:hover { filter: brightness(1.08); }

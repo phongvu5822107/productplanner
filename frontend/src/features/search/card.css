@@ -1,0 +1,90 @@
+.scrim {
+  position: fixed; inset: 0; z-index: 40;
+  display: grid; place-items: center; padding: 24px;
+  background: color-mix(in srgb, var(--ink-0) 78%, transparent);
+  backdrop-filter: blur(6px);
+  animation: scrim-in .24s var(--ease);
+}
+@keyframes scrim-in { from { opacity: 0 } to { opacity: 1 } }
+
+.card {
+  width: min(480px, 100%); max-height: 84vh;
+  display: flex; flex-direction: column; position: relative; overflow: hidden;
+  background: linear-gradient(168deg, var(--panel-a), var(--panel-b));
+  border: 1px solid var(--line-3); border-radius: 16px;
+  box-shadow: var(--shadow), var(--inset);
+  animation: card-in .3s var(--ease);
+}
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(12px) scale(.97) }
+  to   { opacity: 1; transform: none }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scrim, .card { animation: none; }
+}
+
+.card__x {
+  position: absolute; right: 12px; top: 12px; z-index: 2;
+  width: 28px; height: 28px; display: grid; place-items: center;
+  border: 0; border-radius: 8px; background: var(--raise); color: var(--tx-3);
+  cursor: pointer;
+}
+.card__x:hover { background: var(--raise-2); color: var(--tx); }
+
+.card__hd { padding: 20px 22px 16px; border-bottom: 1px solid var(--line); }
+.card__brand {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 11.5px; color: var(--tx-2);
+}
+.card__brand i { width: 8px; height: 8px; border-radius: 2px; background: var(--bc); }
+.card__m { margin-top: 9px; font-size: 18px; font-weight: 500; letter-spacing: -.4px; }
+.card__n { margin-top: 5px; font-size: 12.5px; color: var(--tx-2); }
+.card__price {
+  display: flex; align-items: baseline; gap: 10px;
+  margin-top: 15px; padding-top: 13px; border-top: 1px solid var(--line);
+}
+.card__pl { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--tx-3); }
+.card__pv { font-size: 22px; font-weight: 500; letter-spacing: -.8px; color: var(--sakura); }
+.card__pv--none { font-size: 14px; letter-spacing: 0; color: var(--warn); font-family: var(--ui); }
+.card__pu { font-size: 11.5px; color: var(--tx-3); }
+
+.card__more { max-height: 0; overflow: hidden; transition: max-height .36s var(--ease); }
+.card.is-open .card__more { max-height: 46vh; overflow-y: auto; }
+.card__grp { padding: 14px 22px 2px; }
+.card__grp--last { padding-bottom: 16px; }
+.card__gt {
+  padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--line);
+  font-size: 10px; letter-spacing: .13em; text-transform: uppercase; color: var(--tx-3);
+}
+.kv {
+  display: grid; grid-template-columns: minmax(110px, 44%) 1fr; gap: 11px;
+  padding: 4px 0; font-size: 12px;
+}
+.kv dt { color: var(--tx-3); overflow-wrap: anywhere; }
+.kv dd { color: var(--tx); overflow-wrap: anywhere; }
+.kv dd.n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+.card__none { font-size: 11.5px; color: var(--tx-3); padding: 4px 0 8px; }
+.chist { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.chist li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chist__t { font-size: 10.5px; color: var(--tx-3); }
+.chist__d { flex: 1 1 100%; font-size: 10.5px; overflow-wrap: anywhere; }
+.chist__d .old { color: var(--err); }
+.chist__d .new { color: var(--ok); }
+
+.card__ft {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 11px 18px 11px 22px;
+  border-top: 1px solid var(--line); background: var(--raise);
+}
+.card__hint { font-size: 11px; color: var(--tx-3); }
+.card__exp {
+  display: inline-flex; align-items: center; gap: 7px; height: 31px; padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--sakura) 34%, transparent);
+  border-radius: 100px; background: var(--sakura-dim); color: var(--sakura);
+  font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+  transition: background .18s var(--ease);
+}
+.card__exp:hover { background: color-mix(in srgb, var(--sakura) 18%, transparent); }
+.card__exp svg { transition: transform .3s var(--ease); }
+.card.is-open .card__exp svg { transform: rotate(180deg); }

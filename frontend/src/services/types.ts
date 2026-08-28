@@ -1,0 +1,208 @@
+export type Kind = 'text' | 'num' | 'int'
+
+export interface ColumnMeta {
+  key: string
+  label: string
+  full_label: string
+  kind: Kind
+}
+
+export interface GroupMeta { title: string; keys: string[] }
+
+export interface Meta {
+  columns: ColumnMeta[]
+  groups: GroupMeta[]
+  numeric_kinds: string[]
+  source_path: string
+  fts: boolean
+}
+
+export type RunStatus = 'OK' | 'SKIPPED' | 'NEEDS_REVIEW' | 'FAILED' | 'RUNNING'
+
+export interface Run {
+  run_id: number
+  started_at: string
+  finished_at: string | null
+  trigger: string
+  source_path?: string | null
+  status: RunStatus
+  rows_read: number
+  rows_new: number
+  rows_changed: number
+  rows_gone: number
+  rows_returned: number
+  cells_changed: number
+  note?: string | null
+  error?: string | null
+}
+
+export interface Status {
+  total: number
+  present: number
+  gone: number
+  last_run: Run | null
+  needs_review: number
+}
+
+export type ProductValue = string | number | null
+
+export interface Product {
+  sku_id: number
+  model: string
+  model_norm: string
+  is_present: number
+  extra: Record<string, ProductValue>
+  [key: string]: unknown
+}
+
+export interface SearchResult {
+  total: number
+  limit: number
+  offset: number
+  order: string
+  direction: SortDir
+  items: Product[]
+}
+
+export type SortDir = 'asc' | 'desc'
+
+export interface LookupHit {
+  /** Nguyên văn người dùng gõ, để họ dò lại được dòng nào trong danh sách */
+  input: string
+  product: Product
+}
+
+export interface LookupResult {
+  asked: number
+  items: LookupHit[]
+  missing: string[]
+  duplicates: string[]
+  overflow: number
+}
+
+export interface Facet { value: string; count: number }
+export interface Facets { brand: Facet[]; category: Facet[]; series: Facet[] }
+
+export interface SearchFilters {
+  brand?: string
+  category?: string
+  series?: string
+  presence?: 'present' | 'gone' | 'all'
+  missing?: string
+  has?: string
+}
+
+export interface Change {
+  id?: number
+  run_id?: number
+  sku_id?: number
+  model?: string
+  model_norm: string
+  brand?: string | null
+  series?: string | null
+  change_type: string
+  column_key: string | null
+  column_label: string | null
+  old_value: string | null
+  new_value: string | null
+  changed_at?: string
+  started_at?: string
+}
+
+export interface Warning {
+  id: number
+  kind: string
+  model: string | null
+  excel_row: number | null
+  detail: string | null
+}
+
+export interface SchemaRow {
+  id: number
+  position: number | null
+  header_text: string | null
+  mapped_to: string | null
+  status: string
+}
+
+export interface RunDetail {
+  run: Run
+  changes: Change[]
+  warnings: Warning[]
+  schema: SchemaRow[]
+}
+
+export interface SeriesCount {
+  series: string
+  total: number
+  present: number
+  gone: number
+}
+
+export interface BrandCount {
+  brand: string
+  total: number
+  present: number
+  gone: number
+}
+
+export interface MissingByBrand {
+  brand: string
+  total: number
+  missing: number
+}
+
+export interface MissingPrice {
+  count: number
+  by_brand: MissingByBrand[]
+}
+
+export interface MissingItem {
+  sku_id: number
+  model: string
+  product_name: string | null
+  brand: string | null
+  series: string | null
+}
+
+export interface MissingPage {
+  total: number
+  limit: number
+  offset: number
+  items: MissingItem[]
+}
+
+export interface DupItem {
+  id: number
+  model: string | null
+  excel_row: number | null
+  detail: string | null
+}
+
+export interface Duplicates {
+  count: number
+  run_id: number | null
+  started_at: string | null
+  items: DupItem[]
+}
+
+export interface Overview {
+  totals: { total: number; present: number; gone: number }
+  brands: BrandCount[]
+  latest_run: Run | null
+  recent_changes: Change[]
+  missing_price: MissingPrice
+  duplicates: { count: number; run_id: number | null }
+}
+
+export interface CloneResult {
+  run: {
+    status: RunStatus
+    run_id?: number
+    note?: string | null
+    error?: string | null
+    [k: string]: unknown
+  }
+}
+
+export type Theme = 'dark' | 'light'

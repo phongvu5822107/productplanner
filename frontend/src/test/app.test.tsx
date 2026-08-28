@@ -1,0 +1,442 @@
+/** Test hành vi: boot, xoay trống, tìm kiếm, card, hai nền, clone. */
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { App } from '@/app/App'
+import { installServer, type FakeServer } from './server'
+
+let srv: FakeServer
+beforeEach(() => { srv = installServer() })
+
+async function boot() {
+  const user = userEvent.setup()
+  render(<App />)
+  await screen.findByRole('button', { name: /Clone ngay/i })
+  return user
+}
+
+const panel = (name: RegExp) =>
+  screen.getByRole('heading', { name }).closest('.panel') as HTMLElement
+const nav = (name: RegExp) => screen.getByRole('button', { name })
+
+describe('Khởi động', () => {
+  it('nạp năm nguồn dữ liệu và dựng đủ năm khung', async () => {
+    await boot()
+    for (const n of ['meta', 'status', 'facets', 'overview', 'runs']) {
+      expect(srv.names()).toContain(n)
+    }
+    for (const t of [/Tổng quan/, /Thiếu Giá List/, /Trùng mã/, /Kết quả/, /Lịch sử clone/]) {
+      expect(screen.getByRole('heading', { name: t })).toBeInTheDocument()
+    }
+  })
+
+  it('mở lên là ở khung Tổng quan', async () => {
+    await boot()
+    expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('lỗi boot vẫn giữ được nút Clone ngay', async () => {
+    srv.fail('meta', 'Cơ sở dữ liệu bị khoá')
+    render(<App />)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Cơ sở dữ liệu bị khoá')
+    expect(screen.getByRole('button', { name: /Clone ngay/i })).toBeInTheDocument()
+  })
+})
+
+describe('Xoay trống', () => {
+  it('bấm nút trong thanh điều hướng', async () => {
+    const user = await boot()
+    await user.click(nav(/^Lịch sử/))
+    expect(nav(/^Lịch sử/)).toHaveAttribute('aria-current', 'true')
+    expect(nav(/^Tổng quan$/)).not.toHaveAttribute('aria-current')
+  })
+
+  it('phím mũi tên xoay được cả hai chiều', async () => {
+    const user = await boot()
+    document.body.focus()
+    await user.keyboard('{ArrowLeft}')
+    expect(nav(/^Thiếu giá/)).toHaveAttribute('aria-current', 'true')
+    await user.keyboard('{ArrowLeft}')
+    expect(nav(/^Trùng mã/)).toHaveAttribute('aria-current', 'true')
+    await user.keyboard('{ArrowRight}{ArrowRight}')
+    expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('không xoay quá hai nấc mỗi bên', async () => {
+    const user = await boot()
+    document.body.focus()
+    await user.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}')
+    expect(nav(/^Trùng mã/)).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('mũi tên không cướp phím khi con trỏ ở trong ô tìm kiếm', async () => {
+    const user = await boot()
+    await user.click(screen.getByLabelText('Tra cứu'))
+    await user.keyboard('{ArrowLeft}')
+    expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('bấm thẻ cảnh báo xoay sang đúng khung', async () => {
+    const user = await boot()
+    await user.click(screen.getByRole('button', { name: /Chưa có Giá List/ }))
+    expect(nav(/^Thiếu giá/)).toHaveAttribute('aria-current', 'true')
+
+    await user.click(nav(/^Tổng quan$/))
+    await user.click(screen.getByRole('button', { name: /Dòng Excel trùng mã/ }))
+    expect(nav(/^Trùng mã/)).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('gõ tìm kiếm thì tự xoay sang Kết quả, xoá thì tự về Tổng quan', async () => {
+    const user = await boot()
+    await user.type(screen.getByLabelText('Tra cứu'), 'MV')
+    await waitFor(() => expect(nav(/^Kết quả/)).toHaveAttribute('aria-current', 'true'))
+
+    await user.click(screen.getByRole('button', { name: /Xoá từ khoá/ }))
+    await waitFor(() => expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true'))
+  })
+})
+
+describe('Tra cứu', () => {
+  it('gửi query đã debounce và hiện kết quả', async () => {
+    const user = await boot()
+    await user.type(screen.getByLabelText('Tra cứu'), 'MV520')
+    await waitFor(() => expect(srv.last('search')?.query).toBe('MV520'), { timeout: 2000 })
+    expect(await within(panel(/Kết quả/)).findByText('MV520G1-4T0.75B')).toBeInTheDocument()
+  })
+
+  it('chưa gõ gì thì không gọi search', async () => {
+    await boot()
+    expect(srv.names()).not.toContain('search')
+  })
+
+  it('phím / nhảy vào ô tìm kiếm', async () => {
+    const user = await boot()
+    document.body.focus()
+    await user.keyboard('/')
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Tra cứu')))
+  })
+
+  it('SKU chưa có giá được đánh dấu bằng chữ, không chỉ bằng màu', async () => {
+    const user = await boot()
+    await user.type(screen.getByLabelText('Tra cứu'), 'MV520G1-2S')
+    expect(await within(panel(/Kết quả/)).findByText('chưa có giá')).toBeInTheDocument()
+  })
+
+  it('ô chọn sắp xếp gửi đúng order và direction', async () => {
+    const user = await boot()
+    await user.type(screen.getByLabelText('Tra cứu'), 'MV')
+    await waitFor(() => expect(srv.last('search')).toBeDefined())
+    await user.selectOptions(screen.getByLabelText('Sắp xếp'), 'list_price|desc')
+    await waitFor(() => {
+      expect(srv.last('search')?.order).toBe('list_price')
+      expect(srv.last('search')?.direction).toBe('desc')
+    })
+  })
+
+  it('lọc theo hãng đi vào payload và tự mở Kết quả', async () => {
+    const user = await boot()
+    await user.selectOptions(screen.getByLabelText('Lọc theo hãng'), 'Tengen')
+    await waitFor(() =>
+      expect((srv.last('search')?.filters as Record<string, string>).brand).toBe('Tengen'))
+    expect(nav(/^Kết quả/)).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('không khớp thì nói rõ và gợi ý nới bộ lọc', async () => {
+    const user = await boot()
+    await user.type(screen.getByLabelText('Tra cứu'), 'khongtontai')
+    expect(await within(panel(/Kết quả/)).findByText(/nới bộ lọc/)).toBeInTheDocument()
+  })
+})
+
+describe('Card chi tiết', () => {
+  async function openCard(user: ReturnType<typeof userEvent.setup>) {
+    await user.type(screen.getByLabelText('Tra cứu'), 'MV520G1-4T')
+    await user.click(await within(panel(/Kết quả/)).findByText('MV520G1-4T0.75B'))
+    return screen.findByRole('dialog')
+  }
+
+  it('mặc định chỉ hiện bốn trường cơ bản', async () => {
+    const user = await boot()
+    const card = await openCard(user)
+    expect(within(card).getByText(/Megmeet · MV520/)).toBeInTheDocument()
+    expect(within(card).getByText('MV520G1-4T0.75B')).toBeInTheDocument()
+    expect(within(card).getByText('Biến tần 380/480V 3 pha 0.75kW')).toBeInTheDocument()
+    expect(within(card).getByText('3.163.000')).toBeInTheDocument()
+    expect(within(card).getByRole('button', { name: /Mở rộng/ }))
+      .toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('mở rộng bằng nút góc dưới phải, kèm số trường đã ẩn', async () => {
+    const user = await boot()
+    const card = await openCard(user)
+    await user.click(within(card).getByRole('button', { name: /Mở rộng/ }))
+    expect(within(card).getByRole('button', { name: /Thu gọn/ }))
+      .toHaveAttribute('aria-expanded', 'true')
+    expect(within(card).getByText(/trường trống đã ẩn/)).toBeInTheDocument()
+    expect(within(card).getByText('88,2')).toBeInTheDocument()
+  })
+
+  it('ba đường đóng đều hoạt động', async () => {
+    const user = await boot()
+
+    let card = await openCard(user)
+    await user.click(within(card).getByRole('button', { name: 'Đóng' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    await user.click(await within(panel(/Kết quả/)).findByText('MV520G1-4T0.75B'))
+    await screen.findByRole('dialog')
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    await user.click(await within(panel(/Kết quả/)).findByText('MV520G1-4T0.75B'))
+    card = await screen.findByRole('dialog')
+    await user.click(card.parentElement as HTMLElement)
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('SKU chưa có giá thì card nói rõ thay vì để trống', async () => {
+    const user = await boot()
+    await user.type(screen.getByLabelText('Tra cứu'), 'MV520G1-2S')
+    await user.click(await within(panel(/Kết quả/)).findByText('MV520G1-2S0.4B'))
+    const card = await screen.findByRole('dialog')
+    expect(within(card).getByText('chưa có')).toBeInTheDocument()
+  })
+
+  it('mở được từ khung Thiếu giá', async () => {
+    const user = await boot()
+    await user.click(nav(/^Thiếu giá/))
+    await user.click(await within(panel(/Thiếu Giá List/)).findByText('BA9S-XG220'))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+})
+
+describe('Nền', () => {
+  it('mặc định là nền sáng', async () => {
+    await boot()
+    expect(document.documentElement.dataset.theme).toBe('light')
+  })
+
+  it('đổi nền cập nhật thẻ html và được nhớ lại', async () => {
+    const user = await boot()
+    await user.click(screen.getByRole('button', { name: /nền tối/i }))
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(localStorage.getItem('pp.theme')).toBe('"dark"')
+    await user.click(screen.getByRole('button', { name: /nền sáng/i }))
+    expect(document.documentElement.dataset.theme).toBe('light')
+  })
+
+  it('lần mở sau dùng lại nền đã lưu', async () => {
+    localStorage.setItem('pp.theme', '"dark"')
+    await boot()
+    expect(document.documentElement.dataset.theme).toBe('dark')
+  })
+})
+
+describe('Clone', () => {
+  it('OK thì báo xong và nạp lại số liệu', async () => {
+    const user = await boot()
+    srv.calls.length = 0
+    await user.click(screen.getByRole('button', { name: /Clone ngay/i }))
+    expect(await screen.findByText('Clone xong')).toBeInTheDocument()
+    await waitFor(() => {
+      for (const n of ['status', 'facets', 'overview', 'runs']) {
+        expect(srv.names()).toContain(n)
+      }
+    })
+  })
+
+  it('NEEDS_REVIEW giữ chi tiết trong notice, không nhồi vào dòng chính', async () => {
+    srv.cloneResult('NEEDS_REVIEW', { note: 'thiếu cột Model' })
+    const user = await boot()
+    await user.click(screen.getByRole('button', { name: /Clone ngay/i }))
+    expect(await screen.findByText(/Cấu trúc cột đã đổi/)).toBeInTheDocument()
+    expect(screen.getByText('thiếu cột Model')).toBeInTheDocument()
+  })
+
+  it('clone hỏng thì nút vẫn dùng lại được', async () => {
+    srv.fail('clone_now', 'Không tìm thấy file')
+    const user = await boot()
+    const btn = screen.getByRole('button', { name: /Clone ngay/i })
+    await user.click(btn)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không chạy được clone')
+    await waitFor(() => expect(btn).not.toBeDisabled())
+  })
+})
+
+describe('Hai khung cần xử lý', () => {
+  it('Thiếu giá liệt kê SKU và giải thích số dồn vào đâu', async () => {
+    const user = await boot()
+    await user.click(nav(/^Thiếu giá/))
+    const p = panel(/Thiếu Giá List/)
+    expect(await within(p).findByText('SOLARPACK1P7.5KW')).toBeInTheDocument()
+    expect(within(p).getByText(/118 trong số 124 là Shizuma/)).toBeInTheDocument()
+    expect(within(p).getByText(/Hao Phuong thiếu cả 5 trên 5/)).toBeInTheDocument()
+  })
+
+  it('Trùng mã hiện số dòng Excel và nói rõ ai phải sửa', async () => {
+    const user = await boot()
+    await user.click(nav(/^Trùng mã/))
+    const p = panel(/Trùng mã/)
+    expect(await within(p).findByText('dòng 1204')).toBeInTheDocument()
+    expect(within(p).getByText('dòng 1198')).toBeInTheDocument()
+    expect(within(p).getByText(/cần sửa trong Excel/)).toBeInTheDocument()
+  })
+
+  it('Lịch sử tải runs và mở được chi tiết', async () => {
+    const user = await boot()
+    await user.click(nav(/^Lịch sử/))
+    const p = panel(/Lịch sử clone/)
+    const row = await within(p).findByRole('button', { name: /7 mới/ })
+    await user.click(row)
+    await waitFor(() => expect(srv.names()).toContain('run_detail'))
+    expect(await within(p).findByText(/86,00/)).toBeInTheDocument()
+  })
+})
+
+describe('Tra nhiều mã', () => {
+  const box = () => screen.getByLabelText('Danh sách mã cần tra')
+
+  async function toMulti(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(screen.getByRole('button', { name: /Tra nhiều mã cùng lúc/ }))
+    return box()
+  }
+
+  it('nút chuyển chế độ đổi ô tìm kiếm thành vùng dán', async () => {
+    const user = await boot()
+    expect(screen.getByLabelText('Tra cứu')).toBeInTheDocument()
+    await toMulti(user)
+    expect(screen.queryByLabelText('Tra cứu')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Về tra cứu một mã/ }))
+      .toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('vào chế độ nhiều mã thì xoay sang khung Nhiều mã', async () => {
+    const user = await boot()
+    await toMulti(user)
+    expect(nav(/^Nhiều mã/)).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('đếm số mã đã dán trước khi tra', async () => {
+    const user = await boot()
+    await user.type(await toMulti(user), 'MV520G1-4T0.75B{Enter}TGM1NE-160L/3300 160A')
+    expect(screen.getByRole('button', { name: /^Tra 2$/ })).toBeInTheDocument()
+  })
+
+  it('tra và tách rõ mã tìm thấy với mã không có', async () => {
+    const user = await boot()
+    await user.type(await toMulti(user),
+      'MV520G1-4T0.75B{Enter}KHONG-TON-TAI{Enter}TGM1NE-160L/3300 160A')
+    await user.click(screen.getByRole('button', { name: /^Tra 3$/ }))
+
+    const p = panel(/Tra nhiều mã/)
+    expect(await within(p).findByText(/1 mã không có trong danh mục/)).toBeInTheDocument()
+    expect(within(p).getByText('KHONG-TON-TAI')).toBeInTheDocument()
+    expect(within(p).getByText('MV520G1-4T0.75B')).toBeInTheDocument()
+    expect(within(p).getByText('TGM1NE-160L/3300 160A')).toBeInTheDocument()
+  })
+
+  it('gửi đúng danh sách đã tách lên server', async () => {
+    const user = await boot()
+    await user.type(await toMulti(user), 'AAA{Enter}BBB, CCC;DDD')
+    await user.click(screen.getByRole('button', { name: /^Tra 4$/ }))
+    await waitFor(() =>
+      expect(srv.last('lookup_many')?.models).toEqual(['AAA', 'BBB', 'CCC', 'DDD']))
+  })
+
+  it('Ctrl+Enter chạy tra, Enter thường chỉ xuống dòng', async () => {
+    const user = await boot()
+    const b = await toMulti(user)
+    await user.type(b, 'MV520G1-4T0.75B{Enter}')
+    expect(srv.names()).not.toContain('lookup_many')
+    await user.type(b, '{Control>}{Enter}{/Control}')
+    await waitFor(() => expect(srv.names()).toContain('lookup_many'))
+  })
+
+  it('báo mã bị lặp trong chính danh sách đã dán', async () => {
+    const user = await boot()
+    await user.type(await toMulti(user), 'MV520G1-4T0.75B{Enter}mv520g1-4t0.75b')
+    await user.click(screen.getByRole('button', { name: /^Tra 2$/ }))
+    expect(await within(panel(/Tra nhiều mã/)).findByText(/bị lặp trong danh sách/))
+      .toBeInTheDocument()
+  })
+
+  it('bấm một dòng kết quả mở card', async () => {
+    const user = await boot()
+    await user.type(await toMulti(user), 'MV520G1-4T0.75B')
+    await user.click(screen.getByRole('button', { name: /^Tra 1$/ }))
+    await user.click(await within(panel(/Tra nhiều mã/)).findByText('MV520G1-4T0.75B'))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('hàng lọc bị ẩn vì không còn ý nghĩa với danh sách mã cố định', async () => {
+    const user = await boot()
+    expect(screen.getByLabelText('Lọc theo hãng')).toBeVisible()
+    await toMulti(user)
+    expect(screen.getByLabelText('Lọc theo hãng')).not.toBeVisible()
+  })
+
+  it('quay về chế độ một mã thì dọn sạch kết quả cũ', async () => {
+    const user = await boot()
+    await user.type(await toMulti(user), 'MV520G1-4T0.75B')
+    await user.click(screen.getByRole('button', { name: /^Tra 1$/ }))
+    await within(panel(/Tra nhiều mã/)).findByText('MV520G1-4T0.75B')
+
+    await user.click(screen.getByRole('button', { name: /Về tra cứu một mã/ }))
+    expect(screen.getByLabelText('Tra cứu')).toHaveValue('')
+    expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
+  })
+})
+
+describe('Xoá kết quả', () => {
+  it('nút Xoá chỉ hiện khi đang có gì để xoá', async () => {
+    const user = await boot()
+    expect(screen.queryByRole('button', { name: /^Xoá$/ })).not.toBeInTheDocument()
+    await user.type(screen.getByLabelText('Tra cứu'), 'MV')
+    await waitFor(() =>
+      expect(within(panel(/Kết quả/)).getByRole('button', { name: /^Xoá$/ }))
+        .toBeInTheDocument())
+  })
+
+  it('xoá cả từ khoá lẫn bộ lọc, không chỉ xoá danh sách', async () => {
+    const user = await boot()
+    await user.selectOptions(screen.getByLabelText('Lọc theo hãng'), 'Tengen')
+    await user.type(screen.getByLabelText('Tra cứu'), 'TGM')
+    await waitFor(() => expect(srv.last('search')?.query).toBe('TGM'))
+
+    await user.click(within(panel(/Kết quả/)).getByRole('button', { name: /^Xoá$/ }))
+    expect(screen.getByLabelText('Tra cứu')).toHaveValue('')
+    expect(screen.getByLabelText('Lọc theo hãng')).toHaveValue('')
+  })
+
+  it('xoá xong thì xoay về Tổng quan', async () => {
+    const user = await boot()
+    await user.type(screen.getByLabelText('Tra cứu'), 'MV')
+    await waitFor(() => expect(nav(/^Kết quả/)).toHaveAttribute('aria-current', 'true'))
+    await user.click(within(panel(/Kết quả/)).getByRole('button', { name: /^Xoá$/ }))
+    expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('khung Nhiều mã cũng xoá được', async () => {
+    const user = await boot()
+    await user.click(screen.getByRole('button', { name: /Tra nhiều mã cùng lúc/ }))
+    await user.type(screen.getByLabelText('Danh sách mã cần tra'), 'MV520G1-4T0.75B')
+    await user.click(screen.getByRole('button', { name: /^Tra 1$/ }))
+    await within(panel(/Tra nhiều mã/)).findByText('MV520G1-4T0.75B')
+
+    await user.click(within(panel(/Tra nhiều mã/)).getByRole('button', { name: /^Xoá$/ }))
+    expect(screen.getByLabelText('Danh sách mã cần tra')).toHaveValue('')
+    expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('bấm Xoá rồi gõ lại thì không còn bộ lọc cũ thu hẹp kết quả', async () => {
+    const user = await boot()
+    await user.selectOptions(screen.getByLabelText('Lọc theo hãng'), 'Tengen')
+    await user.click(within(panel(/Kết quả/)).getByRole('button', { name: /^Xoá$/ }))
+
+    await user.type(screen.getByLabelText('Tra cứu'), 'MV')
+    await waitFor(() => {
+      const f = srv.last('search')?.filters as Record<string, string>
+      expect(f.brand).toBeUndefined()
+    })
+  })
+})

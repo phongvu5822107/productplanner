@@ -1,0 +1,123 @@
+/** Giả lập tầng API bằng cách chặn fetch.
+ *
+ *  Chặn ở fetch chứ không mock module `api`: như vậy bộ test đi qua đúng đoạn
+ *  mã chuẩn hoá lỗi và phân tích JSON mà bản thật dùng. Mock ở tầng cao hơn sẽ
+ *  bỏ sót đúng những lỗi hay xảy ra nhất.
+ */
+import { vi } from 'vitest'
+import * as fx from './fixtures'
+import type { Product, SortDir } from '@/services/types'
+
+export interface FakeServer {
+  calls: { name: string; payload: Record<string, unknown> }[]
+  last: (name: string) => Record<string, unknown> | undefined
+  names: () => string[]
+  fail: (name: string, message: string) => void
+  setProducts: (list: Product[]) => void
+  cloneResult: (status: string, extra?: Record<string, unknown>) => void
+}
+
+export function installServer(): FakeServer {
+  const calls: FakeServer['calls'] = []
+  const failures = new Map<string, string>()
+  let items = [...fx.products]
+  let clone: Record<string, unknown> = { status: 'OK', run_id: 5 }
+
+  function sorted(order: string, dir: SortDir) {
+    const out = [...items]
+    out.sort((a, b) => {
+      const av = a[order] as string | number | null
+      const bv = b[order] as string | number | null
+      const ae = av === null || av === undefined || av === ''
+      const be = bv === null || bv === undefined || bv === ''
+      if (ae !== be) return ae ? 1 : -1                 // ô trống luôn xuống cuối
+      if (ae && be) return String(a.model).localeCompare(String(b.model))
+      const cmp = typeof av === 'number' && typeof bv === 'number'
+        ? av - bv : String(av).localeCompare(String(bv))
+      return dir === 'desc' ? -cmp : cmp
+    })
+    return out
+  }
+
+  const H: Record<string, (p: Record<string, unknown>) => unknown> = {
+    meta: () => fx.meta,
+    status: () => fx.status,
+    facets: () => fx.facets,
+    overview: () => fx.overview,
+    missing_price: (p) => {
+      const off = (p.offset as number) ?? 0
+      const lim = (p.limit as number) ?? 40
+      return { ...fx.missingPage, limit: lim, offset: off,
+               items: fx.missingPage.items.slice(off, off + lim) }
+    },
+    duplicates: () => fx.duplicates,
+    search: (p) => {
+      const q = String(p.query ?? '').toLowerCase()
+      const f = (p.filters ?? {}) as Record<string, string>
+      let list = sorted((p.order as string) ?? 'model', (p.direction as SortDir) ?? 'asc')
+      if (q) list = list.filter((d) =>
+        `${d.model} ${d.product_name ?? ''}`.toLowerCase().includes(q))
+      if (f.brand) list = list.filter((d) => d.brand === f.brand)
+      if (f.missing) list = list.filter((d) => d[f.missing] === null)
+      const off = (p.offset as number) ?? 0
+      const lim = (p.limit as number) ?? 60
+      return { total: list.length, limit: lim, offset: off,
+               order: p.order ?? 'model', direction: p.direction ?? 'asc',
+               items: list.slice(off, off + lim) }
+    },
+    product: (p) => ({
+      product: items.find((x) => x.sku_id === p.sku_id) ?? items[0],
+      history: [{
+        id: 1, model_norm: 'MV520G14T075B', change_type: 'CELL_UPDATE',
+        column_key: 'fob_usd', column_label: 'FOB',
+        old_value: '86,00', new_value: '88,20', started_at: '2026-08-27T14:01:55',
+      }],
+    }),
+    lookup_many: (p) => {
+      const asked = ((p.models as string[]) ?? []).map((m) => String(m).trim()).filter(Boolean)
+      const seen = new Set<string>(); const dupes: string[] = []; const uniq: string[] = []
+      for (const m of asked) {
+        const k = m.toUpperCase().replace(/\s+/g, '')
+        if (seen.has(k)) { dupes.push(m); continue }
+        seen.add(k); uniq.push(m)
+      }
+      const found: unknown[] = []; const missing: string[] = []
+      for (const m of uniq) {
+        const k = m.toUpperCase().replace(/\s+/g, '')
+        const hit = items.find((d) => String(d.model).toUpperCase().replace(/\s+/g, '') === k)
+        if (hit) found.push({ input: m, product: hit }); else missing.push(m)
+      }
+      return { asked: uniq.length, items: found, missing, duplicates: dupes, overflow: 0 }
+    },
+    runs: () => ({ items: [fx.run] }),
+    run_detail: () => ({
+      run: fx.run,
+      changes: [{ id: 1, model: 'MV520G1-4T0.75B', model_norm: 'MV520G14T075B',
+                  change_type: 'CELL_UPDATE', column_key: 'fob_usd', column_label: 'FOB',
+                  old_value: '86,00', new_value: '88,20' }],
+      warnings: [], schema: [],
+    }),
+    clone_now: () => ({ run: clone }),
+    set_source: (p) => ({ source_path: p.source_path }),
+  }
+
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+    const name = String(url).replace(/^api\//, '')
+    const payload = init?.body ? JSON.parse(String(init.body)) : {}
+    calls.push({ name, payload })
+    const fail = failures.get(name)
+    if (fail) return new Response(JSON.stringify({ error: fail }), { status: 500 })
+    const fn = H[name]
+    if (!fn) return new Response(JSON.stringify({ error: 'không có' }), { status: 404 })
+    return new Response(JSON.stringify(fn(payload)), { status: 200 })
+  }))
+
+  return {
+    calls,
+    last: (n) => [...calls].reverse().find((c) => c.name === n)?.payload,
+    names: () => calls.map((c) => c.name),
+    fail: (n, m) => failures.set(n, m),
+    setProducts: (l) => { items = [...l] },
+    cloneResult: (s, extra) => { clone = { status: s, ...extra } },
+  }
+}

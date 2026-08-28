@@ -1,0 +1,50 @@
+@import './tokens.css';
+@import './fonts.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+
+html, body, #root { height: 100%; }
+
+body {
+  font-family: var(--ui);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--tx);
+  background: var(--ink-0);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* Focus phải nhìn thấy rõ ở CẢ HAI nền. Bỏ outline mà không thay bằng gì là
+   cách nhanh nhất để loại người dùng bàn phím ra khỏi app. */
+:focus-visible { outline: 2px solid var(--sakura); outline-offset: 2px; border-radius: 4px; }
+:focus:not(:focus-visible) { outline: none; }
+
+::selection { background: color-mix(in srgb, var(--sakura) 35%, transparent); }
+
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+* { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--line-2); border-radius: 6px;
+  border: 2px solid transparent; background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--line-3); background-clip: padding-box; }
+
+/* Người dùng tắt hiệu ứng trong suốt thì lớp kính phải rơi về nền đặc, nếu
+   không backdrop-filter bị hệ điều hành bỏ qua và còn lại một mảng rgba nửa
+   trong suốt nằm trên nội dung. */
+@media (prefers-reduced-transparency: reduce) {
+  .search, .btn, .fsel, .dnav { background-color: var(--ink-2); }
+  .scrim { backdrop-filter: none; background: var(--ink-0); }
+}

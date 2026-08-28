@@ -1,0 +1,167 @@
+/* Hệ token Sakura, hai bảng màu.
+ *
+ * Quy tắc: mọi màu khai báo ở :root (Washi, nền sáng, mặc định);
+ * [data-theme="dark"] chỉ ĐỊNH NGHĨA LẠI token, không thêm token mới.
+ * Không component nào được viết mã màu thẳng — một mã màu cứng là một góc app
+ * không đổi theo nền, và lỗi đó chỉ hiện ra khi ai đó bật bản sáng.
+ *
+ * Bản Washi KHÔNG phải bản Sumi đảo ngược. Hồng anh đào phải đậm hẳn xuống mới
+ * đọc được trên giấy, còn lưới chân trời phải nhạt đi nếu không nó thành đường
+ * kẻ vở. Mọi màu chữ đạt WCAG AA trên bốn bề mặt thật sự có chữ:
+ * --panel-a, --panel-b, --raise, --raise-2.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* -- Washi: nền sáng (mặc định) --------------------------------------------------- */
+  --ink-0: #d5cee0;
+  --ink-1: #e6e1ee;
+  --ink-2: #f2eff7;
+  --ink-3: #ffffff;
+
+  --panel-a: #ffffff;
+  --panel-b: #f6f3fa;
+  --glass: rgba(255, 255, 255, .88);
+  --raise: #f2eff7;
+  --raise-2: #e7e2f0;
+
+  --line:   rgba(45, 20, 45, .13);
+  --line-2: rgba(45, 20, 45, .22);
+  --line-3: rgba(45, 20, 45, .36);
+
+  --tx:   #191420;
+  --tx-2: #4a4257;
+  --tx-3: #635a70;
+
+  --sakura: #b8265a;
+  --sakura-dim: rgba(184, 38, 90, .10);
+  --sakura-btn: #9c1a4a;
+  --sakura-ink: #ffffff;
+  --kin: #8a5700;
+
+  --ok:   #0c6f42;
+  --warn: #8a5700;
+  --err:  #bc2733;
+  --ok-s:   rgba(12, 111, 66, .10);
+  --warn-s: rgba(138, 87, 0, .10);
+  --err-s:  rgba(188, 39, 51, .10);
+
+  --b-tengen:  #2856c8;
+  --b-megmeet: #7538cf;
+  --b-shizuma: #086d64;
+  --b-hao:     #8a5700;
+  --b-other:   #55506b;
+
+  --glow: rgba(184, 38, 90, .10);
+  --horizon: rgba(184, 38, 90, .34);
+  --petal-o1: .34;
+  --petal-o2: .2;
+
+  --shadow: 0 18px 46px rgba(45, 20, 45, .16);
+  --inset: inset 0 1px 0 rgba(255, 255, 255, .95);
+  --sheen: rgba(255, 255, 255, .6);
+  --veil-1: rgba(213, 206, 224, .4);
+  --veil-2: rgba(213, 206, 224, .7);
+
+  /* -- Không đổi theo nền ------------------------------------------------ */
+  --ui: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --r: 9px;
+  --r-lg: 14px;
+  --ease: cubic-bezier(.22, .61, .36, 1);
+
+  /* -- Hình học trống xoay ----------------------------------------------
+   * W    bề rộng panel, DÙNG CHUNG cho cả năm
+   * H    chiều cao
+   * P    khoảng cách mắt tới panel (= bán kính R)
+   * ANG  góc giữa hai panel kề nhau
+   *
+   * **Ràng buộc bắt buộc: ANG > 2·atan(W / 2P).**
+   * Một panel rộng W cách mắt P chiếm 2·atan(W/2P) độ trong tầm nhìn. Đặt
+   * chúng gần nhau hơn con số đó thì chúng đè lên nhau. Bộ test hình học kiểm
+   * đúng bất đẳng thức này ở mọi breakpoint bên dưới.
+   *
+   * W tăng thì P phải tăng theo, không có cách nào khác. Panel 690px ở P=950
+   * chiếm 39,9 độ, vượt xa ANG 28 độ. Đẩy P lên 1700 kéo con số đó xuống 22,9.
+   *
+   * **Hệ quả phải chấp nhận:** ba panel 690px cạnh nhau ở tỉ lệ 1:1 cần ít
+   * nhất 2070px ngang. Màn hình 1400px không chứa nổi, nên hai panel bên chỉ
+   * thò ra khoảng 196px rồi tràn ra ngoài. Đó là hình dạng của một trống xoay
+   * có mặt trước lớn, không phải lỗi bố cục.
+   */
+  /* --P LUÔN đi cặp với --W, tỉ lệ P/W = RATIO trong cockpit/geometry.ts.
+     Sửa một cái mà quên cái kia là làm trôi hình học; bài test
+     'RATIO khớp tokens.css' đổ ngay để báo. */
+  --W: 760px;
+  --H: 540px;
+  --P: 1872px;
+  --ANG: 28deg;
+  --spin: 0deg;
+}
+
+/* Bản tối. Chỉ định nghĩa LẠI token, không thêm token mới.
+ *
+ * Washi ở :root chứ không phải Sumi, vì nền sáng là mặc định. Nhờ vậy khi
+ * chưa có thuộc tính data-theme nào trên thẻ <html> — tức là khoảnh khắc
+ * trước khi React chạy — trang đã hiển thị đúng nền sáng, không nháy tối. */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* -- Sumi: nền tối ---------------------------------------------------- */
+  --ink-0: #07050c;
+  --ink-1: #0f0c17;
+  --ink-2: #171325;
+  --ink-3: #211b34;
+
+  --panel-a: #181327;
+  --panel-b: #100d1b;
+  --glass: rgba(23, 19, 37, .78);
+  --raise: #1e1930;
+  --raise-2: #2a2242;
+
+  --line:   rgba(255, 175, 205, .10);
+  --line-2: rgba(255, 175, 205, .20);
+  --line-3: rgba(255, 175, 205, .36);
+
+  --tx:   #f6f0f3;
+  --tx-2: #c0b4be;
+  --tx-3: #978b9c;
+
+  --sakura: #ff6f9c;
+  --sakura-dim: rgba(255, 111, 156, .14);
+  --sakura-btn: #ff6f9c;
+  --sakura-ink: #2a0a17;
+  --kin: #e0a94e;
+
+  --ok:   #43d99a;
+  --warn: #f0b23f;
+  --err:  #ff5f6d;
+  --ok-s:   rgba(67, 217, 154, .12);
+  --warn-s: rgba(240, 178, 63, .12);
+  --err-s:  rgba(255, 95, 109, .12);
+
+  --b-tengen:   #5b8cff;
+  --b-megmeet:  #b07dff;
+  --b-shizuma:  #2fd3c4;
+  --b-hao:      #e0a94e;
+  --b-other:    #8392a6;
+
+  --glow: rgba(255, 111, 156, .16);
+  --horizon: rgba(255, 111, 156, .5);
+  --petal-o1: .5;
+  --petal-o2: .26;
+
+  --shadow: 0 22px 64px rgba(0, 0, 0, .62);
+  --inset: inset 0 1px 0 rgba(255, 175, 205, .09);
+  --sheen: rgba(255, 175, 205, .05);
+  /* Màn không hoạt động phủ MÀU, không dùng opacity. Xem drum.css. */
+  --veil-1: rgba(7, 5, 12, .34);
+  --veil-2: rgba(7, 5, 12, .62);
+}
+
+@media (max-width: 1400px) { :root { --W: 630px; --P: 1550px; } }
+@media (max-width: 1180px) { :root { --W: 540px; --P: 1350px; } }
+@media (max-height: 820px)  { :root { --H: 480px; } }
+@media (max-height: 720px)  { :root { --H: 420px; } }

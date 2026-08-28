@@ -1,0 +1,85 @@
+import { Broom } from '@phosphor-icons/react'
+import { ErrorState, Spinner } from '@/components/Bits'
+import { Empty, ListHead, LoadMore, Row } from '@/components/List'
+import { brandVar } from '@/services/brands'
+import { count, num } from '@/services/format'
+import type { Product } from '@/services/types'
+
+interface Props {
+  query: string
+  active: boolean
+  items: Product[]
+  total: number
+  loading: boolean
+  more: boolean
+  error: string | null
+  onMore: () => void
+  onOpen: (sku: number) => void
+  onClear: () => void
+}
+
+export function ResultsPanel({
+  query, active, items, total, loading, more, error, onMore, onOpen, onClear,
+}: Props) {
+  return (
+    <section className="panel">
+      <div className="panel__hd">
+        <h2 className="panel__t">Kết quả</h2>
+        <span className="panel__n">{count(total)}</span>
+        <span className="panel__sub">{query ? `khớp “${query}”` : 'chưa tìm'}</span>
+        {/* Xoá cả từ khoá lẫn bộ lọc, không chỉ xoá danh sách đang hiện. Xoá
+            mỗi danh sách mà để bộ lọc nguyên thì lần gõ sau vẫn bị nó thu hẹp,
+            và người dùng không hiểu vì sao kết quả thiếu. */}
+        {active && (
+          <button type="button" className="panel__clear" onClick={onClear}
+                  title="Xoá từ khoá và mọi bộ lọc">
+            <Broom size={13} aria-hidden="true" />
+            Xoá
+          </button>
+        )}
+      </div>
+
+      <div className="panel__bd">
+        {loading && items.length === 0 && <Spinner label="Đang tra cứu" />}
+        {error && <ErrorState message={error} />}
+
+        {!error && !loading && items.length === 0 && !active && (
+          <Empty>
+            Gõ vào ô tìm kiếm phía trên.<br />
+            Bấm một dòng để mở card chi tiết.
+          </Empty>
+        )}
+
+        {!error && !loading && items.length === 0 && active && (
+          <Empty>
+            Không có SKU nào khớp{query ? ` “${query}”` : ''}.<br />
+            Thử bớt ký tự hoặc nới bộ lọc.
+          </Empty>
+        )}
+
+        {!error && items.length > 0 && (
+          <>
+            <ListHead left="Mã" right="Giá List" />
+            <div className="lst">
+              {items.map((p) => {
+                const price = p.list_price as number | null
+                return (
+                  <Row
+                    key={p.sku_id}
+                    color={`var(${brandVar(p.brand as string)})`}
+                    title={p.model}
+                    sub={(p.product_name as string) || (p.series as string)}
+                    value={price ? num(price) : 'chưa có giá'}
+                    tone={price ? 'plain' : 'warn'}
+                    onClick={() => onOpen(p.sku_id)}
+                  />
+                )
+              })}
+            </div>
+            <LoadMore left={total - items.length} busy={more} onClick={onMore} />
+          </>
+        )}
+      </div>
+    </section>
+  )
+}
