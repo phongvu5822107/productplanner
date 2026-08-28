@@ -1,7 +1,7 @@
 """Điểm khởi chạy Product Planner.
 
 Đuôi .pyw để Windows chạy bằng pythonw.exe — không hiện cửa sổ console.
-Double-click file này, hoặc lối tắt trên Desktop do tao_shortcut.py tạo ra.
+Double-click file này, hoặc một lối tắt trên Desktop trỏ tới nó.
 """
 import sys
 from pathlib import Path

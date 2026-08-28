@@ -15,7 +15,8 @@ Chạy hoàn toàn trên máy bạn. Không cần internet, không gửi dữ li
 pip install openpyxl
 ```
 
-Muốn có lối tắt trên Desktop: `python tao_shortcut.py`
+Muốn có lối tắt trên Desktop: chuột phải `ProductPlanner.pyw` → **Gửi tới** →
+**Desktop (tạo lối tắt)**.
 
 ---
 
@@ -457,7 +458,6 @@ productplanner/
 ├── .gitignore             ← bỏ data/, node_modules, __pycache__
 ├── ProductPlanner.pyw     ← double-click để chạy
 ├── chay.py                ← bản có console, dùng khi cần xem lỗi
-├── tao_shortcut.py        ← tạo lối tắt Desktop (chạy 1 lần)
 ├── app/
 │   ├── columns.py         ← ánh xạ cột Excel, file quan trọng nhất
 │   ├── clone.py           ← đọc Excel, so sánh, ghi
