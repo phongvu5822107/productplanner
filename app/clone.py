@@ -1,0 +1,421 @@
+"""Clone sheet Master Data từ Excel sang SQLite.
+
+Nguyên tắc:
+
+1. File .xlsx CHỈ ĐƯỢC ĐỌC. Mọi lần mở đều read_only=True.
+2. Thiếu cột bắt buộc thì dừng hẳn, không ghi một phần.
+3. Không bao giờ xoá dòng — SKU rời khỏi Excel chỉ bị tắt cờ is_present.
+4. Toàn bộ một lần clone nằm trong một transaction.
+"""
+import hashlib
+import json
+import shutil
+import tempfile
+from datetime import datetime
+from pathlib import Path
+
+from . import columns as C
+from . import db as D
+
+CHUNK = 1 << 20
+NUM_PRECISION = 6   # làm tròn trước khi so, tránh nhiễu dấu phẩy động của Excel
+
+
+def now():
+    return datetime.now().isoformat(timespec="seconds")
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while True:
+            block = f.read(CHUNK)
+            if not block:
+                break
+            h.update(block)
+    return h.hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# Ép kiểu và so sánh
+# ---------------------------------------------------------------------------
+
+def coerce(value, kind):
+    """Ép giá trị ô Excel về kiểu của cột. Ô trống luôn thành None.
+
+    Phân biệt None (chưa có dữ liệu) với 0 (đã xác nhận bằng không) — hai thứ
+    khác nhau và phải giữ khác nhau suốt từ đây lên giao diện.
+    """
+    if value is None:
+        return None
+    if kind == "text":
+        s = str(value).strip()
+        return s or None
+    if isinstance(value, bool):
+        return int(value) if kind == "int" else float(value)
+    if isinstance(value, (int, float)):
+        return int(value) if kind == "int" else float(value)
+
+    s = str(value).strip().replace(" ", "")
+    if not s or s.startswith("#"):     # #REF!, #N/A, #DIV/0!
+        return None
+    s = s.replace(",", "")
+    try:
+        return int(float(s)) if kind == "int" else float(s)
+    except ValueError:
+        return None
+
+
+def to_text(value, kind):
+    """Chuỗi dùng để so sánh và lưu vào change log."""
+    if value is None:
+        return None
+    if kind in C.NUMERIC_KINDS:
+        rounded = round(float(value), NUM_PRECISION)
+        return str(int(rounded)) if kind == "int" else str(rounded)
+    return str(value)
+
+
+def row_hash(values):
+    joined = "\x1f".join("" if v is None else v for v in values)
+    return hashlib.sha1(joined.encode("utf-8")).hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# Đọc Excel
+# ---------------------------------------------------------------------------
+
+class ExcelUnavailable(RuntimeError):
+    pass
+
+
+def _open_readonly(path):
+    try:
+        import openpyxl
+    except ImportError:
+        raise ExcelUnavailable(
+            "Thiếu thư viện openpyxl. Cài bằng lệnh:  pip install openpyxl")
+
+    # Excel khoá file khi đang mở. Copy ra chỗ tạm rồi đọc bản copy.
+    try:
+        return openpyxl.load_workbook(str(path), read_only=True, data_only=True), None
+    except (PermissionError, OSError):
+        tmp = Path(tempfile.mkdtemp()) / Path(path).name
+        shutil.copy2(str(path), str(tmp))
+        return openpyxl.load_workbook(str(tmp), read_only=True, data_only=True), tmp
+
+
+def read_sheet(path):
+    """Đọc Master Data. Trả về (header_map, danh sách dòng, tham số dòng 2).
+
+    Không bao giờ ghi vào file nguồn.
+    """
+    wb, tmp = _open_readonly(path)
+    try:
+        if C.SHEET_NAME not in wb.sheetnames:
+            raise RuntimeError(f"File không có sheet '{C.SHEET_NAME}'")
+        ws = wb[C.SHEET_NAME]
+
+        header_row = []
+        params = {}
+        data_rows = []
+
+        for idx, row in enumerate(ws.iter_rows(values_only=True), start=1):
+            if idx == C.ROW_PARAMS:
+                params = {i: v for i, v in enumerate(row, start=1) if v is not None}
+            elif idx == C.ROW_HEADER:
+                header_row = list(row)
+            elif idx >= C.ROW_DATA_START:
+                if any(v is not None and str(v).strip() for v in row):
+                    data_rows.append((idx, list(row)))
+
+        return C.map_headers(header_row), data_rows, params
+    finally:
+        wb.close()
+        if tmp:
+            shutil.rmtree(tmp.parent, ignore_errors=True)
+
+
+# ---------------------------------------------------------------------------
+# Ghi log
+# ---------------------------------------------------------------------------
+
+def _start_run(conn, path, trigger, stat=None, digest=None):
+    cur = conn.execute(
+        "INSERT INTO sync_runs(started_at, trigger, source_path, source_mtime, "
+        "source_size, source_sha256, status) VALUES(?,?,?,?,?,?,'RUNNING')",
+        (now(), trigger, str(path),
+         stat.st_mtime if stat else None,
+         stat.st_size if stat else None,
+         digest))
+    return cur.lastrowid
+
+
+def _finish_run(conn, run_id, status, counts=None, note=None, error=None):
+    counts = counts or {}
+    conn.execute(
+        "UPDATE sync_runs SET finished_at=?, status=?, rows_read=?, rows_new=?, "
+        "rows_changed=?, rows_gone=?, rows_returned=?, cells_changed=?, note=?, "
+        "error=? WHERE run_id=?",
+        (now(), status,
+         counts.get("rows_read", 0), counts.get("rows_new", 0),
+         counts.get("rows_changed", 0), counts.get("rows_gone", 0),
+         counts.get("rows_returned", 0), counts.get("cells_changed", 0),
+         note, error, run_id))
+    conn.commit()
+    return dict(conn.execute("SELECT * FROM sync_runs WHERE run_id=?",
+                             (run_id,)).fetchone())
+
+
+def _log_schema(conn, run_id, header_map):
+    rows = []
+    for key, idx in header_map.resolved.items():
+        rows.append((run_id, idx, header_map.headers.get(idx), key, "MAPPED"))
+    for idx, text in header_map.extra:
+        rows.append((run_id, idx, text, None, "EXTRA"))
+    for key in header_map.missing:
+        rows.append((run_id, None, C.CORE_BY_KEY[key].label, key, "MISSING_CORE"))
+    for idx, text in header_map.duplicates:
+        rows.append((run_id, idx, text, None, "DUPLICATE_HEADER"))
+    conn.executemany(
+        "INSERT INTO schema_log(run_id, position, header_text, mapped_to, status) "
+        "VALUES(?,?,?,?,?)", rows)
+
+
+def _header_changed(conn, run_id, header_map):
+    """Header lần này có khác lần chạy OK gần nhất không."""
+    prev = conn.execute(
+        "SELECT run_id FROM sync_runs WHERE status='OK' AND run_id < ? "
+        "ORDER BY run_id DESC LIMIT 1", (run_id,)).fetchone()
+    if not prev:
+        return True
+    old = conn.execute(
+        "SELECT position, header_text FROM schema_log WHERE run_id=? ORDER BY position",
+        (prev["run_id"],)).fetchall()
+    if not old:
+        return True
+    old_set = {(r["position"], r["header_text"]) for r in old}
+    new_set = set(header_map.headers.items())
+    return old_set != new_set
+
+
+def _warn(conn, run_id, kind, model, excel_row, detail):
+    conn.execute(
+        "INSERT INTO run_warnings(run_id, kind, model, excel_row, detail) "
+        "VALUES(?,?,?,?,?)", (run_id, kind, model, excel_row, detail))
+
+
+def _change(conn, run_id, sku_id, model_norm, key, label, old, new, kind):
+    conn.execute(
+        "INSERT INTO cell_changes(run_id, sku_id, model_norm, column_key, "
+        "column_label, old_value, new_value, change_type, changed_at) "
+        "VALUES(?,?,?,?,?,?,?,?,?)",
+        (run_id, sku_id, model_norm, key, label, old, new, kind, now()))
+
+
+# ---------------------------------------------------------------------------
+# Luồng chính
+# ---------------------------------------------------------------------------
+
+def run(conn, source_path=None, trigger="manual", force=False):
+    """Chạy một lần clone. Trả về dict của dòng sync_runs.
+
+    force=True bỏ qua kiểm tra hash — dùng khi cần clone lại dù file không đổi.
+    """
+    source_path = source_path or D.get_setting(conn, "source_path")
+    if not source_path:
+        run_id = _start_run(conn, "", trigger)
+        return _finish_run(conn, run_id, "FAILED",
+                           error="Chưa cấu hình đường dẫn file Excel")
+
+    path = Path(source_path)
+    if not path.exists():
+        run_id = _start_run(conn, path, trigger)
+        return _finish_run(conn, run_id, "FAILED",
+                           error=f"Không tìm thấy file: {path}")
+
+    stat = path.stat()
+    digest = sha256_file(path)
+    run_id = _start_run(conn, path, trigger, stat, digest)
+
+    if not force:
+        prev = conn.execute(
+            "SELECT source_sha256 FROM sync_runs WHERE status='OK' AND run_id<? "
+            "ORDER BY run_id DESC LIMIT 1", (run_id,)).fetchone()
+        if prev and prev["source_sha256"] == digest:
+            return _finish_run(conn, run_id, "SKIPPED", note="File không đổi")
+
+    try:
+        header_map, data_rows, params = read_sheet(path)
+    except ExcelUnavailable as exc:
+        return _finish_run(conn, run_id, "FAILED", error=str(exc))
+    except Exception as exc:                                  # noqa: BLE001
+        return _finish_run(conn, run_id, "FAILED", error=f"{type(exc).__name__}: {exc}")
+
+    if _header_changed(conn, run_id, header_map):
+        _log_schema(conn, run_id, header_map)
+
+    if header_map.blocking:
+        note = ("Thiếu cột bắt buộc: " + ", ".join(header_map.blocking)
+                + ". Không ghi gì để tránh mất dữ liệu.")
+        return _finish_run(conn, run_id, "NEEDS_REVIEW", note=note)
+
+    try:
+        counts = _apply(conn, run_id, header_map, data_rows)
+    except Exception as exc:                                  # noqa: BLE001
+        conn.rollback()
+        return _finish_run(conn, run_id, "FAILED", error=f"{type(exc).__name__}: {exc}")
+
+    _save_params(conn, params)
+    D.set_setting(conn, "source_path", str(path))
+    D.set_setting(conn, "last_clone_at", now())
+
+    note = header_map.summary()
+    if header_map.missing:
+        note = "Thiếu cột: " + ", ".join(header_map.missing) + ". " + note
+    return _finish_run(conn, run_id, "OK", counts, note=note)
+
+
+def _apply(conn, run_id, header_map, data_rows):
+    counts = dict(rows_read=0, rows_new=0, rows_changed=0,
+                  rows_gone=0, rows_returned=0, cells_changed=0)
+
+    existing = {r["model_norm"]: r for r in
+                conn.execute("SELECT * FROM products").fetchall()}
+    seen = {}
+
+    for excel_row, values in data_rows:
+        def cell(idx):
+            return values[idx - 1] if 0 < idx <= len(values) else None
+
+        model_idx = header_map.resolved.get("model")
+        model_raw = cell(model_idx) if model_idx else None
+        model = None if model_raw is None else str(model_raw).strip()
+        if not model:
+            _warn(conn, run_id, "EMPTY_MODEL", None, excel_row, "Dòng không có Model")
+            continue
+
+        model_norm = D.normalize_model(model)
+        if model_norm in seen:
+            _warn(conn, run_id, "DUP_MODEL", model, excel_row,
+                  f"Trùng với dòng {seen[model_norm]}, dòng này bị bỏ qua")
+            continue
+        seen[model_norm] = excel_row
+        counts["rows_read"] += 1
+
+        # Giá trị các cột lõi, dạng chuỗi đã chuẩn hoá để so sánh
+        current = {}
+        for col in C.CORE:
+            idx = header_map.resolved.get(col.key)
+            current[col.key] = to_text(coerce(cell(idx), col.kind), col.kind) if idx else None
+        current["model"] = model
+
+        extra = {}
+        for idx, label in header_map.extra:
+            value = coerce(cell(idx), "text")
+            if value is not None:
+                extra[label] = value
+        extra_text = json.dumps(extra, ensure_ascii=False, sort_keys=True) if extra else None
+
+        digest = row_hash([current[k] for k in C.CORE_KEYS] + [extra_text or ""])
+        old = existing.get(model_norm)
+
+        if old is None:
+            sku_id = _insert(conn, run_id, model_norm, current, extra_text,
+                             digest, excel_row)
+            counts["rows_new"] += 1
+            for col in C.CORE:
+                if current[col.key] is not None:
+                    _change(conn, run_id, sku_id, model_norm, col.key, col.label,
+                            None, current[col.key], "NEW_SKU")
+                    counts["cells_changed"] += 1
+            continue
+
+        sku_id = old["sku_id"]
+        returned = not old["is_present"]
+        if returned:
+            counts["rows_returned"] += 1
+            _change(conn, run_id, sku_id, model_norm, None, None, "0", "1", "RETURNED")
+
+        if old["row_hash"] == digest and not returned:
+            conn.execute("UPDATE products SET last_seen_run=? WHERE sku_id=?",
+                         (run_id, sku_id))
+            continue
+
+        diffs = []
+        for col in C.CORE:
+            before = to_text(old[col.key], col.kind)
+            after = current[col.key]
+            if before != after:
+                diffs.append((col, before, after))
+        if to_text(old["extra"], "text") != to_text(extra_text, "text"):
+            diffs.append((None, old["extra"], extra_text))
+
+        for col, before, after in diffs:
+            _change(conn, run_id, sku_id, model_norm,
+                    col.key if col else "extra",
+                    col.label if col else "(cột ngoài danh sách)",
+                    before, after, "CELL_UPDATE")
+        counts["cells_changed"] += len(diffs)
+        if diffs:
+            counts["rows_changed"] += 1
+
+        _update(conn, run_id, sku_id, current, extra_text, digest, excel_row)
+
+    gone = [r for norm, r in existing.items()
+            if norm not in seen and r["is_present"]]
+    for row in gone:
+        conn.execute(
+            "UPDATE products SET is_present=0, updated_at=? WHERE sku_id=?",
+            (now(), row["sku_id"]))
+        _change(conn, run_id, row["sku_id"], row["model_norm"],
+                None, None, "1", "0", "GONE")
+    counts["rows_gone"] = len(gone)
+
+    conn.commit()
+    return counts
+
+
+def _typed(current):
+    """Chuyển chuỗi so sánh về đúng kiểu để lưu vào cột SQLite."""
+    out = {}
+    for col in C.CORE:
+        value = current[col.key]
+        if value is None:
+            out[col.key] = None
+        elif col.kind == "int":
+            out[col.key] = int(float(value))
+        elif col.kind == "num":
+            out[col.key] = float(value)
+        else:
+            out[col.key] = value
+    return out
+
+
+def _insert(conn, run_id, model_norm, current, extra_text, digest, excel_row):
+    typed = _typed(current)
+    keys = list(typed.keys())
+    sql = (f"INSERT INTO products(model_norm, {', '.join(keys)}, extra, row_hash, "
+           "excel_row, first_seen_run, last_seen_run, is_present, created_at, updated_at) "
+           f"VALUES(?, {', '.join('?' * len(keys))}, ?, ?, ?, ?, ?, 1, ?, ?)")
+    stamp = now()
+    cur = conn.execute(sql, [model_norm] + [typed[k] for k in keys]
+                       + [extra_text, digest, excel_row, run_id, run_id, stamp, stamp])
+    return cur.lastrowid
+
+
+def _update(conn, run_id, sku_id, current, extra_text, digest, excel_row):
+    typed = _typed(current)
+    keys = list(typed.keys())
+    sql = (f"UPDATE products SET {', '.join(k + ' = ?' for k in keys)}, "
+           "extra=?, row_hash=?, excel_row=?, last_seen_run=?, is_present=1, "
+           "updated_at=? WHERE sku_id=?")
+    conn.execute(sql, [typed[k] for k in keys]
+                 + [extra_text, digest, excel_row, run_id, now(), sku_id])
+
+
+def _save_params(conn, params):
+    """Dòng 2 chứa tỷ giá và các mức % chiết khấu. Lưu riêng, không vào products."""
+    for idx, value in params.items():
+        D.set_setting(conn, f"excel_param.col{idx}", value)
+    conn.commit()

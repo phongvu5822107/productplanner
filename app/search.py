@@ -1,0 +1,228 @@
+"""Quick search và lọc trên bảng products.
+
+Dùng FTS5 nếu SQLite có, không thì hạ xuống LIKE. Ở 1.600 dòng khác biệt không
+cảm nhận được; FTS5 chỉ đáng kể khi danh mục lên hàng chục nghìn.
+"""
+import json
+
+from . import columns as C
+from . import db as D
+
+MAX_LIMIT = 500
+
+# Tra nhiều mã một lần. Chặn ở 500 vì một danh sách dài hơn thế gần như chắc
+# chắn là dán nhầm cả cột Excel chứ không phải một yêu cầu báo giá thật.
+MAX_LOOKUP = 500
+
+# SQLite mặc định chỉ nhận 999 tham số cho một câu lệnh. Chia nhỏ để một danh
+# sách 500 mã không làm vỡ truy vấn.
+_CHUNK = 400
+
+
+def _fts_query(text):
+    """Chuyển chuỗi người dùng gõ thành truy vấn FTS5 an toàn.
+
+    Mọi token thành tiền tố (`abc*`) để gõ tới đâu lọc tới đó. Ký tự đặc biệt
+    của FTS5 bị loại bỏ thay vì escape — người dùng không gõ cú pháp FTS.
+    """
+    tokens = []
+    for raw in text.split():
+        clean = "".join(ch for ch in raw if ch.isalnum() or ch in "-_/.")
+        if clean:
+            tokens.append(f'"{clean}"*')
+    return " AND ".join(tokens)
+
+
+def _filters(f):
+    where, args = [], []
+    if f.get("brand"):
+        where.append("p.brand = ?")
+        args.append(f["brand"])
+    if f.get("category"):
+        where.append("p.category = ?")
+        args.append(f["category"])
+    if f.get("series"):
+        where.append("p.series = ?")
+        args.append(f["series"])
+
+    presence = f.get("presence", "present")
+    if presence == "present":
+        where.append("p.is_present = 1")
+    elif presence == "gone":
+        where.append("p.is_present = 0")
+
+    if f.get("has"):
+        key = f["has"]
+        if key in C.CORE_BY_KEY:
+            where.append(f'p."{key}" IS NOT NULL')
+    if f.get("missing"):
+        key = f["missing"]
+        if key in C.CORE_BY_KEY:
+            where.append(f'p."{key}" IS NULL')
+    return where, args
+
+
+TIEBREAK = "p.model COLLATE NOCASE ASC"
+
+
+def _order_sql(order, direction, has_fts):
+    """Dựng mệnh đề ORDER BY từ khoá do người dùng chọn.
+
+    Ba việc xảy ra ở đây, không việc nào bỏ được:
+
+    1. **Whitelist.** Khoá sắp xếp bị nội suy thẳng vào SQL vì SQLite không cho
+       tham số hoá tên cột. Chỉ khoá có trong CORE_BY_KEY mới đi tiếp; mọi thứ
+       khác rơi về mặc định. Chiều chỉ nhận đúng hai chuỗi.
+
+    2. **Ô trống xuống cuối.** Khoảng hai phần ba trong 55 cột trống ở mỗi SKU.
+       Theo mặc định SQL, sắp xếp fob_usd tăng dần đổ đầy trang đầu bằng dòng
+       trống — đúng SQL nhưng vô dụng. Khoá phụ `IS NULL OR = ''` đứng trước
+       đẩy chúng xuống cuối ở cả hai chiều.
+
+    3. **Khoá phá hoà.** Luôn kết thúc bằng p.model. Thiếu nó, hai dòng cùng giá
+       trị có thể đổi chỗ giữa các lần LIMIT/OFFSET, sinh dòng lặp khi Tải thêm.
+    """
+    dirn = "DESC" if str(direction).lower() == "desc" else "ASC"
+
+    if order == "relevance" and has_fts:
+        return f"bm25(products_fts) {dirn}, {TIEBREAK}"
+    if order == "recent":
+        return f"p.updated_at {dirn}, {TIEBREAK}"
+
+    col = C.CORE_BY_KEY.get(order)
+    if col is None:
+        return TIEBREAK
+
+    quoted = f'p."{col.key}"'
+    empty_last = f"({quoted} IS NULL OR {quoted} = '') ASC"
+    value = quoted if col.kind in C.NUMERIC_KINDS else f"{quoted} COLLATE NOCASE"
+    if col.key == "model":
+        return f"{quoted} COLLATE NOCASE {dirn}"
+    return f"{empty_last}, {value} {dirn}, {TIEBREAK}"
+
+
+def search(conn, query="", filters=None, limit=100, offset=0,
+           order="model", direction="asc"):
+    filters = filters or {}
+    limit = max(1, min(int(limit), MAX_LIMIT))
+    where, args = _filters(filters)
+
+    query = (query or "").strip()
+    join = ""
+    has_fts = False
+
+    if query:
+        if D.has_fts5(conn):
+            expr = _fts_query(query)
+            if expr:
+                join = "JOIN products_fts f ON f.rowid = p.sku_id"
+                where.append("products_fts MATCH ?")
+                args.append(expr)
+                has_fts = True
+        else:
+            like = f"%{query}%"
+            cols = " OR ".join(f'p."{k}" LIKE ?' for k in C.SEARCH_KEYS)
+            where.append(f"({cols})")
+            args.extend([like] * len(C.SEARCH_KEYS))
+
+    order_sql = _order_sql(order, direction, has_fts)
+
+    clause = ("WHERE " + " AND ".join(where)) if where else ""
+    total = conn.execute(
+        f"SELECT COUNT(*) c FROM products p {join} {clause}", args).fetchone()["c"]
+    rows = conn.execute(
+        f"SELECT p.* FROM products p {join} {clause} "
+        f"ORDER BY {order_sql} LIMIT ? OFFSET ?", args + [limit, offset]).fetchall()
+
+    return {"total": total, "limit": limit, "offset": offset,
+            "order": order, "direction": "desc" if str(direction).lower() == "desc" else "asc",
+            "items": [_shape(r) for r in rows]}
+
+
+def _shape(row):
+    item = {k: row[k] for k in row.keys() if k != "extra"}
+    item["extra"] = json.loads(row["extra"]) if row["extra"] else {}
+    return item
+
+
+def get(conn, sku_id):
+    row = conn.execute("SELECT * FROM products WHERE sku_id = ?", (sku_id,)).fetchone()
+    return _shape(row) if row else None
+
+
+def get_by_model(conn, model):
+    row = conn.execute("SELECT * FROM products WHERE model_norm = ?",
+                       (D.normalize_model(model),)).fetchone()
+    return _shape(row) if row else None
+
+
+def lookup_many(conn, models):
+    """Tra nhiều mã cùng lúc, giữ nguyên thứ tự người dùng nhập.
+
+    Thiết kế xoay quanh một điều: người dùng dán danh sách này từ một yêu cầu
+    báo giá, và thứ họ cần biết trước tiên là **mã nào KHÔNG có**. Nên hàm trả
+    về cả ba nhóm chứ không chỉ nhóm tìm thấy:
+
+    - `items`   tìm thấy, theo đúng thứ tự đã nhập để đối chiếu với danh sách gốc
+    - `missing` không có trong danh mục, kèm nguyên văn người dùng gõ
+    - `duplicates` mã lặp trong chính danh sách nhập
+
+    Đối chiếu bằng `model_norm` nên dán từ Excel với thừa khoảng trắng, sai hoa
+    thường, hay có dấu tiếng Việt đều khớp.
+    """
+    seen, cleaned, dupes = set(), [], []
+    for raw in (models or []):
+        # Bỏ None trước khi str(): str(None) ra chuỗi "None" và nó sẽ được tra
+        # như một mã thật, rồi báo "không tìm thấy None" cho người dùng.
+        if raw is None:
+            continue
+        original = str(raw).strip()
+        norm = D.normalize_model(original)
+        if not norm:
+            continue
+        if norm in seen:
+            dupes.append(original)
+            continue
+        seen.add(norm)
+        cleaned.append((original, norm))
+
+    overflow = max(0, len(cleaned) - MAX_LOOKUP)
+    cleaned = cleaned[:MAX_LOOKUP]
+
+    found = {}
+    keys = [n for _, n in cleaned]
+    for i in range(0, len(keys), _CHUNK):
+        chunk = keys[i:i + _CHUNK]
+        holes = ",".join("?" * len(chunk))
+        for row in conn.execute(
+                f"SELECT * FROM products WHERE model_norm IN ({holes})", chunk):
+            found[row["model_norm"]] = _shape(row)
+
+    items, missing = [], []
+    for original, norm in cleaned:
+        hit = found.get(norm)
+        if hit:
+            items.append({"input": original, "product": hit})
+        else:
+            missing.append(original)
+
+    return {
+        "asked": len(cleaned),
+        "items": items,
+        "missing": missing,
+        "duplicates": dupes,
+        "overflow": overflow,
+    }
+
+
+def facets(conn):
+    """Giá trị có thật trong dữ liệu, để dựng các ô lọc."""
+    def distinct(col):
+        rows = conn.execute(
+            f'SELECT "{col}" v, COUNT(*) n FROM products WHERE "{col}" IS NOT NULL '
+            f'GROUP BY "{col}" ORDER BY n DESC', ()).fetchall()
+        return [{"value": r["v"], "count": r["n"]} for r in rows]
+
+    return {"brand": distinct("brand"),
+            "category": distinct("category"),
+            "series": distinct("series")}

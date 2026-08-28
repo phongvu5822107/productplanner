@@ -1,0 +1,297 @@
+"""Ánh xạ header của sheet Master Data sang tên kỹ thuật ổn định.
+
+Đây là file quan trọng nhất của tool. Excel là cơ sở dữ liệu chính và nó sẽ
+còn đổi — từ 29 cột (đầu 2026) lên 55 cột (tháng 8/2026). Thiết kế ở đây cho
+phép Excel thêm cột tự do mà tool không vỡ, đồng thời giữ một tập tên kỹ thuật
+đứng yên để các tính năng sau này (tồn kho, vận chuyển, báo giá) bám vào.
+
+Quy tắc:
+
+- Cột CÓ trong CORE  → đi vào cột riêng của bảng products
+- Cột KHÔNG có trong CORE → đi vào products.extra dạng JSON, vẫn tra cứu được
+- Cột CORE bị thiếu trong Excel → clone dừng lại và báo, không ghi một phần
+
+So khớp theo TÊN (đã chuẩn hoá khoảng trắng/xuống dòng), trừ 16 cột phân quyền
+chiết khấu phải so theo VỊ TRÍ vì Excel dùng lặp lại đúng bốn tiêu đề
+TBP/BUH/GDKD/TGD cho hai khối khác nhau.
+"""
+import re
+
+# Bố cục sheet Master Data
+ROW_BLOCK_TITLE = 1   # tiêu đề khối: "Các kênh phân phối", "Lợi nhuận phân quyền..."
+ROW_PARAMS = 2        # tham số: tỷ giá ở W2, các mức % ở AH2..AQ2 và AV2..AY2
+ROW_HEADER = 3        # tên cột
+ROW_DATA_START = 4    # dữ liệu bắt đầu
+
+SHEET_NAME = "Master Data"
+
+
+def norm_header(value):
+    """Chuẩn hoá tiêu đề cột để so khớp: gộp mọi khoảng trắng, bỏ hai đầu, thường hoá.
+
+    Excel có xuống dòng ngay trong tiêu đề ("% Chi phí vận chuyển\\n(từ kho...").
+    Người dùng cũng hay thêm/bớt một dấu cách. Cả hai không được coi là đổi cột.
+    """
+    if value is None:
+        return ""
+    return re.sub(r"\s+", " ", str(value)).strip().lower()
+
+
+def col_letter_to_index(letters):
+    """'A' -> 1, 'AA' -> 27. Dùng cho các cột so khớp theo vị trí."""
+    n = 0
+    for ch in letters.upper():
+        n = n * 26 + (ord(ch) - 64)
+    return n
+
+
+# ---------------------------------------------------------------------------
+# 36 cột lõi — (column_key, tiêu đề trong Excel, kiểu, cột cố định hay không)
+#
+# kind: "text" giữ nguyên chuỗi | "num" số thực | "int" số nguyên
+# col_letter: nếu có, so khớp theo VỊ TRÍ thay vì theo tên (xem docstring)
+# ---------------------------------------------------------------------------
+
+_CORE = [
+    # Định danh và mô tả
+    ("brand",              "Hãng",                            "text", None),
+    ("category",           "Nhóm sản phẩm",                   "text", None),
+    ("series",             "Series",                          "text", None),
+    ("product_name",       "Sản phẩm",                        "text", None),
+    ("model",              "Model",                           "text", None),
+    ("description",        "Mô tả",                           "text", None),
+    ("specs",              "Thông số",                        "text", None),
+    ("note",               "Ghi chú",                         "text", None),
+
+    # Logistics — nền cho tính năng kho vận sau này
+    ("weight_box_kg",      "Trọng lượng bao gồm hộp (kg)",    "num",  None),
+    ("box_l_cm",           "Chiều dài hộp (cm)",              "num",  None),
+    ("box_w_cm",           "Chiều rộng hộp (cm)",             "num",  None),
+    ("box_h_cm",           "Chiều cao hộp (cm)",              "num",  None),
+    ("pack_qty",           "Quy cách đóng gói (pcs)",         "int",  None),
+    ("weight_carton_kg",   "Trọng lượng kiện hàng (kg)",      "num",  None),
+    ("carton_l_cm",        "Chiều dài kiện hàng (cm)",        "num",  None),
+    ("carton_w_cm",        "Chiều rộng kiện hàng (cm)",       "num",  None),
+    ("carton_h_cm",        "Chiều cao kiện hàng (cm)",        "num",  None),
+
+    # Tài liệu
+    ("catalogue",          "Catalogue",                       "text", None),
+    ("image",              "Hình ảnh",                        "text", None),
+
+    # Giá — Excel đã tính sẵn, tool không tính lại
+    ("fob_usd",            "FOB",                             "num",  None),
+    ("pct_import",         "Chi phí nhập khẩu",               "num",  None),
+    ("price_nk_usd",       "Giá NK",                          "num",  None),
+    ("price_nk_vnd",       "Giá NK (VND)",                    "num",  None),
+    ("cost_vnd",           "Giá vốn (VND) (Giá cost + chi phí bán hàng)", "num", None),
+    ("list_price",         "Giá List",                        "num",  None),
+
+    # Bậc giá theo kênh phân phối
+    ("price_retail",       "Bán Lẻ",                          "num",  None),
+    ("price_oem",          "OEM",                             "num",  None),
+    ("price_dealer",       "Đại lý",                          "num",  None),
+    ("price_panel",        "Tủ Bảng",                         "num",  None),
+    ("bonus_quarter",      "Thưởng Quý (chỉ Đại Lý)",         "num",  None),
+    ("bonus_year",         "Thưởng Năm (chỉ Đại Lý)",         "num",  None),
+
+    # Lợi nhuận phân quyền — kênh Tủ Bảng (khối AN..AU, tiêu đề khối ở AQ1)
+    ("profit_panel_tbp",       "TBP",    "num", "AN"),
+    ("profit_panel_buh",       "BUH",    "num", "AO"),
+    ("profit_panel_gdkd",      "GDKD",   "num", "AP"),
+    ("profit_panel_tgd",       "TGD",    "num", "AQ"),
+    ("pct_profit_panel_tbp",   "% TBP",  "num", "AR"),
+    ("pct_profit_panel_buh",   "% BUH",  "num", "AS"),
+    ("pct_profit_panel_gdkd",  "% GDKD", "num", "AT"),
+    ("pct_profit_panel_tgd",   "% TGD",  "num", "AU"),
+
+    # Lợi nhuận phân quyền — kênh Đại Lý (khối AV..BC, tiêu đề khối ở AX1)
+    ("profit_dealer_tbp",      "TBP",    "num", "AV"),
+    ("profit_dealer_buh",      "BUH",    "num", "AW"),
+    ("profit_dealer_gdkd",     "GDKD",   "num", "AX"),
+    ("profit_dealer_tgd",      "TGD",    "num", "AY"),
+    ("pct_profit_dealer_tbp",  "% TBP",  "num", "AZ"),
+    ("pct_profit_dealer_buh",  "% BUH",  "num", "BA"),
+    ("pct_profit_dealer_gdkd", "% GDKD", "num", "BB"),
+    ("pct_profit_dealer_tgd",  "% TGD",  "num", "BC"),
+]
+
+
+class Column:
+    __slots__ = ("key", "label", "kind", "col_index", "by_position")
+
+    def __init__(self, key, label, kind, col_letter):
+        self.key = key
+        self.label = label
+        self.kind = kind
+        self.by_position = col_letter is not None
+        self.col_index = col_letter_to_index(col_letter) if col_letter else None
+
+    def __repr__(self):
+        return f"<Column {self.key}>"
+
+
+CORE = [Column(k, lbl, kind, letter) for k, lbl, kind, letter in _CORE]
+CORE_BY_KEY = {c.key: c for c in CORE}
+CORE_KEYS = [c.key for c in CORE]
+
+# Cột bắt buộc phải có, thiếu là dừng clone. Không phải mọi cột lõi đều nằm đây:
+# một cột giá biến mất là chuyện đáng báo nhưng vẫn clone được; mất Model thì
+# không còn gì để đối chiếu.
+REQUIRED_KEYS = ["brand", "model"]
+
+NUMERIC_KINDS = {"num", "int"}
+
+# Cột dùng cho tìm kiếm toàn văn
+SEARCH_KEYS = ["model", "product_name", "description", "specs",
+               "series", "brand", "category"]
+
+# Cột hiển thị mặc định trên bảng kết quả
+DEFAULT_TABLE_KEYS = ["model", "brand", "category", "product_name",
+                      "fob_usd", "list_price"]
+
+# Nhóm hiển thị trong panel chi tiết
+GROUPS = [
+    ("Định danh", ["brand", "category", "series", "product_name", "model"]),
+    ("Mô tả", ["description", "specs", "note"]),
+    ("Đóng gói", ["weight_box_kg", "box_l_cm", "box_w_cm", "box_h_cm", "pack_qty",
+                  "weight_carton_kg", "carton_l_cm", "carton_w_cm", "carton_h_cm"]),
+    ("Tài liệu", ["catalogue", "image"]),
+    ("Giá nhập", ["fob_usd", "pct_import", "price_nk_usd", "price_nk_vnd", "cost_vnd"]),
+    ("Giá bán", ["list_price", "price_retail", "price_oem", "price_dealer",
+                 "price_panel", "bonus_quarter", "bonus_year"]),
+    ("Phân quyền — Tủ Bảng", ["profit_panel_tbp", "profit_panel_buh",
+                              "profit_panel_gdkd", "profit_panel_tgd",
+                              "pct_profit_panel_tbp", "pct_profit_panel_buh",
+                              "pct_profit_panel_gdkd", "pct_profit_panel_tgd"]),
+    ("Phân quyền — Đại Lý", ["profit_dealer_tbp", "profit_dealer_buh",
+                             "profit_dealer_gdkd", "profit_dealer_tgd",
+                             "pct_profit_dealer_tbp", "pct_profit_dealer_buh",
+                             "pct_profit_dealer_gdkd", "pct_profit_dealer_tgd"]),
+]
+
+
+# ---------------------------------------------------------------------------
+# Nhãn đầy đủ và preset — dùng cho bộ chọn cột của bảng tra cứu
+# ---------------------------------------------------------------------------
+
+def _build_full_labels():
+    """Nhãn phân biệt được cho 16 cột phân quyền dùng lặp đúng bốn tiêu đề.
+
+    Excel đặt `TBP`, `BUH`, `GDKD`, `TGD` (và bốn bản `%`) cho cả hai khối Tủ
+    Bảng và Đại Lý. Trong Excel người ta phân biệt bằng vị trí; trong một bộ
+    chọn cột dạng danh sách thì không còn vị trí nào để dựa vào, nên tám cặp
+    trùng tên phải mang tiền tố nhóm.
+    """
+    counts = {}
+    for c in CORE:
+        counts[c.label] = counts.get(c.label, 0) + 1
+
+    group_of = {}
+    for title, keys in GROUPS:
+        short = title.split("—")[-1].strip()
+        for k in keys:
+            group_of[k] = short
+
+    full = {}
+    for c in CORE:
+        if counts[c.label] > 1 and c.key in group_of:
+            full[c.key] = f"{group_of[c.key]} · {c.label}"
+        else:
+            full[c.key] = c.label
+    return full
+
+
+FULL_LABELS = _build_full_labels()
+
+# Preset cho bộ chọn cột. Dùng lại đúng GROUPS để không sinh ra một nguồn sự
+# thật thứ hai; `model` luôn được ghim đầu vì đó là cột sticky và là danh tính
+# của dòng — một bảng không có Model thì không tra ngược về Excel được.
+PRESETS = [
+    {"title": title,
+     "keys": ["model"] + [k for k in keys if k != "model"]}
+    for title, keys in GROUPS
+]
+
+# Cột không bao giờ được bỏ khỏi bảng
+PINNED_TABLE_KEYS = ["model"]
+
+
+class HeaderMap:
+    """Kết quả đối chiếu header thật của Excel với bảng ánh xạ.
+
+    - resolved:  {column_key: chỉ số cột (1-based)}
+    - extra:     [(chỉ số cột, tiêu đề gốc)] — sẽ vào products.extra
+    - missing:   [column_key] — cột lõi không tìm thấy
+    - duplicates:[(chỉ số cột, tiêu đề gốc)] — tiêu đề lặp mà không so theo vị trí
+    """
+
+    def __init__(self, resolved, extra, missing, duplicates, headers):
+        self.resolved = resolved
+        self.extra = extra
+        self.missing = missing
+        self.duplicates = duplicates
+        self.headers = headers
+
+    @property
+    def blocking(self):
+        """Thiếu cột bắt buộc thì clone phải dừng, không ghi gì."""
+        return [k for k in self.missing if k in REQUIRED_KEYS]
+
+    def summary(self):
+        parts = []
+        if self.missing:
+            parts.append("thiếu " + ", ".join(self.missing))
+        if self.extra:
+            parts.append(f"{len(self.extra)} cột lạ → extra")
+        if self.duplicates:
+            parts.append(f"{len(self.duplicates)} tiêu đề lặp")
+        return "; ".join(parts) or "khớp hoàn toàn"
+
+
+def map_headers(header_row):
+    """Đối chiếu một dòng tiêu đề thật với bảng ánh xạ.
+
+    header_row: list giá trị ô của dòng ROW_HEADER, theo thứ tự cột (index 0 = cột A).
+    """
+    headers = {}          # chỉ số cột (1-based) -> tiêu đề gốc
+    for i, value in enumerate(header_row, start=1):
+        if value is not None and str(value).strip():
+            headers[i] = str(value).strip()
+
+    resolved = {}
+    used_indexes = set()
+
+    # Vòng 1 — các cột so khớp theo VỊ TRÍ. Chạy trước để giữ chỗ, tránh vòng 2
+    # so theo tên vớ phải chúng.
+    for col in CORE:
+        if not col.by_position:
+            continue
+        idx = col.col_index
+        if idx in headers and norm_header(headers[idx]) == norm_header(col.label):
+            resolved[col.key] = idx
+            used_indexes.add(idx)
+
+    # Vòng 2 — so khớp theo TÊN.
+    by_name = {}
+    for idx, text in headers.items():
+        if idx in used_indexes:
+            continue
+        by_name.setdefault(norm_header(text), []).append(idx)
+
+    duplicates = []
+    for col in CORE:
+        if col.by_position or col.key in resolved:
+            continue
+        found = by_name.get(norm_header(col.label))
+        if found:
+            resolved[col.key] = found[0]
+            used_indexes.add(found[0])
+            for extra_idx in found[1:]:
+                duplicates.append((extra_idx, headers[extra_idx]))
+
+    missing = [c.key for c in CORE if c.key not in resolved]
+    dup_indexes = {i for i, _ in duplicates}
+    extra = [(i, headers[i]) for i in sorted(headers)
+             if i not in used_indexes and i not in dup_indexes]
+
+    return HeaderMap(resolved, extra, missing, duplicates, headers)
