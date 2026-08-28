@@ -45,6 +45,71 @@ def col_letter_to_index(letters):
     return n
 
 
+def col_index_to_letter(index):
+    """1 -> 'A', 42 -> 'AP'. Nghịch đảo của col_letter_to_index."""
+    letters = ""
+    while index > 0:
+        index, rem = divmod(index - 1, 26)
+        letters = chr(65 + rem) + letters
+    return letters
+
+
+# Tám tiêu đề của một khối lợi nhuận phân quyền, đã chuẩn hoá, theo đúng thứ tự
+# Excel đặt. Excel lặp đúng bộ này hai lần — một cho kênh Tủ Bảng, một cho kênh
+# Đại Lý — nên tên cột không đủ để phân biệt, phải dựa vào cấu trúc.
+PERM_SLOTS = ["tbp", "buh", "gdkd", "tgd", "% tbp", "% buh", "% gdkd", "% tgd"]
+PERM_BLOCK_SIZE = len(PERM_SLOTS)
+
+
+def find_permission_blocks(header_row, block_title_row=None):
+    """Tìm vị trí hai khối lợi nhuận phân quyền trong hàng tiêu đề.
+
+    Trả về {"panel": chỉ_số_đầu, "dealer": chỉ_số_đầu} theo chỉ số cột 1-based,
+    hoặc {} khi cấu trúc không rõ ràng.
+
+    Vì sao dò theo mẫu chứ không theo chữ cột: tám tên đó, theo đúng thứ tự đó,
+    liền nhau, là một cấu trúc đặc thù không trùng ngẫu nhiên với chỗ nào khác
+    trong sheet. Chèn thêm cột ở bất kỳ đâu cũng không phá được nó. Chữ cột ghi
+    cứng thì phá ngay lần đầu ai đó chèn một cột — và đã phá thật, tháng 8/2026,
+    khi hai cột Stock được chèn vào vị trí T–U.
+    """
+    norm = [norm_header(v) for v in header_row]
+    starts = []
+    for i in range(len(norm) - PERM_BLOCK_SIZE + 1):
+        if norm[i:i + PERM_BLOCK_SIZE] == PERM_SLOTS:
+            starts.append(i + 1)
+
+    # Phải thấy đúng hai khối. Thấy 0, 1, hay 3 trở lên là cấu trúc đã khác hẳn
+    # so với giả định — trả về rỗng để mười sáu cột rơi vào `missing` thay vì
+    # map bừa. Thà rỗng còn hơn sai.
+    if len(starts) != 2:
+        return {}
+
+    titles = [norm_header(v) for v in (block_title_row or [])]
+
+    def vai_tro(start):
+        """Đọc tiêu đề khối ở hàng 1, trong khoảng cột của khối này."""
+        for idx in range(start, start + PERM_BLOCK_SIZE):
+            text = titles[idx - 1] if idx - 1 < len(titles) else ""
+            if "tủ bảng" in text:
+                return "panel"
+            if "đại lý" in text:
+                return "dealer"
+        return None
+
+    found = {}
+    for start in starts:
+        role = vai_tro(start)
+        if role and role not in found:
+            found[role] = start
+    if len(found) == 2:
+        return found
+
+    # Không đọc được tiêu đề khối thì dùng thứ tự xuất hiện. Excel xếp Tủ Bảng
+    # trước Đại Lý, và đã như vậy suốt từ bản 29 cột.
+    return {"panel": starts[0], "dealer": starts[1]}
+
+
 # ---------------------------------------------------------------------------
 # 36 cột lõi — (column_key, tiêu đề trong Excel, kiểu, cột cố định hay không)
 #
