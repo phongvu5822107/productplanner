@@ -114,7 +114,7 @@ def find_permission_blocks(header_row, block_title_row=None):
 # 36 cột lõi — (column_key, tiêu đề trong Excel, kiểu, cột cố định hay không)
 #
 # kind: "text" giữ nguyên chuỗi | "num" số thực | "int" số nguyên
-# col_letter: nếu có, so khớp theo VỊ TRÍ thay vì theo tên (xem docstring)
+# position: nếu có, (tên_khối, chỉ_số) — vị trí dò động, xem find_permission_blocks
 # ---------------------------------------------------------------------------
 
 _CORE = [
@@ -159,43 +159,45 @@ _CORE = [
     ("bonus_quarter",      "Thưởng Quý (chỉ Đại Lý)",         "num",  None),
     ("bonus_year",         "Thưởng Năm (chỉ Đại Lý)",         "num",  None),
 
-    # Lợi nhuận phân quyền — kênh Tủ Bảng (khối AN..AU, tiêu đề khối ở AQ1)
-    ("profit_panel_tbp",       "TBP",    "num", "AN"),
-    ("profit_panel_buh",       "BUH",    "num", "AO"),
-    ("profit_panel_gdkd",      "GDKD",   "num", "AP"),
-    ("profit_panel_tgd",       "TGD",    "num", "AQ"),
-    ("pct_profit_panel_tbp",   "% TBP",  "num", "AR"),
-    ("pct_profit_panel_buh",   "% BUH",  "num", "AS"),
-    ("pct_profit_panel_gdkd",  "% GDKD", "num", "AT"),
-    ("pct_profit_panel_tgd",   "% TGD",  "num", "AU"),
+    # Lợi nhuận phân quyền — kênh Tủ Bảng. Vị trí dò động theo mẫu tám tên,
+    # không ghi cứng chữ cột: Excel đã đi từ 29 lên 55 lên 59 cột và sẽ còn đổi.
+    ("profit_panel_tbp",       "TBP",    "num", ("panel", 0)),
+    ("profit_panel_buh",       "BUH",    "num", ("panel", 1)),
+    ("profit_panel_gdkd",      "GDKD",   "num", ("panel", 2)),
+    ("profit_panel_tgd",       "TGD",    "num", ("panel", 3)),
+    ("pct_profit_panel_tbp",   "% TBP",  "num", ("panel", 4)),
+    ("pct_profit_panel_buh",   "% BUH",  "num", ("panel", 5)),
+    ("pct_profit_panel_gdkd",  "% GDKD", "num", ("panel", 6)),
+    ("pct_profit_panel_tgd",   "% TGD",  "num", ("panel", 7)),
 
-    # Lợi nhuận phân quyền — kênh Đại Lý (khối AV..BC, tiêu đề khối ở AX1)
-    ("profit_dealer_tbp",      "TBP",    "num", "AV"),
-    ("profit_dealer_buh",      "BUH",    "num", "AW"),
-    ("profit_dealer_gdkd",     "GDKD",   "num", "AX"),
-    ("profit_dealer_tgd",      "TGD",    "num", "AY"),
-    ("pct_profit_dealer_tbp",  "% TBP",  "num", "AZ"),
-    ("pct_profit_dealer_buh",  "% BUH",  "num", "BA"),
-    ("pct_profit_dealer_gdkd", "% GDKD", "num", "BB"),
-    ("pct_profit_dealer_tgd",  "% TGD",  "num", "BC"),
+    # Lợi nhuận phân quyền — kênh Đại Lý
+    ("profit_dealer_tbp",      "TBP",    "num", ("dealer", 0)),
+    ("profit_dealer_buh",      "BUH",    "num", ("dealer", 1)),
+    ("profit_dealer_gdkd",     "GDKD",   "num", ("dealer", 2)),
+    ("profit_dealer_tgd",      "TGD",    "num", ("dealer", 3)),
+    ("pct_profit_dealer_tbp",  "% TBP",  "num", ("dealer", 4)),
+    ("pct_profit_dealer_buh",  "% BUH",  "num", ("dealer", 5)),
+    ("pct_profit_dealer_gdkd", "% GDKD", "num", ("dealer", 6)),
+    ("pct_profit_dealer_tgd",  "% TGD",  "num", ("dealer", 7)),
 ]
 
 
 class Column:
-    __slots__ = ("key", "label", "kind", "col_index", "by_position")
+    __slots__ = ("key", "label", "kind", "block", "slot", "by_position")
 
-    def __init__(self, key, label, kind, col_letter):
+    def __init__(self, key, label, kind, position):
+        """position: None, hoặc (tên_khối, chỉ_số_trong_khối) cho cột so theo cấu trúc."""
         self.key = key
         self.label = label
         self.kind = kind
-        self.by_position = col_letter is not None
-        self.col_index = col_letter_to_index(col_letter) if col_letter else None
+        self.by_position = position is not None
+        self.block, self.slot = position if position else (None, None)
 
     def __repr__(self):
         return f"<Column {self.key}>"
 
 
-CORE = [Column(k, lbl, kind, letter) for k, lbl, kind, letter in _CORE]
+CORE = [Column(k, lbl, kind, position) for k, lbl, kind, position in _CORE]
 CORE_BY_KEY = {c.key: c for c in CORE}
 CORE_KEYS = [c.key for c in CORE]
 
@@ -313,10 +315,12 @@ class HeaderMap:
         return "; ".join(parts) or "khớp hoàn toàn"
 
 
-def map_headers(header_row):
+def map_headers(header_row, block_title_row=None):
     """Đối chiếu một dòng tiêu đề thật với bảng ánh xạ.
 
-    header_row: list giá trị ô của dòng ROW_HEADER, theo thứ tự cột (index 0 = cột A).
+    header_row:      list giá trị ô của dòng ROW_HEADER (index 0 = cột A).
+    block_title_row: list giá trị ô của dòng ROW_BLOCK_TITLE, để phân biệt hai
+                     khối phân quyền. Bỏ trống thì dùng thứ tự xuất hiện.
     """
     headers = {}          # chỉ số cột (1-based) -> tiêu đề gốc
     for i, value in enumerate(header_row, start=1):
@@ -326,12 +330,20 @@ def map_headers(header_row):
     resolved = {}
     used_indexes = set()
 
-    # Vòng 1 — các cột so khớp theo VỊ TRÍ. Chạy trước để giữ chỗ, tránh vòng 2
-    # so theo tên vớ phải chúng.
+    # Vòng 1 — các cột so khớp theo CẤU TRÚC. Chạy trước để giữ chỗ, tránh vòng
+    # 2 so theo tên vớ phải chúng.
+    #
+    # Vẫn kiểm tra tên ở vị trí đã dò trước khi nhận. Chính lớp kiểm tra này đã
+    # ngăn tool ghi giá trị `Thưởng Quý` vào cột `profit_panel_tbp` khi layout
+    # lệch hai cột — nó để cột rỗng thay vì để cột sai.
+    blocks = find_permission_blocks(header_row, block_title_row)
     for col in CORE:
         if not col.by_position:
             continue
-        idx = col.col_index
+        start = blocks.get(col.block)
+        if start is None:
+            continue
+        idx = start + col.slot
         if idx in headers and norm_header(headers[idx]) == norm_header(col.label):
             resolved[col.key] = idx
             used_indexes.add(idx)

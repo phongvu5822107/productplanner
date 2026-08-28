@@ -117,11 +117,14 @@ def read_sheet(path):
         ws = wb[C.SHEET_NAME]
 
         header_row = []
+        block_title_row = []
         params = {}
         data_rows = []
 
         for idx, row in enumerate(ws.iter_rows(values_only=True), start=1):
-            if idx == C.ROW_PARAMS:
+            if idx == C.ROW_BLOCK_TITLE:
+                block_title_row = list(row)
+            elif idx == C.ROW_PARAMS:
                 params = {i: v for i, v in enumerate(row, start=1) if v is not None}
             elif idx == C.ROW_HEADER:
                 header_row = list(row)
@@ -129,7 +132,7 @@ def read_sheet(path):
                 if any(v is not None and str(v).strip() for v in row):
                     data_rows.append((idx, list(row)))
 
-        return C.map_headers(header_row), data_rows, params
+        return C.map_headers(header_row, block_title_row), data_rows, params
     finally:
         wb.close()
         if tmp:

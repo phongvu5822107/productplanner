@@ -18,8 +18,21 @@ BASIC_HEADERS = [
 ]
 
 
+PERM_NAMES = ["TBP", "BUH", "GDKD", "TGD", "% TBP", "% BUH", "% GDKD", "% TGD"]
+
+
+def perm_headers(panel_start, dealer_start):
+    """[(chỉ số cột, tiêu đề)] cho hai khối lợi nhuận phân quyền."""
+    out = []
+    for i, name in enumerate(PERM_NAMES):
+        out.append((panel_start + i, name))
+    for i, name in enumerate(PERM_NAMES):
+        out.append((dealer_start + i, name))
+    return out
+
+
 def make_workbook(path, rows, headers=None, extra_headers=None,
-                  drop_headers=(), params=None):
+                  drop_headers=(), params=None, block_titles=None):
     """Tạo file .xlsx có cấu trúc giống Master Data thật.
 
     rows:          list dict {tên cột Excel: giá trị}
@@ -35,7 +48,10 @@ def make_workbook(path, rows, headers=None, extra_headers=None,
     ws = wb.active
     ws.title = C.SHEET_NAME
 
-    ws.cell(row=C.ROW_BLOCK_TITLE, column=41, value="Lợi nhuận phân quyền theo kênh Tủ Bảng")
+    if block_titles is None:
+        block_titles = {41: "Lợi nhuận phân quyền theo kênh Tủ Bảng"}
+    for idx, text in block_titles.items():
+        ws.cell(row=C.ROW_BLOCK_TITLE, column=idx, value=text)
     for letter, value in (params or {}).items():
         ws[f"{letter}{C.ROW_PARAMS}"] = value
 

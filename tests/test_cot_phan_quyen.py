@@ -4,13 +4,18 @@ Excel dùng lặp đúng bốn tiêu đề TBP/BUH/GDKD/TGD cho hai khối khác
 đây tool phân biệt chúng bằng chữ cột ghi cứng, và khi Excel chèn thêm hai cột
 thì mười sáu cột phân quyền rỗng suốt mà không ai biết. Bộ này canh đúng chỗ đó.
 """
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app import columns as C  # noqa: E402
+import openpyxl  # noqa: E402
+
+from app import clone, columns as C, db  # noqa: E402
+from tests.helpers import BASIC_HEADERS, make_workbook, perm_headers, sku  # noqa: E402
 
 PERM_NAMES = ["TBP", "BUH", "GDKD", "TGD", "% TBP", "% BUH", "% GDKD", "% TGD"]
 
@@ -86,3 +91,62 @@ class TestDoKhoiPhanQuyen(unittest.TestCase):
         header = dung_hang_tieu_de(42, 50)
         self.assertEqual(C.find_permission_blocks(header),
                          {"panel": 42, "dealer": 50})
+
+
+class TestMapHeadersDungKhoi(unittest.TestCase):
+    def test_map_du_16_cot_phan_quyen_layout_hom_nay(self):
+        header = dung_hang_tieu_de(42, 50)
+        title = dung_hang_tieu_de_khoi(panel_title_at=45, dealer_title_at=52)
+        hm = C.map_headers(header, title)
+
+        self.assertEqual(hm.resolved["profit_panel_tbp"], 42)
+        self.assertEqual(hm.resolved["pct_profit_panel_tgd"], 49)
+        self.assertEqual(hm.resolved["profit_dealer_tbp"], 50)
+        self.assertEqual(hm.resolved["pct_profit_dealer_tgd"], 57)
+
+        for key in ("profit_panel_buh", "profit_dealer_gdkd",
+                    "pct_profit_panel_tbp", "pct_profit_dealer_buh"):
+            self.assertNotIn(key, hm.missing, f"{key} phải được map")
+
+    def test_khong_do_duoc_khoi_thi_16_cot_vao_missing(self):
+        """Giữ nguyên tính phòng thủ: không map được thì rỗng, không ghi bừa."""
+        header = [None] * 60
+        header[0] = "Hãng"
+        header[4] = "Model"
+        hm = C.map_headers(header)
+        for key in ("profit_panel_tbp", "profit_dealer_tgd"):
+            self.assertIn(key, hm.missing)
+
+
+class TestCloneGhiDuCotPhanQuyen(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.xlsx = self.tmp / "master.xlsx"
+        self.conn = db.open_db(":memory:")
+
+    def tearDown(self):
+        self.conn.close()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_gia_tri_16_cot_vao_dung_cot_rieng(self):
+        header = list(BASIC_HEADERS) + perm_headers(42, 50)
+        make_workbook(self.xlsx, [sku("ABC-100")], headers=header,
+                      block_titles={45: "Lợi nhuận phân quyền theo kênh Tủ Bảng",
+                                    52: "Lợi nhuận phân quyền theo kênh Đại Lý"})
+
+        # Hai khối cùng tên cột nên phải ghi theo chỉ số, không theo nhãn.
+        wb = openpyxl.load_workbook(str(self.xlsx))
+        ws = wb[C.SHEET_NAME]
+        for i in range(8):
+            ws.cell(row=C.ROW_DATA_START, column=42 + i, value=100 + i)
+            ws.cell(row=C.ROW_DATA_START, column=50 + i, value=200 + i)
+        wb.save(str(self.xlsx))
+
+        clone.run(self.conn, str(self.xlsx), trigger="test")
+        p = self.conn.execute(
+            "SELECT * FROM products WHERE model_norm = ?", ("ABC-100",)).fetchone()
+
+        self.assertEqual(p["profit_panel_tbp"], 100)
+        self.assertEqual(p["pct_profit_panel_tgd"], 107)
+        self.assertEqual(p["profit_dealer_tbp"], 200)
+        self.assertEqual(p["pct_profit_dealer_tgd"], 207)
