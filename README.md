@@ -1,0 +1,442 @@
+# Product Planner
+
+Clone sheet `Master Data` của `Product Master Database.xlsx` sang cơ sở dữ liệu
+SQLite, ghi lại từng ô đã đổi, và cho tra cứu nhanh toàn bộ danh mục.
+
+Chạy hoàn toàn trên máy bạn. Không cần internet, không gửi dữ liệu đi đâu.
+
+**File Excel là cơ sở dữ liệu chính. Tool chỉ đọc, không bao giờ ghi vào nó.**
+
+---
+
+## Cài một lần
+
+```
+pip install openpyxl
+```
+
+Muốn có lối tắt trên Desktop: `python tao_shortcut.py`
+
+---
+
+## Chạy clone tự động
+
+File cần gọi trong cron hoặc Task Scheduler:
+
+```
+scripts/clone_daily.py
+```
+
+Không tham số. Nó đọc đường dẫn Excel từ `settings` trong DB, chạy một lần
+clone, ghi kết quả vào `data/clone.log` rồi thoát.
+
+```
+"C:\Path\To\pythonw.exe" "C:\Users\user\Desktop\Product Agentic\productplanner\scripts\clone_daily.py"
+```
+
+Dùng `pythonw.exe` thay `python.exe` để không nháy cửa sổ đen. Chạy từ thư mục
+nào cũng được — script tự xác định đường dẫn gốc. Nhật ký tự cắt bớt khi vượt
+512KB.
+
+**Mã thoát:**
+
+| Mã | Nghĩa |
+|---|---|
+| `0` | Clone xong, hoặc file không đổi nên bỏ qua |
+| `1` | Cấu trúc cột đã đổi — không ghi gì, cần xem lại |
+| `2` | Lỗi: không tìm thấy file, chưa cấu hình đường dẫn, hoặc đọc hỏng |
+
+Muốn cron báo động khi có vấn đề thì bắt mã thoát khác `0`.
+
+---
+
+## Dùng hằng ngày
+
+Double-click **ProductPlanner.pyw**. Trình duyệt tự mở, không có cửa sổ đen.
+
+Nếu cần xem lỗi, chạy bản có console: `python chay.py`
+
+Nút **Clone ngay** trong giao diện gọi đúng hàm mà `clone_daily.py` gọi.
+
+---
+
+## Một màn hình, năm khung
+
+Không có điều hướng. Năm khung nằm trên một vòng cung ôm quanh bạn, như ngồi
+giữa một dàn ba màn hình. Khung nào cũng ở cùng một khoảng cách tới mắt.
+
+```
+  Trùng mã  ·  Thiếu giá  ·  TỔNG QUAN  ·  Kết quả  ·  Lịch sử
+     (8)        (124)                                   (4)
+```
+
+**Ô tìm kiếm và hàng lọc nằm ngoài trống**, cố định trên cùng, dùng được ở mọi
+vị trí xoay.
+
+### Xoay
+
+Bấm một khung bên cạnh, bấm nút dưới đáy, hoặc phím `←` `→`.
+
+Nhưng phần lớn thời gian bạn không cần xoay: **trống tự xoay theo việc bạn
+làm**. Bắt đầu gõ thì sang Kết quả, xoá hết từ khoá thì về Tổng quan, bấm một
+thẻ cảnh báo ở Tổng quan thì sang đúng khung đó.
+
+Hai khung ngoài cùng nằm ngoài khung hình lúc nghỉ. Đó là bản chất của trống
+xoay: năm mặt không thể cùng nằm trong một khung hình mà vẫn giữ mặt giữa ở
+đúng tỉ lệ 1:1. Thanh dưới đáy luôn liệt kê đủ năm khung kèm số đếm nên không
+có gì bị giấu.
+
+### Tổng quan
+
+Mở tool lên là ở đây. Ba nhóm:
+
+- **Model theo hãng** — bốn thẻ xếp thành vòng cung nhẹ. Rê chuột thì thẻ xoay
+  thẳng lại và tiến ra trước.
+- **Cần xử lý** — hai thẻ bấm được, mỗi thẻ xoay sang khung chi tiết của nó.
+- **Trạng thái clone gần nhất.**
+
+### Thiếu Giá List
+
+Danh sách SKU chưa có giá, kèm một dòng nói con số đó dồn vào đâu:
+*118 trong số 124 là Shizuma, gần một nửa hãng này.*
+
+**Chỉ đếm ô trống thật sự.** SKU có giá bằng 0 không tính vào đây — đó là ô đã
+điền, khác hẳn ô chưa ai đụng tới.
+
+### Trùng mã
+
+Những dòng Excel bị clone bỏ qua vì trùng mã, kèm số dòng để bạn mở Excel sửa
+được ngay.
+
+Con số này **không lấy từ cơ sở dữ liệu**. Trong DB không bao giờ có dòng trùng
+nào vì clone đã loại chúng ngay lúc ghi. Nó lấy từ cảnh báo của lần clone gần
+nhất, và nó đếm số **dòng Excel** bị bỏ qua.
+
+### Kết quả
+
+Danh sách gọn: mã, tên, Giá List. Bấm một dòng mở card chi tiết.
+
+Sắp xếp là một ô chọn trong hàng lọc, không phải bấm tiêu đề cột — kết quả giờ
+là danh sách chứ không còn bảng. **Ô trống luôn xuống cuối ở cả hai chiều:** sắp
+FOB tăng dần là thấy ngay SKU rẻ nhất, 124 dòng chưa có giá nằm ở đuôi.
+
+### Tra nhiều mã
+
+Nút bên phải ô tìm kiếm đổi sang chế độ dán danh sách. Ô tìm kiếm nở thành một
+vùng nhiều dòng; dán vào đó danh sách mã từ một yêu cầu báo giá, `Ctrl + Enter`
+để tra.
+
+Tách theo xuống dòng, dấu phẩy, chấm phẩy và tab — dán từ Excel hay từ email
+đều được. **Không tách theo khoảng trắng**, vì mã thật có khoảng trắng bên trong
+(`BH(SDH)-0.66 100 1000/5 Class 0.5`).
+
+**Mã không tìm thấy hiện lên TRƯỚC.** Đó là phần bạn phải đi xử lý; phần tìm
+thấy thì bạn đã có sẵn trong danh sách của mình rồi.
+
+Kết quả giữ đúng thứ tự bạn dán vào để dò ngược lại được từng dòng. Mã lặp
+trong chính danh sách được báo riêng và chỉ tra một lần. Tối đa 500 mã một
+lượt; dài hơn thế gần như chắc chắn là dán nhầm cả cột Excel.
+
+Chấp nhận sai hoa thường và thừa khoảng trắng: đối chiếu bằng `model_norm`, cùng
+khoá mà clone dùng.
+
+### Card chi tiết
+
+Nổi đè lên tất cả. Mặc định chỉ bốn thứ: hãng · series, mã, tên, **Giá List**.
+
+Phần còn lại thu gọn sau nút **Mở rộng** ở góc phải phía dưới. Mở ra thì có giá
+nhập, giá bán theo kênh, đóng gói và lịch sử thay đổi của riêng SKU đó. Ô trống
+được ẩn, số trường đã ẩn hiện ngay cạnh nút.
+
+Ba cách đóng: nút ✕, phím `Esc`, bấm ra nền.
+
+### Lịch sử clone
+
+60 lần chạy gần nhất. Bấm một dòng để xem từng ô đã đổi, giá trị cũ bên trái,
+giá trị mới bên phải.
+
+---
+
+## Phím tắt
+
+| Phím | Việc |
+|---|---|
+| `/` | Nhảy vào ô tìm kiếm |
+| `←` `→` | Xoay trống |
+| `Ctrl` `Enter` | Tra danh sách mã (trong chế độ nhiều mã) |
+| `Esc` | Đóng card |
+
+Nút mặt trời/mặt trăng đổi giữa hai bản nền: **Washi** (giấy ngà, mặc định) và
+**Sumi** (mực đen ngả tím). Lựa chọn được nhớ lại cho lần mở sau.
+
+Washi nằm ở `:root` chứ không phải Sumi. Nhờ vậy khoảnh khắc trước khi React
+chạy, trang đã đúng nền sáng thay vì nháy tối một nhịp rồi mới đổi.
+
+Bật **Reduce motion** trong cài đặt hệ điều hành thì mọi chuyển động tắt: trống
+xoay tức thì, cánh hoa biến mất, card mở không có hiệu ứng vào.
+
+---
+
+## Chỉnh hình học khung
+
+Nút ở **cuối trang**, bên phải thanh điều hướng năm khung. Bấm bung lên bốn
+thanh trượt:
+
+| Thanh | Đổi gì |
+|---|---|
+| **Rộng** | Bề rộng panel |
+| **Cao** | Chiều cao panel |
+| **Khoảng cách** | Hai panel bên dạt ra xa hay xích lại gần |
+| **Góc** | Độ xoè của hai mặt bên |
+
+Kéo là thấy đổi ngay, không cần build lại. Lựa chọn được nhớ cho lần mở sau.
+Nút **Mặc định** trả về cấu hình gốc.
+
+**Bốn thanh hoạt động riêng lẻ.** Kéo một thanh không làm đổi giá trị của ba
+thanh kia. Thứ đổi là **khoảng kéo** của chúng.
+
+**Không có trạng thái sai để phục hồi.** `min` và `max` của mỗi thanh được
+tính động từ ba giá trị còn lại, nên nó không kéo tới chỗ panel đè nhau hay
+chữ nhoè được. Không có cảnh báo nào cần đọc — thanh trượt đơn giản là dừng ở
+đó.
+
+Số thật, xuất phát từ `Rộng 760 · Khoảng cách 1872 · Góc 28°` trên màn
+1920×1080:
+
+| Thanh | Kéo được trong |
+|---|---|
+| Rộng | 420 – 913 px |
+| Cao | 300 – 930 px |
+| Khoảng cách | 1565 – 3800 px |
+| Góc | 23,6° – 36° |
+
+Kéo Rộng lên hết cỡ 913 thì khoảng của Góc co lại còn 28°–34,2°, nhưng giá trị
+28° đang dùng vẫn nguyên. Nới Khoảng cách lên 3000 thì Góc mở rộng ra
+15°–39,5°.
+
+**Cao** độc lập tuyệt đối — nó không nằm trong bất đẳng thức nào, chỉ bị chặn
+bởi chiều cao cửa sổ.
+
+Cắm sang màn hình nhỏ hơn thì mọi thứ tự thu lại vừa màn, **nhưng giá trị đã
+lưu không bị ghi đè** — cắm về màn cũ là nó tự trở lại.
+
+**Muốn sửa mặc định cho mọi máy** thì vẫn sửa `frontend/src/styles/tokens.css`
+rồi build lại. Nhớ rằng `--W` và `--P` đi thành cặp: sửa một cái mà quên cái
+kia là làm trôi hình học. Bài test `RATIO khớp tokens.css` canh đúng chỗ đó
+(và đã bắt được một lần quên thật).
+
+---
+
+## Bốn trạng thái của một lần clone
+
+| Trạng thái | Nghĩa |
+|---|---|
+| **Xong** | Đã đọc và ghi xong |
+| **Không đổi** | File Excel y hệt lần trước, không làm gì cả |
+| **Cần xem lại** | Cấu trúc cột đã đổi — **không ghi gì**, chờ bạn xử lý |
+| **Lỗi** | Không đọc được file, lý do hiện trong chi tiết |
+
+**"Không đổi" so bằng mã băm nội dung file, không phải theo giờ sửa.** Mở Excel
+rồi đóng mà không sửa gì vẫn làm đổi giờ sửa — nếu so theo giờ thì mỗi lần mở
+file là một lần clone rỗng.
+
+Excel đang mở nên khoá file cũng không sao: tool copy ra chỗ tạm rồi đọc bản copy.
+
+---
+
+## Khi bạn đổi cấu trúc cột trong Excel
+
+| Việc bạn làm | Tool phản ứng |
+|---|---|
+| **Thêm cột mới** | Tự nuốt vào phần mở rộng. Không vỡ, vẫn tra cứu được. Cột hiện ở cuối panel chi tiết, mục "Cột ngoài danh sách". |
+| **Đổi tên cột phụ** | Cột cũ coi như mất, cột mới vào phần mở rộng. Có ghi nhận trong màn hình Lịch sử. |
+| **Đổi tên cột `Model` hoặc `Hãng`** | **Dừng hẳn, không ghi một ô nào.** Trạng thái "Cần xem lại". |
+| **Xoá bớt dòng** | SKU đó **không bị xoá**, chỉ đánh dấu đã rời khỏi Excel. Đưa lại vào thì tự bật lại. |
+| **Hai dòng cùng mã** | Dòng trên thắng, dòng dưới bị bỏ qua kèm cảnh báo có số dòng. |
+
+Điều thứ ba là có chủ đích. Nếu cột `Model` bị đổi tên, tool mất khoá đối chiếu
+và sẽ coi toàn bộ danh mục là mới toanh. Dừng lại và hỏi là hành vi đúng duy nhất.
+
+---
+
+## Dữ liệu nằm ở đâu
+
+| Thứ | Chỗ |
+|---|---|
+| Cơ sở dữ liệu | `data/productplanner.db` |
+| Nhật ký clone tự động | `data/clone.log` |
+| Dữ liệu bản cũ (v1) | `data/productplanner.old.db` |
+
+**Sao lưu:** copy `data/productplanner.db` đi chỗ khác. **Khôi phục:** chép trở lại.
+
+Không cần sao lưu gấp — dữ liệu gốc luôn nằm trong file Excel, xoá cả DB đi thì
+lần clone sau dựng lại được toàn bộ. Thứ duy nhất mất là lịch sử thay đổi.
+
+---
+
+## Cấu trúc dữ liệu
+
+47 cột được ánh xạ sang tên kỹ thuật ổn định, chia tám nhóm: định danh, mô tả,
+đóng gói, tài liệu, giá nhập, giá bán, phân quyền Tủ Bảng, phân quyền Đại Lý.
+
+8 cột còn lại (`% Chi phí vận chuyển`, `Chi phí Marketing`…) vào phần mở rộng.
+Vẫn được clone đủ, chỉ là chưa có tên riêng cho tới khi có tính năng cần đến.
+
+Mỗi SKU có một `sku_id` **không bao giờ đổi**, kể cả khi bạn sửa chính tả mã
+hàng trong Excel. Đây là móc để các tính năng sau này — tồn kho, vận chuyển,
+báo giá — bám vào.
+
+Ánh xạ nằm trong `app/columns.py`. Muốn đưa một cột từ phần mở rộng thành cột
+chính thức thì thêm một dòng vào đó.
+
+Con số hiện tại (bao nhiêu SKU, bao nhiêu đã rời đi, clone lần cuối lúc nào)
+xem ở thanh đáy và màn hình Lịch sử, không chép cứng vào tài liệu này.
+
+---
+
+## Chạy kiểm thử
+
+**157 test Python** — logic clone, tra cứu, API, và quét mã nguồn:
+
+```
+python -m unittest discover -s tests
+```
+
+| File | Số test | Nội dung |
+|---|---|---|
+| `test_giao_dien.py` | 29 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được |
+| `test_tong_quan.py` | 25 | Ba nhóm chỉ số, hai endpoint mới, chỉ đọc |
+| `test_clone.py` | 20 | Phát hiện thay đổi từng ô, vòng đời SKU, chống trôi cấu trúc cột |
+| `test_tra_nhieu_ma.py` | 20 | Tra danh sách mã, mã không có, mã lặp, giới hạn 500 |
+| `test_mau_sac.py` | 15 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định |
+| `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
+| `test_api.py` | 9 | Định tuyến JSON, và quét mã nguồn bảo vệ file `.xlsx` |
+| `test_search.py` | 9 | Tìm kiếm, lọc, ký tự đặc biệt |
+| `test_phuc_vu_build.py` | 9 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
+| `test_server.py` | 5 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ |
+
+**72 test giao diện** chạy trên DOM giả lập:
+
+```
+cd frontend && npm install && npm test
+```
+
+Trong đó **27 test hình học trống xoay** đọc thẳng `tokens.css` và kiểm bất
+đẳng thức `ANG > 2·atan(Ws / 2P)` ở mọi breakpoint. Đây là loại lỗi không test
+hành vi nào bắt được: panel vẫn render, vẫn bấm được, vẫn 60fps — chỉ là chúng
+đè lên nhau. Bản đầu sai đúng 2,1 độ và hai panel chồng nhau 40px.
+
+Ba bộ bắt ba loại lỗi khác nhau. Vài lỗi thật đã bị bắt trong lúc dựng:
+
+| Lỗi | Bắt bởi |
+|---|---|
+| `None` trong danh sách mã bị `str()` biến thành chuỗi `"None"` rồi tra như mã thật | Python |
+| `brands.ts` trỏ tới tên token cũ, chấm màu hãng không hiện màu nào | Python, quét nguồn |
+| Panel ở xa bị `aria-hidden`, trình đọc màn hình không tới được | Vitest |
+| Lỗi nạp dữ liệu làm biến mất luôn ô tìm kiếm và nút Clone ngay | Vitest |
+| Chữ trắng trên nút chính chỉ đạt 2,9:1 | Python, tính tương phản |
+| Panel chồng nhau vì góc đặt nhỏ hơn góc panel chiếm | test hình học |
+
+---
+
+## Cần gì để chạy
+
+**Để dùng tool:** Python 3.10 trở lên, cộng `openpyxl`. Hết. Mọi thứ khác dùng
+thư viện chuẩn. **Không cần cài Node** — giao diện đã được build sẵn trong
+`web/`.
+
+Hai bộ phông chữ nằm trong `web/fonts/` (108KB) và được nhúng thẳng, không gọi
+mạng. **Copy thư mục đi nơi khác thì phải mang theo cả `web/fonts/`**, thiếu nó
+giao diện rơi về phông hệ thống và dấu tiếng Việt hiển thị kém ở cỡ chữ nhỏ.
+
+**Để sửa giao diện:** thêm Node 20 trở lên. Nguồn React nằm trong `frontend/`,
+build ra `web/`.
+
+```
+cd frontend
+npm install
+npm run build     # dựng lại web/
+npm run dev       # cổng 5199, cần tool Python chạy song song để có API
+```
+
+**Không sửa file trong `web/` bằng tay** — lần build sau ghi đè hết.
+
+---
+
+## Lùi về bản giao diện cũ
+
+Hai bản trước còn nguyên. Muốn quay lại, sửa một dòng trong `app/server.py`:
+
+```python
+WEB_DIR = ROOT / "web-spatial"     # bản kho 3D + bảng 55 cột
+WEB_DIR = ROOT / "web-legacy"      # bản vanilla đầu tiên
+```
+
+Không cần đụng tới cơ sở dữ liệu — cả ba bản dùng chung schema. Hai bản cũ
+không có khung Thiếu giá và Trùng mã vì hai endpoint đó mới thêm, nhưng phần
+còn lại chạy bình thường.
+
+| | Bundle | Có gì |
+|---|---|---|
+| `web/` | **236KB** | Trống xoay 5 khung, card chi tiết |
+| `web-spatial/` | 1.181KB | Kho 3D, bảng 55 cột, bộ chọn cột |
+| `web-legacy/` | 84KB | Hai màn hình, không 3D |
+
+Xoá hai thư mục cũ khi bạn đã dùng bản mới đủ lâu để yên tâm.
+
+---
+
+## Chưa có
+
+- **Xuất kết quả ra file.** Tra cứu xong không lấy dữ liệu ra được. Đây là
+  thiếu sót lớn nhất còn lại.
+- **Xem toàn bộ 47 cột cùng lúc.** Card chi tiết mở từng SKU một; muốn so nhiều
+  SKU theo một cột thì chưa có cách.
+- **Sắp xếp theo cột `extra`.** Tám cột chưa được map nằm trong JSON nên không
+  sắp xếp đáng tin được. Muốn dùng thì thêm một dòng vào `app/columns.py`.
+- **Version control.** Dự án vẫn chưa có git. Mọi thay đổi đều là một chiều, và
+  `web-spatial/` với `web-legacy/` là đường lùi duy nhất — mà chúng chỉ lùi được
+  giao diện, không lùi được `app/`.
+
+---
+
+## Cấu trúc thư mục
+
+```
+productplanner/
+├── ProductPlanner.pyw     ← double-click để chạy
+├── chay.py                ← bản có console, dùng khi cần xem lỗi
+├── tao_shortcut.py        ← tạo lối tắt Desktop (chạy 1 lần)
+├── app/
+│   ├── columns.py         ← ánh xạ cột Excel, file quan trọng nhất
+│   ├── clone.py           ← đọc Excel, so sánh, ghi
+│   ├── db.py              ← schema sáu bảng, normalize_model
+│   ├── search.py          ← tra cứu, lọc, sắp xếp
+│   ├── history.py         ← lịch sử clone, tua ngược change log
+│   ├── overview.py        ← ba nhóm chỉ số, chỉ đọc
+│   ├── api.py             ← 13 endpoint JSON
+│   └── server.py          ← HTTP server localhost
+├── scripts/
+│   └── clone_daily.py     ← cron / Task Scheduler gọi file này
+├── frontend/              ← NGUỒN React, cần Node để build
+│   └── src/
+│       ├── app/           ← shell, state toàn cục
+│       ├── cockpit/       ← trống xoay, CSS 3D thuần
+│       ├── components/    ← danh sách, toast, nền, error boundary
+│       ├── features/      ← overview · issues · search · history
+│       ├── services/      ← api · storage · format · màu hãng
+│       ├── styles/        ← tokens (hai nền) · global · fonts
+│       └── test/          ← 72 test Vitest
+├── web/                   ← BẢN BUILD, server phục vụ thư mục này
+├── web-spatial/           ← bản Spatial Lab, giữ để lùi về
+├── web-legacy/            ← bản vanilla đầu tiên, giữ để lùi về
+├── data/                  ← cơ sở dữ liệu và nhật ký
+├── docs/
+│   ├── mockup/            ← mockup duyệt thẩm mỹ
+│   └── superpowers/specs/ ← tài liệu thiết kế
+└── tests/                 ← 157 test Python
+```
+
+Bốn thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build
+sinh ra tự động, **`web-spatial/`** và **`web-legacy/`** là hai bản cũ đứng yên
+để lùi về.

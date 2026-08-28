@@ -1,0 +1,291 @@
+"""Quét mã nguồn giao diện tìm lỗi cấu trúc.
+
+Bộ này và bộ Vitest bắt hai loại lỗi khác nhau. Vitest bấm vào nút và xem
+chuyện gì xảy ra — nó bắt lỗi hành vi. Bộ này đọc mã nguồn và tìm những mẫu
+sai mà *chưa* gây lỗi hôm nay nhưng chắc chắn sẽ gây lỗi: một fetch gọi thẳng
+ra internet, một mã màu viết cứng, một lời gọi `openpyxl` mở file Excel ở chế
+độ ghi.
+"""
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+ROOT = Path(__file__).resolve().parent.parent
+FE = ROOT / "frontend"
+SRC = FE / "src"
+CODE = [p for p in sorted(SRC.rglob("*.tsx")) + sorted(SRC.rglob("*.ts"))
+        if "/test/" not in p.as_posix()]
+CSS = sorted(SRC.rglob("*.css"))
+
+
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def strip_comments(text):
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    return re.sub(r"^\s*//.*$", "", text, flags=re.M)
+
+
+class TestChayHoanToanOffline(unittest.TestCase):
+    """Không một byte nào được đi ra internet.
+
+    Đây là lời hứa lớn nhất của tool: dữ liệu giá của cả danh mục nằm trên máy
+    và ở nguyên đó. Một thẻ <link> tới Google Fonts là đủ để phá lời hứa đó, và
+    không ai nhận ra cho tới khi mất mạng.
+    """
+
+    # Không gian tên XML: xuất hiện trong SVG nhúng dạng data: URI và không bao
+    # giờ được tải về.
+    XML_NS = ("http://www.w3.org/2000/svg", "http://www.w3.org/1999/xlink")
+
+    def test_ma_nguon_khong_goi_ra_ngoai(self):
+        for path in CODE + CSS:
+            text = strip_comments(read(path))
+            urls = [u for u in re.findall(r"""["'(](https?://[^"')\s]+)""", text)
+                    if not u.startswith(self.XML_NS)]
+            with self.subTest(file=path.name):
+                self.assertEqual(urls, [], f"{path.name} trỏ ra ngoài: {urls}")
+
+    def test_html_goc_khong_nhung_tai_nguyen_tu_mang(self):
+        html = read(FE / "index.html")
+        self.assertNotIn("http://", html)
+        self.assertNotIn("https://", html)
+
+    def test_phong_chu_nhung_cuc_bo_va_ton_tai(self):
+        css = strip_comments(read(SRC / "styles" / "fonts.css"))
+        self.assertNotIn("@import", css, "không được @import phông từ mạng")
+        srcs = re.findall(r"url\('([^']+)'\)", css)
+        self.assertGreaterEqual(len(srcs), 10, "thiếu khai báo @font-face")
+        for s in srcs:
+            with self.subTest(src=s):
+                self.assertTrue(s.startswith("/fonts/"), f"phông không cục bộ: {s}")
+                self.assertTrue((FE / "public" / s.lstrip("/")).is_file(),
+                                f"thiếu file phông: {s}")
+
+    def test_ban_build_khong_goi_mang(self):
+        web = ROOT / "web"
+        if not (web / "index.html").is_file():
+            self.skipTest("chưa build")
+        for path in (web / "assets").glob("*.js"):
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            with self.subTest(file=path.name):
+                self.assertNotRegex(text, r"""fetch\(\s*["']https?://""")
+                self.assertNotRegex(text, r"""new\s+WebSocket\(\s*["']wss?://""")
+
+
+class TestApiClient(unittest.TestCase):
+    def test_fetch_chi_goi_o_mot_cho(self):
+        """Rải fetch khắp component nghĩa là mỗi chỗ xử lý lỗi một kiểu, và sớm
+        muộn có chỗ nuốt lỗi im lặng."""
+        bad = [p.name for p in CODE
+               if p.name != "api.ts" and re.search(r"\bfetch\(", strip_comments(read(p)))]
+        self.assertEqual(bad, [], f"gọi fetch ngoài api.ts: {bad}")
+
+    def test_client_bat_ca_ba_loai_loi(self):
+        src = read(SRC / "services" / "api.ts")
+        self.assertIn("catch", src)
+        self.assertIn("JSON.parse", src)
+        self.assertIn("res.ok", src, "phải kiểm tra mã HTTP, không chỉ trường error")
+
+    def test_client_va_backend_khop_danh_sach_endpoint(self):
+        block = read(ROOT / "app" / "api.py").split("ROUTES = {")[1].split("}")[0]
+        routes = set(re.findall(r'"(\w+)":', block))
+        called = set(re.findall(r"""post<[^>]*>\(\s*['"](\w+)['"]""",
+                                read(SRC / "services" / "api.ts")))
+        self.assertEqual(routes - called, set(),
+                         f"client chưa dùng endpoint: {sorted(routes - called)}")
+        self.assertEqual(called - routes, set(),
+                         f"client gọi endpoint không tồn tại: {sorted(called - routes)}")
+
+
+class TestBaoVeFileExcel(unittest.TestCase):
+    """products là gương của Excel, chỉ đọc.
+
+    Một ô input gắn vào giá trị sản phẩm là bước đầu tiên trên con đường biến
+    tool thành nơi nhập liệu thứ hai — đúng thứ bản v1 đã chết vì nó.
+    """
+
+    def test_client_khong_co_endpoint_ghi(self):
+        client = read(SRC / "services" / "api.ts")
+        for verb in ("write", "save_excel", "export_excel", "update_product", "delete_"):
+            self.assertNotIn(verb, client, f"client có vẻ gọi endpoint ghi: {verb}")
+
+    def test_khong_component_nao_sua_du_lieu_san_pham(self):
+        for name in ("features/search/ProductCard.tsx",
+                     "features/search/ResultsPanel.tsx",
+                     "features/issues/MissingPricePanel.tsx"):
+            src = read(SRC / name)
+            with self.subTest(component=name):
+                self.assertNotRegex(src, r"<input(?![^>]*type=[\"']checkbox)",
+                                    f"{name} có ô nhập liệu trên dữ liệu sản phẩm")
+                self.assertNotIn("contentEditable", src)
+
+    def test_giao_dien_khong_cham_toi_file_xlsx(self):
+        for path in CODE:
+            text = read(path).lower()
+            with self.subTest(file=path.name):
+                self.assertNotIn("openpyxl", text)
+
+
+class TestTrongXoay(unittest.TestCase):
+    """Trống xoay là CSS 3D thuần, không thư viện nào."""
+
+    def test_khong_con_thu_vien_3d(self):
+        pkg = json.loads(read(FE / "package.json"))
+        deps = {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}
+        for gone in ("three", "@react-three/fiber", "@types/three", "animejs"):
+            self.assertNotIn(gone, deps, f"{gone} vẫn còn trong package.json")
+
+    def test_chi_ba_thu_vien_chay_that(self):
+        deps = json.loads(read(FE / "package.json"))["dependencies"]
+        self.assertEqual(sorted(deps), ["@phosphor-icons/react", "react", "react-dom"])
+
+    def test_phep_bien_hinh_dung_cong_thuc(self):
+        """R = P là điều kiện để mặt trước vẽ ở tỉ lệ 1:1."""
+        css = read(SRC / "cockpit" / "drum.css")
+        # Neo vào ĐẦU DÒNG. Không có neo này, quy tắc
+        # `.drum__rig.is-sizing .face {` đứng trên nó cũng chứa chuỗi
+        # ".face {" và bị bắt nhầm, bài này đọc phải một khối rỗng rồi đổ.
+        start = css.index("\n.face {") + 1
+        face = css[start:css.index("}", start)]
+        self.assertIn("translateZ(var(--P))", face)
+        self.assertIn("rotateY(", face)
+        self.assertIn("translateZ(calc(-1 * var(--P)))", face)
+
+    def test_moi_bien_hinh_hoc_deu_duoc_khai_bao(self):
+        tokens = read(SRC / "styles" / "tokens.css")
+        for v in ("--W:", "--H:", "--P:", "--ANG:", "--spin:"):
+            self.assertIn(v, tokens, f"thiếu biến hình học {v}")
+
+    def test_ca_nam_panel_cung_mot_be_rong(self):
+        """Một biến --W duy nhất.
+
+        Trước đây mặt giữa rộng hơn hai mặt bên, nên .face phải bù trừ `left`
+        cho chênh lệch đó. Thêm lại --Wc hay --Ws mà quên gỡ phép bù là cách
+        làm lệch cả năm panel mà không ai nhận ra ngay.
+        """
+        tokens = read(SRC / "styles" / "tokens.css")
+        self.assertNotIn("--Wc", tokens)
+        self.assertNotIn("--Ws", tokens)
+        self.assertNotIn(".face--c", read(SRC / "cockpit" / "drum.css"))
+
+    def test_nut_xoa_ket_qua_ton_tai_o_ca_hai_khung(self):
+        for name in ("features/search/ResultsPanel.tsx",
+                     "features/search/LookupPanel.tsx"):
+            with self.subTest(panel=name):
+                src = read(SRC / name)
+                self.assertIn("onClear", src)
+                self.assertIn("panel__clear", src)
+
+    def test_khong_dung_opacity_lam_mo_panel(self):
+        """opacity tạo composited layer riêng; trong ngữ cảnh 3D trình duyệt
+        rasterize layer đó ở độ phân giải thấp rồi phóng to, chữ nhoè."""
+        css = read(SRC / "cockpit" / "drum.css")
+        block = css[css.index(".panel::after"):css.index(".panel__hd")]
+        self.assertIn("--veil-2", block)
+        self.assertNotRegex(block, r"^\s*opacity\s*:", "dùng opacity làm mờ panel")
+
+    def test_khong_backdrop_filter_trong_ngu_canh_3d(self):
+        self.assertNotIn("backdrop-filter", read(SRC / "cockpit" / "drum.css"))
+
+
+class TestTruyCapDuoc(unittest.TestCase):
+    def test_thanh_dieu_huong_bao_khung_dang_mo(self):
+        src = read(SRC / "cockpit" / "Drum.tsx")
+        self.assertIn("aria-current", src)
+        self.assertIn("aria-label", src)
+
+    def test_card_la_dialog_va_bao_trang_thai_mo_rong(self):
+        src = read(SRC / "features" / "search" / "ProductCard.tsx")
+        self.assertIn('role="dialog"', src)
+        self.assertIn("aria-modal", src)
+        self.assertIn("aria-expanded", src)
+
+    def test_moi_o_loc_deu_co_nhan(self):
+        src = read(SRC / "app" / "AppShell.tsx")
+        selects = len(re.findall(r"<select", src))
+        labels = len(re.findall(r'aria-label="[^"]+"[^>]*>?\s*$|aria-label="', src))
+        self.assertGreaterEqual(labels, selects, "có ô chọn thiếu aria-label")
+
+    def test_toast_dung_dung_muc_do(self):
+        src = read(SRC / "components" / "Toasts.tsx")
+        self.assertIn("aria-live", src)
+        self.assertIn("'alert'", src)
+        self.assertIn("'status'", src)
+
+    def test_focus_visible_duoc_dinh_nghia(self):
+        css = read(SRC / "styles" / "global.css")
+        self.assertIn(":focus-visible", css)
+        self.assertIn("outline", css)
+
+    def test_moi_nut_chi_co_icon_deu_co_nhan(self):
+        bad = []
+        for path in CODE:
+            for m in re.finditer(
+                    r"<button\b([^>]*)>\s*\{?\s*<[A-Z]\w+\s[^>]*/>\s*\}?\s*</button>",
+                    read(path), re.S):
+                if "aria-label" not in m.group(1):
+                    bad.append(f"{path.name}: {m.group(0)[:60]}")
+        self.assertEqual(bad, [], f"nút chỉ có icon mà thiếu nhãn: {bad}")
+
+
+class TestLuuTruCucBo(unittest.TestCase):
+    def test_localStorage_luon_boc_try_catch(self):
+        """Trình duyệt chế độ riêng tư ném ngay ở lúc ĐỌC, không chỉ lúc ghi."""
+        bad = [p.name for p in CODE
+               if p.name != "storage.ts" and "localStorage" in strip_comments(read(p))]
+        self.assertEqual(bad, [], f"dùng localStorage ngoài storage.ts: {bad}")
+        src = read(SRC / "services" / "storage.ts")
+        self.assertEqual(src.count("try {"), 2, "cả đọc và ghi đều phải bọc try/catch")
+
+    def test_chi_luu_dung_mot_khoa(self):
+        """Bỏ bảng 55 cột thì cũng bỏ luôn bốn khoá ghi nhớ của nó."""
+        keys = set()
+        for path in CODE:
+            keys |= set(re.findall(
+                r"""(?:load|save)\s*(?:<[^>]*>)?\s*\(\s*['"](\w+)['"]""", read(path)))
+        self.assertEqual(keys, {"theme"}, f"khoá ngoài dự kiến: {sorted(keys)}")
+
+
+class TestCauHinhBuild(unittest.TestCase):
+    def test_build_ra_dung_thu_muc_server_phuc_vu(self):
+        self.assertIn("outDir: '../web'", read(FE / "vite.config.ts"))
+
+    def test_duong_dan_asset_la_tuong_doi(self):
+        """Tool tự tìm cổng trống, nên không có gốc URL cố định."""
+        self.assertIn("base: './'", read(FE / "vite.config.ts"))
+
+    def test_index_khong_tro_hut_file(self):
+        web = ROOT / "web"
+        if not (web / "index.html").is_file():
+            self.skipTest("chưa build")
+        html = read(web / "index.html")
+        for ref in re.findall(r'(?:src|href)="([^"]+)"', html):
+            if ref.startswith(("http", "data:")):
+                continue
+            with self.subTest(ref=ref):
+                self.assertTrue((web / ref.lstrip("./")).is_file(),
+                                f"index.html trỏ tới file không tồn tại: {ref}")
+
+    def test_bundle_du_nho(self):
+        """Bỏ three.js phải thấy được bằng con số, không chỉ bằng lời."""
+        web = ROOT / "web"
+        if not (web / "assets").is_dir():
+            self.skipTest("chưa build")
+        total = sum(p.stat().st_size for p in (web / "assets").glob("*.js"))
+        self.assertLess(total, 400 * 1024,
+                        f"bundle JS {total // 1024}KB, vượt ngưỡng 400KB")
+
+    def test_ban_cu_van_con_de_lui_ve_duoc(self):
+        for d in ("web-legacy", "web-spatial"):
+            self.assertTrue((ROOT / d / "index.html").is_file(),
+                            f"{d} phải còn nguyên để lùi về được")
+
+
+if __name__ == "__main__":
+    unittest.main()

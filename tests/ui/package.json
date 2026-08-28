@@ -1,0 +1,8 @@
+{
+  "name": "productplanner-ui-tests",
+  "private": true,
+  "type": "module",
+  "description": "Kiểm tra hành vi giao diện bằng DOM giả lập. Chỉ dùng lúc phát triển.",
+  "scripts": { "test": "node kiem_tra_giao_dien.mjs" },
+  "devDependencies": { "jsdom": "^26.0.0" }
+}
