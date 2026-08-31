@@ -77,7 +77,9 @@ export function HistoryPanel() {
                   ) : (
                     <ul className="hchg">
                       {detail.changes.slice(0, 40).map((c, i) => (
-                        <li key={c.id ?? i}>
+                        // Một dòng `extra` bung thành nhiều dòng con dùng chung
+                        // id, nên phải kèm chỉ số để khoá không trùng.
+                        <li key={`${c.id ?? 'x'}-${i}`}>
                           <span className="mono hchg__m">{c.model ?? c.model_norm}</span>
                           <span className="hchg__c">{c.column_label ?? c.column_key ?? '—'}</span>
                           <span className="hchg__d">

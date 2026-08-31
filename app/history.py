@@ -4,7 +4,68 @@ Không có snapshot đầy đủ theo ngày — trạng thái quá khứ đượ
 tua ngược cell_changes từ hiện tại. Chính xác, và rẻ hơn nhiều so với chép cả
 bảng mỗi ngày.
 """
+import json
+
 from . import columns as C
+
+
+def expand_extra_change(row):
+    """Bung một dòng đổi cột `extra` thành từng khoá thật sự đổi.
+
+    `extra` là một ô duy nhất chứa cả khối cột chưa được map, dạng JSON. Đổi
+    một khoá thì cell_changes ghi cả khối cũ lẫn cả khối mới — giao diện in ra
+    hai chuỗi 900 ký tự để nói một chuyện: 1677 xuống 1667.
+
+    Trả về danh sách dòng cùng hình dạng với dòng gốc, nên giao diện không cần
+    biết gì về việc này. Dòng không phải `extra`, hoặc JSON hỏng, thì trả về
+    nguyên dòng gốc trong một danh sách một phần tử.
+
+    Việc bung diễn ra lúc ĐỌC, không đụng tới cách lưu. Dữ liệu cũ trong DB vì
+    thế cũng hiển thị đúng ngay.
+    """
+    if row.get("column_key") != "extra":
+        return [row]
+
+    def doc(text):
+        if text in (None, ""):
+            return {}
+        return json.loads(text)
+
+    try:
+        cu = doc(row.get("old_value"))
+        moi = doc(row.get("new_value"))
+    except (ValueError, TypeError):
+        # Dữ liệu xấu không được làm sập cả trang lịch sử.
+        return [row]
+    if not isinstance(cu, dict) or not isinstance(moi, dict):
+        return [row]
+
+    def chuoi(v):
+        return None if v is None else str(v)
+
+    out = []
+    for khoa in sorted(set(cu) | set(moi)):
+        a, b = chuoi(cu.get(khoa)), chuoi(moi.get(khoa))
+        if a == b:
+            continue
+        item = dict(row)
+        item["column_key"] = f"extra:{khoa}"
+        # Tiêu đề Excel có xuống dòng ngay trong tên cột, gộp lại cho dễ đọc.
+        item["column_label"] = " ".join(str(khoa).split())
+        item["old_value"] = a
+        item["new_value"] = b
+        out.append(item)
+
+    # Khối đổi mà không khoá nào khác nhau — thứ tự khoá đổi, hoặc khoảng
+    # trắng. Không có gì để khoe, nhưng cũng đừng nuốt mất dòng đó.
+    return out or [row]
+
+
+def expand_changes(rows):
+    out = []
+    for r in rows:
+        out.extend(expand_extra_change(r))
+    return out
 
 
 def runs(conn, limit=50, offset=0):
@@ -28,7 +89,7 @@ def run_detail(conn, run_id):
         "SELECT * FROM schema_log WHERE run_id=? ORDER BY position", (run_id,)).fetchall()
     return {
         "run": dict(run),
-        "changes": [dict(r) for r in changes],
+        "changes": expand_changes([dict(r) for r in changes]),
         "warnings": [dict(r) for r in warnings],
         "schema": [dict(r) for r in schema],
     }
@@ -45,7 +106,7 @@ def sku_history(conn, sku_id, limit=200):
         col = C.CORE_BY_KEY.get(r["column_key"])
         item["column_label"] = r["column_label"] or (col.label if col else None)
         out.append(item)
-    return out
+    return expand_changes(out)
 
 
 def value_at(conn, model_norm, column_key, run_id):
