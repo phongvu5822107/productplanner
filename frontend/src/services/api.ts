@@ -5,7 +5,7 @@
  *  lỗi mạng, HTTP 500 và JSON hỏng — ba thứ đó với người dùng là một.
  */
 import type {
-  CloneResult, Duplicates, Facets, Meta, MissingPage, Overview, Product,
+  CloneResult, Duplicates, ExportResult, Facets, Meta, MissingPage, Overview, Product,
   LookupResult, RunDetail, Run, SearchFilters, SearchResult, SortDir, Status, Change,
 } from './types'
 
@@ -65,9 +65,21 @@ export const api = {
   product: (sku_id: number) =>
     post<{ product: Product; history: Change[] }>('product', { sku_id }),
 
-  runs: (limit = 60, offset = 0) => post<{ items: Run[] }>('runs', { limit, offset }),
+  // Không truyền limit là lấy TẤT CẢ. Xem chú thích trong app/history.py.
+  runs: () => post<{ items: Run[] }>('runs'),
   runDetail: (run_id: number) => post<RunDetail>('run_detail', { run_id }),
   cloneNow: (force = false) => post<CloneResult>('clone_now', { force }),
+
+  exportFile: (p: {
+    sku_ids?: number[]
+    query?: string
+    filters?: SearchFilters
+    order?: string
+    direction?: SortDir
+    models?: string[]
+  }) => post<ExportResult>('export', p),
+
+  openExport: (file: string) => post<{ ok: true }>('open_export', { file }),
   setSource: (source_path: string) =>
     post<{ source_path: string }>('set_source', { source_path }),
 }

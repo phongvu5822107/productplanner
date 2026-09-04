@@ -7,6 +7,9 @@ Ranh giới đó là có chủ đích. Endpoint bọc quanh nó chỉ còn việ
 nên phần logic dễ sai nhất — kiểu ô, phân biệt trống với N/A, chống ghi đè —
 kiểm thử được mà không cần dựng server.
 """
+import re
+import subprocess
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -163,3 +166,41 @@ def build(conn, *, sku_ids=None, query=None, filters=None,
         "rows": len(hang),
         "missing": sum(1 for sp, _ in hang if sp is None),
     }
+
+
+#: Mẫu tên file được phép mở.
+#:
+#: Mẫu này KHÔNG chứa "/", "\", ".." hay dấu hai chấm — nên mọi phép vượt thư
+#: mục chết ngay ở bước so khớp, trước khi có bất kỳ thao tác đường dẫn nào.
+TEN_HOP_LE = re.compile(r"^ketqua-\d{6}(-\d{1,3})?\.xlsx$")
+
+
+def open_in_explorer(ten):
+    """Mở Explorer và highlight sẵn file.
+
+    Ba lớp chặn, không lớp nào bỏ được:
+
+    1. Client gửi TÊN FILE, không bao giờ gửi đường dẫn. Server tự ghép.
+    2. Tên phải khớp TEN_HOP_LE.
+    3. Sau resolve(), đường dẫn cuối phải nằm trong OUT_DIR.
+
+    Lớp 3 là thừa nếu lớp 2 đúng. Nó ở đó chính vì lớp 2 có thể bị nới ra một
+    ngày nào đó mà người sửa không nghĩ tới hệ quả.
+    """
+    if not isinstance(ten, str) or not TEN_HOP_LE.match(ten):
+        raise ValueError(f"Tên file không hợp lệ: {ten!r}")
+
+    duong_dan = (OUT_DIR / ten).resolve()
+    goc = OUT_DIR.resolve()
+    if goc not in duong_dan.parents:
+        raise ValueError(f"Đường dẫn nằm ngoài outputs/: {ten!r}")
+    if not duong_dan.is_file():
+        raise FileNotFoundError(f"Không còn file {ten}")
+
+    if sys.platform != "win32":
+        raise RuntimeError(
+            f"Chỉ mở được thư mục trên Windows. File đã tạo xong tại {duong_dan}")
+
+    # "/select," có dấu phẩy dính liền là đúng cú pháp của explorer.exe, không
+    # phải lỗi đánh máy. Tách ra thành hai tham số thì nó mở My Documents.
+    subprocess.Popen(["explorer", f"/select,{duong_dan}"])

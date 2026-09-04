@@ -205,4 +205,11 @@ export interface CloneResult {
   }
 }
 
+export interface ExportResult {
+  file: string
+  rows: number
+  /** Số dòng "không tìm thấy" trong file. 0 nghĩa là mọi mã đều khớp. */
+  missing: number
+}
+
 export type Theme = 'dark' | 'light'

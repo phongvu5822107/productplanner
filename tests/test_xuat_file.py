@@ -178,6 +178,35 @@ class TestDatTen(Nen):
         self.assertEqual(list(export.OUT_DIR.glob("*.xlsx")), [])
 
 
+class TestChanDuongDan(Nen):
+    """Đây là chỗ DUY NHẤT trong dự án mà một request HTTP sinh ra một tiến
+    trình. Nó phải được canh chặt hơn mọi endpoint khác."""
+
+    def test_tu_choi_vuot_thu_muc(self):
+        for xau in ("../data/productplanner.db",
+                    "..\\data\\productplanner.db",
+                    "/etc/passwd",
+                    "C:\\Windows\\System32\\calc.exe",
+                    "ketqua-260904.xlsx/../../x",
+                    "outputs/ketqua-260904.xlsx"):
+            with self.subTest(ten=xau):
+                with self.assertRaises(ValueError):
+                    export.open_in_explorer(xau)
+
+    def test_tu_choi_ten_khong_khop_mau(self):
+        for xau in ("bao-cao.xlsx", "ketqua.xlsx", "ketqua-26090.xlsx",
+                    "ketqua-260904.exe", "ketqua-260904-1234.xlsx", "",
+                    None, 42):
+            with self.subTest(ten=xau):
+                with self.assertRaises(ValueError):
+                    export.open_in_explorer(xau)
+
+    def test_ten_dung_mau_nhung_file_khong_co(self):
+        export.OUT_DIR.mkdir(parents=True, exist_ok=True)
+        with self.assertRaises(FileNotFoundError):
+            export.open_in_explorer("ketqua-260904.xlsx")
+
+
 class TestGitignore(unittest.TestCase):
     def test_outputs_khong_vao_git(self):
         """outputs/ là kết quả sinh ra, .xlsx binary, đổi mỗi lần chạy — cùng

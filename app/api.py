@@ -1,5 +1,5 @@
 """Định tuyến JSON. Mọi endpoint nhận POST, trả dict."""
-from . import clone, columns as C, db as D, history, overview, search
+from . import clone, columns as C, db as D, export, history, overview, search
 
 
 def meta(conn, _):
@@ -56,7 +56,7 @@ def product(conn, p):
 
 
 def runs(conn, p):
-    return {"items": history.runs(conn, p.get("limit", 50), p.get("offset", 0))}
+    return {"items": history.runs(conn, p.get("limit"), p.get("offset", 0))}
 
 
 def run_detail(conn, p):
@@ -78,6 +78,28 @@ def set_source(conn, p):
     return {"source_path": D.get_setting(conn, "source_path")}
 
 
+def do_export(conn, p):
+    return export.build(
+        conn,
+        sku_ids=p.get("sku_ids"),
+        query=p.get("query"),
+        filters=p.get("filters"),
+        order=p.get("order"),
+        direction=p.get("direction"),
+        models=p.get("models"),
+    )
+
+
+def do_open_export(conn, p):
+    # ValueError bắt riêng để ra HTTP 400 kèm thông báo đọc được, thay vì rơi
+    # xuống handler chung và thành 500 "ValueError: ...".
+    try:
+        export.open_in_explorer(p.get("file"))
+    except ValueError as exc:
+        return {"error": str(exc)}
+    return {"ok": True}
+
+
 ROUTES = {
     "meta": meta,
     "status": status,
@@ -92,6 +114,8 @@ ROUTES = {
     "run_detail": run_detail,
     "clone_now": clone_now,
     "set_source": set_source,
+    "export": do_export,
+    "open_export": do_open_export,
 }
 
 
@@ -100,7 +124,13 @@ def handle(conn, name, payload):
     if not fn:
         return {"error": f"Không có endpoint '{name}'"}, 404
     try:
-        return fn(conn, payload or {}), 200
+        ket_qua = fn(conn, payload or {})
+        # Hàm trả về {"error": ...} là lỗi do người dùng gửi sai, không phải
+        # sự cố máy chủ. Trả 200 kèm error thì client phải đoán, và mọi thứ
+        # nhìn như thành công trong tab Network.
+        if isinstance(ket_qua, dict) and ket_qua.get("error"):
+            return ket_qua, 400
+        return ket_qua, 200
     except KeyError as exc:
         return {"error": f"Thiếu tham số {exc}"}, 400
     except Exception as exc:                                  # noqa: BLE001

@@ -96,6 +96,21 @@ class TestApi(unittest.TestCase):
         self.assertEqual(s["gone"], 0)
 
 
+class TestDinhTuyenXuat(unittest.TestCase):
+    def test_co_endpoint_xuat_va_mo_thu_muc(self):
+        from app import api
+        self.assertIn("export", api.ROUTES)
+        self.assertIn("open_export", api.ROUTES)
+
+    def test_mo_thu_muc_bao_loi_ro_rang_thay_vi_no(self):
+        """Tên xấu phải ra thông báo đọc được kèm mã 400, không phải một
+        traceback 500 — người dùng cuối là người đọc chuỗi này."""
+        from app import api
+        body, code = api.handle(None, "open_export", {"file": "../x"})
+        self.assertEqual(code, 400)
+        self.assertIn("không hợp lệ", body["error"])
+
+
 class TestBaoVeFileGoc(unittest.TestCase):
     """Quét mã nguồn: file .xlsx của người dùng không bao giờ bị ghi."""
 

@@ -99,6 +99,24 @@ export function installServer(): FakeServer {
     }),
     clone_now: () => ({ run: clone }),
     set_source: (p) => ({ source_path: p.source_path }),
+    // Đếm dòng ở đây để test khẳng định được "xuất TOÀN BỘ khớp" chứ không
+    // phải 60 dòng đang hiện — bản thật cũng chạy lại truy vấn không giới hạn.
+    export: (p) => {
+      const ids = p.sku_ids as number[] | undefined
+      const models = p.models as string[] | undefined
+      let rows = items.length
+      let missing = 0
+      if (ids) rows = ids.length
+      else if (models) {
+        const co = models.filter((m) => items.some((d) =>
+          String(d.model).toUpperCase().replace(/\s+/g, '') ===
+          m.toUpperCase().replace(/\s+/g, '')))
+        rows = models.length
+        missing = models.length - co.length
+      }
+      return { file: 'ketqua-260904.xlsx', rows, missing }
+    },
+    open_export: () => ({ ok: true }),
   }
 
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
