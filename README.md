@@ -384,9 +384,17 @@ npm run dev       # cổng 5199, cần tool Python chạy song song để có AP
 
 ## Git
 
-Dự án nằm dưới git. Bốn commit đầu chia theo lớp — backend, nguồn frontend,
-bản build `web/`, rồi tài liệu và test — nên `git log` đọc được như một bản
-mục lục.
+Dự án nằm dưới git, hiện 16 commit trên nhánh `main`. Bốn commit đầu chia theo
+lớp — backend, nguồn frontend, bản build `web/`, rồi tài liệu và test — nên
+`git log` đọc được như một bản mục lục.
+
+**Remote:** `origin` → `https://github.com/phongvu5822107/productplanner.git`
+(private). `main` track `origin/main`.
+
+```
+git push          # đẩy commit mới lên
+git status -sb    # dòng đầu cho biết đang lệch origin bao nhiêu commit
+```
 
 Danh tính đặt **cục bộ** trong `.git/config`, không đụng cấu hình toàn máy.
 Hai khoá dưới đây cũng đặt sẵn và đừng đổi:
@@ -402,7 +410,7 @@ Hai khoá dưới đây cũng đặt sẵn và đừng đổi:
 
 | Bỏ | Vì sao |
 |---|---|
-| `data/` | Excel là nguồn chân lý — xoá DB đi thì lần clone sau dựng lại đủ. DB là binary 37MB đổi mỗi lần clone; commit nó là làm repo phình mà diff chẳng nói gì |
+| `data/` | Excel là nguồn chân lý — xoá DB đi thì lần clone sau dựng lại đủ. DB là binary 121MB đổi mỗi lần clone; commit nó là làm repo phình mà diff chẳng nói gì |
 | `node_modules/` | `npm install` dựng lại |
 | `__pycache__/`, `*.pyc` | Python tự sinh |
 | Rác Windows | `Thumbs.db`, `desktop.ini`, `~$*.xlsx` |
@@ -415,12 +423,14 @@ Bất biến này có test canh: `test_duong_lui_nam_trong_git` kiểm cả ba c
 `web/index.html` phải được track, `data/` phải không, và không file `.pyc` hay
 `node_modules` nào lọt vào.
 
-### Lịch sử thay đổi vẫn cần backup riêng
+### Không backup DB, có chủ đích
 
-Xoá `data/productplanner.db` thì clone lại dựng đủ danh mục, nhưng **168 nghìn
-bản ghi `cell_changes` thì không** — đó là thứ duy nhất trong dự án không tái
-tạo được từ Excel. Git không giữ hộ bạn thứ đó. Muốn giữ thì copy file DB đi
-chỗ khác định kỳ.
+**File Excel là cơ sở dữ liệu chính, không phải DB của tool.** Xoá
+`data/productplanner.db` thì lần clone sau dựng lại đủ danh mục từ Excel.
+
+Thứ duy nhất mất là `cell_changes` — nhật ký từng ô đã đổi qua các lần clone.
+Đó là tiện ích quan sát, không phải dữ liệu gốc, nên **không backup và không
+commit**. Ai cần con số thật thì mở Excel.
 
 ### Đường lùi
 
@@ -433,8 +443,8 @@ git checkout <commit> -- web/   # lấy lại một bản cũ
 git diff                        # xem đã đổi gì trước khi commit
 ```
 
-**Repo chỉ nằm trên máy này.** Hỏng ổ cứng là mất cả lịch sử. Đẩy lên một
-remote private, hoặc copy thư mục `.git` sang ổ ngoài, là việc còn thiếu.
+Mã nguồn đã có bản sao trên `origin`. Hỏng ổ cứng thì `git clone` về là đủ
+chạy lại — trừ `data/`, mà `data/` thì clone từ Excel ra được.
 
 ---
 
@@ -446,8 +456,8 @@ remote private, hoặc copy thư mục `.git` sang ổ ngoài, là việc còn t
   SKU theo một cột thì chưa có cách.
 - **Sắp xếp theo cột `extra`.** Tám cột chưa được map nằm trong JSON nên không
   sắp xếp đáng tin được. Muốn dùng thì thêm một dòng vào `app/columns.py`.
-- **Bản sao ngoài máy này.** Git đã có, nhưng chỉ nằm trên một ổ cứng. Chưa có
-  remote nào, và chưa có lịch backup nào cho `cell_changes`.
+- **Clone tự động.** `scripts/clone_daily.py` đã sẵn sàng nhưng chưa gắn vào
+  Task Scheduler — hiện chạy tay qua nút **Clone ngay**, và đang là chủ ý.
 
 ---
 
