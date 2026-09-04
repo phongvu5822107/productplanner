@@ -1,4 +1,4 @@
-import { Broom } from '@phosphor-icons/react'
+import { Broom, DownloadSimple } from '@phosphor-icons/react'
 import { ErrorState, Spinner } from '@/components/Bits'
 import { Empty, ListHead, LoadMore, Row, TickAll } from '@/components/List'
 import { brandVar } from '@/services/brands'
@@ -17,11 +17,12 @@ interface Props {
   onMore: () => void
   onOpen: (sku: number) => void
   onClear: () => void
+  onExport: () => void
   tick: ReturnType<typeof useTick>
 }
 
 export function ResultsPanel({
-  query, active, items, total, loading, more, error, onMore, onOpen, onClear, tick,
+  query, active, items, total, loading, more, error, onMore, onOpen, onClear, onExport, tick,
 }: Props) {
   return (
     <section className="panel">
@@ -32,6 +33,13 @@ export function ResultsPanel({
         {/* Xoá cả từ khoá lẫn bộ lọc, không chỉ xoá danh sách đang hiện. Xoá
             mỗi danh sách mà để bộ lọc nguyên thì lần gõ sau vẫn bị nó thu hẹp,
             và người dùng không hiểu vì sao kết quả thiếu. */}
+        {items.length > 0 && (
+          <button type="button" className="panel__clear" onClick={onExport}
+                  title="Xuất ra file Excel trong outputs/">
+            <DownloadSimple size={13} aria-hidden="true" />
+            Xuất {tick.count > 0 ? count(tick.count) : count(total)}
+          </button>
+        )}
         {active && (
           <button type="button" className="panel__clear" onClick={onClear}
                   title="Xoá từ khoá và mọi bộ lọc">

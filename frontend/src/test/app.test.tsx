@@ -740,3 +740,84 @@ describe('Tick chọn', () => {
     expect(o).toHaveLength(2)   // "Chọn tất cả" + đúng một dòng tìm thấy
   })
 })
+
+describe('Xuất file', () => {
+  const nutXuat = (p: HTMLElement) =>
+    within(p).getByRole('button', { name: /^Xuất/ })
+
+  async function coKetQua(user: ReturnType<typeof userEvent.setup>) {
+    await user.type(screen.getByLabelText('Tra cứu'), 'MV520')
+    await within(panel(/Kết quả/)).findAllByRole('checkbox')
+    return panel(/Kết quả/)
+  }
+
+  it('chưa có kết quả thì không có nút Xuất', async () => {
+    await boot()
+    expect(screen.queryByRole('button', { name: /^Xuất/ })).not.toBeInTheDocument()
+  })
+
+  it('chưa tick thì gửi truy vấn — TOÀN BỘ khớp, không phải trang đang hiện', async () => {
+    const user = await boot()
+    const p = await coKetQua(user)
+    await user.click(nutXuat(p))
+    await waitFor(() => expect(srv.last('export')?.query).toBe('MV520'))
+    expect(srv.last('export')?.sku_ids).toBeUndefined()
+    expect(srv.last('export')?.limit).toBeUndefined()
+  })
+
+  it('đã tick thì gửi đúng danh sách id', async () => {
+    const user = await boot()
+    const p = await coKetQua(user)
+    await user.click((await within(p).findAllByRole('checkbox'))[1])
+    await user.click(nutXuat(panel(/Kết quả/)))
+    await waitFor(() =>
+      expect(Array.isArray(srv.last('export')?.sku_ids)).toBe(true))
+    expect(srv.last('export')?.query).toBeUndefined()
+  })
+
+  it('xong thì hiện tên file và nút mở thư mục', async () => {
+    const user = await boot()
+    const p = await coKetQua(user)
+    await user.click(nutXuat(p))
+
+    const hop = await screen.findByRole('dialog', { name: /Xuất file/ })
+    expect(await within(hop).findByText(/ketqua-260904\.xlsx/)).toBeInTheDocument()
+    expect(within(hop).getByRole('button', { name: /Mở thư mục/ })).toBeInTheDocument()
+  })
+
+  it('mở thư mục hỏng KHÔNG làm mất trạng thái Xong', async () => {
+    const user = await boot()
+    srv.fail('open_export', 'Chỉ mở được thư mục trên Windows')
+    const p = await coKetQua(user)
+    await user.click(nutXuat(p))
+
+    const hop = await screen.findByRole('dialog', { name: /Xuất file/ })
+    await user.click(within(hop).getByRole('button', { name: /Mở thư mục/ }))
+
+    // File đã nằm trên đĩa. Hai việc khác nhau, một cái hỏng không kéo cái kia.
+    expect(await within(hop).findByText(/Chỉ mở được thư mục trên Windows/))
+      .toBeInTheDocument()
+    expect(within(hop).getByText(/ketqua-260904\.xlsx/)).toBeInTheDocument()
+  })
+
+  it('xuất hỏng thì cho thử lại', async () => {
+    const user = await boot()
+    srv.fail('export', 'outputs/ không ghi được')
+    const p = await coKetQua(user)
+    await user.click(nutXuat(p))
+
+    const hop = await screen.findByRole('dialog', { name: /Xuất file/ })
+    expect(await within(hop).findByText(/outputs\/ không ghi được/)).toBeInTheDocument()
+    expect(within(hop).getByRole('button', { name: /Thử lại/ })).toBeInTheDocument()
+  })
+
+  it('Esc đóng hộp thoại', async () => {
+    const user = await boot()
+    const p = await coKetQua(user)
+    await user.click(nutXuat(p))
+    await screen.findByRole('dialog', { name: /Xuất file/ })
+    await user.keyboard('{Escape}')
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: /Xuất file/ })).not.toBeInTheDocument())
+  })
+})

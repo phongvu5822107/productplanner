@@ -1,0 +1,54 @@
+.xp__scrim {
+  position: fixed; inset: 0; z-index: 60;
+  display: grid; place-items: center;
+  background: rgb(45 20 45 / .34);
+}
+[data-theme='dark'] .xp__scrim { background: rgb(7 5 12 / .58); }
+
+.xp {
+  width: min(360px, calc(100vw - 32px));
+  padding: 13px 15px 14px;
+  background: linear-gradient(168deg, var(--panel-a), var(--panel-b));
+  border: 1px solid var(--line-2); border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  /* Tự ghim đục. Hộp thoại nổi trên panel, nên độ trong cộng dồn hai lần và ở
+     mức thấp thì tên file không còn đọc được — cùng lý do với card chi tiết. */
+  --panel-op: 1;
+}
+
+.xp__hd {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 11px; padding-bottom: 9px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px; font-weight: 500; color: var(--tx);
+}
+.xp__x {
+  width: 20px; height: 20px; display: grid; place-items: center;
+  border: none; background: none; color: var(--tx-3); cursor: pointer;
+}
+.xp__x:hover { color: var(--err); }
+
+.xp__ok   { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ok); }
+.xp__err  { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--err); }
+.xp__warn { margin-top: 8px; font-size: 11px; color: var(--warn); }
+.xp__file { margin-top: 9px; font-size: 12.5px; color: var(--tx); word-break: break-all; }
+.xp__meta { margin-top: 3px; font-size: 11px; color: var(--tx-3); }
+
+.xp__ft { display: flex; gap: 8px; margin-top: 14px; }
+.xp__go {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 30px; padding: 0 14px;
+  border: 1px solid var(--sakura); border-radius: 100px;
+  background: var(--sakura-dim); color: var(--sakura);
+  font-family: inherit; font-size: 11.5px; cursor: pointer;
+  transition: filter .16s var(--ease);
+}
+.xp__go:hover { filter: brightness(.96); }
+.xp__no {
+  height: 30px; padding: 0 14px; margin-left: auto;
+  border: 1px solid var(--line-2); border-radius: 100px;
+  background: none; color: var(--tx-3);
+  font-family: inherit; font-size: 11.5px; cursor: pointer;
+  transition: color .16s var(--ease), border-color .16s var(--ease);
+}
+.xp__no:hover { color: var(--tx); border-color: var(--line-3); }

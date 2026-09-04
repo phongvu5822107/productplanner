@@ -15,8 +15,10 @@ tool: rút ngắn quãng đường từ "có danh sách mã" tới "có bảng g
 
 **Làm:**
 
-- Nút **Xuất** ở khung Kết quả và khung Tra nhiều mã
+- Nút **Xuất** ở khung Kết quả, cả hai chế độ tra một mã và tra nhiều mã
 - Tick chọn từng dòng, có chọn tất cả
+- Mã không tìm thấy thành dòng bình thường nằm cuối bảng, không còn là một
+  khối riêng đứng đầu panel
 - Ghi `.xlsx` thẳng vào `outputs/` bằng Python
 - Hộp thoại ba trạng thái, xong thì bấm một cái mở Explorer và highlight file
 

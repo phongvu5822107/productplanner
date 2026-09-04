@@ -13,6 +13,8 @@ import { ResultsPanel } from '@/features/search/ResultsPanel'
 import { LookupPanel } from '@/features/search/LookupPanel'
 import { useLookup } from '@/features/search/useLookup'
 import { ProductCard } from '@/features/search/ProductCard'
+import { ExportDialog } from '@/features/search/ExportDialog'
+import { useExport } from '@/features/search/useExport'
 import { HistoryPanel } from '@/features/history/HistoryPanel'
 import { useSearch } from '@/features/search/useSearch'
 import { useTick } from '@/features/search/useTick'
@@ -26,6 +28,22 @@ function Cockpit() {
   const tickSearch = useTick(
     `${s.debQuery}|${JSON.stringify(s.filters)}|${s.order}|${s.direction}`)
   const tickLookup = useTick(lk.text)
+  const xp = useExport()
+
+  // Đã tick thì xuất đúng những dòng đó; chưa tick thì gửi TRUY VẤN để backend
+  // chạy lại không giới hạn. Gửi danh sách 60 dòng đang hiện sẽ ra một file
+  // thiếu phần chưa Tải thêm mà không báo gì.
+  const exportSearch = useCallback(() => {
+    void xp.run(tickSearch.count > 0
+      ? { sku_ids: [...tickSearch.picked] }
+      : { query: s.debQuery, filters: s.filters, order: s.order, direction: s.direction })
+  }, [xp, tickSearch, s.debQuery, s.filters, s.order, s.direction])
+
+  const exportLookup = useCallback(() => {
+    void xp.run(tickLookup.count > 0
+      ? { sku_ids: [...tickLookup.picked] }
+      : { models: lk.codes })
+  }, [xp, tickLookup, lk.codes])
   const [multi, setMulti] = useState(false)
   const [at, setAt] = useState<Slot>(0)
   const [openSku, setOpenSku] = useState<number | null>(null)
@@ -75,14 +93,14 @@ function Cockpit() {
         <LookupPanel
           codes={lk.codes} result={lk.result} loading={lk.loading}
           error={lk.error} onRun={runLookup} onOpen={setOpenSku}
-          onClear={clearResults} tick={tickLookup}
+          onClear={clearResults} onExport={exportLookup} tick={tickLookup}
         />
       ) : (
         <ResultsPanel
           query={s.debQuery} active={s.active} items={s.items} total={s.total}
           loading={s.loading} more={s.more} error={s.error}
           onMore={s.loadMore} onOpen={setOpenSku} onClear={clearResults}
-          tick={tickSearch}
+          onExport={exportSearch} tick={tickSearch}
         />
       ) },
     { slot: 2, label: 'Lịch sử',
@@ -120,6 +138,8 @@ function Cockpit() {
       {openSku !== null && meta && (
         <ProductCard meta={meta} skuId={openSku} onClose={() => setOpenSku(null)} />
       )}
+
+      <ExportDialog x={xp} />
     </>
   )
 }

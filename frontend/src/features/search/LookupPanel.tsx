@@ -1,4 +1,4 @@
-import { ArrowRight, Broom, Warning } from '@phosphor-icons/react'
+import { ArrowRight, Broom, DownloadSimple, Warning } from '@phosphor-icons/react'
 import { ErrorState, Spinner } from '@/components/Bits'
 import { Empty, ListHead, Note, Row, TickAll } from '@/components/List'
 import { brandVar } from '@/services/brands'
@@ -15,11 +15,12 @@ interface Props {
   onRun: () => void
   onOpen: (sku: number) => void
   onClear: () => void
+  onExport: () => void
   tick: ReturnType<typeof useTick>
 }
 
 export function LookupPanel({
-  codes, result, loading, error, onRun, onOpen, onClear, tick,
+  codes, result, loading, error, onRun, onOpen, onClear, onExport, tick,
 }: Props) {
   return (
     <section className="panel">
@@ -33,6 +34,15 @@ export function LookupPanel({
         <span className="panel__sub">
           {result ? `trên ${count(result.asked)} mã đã hỏi` : `${count(codes.length)} mã đang chờ`}
         </span>
+        {result && result.items.length + result.missing.length > 0 && (
+          <button type="button" className="panel__clear" onClick={onExport}
+                  title="Xuất ra file Excel trong outputs/">
+            <DownloadSimple size={13} aria-hidden="true" />
+            Xuất {tick.count > 0
+              ? count(tick.count)
+              : count(result.items.length + result.missing.length)}
+          </button>
+        )}
         {(result || codes.length > 0) && (
           <button type="button" className="panel__clear" onClick={onClear}
                   title="Xoá danh sách và kết quả">

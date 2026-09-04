@@ -171,6 +171,38 @@ lượt; dài hơn thế gần như chắc chắn là dán nhầm cả cột Exc
 Chấp nhận sai hoa thường và thừa khoảng trắng: đối chiếu bằng `model_norm`, cùng
 khoá mà clone dùng.
 
+### Xuất ra file
+
+Nút **Xuất** ở khung Kết quả, cả hai chế độ. Ghi `.xlsx` vào `outputs/`, tên
+`ketqua-260904.xlsx` — xuất lần thứ hai trong ngày thì thành `-2`, `-3`. Không
+hỏi tên, không bao giờ ghi đè.
+
+Bốn cột: **Hãng · Nhóm sản phẩm · Model · Giá List**.
+
+**Chưa tick dòng nào thì xuất TOÀN BỘ kết quả khớp**, không phải 60 dòng đang
+hiện. Tìm `TGM` ra 400 kết quả mà mới tải 60 — xuất 60 rồi gọi nó là "kết quả"
+là một cái bẫy im lặng: file trông đúng, không báo lỗi, và thiếu 340 dòng. Tick
+vài dòng thì chỉ xuất đúng những dòng đó.
+
+Đổi từ khoá hay bộ lọc là **tick bị xoá sạch**. Giữ lại tick của một tập kết
+quả cũ sẽ tạo ra file chứa những dòng bạn không còn nhìn thấy.
+
+**Ô trống và `N/A` là hai thứ khác nhau:**
+
+| Trong file | Nghĩa | Việc phải làm |
+|---|---|---|
+| ô trống | Có mặt hàng, chưa ai điền | Đi hỏi giá |
+| `N/A` | Không có mặt hàng này | Kiểm lại mã |
+
+Giá ghi bằng **kiểu số** với định dạng `#,##0`, nên cộng và sắp xếp được ngay.
+Model ghi bằng kiểu chuỗi tường minh — đó là lý do chọn `.xlsx` chứ không phải
+CSV, vì Excel đọc CSV sẽ tự biến `1-4T0.75` thành ngày tháng.
+
+Xuất xong, bấm **Mở thư mục** là Explorer mở ra với file đã chọn sẵn. Mở thư
+mục hỏng **không** làm việc xuất thành hỏng — file đã nằm trên đĩa rồi.
+
+`outputs/` không vào git. Xoá cả thư mục cũng không mất gì: tra lại và bấm Xuất.
+
 ### Card chi tiết
 
 Nổi đè lên tất cả. Mặc định chỉ bốn thứ: hãng · series, mã, tên, **Giá List**.
@@ -465,7 +497,7 @@ xem ở thanh đáy và màn hình Lịch sử, không chép cứng vào tài li
 
 ## Chạy kiểm thử
 
-**191 test Python** — logic clone, tra cứu, API, và quét mã nguồn:
+**215 test Python** — logic clone, tra cứu, API, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -480,12 +512,13 @@ python -m unittest discover -s tests
 | `test_tra_nhieu_ma.py` | 20 | Tra danh sách mã, mã không có, mã lặp, giới hạn 500 |
 | `test_mau_sac.py` | 15 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định |
 | `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
-| `test_api.py` | 9 | Định tuyến JSON, và quét mã nguồn bảo vệ file `.xlsx` |
+| `test_xuat_file.py` | 20 | Kiểu ô, trống vs `N/A`, chống ghi đè, ba lớp chặn đường dẫn |
+| `test_api.py` | 14 | Định tuyến JSON, và quét mã nguồn bảo vệ file `.xlsx` |
 | `test_search.py` | 9 | Tìm kiếm, lọc, ký tự đặc biệt |
 | `test_phuc_vu_build.py` | 10 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
 | `test_server.py` | 5 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ |
 
-**93 test giao diện** chạy trên DOM giả lập:
+**106 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
@@ -603,8 +636,6 @@ chạy lại — trừ `data/`, mà `data/` thì clone từ Excel ra được.
 
 ## Chưa có
 
-- **Xuất kết quả ra file.** Tra cứu xong không lấy dữ liệu ra được. Đây là
-  thiếu sót lớn nhất còn lại.
 - **Sắp xếp theo cột `extra`.** Mười cột chưa được map nằm trong JSON nên không
   sắp xếp đáng tin được. Muốn dùng thì thêm một dòng vào `app/columns.py`.
 
@@ -624,6 +655,7 @@ productplanner/
 │   ├── search.py          ← tra cứu, lọc, sắp xếp
 │   ├── history.py         ← lịch sử clone, tua ngược change log
 │   ├── overview.py        ← ba nhóm chỉ số, chỉ đọc
+│   ├── export.py          ← dựng bảng và ghi .xlsx vào outputs/
 │   ├── api.py             ← 13 endpoint JSON
 │   └── server.py          ← HTTP server localhost
 ├── scripts/
@@ -637,13 +669,14 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history
 │       ├── services/      ← api · storage · format · màu hãng
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 93 test Vitest
+│       └── test/          ← 106 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← cơ sở dữ liệu và nhật ký (git bỏ qua)
+├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
 │   └── superpowers/specs/ ← tài liệu thiết kế
-└── tests/                 ← 191 test Python
+└── tests/                 ← 215 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build
