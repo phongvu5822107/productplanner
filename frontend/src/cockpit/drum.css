@@ -35,17 +35,50 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: var(--W);
-  height: var(--H);
+  width: 100%;
+  height: 100%;
   transform-style: preserve-3d;
   cursor: pointer;
   transform:
     translateZ(var(--P))
     rotateY(calc(var(--spin) - var(--slot) * var(--ANG)))
     translateZ(calc(-1 * var(--P)));
-  transition: transform .6s var(--ease);
+  transition: transform .6s var(--ease), opacity .28s var(--ease);
 }
 .face.is-front { cursor: default; }
+
+/* -------------------------------------------------------------------------
+   Chế độ bung
+   -------------------------------------------------------------------------
+   Rig nở ra lấp kín sân khấu, mặt trước bỏ hẳn phép biến hình 3D, bốn mặt
+   kia tắt. KHÔNG dùng biến hình học nào ở đây: bốn thanh trượt W/H/P/ANG chỉ
+   chi phối chế độ 3D, và trói chúng vào chế độ bung sẽ khiến người kéo thanh
+   Rộng thấy panel full-bleed nhảy theo mà không hiểu vì sao.
+
+   Cố tình KHÔNG animate width/height của rig. Panel chứa danh sách cuộn; đổi
+   bề rộng từng frame là reflow từng frame, chữ nhảy suốt nửa giây. Trống xoay
+   vẫn giữ .6s của nó — nó mới là cơ chế chuyển khung; bung chỉ là đổi khuôn.
+   ------------------------------------------------------------------------- */
+.drum__rig.is-blown {
+  width: 100%;
+  height: 100%;
+}
+.drum__rig.is-blown .face {
+  opacity: 0;
+  transform: none;
+}
+.drum__rig.is-blown .face.is-front {
+  opacity: 1;
+}
+
+/* Nội dung không kéo dài hết 1440px. Một card cảnh báo trải suốt bề ngang với
+   mỗi cái mũi tên ở cuối là 1400px trống rỗng, và mắt phải quét cả quãng đó
+   để nối con số bên trái với hành động bên phải.
+   Đệm hai bên thay vì `max-width` trên chính `.panel__bd`: thanh cuộn ở lại
+   sát mép panel, không nhảy vào giữa. */
+.drum__rig.is-blown .panel__bd {
+  padding-inline: max(14px, (100% - 1180px) / 2);
+}
 
 /* -------------------------------------------------------------------------
    Panel
@@ -57,7 +90,13 @@
   position: relative;
   overflow: hidden;
   background: linear-gradient(168deg, var(--panel-a), var(--panel-b));
-  border: 1px solid var(--line-2);
+  /* Viền loãng theo đúng nhịp với nền. Ở --panel-op: 0 thì khung panel biến
+     mất hẳn, chỉ còn chữ nổi trên nền hoa — đó là điều thanh Trong suốt kéo
+     hết cỡ phải cho ra, chứ không phải một nền vô hình còn nguyên đường viền.
+     Bóng đổ CỐ Ý giữ lại: nó là thứ duy nhất còn định vị được vùng nội dung
+     khi nền đã trong suốt hoàn toàn. */
+  border: 1px solid color-mix(in srgb, var(--line-2),
+                              transparent calc(100% - var(--panel-op) * 100%));
   border-radius: var(--r-lg);
   box-shadow: var(--shadow), var(--inset);
 }
@@ -141,6 +180,9 @@
 }
 .dnav:hover { color: var(--tx-2); border-color: var(--line-2); }
 .dnav.is-on { color: var(--sakura); border-color: var(--sakura); background: var(--sakura-dim); }
+/* Nút của khung đang bung: viền đặc hơn để phân biệt "đang mở" với "đang mở
+   VÀ đã bung", vì cùng một nút bấm ra hai kết quả khác nhau. */
+.dnav.is-blown { box-shadow: inset 0 0 0 1px var(--sakura); }
 .dnav b {
   font-family: var(--mono); font-size: 10.5px; font-weight: 400; opacity: .72;
 }

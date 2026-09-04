@@ -6,6 +6,9 @@ afterEach(() => {
   cleanup()
   localStorage.clear()
   document.documentElement.removeAttribute('data-theme')
+  // SizeDial ghi --W/--H/--P/--ANG/--panel-op thành inline style trên <html>.
+  // Không dọn thì bài sau đọc phải giá trị bài trước để lại và đổ nhầm chỗ.
+  document.documentElement.removeAttribute('style')
   vi.restoreAllMocks()
 })
 

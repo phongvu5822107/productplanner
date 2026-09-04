@@ -73,10 +73,24 @@ def delta_e(a, b):
 
 
 def palette(selector):
+    """Bảng màu của một bản nền, đọc thẳng từ tokens.css.
+
+    Nhận cả hai cách viết: `#rrggbb` và `rgb(r g b / <alpha>)`. Dạng thứ hai
+    là của --panel-a/--panel-b, hai token đi qua --panel-op để thanh "Trong
+    suốt" chỉnh được. Alpha bị BỎ QUA có chủ đích: tương phản đo ở mức đục
+    hoàn toàn, tức mặc định của app. Người tự kéo nền loãng ra là đang đánh
+    đổi có ý thức; ép cả bảng màu chịu ràng buộc của mức 35% sẽ làm hỏng bảng
+    màu cho tất cả những người không kéo.
+    """
     css = TOKENS.read_text(encoding="utf-8")
     start = css.index(selector)
     block = css[start:css.index("}", start)]
-    return dict(re.findall(r"(--[\w-]+):\s*(#[0-9a-fA-F]{6})", block))
+
+    pal = dict(re.findall(r"(--[\w-]+):\s*(#[0-9a-fA-F]{6})", block))
+    for name, r, g, b in re.findall(
+            r"(--[\w-]+):\s*rgb\(\s*(\d+)\s+(\d+)\s+(\d+)\s*/", block):
+        pal[name] = "#%02x%02x%02x" % (int(r), int(g), int(b))
+    return pal
 
 
 # Washi ở :root vì nền sáng là mặc định: khoảnh khắc trước khi React gắn thuộc

@@ -7,6 +7,7 @@ ra internet, một mã màu viết cứng, một lời gọi `openpyxl` mở fil
 độ ghi.
 """
 import json
+import math
 import re
 import subprocess
 import sys
@@ -193,6 +194,84 @@ class TestTrongXoay(unittest.TestCase):
 
     def test_khong_backdrop_filter_trong_ngu_canh_3d(self):
         self.assertNotIn("backdrop-filter", read(SRC / "cockpit" / "drum.css"))
+
+    def test_trong_suot_di_qua_nen_panel_chu_khong_qua_opacity(self):
+        """Thanh Trong suốt chỉ được làm loãng NỀN panel.
+
+        Đặt opacity lên .panel sẽ dính đúng cái bẫy mà .panel::after đã tránh:
+        composited layer bị rasterize ở độ phân giải thấp trong ngữ cảnh 3D,
+        chữ nhoè. Loãng màu nền thì chữ vẫn vẽ đặc và sắc.
+        """
+        tokens = read(SRC / "styles" / "tokens.css")
+        self.assertIn("--panel-op:", tokens, "thiếu mặc định --panel-op")
+        for var in ("--panel-a:", "--panel-b:"):
+            for line in tokens.splitlines():
+                if line.strip().startswith(var):
+                    self.assertIn("var(--panel-op)", line,
+                                  f"{var} không đi qua --panel-op")
+
+    def test_popover_chinh_hinh_hoc_khong_bi_loang_theo(self):
+        """Kéo thanh Trong suốt xuống 35% mà chính popover cũng mờ theo thì
+        không còn đọc được số để kéo tiếp. Nó tự ghim --panel-op về 1."""
+        css = read(SRC / "cockpit" / "sizedial.css")
+        block = css[css.index(".dial__pop {"):css.index("}", css.index(".dial__pop {"))]
+        self.assertIn("--panel-op: 1", block)
+
+    def test_vong_cung_bon_the_khong_de_nhau(self):
+        """Bốn thẻ hãng ở Tổng quan xoay quanh trục Y, nên cạnh thẻ bị đẩy ra
+        ngoài ô mà layout cấp cho nó — lượng đẩy tỉ lệ với bề rộng thẻ, còn
+        `gap` thì đứng yên. Thẻ nở tự do là hai cạnh chạm nhau.
+
+        Bài này chạy lại đúng phép chiếu phối cảnh của trình duyệt, ở cả bề
+        rộng hẹp nhất lẫn trần `max-width`. Nó đã bắt được lỗi thật: `gap: 5px`
+        với thẻ không có trần cho khe ÂM 11,8px ở khung bung full-bleed.
+        """
+        css = read(SRC / "features" / "overview" / "overview.css")
+
+        gap = float(re.search(r"\.oarc\s*\{[^}]*?gap:\s*([\d.]+)px", css, re.S).group(1))
+        wmax = float(re.search(r"\.oarc__i\s*\{[^}]*?max-width:\s*([\d.]+)px",
+                               css, re.S).group(1))
+        persp = float(re.search(r"perspective:\s*([\d.]+)px", css).group(1))
+        angles = [float(a) for a in
+                  re.findall(r"nth-child\(\d\)\s*\{\s*transform:\s*rotateY\(([-\d.]+)deg\)", css)]
+        dzs = []
+        for m in re.finditer(r"nth-child\(\d\)\s*\{\s*transform:\s*rotateY\([-\d.]+deg\)"
+                             r"(?:\s*translateZ\(([-\d.]+)px\))?", css):
+            dzs.append(float(m.group(1)) if m.group(1) else 0.0)
+
+        self.assertEqual(len(angles), 4, "phải có đúng bốn thẻ trong vòng cung")
+
+        def khe_that(w):
+            """Khe hở NHỎ NHẤT giữa hai thẻ kề nhau, sau phép chiếu."""
+            total = 4 * w + 3 * gap
+            canh = []
+            for i in range(4):
+                t = math.radians(angles[i])
+                cx = -total / 2 + i * (w + gap) + w / 2
+                pts = []
+                for u in (-w / 2, w / 2):
+                    x = u * math.cos(t) + dzs[i] * math.sin(t)
+                    z = -u * math.sin(t) + dzs[i] * math.cos(t)
+                    pts.append((cx + x) * persp / (persp - z))
+                canh.append(pts)
+            return min(canh[i + 1][0] - canh[i][1] for i in range(3))
+
+        # Hẹp nhất: panel 540px của breakpoint 1180 trừ đệm hai bên.
+        for w in ((540 - 28 - 3 * gap) / 4, wmax):
+            with self.subTest(be_rong_the=round(w, 1)):
+                self.assertGreater(
+                    khe_that(w), 4,
+                    f"thẻ rộng {w:.1f}px chỉ còn khe {khe_that(w):.2f}px — "
+                    f"giảm gap hoặc max-width")
+
+    def test_bung_full_bleed_khong_dung_lai_bien_hinh_hoc(self):
+        """Chế độ bung phải độc lập với W/H/P/ANG — bốn thanh kia chỉ chi phối
+        chế độ 3D. Nhét var(--W) vào quy tắc is-blown là trói hai thứ lại."""
+        css = read(SRC / "cockpit" / "drum.css")
+        start = css.index(".drum__rig.is-blown")
+        block = css[start:css.index("/* ---", start)]
+        for v in ("var(--W)", "var(--H)", "var(--P)", "var(--ANG)"):
+            self.assertNotIn(v, block, f"chế độ bung còn phụ thuộc {v}")
 
 
 class TestTruyCapDuoc(unittest.TestCase):

@@ -82,6 +82,31 @@ Nhưng phần lớn thời gian bạn không cần xoay: **trống tự xoay the
 làm**. Bắt đầu gõ thì sang Kết quả, xoá hết từ khoá thì về Tổng quan, bấm một
 thẻ cảnh báo ở Tổng quan thì sang đúng khung đó.
 
+### Bung ra full-bleed
+
+Nút trong thanh đáy mang **ba nghĩa**, phân biệt bằng khung đang mở:
+
+| Đang | Bấm nút | Kết quả |
+|---|---|---|
+| Khung khác đang mở | X | xoay tới X, vẫn ở trống 3D |
+| X đang mở | X | **bung X ra lấp kín màn hình** |
+| X đang bung | X | thu về trống 3D |
+
+Nút của khung đang bung có thêm viền trong, để một nút bấm ra hai kết quả
+không thành một trò đoán.
+
+**Bung là một chế độ, không phải trạng thái của riêng một mặt.** Đang bung mà
+đổi khung thì trống vẫn xoay như thường rồi khung mới bung ra ở đúng chỗ khung
+cũ vừa rời đi — kể cả khi trống tự xoay vì bạn bắt đầu gõ tìm kiếm. Nếu bung
+theo từng mặt thì mỗi lần gõ bạn lại rơi về trống 3D và phải bấm thêm một cú.
+
+Lúc bung, bốn mặt kia mang `inert`: không nhận chuột, và trình đọc màn hình
+cũng không lạc vào một panel không ai nhìn thấy.
+
+Trống xoay **vẫn là cơ chế chuyển khung** — bung chỉ đổi khuôn, không thay nó.
+Chuyển giữa hai chế độ là một nhịp mờ dần 0,28 giây, cố tình **không** co giãn
+khung: panel chứa danh sách cuộn, đổi bề rộng từng frame là reflow từng frame.
+
 Hai khung ngoài cùng nằm ngoài khung hình lúc nghỉ. Đó là bản chất của trống
 xoay: năm mặt không thể cùng nằm trong một khung hình mà vẫn giữ mặt giữa ở
 đúng tỉ lệ 1:1. Thanh dưới đáy luôn liệt kê đủ năm khung kèm số đếm nên không
@@ -174,13 +199,14 @@ Washi nằm ở `:root` chứ không phải Sumi. Nhờ vậy khoảnh khắc tr
 chạy, trang đã đúng nền sáng thay vì nháy tối một nhịp rồi mới đổi.
 
 Bật **Reduce motion** trong cài đặt hệ điều hành thì mọi chuyển động tắt: trống
-xoay tức thì, cánh hoa biến mất, card mở không có hiệu ứng vào.
+xoay tức thì, bung và thu cũng tức thì, cánh hoa biến mất, card mở không có
+hiệu ứng vào.
 
 ---
 
 ## Chỉnh hình học khung
 
-Nút ở **cuối trang**, bên phải thanh điều hướng năm khung. Bấm bung lên bốn
+Nút ở **cuối trang**, bên phải thanh điều hướng năm khung. Bấm bung lên năm
 thanh trượt:
 
 | Thanh | Đổi gì |
@@ -189,11 +215,33 @@ thanh trượt:
 | **Cao** | Chiều cao panel |
 | **Khoảng cách** | Hai panel bên dạt ra xa hay xích lại gần |
 | **Góc** | Độ xoè của hai mặt bên |
+| **Trong suốt** | Độ đục của nền panel, 0–100% |
+
+**Bốn thanh trên chỉ chi phối chế độ 3D.** Khung đã bung ra full-bleed lấy
+kích thước từ cửa sổ, không từ `--W`/`--H`. Kéo thanh Rộng trong lúc đang bung
+sẽ không thấy gì đổi cho tới khi thu về trống.
+
+**Trong suốt là thanh duy nhất không có sàn an toàn.** Kéo hết cỡ về 0 thì nền
+VÀ viền panel biến mất, chỉ còn chữ nổi trên nền hoa. Bốn thanh hình học tự
+chặn ở chỗ panel sắp đè nhau vì ở đó không còn cấu hình nào dùng được; còn
+"mờ tới đâu thì vẫn đọc được" là chuyện của mắt người kéo. Bóng đổ cố ý giữ
+lại — ở mức 0 nó là thứ duy nhất còn định vị được vùng nội dung.
+
+Nó nằm dưới một vạch ngăn vì không thuộc ba bất đẳng thức của bốn thanh kia — nó chỉ làm loãng *nền* panel, chữ và viền vẫn vẽ đặc, nên nền
+hoa hiện qua mà tương phản chữ không đổi. Áp cho mọi panel ở cả hai chế độ,
+trừ hai ngoại lệ tự ghim về đục: **card chi tiết** (mặt duy nhất nằm đè lên
+một mặt khác, độ trong cộng dồn hai lần) và **chính popover này** (kéo xuống
+35% mà nó cũng mờ theo thì không còn đọc được số để kéo ngược lên).
+
+Đây là lý do dùng màu nền có alpha chứ không dùng `opacity` trên `.panel`:
+`opacity` tạo composited layer, và trong ngữ cảnh 3D trình duyệt rasterize nó
+ở độ phân giải thấp rồi phóng to lên — chữ nhoè. Cùng cái bẫy mà `.panel::after`
+đã tránh từ đầu.
 
 Kéo là thấy đổi ngay, không cần build lại. Lựa chọn được nhớ cho lần mở sau.
 Nút **Mặc định** trả về cấu hình gốc.
 
-**Bốn thanh hoạt động riêng lẻ.** Kéo một thanh không làm đổi giá trị của ba
+**Bốn thanh hình học hoạt động riêng lẻ.** Kéo một thanh không làm đổi giá trị của ba
 thanh kia. Thứ đổi là **khoảng kéo** của chúng.
 
 **Không có trạng thái sai để phục hồi.** `min` và `max` của mỗi thanh được
@@ -312,7 +360,7 @@ xem ở thanh đáy và màn hình Lịch sử, không chép cứng vào tài li
 
 ## Chạy kiểm thử
 
-**171 test Python** — logic clone, tra cứu, API, và quét mã nguồn:
+**183 test Python** — logic clone, tra cứu, API, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -320,7 +368,7 @@ python -m unittest discover -s tests
 
 | File | Số test | Nội dung |
 |---|---|---|
-| `test_giao_dien.py` | 31 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
+| `test_giao_dien.py` | 35 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
 | `test_tong_quan.py` | 25 | Ba nhóm chỉ số, hai endpoint mới, chỉ đọc |
 | `test_clone.py` | 20 | Phát hiện thay đổi từng ô, vòng đời SKU, chống trôi cấu trúc cột |
 | `test_cot_phan_quyen.py` | 14 | Dò khối phân quyền, nhãn extra duy nhất, bất biến không mất cột |
@@ -332,7 +380,7 @@ python -m unittest discover -s tests
 | `test_phuc_vu_build.py` | 9 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
 | `test_server.py` | 5 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ |
 
-**72 test giao diện** chạy trên DOM giả lập:
+**85 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
@@ -487,13 +535,13 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history
 │       ├── services/      ← api · storage · format · màu hãng
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 72 test Vitest
+│       └── test/          ← 85 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← cơ sở dữ liệu và nhật ký (git bỏ qua)
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
 │   └── superpowers/specs/ ← tài liệu thiết kế
-└── tests/                 ← 171 test Python
+└── tests/                 ← 183 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build

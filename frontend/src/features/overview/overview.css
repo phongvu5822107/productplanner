@@ -6,11 +6,30 @@
 }
 .ogrp__t::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
+/* Vòng cung bốn thẻ.
+ *
+ *  HAI SỐ DƯỚI ĐÂY BỊ RÀNG BUỘC VỚI NHAU, đừng sửa một cái mà quên cái kia.
+ *  Thẻ xoay quanh trục Y nên cạnh của nó bị đẩy ngang ra khỏi ô mà layout cấp
+ *  cho nó, và lượng đẩy tỉ lệ với BỀ RỘNG thẻ. `gap` thì đứng yên. Thẻ nở đủ
+ *  rộng là hai cạnh chạm nhau — đúng bất đẳng thức mà `geometry.ts` canh cho
+ *  trống xoay, chỉ là vòng cung này trước đây không có ai canh.
+ *
+ *  Bản trước để `gap: 5px` với thẻ `flex: 1 1 0` không trần: ở panel 760px khe
+ *  thật chỉ còn 1,5px, và ở khung bung full-bleed 1440px nó là ÂM 11,8px —
+ *  thẻ chồng lên nhau đúng như ảnh chụp màn hình.
+ *
+ *  Khoá trần 230px thì hình học không đổi nữa dù panel rộng bao nhiêu; khe
+ *  thật nằm trong khoảng 10,8–15,4px ở mọi bề rộng. `test_vong_cung_bon_the_
+ *  khong_de_nhau` trong test_giao_dien.py chạy lại đúng phép chiếu này.
+ */
 .oarc {
-  display: flex; justify-content: center; gap: 5px;
+  display: flex; justify-content: center; gap: 18px;
   transform-style: preserve-3d; perspective: 850px;
 }
-.oarc__i { flex: 1 1 0; min-width: 0; transition: transform .22s var(--ease); }
+.oarc__i {
+  flex: 1 1 0; min-width: 0; max-width: 230px;
+  transition: transform .22s var(--ease);
+}
 .oarc__i:nth-child(1) { transform: rotateY(10deg)  translateZ(-11px); }
 .oarc__i:nth-child(2) { transform: rotateY(3.5deg); }
 .oarc__i:nth-child(3) { transform: rotateY(-3.5deg); }

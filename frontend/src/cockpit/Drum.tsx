@@ -50,6 +50,12 @@ export function Drum({ faces, at, onSpin }: Props) {
   // động lúc xoay trống giữ nguyên.
   const [sizing, setSizing] = useState(false)
 
+  // Bung mặt trước ra full-bleed. Đây là một CHẾ ĐỘ, không phải trạng thái của
+  // riêng một mặt: đổi khung thì trống vẫn xoay như thường rồi mặt mới bung
+  // ra ở đúng chỗ mặt cũ vừa rời đi. Nếu bung theo từng mặt thì mỗi lần gõ
+  // vào ô tìm kiếm người dùng lại bị rơi về trống 3D và phải bấm thêm một cú.
+  const [blown, setBlown] = useState(false)
+
   // Phím mũi tên xoay trống. Bỏ qua khi con trỏ đang ở trong một ô nhập,
   // nếu không sẽ không di chuyển được con trỏ trong ô tìm kiếm.
   useEffect(() => {
@@ -73,6 +79,14 @@ export function Drum({ faces, at, onSpin }: Props) {
     onSpin(slot)
   }, [at, onSpin])
 
+  // Nút trong thanh điều hướng mang ba nghĩa, phân biệt bằng khung đang mở:
+  // khung khác thì xoay tới, khung đang mở thì bung ra, đang bung thì thu về.
+  // Một nút, không thêm nút thứ hai cho một việc mà vị trí đã nói rõ.
+  const onNav = useCallback((slot: Slot) => {
+    if (slot !== at) { onSpin(slot); return }
+    setBlown((v) => !v)
+  }, [at, onSpin])
+
   return (
     <div className="drum">
       <div
@@ -80,7 +94,7 @@ export function Drum({ faces, at, onSpin }: Props) {
         ref={rig}
         style={{ ['--spin' as string]: `calc(${at} * var(--ANG))` }}
       >
-        <div className={`drum__rig ${sizing ? 'is-sizing' : ''}`}>
+        <div className={`drum__rig ${sizing ? 'is-sizing' : ''} ${blown ? 'is-blown' : ''}`}>
           {faces.map((f) => {
             const dist = Math.abs(f.slot - at)
             return (
@@ -94,6 +108,11 @@ export function Drum({ faces, at, onSpin }: Props) {
                 }}
                 data-near={dist === 1 ? '1' : '0'}
                 data-slot={f.slot}
+                // Lúc bung, bốn mặt kia bị mặt trước che kín. `inert` gỡ chúng
+                // khỏi cả chuột lẫn trình đọc màn hình cùng một lúc — dùng
+                // `pointer-events` không thôi thì Tab vẫn lọt vào một panel
+                // không ai nhìn thấy.
+                inert={blown && dist !== 0}
                 onClick={(e) => onFaceClick(f.slot, e)}
               >
                 {f.node}
@@ -113,9 +132,11 @@ export function Drum({ faces, at, onSpin }: Props) {
             <button
               key={f.slot}
               type="button"
-              className={`dnav ${f.slot === at ? 'is-on' : ''}`}
-              onClick={() => onSpin(f.slot)}
+              className={`dnav ${f.slot === at ? 'is-on' : ''} ${
+                f.slot === at && blown ? 'is-blown' : ''}`}
+              onClick={() => onNav(f.slot)}
               aria-current={f.slot === at ? 'true' : undefined}
+              aria-expanded={f.slot === at ? blown : undefined}
             >
               {f.label}
               {f.count !== undefined && (

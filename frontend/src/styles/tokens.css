@@ -20,11 +20,19 @@
   --ink-2: #f2eff7;
   --ink-3: #ffffff;
 
-  --panel-a: #ffffff;
-  --panel-b: #f6f3fa;
+  /* Độ đục của nền panel, thanh "Trong suốt" trong SizeDial ghi đè lên <html>.
+     Chỉ NỀN loãng ra — chữ và viền vẫn vẽ đặc, nên nền hoa hiện qua mà chữ
+     không mất tương phản. Đặt opacity lên cả .panel sẽ tạo composited layer
+     và làm chữ nhoè trong ngữ cảnh 3D, đúng cái bẫy .panel::after đã tránh. */
+  --panel-op: 1;
+  /* Panel là NỀN, card nổi lên trên nó — nên panel xám nhạt còn card trắng.
+     Bản trước làm ngược: panel trắng tinh, card #f2eff7 gần như trắng, và ở
+     khung bung full-bleed thì card tan vào nền, không còn ranh giới nào. */
+  --panel-a: rgb(244 241 248 / var(--panel-op));
+  --panel-b: rgb(238 234 244 / var(--panel-op));
   --glass: rgba(255, 255, 255, .88);
-  --raise: #f2eff7;
-  --raise-2: #e7e2f0;
+  --raise: #ffffff;
+  --raise-2: #f7f4fb;
 
   --line:   rgba(45, 20, 45, .13);
   --line-2: rgba(45, 20, 45, .22);
@@ -115,8 +123,8 @@
   --ink-2: #171325;
   --ink-3: #211b34;
 
-  --panel-a: #181327;
-  --panel-b: #100d1b;
+  --panel-a: rgb(24 19 39 / var(--panel-op));
+  --panel-b: rgb(16 13 27 / var(--panel-op));
   --glass: rgba(23, 19, 37, .78);
   --raise: #1e1930;
   --raise-2: #2a2242;

@@ -10,6 +10,10 @@
 .card {
   width: min(480px, 100%); max-height: 84vh;
   display: flex; flex-direction: column; position: relative; overflow: hidden;
+  /* Đục hoàn toàn bất kể thanh Trong suốt. Card là mặt DUY NHẤT nằm đè lên
+     một mặt khác, nên độ trong ở đây cộng dồn hai lần: nhìn xuyên card, xuyên
+     tiếp panel, tới nền hoa. Ở 35% thì con số Giá List không còn đọc nổi. */
+  --panel-op: 1;
   background: linear-gradient(168deg, var(--panel-a), var(--panel-b));
   border: 1px solid var(--line-3); border-radius: 16px;
   box-shadow: var(--shadow), var(--inset);

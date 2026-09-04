@@ -18,6 +18,24 @@ import './sizedial.css'
 
 const KEY = 'drum'
 
+/** Độ đục nền panel, phần trăm. Khoá riêng, KHÔNG trộn vào `drum`.
+ *
+ *  Nó không nằm trong bất đẳng thức nào của `geometry.ts` — giống thanh Cao,
+ *  chỉ bị chặn bởi ngưỡng đọc được. Nhét nó vào `Geo` sẽ kéo `fit()` và 27
+ *  bài test hình học vào một thứ chẳng liên quan gì tới hình học, và làm hỏng
+ *  cấu hình `drum` mà người dùng đã lưu từ bản trước.
+ */
+const OP_KEY = 'panelOp'
+
+/** Kéo hết cỡ là 0: nền VÀ viền panel biến mất, chỉ còn chữ trên nền hoa.
+ *
+ *  Đây là thanh DUY NHẤT trong bảng không có sàn an toàn. Bốn thanh hình học
+ *  tự chặn ở chỗ panel sắp đè nhau vì ở đó không còn cấu hình nào dùng được;
+ *  còn "nền mờ tới đâu thì vẫn đọc được" là chuyện của mắt người kéo, không
+ *  phải của một bất đẳng thức. Chặn ở 35% chỉ là áp đặt gu thẩm mỹ.
+ */
+const OP_MIN = 0
+
 function viewport() {
   return { w: window.innerWidth, h: window.innerHeight }
 }
@@ -46,9 +64,11 @@ function clearCss(): void {
 export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
   const [open, setOpen] = useState(false)
   const [geo, setGeo] = useState<Partial<Geo> | null>(() => load<Partial<Geo> | null>(KEY, null))
+  const [op, setOp] = useState<number | null>(() => load<number | null>(OP_KEY, null))
   const [vp, setVp] = useState(viewport)
   const box = useRef<HTMLDivElement>(null)
   const writeTimer = useRef<number | undefined>(undefined)
+  const opTimer = useRef<number | undefined>(undefined)
 
   // Áp giá trị đã lưu, kẹp về vùng hợp lệ của khung nhìn hiện tại.
   //
@@ -59,6 +79,14 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
     if (!geo) { clearCss(); return }
     applyCss(fit(geo, vp.w, vp.h))
   }, [geo, vp])
+
+  // Trong suốt đi đường riêng: không phụ thuộc khung nhìn nên không cần `fit`,
+  // và `clearCss` của bốn thanh kia không được đụng vào nó.
+  useEffect(() => {
+    const el = document.documentElement.style
+    if (op === null) el.removeProperty('--panel-op')
+    else el.setProperty('--panel-op', String(Math.max(OP_MIN, Math.min(op, 100)) / 100))
+  }, [op])
 
   useEffect(() => {
     let raf = 0
@@ -86,7 +114,10 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
     }
   }, [open])
 
-  useEffect(() => () => window.clearTimeout(writeTimer.current), [])
+  useEffect(() => () => {
+    window.clearTimeout(writeTimer.current)
+    window.clearTimeout(opTimer.current)
+  }, [])
 
   const live: Geo = geo ? fit(geo, vp.w, vp.h) : currentFromCss()
 
@@ -98,10 +129,19 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
     writeTimer.current = window.setTimeout(() => save(KEY, next), 250)
   }, [])
 
+  const commitOp = useCallback((next: number) => {
+    setOp(next)
+    window.clearTimeout(opTimer.current)
+    opTimer.current = window.setTimeout(() => save(OP_KEY, next), 250)
+  }, [])
+
   const reset = useCallback(() => {
     setGeo(null)
+    setOp(null)
     window.clearTimeout(writeTimer.current)
+    window.clearTimeout(opTimer.current)
     save(KEY, null)
+    save(OP_KEY, null)
     clearCss()
   }, [])
 
@@ -118,7 +158,9 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
   const [aLo, aHi] = angRange(live.W, live.P)
 
   const def = defaults(live.W)
-  const isDefault = !geo
+  // Chỉ chạm mỗi thanh Trong suốt cũng là đã rời mặc định — nếu không, nút
+  // Mặc định nằm im và không có cách nào lấy lại nền đục.
+  const isDefault = !geo && op === null
 
   return (
     <div className="dial" ref={box}>
@@ -143,6 +185,14 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
                onSizing={onSizing} />
           <Row id="a" label="Góc" unit="°"
                min={aLo} max={aHi} step={0.5} value={live.ANG} onChange={setAng}
+               onSizing={onSizing} />
+
+          {/* Vạch ngăn: bốn thanh trên ràng buộc lẫn nhau qua ba bất đẳng thức,
+              thanh này thì không liên quan gì tới hình học. Xếp chung một khối
+              là mời người dùng đi tìm mối liên hệ không tồn tại. */}
+          <div className="dial__sep" />
+          <Row id="op" label="Trong suốt" unit="%"
+               min={OP_MIN} max={100} step={5} value={op ?? 100} onChange={commitOp}
                onSizing={onSizing} />
 
           <div className="dial__ft">

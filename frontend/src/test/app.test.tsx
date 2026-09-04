@@ -1,5 +1,5 @@
 /** Test hành vi: boot, xoay trống, tìm kiếm, card, hai nền, clone. */
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { App } from '@/app/App'
@@ -438,5 +438,138 @@ describe('Xoá kết quả', () => {
       const f = srv.last('search')?.filters as Record<string, string>
       expect(f.brand).toBeUndefined()
     })
+  })
+})
+
+// ---------------------------------------------------------------------------
+
+const rig = () => document.querySelector('.drum__rig') as HTMLElement
+const faceOf = (name: RegExp) => panel(name).closest('.face') as HTMLElement
+const blown = () => rig().classList.contains('is-blown')
+
+describe('Bung khung ra full-bleed', () => {
+  it('bấm nút của khung ĐANG mở thì bung ra, bấm lần nữa thì thu về', async () => {
+    const user = await boot()
+    expect(blown()).toBe(false)
+
+    await user.click(nav(/^Tổng quan$/))
+    expect(blown()).toBe(true)
+
+    await user.click(nav(/^Tổng quan$/))
+    expect(blown()).toBe(false)
+  })
+
+  it('bấm nút của khung KHÁC thì chỉ xoay, không bung', async () => {
+    const user = await boot()
+    await user.click(nav(/^Lịch sử/))
+    expect(nav(/^Lịch sử/)).toHaveAttribute('aria-current', 'true')
+    expect(blown()).toBe(false)
+  })
+
+  it('bung là chế độ dính: đổi khung xong vẫn còn full-bleed', async () => {
+    const user = await boot()
+    await user.click(nav(/^Tổng quan$/))
+    expect(blown()).toBe(true)
+
+    await user.click(nav(/^Lịch sử/))
+    expect(nav(/^Lịch sử/)).toHaveAttribute('aria-current', 'true')
+    expect(blown()).toBe(true)
+  })
+
+  it('đang bung mà gõ tìm kiếm thì tự sang Kết quả và vẫn bung', async () => {
+    const user = await boot()
+    await user.click(nav(/^Tổng quan$/))
+
+    await user.type(screen.getByLabelText('Tra cứu'), 'MV')
+    await waitFor(() => expect(nav(/^Kết quả/)).toHaveAttribute('aria-current', 'true'))
+    expect(blown()).toBe(true)
+  })
+
+  it('bung xong thì bốn mặt kia thành inert, mặt trước thì không', async () => {
+    const user = await boot()
+    await user.click(nav(/^Tổng quan$/))
+
+    expect(faceOf(/Tổng quan/)).not.toHaveAttribute('inert')
+    for (const t of [/Thiếu Giá List/, /Trùng mã/, /Kết quả/, /Lịch sử clone/]) {
+      expect(faceOf(t)).toHaveAttribute('inert')
+    }
+  })
+
+  it('thu về trống thì không mặt nào còn inert', async () => {
+    const user = await boot()
+    await user.click(nav(/^Tổng quan$/))
+    await user.click(nav(/^Tổng quan$/))
+    for (const t of [/Tổng quan/, /Thiếu Giá List/, /Lịch sử clone/]) {
+      expect(faceOf(t)).not.toHaveAttribute('inert')
+    }
+  })
+
+  it('phím mũi tên vẫn xoay được khi đang bung', async () => {
+    const user = await boot()
+    await user.click(nav(/^Tổng quan$/))
+    document.body.focus()
+    await user.keyboard('{ArrowRight}')
+    expect(nav(/^Kết quả/)).toHaveAttribute('aria-current', 'true')
+    expect(blown()).toBe(true)
+  })
+})
+
+describe('Thanh trong suốt', () => {
+  const op = () => document.documentElement.style.getPropertyValue('--panel-op')
+
+  async function openDial(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(screen.getByRole('button', { name: /Chỉnh hình học khung/ }))
+    return screen.getByLabelText(/^Trong suốt/) as HTMLInputElement
+  }
+
+  it('chưa chạm thì panel đục hoàn toàn — không ghi biến nào lên <html>', async () => {
+    const user = await boot()
+    await openDial(user)
+    expect(op()).toBe('')
+  })
+
+  it('kéo thanh thì ghi --panel-op lên <html>', async () => {
+    const user = await boot()
+    const slider = await openDial(user)
+    fireEvent.change(slider, { target: { value: '60' } })
+    expect(op()).toBe('0.6')
+  })
+
+  it('nhớ lại cho lần mở sau', async () => {
+    const user = await boot()
+    const slider = await openDial(user)
+    fireEvent.change(slider, { target: { value: '55' } })
+    await waitFor(() => expect(localStorage.getItem('pp.panelOp')).toBe('55'))
+  })
+
+  it('kéo hết cỡ được về 0 — khung panel biến mất hẳn', async () => {
+    const user = await boot()
+    const slider = await openDial(user)
+    expect(Number(slider.min)).toBe(0)
+    expect(Number(slider.max)).toBe(100)
+
+    fireEvent.change(slider, { target: { value: '0' } })
+    expect(op()).toBe('0')
+  })
+
+  it('nút Mặc định trả cả độ trong suốt về đục', async () => {
+    const user = await boot()
+    const slider = await openDial(user)
+    fireEvent.change(slider, { target: { value: '50' } })
+    expect(op()).toBe('0.5')
+
+    await user.click(screen.getByRole('button', { name: /^Mặc định$/ }))
+    expect(op()).toBe('')
+  })
+
+  it('trong suốt đứng riêng, không kéo theo bốn thanh hình học', async () => {
+    const user = await boot()
+    const slider = await openDial(user)
+    const w = screen.getByLabelText(/^Rộng/) as HTMLInputElement
+    const before = w.value
+
+    fireEvent.change(slider, { target: { value: '45' } })
+    expect((screen.getByLabelText(/^Rộng/) as HTMLInputElement).value).toBe(before)
+    expect(localStorage.getItem('pp.drum')).toBeNull()
   })
 })

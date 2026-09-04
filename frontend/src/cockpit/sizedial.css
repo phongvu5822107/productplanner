@@ -23,7 +23,11 @@
 .dial__btn.is-on { color: var(--sakura); border-color: var(--line-3); }
 
 /* Bung LÊN TRÊN. Nút nằm sát mép dưới cửa sổ nên popover xổ xuống sẽ bị cắt. */
+/* Tự ghim --panel-op về 1. Popover dùng chung nền với panel, mà nó lại là chỗ
+   ĐỂ kéo thanh Trong suốt — loãng theo thì kéo xuống 35% là không còn đọc
+   được số để kéo ngược lên. */
 .dial__pop {
+  --panel-op: 1;
   position: absolute;
   right: 0;
   bottom: calc(100% + 8px);
@@ -66,6 +70,14 @@
 }
 
 .dial__lb { font-size: 11.5px; color: var(--tx-2); }
+
+/* Ngăn bốn thanh hình học với thanh Trong suốt. Bốn thanh trên co giãn khoảng
+   kéo của nhau; thanh dưới thì không đụng gì tới ba bất đẳng thức. */
+.dial__sep {
+  height: 1px;
+  margin: 10px 0 9px;
+  background: var(--line);
+}
 
 /* Số dùng font mono và tabular-nums để bề rộng không nhảy khi giá trị đổi —
    nếu không, cả hàng giật sang trái phải trong lúc kéo. */
