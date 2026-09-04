@@ -1,40 +1,51 @@
-.bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.bg__glow {
-  position: absolute; left: 50%; top: 54%; width: 150vw; height: 94vh;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(ellipse 46% 40% at 50% 50%, var(--glow), transparent 68%);
-}
-.bg__grid {
-  position: absolute; left: 50%; bottom: -12vh; width: 300vw; height: 56vh;
-  transform: translateX(-50%) perspective(300px) rotateX(64deg);
-  background-image:
-    linear-gradient(var(--line-2) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line-2) 1px, transparent 1px);
-  background-size: 80px 80px;
-  -webkit-mask-image: linear-gradient(to top, #000 2%, transparent 66%);
-  mask-image: linear-gradient(to top, #000 2%, transparent 66%);
-}
-.bg__horizon {
-  position: absolute; left: 0; right: 0; top: 53%; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--line-3) 18%,
-              var(--horizon) 50%, var(--line-3) 82%, transparent);
-}
-.bg__vig {
-  position: absolute; inset: 0;
-  background: radial-gradient(ellipse 86% 74% at 50% 46%, transparent 48%, var(--ink-0) 100%);
+.bg {
+  position: fixed; inset: 0; z-index: 0;
+  overflow: hidden; pointer-events: none;
+  background: var(--ink-0);
 }
 
-.petals { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
-.petal {
-  position: absolute; top: -6vh; opacity: 0;
-  background: var(--sakura); border-radius: 100% 0 100% 0;
-  animation: petal-fall linear infinite;
+/* Vườn hoa.
+ *
+ *  Nới mép ÂM thay cho `transform: scale()`. `blur` lấy trung bình cả pixel
+ *  nằm ngoài mép phần tử, mà ngoài mép là trong suốt — không nới ra thì bốn
+ *  cạnh màn hình có viền xám nhạt. `scale` là phép bù ĐOÁN: nó nới theo tỉ lệ
+ *  bề rộng cửa sổ, nên cùng một hệ số vừa đủ trên màn lớn lại thiếu trên màn
+ *  nhỏ. Nới đúng hai lần bán kính blur thì không phụ thuộc kích thước cửa sổ
+ *  nữa, và khi kéo blur về 0 thì phần bù cũng về 0 — không cắt cụt vô cớ.
+ *
+ *  `object-fit: cover` để khung 16:9 phủ kín mọi tỉ lệ cửa sổ mà không kéo méo.
+ *  Nền méo thì mắt nhận ra ngay cả khi đã mờ. */
+.bg { --bg-bleed: calc(2 * var(--bg-blur)); }
+.bg__media {
+  position: absolute;
+  /* PHẢI khai báo width/height tường minh.
+     <video> và <img> là replaced element: với `width: auto` chúng lấy KÍCH
+     THƯỚC NỘI TẠI, không giãn theo `inset` như một <div>. Bản trước dùng
+     `inset` không kèm width/height, nên video 1280×720 vẽ đúng 1280px và để
+     hở một dải trống bên phải trên mọi màn rộng hơn thế. Ảnh không lộ lỗi vì
+     nó tình cờ rộng 1600px — một sự trùng hợp, không phải một phép sửa. */
+  top: calc(-1 * var(--bg-bleed));
+  left: calc(-1 * var(--bg-bleed));
+  width: calc(100% + 2 * var(--bg-bleed));
+  height: calc(100% + 2 * var(--bg-bleed));
+  object-fit: cover;
+  filter: blur(var(--bg-blur)) saturate(1.06);
 }
-/* Chỉ animate transform và opacity: hai thứ trình duyệt xử lý trên GPU. */
-@keyframes petal-fall {
-  0%   { opacity: 0; transform: translate3d(0, -8vh, 0) rotate(0); }
-  8%   { opacity: var(--petal-o1); }
-  92%  { opacity: var(--petal-o2); }
-  100% { opacity: 0; transform: translate3d(13vw, 108vh, 0) rotate(520deg); }
+
+/* Sumi: video vườn hoa ban ngày dưới nền mực đen sẽ chỏi. Phủ tối kéo nó về
+   cùng khoảng sáng với phần còn lại. Washi không cần gì. */
+.bg__scrim { position: absolute; inset: 0; background: transparent; }
+[data-theme='dark'] .bg__scrim { background: rgb(7 5 12 / .58); }
+
+/* Vignette chỉ ăn vào bốn GÓC. Bản trước bắt đầu tối từ 42% bán kính với
+   opacity .82 — cộng với blur thì cả khung hình thành một mảng màu, không còn
+   nhận ra là vườn hoa nữa. */
+.bg__vig {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 92% 82% at 50% 46%, transparent 62%, var(--ink-0) 100%);
+  opacity: .5;
 }
-@media (prefers-reduced-motion: reduce) { .petals { display: none; } }
+
+/* Reduce motion xử lý ở tầng React: component đổi hẳn sang <img>, không phải
+   giấu <video> bằng CSS. Video bị display:none vẫn tải về và vẫn giải mã ở
+   nhiều trình duyệt — tắt nửa vời còn tệ hơn không tắt. */

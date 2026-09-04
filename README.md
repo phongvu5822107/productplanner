@@ -199,15 +199,19 @@ Washi nằm ở `:root` chứ không phải Sumi. Nhờ vậy khoảnh khắc tr
 chạy, trang đã đúng nền sáng thay vì nháy tối một nhịp rồi mới đổi.
 
 Bật **Reduce motion** trong cài đặt hệ điều hành thì mọi chuyển động tắt: trống
-xoay tức thì, bung và thu cũng tức thì, cánh hoa biến mất, card mở không có
-hiệu ứng vào.
+xoay tức thì, bung và thu cũng tức thì, **nền chuyển sang ảnh tĩnh**, card mở
+không có hiệu ứng vào.
+
+Reduce motion **thắng công tắc nền**. Một vòng lặp bốn giây chạy vô hạn đúng là
+thứ thiết lập đó muốn tắt; để lựa chọn của người dùng đè lên nó là hiểu sai bản
+chất của một thiết lập trợ năng.
 
 ---
 
 ## Chỉnh hình học khung
 
-Nút ở **cuối trang**, bên phải thanh điều hướng năm khung. Bấm bung lên năm
-thanh trượt:
+Nút ở **cuối trang**, bên phải thanh điều hướng năm khung. Bấm bung lên sáu
+thanh trượt và một công tắc:
 
 | Thanh | Đổi gì |
 |---|---|
@@ -216,6 +220,8 @@ thanh trượt:
 | **Khoảng cách** | Hai panel bên dạt ra xa hay xích lại gần |
 | **Góc** | Độ xoè của hai mặt bên |
 | **Trong suốt** | Độ đục của nền panel, 0–100% |
+| **Làm mờ** | Bán kính blur của nền, 0–30px (mặc định **0** — nền hiện nguyên vẹn) |
+| **Nền** | Công tắc vườn hoa **Động** (video) ⇄ **Tĩnh** (ảnh) |
 
 **Bốn thanh trên chỉ chi phối chế độ 3D.** Khung đã bung ra full-bleed lấy
 kích thước từ cửa sổ, không từ `--W`/`--H`. Kéo thanh Rộng trong lúc đang bung
@@ -273,6 +279,100 @@ lưu không bị ghi đè** — cắm về màn cũ là nó tự trở lại.
 rồi build lại. Nhớ rằng `--W` và `--P` đi thành cặp: sửa một cái mà quên cái
 kia là làm trôi hình học. Bài test `RATIO khớp tokens.css` canh đúng chỗ đó
 (và đã bắt được một lần quên thật).
+
+---
+
+## Nền vườn hoa
+
+Nền là một vườn hoa anh đào, làm mờ mạnh, phủ vignette. Ba lớp:
+
+```
+bg__media   video hoặc ảnh · blur(--bg-blur) · nới mép bù blur
+bg__scrim   chỉ ở Sumi — phủ tối
+bg__vig     vignette
+```
+
+`blur` lấy trung bình cả pixel nằm **ngoài** mép phần tử, mà ngoài mép là trong
+suốt — không nới ra thì bốn cạnh màn hình có một viền xám nhạt rộng đúng bằng
+bán kính blur. Phần bù là `inset: calc(-2 * var(--bg-blur))`, **không** phải
+`transform: scale()`: scale nới theo TỈ LỆ bề rộng cửa sổ, nên cùng một hệ số
+vừa đủ trên màn lớn lại thiếu trên màn nhỏ, và khi kéo blur về 0 thì nó vẫn cắt
+cụt ảnh vô cớ.
+
+### Vì sao làm mờ ở nền chứ không phải trên panel
+
+Đây là câu hỏi ai cũng hỏi khi nhìn thấy hiệu ứng kính mờ. Câu trả lời:
+`backdrop-filter` đặt lên `.panel` **không chạy**, không phải chậm.
+
+`.drum__rig` mang `transform-style: preserve-3d`, nên theo spec CSS nó là một
+*backdrop root*. Panel nằm trong đó sẽ lấy mẫu vùng nền bên trong rig — tức là
+rỗng. Kéo thanh nào cũng không thấy gì mờ.
+
+Làm mờ chính lớp nền cho ra đúng cảm giác đó, chạy được ở mọi nơi, và tốn đúng
+một lần lọc trên GPU thay vì một lần cho mỗi panel.
+
+### Hai file, và trần dung lượng
+
+| File | Cỡ | Từ bản gốc |
+|---|---|---|
+| `frontend/public/bg/sakura.mp4` | 576 KB | 1,6 MB — giữ 1280×720, CRF30, bỏ track tiếng |
+| `frontend/public/bg/sakura.webp` | 282 KB | 2,7 MB PNG — 1600 rộng, q82 |
+
+Cả hai giữ **đúng độ phân giải gốc**. Bản đầu hạ video xuống 960×540 vì nghĩ
+"đằng nào cũng blur" — sai: trình duyệt phóng 960 lên kín màn hình rồi mới blur,
+hai lần làm mềm cộng dồn thành một mảng hồng không đọc ra là cái gì. Ảnh đóng
+luôn vai `poster` của video, không cần file thứ ba.
+
+**Bán kính blur là thanh trượt, không phải hằng số.** Con số đúng phụ thuộc ảnh
+nền cụ thể, cỡ màn hình, và người dùng đang kéo panel trong tới đâu — không đoán
+được bằng lời, phải nhìn mới biết. **Mặc định 0**: nền hiện nguyên vẹn, ai muốn
+mờ thì tự kéo.
+
+**`.bg__media` phải khai báo `width`/`height` tường minh.** `<video>` và `<img>`
+là replaced element: với `width: auto` chúng lấy kích thước NỘI TẠI, không giãn
+theo `inset` như một `<div>`. Bản trước chỉ đặt `inset`, nên video 1280×720 vẽ
+đúng 1280px và để hở một dải trống bên phải trên mọi màn rộng hơn thế. Ảnh không
+lộ lỗi vì nó tình cờ rộng 1600px — trùng hợp, không phải phép sửa. Có test canh
+cả hai chiều.
+
+**Có test canh trần dung lượng** — mp4 ≤ 600KB, webp ≤ 300KB, và cả hai phải
+nằm trong `git ls-files`. Đây là loại lỗi im lặng mà repo này đã có tiền lệ với
+`data/`: thả file gốc vào `public/bg/` thì mọi thứ vẫn chạy đúng, chỉ là repo
+phình lên và không ai biết cho tới lúc clone về máy khác. Một bài nữa canh video
+không mang theo track tiếng.
+
+**Video không được cache.** `server.py` chỉ cache vĩnh viễn `assets/` và
+`fonts/`; `bg/` nhận `no-store`, nên mỗi lần F5 là đọc lại 336KB từ đĩa. Không
+đáng kể ở localhost, và đổi lại là thay file lúc nào cũng thấy ngay.
+
+---
+
+## Kính mờ và card lơ lửng
+
+Thanh **Trong suốt** kéo về 0 thì nền, viền, bóng, vệt sáng chéo và vạch dưới
+tiêu đề của panel **cùng tan hết** — không còn mảnh nào của khung. Cùng lúc đó
+các card bên trong nổi bóng lên và trở thành vật thể lơ lửng trước vườn hoa.
+
+Hai chiều ngược nhau ấy chạy bằng **một biến duy nhất**:
+
+```css
+--panel-op: 1;                        /* thanh trượt ghi vào đây */
+--lift: calc(1 - var(--panel-op));    /* phần còn lại tự suy ra */
+```
+
+Bóng của card nhân cả ba giá trị — độ dời, độ nhoè, độ đậm — với `--lift`, nên
+ở mức đục hoàn toàn bóng bằng 0 và giao diện y hệt trước khi có tính năng này.
+Không có mức trung gian nào lộ ra một cái bóng cứng trên nền còn đục, và không
+có hai con số nào phải nhớ đồng bộ bằng tay.
+
+**Card giữ nền đục.** Chúng là vật thể lơ lửng, không phải kính — và là thứ duy
+nhất còn bảo đảm đọc được khi nền đã là ảnh chụp.
+
+**Ở mức trong suốt thấp, bảo đảm WCAG không còn hiệu lực.** 15 bài trong
+`test_mau_sac.py` đo chữ trên bốn bề mặt panel; khi panel đã trong suốt thì
+không còn bề mặt nào để đo, chữ nằm thẳng trên ảnh. Chữ trong card vẫn an toàn,
+nhưng nhãn nhóm và tiêu đề panel thì không. Blur 16 và vignette giúp nhiều,
+nhưng đây là đánh đổi có thật và người kéo thanh là người chịu.
 
 ---
 
@@ -360,7 +460,7 @@ xem ở thanh đáy và màn hình Lịch sử, không chép cứng vào tài li
 
 ## Chạy kiểm thử
 
-**183 test Python** — logic clone, tra cứu, API, và quét mã nguồn:
+**191 test Python** — logic clone, tra cứu, API, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -368,7 +468,7 @@ python -m unittest discover -s tests
 
 | File | Số test | Nội dung |
 |---|---|---|
-| `test_giao_dien.py` | 35 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
+| `test_giao_dien.py` | 42 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
 | `test_tong_quan.py` | 25 | Ba nhóm chỉ số, hai endpoint mới, chỉ đọc |
 | `test_clone.py` | 20 | Phát hiện thay đổi từng ô, vòng đời SKU, chống trôi cấu trúc cột |
 | `test_cot_phan_quyen.py` | 14 | Dò khối phân quyền, nhãn extra duy nhất, bất biến không mất cột |
@@ -377,10 +477,10 @@ python -m unittest discover -s tests
 | `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
 | `test_api.py` | 9 | Định tuyến JSON, và quét mã nguồn bảo vệ file `.xlsx` |
 | `test_search.py` | 9 | Tìm kiếm, lọc, ký tự đặc biệt |
-| `test_phuc_vu_build.py` | 9 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
+| `test_phuc_vu_build.py` | 10 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
 | `test_server.py` | 5 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ |
 
-**85 test giao diện** chạy trên DOM giả lập:
+**93 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
@@ -528,6 +628,7 @@ productplanner/
 ├── scripts/
 │   └── clone_daily.py     ← cron / Task Scheduler gọi file này
 ├── frontend/              ← NGUỒN React, cần Node để build
+│   ├── public/bg/         ← video và ảnh nền, build copy sang web/bg/
 │   └── src/
 │       ├── app/           ← shell, state toàn cục
 │       ├── cockpit/       ← trống xoay, CSS 3D thuần
@@ -535,13 +636,13 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history
 │       ├── services/      ← api · storage · format · màu hãng
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 85 test Vitest
+│       └── test/          ← 93 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← cơ sở dữ liệu và nhật ký (git bỏ qua)
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
 │   └── superpowers/specs/ ← tài liệu thiết kế
-└── tests/                 ← 183 test Python
+└── tests/                 ← 191 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build

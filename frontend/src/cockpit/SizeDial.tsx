@@ -9,7 +9,8 @@
  *  hình hỏng được. Toàn bộ số học nằm trong `geometry.ts`.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Sliders, X } from '@phosphor-icons/react'
+import { FilmSlate, Image as ImageIcon, Sliders, X } from '@phosphor-icons/react'
+import { useBgMode } from '@/components/Backdrop'
 import { load, save } from '@/services/storage'
 import {
   angRange, defaults, fit, hRange, pRange, wRange, type Geo,
@@ -35,6 +36,15 @@ const OP_KEY = 'panelOp'
  *  phải của một bất đẳng thức. Chặn ở 35% chỉ là áp đặt gu thẩm mỹ.
  */
 const OP_MIN = 0
+
+/** Bán kính làm mờ nền, px. Không đoán được bằng lời — phải nhìn mới biết.
+ *
+ *  Con số đúng phụ thuộc vào ảnh nền cụ thể, cỡ màn hình, và người dùng đang
+ *  kéo panel trong tới đâu. Chọn cứng một giá trị là ép cả ba thứ đó theo một
+ *  phỏng đoán; đây là chỗ thanh trượt rẻ hơn tranh luận.
+ */
+const BLUR_KEY = 'bgBlur'
+const BLUR_DEFAULT = 0
 
 function viewport() {
   return { w: window.innerWidth, h: window.innerHeight }
@@ -65,10 +75,13 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
   const [open, setOpen] = useState(false)
   const [geo, setGeo] = useState<Partial<Geo> | null>(() => load<Partial<Geo> | null>(KEY, null))
   const [op, setOp] = useState<number | null>(() => load<number | null>(OP_KEY, null))
+  const [bg, setBg] = useBgMode()
+  const [blur, setBlur] = useState<number | null>(() => load<number | null>(BLUR_KEY, null))
   const [vp, setVp] = useState(viewport)
   const box = useRef<HTMLDivElement>(null)
   const writeTimer = useRef<number | undefined>(undefined)
   const opTimer = useRef<number | undefined>(undefined)
+  const blurTimer = useRef<number | undefined>(undefined)
 
   // Áp giá trị đã lưu, kẹp về vùng hợp lệ của khung nhìn hiện tại.
   //
@@ -80,13 +93,19 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
     applyCss(fit(geo, vp.w, vp.h))
   }, [geo, vp])
 
-  // Trong suốt đi đường riêng: không phụ thuộc khung nhìn nên không cần `fit`,
-  // và `clearCss` của bốn thanh kia không được đụng vào nó.
+  // Trong suốt và Làm mờ đi đường riêng: không phụ thuộc khung nhìn nên không
+  // cần `fit`, và `clearCss` của bốn thanh hình học không được đụng vào chúng.
   useEffect(() => {
     const el = document.documentElement.style
     if (op === null) el.removeProperty('--panel-op')
     else el.setProperty('--panel-op', String(Math.max(OP_MIN, Math.min(op, 100)) / 100))
   }, [op])
+
+  useEffect(() => {
+    const el = document.documentElement.style
+    if (blur === null) el.removeProperty('--bg-blur')
+    else el.setProperty('--bg-blur', `${Math.max(0, Math.min(blur, 30))}px`)
+  }, [blur])
 
   useEffect(() => {
     let raf = 0
@@ -117,6 +136,7 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
   useEffect(() => () => {
     window.clearTimeout(writeTimer.current)
     window.clearTimeout(opTimer.current)
+    window.clearTimeout(blurTimer.current)
   }, [])
 
   const live: Geo = geo ? fit(geo, vp.w, vp.h) : currentFromCss()
@@ -135,13 +155,22 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
     opTimer.current = window.setTimeout(() => save(OP_KEY, next), 250)
   }, [])
 
+  const commitBlur = useCallback((next: number) => {
+    setBlur(next)
+    window.clearTimeout(blurTimer.current)
+    blurTimer.current = window.setTimeout(() => save(BLUR_KEY, next), 250)
+  }, [])
+
   const reset = useCallback(() => {
     setGeo(null)
     setOp(null)
+    setBlur(null)
     window.clearTimeout(writeTimer.current)
     window.clearTimeout(opTimer.current)
+    window.clearTimeout(blurTimer.current)
     save(KEY, null)
     save(OP_KEY, null)
+    save(BLUR_KEY, null)
     clearCss()
   }, [])
 
@@ -160,7 +189,7 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
   const def = defaults(live.W)
   // Chỉ chạm mỗi thanh Trong suốt cũng là đã rời mặc định — nếu không, nút
   // Mặc định nằm im và không có cách nào lấy lại nền đục.
-  const isDefault = !geo && op === null
+  const isDefault = !geo && op === null && blur === null
 
   return (
     <div className="dial" ref={box}>
@@ -194,6 +223,29 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
           <Row id="op" label="Trong suốt" unit="%"
                min={OP_MIN} max={100} step={5} value={op ?? 100} onChange={commitOp}
                onSizing={onSizing} />
+
+          <Row id="blur" label="Làm mờ" unit="px"
+               min={0} max={30} step={2} value={blur ?? BLUR_DEFAULT}
+               onChange={commitBlur} onSizing={onSizing} />
+
+          {/* Công tắc nền: vườn hoa chạy hay đứng yên. Không phải nút tắt —
+              tắt hẳn thì panel trong suốt chẳng còn gì để nhìn xuyên qua. */}
+          <div className="dial__row dial__row--sw">
+            <span className="dial__lb">Nền</span>
+            <button
+              type="button" className="dial__sw"
+              onClick={() => setBg(bg === 'video' ? 'image' : 'video')}
+              aria-pressed={bg === 'video'}
+              // KHÔNG dùng chữ "Chuyển sang nền …": nút đổi bản Washi/Sumi ở
+              // thanh trên đã mang đúng cụm đó, và hai nhãn trùng nhau thì
+              // trình đọc màn hình lẫn test đều không phân biệt được.
+              aria-label={bg === 'video' ? 'Đổi nền sang ảnh tĩnh' : 'Đổi nền sang video'}
+            >
+              {bg === 'video'
+                ? <><FilmSlate size={13} weight="fill" /> Động</>
+                : <><ImageIcon size={13} weight="fill" /> Tĩnh</>}
+            </button>
+          </div>
 
           <div className="dial__ft">
             <span className="dial__hint">

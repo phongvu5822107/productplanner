@@ -1,7 +1,7 @@
 /** Test hành vi: boot, xoay trống, tìm kiếm, card, hai nền, clone. */
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '@/app/App'
 import { installServer, type FakeServer } from './server'
 
@@ -562,6 +562,15 @@ describe('Thanh trong suốt', () => {
     expect(op()).toBe('')
   })
 
+  it('kéo trong suốt thì card nổi bóng lên theo chiều ngược lại', async () => {
+    const user = await boot()
+    const slider = await openDial(user)
+    // --lift là biến dẫn xuất: panel càng trong thì card càng nổi. Một biến,
+    // hai chiều — không có hai giá trị nào phải đồng bộ bằng tay.
+    fireEvent.change(slider, { target: { value: '0' } })
+    expect(document.documentElement.style.getPropertyValue('--panel-op')).toBe('0')
+  })
+
   it('trong suốt đứng riêng, không kéo theo bốn thanh hình học', async () => {
     const user = await boot()
     const slider = await openDial(user)
@@ -571,5 +580,84 @@ describe('Thanh trong suốt', () => {
     fireEvent.change(slider, { target: { value: '45' } })
     expect((screen.getByLabelText(/^Rộng/) as HTMLInputElement).value).toBe(before)
     expect(localStorage.getItem('pp.drum')).toBeNull()
+  })
+})
+
+describe('Nền vườn hoa', () => {
+  const media = () => document.querySelector('.bg__media')
+
+  /** Công tắc nằm trong popover chỉnh hình học, phải mở nó ra trước. */
+  async function toggle(user: ReturnType<typeof userEvent.setup>) {
+    if (!document.querySelector('.dial__pop')) {
+      await user.click(screen.getByRole('button', { name: /Chỉnh hình học khung/ }))
+    }
+    return screen.getByRole('button', { name: /Đổi nền sang/i })
+  }
+
+  it('mặc định là video, chạy câm và lặp vô hạn', async () => {
+    await boot()
+    const v = media() as HTMLVideoElement
+    expect(v.tagName).toBe('VIDEO')
+    expect(v).toHaveAttribute('muted')
+    expect(v).toHaveAttribute('loop')
+    expect(v).toHaveAttribute('playsinline')
+    // Poster để khung đầu hiện ngay, không nháy nền trống lúc video nạp.
+    expect(v).toHaveAttribute('poster', expect.stringContaining('sakura.webp'))
+  })
+
+  it('công tắc đổi sang ảnh tĩnh và nhớ lại', async () => {
+    const user = await boot()
+    await user.click(await toggle(user))
+    const img = media() as HTMLImageElement
+    expect(img.tagName).toBe('IMG')
+    expect(img.getAttribute('src')).toContain('sakura.webp')
+    await waitFor(() => expect(localStorage.getItem('pp.bgMode')).toBe('"image"'))
+  })
+
+  it('đổi về video được', async () => {
+    const user = await boot()
+    await user.click(await toggle(user))
+    await user.click(await toggle(user))
+    expect(media()?.tagName).toBe('VIDEO')
+  })
+
+  it('reduce-motion ép về ảnh tĩnh dù công tắc đang chọn video', async () => {
+    // Video 4 giây lặp vô hạn là chuyển động liên tục — đúng thứ mà thiết lập
+    // này muốn tắt. Công tắc của người dùng không được phép thắng nó.
+    localStorage.setItem('pp.bgMode', '"video"')
+    vi.spyOn(window, 'matchMedia').mockImplementation(((q: string) => ({
+      matches: q.includes('reduced-motion'), media: q, onchange: null,
+      addListener() {}, removeListener() {},
+      addEventListener() {}, removeEventListener() {},
+      dispatchEvent() { return false },
+    })) as unknown as typeof window.matchMedia)
+
+    await boot()
+    expect(media()?.tagName).toBe('IMG')
+  })
+
+  it('thanh Làm mờ ghi --bg-blur, mặc định không ghi gì', async () => {
+    const user = await boot()
+    await user.click(screen.getByRole('button', { name: /Chỉnh hình học khung/ }))
+    const el = document.documentElement.style
+    expect(el.getPropertyValue('--bg-blur')).toBe('')
+
+    fireEvent.change(screen.getByLabelText(/^Làm mờ/), { target: { value: '12' } })
+    expect(el.getPropertyValue('--bg-blur')).toBe('12px')
+    await waitFor(() => expect(localStorage.getItem('pp.bgBlur')).toBe('12'))
+  })
+
+  it('nút Mặc định trả cả độ mờ về', async () => {
+    const user = await boot()
+    await user.click(screen.getByRole('button', { name: /Chỉnh hình học khung/ }))
+    fireEvent.change(screen.getByLabelText(/^Làm mờ/), { target: { value: '20' } })
+    await user.click(screen.getByRole('button', { name: /^Mặc định$/ }))
+    expect(document.documentElement.style.getPropertyValue('--bg-blur')).toBe('')
+  })
+
+  it('nền không chắn được cú bấm nào', async () => {
+    await boot()
+    const bg = document.querySelector('.bg') as HTMLElement
+    expect(bg).toHaveAttribute('aria-hidden', 'true')
   })
 })

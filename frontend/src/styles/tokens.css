@@ -25,6 +25,19 @@
      không mất tương phản. Đặt opacity lên cả .panel sẽ tạo composited layer
      và làm chữ nhoè trong ngữ cảnh 3D, đúng cái bẫy .panel::after đã tránh. */
   --panel-op: 1;
+  /* Biến dẫn xuất: panel càng trong thì card càng nổi. Một biến, hai chiều —
+     không có hai con số nào phải nhớ đồng bộ bằng tay. Ở --panel-op: 1 thì
+     --lift bằng 0, mọi bóng nổi triệt tiêu và giao diện y như khi chưa có
+     tính năng này. */
+  --lift: calc(1 - var(--panel-op));
+
+  /* Bán kính làm mờ nền. Thanh "Làm mờ" trong SizeDial ghi đè lên <html>.
+     Mặc định 0: nền hiện nguyên vẹn, ai muốn mờ thì tự kéo. Bản đầu đặt 16px
+     lên một video đã bị hạ xuống 960×540 — trình duyệt phóng ngược lên gấp đôi
+     rồi mới blur, hai lần làm mềm cộng dồn thành một mảng hồng không đọc ra gì.
+     Bài học: đây là thứ phải nhìn mới chọn được, nên mặc định là không làm gì
+     cả. */
+  --bg-blur: 0px;
   /* Panel là NỀN, card nổi lên trên nó — nên panel xám nhạt còn card trắng.
      Bản trước làm ngược: panel trắng tinh, card #f2eff7 gần như trắng, và ở
      khung bung full-bleed thì card tan vào nền, không còn ranh giới nào. */

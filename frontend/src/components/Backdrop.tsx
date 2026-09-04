@@ -1,52 +1,76 @@
-/** Nền: lưới chân trời chạy về điểm tụ, và cánh hoa anh đào.
+/** Nền: một vườn hoa anh đào, làm mờ mạnh, phủ vignette.
  *
- *  Đúng 15 cánh, rơi chậm, mờ. Không phải mưa hoa — nó ở đó để người dùng nhận
- *  ra sau vài giây chứ không phải để gây chú ý. Tắt hoàn toàn khi hệ điều hành
- *  báo prefers-reduced-motion.
+ *  Ba lớp, đúng thứ tự:
+ *
+ *      bg__media   video hoặc ảnh, blur(16px) scale(1.06)
+ *      bg__scrim   chỉ ở Sumi — phủ tối cho video sáng khỏi chỏi nền tối
+ *      bg__vig     vignette, tối bốn góc để mắt dồn vào giữa
+ *
+ *  **Vì sao làm mờ ở ĐÂY chứ không phải trên panel.** `backdrop-filter` trên
+ *  `.panel` không chạy: `.drum__rig` có `transform-style: preserve-3d` nên nó
+ *  là một backdrop root, và panel sẽ lấy mẫu một vùng rỗng. Không phải chậm —
+ *  là không có tác dụng nào. Làm mờ chính lớp nền cho ra đúng cảm giác kính
+ *  mờ, chạy được ở mọi nơi, và tốn đúng một lần lọc trên GPU.
  */
-import { useMemo } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
+import { load, save } from '@/services/storage'
 import './backdrop.css'
 
-const PETALS = 15
+export type BgMode = 'video' | 'image'
+
+const KEY = 'bgMode'
+const VIDEO = 'bg/sakura.mp4'
+const STILL = 'bg/sakura.webp'
+
+const listeners = new Set<() => void>()
+let mode: BgMode = load<BgMode>(KEY, 'video') === 'image' ? 'image' : 'video'
+
+function subscribe(fn: () => void) {
+  listeners.add(fn)
+  return () => { listeners.delete(fn) }
+}
+
+export function getBgMode(): BgMode {
+  return mode
+}
+
+export function setBgMode(next: BgMode): void {
+  mode = next
+  save(KEY, next)
+  for (const fn of listeners) fn()
+}
+
+export function useBgMode(): [BgMode, (m: BgMode) => void] {
+  const value = useSyncExternalStore(subscribe, getBgMode, getBgMode)
+  return [value, useCallback((m: BgMode) => setBgMode(m), [])]
+}
 
 export function Backdrop() {
+  const [wanted] = useBgMode()
+
+  // Reduce motion THẮNG công tắc. Một vòng lặp 4 giây chạy vô hạn đúng là thứ
+  // thiết lập đó muốn tắt; để lựa chọn của người dùng đè lên nó là hiểu sai
+  // bản chất của thiết lập trợ năng.
   const reduced = typeof matchMedia === 'function' &&
     matchMedia('(prefers-reduced-motion: reduce)').matches
-
-  const petals = useMemo(
-    () => Array.from({ length: PETALS }, (_, i) => {
-      const scale = .55 + ((i * 37) % 80) / 100
-      return {
-        left: ((i * 53) % 96) + 'vw',
-        dur: (12 + ((i * 29) % 13)) + 's',
-        delay: -((i * 41) % 24) + 's',
-        size: (11 * scale).toFixed(1) + 'px',
-      }
-    }),
-    [],
-  )
+  const showVideo = wanted === 'video' && !reduced
 
   return (
-    <>
-      <div className="bg" aria-hidden="true">
-        <div className="bg__glow" />
-        <div className="bg__grid" />
-        <div className="bg__horizon" />
-        <div className="bg__vig" />
-      </div>
-      {!reduced && (
-        <div className="petals" aria-hidden="true">
-          {petals.map((p, i) => (
-            <span
-              key={i} className="petal"
-              style={{
-                left: p.left, width: p.size, height: p.size,
-                animationDuration: p.dur, animationDelay: p.delay,
-              }}
-            />
-          ))}
-        </div>
+    <div className="bg" aria-hidden="true">
+      {showVideo ? (
+        <video
+          className="bg__media" src={VIDEO} poster={STILL}
+          autoPlay muted loop playsInline preload="auto"
+          // `muted` là thuộc tính React đặt qua property chứ không qua HTML,
+          // và Chrome chặn autoplay nếu HTML không mang nó. `ref` là đường
+          // duy nhất chắc chắn cả hai đều có.
+          ref={(el) => { if (el) el.setAttribute('muted', '') }}
+        />
+      ) : (
+        <img className="bg__media" src={STILL} alt="" />
       )}
-    </>
+      <div className="bg__scrim" />
+      <div className="bg__vig" />
+    </div>
   )
 }

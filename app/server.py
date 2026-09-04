@@ -32,6 +32,10 @@ EXTRA_TYPES = {
     ".webp":  "image/webp",
     ".png":   "image/png",
     ".ico":   "image/x-icon",
+    # Registry Windows hay gán sai kiểu cho .mp4. Trình duyệt nhận sai kiểu
+    # thì <video> im lặng không phát — không lỗi, không cảnh báo, chỉ là nền
+    # đứng yên và không ai biết vì sao.
+    ".mp4":   "video/mp4",
 }
 
 TEXTUAL = {"application/javascript", "application/json", "image/svg+xml"}

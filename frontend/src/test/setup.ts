@@ -1,9 +1,14 @@
 import '@testing-library/jest-dom/vitest'
 import { afterEach, vi } from 'vitest'
 import { cleanup } from '@testing-library/react'
+import { setBgMode } from '@/components/Backdrop'
 
 afterEach(() => {
   cleanup()
+  // Chế độ nền là state cấp module, không phải state của component — nó sống
+  // qua `cleanup()` và rò sang bài kế tiếp. Đây là cái giá của một store dùng
+  // chung giữa Backdrop và SizeDial, và chỗ trả giá là ở đây.
+  setBgMode('video')
   localStorage.clear()
   document.documentElement.removeAttribute('data-theme')
   // SizeDial ghi --W/--H/--P/--ANG/--panel-op thành inline style trên <html>.

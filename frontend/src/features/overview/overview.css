@@ -36,6 +36,32 @@
 .oarc__i:nth-child(4) { transform: rotateY(-10deg) translateZ(-11px); }
 .oarc__i:hover { transform: rotateY(0deg) translateZ(12px); }
 
+/* Bóng nổi, tỉ lệ NGHỊCH với độ đục của panel.
+ *
+ *  Panel còn nguyên (--lift: 0) thì bóng bằng 0 và card nằm phẳng trên mặt
+ *  panel, đúng như trước khi có tính năng này. Panel tan hết (--lift: 1) thì
+ *  card là vật thể duy nhất còn lại, và cái bóng là thứ nói cho mắt biết nó
+ *  đang lơ lửng trước vườn hoa chứ không phải dán lên đó.
+ *
+ *  Cả ba giá trị — độ dời, độ nhoè, độ đậm — cùng nhân với --lift, nên không
+ *  có mức trung gian nào lộ ra một cái bóng cứng trên nền còn đục. */
+.bcard, .acard, .ostrip {
+  box-shadow:
+    0 calc(7px * var(--lift)) calc(20px * var(--lift))
+      rgb(45 20 45 / calc(.20 * var(--lift))),
+    0 calc(1px * var(--lift)) calc(3px * var(--lift))
+      rgb(45 20 45 / calc(.14 * var(--lift)));
+}
+[data-theme='dark'] .bcard,
+[data-theme='dark'] .acard,
+[data-theme='dark'] .ostrip {
+  box-shadow:
+    0 calc(7px * var(--lift)) calc(22px * var(--lift))
+      rgb(0 0 0 / calc(.58 * var(--lift))),
+    0 calc(1px * var(--lift)) calc(3px * var(--lift))
+      rgb(0 0 0 / calc(.42 * var(--lift)));
+}
+
 .bcard {
   position: relative; height: 100%; overflow: hidden;
   padding: 10px 10px 9px; border-radius: 11px;

@@ -217,6 +217,104 @@ class TestTrongXoay(unittest.TestCase):
         block = css[css.index(".dial__pop {"):css.index("}", css.index(".dial__pop {"))]
         self.assertIn("--panel-op: 1", block)
 
+    def test_asset_nen_nam_trong_git_va_khong_phinh(self):
+        """Trần dung lượng cho hai file nền.
+
+        Đây là loại lỗi im lặng mà repo này đã có tiền lệ với `data/`: thả file
+        gốc vào `public/bg/` thì mọi thứ vẫn chạy đúng, chỉ là repo phình lên
+        và không ai biết cho tới lúc clone về máy khác. Bản gốc là GIF 23MB và
+        MP4 1,6MB; bản dùng thật là 336KB và 194KB.
+
+        Trần đặt rộng rãi để còn chỗ đổi file, nhưng đủ chặt để chặn bản gốc.
+        """
+        BG = FE / "public" / "bg"
+        tran = {"sakura.mp4": 600_000, "sakura.webp": 300_000}
+
+        tracked = subprocess.run(
+            ["git", "ls-files", "frontend/public/bg"],
+            cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+
+        for ten, gioi_han in tran.items():
+            with self.subTest(file=ten):
+                f = BG / ten
+                self.assertTrue(f.is_file(), f"thiếu {ten}")
+                co = f.stat().st_size
+                self.assertLessEqual(
+                    co, gioi_han,
+                    f"{ten} nặng {co / 1000:.0f}KB, trần {gioi_han / 1000:.0f}KB "
+                    f"— nén lại trước khi commit")
+                self.assertIn(f"frontend/public/bg/{ten}", tracked,
+                              f"{ten} chưa được git theo dõi")
+
+    def test_video_nen_khong_mang_theo_tieng(self):
+        """Nền là hình, không phải phim. Track âm thanh chỉ tổ nặng thêm file
+        và chờ một cú `muted` không bao giờ được phép quên."""
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type",
+             "-of", "csv=p=0", str(FE / "public" / "bg" / "sakura.mp4")],
+            capture_output=True, text=True)
+        if out.returncode != 0:
+            self.skipTest("máy này không có ffprobe")
+        self.assertEqual(out.stdout.split(), ["video"], "video nền còn track tiếng")
+
+    def test_lam_mo_dat_tren_nen_chu_khong_tren_panel(self):
+        """`backdrop-filter` trên .panel KHÔNG chạy: `.drum__rig` có
+        `transform-style: preserve-3d` nên nó là một backdrop root, panel sẽ
+        lấy mẫu một vùng rỗng. Cách đúng là làm mờ chính lớp nền."""
+        bg = read(SRC / "components" / "backdrop.css")
+        self.assertRegex(bg, r"\.bg__media[^}]*filter:\s*blur\(", "lớp nền chưa được làm mờ")
+        self.assertNotIn("backdrop-filter", bg)
+
+    def test_lop_nen_phu_kin_khung_nhin(self):
+        """`<video>` và `<img>` là replaced element: với `width: auto` chúng lấy
+        KÍCH THƯỚC NỘI TẠI, không giãn theo `inset` như một `<div>`.
+
+        Lỗi thật đã xảy ra: `.bg__media` chỉ có `inset` mà không có width/height,
+        nên video 1280×720 vẽ đúng 1280px và để hở một dải trống bên phải trên
+        mọi màn rộng hơn thế. Ảnh không lộ lỗi vì nó tình cờ rộng 1600px — trùng
+        hợp, không phải phép sửa. Bài này canh cả hai chiều phải khai báo tường
+        minh và phải bám vào 100% của khung nhìn.
+        """
+        bg = read(SRC / "components" / "backdrop.css")
+        i = bg.index(".bg__media {")
+        block = bg[i:bg.index("}", i)]
+        for chieu in ("width", "height"):
+            self.assertRegex(block, rf"{chieu}:\s*calc\(100%",
+                             f"{chieu} của lớp nền không bám vào khung nhìn")
+
+    def test_bu_mep_blur_tinh_tu_chinh_ban_kinh_blur(self):
+        """blur lấy trung bình cả pixel ngoài mép, mà ngoài mép là trong suốt —
+        không nới ra thì bốn cạnh màn hình có viền xám nhạt.
+
+        Phép bù phải suy ra từ `--bg-blur`, không được là một hệ số `scale()`
+        ghi cứng: `scale` nới theo TỈ LỆ bề rộng cửa sổ, nên cùng một hệ số vừa
+        đủ trên màn lớn lại thiếu trên màn nhỏ, và khi kéo blur về 0 thì nó vẫn
+        cắt cụt ảnh vô cớ.
+        """
+        bg = read(SRC / "components" / "backdrop.css")
+        self.assertRegex(bg, r"--bg-bleed:\s*calc\([^)]*var\(--bg-blur\)",
+                         "phần bù mép không suy ra từ --bg-blur")
+        i = bg.index(".bg__media {")
+        block = bg[i:bg.index("}", i)]
+        self.assertIn("var(--bg-bleed)", block, "lớp nền không dùng phần bù mép")
+        self.assertNotIn("scale(", block, "còn dùng scale ghi cứng để bù mép")
+
+    def test_lam_mo_nen_chinh_duoc_va_co_mac_dinh(self):
+        """16px trên một video đã bị hạ xuống 960×540 cho ra một mảng hồng
+        không đọc ra gì — con số đúng phải nhìn mới biết, nên nó là thanh
+        trượt chứ không phải hằng số trong mã nguồn."""
+        # Mặc định 0: nền hiện nguyên vẹn, ai muốn mờ thì tự kéo.
+        self.assertRegex(read(SRC / "styles" / "tokens.css"), r"--bg-blur:\s*0px")
+        dial = read(SRC / "cockpit" / "SizeDial.tsx")
+        self.assertIn("--bg-blur", dial, "SizeDial không ghi được --bg-blur")
+        self.assertIn('label="Làm mờ"', dial, "thiếu thanh Làm mờ")
+
+    def test_bien_lift_la_nghich_dao_cua_panel_op(self):
+        """Panel càng trong thì card càng nổi. Một biến dẫn xuất, hai chiều —
+        không có hai con số nào phải đồng bộ bằng tay."""
+        tokens = read(SRC / "styles" / "tokens.css")
+        self.assertRegex(tokens, r"--lift:\s*calc\(1\s*-\s*var\(--panel-op\)\)")
+
     def test_vong_cung_bon_the_khong_de_nhau(self):
         """Bốn thẻ hãng ở Tổng quan xoay quanh trục Y, nên cạnh thẻ bị đẩy ra
         ngoài ô mà layout cấp cho nó — lượng đẩy tỉ lệ với bề rộng thẻ, còn

@@ -90,22 +90,35 @@
   position: relative;
   overflow: hidden;
   background: linear-gradient(168deg, var(--panel-a), var(--panel-b));
-  /* Viền loãng theo đúng nhịp với nền. Ở --panel-op: 0 thì khung panel biến
-     mất hẳn, chỉ còn chữ nổi trên nền hoa — đó là điều thanh Trong suốt kéo
-     hết cỡ phải cho ra, chứ không phải một nền vô hình còn nguyên đường viền.
-     Bóng đổ CỐ Ý giữ lại: nó là thứ duy nhất còn định vị được vùng nội dung
-     khi nền đã trong suốt hoàn toàn. */
+  /* Nền, viền VÀ bóng cùng loãng theo một nhịp. Ở --panel-op: 0 thì panel
+     biến mất không còn dấu vết nào, và các card bên trong nổi bóng lên (xem
+     --lift) thành những vật thể lơ lửng trên vườn hoa. Giữ lại bất kỳ mảnh
+     nào của khung — kể cả cái bóng — là phá đúng cảm giác đó. */
   border: 1px solid color-mix(in srgb, var(--line-2),
                               transparent calc(100% - var(--panel-op) * 100%));
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow), var(--inset);
+  box-shadow:
+    0 calc(18px * var(--panel-op)) calc(46px * var(--panel-op))
+      rgb(45 20 45 / calc(.16 * var(--panel-op))),
+    inset 0 1px 0 rgb(255 255 255 / calc(.95 * var(--panel-op)));
 }
+[data-theme='dark'] .panel {
+  box-shadow:
+    0 calc(22px * var(--panel-op)) calc(64px * var(--panel-op))
+      rgb(0 0 0 / calc(.62 * var(--panel-op))),
+    inset 0 1px 0 rgb(255 175 205 / calc(.09 * var(--panel-op)));
+}
+/* Vệt sáng chéo trên mặt panel. Cũng là khung, nên cũng tan theo --panel-op —
+   để lại thì ở mức 0 có một vệt trắng lơ lửng không thuộc về cái gì.
+   `opacity` ở đây an toàn: pseudo-element rỗng, không có chữ nào để bị
+   rasterize nhoè, khác hẳn trường hợp đặt opacity lên cả .panel. */
 .panel::before {
   content: '';
   position: absolute; inset: 0; z-index: 3;
   pointer-events: none;
   border-radius: var(--r-lg);
   background: linear-gradient(115deg, var(--sheen), transparent 44%);
+  opacity: var(--panel-op);
 }
 
 /* Mặt không hoạt động được làm mờ bằng MỘT LỚP PHỦ MÀU, không bằng opacity.
@@ -127,7 +140,9 @@
   flex: none;
   display: flex; align-items: center; gap: 9px;
   padding: 11px 14px 10px;
-  border-bottom: 1px solid var(--line);
+  /* Vạch ngăn là bộ phận của khung, không phải của nội dung — tan cùng khung. */
+  border-bottom: 1px solid color-mix(in srgb, var(--line),
+                                     transparent calc(100% - var(--panel-op) * 100%));
 }
 .panel__t {
   font-size: 12.5px; font-weight: 500; letter-spacing: -.15px; white-space: nowrap;

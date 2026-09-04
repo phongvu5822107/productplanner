@@ -49,6 +49,9 @@ class PhucVuBuildCase(unittest.TestCase):
         (cls.web / "assets" / "index-d4e5f6.css").write_text(
             ":root{--x:1}", encoding="utf-8")
         (cls.web / "fonts" / "f.woff2").write_bytes(b"\x00wOF2")
+        (cls.web / "bg").mkdir()
+        (cls.web / "bg" / "sakura.mp4").write_bytes(b"\x00\x00\x00\x18ftypmp42")
+        (cls.web / "bg" / "sakura.webp").write_bytes(b"RIFF\x00\x00\x00\x00WEBP")
 
         # Thư mục anh em có tiền tố trùng — bẫy của phép so startswith
         (cls.tmp / "web-legacy").mkdir()
@@ -91,6 +94,12 @@ class PhucVuBuildCase(unittest.TestCase):
     def test_css_va_font_dung_kieu(self):
         self.assertIn("text/css", self.get("/assets/index-d4e5f6.css").headers["Content-Type"])
         self.assertEqual("font/woff2", self.get("/fonts/f.woff2").headers["Content-Type"])
+
+    def test_nen_vuon_hoa_dung_kieu(self):
+        """mimetypes đọc registry Windows, và ở đó .mp4 hay bị gán sai. Trình
+        duyệt nhận sai kiểu thì <video> im lặng không phát, không báo gì."""
+        self.assertEqual("video/mp4", self.get("/bg/sakura.mp4").headers["Content-Type"])
+        self.assertEqual("image/webp", self.get("/bg/sakura.webp").headers["Content-Type"])
 
     # -- SPA fallback ------------------------------------------------------
 
