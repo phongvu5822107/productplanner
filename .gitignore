@@ -4,6 +4,12 @@
 # thứ đó bằng cách copy data/productplanner.db, không phải bằng git.
 data/
 
+# ─── Kết quả xuất ra ───────────────────────────────────────
+# File .xlsx sinh ra từ nút Xuất. Tái tạo được bất cứ lúc nào bằng
+# cách tra lại và bấm Xuất; commit chúng là làm repo phình bằng
+# binary mà diff không nói được gì.
+outputs/
+
 # ─── Bản build cũ, giữ trên đĩa để lùi về nhưng không version ──
 # Từ nay đường lùi thật sự là lịch sử git của web/ và frontend/.
 web-spatial/

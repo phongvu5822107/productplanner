@@ -16,6 +16,10 @@ APP_DIR = ROOT / "app"
 # Đúng một module được phép mở file .xlsx, và chỉ ở chế độ chỉ đọc.
 ALLOWED_READERS = {"clone.py"}
 
+#: Module được phép GHI một workbook. Chỉ export.py, và chỉ ra file mới trong
+#: outputs/ — ba bài trong TestBaoVeFileGoc chốt điều kiện đó.
+ALLOWED_WRITERS = {"export.py"}
+
 
 def _load_workbook_calls(text):
     """Trích trọn vẹn từng lời gọi load_workbook, đếm ngoặc để không cắt sớm.
@@ -109,10 +113,42 @@ class TestBaoVeFileGoc(unittest.TestCase):
                 self.assertIn("read_only=True", call, f"{path.name}: {call}")
 
     def test_khong_co_lenh_ghi_workbook(self):
+        """Chỉ export.py được ghi workbook, và nó ghi ra file MỚI trong outputs/.
+
+        Bất biến cần giữ không phải là "không module nào ghi .xlsx" — mà là
+        "file .xlsx của người dùng không bao giờ bị ghi". Hai bài dưới đây
+        chốt lý do export.py an toàn, nên chỗ miễn trừ này không phải một lỗ
+        hổng mà là một ngoại lệ có điều kiện.
+        """
         for path in self.modules():
+            if path.name in ALLOWED_WRITERS:
+                continue
             text = path.read_text(encoding="utf-8")
             self.assertNotIn("wb.save", text, path.name)
             self.assertNotIn("workbook.save", text, path.name)
+
+    def test_module_ghi_workbook_khong_biet_duong_dan_nguon(self):
+        """export.py không thể ghi đè file gốc vì nó không biết file gốc ở đâu.
+
+        Nó không đọc `source_path` từ settings, không nhận đường dẫn nào từ
+        ngoài, và `test_chi_mot_module_doc_excel` đã chốt nó không đọc Excel.
+        Ba điều đó cộng lại: nó không có cách nào chạm tới file của người dùng.
+        """
+        for ten in ALLOWED_WRITERS:
+            text = (APP_DIR / ten).read_text(encoding="utf-8")
+            with self.subTest(module=ten):
+                self.assertNotIn("source_path", text)
+                self.assertNotIn("get_setting", text)
+
+    def test_module_ghi_workbook_chi_ghi_trong_outputs(self):
+        """Mọi đường ghi đều bắt đầu từ OUT_DIR. Nhận một đường dẫn tuỳ ý rồi
+        ghi vào đó là cách bất biến này chết mà không ai nhận ra."""
+        text = (APP_DIR / "export.py").read_text(encoding="utf-8")
+        self.assertRegex(text, r"OUT_DIR\s*=\s*Path\(__file__\)")
+        for dong in text.splitlines():
+            if "wb.save" in dong:
+                self.assertIn("duong_dan", dong,
+                              "wb.save phải ghi vào đường dẫn dựng từ OUT_DIR")
 
 
 if __name__ == "__main__":
