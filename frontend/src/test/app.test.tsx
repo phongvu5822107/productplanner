@@ -20,11 +20,15 @@ const panel = (name: RegExp) =>
 const nav = (name: RegExp) => screen.getByRole('button', { name })
 
 describe('Khởi động', () => {
-  it('nạp năm nguồn dữ liệu và dựng đủ năm khung', async () => {
+  it('nạp bốn nguồn dữ liệu và dựng đủ năm khung', async () => {
     await boot()
-    for (const n of ['meta', 'status', 'facets', 'overview', 'runs']) {
+    // `runs` KHÔNG nằm trong nhóm boot. Trước đây nó bị gọi chỉ để đếm số lần
+    // chạy cho cái nhãn ở thanh đáy — một round-trip cho một con số mà bản
+    // thân nó lại sai, vì nó đếm số phần tử trả về chứ không phải tổng số hàng.
+    for (const n of ['meta', 'status', 'facets', 'overview']) {
       expect(srv.names()).toContain(n)
     }
+    expect(srv.names()).not.toContain('runs')
     for (const t of [/Tổng quan/, /Thiếu Giá List/, /Trùng mã/, /Kết quả/, /Lịch sử clone/]) {
       expect(screen.getByRole('heading', { name: t })).toBeInTheDocument()
     }
@@ -322,17 +326,41 @@ describe('Tra nhiều mã', () => {
     expect(screen.getByRole('button', { name: /^Tra 2$/ })).toBeInTheDocument()
   })
 
-  it('tra và tách rõ mã tìm thấy với mã không có', async () => {
+  it('mã không tìm thấy thành dòng thường, nằm CUỐI bảng', async () => {
     const user = await boot()
     await user.type(await toMulti(user),
-      'MV520G1-4T0.75B{Enter}KHONG-TON-TAI{Enter}TGM1NE-160L/3300 160A')
+      'KHONG-TON-TAI{Enter}MV520G1-4T0.75B{Enter}TGM1NE-160L/3300 160A')
     await user.click(screen.getByRole('button', { name: /^Tra 3$/ }))
 
     const p = panel(/Tra nhiều mã/)
-    expect(await within(p).findByText(/1 mã không có trong danh mục/)).toBeInTheDocument()
-    expect(within(p).getByText('KHONG-TON-TAI')).toBeInTheDocument()
-    expect(within(p).getByText('MV520G1-4T0.75B')).toBeInTheDocument()
-    expect(within(p).getByText('TGM1NE-160L/3300 160A')).toBeInTheDocument()
+    await within(p).findByText('MV520G1-4T0.75B')
+    // Một bảng, một thứ tự: tìm thấy trước, không tìm thấy sau. Panel này là
+    // bản xem trước của file sắp xuất, nên nó phải khớp với file.
+    const rows = p.querySelectorAll('.lrow')
+    expect(rows[rows.length - 1]).toHaveTextContent('KHONG-TON-TAI')
+    expect(rows[rows.length - 1]).toHaveTextContent(/không tìm thấy/)
+    expect(rows[rows.length - 1]).toHaveClass('is-missing')
+  })
+
+  it('dòng tóm tắt ở đầu panel vẫn nói ngay có bao nhiêu mã hỏng', async () => {
+    const user = await boot()
+    await user.type(await toMulti(user), 'KHONG-TON-TAI{Enter}MV520G1-4T0.75B')
+    await user.click(screen.getByRole('button', { name: /^Tra 2$/ }))
+
+    const p = panel(/Tra nhiều mã/)
+    expect(await within(p).findByRole('button', { name: /1 mã không tìm thấy/ }))
+      .toBeInTheDocument()
+  })
+
+  it('dòng không tìm thấy không mở được card', async () => {
+    const user = await boot()
+    await user.type(await toMulti(user), 'KHONG-TON-TAI')
+    await user.click(screen.getByRole('button', { name: /^Tra 1$/ }))
+
+    const p = panel(/Tra nhiều mã/)
+    const dong = await within(p).findByText('KHONG-TON-TAI')
+    // Không có SKU nào để mở — nút phải disabled, không phải mở một card rỗng.
+    expect(dong.closest('.lrow')).toBeDisabled()
   })
 
   it('gửi đúng danh sách đã tách lên server', async () => {

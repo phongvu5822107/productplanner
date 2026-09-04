@@ -18,7 +18,7 @@ export function HistoryPanel() {
 
   const load = useCallback(async () => {
     setLoading(true)
-    try { setRuns((await api.runs(60)).items); setError(null) }
+    try { setRuns((await api.runs()).items); setError(null) }
     catch (e: unknown) { setError(e instanceof ApiError ? e.message : String(e)) }
     finally { setLoading(false) }
   }, [])
@@ -37,7 +37,6 @@ export function HistoryPanel() {
       <div className="panel__hd">
         <h2 className="panel__t">Lịch sử clone</h2>
         <span className="panel__n">{count(runs.length)}</span>
-        <span className="panel__sub">gần nhất</span>
       </div>
 
       <div className="panel__bd">

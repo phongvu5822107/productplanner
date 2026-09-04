@@ -16,20 +16,25 @@ export function ListHead({ left, right }: { left: string; right: string }) {
   )
 }
 
-export function Row({ color, title, sub, value, tone, onClick }: {
+export function Row({ color, title, sub, value, tone, missing, onClick }: {
   color?: string
   title: string
   sub?: string | null
   value?: ReactNode
   tone?: 'warn' | 'err' | 'plain'
+  /** Mã người dùng dán vào nhưng không có trong danh mục. */
+  missing?: boolean
   onClick?: () => void
 }) {
   return (
     <button
       type="button"
-      className="lrow"
+      className={`lrow ${missing ? 'is-missing' : ''}`}
       style={color ? { ['--bc' as string]: color } : undefined}
       onClick={onClick}
+      // Không có SKU nào để mở, nên không mở gì cả. Để nút bấm được rồi mở
+      // một card rỗng là hứa một thứ không tồn tại.
+      disabled={missing}
     >
       <span className="lrow__l">
         <span className="lrow__m">

@@ -17,7 +17,7 @@ import { HistoryPanel } from '@/features/history/HistoryPanel'
 import { useSearch } from '@/features/search/useSearch'
 
 function Cockpit() {
-  const { meta, overview, booting, bootError, retryBoot, dataVersion, runsCount } = useApp()
+  const { meta, overview, booting, bootError, retryBoot, dataVersion } = useApp()
   const s = useSearch(dataVersion)
   const lk = useLookup()
   const [multi, setMulti] = useState(false)
@@ -78,7 +78,7 @@ function Cockpit() {
           onMore={s.loadMore} onOpen={setOpenSku} onClear={clearResults}
         />
       ) },
-    { slot: 2, label: 'Lịch sử', count: runsCount,
+    { slot: 2, label: 'Lịch sử',
       node: <HistoryPanel /> },
   ]
 

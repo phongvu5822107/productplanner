@@ -21,7 +21,11 @@ export function LookupPanel({ codes, result, loading, error, onRun, onOpen, onCl
     <section className="panel">
       <div className="panel__hd">
         <h2 className="panel__t">Tra nhiều mã</h2>
-        {result && <span className="panel__n">{count(result.items.length)}</span>}
+        {result && (
+          <span className="panel__n">
+            {count(result.items.length + result.missing.length)}
+          </span>
+        )}
         <span className="panel__sub">
           {result ? `trên ${count(result.asked)} mã đã hỏi` : `${count(codes.length)} mã đang chờ`}
         </span>
@@ -47,21 +51,25 @@ export function LookupPanel({ codes, result, loading, error, onRun, onOpen, onCl
 
         {!loading && !error && result && (
           <>
-            {/* Mã không có lên TRƯỚC. Đó là phần người dùng phải đi xử lý;
-                phần tìm thấy thì họ đã có sẵn trong danh sách của mình rồi. */}
+            {/* Tóm tắt ở đầu, chi tiết ở cuối.
+
+                Mã không tìm thấy trước đây là một khối riêng ĐỨNG ĐẦU panel.
+                Giờ chúng là dòng thường nằm cuối cùng một bảng, vì panel này
+                là bản xem trước của file sắp xuất và một bảng chỉ có một thứ
+                tự. Con số vẫn đập vào mắt ngay ở đây; bấm vào là nhảy xuống. */}
             {result.missing.length > 0 && (
-              <section className="lk__miss">
-                <p className="lk__mt">
-                  <Warning size={13} weight="fill" aria-hidden="true" />
-                  {count(result.missing.length)} mã không có trong danh mục
-                </p>
-                <ul className="lk__codes">
-                  {result.missing.map((m, i) => <li key={i} className="mono">{m}</li>)}
-                </ul>
-              </section>
+              <button type="button" className="lk__jump"
+                      onClick={() => {
+                        document.querySelector('.lrow.is-missing')
+                          ?.scrollIntoView({ block: 'center' })
+                      }}>
+                <Warning size={13} weight="fill" aria-hidden="true" />
+                {count(result.missing.length)} mã không tìm thấy
+                <span className="lk__jhint">bấm để xem</span>
+              </button>
             )}
 
-            {result.items.length === 0 ? (
+            {result.items.length === 0 && result.missing.length === 0 ? (
               <Empty>Không mã nào trong danh sách khớp danh mục.</Empty>
             ) : (
               <>
@@ -85,6 +93,10 @@ export function LookupPanel({ codes, result, loading, error, onRun, onOpen, onCl
                       />
                     )
                   })}
+                  {result.missing.map((m, i) => (
+                    <Row key={`miss-${i}`} title={m} sub="không tìm thấy"
+                         value="không tìm thấy" tone="warn" missing />
+                  ))}
                 </div>
               </>
             )}

@@ -41,9 +41,6 @@ interface Ctx {
 
   /** Bộ đếm tăng sau mỗi lần clone; feature nào cần thì nghe để tự nạp lại. */
   dataVersion: number
-
-  /** Số lần clone, để thanh điều hướng hiện được con số mà không phải tải runs. */
-  runsCount: number
 }
 
 const AppCtx = createContext<Ctx | null>(null)
@@ -69,7 +66,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [cloning, setCloning] = useState(false)
   const [dataVersion, setDataVersion] = useState(0)
   const [toasts, setToasts] = useState<Toast[]>([])
-  const [runsCount, setRunsCount] = useState(0)
   const toastId = useRef(0)
 
   // -- theme lên thẻ <html>, để CSS và JS cùng đọc một nguồn -----------------
@@ -99,11 +95,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     let alive = true
     setBooting(true)
     setBootError(null)
-    Promise.all([api.meta(), api.status(), api.facets(), api.overview(), api.runs(60)])
-      .then(([m, s, f, o, r]) => {
+    Promise.all([api.meta(), api.status(), api.facets(), api.overview()])
+      .then(([m, s, f, o]) => {
         if (!alive) return
         setMeta(m); setStatus(s); setFacets(f); setOverview(o)
-        setRunsCount(r.items.length)
         setBooting(false)
       })
       .catch((e: unknown) => {
@@ -137,10 +132,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         pushToast({ text: 'Clone lỗi', tone: 'err', detail: run.error ?? undefined })
       }
 
-      const [s, f, o, r] = await Promise.all([
-        api.status(), api.facets(), api.overview(), api.runs(60),
+      const [s, f, o] = await Promise.all([
+        api.status(), api.facets(), api.overview(),
       ])
-      setStatus(s); setFacets(f); setOverview(o); setRunsCount(r.items.length)
+      setStatus(s); setFacets(f); setOverview(o)
       setDataVersion((n) => n + 1)
     } catch (e: unknown) {
       pushToast({
@@ -161,11 +156,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     booting, bootError, retryBoot,
     cloning, cloneNow,
     toasts, pushToast, dropToast,
-    dataVersion, runsCount,
+    dataVersion,
   }), [
     theme, setTheme, meta, status, facets, overview,
     booting, bootError, retryBoot, cloning, cloneNow,
-    toasts, pushToast, dropToast, dataVersion, runsCount,
+    toasts, pushToast, dropToast, dataVersion,
   ])
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>

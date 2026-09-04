@@ -156,8 +156,13 @@ Tách theo xuống dòng, dấu phẩy, chấm phẩy và tab — dán từ Exce
 đều được. **Không tách theo khoảng trắng**, vì mã thật có khoảng trắng bên trong
 (`BH(SDH)-0.66 100 1000/5 Class 0.5`).
 
-**Mã không tìm thấy hiện lên TRƯỚC.** Đó là phần bạn phải đi xử lý; phần tìm
-thấy thì bạn đã có sẵn trong danh sách của mình rồi.
+**Mã không tìm thấy nằm CUỐI bảng**, là những dòng bình thường với ba cột còn
+lại ghi "không tìm thấy". Đầu panel có một dòng tóm tắt bấm được để nhảy thẳng
+xuống chúng.
+
+Trước đây chúng là một khối riêng đứng đầu. Đổi vì panel này giờ là **bản xem
+trước của file sắp xuất** — một bảng thì chỉ có một thứ tự, và hai khối tách
+rời trên màn mà hợp nhất trong file là hai thứ khác nhau đội cùng một tên.
 
 Kết quả giữ đúng thứ tự bạn dán vào để dò ngược lại được từng dòng. Mã lặp
 trong chính danh sách được báo riêng và chỉ tra một lần. Tối đa 500 mã một
@@ -178,8 +183,8 @@ Ba cách đóng: nút ✕, phím `Esc`, bấm ra nền.
 
 ### Lịch sử clone
 
-60 lần chạy gần nhất. Bấm một dòng để xem từng ô đã đổi, giá trị cũ bên trái,
-giá trị mới bên phải.
+Mọi lần chạy, mới nhất trước. Bấm một dòng để xem từng ô đã đổi, giá trị cũ bên
+trái, giá trị mới bên phải.
 
 ---
 
@@ -600,12 +605,8 @@ chạy lại — trừ `data/`, mà `data/` thì clone từ Excel ra được.
 
 - **Xuất kết quả ra file.** Tra cứu xong không lấy dữ liệu ra được. Đây là
   thiếu sót lớn nhất còn lại.
-- **Xem toàn bộ 47 cột cùng lúc.** Card chi tiết mở từng SKU một; muốn so nhiều
-  SKU theo một cột thì chưa có cách.
-- **Sắp xếp theo cột `extra`.** Tám cột chưa được map nằm trong JSON nên không
+- **Sắp xếp theo cột `extra`.** Mười cột chưa được map nằm trong JSON nên không
   sắp xếp đáng tin được. Muốn dùng thì thêm một dòng vào `app/columns.py`.
-- **Clone tự động.** `scripts/clone_daily.py` đã sẵn sàng nhưng chưa gắn vào
-  Task Scheduler — hiện chạy tay qua nút **Clone ngay**, và đang là chủ ý.
 
 ---
 
