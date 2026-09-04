@@ -68,10 +68,21 @@ def expand_changes(rows):
     return out
 
 
-def runs(conn, limit=50, offset=0):
-    rows = conn.execute(
-        "SELECT * FROM sync_runs ORDER BY run_id DESC LIMIT ? OFFSET ?",
-        (limit, offset)).fetchall()
+def runs(conn, limit=None, offset=0):
+    """Lịch sử clone, mới nhất trước. `limit=None` trả về TẤT CẢ.
+
+    Mặc định không cắt. Bản trước cắt ở 60 và giao diện đếm số phần tử trả về
+    làm số lần chạy — nên con số đó sẽ đứng im ở 60 mãi mãi khi lịch sử vượt
+    ngưỡng, và nói dối mà không ai biết. Một lần clone mỗi ngày thì bảng này
+    tăng 365 dòng một năm; cắt để tiết kiệm là tối ưu cho một vấn đề không có.
+    """
+    if limit is None:
+        rows = conn.execute(
+            "SELECT * FROM sync_runs ORDER BY run_id DESC").fetchall()
+    else:
+        rows = conn.execute(
+            "SELECT * FROM sync_runs ORDER BY run_id DESC LIMIT ? OFFSET ?",
+            (limit, offset)).fetchall()
     return [dict(r) for r in rows]
 
 
