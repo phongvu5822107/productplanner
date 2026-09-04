@@ -15,11 +15,17 @@ import { useLookup } from '@/features/search/useLookup'
 import { ProductCard } from '@/features/search/ProductCard'
 import { HistoryPanel } from '@/features/history/HistoryPanel'
 import { useSearch } from '@/features/search/useSearch'
+import { useTick } from '@/features/search/useTick'
 
 function Cockpit() {
   const { meta, overview, booting, bootError, retryBoot, dataVersion } = useApp()
   const s = useSearch(dataVersion)
   const lk = useLookup()
+  // Khoá reset gói mọi thứ làm đổi TẬP kết quả. Đổi bất kỳ thứ nào trong đó
+  // là tick cũ trỏ tới những dòng không còn trên màn hình nữa.
+  const tickSearch = useTick(
+    `${s.debQuery}|${JSON.stringify(s.filters)}|${s.order}|${s.direction}`)
+  const tickLookup = useTick(lk.text)
   const [multi, setMulti] = useState(false)
   const [at, setAt] = useState<Slot>(0)
   const [openSku, setOpenSku] = useState<number | null>(null)
@@ -69,13 +75,14 @@ function Cockpit() {
         <LookupPanel
           codes={lk.codes} result={lk.result} loading={lk.loading}
           error={lk.error} onRun={runLookup} onOpen={setOpenSku}
-          onClear={clearResults}
+          onClear={clearResults} tick={tickLookup}
         />
       ) : (
         <ResultsPanel
           query={s.debQuery} active={s.active} items={s.items} total={s.total}
           loading={s.loading} more={s.more} error={s.error}
           onMore={s.loadMore} onOpen={setOpenSku} onClear={clearResults}
+          tick={tickSearch}
         />
       ) },
     { slot: 2, label: 'Lịch sử',

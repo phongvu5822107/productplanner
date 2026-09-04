@@ -16,7 +16,7 @@ export function ListHead({ left, right }: { left: string; right: string }) {
   )
 }
 
-export function Row({ color, title, sub, value, tone, missing, onClick }: {
+export function Row({ color, title, sub, value, tone, missing, ticked, onTick, onClick }: {
   color?: string
   title: string
   sub?: string | null
@@ -24,9 +24,11 @@ export function Row({ color, title, sub, value, tone, missing, onClick }: {
   tone?: 'warn' | 'err' | 'plain'
   /** Mã người dùng dán vào nhưng không có trong danh mục. */
   missing?: boolean
+  ticked?: boolean
+  onTick?: () => void
   onClick?: () => void
 }) {
-  return (
+  const row = (
     <button
       type="button"
       className={`lrow ${missing ? 'is-missing' : ''}`}
@@ -47,6 +49,38 @@ export function Row({ color, title, sub, value, tone, missing, onClick }: {
         <span className={`lrow__v ${tone ? `is-${tone}` : ''}`}>{value}</span>
       )}
     </button>
+  )
+
+  if (!onTick) return row
+
+  // Ô tick nằm NGOÀI thẻ <button>, không lồng vào trong. <button> trong
+  // <button> là HTML không hợp lệ; trình duyệt tự gỡ cái bên trong ra và
+  // layout vỡ theo cách không ai đoán được từ mã nguồn.
+  return (
+    <div className="lrow__wrap">
+      <input type="checkbox" className="lrow__tick" checked={!!ticked}
+             onChange={onTick} aria-label={`Chọn ${title}`} />
+      {row}
+    </div>
+  )
+}
+
+/** Dòng điều khiển trên đầu danh sách: chọn tất cả, và số đã chọn. */
+export function TickAll({ total, picked, onAll, onClear }: {
+  total: number; picked: number; onAll: () => void; onClear: () => void
+}) {
+  return (
+    <div className="lst__tick">
+      <input type="checkbox" checked={picked > 0 && picked >= total}
+             onChange={onAll} aria-label="Chọn tất cả" />
+      <span>Chọn tất cả</span>
+      {picked > 0 && (
+        <>
+          <b>Đã chọn {picked.toLocaleString('vi-VN')}</b>
+          <button type="button" onClick={onClear}>Bỏ chọn</button>
+        </>
+      )}
+    </div>
   )
 }
 

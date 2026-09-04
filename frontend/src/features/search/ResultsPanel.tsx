@@ -1,9 +1,10 @@
 import { Broom } from '@phosphor-icons/react'
 import { ErrorState, Spinner } from '@/components/Bits'
-import { Empty, ListHead, LoadMore, Row } from '@/components/List'
+import { Empty, ListHead, LoadMore, Row, TickAll } from '@/components/List'
 import { brandVar } from '@/services/brands'
 import { count, num } from '@/services/format'
 import type { Product } from '@/services/types'
+import type { useTick } from './useTick'
 
 interface Props {
   query: string
@@ -16,10 +17,11 @@ interface Props {
   onMore: () => void
   onOpen: (sku: number) => void
   onClear: () => void
+  tick: ReturnType<typeof useTick>
 }
 
 export function ResultsPanel({
-  query, active, items, total, loading, more, error, onMore, onOpen, onClear,
+  query, active, items, total, loading, more, error, onMore, onOpen, onClear, tick,
 }: Props) {
   return (
     <section className="panel">
@@ -59,6 +61,12 @@ export function ResultsPanel({
 
         {!error && items.length > 0 && (
           <>
+            <TickAll
+              total={items.length}
+              picked={tick.count}
+              onAll={() => tick.setAll(items.map((p) => p.sku_id))}
+              onClear={tick.clear}
+            />
             <ListHead left="Mã" right="Giá List" />
             <div className="lst">
               {items.map((p) => {
@@ -71,6 +79,8 @@ export function ResultsPanel({
                     sub={(p.product_name as string) || (p.series as string)}
                     value={price ? num(price) : 'chưa có giá'}
                     tone={price ? 'plain' : 'warn'}
+                    ticked={tick.picked.has(p.sku_id)}
+                    onTick={() => tick.toggle(p.sku_id)}
                     onClick={() => onOpen(p.sku_id)}
                   />
                 )

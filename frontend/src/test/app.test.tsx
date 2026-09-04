@@ -689,3 +689,54 @@ describe('Nền vườn hoa', () => {
     expect(bg).toHaveAttribute('aria-hidden', 'true')
   })
 })
+
+describe('Tick chọn', () => {
+  it('tick một dòng thì hiện số đã chọn', async () => {
+    const user = await boot()
+    await user.type(screen.getByLabelText('Tra cứu'), 'MV520')
+    const p = panel(/Kết quả/)
+    const o = await within(p).findAllByRole('checkbox')
+    await user.click(o[1])   // o[0] là "Chọn tất cả"
+    expect(within(p).getByText(/Đã chọn 1/)).toBeInTheDocument()
+  })
+
+  it('chọn tất cả rồi bỏ chọn', async () => {
+    const user = await boot()
+    await user.type(screen.getByLabelText('Tra cứu'), 'MV520')
+    const p = panel(/Kết quả/)
+    const all = await within(p).findByLabelText('Chọn tất cả')
+    await user.click(all)
+    expect(within(p).getByText(/Đã chọn/)).toBeInTheDocument()
+    await user.click(all)
+    expect(within(p).queryByText(/Đã chọn/)).not.toBeInTheDocument()
+  })
+
+  it('đổi từ khoá thì tick bị xoá sạch', async () => {
+    const user = await boot()
+    await user.type(screen.getByLabelText('Tra cứu'), 'MV520')
+    const p = panel(/Kết quả/)
+    await user.click((await within(p).findAllByRole('checkbox'))[1])
+    expect(within(p).getByText(/Đã chọn 1/)).toBeInTheDocument()
+
+    // Giữ tick của một tập kết quả cũ là cách tạo ra một file chứa những
+    // dòng người dùng không còn nhìn thấy.
+    await user.clear(screen.getByLabelText('Tra cứu'))
+    await user.type(screen.getByLabelText('Tra cứu'), 'TGM')
+    await waitFor(() =>
+      expect(within(panel(/Kết quả/)).queryByText(/Đã chọn/)).not.toBeInTheDocument())
+  })
+
+  it('dòng không tìm thấy không có ô tick', async () => {
+    const user = await boot()
+    await user.click(screen.getByRole('button', { name: /Tra nhiều mã cùng lúc/ }))
+    await user.type(screen.getByLabelText('Danh sách mã cần tra'),
+                    'KHONG-TON-TAI{Enter}MV520G1-4T0.75B')
+    await user.click(screen.getByRole('button', { name: /^Tra 2$/ }))
+
+    const p = panel(/Tra nhiều mã/)
+    await within(p).findByText('MV520G1-4T0.75B')
+    // Không có sku_id để gửi lên endpoint xuất, nên không tick được.
+    const o = within(p).getAllByRole('checkbox')
+    expect(o).toHaveLength(2)   // "Chọn tất cả" + đúng một dòng tìm thấy
+  })
+})

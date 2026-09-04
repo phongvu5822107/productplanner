@@ -1,9 +1,10 @@
 import { ArrowRight, Broom, Warning } from '@phosphor-icons/react'
 import { ErrorState, Spinner } from '@/components/Bits'
-import { Empty, ListHead, Note, Row } from '@/components/List'
+import { Empty, ListHead, Note, Row, TickAll } from '@/components/List'
 import { brandVar } from '@/services/brands'
 import { count, num } from '@/services/format'
 import type { LookupResult } from '@/services/types'
+import type { useTick } from './useTick'
 import './lookup.css'
 
 interface Props {
@@ -14,9 +15,12 @@ interface Props {
   onRun: () => void
   onOpen: (sku: number) => void
   onClear: () => void
+  tick: ReturnType<typeof useTick>
 }
 
-export function LookupPanel({ codes, result, loading, error, onRun, onOpen, onClear }: Props) {
+export function LookupPanel({
+  codes, result, loading, error, onRun, onOpen, onClear, tick,
+}: Props) {
   return (
     <section className="panel">
       <div className="panel__hd">
@@ -73,6 +77,14 @@ export function LookupPanel({ codes, result, loading, error, onRun, onOpen, onCl
               <Empty>Không mã nào trong danh sách khớp danh mục.</Empty>
             ) : (
               <>
+                {/* Chỉ dòng tìm thấy mới tick được: dòng không tìm thấy không
+                    có sku_id để gửi lên endpoint xuất. */}
+                <TickAll
+                  total={result.items.length}
+                  picked={tick.count}
+                  onAll={() => tick.setAll(result.items.map((h) => h.product.sku_id))}
+                  onClear={tick.clear}
+                />
                 <ListHead left="Mã" right="Giá List" />
                 <div className="lst">
                   {result.items.map((hit) => {
@@ -89,6 +101,8 @@ export function LookupPanel({ codes, result, loading, error, onRun, onOpen, onCl
                           : (p.product_name as string) || (p.series as string)}
                         value={price ? num(price) : 'chưa có giá'}
                         tone={price ? 'plain' : 'warn'}
+                        ticked={tick.picked.has(p.sku_id)}
+                        onTick={() => tick.toggle(p.sku_id)}
                         onClick={() => onOpen(p.sku_id)}
                       />
                     )
