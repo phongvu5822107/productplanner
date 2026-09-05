@@ -175,6 +175,29 @@ def build(conn, *, sku_ids=None, query=None, filters=None,
 TEN_HOP_LE = re.compile(r"^ketqua-\d{6}(-\d{1,3})?\.xlsx$")
 
 
+def _lenh_explorer(duong_dan):
+    r"""Dòng lệnh mở Explorer và highlight sẵn file. Trả về CHUỖI, không list.
+
+    explorer.exe là một trong số ít chương trình Windows tự phân tích dòng
+    lệnh thô thay vì để CRT làm, và nó chỉ chấp nhận đúng một dạng:
+
+        explorer /select,"C:\đường dẫn có khoảng trắng\file.xlsx"
+
+    Ngoặc kép bọc ĐƯỜNG DẪN, `/select,` nằm ngoài.
+
+    Truyền list cho Popen là hỏng. Trên Windows, Python ghép list lại bằng
+    `list2cmdline`; hàm đó thấy khoảng trắng trong "Product Agentic" nên bọc
+    cả cụm `/select,C:\...` vào MỘT cặp ngoặc. Explorer đọc không ra đường dẫn
+    nào và im lặng mở Documents — không lỗi, không cảnh báo, chỉ là sai thư
+    mục. Đây là lỗi đã xảy ra thật.
+
+    Bọc ngoặc vô điều kiện, kể cả khi đường dẫn không có khoảng trắng: bọc có
+    điều kiện nghĩa là có hai đường chạy, và đường ít gặp hơn là đường không
+    ai thử.
+    """
+    return f'explorer /select,"{duong_dan}"'
+
+
 def open_in_explorer(ten):
     """Mở Explorer và highlight sẵn file.
 
@@ -201,6 +224,5 @@ def open_in_explorer(ten):
         raise RuntimeError(
             f"Chỉ mở được thư mục trên Windows. File đã tạo xong tại {duong_dan}")
 
-    # "/select," có dấu phẩy dính liền là đúng cú pháp của explorer.exe, không
-    # phải lỗi đánh máy. Tách ra thành hai tham số thì nó mở My Documents.
-    subprocess.Popen(["explorer", f"/select,{duong_dan}"])
+    # Truyền CHUỖI THÔ, không phải list — xem chú thích trong _lenh_explorer.
+    subprocess.Popen(_lenh_explorer(str(duong_dan)))

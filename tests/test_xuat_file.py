@@ -207,6 +207,56 @@ class TestChanDuongDan(Nen):
             export.open_in_explorer("ketqua-260904.xlsx")
 
 
+class TestLenhExplorer(unittest.TestCase):
+    """Dòng lệnh gửi cho explorer.exe.
+
+    Không chạy được explorer ở đây, nên bài này canh đúng thứ đã hỏng thật:
+    CÁCH GHÉP chuỗi. Explorer là một trong số ít chương trình Windows tự phân
+    tích dòng lệnh thô thay vì để CRT làm, và nó chỉ chấp nhận đúng một dạng.
+    """
+
+    DD = r"C:\Users\user\Desktop\Product Agentic\productplanner\outputs\ketqua-260905.xlsx"
+
+    def test_ngoac_kep_chi_bao_duong_dan_khong_bao_ca_select(self):
+        """Đây là lỗi đã xảy ra thật.
+
+        `Popen([...])` ghép list bằng list2cmdline; thấy khoảng trắng trong
+        "Product Agentic" nó bọc CẢ CỤM `/select,C:\\...` vào một cặp ngoặc.
+        Explorer đọc không ra đường dẫn nào và mở Documents.
+        """
+        lenh = export._lenh_explorer(self.DD)
+        self.assertIn(f'/select,"{self.DD}"', lenh)
+        self.assertNotIn('"/select,', lenh)
+
+    def test_la_mot_chuoi_khong_phai_list(self):
+        """Truyền list là để Python ghép lại — mà chính phép ghép đó gây lỗi.
+        Chuỗi thô đi thẳng vào CreateProcess, không qua list2cmdline."""
+        self.assertIsInstance(export._lenh_explorer(self.DD), str)
+
+    def test_duong_dan_khong_khoang_trang_van_duoc_boc_ngoac(self):
+        """Bọc ngoặc vô điều kiện. Bọc có điều kiện nghĩa là có hai đường chạy,
+        và đường ít gặp hơn là đường không ai thử."""
+        dd = r"C:\pp\outputs\ketqua-260905.xlsx"
+        self.assertIn(f'/select,"{dd}"', export._lenh_explorer(dd))
+
+    def test_lenh_bat_dau_bang_explorer(self):
+        self.assertTrue(export._lenh_explorer(self.DD).startswith("explorer "))
+
+
+class TestThuMucXuat(unittest.TestCase):
+    def test_OUT_DIR_nam_trong_thu_muc_du_an(self):
+        """`outputs/` phải là thư mục cạnh `app/`, suy ra từ vị trí file mã
+        nguồn — không phải thư mục làm việc hiện tại.
+
+        Nếu dùng đường dẫn tương đối thì nó đổi theo chỗ người dùng khởi động
+        tool: double-click từ Desktop ra một chỗ, chạy `python chay.py` từ
+        thư mục dự án ra chỗ khác. Cùng một nút, hai nơi lưu.
+        """
+        goc = Path(__file__).resolve().parent.parent
+        self.assertEqual(export.OUT_DIR, goc / "outputs")
+        self.assertTrue(export.OUT_DIR.is_absolute())
+
+
 class TestGitignore(unittest.TestCase):
     def test_outputs_khong_vao_git(self):
         """outputs/ là kết quả sinh ra, .xlsx binary, đổi mỗi lần chạy — cùng

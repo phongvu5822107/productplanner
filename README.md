@@ -201,6 +201,18 @@ CSV, vì Excel đọc CSV sẽ tự biến `1-4T0.75` thành ngày tháng.
 Xuất xong, bấm **Mở thư mục** là Explorer mở ra với file đã chọn sẵn. Mở thư
 mục hỏng **không** làm việc xuất thành hỏng — file đã nằm trên đĩa rồi.
 
+Dòng lệnh gửi cho explorer.exe phải là **chuỗi thô**, không phải list:
+
+```
+explorer /select,"C:\...\productplanner\outputs\ketqua-260905.xlsx"
+```
+
+Ngoặc kép bọc đường dẫn, `/select,` nằm ngoài. Truyền list cho `Popen` thì
+Python ghép lại bằng `list2cmdline`, hàm đó thấy khoảng trắng trong đường dẫn
+nên bọc cả cụm `/select,C:\...` vào một cặp ngoặc — explorer đọc không ra
+đường dẫn nào và im lặng mở Documents. Không lỗi, không cảnh báo, chỉ là sai
+thư mục. Bản đầu hỏng đúng như vậy; giờ có test canh cách ghép chuỗi.
+
 `outputs/` không vào git. Xoá cả thư mục cũng không mất gì: tra lại và bấm Xuất.
 
 ### Card chi tiết
@@ -497,7 +509,7 @@ xem ở thanh đáy và màn hình Lịch sử, không chép cứng vào tài li
 
 ## Chạy kiểm thử
 
-**215 test Python** — logic clone, tra cứu, API, và quét mã nguồn:
+**220 test Python** — logic clone, tra cứu, API, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -512,7 +524,7 @@ python -m unittest discover -s tests
 | `test_tra_nhieu_ma.py` | 20 | Tra danh sách mã, mã không có, mã lặp, giới hạn 500 |
 | `test_mau_sac.py` | 15 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định |
 | `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
-| `test_xuat_file.py` | 20 | Kiểu ô, trống vs `N/A`, chống ghi đè, ba lớp chặn đường dẫn |
+| `test_xuat_file.py` | 25 | Kiểu ô, trống vs `N/A`, chống ghi đè, ba lớp chặn đường dẫn |
 | `test_api.py` | 14 | Định tuyến JSON, và quét mã nguồn bảo vệ file `.xlsx` |
 | `test_search.py` | 9 | Tìm kiếm, lọc, ký tự đặc biệt |
 | `test_phuc_vu_build.py` | 10 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
@@ -676,7 +688,7 @@ productplanner/
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
 │   └── superpowers/specs/ ← tài liệu thiết kế
-└── tests/                 ← 215 test Python
+└── tests/                 ← 220 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build
