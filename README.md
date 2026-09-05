@@ -582,9 +582,12 @@ npm run dev       # cổng 5199, cần tool Python chạy song song để có AP
 
 ## Git
 
-Dự án nằm dưới git, hiện 16 commit trên nhánh `main`. Bốn commit đầu chia theo
-lớp — backend, nguồn frontend, bản build `web/`, rồi tài liệu và test — nên
-`git log` đọc được như một bản mục lục.
+Dự án nằm dưới git, hiện **26 commit** trên nhánh `main`, đã đồng bộ với
+`origin/main`. Bốn commit đầu chia theo lớp — backend, nguồn frontend, bản
+build `web/`, rồi tài liệu và test — nên `git log` đọc được như một bản mục lục.
+
+Số commit ở trên sẽ cũ đi. Con số thật lấy bằng `git rev-list --count HEAD`;
+dòng này chỉ nói dự án đang ở đâu vào lúc viết, không phải một cam kết.
 
 **Remote:** `origin` → `https://github.com/phongvu5822107/productplanner.git`
 (private). `main` track `origin/main`.
@@ -643,13 +646,6 @@ git diff                        # xem đã đổi gì trước khi commit
 
 Mã nguồn đã có bản sao trên `origin`. Hỏng ổ cứng thì `git clone` về là đủ
 chạy lại — trừ `data/`, mà `data/` thì clone từ Excel ra được.
-
----
-
-## Chưa có
-
-- **Sắp xếp theo cột `extra`.** Mười cột chưa được map nằm trong JSON nên không
-  sắp xếp đáng tin được. Muốn dùng thì thêm một dòng vào `app/columns.py`.
 
 ---
 
