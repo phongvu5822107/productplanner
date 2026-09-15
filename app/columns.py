@@ -17,13 +17,13 @@ TBP/BUH/GDKD/TGD cho hai khối khác nhau.
 """
 import re
 
-# Bố cục sheet Master Data
+# Bố cục sheet Master_Data
 ROW_BLOCK_TITLE = 1   # tiêu đề khối: "Các kênh phân phối", "Lợi nhuận phân quyền..."
 ROW_PARAMS = 2        # tham số: tỷ giá ở W2, các mức % ở AH2..AQ2 và AV2..AY2
 ROW_HEADER = 3        # tên cột
 ROW_DATA_START = 4    # dữ liệu bắt đầu
 
-SHEET_NAME = "Master Data"
+SHEET_NAME = "Master_Data"
 
 
 def norm_header(value):

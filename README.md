@@ -20,9 +20,38 @@ Muốn có lối tắt trên Desktop: chuột phải `ProductPlanner.pyw` → **
 
 ---
 
-## Chạy clone tự động
+## Dùng hằng ngày
 
-File cần gọi trong cron hoặc Task Scheduler:
+Double-click **ProductPlanner.pyw**. Trình duyệt tự mở, không có cửa sổ đen.
+
+Nếu cần xem lỗi, chạy bản có console: `python chay.py`
+
+Clone bằng nút **Clone ngay** ở cuối hàng tiêu đề trên cùng. Nó gọi đúng hàm
+mà `clone_daily.py` gọi. **Đây là cách đang dùng — clone tự động hiện đang
+tắt.**
+
+### Hai đường clone ghi nhật ký ở hai chỗ khác nhau
+
+Chỗ dễ nhầm nhất của tool. Đọc kỹ một lần rồi khỏi mất buổi chiều:
+
+| Chạy bằng | Vào bảng `sync_runs` (khung Lịch sử) | Vào `data/clone.log` |
+|---|---|---|
+| Nút **Clone ngay** | có | **không** |
+| `scripts/clone_daily.py` | có | có |
+
+`clone.log` chỉ do `clone_daily.py` ghi — `app/db.py` định nghĩa `LOG_PATH`,
+nhưng `api.clone_now()` không hề đụng tới nó. Nên khi clone tự động tắt,
+`clone.log` đứng yên ở ngày cuối cùng cron chạy, **và điều đó không có nghĩa
+là không ai clone.**
+
+Nguồn sự thật về mọi lần chạy — thủ công lẫn tự động, thành công lẫn thất bại
+— là bảng `sync_runs`. Xem ở khung **Lịch sử**.
+
+---
+
+## Bật lại clone tự động
+
+Hiện đang tắt. Muốn bật thì trỏ cron hoặc Task Scheduler vào file này:
 
 ```
 scripts/clone_daily.py
@@ -48,16 +77,6 @@ nào cũng được — script tự xác định đường dẫn gốc. Nhật k
 | `2` | Lỗi: không tìm thấy file, chưa cấu hình đường dẫn, hoặc đọc hỏng |
 
 Muốn cron báo động khi có vấn đề thì bắt mã thoát khác `0`.
-
----
-
-## Dùng hằng ngày
-
-Double-click **ProductPlanner.pyw**. Trình duyệt tự mở, không có cửa sổ đen.
-
-Nếu cần xem lỗi, chạy bản có console: `python chay.py`
-
-Nút **Clone ngay** trong giao diện gọi đúng hàm mà `clone_daily.py` gọi.
 
 ---
 
@@ -502,8 +521,15 @@ báo giá — bám vào.
 Ánh xạ nằm trong `app/columns.py`. Muốn đưa một cột từ phần mở rộng thành cột
 chính thức thì thêm một dòng vào đó.
 
-Con số hiện tại (bao nhiêu SKU, bao nhiêu đã rời đi, clone lần cuối lúc nào)
-xem ở thanh đáy và màn hình Lịch sử, không chép cứng vào tài liệu này.
+Con số hiện tại không chép cứng vào tài liệu này. Chúng nằm ở đâu:
+
+- **Tổng số SKU** — tiêu đề trên cùng, cạnh tên tool. Lưu ý đây là `total`,
+  tức **gồm cả SKU đã rời khỏi Excel**, không phải số đang có. Muốn tách hai
+  con số thì dùng ô lọc `Đang có` / `Đã rời đi` ở hàng lọc.
+- **Lần clone gần nhất** — ba chỗ: cuối hàng lọc, dải dưới cùng khung Tổng
+  quan, và khung Lịch sử.
+- **Bao nhiêu SKU đã rời đi** — không hiện thành một con số ở đâu cả. API
+  `status` có trả `gone`, nhưng giao diện chưa dùng tới.
 
 ---
 
@@ -521,11 +547,12 @@ python -m unittest discover -s tests
 | `test_tong_quan.py` | 25 | Ba nhóm chỉ số, hai endpoint mới, chỉ đọc |
 | `test_clone.py` | 20 | Phát hiện thay đổi từng ô, vòng đời SKU, chống trôi cấu trúc cột |
 | `test_cot_phan_quyen.py` | 14 | Dò khối phân quyền, nhãn extra duy nhất, bất biến không mất cột |
+| `test_lich_su_extra.py` | 8 | Bung ô `extra` thành từng khoá đổi, JSON hỏng không làm sập trang |
 | `test_tra_nhieu_ma.py` | 20 | Tra danh sách mã, mã không có, mã lặp, giới hạn 500 |
 | `test_mau_sac.py` | 15 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định |
 | `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
 | `test_xuat_file.py` | 25 | Kiểu ô, trống vs `N/A`, chống ghi đè, ba lớp chặn đường dẫn |
-| `test_api.py` | 14 | Định tuyến JSON, và quét mã nguồn bảo vệ file `.xlsx` |
+| `test_api.py` | 13 | Định tuyến JSON, và quét mã nguồn bảo vệ file `.xlsx` |
 | `test_search.py` | 9 | Tìm kiếm, lọc, ký tự đặc biệt |
 | `test_phuc_vu_build.py` | 10 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
 | `test_server.py` | 5 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ |
