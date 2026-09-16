@@ -12,8 +12,10 @@ Chạy hoàn toàn trên máy bạn. Không cần internet, không gửi dữ li
 ## Cài một lần
 
 ```
-pip install openpyxl
+pip install -r requirements.txt
 ```
+
+Cần WebView2 Runtime — Windows 10/11 có sẵn; thiếu thì app hiện link tải.
 
 Muốn có lối tắt trên Desktop: chuột phải `ProductPlanner.pyw` → **Gửi tới** →
 **Desktop (tạo lối tắt)**.
@@ -22,9 +24,14 @@ Muốn có lối tắt trên Desktop: chuột phải `ProductPlanner.pyw` → **
 
 ## Dùng hằng ngày
 
-Double-click **ProductPlanner.pyw**. Trình duyệt tự mở, không có cửa sổ đen.
+Double-click **ProductPlanner.pyw**. App mở trong cửa sổ riêng, không dùng
+Chrome hay Edge. **Đóng cửa sổ là tắt hẳn** — không còn server chạy ngầm.
 
-Nếu cần xem lỗi, chạy bản có console: `python chay.py`
+Đang mở mà double-click lần nữa thì cửa sổ đang mở được đưa lên trước, không
+có cửa sổ thứ hai.
+
+Nếu cần xem lỗi, chạy bản có console: `python chay.py` — cùng cửa sổ đó, thêm
+console và DevTools (F12).
 
 Clone bằng nút **Clone ngay** ở cuối hàng tiêu đề trên cùng. Nó gọi đúng hàm
 mà `clone_daily.py` gọi. **Đây là cách đang dùng — clone tự động hiện đang
@@ -540,9 +547,35 @@ Con số hiện tại không chép cứng vào tài liệu này. Chúng nằm �
 
 ---
 
+## Cửa sổ và setting
+
+App luôn chạy ở `http://127.0.0.1:8760` — cổng cố định, không dò. Nếu cổng bị
+chương trình khác chiếm, app báo và thoát chứ không tự lên cổng khác. Bản
+trước dò cổng trống, và mỗi lần lên cổng mới là trình duyệt coi đó là một site
+khác: mọi setting biến mất. Đó là lý do duy nhất khiến setting "tự reset".
+
+**Setting giao diện nằm trong `data/productplanner.db`**, bảng `settings`,
+khoá `ui.*`: nền sáng/tối, bốn thanh hình học, trong suốt, làm mờ, nền
+động/tĩnh, và kích thước · vị trí · trạng thái phóng to của cửa sổ. Không còn
+gì trong trình duyệt. Sao lưu DB là sao lưu luôn setting.
+
+Thanh trượt gửi giá trị **ngay khi thả chuột**; lúc đang kéo thì gom 250ms một
+lần. Đóng cửa sổ ngay sau khi thả vẫn không mất gì — server chờ request đang
+dở xong rồi mới tắt.
+
+Setting cũ lưu trong Chrome/Edge **không mang sang được**: cửa sổ mới dùng
+WebView2 với profile riêng. Chỉnh lại một lần là xong.
+
+Trạng thái làm việc — khung đang mở, từ khoá, bộ lọc, danh sách mã đã dán —
+**không** được nhớ. Mở lại là về Tổng quan.
+
+Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -m app.server`.
+
+---
+
 ## Chạy kiểm thử
 
-**231 test Python** — logic clone, tra cứu, API, và quét mã nguồn:
+**295 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -550,7 +583,7 @@ python -m unittest discover -s tests
 
 | File | Số test | Nội dung |
 |---|---|---|
-| `test_giao_dien.py` | 42 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
+| `test_giao_dien.py` | 46 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
 | `test_tong_quan.py` | 25 | Ba nhóm chỉ số, hai endpoint mới, chỉ đọc |
 | `test_clone.py` | 20 | Phát hiện thay đổi từng ô, vòng đời SKU, chống trôi cấu trúc cột |
 | `test_clone_savepoint.py` | 4 | Clone hỏng giữa chừng: dữ liệu quay về, lần chạy vẫn ghi FAILED kèm lý do thật |
@@ -562,10 +595,12 @@ python -m unittest discover -s tests
 | `test_xuat_file.py` | 28 | Kiểu ô, trống vs `N/A`, chống ghi đè, ba lớp chặn đường dẫn |
 | `test_api.py` | 15 | Định tuyến JSON, và quét mã nguồn bảo vệ file `.xlsx` |
 | `test_search.py` | 11 | Tìm kiếm, lọc, ký tự đặc biệt, SKU đã rời bị loại |
-| `test_phuc_vu_build.py` | 10 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
-| `test_server.py` | 5 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ |
+| `test_phuc_vu_build.py` | 13 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
+| `test_server.py` | 12 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ |
+| `test_ui_settings.py` | 22 | Khoá ui.*, kiểm tra hợp lệ, đọc/ghi, hai endpoint |
+| `test_desktop.py` | 28 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main() |
 
-**108 test giao diện** chạy trên DOM giả lập:
+**115 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
@@ -593,9 +628,9 @@ Ba bộ bắt ba loại lỗi khác nhau. Vài lỗi thật đã bị bắt tron
 
 ## Cần gì để chạy
 
-**Để dùng tool:** Python 3.10 trở lên, cộng `openpyxl`. Hết. Mọi thứ khác dùng
-thư viện chuẩn. **Không cần cài Node** — giao diện đã được build sẵn trong
-`web/`.
+**Để dùng tool:** Python 3.10 trở lên, cộng `openpyxl` và `pywebview` (`pip
+install -r requirements.txt`), và WebView2 Runtime. **Không cần cài Node** —
+giao diện đã được build sẵn trong `web/`.
 
 Hai bộ phông chữ nằm trong `web/fonts/` (108KB) và được nhúng thẳng, không gọi
 mạng. **Copy thư mục đi nơi khác thì phải mang theo cả `web/fonts/`**, thiếu nó
@@ -622,6 +657,7 @@ productplanner/
 ├── .gitignore             ← bỏ data/, node_modules, __pycache__
 ├── ProductPlanner.pyw     ← double-click để chạy
 ├── chay.py                ← bản có console, dùng khi cần xem lỗi
+├── requirements.txt       ← openpyxl, pywebview
 ├── app/
 │   ├── columns.py         ← ánh xạ cột Excel, file quan trọng nhất
 │   ├── clone.py           ← đọc Excel, so sánh, ghi
@@ -631,6 +667,8 @@ productplanner/
 │   ├── overview.py        ← ba nhóm chỉ số, chỉ đọc
 │   ├── export.py          ← dựng bảng và ghi .xlsx vào outputs/
 │   ├── api.py             ← 13 endpoint JSON
+│   ├── ui_settings.py     ← setting ui.*
+│   ├── desktop.py         ← điểm vào: cửa sổ, một app
 │   └── server.py          ← HTTP server localhost
 ├── scripts/
 │   └── clone_daily.py     ← cron / Task Scheduler gọi file này
@@ -643,14 +681,14 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history
 │       ├── services/      ← api · storage · format · màu hãng
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 108 test Vitest
+│       └── test/          ← 115 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← cơ sở dữ liệu và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
 │   └── superpowers/specs/ ← tài liệu thiết kế
-└── tests/                 ← 231 test Python
+└── tests/                 ← 295 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build
