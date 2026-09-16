@@ -1,11 +1,7 @@
 """Nâng cấp DB v1 (cell_changes, 5 cột nằm trong extra) lên v2. Một chiều.
 
-Ghi chú lệch so với brief: model_norm hạt giống dùng 'ABC-100'/'XYZ-200' (giữ
-dấu gạch ngang) thay vì 'ABC100'/'XYZ200'. db.normalize_model chỉ bỏ khoảng
-trắng và dấu tiếng Việt, KHÔNG bỏ dấu gạch ngang (xem test_clone.py dùng
-product("ABC-100") y hệt) — 'ABC100' không khớp giá trị normalize_model thật
-sự sinh ra cho model 'ABC-100', nên test_clone_ngay_sau_nang_cap_khong_sinh_value_gia
-sẽ không bao giờ khớp được sku cũ và luôn thấy MODEL_ADDED/MODEL_REMOVED giả.
+model_norm hạt giống dùng 'ABC-100'/'XYZ-200' (giữ dấu gạch ngang) vì
+db.normalize_model không bỏ dấu gạch ngang — xem test_clone.py.
 """
 import json
 import shutil
@@ -13,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -152,6 +149,82 @@ class TestNangCap(unittest.TestCase):
             self.assertEqual(r["status"], "OK")
             kinds = [x[0] for x in conn.execute("SELECT kind FROM changes WHERE run_id=?", (r["run_id"],))]
             self.assertEqual(kinds, [])
+        finally:
+            conn.close()
+
+    def test_hong_giua_chung_thi_lan_mo_sau_lam_not(self):
+        """migrate() phải nguyên tử: hỏng giữa chừng (ở đây giả bằng C.coerce
+        ném lỗi trong lúc điền cột từ extra) không được để lại DB nửa vời —
+        cell_changes đã xoá, cột mới NULL, khoá còn kẹt trong extra, mà
+        db_version vẫn '1' nên lần mở sau không nhận ra còn dở."""
+        with mock.patch.object(C, "coerce", side_effect=RuntimeError("boom")):
+            with self.assertRaises(RuntimeError):
+                db.open_db(self.path)
+
+        # Kết nối MỚI, không phải conn vừa hỏng: DB phải y hệt trước migrate.
+        kiem = db.connect(self.path)
+        try:
+            self.assertIn("cell_changes", self._bang(kiem))
+            self.assertEqual(db.get_setting(kiem, "db_version"), "1")
+        finally:
+            kiem.close()
+
+        # Lần mở sau, không patch, phải tự làm nốt — không cờ resume riêng.
+        conn = db.open_db(self.path)
+        try:
+            self.assertNotIn("cell_changes", self._bang(conn))
+            row = conn.execute("SELECT * FROM products WHERE model_norm='ABC-100'").fetchone()
+            self.assertEqual(row["pct_ship"], 0.005)
+            self.assertEqual(db.get_setting(conn, "db_version"), "2")
+        finally:
+            conn.close()
+
+    def test_vacuum_hong_khong_chan_khoi_dong(self):
+        """VACUUM chỉ là dọn dẹp thêm sau khi migrate đã commit — hỏng thì
+        open_db vẫn phải trả về một DB đã nâng cấp đầy đủ, không ném lỗi."""
+        with mock.patch.object(db, "_vacuum", side_effect=RuntimeError("boom")):
+            conn = db.open_db(self.path)
+        try:
+            self.assertNotIn("cell_changes", self._bang(conn))
+            self.assertEqual(db.get_setting(conn, "db_version"), "2")
+        finally:
+            conn.close()
+
+    def test_fts5_co_san_tu_truoc_khong_hong_sau_migrate(self):
+        """Biến thể fixture thứ hai: một DB v1 thật đã bật FTS5 từ trước (đây
+        là trường hợp thường gặp — FTS5 có từ trước Task 3), khác fixture
+        chính ở trên vốn không có FTS5. migrate() (DROP/ALTER trên products)
+        không được làm hỏng chỉ mục fts5 external-content đã tồn tại và đã
+        được lập đầy đủ qua trigger từ lúc insert."""
+        probe = db.connect(":memory:")
+        co_fts5 = db.has_fts5(probe)
+        probe.close()
+        if not co_fts5:
+            self.skipTest("SQLite ở máy này không có FTS5")
+
+        path = self.tmp / "v1_fts.db"
+        conn = db.connect(path)
+        conn.executescript(_ddl_products_v1())
+        conn.executescript(db.FTS_SCHEMA)
+        conn.execute(
+            "INSERT INTO products(model_norm, model, brand, extra, is_present, created_at, updated_at) "
+            "VALUES('ABC-100','ABC-100','Tengen',?,1,'t','t')", (json.dumps(EXTRA_V1, ensure_ascii=False),))
+        conn.execute(
+            "INSERT INTO products(model_norm, model, brand, is_present, created_at, updated_at) "
+            "VALUES('XYZ-200','XYZ-200','Tengen',1,'t','t')")
+        conn.commit()
+        conn.close()
+
+        conn = db.open_db(path)
+        try:
+            xlsx = self.tmp / "m_fts.xlsx"
+            make_workbook(xlsx, [sku("ABC-100"), sku("NEW-1")])
+            r = clone.run(conn, str(xlsx), trigger="test")
+            self.assertEqual(r["status"], "OK")
+            try:
+                conn.execute("INSERT INTO products_fts(products_fts) VALUES('integrity-check')")
+            except Exception as exc:                            # noqa: BLE001
+                self.fail(f"chỉ mục fts5 hỏng sau migrate: {exc}")
         finally:
             conn.close()
 

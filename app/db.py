@@ -13,6 +13,7 @@ Sáu bảng:
 import json
 import re
 import sqlite3
+import sys
 import unicodedata
 from pathlib import Path
 
@@ -207,23 +208,39 @@ def connect(path=None, same_thread=True):
 def init(conn):
     """Dựng schema. Chạy được nhiều lần, không phá dữ liệu sẵn có.
 
-    products_fts có thể được tạo LẦN ĐẦU trên một DB đã có sẵn dòng trong
-    products (DB v1 nâng cấp lên, hoặc test dựng thẳng bảng rồi mới init) —
-    khi đó trigger AFTER UPDATE cố xoá một rowid chưa từng được lập chỉ mục,
-    và fts5 external-content báo lỗi "database disk image is malformed". Dò
-    bảng trước khi executescript, tạo mới thì rebuild lại chỉ mục ngay.
+    Cài đặt mặc định phải ghi TRƯỚC khi gọi migrate(): một DB hoàn toàn mới
+    chưa có dòng settings nào, nếu migrate() đọc db_version trước khi có
+    dòng mặc định sẽ thấy None != "2" và tưởng cần nâng cấp dù cấu trúc đã
+    đúng ngay từ SCHEMA. INSERT ... ON CONFLICT DO NOTHING không đụng tới
+    DB cũ đã có sẵn db_version='1'.
+
+    products_fts có thể được tạo LẦN ĐẦU trên một products đã có sẵn dòng —
+    DB dùng lần đầu không có FTS5 (build Python không kèm FTS5), hoặc
+    fixture test dựng thẳng bảng rồi mới gọi init() — khi đó trigger AFTER
+    UPDATE cố xoá một rowid chưa từng được lập chỉ mục, và fts5
+    external-content báo lỗi "database disk image is malformed". Dò bảng
+    trước khi executescript, tạo mới thì rebuild lại chỉ mục ngay.
     """
     conn.executescript(SCHEMA)
-    migrate(conn)
+    for key, value in DEFAULT_SETTINGS.items():
+        conn.execute(
+            "INSERT INTO settings(key, value) VALUES(?, ?) "
+            "ON CONFLICT(key) DO NOTHING", (key, value))
+    conn.commit()
+
+    da_nang_cap = migrate(conn)
+    if not da_nang_cap:
+        # VACUUM của lần nâng cấp trước có thể đã thất bại (xem _vacuum) —
+        # freelist còn lớn thì thử lại một lần ở đây thay vì chờ mãi.
+        freelist = conn.execute("PRAGMA freelist_count").fetchone()[0]
+        if freelist > 1000:
+            _vacuum_an_toan(conn)
+
     if has_fts5(conn):
         fts_moi = not _co_bang(conn, "products_fts")
         conn.executescript(FTS_SCHEMA)
         if fts_moi:
             rebuild_fts(conn)
-    for key, value in DEFAULT_SETTINGS.items():
-        conn.execute(
-            "INSERT INTO settings(key, value) VALUES(?, ?) "
-            "ON CONFLICT(key) DO NOTHING", (key, value))
     conn.commit()
     return conn
 
@@ -262,7 +279,16 @@ def _dien_cot_tu_extra(conn, keys):
     """Chuyển giá trị 5 cột từ products.extra sang cột riêng, xoá khoá khỏi extra.
 
     Không làm bước này thì lần clone kế thấy 5 cột đi từ NULL lên giá trị trên
-    mọi dòng và sinh ~12 nghìn dòng VALUE giả."""
+    mọi dòng và sinh ~12 nghìn dòng VALUE giả.
+
+    Một giá trị không ép được kiểu số (C.coerce trả None, ví dụ ô ghi "#REF!"
+    hay chữ) vẫn bị xoá khỏi extra và cột riêng nhận NULL — đúng hệt cách
+    clone.py xử lý ô đó nếu Excel có sẵn cột ấy từ đầu, nên không có gì "mất"
+    so với đường clone bình thường. Hai nhãn trong extra chuẩn hoá trùng
+    header (ví dụ khác hoa/thường hoặc khác khoảng trắng) thì nhãn xử lý sau
+    trong vòng lặp `list(d)` ghi đè giá trị của nhãn trước — extra vốn là một
+    dict Python nên đây là hành vi "cái ghi sau thắng" tự nhiên của dict.
+    """
     theo_ten = {C.norm_header(C.CORE_BY_KEY[k].label): k for k in keys}
     rows = conn.execute("SELECT sku_id, extra FROM products WHERE extra IS NOT NULL").fetchall()
     for r in rows:
@@ -285,27 +311,68 @@ def _dien_cot_tu_extra(conn, keys):
                       r["sku_id"]])
 
 
+def _vacuum(conn):
+    """VACUUM sau migrate, ngoài transaction — SQLite không cho VACUUM chạy
+    trong một transaction đang mở.
+
+    Không được để lỗi ở đây chặn khởi động: dữ liệu migrate đã commit xong,
+    đây chỉ là dọn dẹp thêm (thu hồi khoảng trống của cell_changes vừa xoá).
+    Thất bại (ổ đĩa tạm thời bận, file đang bị khoá...) thì báo ra stderr và
+    bỏ qua — init() sẽ thử lại ở lần mở sau nếu freelist vẫn còn lớn.
+    """
+    try:
+        conn.execute("VACUUM")
+    except sqlite3.OperationalError as exc:
+        print(f"Cảnh báo: VACUUM thất bại, bỏ qua ({exc}).", file=sys.stderr)
+
+
+def _vacuum_an_toan(conn):
+    """Gọi _vacuum nhưng không để BẤT KỲ lỗi nào — kể cả không phải
+    sqlite3.OperationalError — làm hỏng open_db. VACUUM luôn chỉ là dọn dẹp
+    thêm sau khi dữ liệu đã commit xong, chưa bao giờ là điều kiện để DB
+    dùng được."""
+    try:
+        _vacuum(conn)
+    except Exception as exc:                                    # noqa: BLE001
+        print(f"Cảnh báo: VACUUM gặp lỗi, bỏ qua ({exc}).", file=sys.stderr)
+
+
 def migrate(conn):
     """Nâng cấp DB bản cũ. Một chiều: xoá cell_changes, thêm cột lõi còn thiếu,
     điền từ extra, ghi db_version. Trả về True nếu có làm gì.
 
+    DROP TABLE và ALTER TABLE tự commit ngay lập tức nếu không có transaction
+    tường minh (Python sqlite3, chế độ điều khiển transaction mặc định) — đã
+    xác nhận trên Python 3.11.15/SQLite tại đây. Bọc cả DROP, ALTER và điền dữ
+    liệu trong một BEGIN...COMMIT: nửa chừng hỏng (SQLITE_BUSY, C.coerce ném
+    lỗi, tiến trình bị giết) thì rollback về đúng trạng thái trước migrate —
+    không để lại cell_changes đã xoá nhưng cột mới còn NULL và khoá vẫn kẹt
+    trong extra. Điều kiện chạy dựa trên CẤU TRÚC thật (bảng/cột/db_version)
+    chứ không phải một cờ "đang migrate" riêng, nên lần mở kế tiếp tự nhận ra
+    còn dở và làm nốt — không cần logic resume riêng.
+
     Xoá lịch sử cũ là quyết định có chủ đích: 617 nghìn dòng trong đó phần
-    lớn là cột công thức, và người dùng đã chọn bắt đầu lại."""
+    lớn là cột công thức, và người dùng đã chọn bắt đầu lại.
+    """
     co_cu = _co_bang(conn, "cell_changes")
     hien_co = {r[1] for r in conn.execute("PRAGMA table_info(products)")}
     thieu = [c.key for c in C.CORE if c.key != "model" and c.key not in hien_co]
-    if not co_cu and not thieu:
+    chua_dung_ban = get_setting(conn, "db_version") != str(SCHEMA_VERSION)
+    if not co_cu and not thieu and not chua_dung_ban:
         return False
 
-    if co_cu:
-        conn.execute("DROP TABLE cell_changes")
-    for key in thieu:
-        conn.execute(f'ALTER TABLE products ADD COLUMN "{key}" {_SQL_TYPE[C.CORE_BY_KEY[key].kind]}')
-    if thieu:
-        _dien_cot_tu_extra(conn, thieu)
-    set_setting(conn, "db_version", str(SCHEMA_VERSION))
-    conn.commit()
-    # VACUUM không chạy được trong transaction — sau commit. Thu hồi ~130 MB
-    # của bảng vừa xoá; không có nó file vẫn to nguyên.
-    conn.execute("VACUUM")
+    conn.execute("BEGIN")
+    try:
+        if co_cu:
+            conn.execute("DROP TABLE cell_changes")
+        for key in thieu:
+            conn.execute(f'ALTER TABLE products ADD COLUMN "{key}" {_SQL_TYPE[C.CORE_BY_KEY[key].kind]}')
+        if thieu:
+            _dien_cot_tu_extra(conn, thieu)
+        set_setting(conn, "db_version", str(SCHEMA_VERSION))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    _vacuum_an_toan(conn)
     return True
