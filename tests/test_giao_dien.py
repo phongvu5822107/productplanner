@@ -508,5 +508,11 @@ class TestCuaSoRieng(unittest.TestCase):
             self.assertNotIn("webbrowser", src, name)
         self.assertIn("debug=True", read(ROOT / "chay.py"))
 
+    def test_app_khong_con_cell_changes(self):
+        for p in (ROOT / "app").glob("*.py"):
+            if p.name == "db.py":
+                continue   # migration nhắc tới để xoá nó
+            self.assertNotIn("cell_changes", read(p), p.name)
+
 if __name__ == "__main__":
     unittest.main()

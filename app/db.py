@@ -10,6 +10,7 @@ Sáu bảng:
   run_warnings  mã trùng, dòng lỗi
   settings      đường dẫn Excel, giờ chạy, tham số đọc từ dòng 2
 """
+import json
 import re
 import sqlite3
 import unicodedata
@@ -22,7 +23,7 @@ DATA_DIR = ROOT / "data"
 DB_PATH = DATA_DIR / "productplanner.db"
 LOG_PATH = DATA_DIR / "clone.log"
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 def normalize_model(value):
@@ -100,22 +101,6 @@ CREATE TABLE IF NOT EXISTS sync_runs (
   error         TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_runs_started ON sync_runs(started_at DESC);
-
-CREATE TABLE IF NOT EXISTS cell_changes (
-  id           INTEGER PRIMARY KEY AUTOINCREMENT,
-  run_id       INTEGER NOT NULL REFERENCES sync_runs(run_id),
-  sku_id       INTEGER NOT NULL REFERENCES products(sku_id),
-  model_norm   TEXT NOT NULL,
-  column_key   TEXT,
-  column_label TEXT,
-  old_value    TEXT,
-  new_value    TEXT,
-  change_type  TEXT NOT NULL,
-  changed_at   TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_changes_sku    ON cell_changes(sku_id, run_id);
-CREATE INDEX IF NOT EXISTS idx_changes_run    ON cell_changes(run_id);
-CREATE INDEX IF NOT EXISTS idx_changes_column ON cell_changes(column_key);
 
 CREATE TABLE IF NOT EXISTS changes (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -220,10 +205,21 @@ def connect(path=None, same_thread=True):
 
 
 def init(conn):
-    """Dựng schema. Chạy được nhiều lần, không phá dữ liệu sẵn có."""
+    """Dựng schema. Chạy được nhiều lần, không phá dữ liệu sẵn có.
+
+    products_fts có thể được tạo LẦN ĐẦU trên một DB đã có sẵn dòng trong
+    products (DB v1 nâng cấp lên, hoặc test dựng thẳng bảng rồi mới init) —
+    khi đó trigger AFTER UPDATE cố xoá một rowid chưa từng được lập chỉ mục,
+    và fts5 external-content báo lỗi "database disk image is malformed". Dò
+    bảng trước khi executescript, tạo mới thì rebuild lại chỉ mục ngay.
+    """
     conn.executescript(SCHEMA)
+    migrate(conn)
     if has_fts5(conn):
+        fts_moi = not _co_bang(conn, "products_fts")
         conn.executescript(FTS_SCHEMA)
+        if fts_moi:
+            rebuild_fts(conn)
     for key, value in DEFAULT_SETTINGS.items():
         conn.execute(
             "INSERT INTO settings(key, value) VALUES(?, ?) "
@@ -254,4 +250,62 @@ def rebuild_fts(conn):
         return False
     conn.execute("INSERT INTO products_fts(products_fts) VALUES('rebuild')")
     conn.commit()
+    return True
+
+
+def _co_bang(conn, name):
+    return conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone() is not None
+
+
+def _dien_cot_tu_extra(conn, keys):
+    """Chuyển giá trị 5 cột từ products.extra sang cột riêng, xoá khoá khỏi extra.
+
+    Không làm bước này thì lần clone kế thấy 5 cột đi từ NULL lên giá trị trên
+    mọi dòng và sinh ~12 nghìn dòng VALUE giả."""
+    theo_ten = {C.norm_header(C.CORE_BY_KEY[k].label): k for k in keys}
+    rows = conn.execute("SELECT sku_id, extra FROM products WHERE extra IS NOT NULL").fetchall()
+    for r in rows:
+        try:
+            d = json.loads(r["extra"])
+        except (TypeError, ValueError):
+            continue
+        if not isinstance(d, dict):
+            continue
+        gan = {}
+        for nhan in list(d):
+            key = theo_ten.get(C.norm_header(nhan))
+            if key:
+                gan[key] = C.coerce(d.pop(nhan), "num")
+        if not gan:
+            continue
+        sets = ", ".join(f'"{k}" = ?' for k in gan)
+        conn.execute(f"UPDATE products SET {sets}, extra = ? WHERE sku_id = ?",
+                     [*gan.values(), json.dumps(d, ensure_ascii=False, sort_keys=True) if d else None,
+                      r["sku_id"]])
+
+
+def migrate(conn):
+    """Nâng cấp DB bản cũ. Một chiều: xoá cell_changes, thêm cột lõi còn thiếu,
+    điền từ extra, ghi db_version. Trả về True nếu có làm gì.
+
+    Xoá lịch sử cũ là quyết định có chủ đích: 617 nghìn dòng trong đó phần
+    lớn là cột công thức, và người dùng đã chọn bắt đầu lại."""
+    co_cu = _co_bang(conn, "cell_changes")
+    hien_co = {r[1] for r in conn.execute("PRAGMA table_info(products)")}
+    thieu = [c.key for c in C.CORE if c.key != "model" and c.key not in hien_co]
+    if not co_cu and not thieu:
+        return False
+
+    if co_cu:
+        conn.execute("DROP TABLE cell_changes")
+    for key in thieu:
+        conn.execute(f'ALTER TABLE products ADD COLUMN "{key}" {_SQL_TYPE[C.CORE_BY_KEY[key].kind]}')
+    if thieu:
+        _dien_cot_tu_extra(conn, thieu)
+    set_setting(conn, "db_version", str(SCHEMA_VERSION))
+    conn.commit()
+    # VACUUM không chạy được trong transaction — sau commit. Thu hồi ~130 MB
+    # của bảng vừa xoá; không có nó file vẫn to nguyên.
+    conn.execute("VACUUM")
     return True
