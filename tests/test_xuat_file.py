@@ -88,6 +88,42 @@ class TestBaDuongVao(Nen):
                          ["SZ-100", "TG-001"])
 
 
+class TestSkuDaRoi(Nen):
+    """SKU đã rời Excel mang giá cũ. Không đường xuất nào được ghi nó ra như
+    một mặt hàng bình thường."""
+
+    def setUp(self):
+        super().setUp()
+        self.sz_id = self.ids_theo_model("SZ-100")[0]
+        make_workbook(self.tmp / "master.xlsx", [
+            {"Hãng": "Tengen", "Nhóm sản phẩm": "MCB",
+             "Model": "TG-001", "Giá List": 150000},
+            {"Hãng": "Tengen", "Nhóm sản phẩm": "MCB",
+             "Model": "TG-002", "Giá List": 90000},
+        ])
+        clone.run(self.conn, str(self.tmp / "master.xlsx"), trigger="test")
+
+    def test_theo_models_sku_da_roi_ghi_N_A(self):
+        r = export.build(self.conn, models=["SZ-100", "TG-001"])
+        self.assertEqual((r["rows"], r["missing"]), (2, 1))
+        _, ws = self.doc(r["file"])
+        # Mã không tìm thấy nằm cuối bảng.
+        self.assertEqual([ws.cell(3, c).value for c in range(1, 5)],
+                         ["N/A", "N/A", "SZ-100", "N/A"])
+
+    def test_theo_sku_ids_sku_da_roi_bi_loai(self):
+        ids = [self.sz_id] + self.ids_theo_model("TG-001")
+        r = export.build(self.conn, sku_ids=ids)
+        self.assertEqual(r["rows"], 1)
+        _, ws = self.doc(r["file"])
+        self.assertEqual(ws.cell(2, 3).value, "TG-001")
+
+    def test_theo_truy_van_khong_co_sku_da_roi(self):
+        r = export.build(self.conn, query="", filters={"presence": "all"},
+                         order="model", direction="asc")
+        self.assertEqual(r["rows"], 2)
+
+
 class TestKieuO(Nen):
     def test_gia_la_kieu_so_khong_phai_chuoi(self):
         """Ghi giá bằng chuỗi thì Excel không cộng được, không sắp xếp được,

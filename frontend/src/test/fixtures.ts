@@ -34,7 +34,7 @@ export const run: Run = {
   cells_changed: 326, note: null, error: null,
 }
 
-export const status: Status = { total: 1598, present: 1598, gone: 0, last_run: run, needs_review: 0 }
+export const status: Status = { total: 1598, gone: 0, last_run: run, needs_review: 0 }
 
 export const facets: Facets = {
   brand: [
@@ -46,12 +46,12 @@ export const facets: Facets = {
 }
 
 export const overview: Overview = {
-  totals: { total: 1598, present: 1598, gone: 0 },
+  totals: { total: 1598, gone: 0 },
   brands: [
-    { brand: 'Tengen', total: 1270, present: 1270, gone: 0 },
-    { brand: 'Shizuma', total: 247, present: 247, gone: 0 },
-    { brand: 'Megmeet', total: 76, present: 76, gone: 0 },
-    { brand: 'Hao Phuong', total: 5, present: 5, gone: 0 },
+    { brand: 'Tengen', total: 1270 },
+    { brand: 'Shizuma', total: 247 },
+    { brand: 'Megmeet', total: 76 },
+    { brand: 'Hao Phuong', total: 5 },
   ],
   latest_run: run,
   recent_changes: [],

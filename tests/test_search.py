@@ -50,12 +50,29 @@ class SearchCase(unittest.TestCase):
         r = search.search(self.conn, filters={"missing": "list_price"})
         self.assertEqual(len(r["items"]), 2)
 
-    def test_sku_da_mat_khong_hien_mac_dinh(self):
+    def test_sku_da_roi_khong_bao_gio_hien(self):
+        """SKU đã rời Excel bị loại khỏi MỌI đường tra cứu, kể cả khi client
+        còn gửi bộ lọc presence cũ."""
         make_workbook(self.xlsx, [sku("TGM1NE-160L", brand="Tengen")])
         clone.run(self.conn, str(self.xlsx), trigger="test")
         self.assertEqual(search.search(self.conn)["total"], 1)
-        self.assertEqual(search.search(self.conn, filters={"presence": "gone"})["total"], 2)
-        self.assertEqual(search.search(self.conn, filters={"presence": "all"})["total"], 3)
+        self.assertEqual(search.search(self.conn, filters={"presence": "gone"})["total"], 1)
+        self.assertEqual(search.search(self.conn, filters={"presence": "all"})["total"], 1)
+        self.assertEqual(search.search(self.conn, "biến")["total"], 0)
+
+    def test_facets_chi_dem_sku_dang_co(self):
+        make_workbook(self.xlsx, [sku("TGM1NE-160L", brand="Tengen")])
+        clone.run(self.conn, str(self.xlsx), trigger="test")
+        f = search.facets(self.conn)
+        self.assertEqual([b["value"] for b in f["brand"]], ["Tengen"])
+
+    def test_get_sku_da_roi_tra_none(self):
+        make_workbook(self.xlsx, [sku("TGM1NE-160L", brand="Tengen")])
+        clone.run(self.conn, str(self.xlsx), trigger="test")
+        gone = self.conn.execute(
+            "SELECT sku_id FROM products WHERE is_present=0").fetchone()["sku_id"]
+        self.assertIsNone(search.get(self.conn, gone))
+        self.assertIsNone(search.get_by_model(self.conn, "MV820G1-2S0.4B"))
 
     def test_facets_dem_dung(self):
         f = search.facets(self.conn)

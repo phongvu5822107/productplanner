@@ -37,8 +37,8 @@ export interface Run {
 }
 
 export interface Status {
+  /** Số SKU đang có trong Excel. SKU đã rời không tính. */
   total: number
-  present: number
   gone: number
   last_run: Run | null
   needs_review: number
@@ -87,7 +87,6 @@ export interface SearchFilters {
   brand?: string
   category?: string
   series?: string
-  presence?: 'present' | 'gone' | 'all'
   missing?: string
   has?: string
 }
@@ -139,11 +138,10 @@ export interface SeriesCount {
   gone: number
 }
 
+/** Số SKU đang có của một hãng. */
 export interface BrandCount {
   brand: string
   total: number
-  present: number
-  gone: number
 }
 
 export interface MissingByBrand {
@@ -187,7 +185,8 @@ export interface Duplicates {
 }
 
 export interface Overview {
-  totals: { total: number; present: number; gone: number }
+  /** total = SKU đang có; gone = đã rời Excel, không tra cứu được. */
+  totals: { total: number; gone: number }
   brands: BrandCount[]
   latest_run: Run | null
   recent_changes: Change[]

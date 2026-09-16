@@ -135,13 +135,14 @@ class TraNhieuMaCase(unittest.TestCase):
         for key in ("sku_id", "model", "brand", "list_price", "extra"):
             self.assertIn(key, p)
 
-    def test_sku_da_roi_khoi_excel_van_tra_ve(self):
-        """Báo giá cũ có thể hỏi một mã đã ngừng bán. Nói rõ hơn là báo không có."""
+    def test_sku_da_roi_khoi_excel_coi_nhu_khong_tim_thay(self):
+        """Giá của SKU đã rời là giá cũ. Trả nó về là để một báo giá gửi đi
+        mang giá của mặt hàng đã bỏ — nên nó rơi vào `missing` như mã gõ sai."""
         make_workbook(self.xlsx, [sku("TGM1NE-160L", brand="Tengen")])
         clone.run(self.conn, str(self.xlsx), trigger="test")
-        r = self.look(["MV520G1-4T0.75B"])
-        self.assertEqual(len(r["items"]), 1)
-        self.assertEqual(r["items"][0]["product"]["is_present"], 0)
+        r = self.look(["MV520G1-4T0.75B", "TGM1NE-160L"])
+        self.assertEqual([i["input"] for i in r["items"]], ["TGM1NE-160L"])
+        self.assertEqual(r["missing"], ["MV520G1-4T0.75B"])
 
     def test_ky_tu_dac_biet_khong_lam_vo_truy_van(self):
         for bad in ["'; DROP TABLE products; --", '"', "%", "_", "*", "\\"]:

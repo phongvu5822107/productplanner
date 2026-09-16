@@ -44,7 +44,7 @@ class TongQuanCase(unittest.TestCase):
 
     def test_tong_khop_so_sku(self):
         d = overview.build(self.conn)
-        self.assertEqual(d["totals"], {"total": 4, "present": 4, "gone": 0})
+        self.assertEqual(d["totals"], {"total": 4, "gone": 0})
 
     def test_tong_cac_hang_bang_tong_sku(self):
         d = overview.build(self.conn)
@@ -62,11 +62,13 @@ class TongQuanCase(unittest.TestCase):
         self.assertEqual(sum(b["total"] for b in d["brands"]), 4)
         self.assertIn("Chưa phân loại", [b["brand"] for b in d["brands"]])
 
-    def test_sku_da_roi_van_duoc_dem_rieng(self):
+    def test_tong_chi_dem_sku_dang_co(self):
+        """`total` là số SKU ĐANG CÓ; số đã rời chỉ còn là một con số phụ."""
         make_workbook(self.xlsx, [sku("TG-1", brand="Tengen", **{"Giá List": 1000})])
         clone.run(self.conn, str(self.xlsx), trigger="test")
-        self.assertEqual(overview.build(self.conn)["totals"],
-                         {"total": 4, "present": 1, "gone": 3})
+        d = overview.build(self.conn)
+        self.assertEqual(d["totals"], {"total": 1, "gone": 3})
+        self.assertEqual(d["brands"], [{"brand": "Tengen", "total": 1}])
 
     # -- thiếu Giá List ----------------------------------------------------
 
@@ -188,7 +190,7 @@ class TongQuanCase(unittest.TestCase):
         empty = db.open_db(":memory:")
         try:
             d = overview.build(empty)
-            self.assertEqual(d["totals"], {"total": 0, "present": 0, "gone": 0})
+            self.assertEqual(d["totals"], {"total": 0, "gone": 0})
             self.assertEqual(d["brands"], [])
             self.assertIsNone(d["latest_run"])
             self.assertEqual(d["missing_price"], {"count": 0, "by_brand": []})

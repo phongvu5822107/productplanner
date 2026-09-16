@@ -88,7 +88,6 @@ export function ProductCard({ meta, skuId, onClose }: {
                 {(product.brand as string) || 'Chưa phân loại'}
                 {product.series ? ` · ${product.series as string}` : ''}
               </span>
-              {product.is_present === 0 && <Pill tone="err">Đã rời khỏi Excel</Pill>}
 
               <p className="card__m mono">{product.model}</p>
               {product.product_name ? (

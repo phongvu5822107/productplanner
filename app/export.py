@@ -63,7 +63,8 @@ def _tim_theo_ids(conn, sku_ids):
         chunk = ids[i:i + 400]
         holes = ",".join("?" * len(chunk))
         ra.extend(conn.execute(
-            f"SELECT * FROM products WHERE sku_id IN ({holes})", chunk).fetchall())
+            f"SELECT * FROM products WHERE sku_id IN ({holes}) AND is_present = 1",
+            chunk).fetchall())
     theo_id = {r["sku_id"]: search._shape(r) for r in ra}
     return [theo_id[i] for i in ids if i in theo_id]
 

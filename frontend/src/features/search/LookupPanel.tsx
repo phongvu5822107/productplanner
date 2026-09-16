@@ -100,15 +100,12 @@ export function LookupPanel({
                   {result.items.map((hit) => {
                     const p = hit.product
                     const price = p.list_price as number | null
-                    const gone = p.is_present === 0
                     return (
                       <Row
                         key={p.sku_id}
                         color={`var(${brandVar(p.brand as string)})`}
                         title={p.model}
-                        sub={gone
-                          ? 'đã rời khỏi Excel'
-                          : (p.product_name as string) || (p.series as string)}
+                        sub={(p.product_name as string) || (p.series as string)}
                         value={price ? num(price) : 'chưa có giá'}
                         tone={price ? 'plain' : 'warn'}
                         ticked={tick.picked.has(p.sku_id)}

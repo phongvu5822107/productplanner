@@ -157,9 +157,10 @@ def stats(conn):
         "ORDER BY run_id DESC LIMIT 1").fetchone()
     review = conn.execute(
         "SELECT COUNT(*) c FROM sync_runs WHERE status='NEEDS_REVIEW'").fetchone()
+    # `total` là số SKU ĐANG CÓ — con số hiện trên tiêu đề. SKU đã rời Excel
+    # không còn tra cứu được nên cũng không được tính vào đó.
     return {
-        "total": row["total"] or 0,
-        "present": row["present"] or 0,
+        "total": row["present"] or 0,
         "gone": (row["total"] or 0) - (row["present"] or 0),
         "last_run": dict(last) if last else None,
         "needs_review": review["c"],

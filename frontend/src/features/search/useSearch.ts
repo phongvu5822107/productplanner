@@ -13,7 +13,7 @@ export const PAGE = 60
 export function useSearch(dataVersion: number) {
   const [query, setQuery] = useState('')
   const [debQuery, setDebQuery] = useState('')
-  const [filters, setFilters] = useState<SearchFilters>({ presence: 'present' })
+  const [filters, setFilters] = useState<SearchFilters>({})
   const [order, setOrder] = useState('model')
   const [direction, setDirection] = useState<SortDir>('asc')
 
@@ -74,7 +74,7 @@ export function useSearch(dataVersion: number) {
   }, [])
 
   const reset = useCallback(() => {
-    setQuery(''); setFilters({ presence: 'present' })
+    setQuery(''); setFilters({})
     setOrder('model'); setDirection('asc')
   }, [])
 
@@ -87,8 +87,8 @@ export function useSearch(dataVersion: number) {
   }
 }
 
-/** Bộ lọc có thu hẹp gì không, ngoài mặc định "đang có". */
+/** Bộ lọc có thu hẹp gì không. SKU đã rời Excel bị server loại sẵn, nên
+ *  không còn bộ lọc trạng thái nào để tính ở đây. */
 function hasNarrowing(f: SearchFilters): boolean {
-  return !!(f.brand || f.category || f.series || f.missing || f.has) ||
-    (f.presence !== undefined && f.presence !== 'present')
+  return !!(f.brand || f.category || f.series || f.missing || f.has)
 }

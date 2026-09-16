@@ -29,17 +29,16 @@ def _rows(conn, sql, args=()):
 # ---------------------------------------------------------------------------
 
 def brands(conn):
-    """Số SKU theo hãng.
+    """Số SKU ĐANG CÓ theo hãng. SKU đã rời Excel không được đếm.
 
     Hãng trống trong Excel gom vào "Chưa phân loại" thay vì bị bỏ đi — nếu bỏ,
     tổng các hãng sẽ không khớp tổng SKU và không ai tìm ra phần chênh ở đâu.
     """
     return _rows(conn, """
         SELECT COALESCE(NULLIF(TRIM(brand), ''), 'Chưa phân loại') AS brand,
-               COUNT(*)                                      AS total,
-               SUM(CASE WHEN is_present=1 THEN 1 ELSE 0 END)  AS present,
-               SUM(CASE WHEN is_present=0 THEN 1 ELSE 0 END)  AS gone
+               COUNT(*)                                      AS total
         FROM products
+        WHERE is_present = 1
         GROUP BY 1
         ORDER BY total DESC, brand
     """)
@@ -159,8 +158,7 @@ def duplicates(conn):
 def build(conn):
     run = latest_run(conn)
     totals = conn.execute("""
-        SELECT COUNT(*) AS total,
-               SUM(CASE WHEN is_present=1 THEN 1 ELSE 0 END) AS present,
+        SELECT SUM(CASE WHEN is_present=1 THEN 1 ELSE 0 END) AS total,
                SUM(CASE WHEN is_present=0 THEN 1 ELSE 0 END) AS gone
         FROM products
     """).fetchone()
@@ -168,8 +166,7 @@ def build(conn):
     dup = duplicates(conn)
     return {
         "totals": {
-            "total": totals["total"] or 0,
-            "present": totals["present"] or 0,
+            "total": totals["total"] or 0,     # SKU đang có
             "gone": totals["gone"] or 0,
         },
         "brands": brands(conn),

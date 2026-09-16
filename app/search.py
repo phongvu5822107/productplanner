@@ -45,11 +45,11 @@ def _filters(f):
         where.append("p.series = ?")
         args.append(f["series"])
 
-    presence = f.get("presence", "present")
-    if presence == "present":
-        where.append("p.is_present = 1")
-    elif presence == "gone":
-        where.append("p.is_present = 0")
+    # SKU đã rời Excel bị loại khỏi MỌI tra cứu, không tuỳ chọn. Giá của nó là
+    # giá cũ; để nó lọt ra kết quả là để nó lọt vào một báo giá gửi đi. Bảng
+    # products vẫn giữ nó (is_present=0) cho change log, chỉ là không ai tra ra.
+    # Tham số `presence` của client cũ bị bỏ qua.
+    where.append("p.is_present = 1")
 
     if f.get("has"):
         key = f["has"]
@@ -146,12 +146,13 @@ def _shape(row):
 
 
 def get(conn, sku_id):
-    row = conn.execute("SELECT * FROM products WHERE sku_id = ?", (sku_id,)).fetchone()
+    row = conn.execute("SELECT * FROM products WHERE sku_id = ? AND is_present = 1",
+                       (sku_id,)).fetchone()
     return _shape(row) if row else None
 
 
 def get_by_model(conn, model):
-    row = conn.execute("SELECT * FROM products WHERE model_norm = ?",
+    row = conn.execute("SELECT * FROM products WHERE model_norm = ? AND is_present = 1",
                        (D.normalize_model(model),)).fetchone()
     return _shape(row) if row else None
 
@@ -164,7 +165,8 @@ def lookup_many(conn, models):
     về cả ba nhóm chứ không chỉ nhóm tìm thấy:
 
     - `items`   tìm thấy, theo đúng thứ tự đã nhập để đối chiếu với danh sách gốc
-    - `missing` không có trong danh mục, kèm nguyên văn người dùng gõ
+    - `missing` không có trong danh mục (kể cả SKU đã rời Excel), kèm nguyên
+      văn người dùng gõ
     - `duplicates` mã lặp trong chính danh sách nhập
 
     Đối chiếu bằng `model_norm` nên dán từ Excel với thừa khoảng trắng, sai hoa
@@ -195,7 +197,8 @@ def lookup_many(conn, models):
         chunk = keys[i:i + _CHUNK]
         holes = ",".join("?" * len(chunk))
         for row in conn.execute(
-                f"SELECT * FROM products WHERE model_norm IN ({holes})", chunk):
+                f"SELECT * FROM products WHERE model_norm IN ({holes}) "
+                "AND is_present = 1", chunk):
             found[row["model_norm"]] = _shape(row)
 
     items, missing = [], []
@@ -219,7 +222,8 @@ def facets(conn):
     """Giá trị có thật trong dữ liệu, để dựng các ô lọc."""
     def distinct(col):
         rows = conn.execute(
-            f'SELECT "{col}" v, COUNT(*) n FROM products WHERE "{col}" IS NOT NULL '
+            f'SELECT "{col}" v, COUNT(*) n FROM products '
+            f'WHERE is_present = 1 AND "{col}" IS NOT NULL '
             f'GROUP BY "{col}" ORDER BY n DESC', ()).fetchall()
         return [{"value": r["v"], "count": r["n"]} for r in rows]
 

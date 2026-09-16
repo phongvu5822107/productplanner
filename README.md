@@ -1,6 +1,6 @@
 # Product Planner
 
-Clone sheet `Master Data` của `Product Master Database.xlsx` sang cơ sở dữ liệu
+Clone sheet `Master_Data` của `Product Master Database.xlsx` sang cơ sở dữ liệu
 SQLite, ghi lại từng ô đã đổi, và cho tra cứu nhanh toàn bộ danh mục.
 
 Chạy hoàn toàn trên máy bạn. Không cần internet, không gửi dữ liệu đi đâu.
@@ -174,6 +174,10 @@ vùng nhiều dòng; dán vào đó danh sách mã từ một yêu cầu báo gi
 Tách theo xuống dòng, dấu phẩy, chấm phẩy và tab — dán từ Excel hay từ email
 đều được. **Không tách theo khoảng trắng**, vì mã thật có khoảng trắng bên trong
 (`BH(SDH)-0.66 100 1000/5 Class 0.5`).
+
+**SKU đã rời khỏi Excel coi như không tìm thấy** — nằm cuối bảng cùng mã gõ
+sai, file xuất ghi `N/A`. Giá của nó là giá cũ; trả nó về như hàng bình thường
+là để một báo giá gửi đi mang giá của mặt hàng đã bỏ.
 
 **Mã không tìm thấy nằm CUỐI bảng**, là những dòng bình thường với ba cột còn
 lại ghi "không tìm thấy". Đầu panel có một dòng tóm tắt bấm được để nhảy thẳng
@@ -451,7 +455,11 @@ nhưng đây là đánh đổi có thật và người kéo thanh là người c
 | **Xong** | Đã đọc và ghi xong |
 | **Không đổi** | File Excel y hệt lần trước, không làm gì cả |
 | **Cần xem lại** | Cấu trúc cột đã đổi — **không ghi gì**, chờ bạn xử lý |
-| **Lỗi** | Không đọc được file, lý do hiện trong chi tiết |
+| **Lỗi** | Không đọc được file, hoặc hỏng giữa lúc ghi, lý do hiện trong chi tiết |
+
+**Hỏng giữa lúc ghi thì không có gì bị ghi dở.** Phần ghi dữ liệu nằm trong một
+savepoint: lỗi ở dòng thứ 1.000 thì 999 dòng trước quay về như cũ, còn lần chạy
+vẫn ở lại trong Lịch sử với trạng thái **Lỗi** và lý do thật.
 
 **"Không đổi" so bằng mã băm nội dung file, không phải theo giờ sửa.** Mở Excel
 rồi đóng mà không sửa gì vẫn làm đổi giờ sửa — nếu so theo giờ thì mỗi lần mở
@@ -468,7 +476,7 @@ Excel đang mở nên khoá file cũng không sao: tool copy ra chỗ tạm rồ
 | **Thêm cột mới** | Tự nuốt vào phần mở rộng. Không vỡ, vẫn tra cứu được. Cột hiện ở cuối panel chi tiết, mục "Cột ngoài danh sách". |
 | **Đổi tên cột phụ** | Cột cũ coi như mất, cột mới vào phần mở rộng. Có ghi nhận trong màn hình Lịch sử. |
 | **Đổi tên cột `Model` hoặc `Hãng`** | **Dừng hẳn, không ghi một ô nào.** Trạng thái "Cần xem lại". |
-| **Xoá bớt dòng** | SKU đó **không bị xoá**, chỉ đánh dấu đã rời khỏi Excel. Đưa lại vào thì tự bật lại. |
+| **Xoá bớt dòng** | SKU đó **không bị xoá** khỏi DB, chỉ đánh dấu đã rời khỏi Excel và **biến khỏi mọi tra cứu, danh sách và file xuất**. Đưa lại vào thì tự bật lại. |
 | **Hai dòng cùng mã** | Dòng trên thắng, dòng dưới bị bỏ qua kèm cảnh báo có số dòng. |
 
 Điều thứ ba là có chủ đích. Nếu cột `Model` bị đổi tên, tool mất khoá đối chiếu
@@ -523,9 +531,8 @@ chính thức thì thêm một dòng vào đó.
 
 Con số hiện tại không chép cứng vào tài liệu này. Chúng nằm ở đâu:
 
-- **Tổng số SKU** — tiêu đề trên cùng, cạnh tên tool. Lưu ý đây là `total`,
-  tức **gồm cả SKU đã rời khỏi Excel**, không phải số đang có. Muốn tách hai
-  con số thì dùng ô lọc `Đang có` / `Đã rời đi` ở hàng lọc.
+- **Tổng số SKU** — tiêu đề trên cùng, cạnh tên tool. Chỉ đếm SKU **đang có**
+  trong Excel; thẻ hãng ở Tổng quan và các ô lọc cũng vậy.
 - **Lần clone gần nhất** — ba chỗ: cuối hàng lọc, dải dưới cùng khung Tổng
   quan, và khung Lịch sử.
 - **Bao nhiêu SKU đã rời đi** — không hiện thành một con số ở đâu cả. API
@@ -535,7 +542,7 @@ Con số hiện tại không chép cứng vào tài liệu này. Chúng nằm �
 
 ## Chạy kiểm thử
 
-**220 test Python** — logic clone, tra cứu, API, và quét mã nguồn:
+**231 test Python** — logic clone, tra cứu, API, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -546,18 +553,19 @@ python -m unittest discover -s tests
 | `test_giao_dien.py` | 42 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
 | `test_tong_quan.py` | 25 | Ba nhóm chỉ số, hai endpoint mới, chỉ đọc |
 | `test_clone.py` | 20 | Phát hiện thay đổi từng ô, vòng đời SKU, chống trôi cấu trúc cột |
+| `test_clone_savepoint.py` | 4 | Clone hỏng giữa chừng: dữ liệu quay về, lần chạy vẫn ghi FAILED kèm lý do thật |
 | `test_cot_phan_quyen.py` | 14 | Dò khối phân quyền, nhãn extra duy nhất, bất biến không mất cột |
 | `test_lich_su_extra.py` | 8 | Bung ô `extra` thành từng khoá đổi, JSON hỏng không làm sập trang |
 | `test_tra_nhieu_ma.py` | 20 | Tra danh sách mã, mã không có, mã lặp, giới hạn 500 |
 | `test_mau_sac.py` | 15 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định |
 | `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
-| `test_xuat_file.py` | 25 | Kiểu ô, trống vs `N/A`, chống ghi đè, ba lớp chặn đường dẫn |
-| `test_api.py` | 13 | Định tuyến JSON, và quét mã nguồn bảo vệ file `.xlsx` |
-| `test_search.py` | 9 | Tìm kiếm, lọc, ký tự đặc biệt |
+| `test_xuat_file.py` | 28 | Kiểu ô, trống vs `N/A`, chống ghi đè, ba lớp chặn đường dẫn |
+| `test_api.py` | 15 | Định tuyến JSON, và quét mã nguồn bảo vệ file `.xlsx` |
+| `test_search.py` | 11 | Tìm kiếm, lọc, ký tự đặc biệt, SKU đã rời bị loại |
 | `test_phuc_vu_build.py` | 10 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
 | `test_server.py` | 5 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ |
 
-**106 test giao diện** chạy trên DOM giả lập:
+**108 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
@@ -635,14 +643,14 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history
 │       ├── services/      ← api · storage · format · màu hãng
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 106 test Vitest
+│       └── test/          ← 108 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← cơ sở dữ liệu và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
 │   └── superpowers/specs/ ← tài liệu thiết kế
-└── tests/                 ← 220 test Python
+└── tests/                 ← 231 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build

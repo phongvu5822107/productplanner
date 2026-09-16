@@ -42,7 +42,7 @@ export function MissingPricePanel({ onOpen }: { onOpen: (sku: number) => void })
         <h2 className="panel__t">Thiếu Giá List</h2>
         <span className="panel__n panel__n--warn">{count(total)}</span>
         <span className="panel__sub">
-          {overview ? pct(total, overview.totals.present) + ' danh mục' : ''}
+          {overview ? pct(total, overview.totals.total) + ' danh mục' : ''}
         </span>
       </div>
 

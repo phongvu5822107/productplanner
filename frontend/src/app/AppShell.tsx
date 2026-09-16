@@ -163,14 +163,6 @@ export function AppShell({
             ))}
           </select>
 
-          <select className="fsel" aria-label="Lọc theo trạng thái"
-                  value={filters.presence ?? 'present'}
-                  onChange={(e) => onPatch({ presence: e.target.value as SearchFilters['presence'] })}>
-            <option value="present">Đang có</option>
-            <option value="gone">Đã rời đi</option>
-            <option value="all">Tất cả</option>
-          </select>
-
           <select className="fsel" aria-label="Lọc theo ô trống"
                   value={filters.missing ?? ''} onChange={(e) => onPatch({ missing: e.target.value })}>
             <option value="">Ô trống: bỏ qua</option>

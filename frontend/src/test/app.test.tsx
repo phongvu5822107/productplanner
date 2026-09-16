@@ -152,6 +152,21 @@ describe('Tra cứu', () => {
   })
 })
 
+describe('SKU đã rời Excel', () => {
+  it('không còn ô lọc trạng thái Đang có / Đã rời đi / Tất cả', async () => {
+    await boot()
+    expect(screen.queryByLabelText('Lọc theo trạng thái')).not.toBeInTheDocument()
+  })
+
+  it('yêu cầu tìm kiếm không gửi tham số presence', async () => {
+    const user = await boot()
+    await user.type(screen.getByLabelText('Tra cứu'), 'MV')
+    await waitFor(() => expect(srv.last('search')).toBeDefined())
+    const filters = (srv.last('search')?.filters ?? {}) as Record<string, unknown>
+    expect(filters).not.toHaveProperty('presence')
+  })
+})
+
 describe('Card chi tiết', () => {
   async function openCard(user: ReturnType<typeof userEvent.setup>) {
     await user.type(screen.getByLabelText('Tra cứu'), 'MV520G1-4T')
