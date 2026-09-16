@@ -5,7 +5,8 @@ Nguyên tắc:
 1. File .xlsx CHỈ ĐƯỢC ĐỌC. Mọi lần mở đều read_only=True.
 2. Thiếu cột bắt buộc thì dừng hẳn, không ghi một phần.
 3. Không bao giờ xoá dòng — SKU rời khỏi Excel chỉ bị tắt cờ is_present.
-4. Toàn bộ một lần clone nằm trong một transaction.
+4. Toàn bộ một lần clone nằm trong một transaction; phần ghi dữ liệu nằm trong
+   savepoint, hỏng thì chỉ phần đó quay về, dòng sync_runs vẫn thành FAILED.
 """
 import hashlib
 import json
@@ -263,11 +264,18 @@ def run(conn, source_path=None, trigger="manual", force=False):
                 + ". Không ghi gì để tránh mất dữ liệu.")
         return _finish_run(conn, run_id, "NEEDS_REVIEW", note=note)
 
+    # Savepoint chứ không rollback cả transaction: dòng sync_runs RUNNING được
+    # ghi TRƯỚC điểm này và phải sống sót để thành FAILED kèm lý do thật.
+    # rollback() toàn phần từng xoá luôn dòng đó, rồi _finish_run gọi dict(None)
+    # và người dùng chỉ thấy một TypeError vô nghĩa.
+    conn.execute("SAVEPOINT clone_apply")
     try:
         counts = _apply(conn, run_id, header_map, data_rows)
     except Exception as exc:                                  # noqa: BLE001
-        conn.rollback()
+        conn.execute("ROLLBACK TO SAVEPOINT clone_apply")
+        conn.execute("RELEASE SAVEPOINT clone_apply")
         return _finish_run(conn, run_id, "FAILED", error=f"{type(exc).__name__}: {exc}")
+    conn.execute("RELEASE SAVEPOINT clone_apply")
 
     _save_params(conn, params)
     D.set_setting(conn, "source_path", str(path))
@@ -375,7 +383,7 @@ def _apply(conn, run_id, header_map, data_rows):
                 None, None, "1", "0", "GONE")
     counts["rows_gone"] = len(gone)
 
-    conn.commit()
+    # Không commit ở đây: commit sẽ đóng savepoint của run(). _finish_run commit.
     return counts
 
 
