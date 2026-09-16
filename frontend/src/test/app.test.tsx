@@ -3,7 +3,8 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '@/app/App'
-import { seedSettings } from '@/services/storage'
+import { reloadBgMode } from '@/components/Backdrop'
+import { save, seedSettings } from '@/services/storage'
 import { installServer, type FakeServer } from './server'
 
 let srv: FakeServer
@@ -842,6 +843,11 @@ describe('Xuất file', () => {
 describe('Lưu setting phía server', () => {
   it('có __ppSettings thì áp ngay, không gọi ui_settings', async () => {
     seedSettings({ 'ui.theme': 'dark', 'ui.panelOp': 40, 'ui.bgBlur': 6, 'ui.bgMode': 'image' })
+    // Bản chạy thật: storage.ts nạp __ppSettings TRƯỚC khi module Backdrop
+    // chạy (Backdrop import storage), nên `mode` cấp module đọc đúng. Trong
+    // test Backdrop đã được import từ trước lần seed này — đọc lại cho khớp
+    // thứ tự thật.
+    reloadBgMode()
     await boot()
     expect(document.documentElement.dataset.theme).toBe('dark')
     // `boot()` chỉ chờ nút Clone ngay — nút đó luôn có mặt kể cả khi
@@ -853,6 +859,8 @@ describe('Lưu setting phía server', () => {
       expect(document.documentElement.style.getPropertyValue('--panel-op')).toBe('0.4')
       expect(document.documentElement.style.getPropertyValue('--bg-blur')).toBe('6px')
     })
+    await waitFor(() =>
+      expect(document.querySelector('.bg__media')?.tagName).toBe('IMG'))
     expect(srv.names()).not.toContain('ui_settings')
   })
 
@@ -905,6 +913,26 @@ describe('Lưu setting phía server', () => {
     await user.click(screen.getByRole('button', { name: /^Mặc định$/ }))
     expect(srv.last('ui_settings_set')?.values).toEqual(
       { 'ui.drum': null, 'ui.panelOp': null, 'ui.bgBlur': null })
+  })
+
+  it('hai lần gửi liền nhau tới server đúng thứ tự, lần sau chờ lần trước', async () => {
+    // Lần đầu chậm (server đang bận ghi), lần sau nhanh: không xếp hàng thì
+    // giá trị cũ ghi đè giá trị mới trong DB.
+    const toi: string[] = []
+    let xongLanDau: (() => void) | undefined
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => {
+      const values = JSON.parse(String(init?.body)).values as Record<string, unknown>
+      toi.push(String(values['ui.theme']))
+      if (toi.length === 1) await new Promise<void>((r) => { xongLanDau = r })
+      return new Response(JSON.stringify({ values }), { status: 200 })
+    }))
+    save('theme', 'dark', { flush: true })
+    save('theme', 'light', { flush: true })
+    expect(toi).toEqual(['dark'])
+    await new Promise((r) => setTimeout(r, 20))
+    expect(toi).toEqual(['dark'])
+    xongLanDau?.()
+    await waitFor(() => expect(toi).toEqual(['dark', 'light']))
   })
 
   it('ghi lỗi thì có toast, giá trị trong phiên vẫn giữ', async () => {

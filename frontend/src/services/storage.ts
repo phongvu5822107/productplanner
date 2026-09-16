@@ -6,6 +6,8 @@
  *
  *  Ghi đi hai đường: `flush` gửi ngay (thả chuột, đổi theme); mặc định gom
  *  250ms (đang kéo thanh trượt). Một lần gửi mang cả những khoá đang chờ.
+ *  Các lần gửi xếp hàng: lần sau chỉ đi khi lần trước xong, không thì một
+ *  request cũ chậm tới server sau và ghi đè giá trị mới.
  *
  *  Không dùng localStorage: nó gắn với origin gồm cả cổng, và đó là lý do
  *  setting từng "tự reset" mỗi khi server lên cổng khác.
@@ -25,6 +27,9 @@ let timer: number | undefined
 let initial = false
 let onError: ((msg: string) => void) | null = null
 let reported = false
+/** Lần gửi đang bay (đã kèm cả hàng chờ phía sau), null khi rảnh. Rảnh thì
+ *  gửi ngay trong cùng nhịp — không đẩy sang microtask. */
+let inflight: Promise<unknown> | null = null
 
 export function seedSettings(values: Record<string, unknown> | null): void {
   mem.clear()
@@ -32,6 +37,7 @@ export function seedSettings(values: Record<string, unknown> | null): void {
   window.clearTimeout(timer)
   timer = undefined
   reported = false
+  inflight = null
   initial = values !== null
   for (const [k, v] of Object.entries(values ?? {})) mem.set(k, v)
 }
@@ -65,13 +71,17 @@ export function flushSettings(): void {
   if (pending.size === 0) return
   const values = Object.fromEntries(pending)
   pending.clear()
-  api.uiSettingsSet(values).catch((e: unknown) => {
+  const send = () => api.uiSettingsSet(values).catch((e: unknown) => {
     // Báo một lần mỗi phiên; giá trị trong `mem` vẫn giữ để giao diện đúng
     // tới khi đóng — mất setting lần sau đỡ tệ hơn giao diện nhảy ngược.
     if (reported) return
     reported = true
     onError?.(e instanceof ApiError ? e.message : String(e))
   })
+  // `send` không bao giờ reject (đã catch), nên hàng không bị đứt giữa chừng.
+  const p: Promise<unknown> = inflight ? inflight.then(send) : send()
+  inflight = p
+  void p.then(() => { if (inflight === p) inflight = null })
 }
 
 seedSettings(window.__ppSettings ?? null)
