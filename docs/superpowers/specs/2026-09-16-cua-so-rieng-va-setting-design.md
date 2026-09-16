@@ -68,6 +68,8 @@ Module mới `app/desktop.py`. `ProductPlanner.pyw` và `chay.py` cùng gọi
 ```
 1. POST http://127.0.0.1:8760/api/instance
    ├─ trả {"app": "productplanner"} → POST /api/focus → thoát (mã 0)
+   ├─ 404 "Không có endpoint 'instance'" → bản cũ chạy ngầm → hộp thông báo
+   │                                  "tắt pythonw.exe" → thoát (mã 2)
    ├─ kết nối bị từ chối            → cổng trống, sang bước 2
    └─ trả thứ khác / lỗi lạ         → hộp thông báo "Cổng 8760 đang bị chương
                                       trình khác dùng" → thoát (mã 2)
@@ -76,8 +78,8 @@ Module mới `app/desktop.py`. `ProductPlanner.pyw` và `chay.py` cùng gọi
 3. Đọc ui.window → kiểm tra còn nằm trên màn hình → tạo cửa sổ "Product Planner"
    (không có / nằm ngoài màn hình → 1600×900, căn giữa)
 4. webview.start() — chặn tới khi cửa sổ đóng
-   sự kiện closing → lấy thay đổi đang chờ từ JS + lưu hình học cửa sổ → ghi DB
-5. Cửa sổ đã đóng → tắt server → đóng DB → thoát, cổng được giải phóng
+   sự kiện closing → chụp hình học cửa sổ vào bộ nhớ (không chạm DB, 5.4)
+5. Cửa sổ đã đóng → ghi ui.window → tắt server → đóng DB → thoát, cổng được giải phóng
 ```
 
 ### 4.1 Endpoint mới cho vòng đời
@@ -85,7 +87,7 @@ Module mới `app/desktop.py`. `ProductPlanner.pyw` và `chay.py` cùng gọi
 | Endpoint | Trả về | Ghi chú |
 |---|---|---|
 | `instance` | `{"app": "productplanner"}` | Chữ ký để phân biệt với chương trình lạ trên cổng 8760 |
-| `focus` | `{"ok": true}` | `restore()` + `show()`, bật tắt nhanh `on_top` để Windows chịu đưa cửa sổ lên. Không có cửa sổ (chạy test, `npm run dev`) thì no-op |
+| `focus` | `{"ok": true}`, hook lỗi → `{"ok": false, "error": "…"}` | `restore()` **chỉ khi cửa sổ đang thu nhỏ** (đọc `window.native.WindowState`; không đọc được thì không restore — restore là bỏ phóng to), rồi `show()`, bật tắt nhanh `on_top` để Windows chịu đưa cửa sổ lên. Bên gọi (`request_focus`) gọi `AllowSetForegroundWindow(-1)` trước khi POST để nhường quyền foreground. Không có cửa sổ (chạy test, `npm run dev`) thì no-op |
 
 `focus` gọi vào cửa sổ qua một hook do `desktop.py` đăng ký với `server.py`.
 `server.py` không import pywebview. Hook chạy trên luồng của server; pywebview
@@ -99,13 +101,17 @@ tự chuyển lời gọi sang luồng giao diện, không cần làm gì thêm.
   `shutdown()` rồi `server_close()` khi cửa sổ đóng. `server_close()` của
   `ThreadingHTTPServer` chờ các request đang dở xong — đây là điều kiện để lần
   ghi setting cuối cùng (5.4) không bị cắt ngang.
-- Phục vụ `index.html`: thay marker `<!--pp-settings-->` bằng
+- Phục vụ `index.html`: thay marker `<meta name="pp-settings">` bằng
   `<script>window.__ppSettings = {…}</script>` chứa các khoá `ui.*` hiện có
-  (5.3). `index.html` đã là `no-store` nên không có chuyện dính bản cũ.
+  (5.3), chỉ khoá trong danh sách 5.1, mọi `<` trong JSON thành `\u003c`.
+  `index.html` đã là `no-store` nên không có chuyện dính bản cũ.
 - Mở ra một hàm `run_locked(fn)` để `desktop.py` ghi DB qua đúng Lock mà mọi
   lời gọi API đang dùng. Server giữ một connection `same_thread=False`; hai
   luồng cùng chạm nó mà không qua Lock là hỏng.
 - Proxy của Vite (`frontend/vite.config.ts`) đã trỏ 8760 — giữ nguyên.
+- Server là lớp con của `ThreadingHTTPServer` với
+  `allow_reuse_address = sys.platform != "win32"`: SO_REUSEADDR trên Windows cho
+  tiến trình thứ hai bind đè lên cổng đang nghe, và "một app duy nhất" mất hẳn.
 
 ### 4.3 Lỗi khởi động
 
@@ -114,7 +120,8 @@ tự chuyển lời gọi sang luồng giao diện, không cần làm gì thêm.
 | `import webview` thất bại | Hộp thông báo: "Thiếu thư viện pywebview. Cài bằng: `pip install -r requirements.txt`" |
 | `webview.start()` ném lỗi khi dựng cửa sổ (thường là thiếu WebView2 Runtime) | Hộp thông báo kèm nội dung lỗi và link tải WebView2 của Microsoft, tắt server, thoát mã 2 |
 | Cổng 8760 bị chương trình lạ chiếm | Hộp thông báo nêu rõ cổng, thoát mã 2 |
-| Dò instance bị timeout (server cũ treo) | Hộp thông báo: "Product Planner cũ có thể đang treo — tắt `pythonw.exe` trong Task Manager rồi mở lại", thoát mã 2 |
+| Cổng 8760 là Product Planner bản cũ (404 JSON `Không có endpoint 'instance'`) | Hộp thông báo: "Một Product Planner bản cũ đang chạy ngầm — tắt `pythonw.exe` trong Task Manager rồi mở lại", thoát mã 2 |
+| Dò instance bị timeout 3s (server cũ treo) | Hộp thông báo: "Product Planner cũ có thể đang treo — tắt `pythonw.exe` trong Task Manager rồi mở lại", thoát mã 2 |
 
 Hộp thông báo dùng `ctypes.windll.user32.MessageBoxW` — có sẵn, không thêm
 thư viện, và hoạt động cả khi pywebview không import được.
@@ -169,6 +176,8 @@ và cho đường ghi trực tiếp lúc đóng cửa sổ (5.4).
     `input` của thanh trượt (đang kéo). Ba bộ đếm giờ riêng trong
     `SizeDial.tsx` bị bỏ — debounce gom về một chỗ.
   - Một `flush` gửi cả những khoá đang chờ trong hàng, không chỉ khoá vừa ghi.
+  - Các lần gửi xếp hàng: rảnh thì gửi ngay, đang có request bay thì lần sau
+    chờ nó xong — request cũ chậm không ghi đè giá trị mới.
 - Không còn lời gọi `localStorage` nào trong `frontend/src`.
 
 Lỗi mạng khi `ui_settings_set`: hiện toast một lần, giữ giá trị trong Map để
@@ -178,9 +187,14 @@ không chặn app.
 ### 5.4 Đóng cửa sổ
 
 ```
-closing → ghi ui.window qua run_locked()
-closed  → server.shutdown() → server.server_close() (chờ request dở xong) → đóng DB
+closing                → chụp hình học vào bộ nhớ (không Lock, không DB)
+webview.start() trả về → ghi ui.window qua run_locked()
+                       → server.shutdown() → server.server_close() (chờ request dở xong) → đóng DB
 ```
+
+`closing` chạy trên luồng giao diện WinForms (pywebview gọi handler đồng bộ).
+Lấy `_LOCK` ở đó thì một request đang giữ Lock làm đơ cửa sổ đúng lúc đóng, nên
+việc ghi DB dời ra sau `webview.start()`, trên luồng chính.
 
 Python **không** hỏi ngược JS lúc đóng. Bản r1 định gọi `evaluate_js` trong
 `closing` để lấy phần đang chờ 250ms; bỏ vì `closing` chạy trên luồng giao diện
@@ -189,8 +203,9 @@ kẹt, và timeout chỉ biến "kẹt" thành "mất setting". Với `flush` kh
 (5.3), khoảng trống còn lại chỉ bằng một request localhost đang bay, và
 `server_close()` chờ nó xong. Đủ.
 
-Lưu `ui.window` không bao giờ chặn việc đóng: handler `closing` không trả về
-`False`, mọi lỗi ghi DB được nuốt và ghi ra stderr.
+Lưu `ui.window` không bao giờ chặn việc đóng: handler `closing` luôn trả về
+`None` (không bao giờ `False`), mọi lỗi chụp hay ghi DB được nuốt và ghi ra
+stderr.
 
 ### 5.5 Hình học cửa sổ
 
@@ -199,11 +214,22 @@ Lưu `ui.window` không bao giờ chặn việc đóng: handler `closing` không
   `prev = normal; normal = mới`. `maximized`: `normal = prev` — vì `resized` có
   thể bắn **trước** `maximized`, và không lùi lại thì cỡ phóng to bị ghi nhầm
   thành cỡ thường. `restored`: tắt cờ.
-- Lúc đóng: không phóng to → đọc thẳng `x, y, width, height` của cửa sổ (nguồn
-  chắc nhất); đang phóng to → dùng `normal` đã theo dõi, `maximized: true`.
-- Lúc mở: vị trí đã lưu hợp lệ khi hình chữ nhật cửa sổ giao với ít nhất một
-  màn hình trong `webview.screens` một vùng tối thiểu 100×100px. Không hợp lệ
-  (màn ngoài đã rút) → 1600×900 căn giữa màn hình chính. `maximized` vẫn áp.
+- Bộ theo dõi được gieo bằng hình học vừa truyền cho `create_window`
+  (`initial`), không đọc cửa sổ: trước `webview.start()` pywebview 6.2.1 chờ
+  `events.shown` 15s rồi hỏng. pywebview chạy mỗi handler trên một luồng mới và
+  WinForms bắn `maximized` trước `resized`, nên trạng thái đi qua một Lock và
+  bộ theo dõi chỉ là đường lùi.
+- Lúc đóng, nguồn chính là Form gốc (`native_geometry`): `WindowState` Normal →
+  `Bounds`; Maximized → `RestoreBounds`, `maximized: true`; Minimized →
+  `RestoreBounds`, `maximized: false`. Pixel vật lý chia `form._scale` như
+  `winforms.get_position/get_size`. Đọc lỗi → bộ theo dõi: không phóng to → đọc
+  thẳng `x, y, width, height`; đang phóng to → `normal`, `maximized: true`.
+- Lúc mở: `ui.window` đọc từ DB phải qua `validate`, hỏng thì coi như không có.
+  Vị trí đã lưu hợp lệ khi hình chữ nhật cửa sổ giao với ít nhất một màn hình
+  trong `webview.screens` một vùng tối thiểu 100×100px. Không hợp lệ (màn ngoài
+  đã rút) → 1600×900 căn giữa màn hình chính (màn chứa điểm (0, 0), không có thì
+  `screens[0]`), thu lại cho vừa màn (rộng ≤ màn − 40, cao ≤ màn − 60, mép trên
+  không vượt mép trên màn). `maximized` vẫn áp.
 
 Bộ theo dõi và hàm kiểm tra vị trí là code thuần, nhận cửa sổ và danh sách màn
 hình qua tham số — test được không cần pywebview.
@@ -240,7 +266,7 @@ hình qua tham số — test được không cần pywebview.
 Quét mã nguồn (thêm vào `test_giao_dien.py`):
 
 - `frontend/src` không còn `localStorage`;
-- `frontend/index.html` có marker `<!--pp-settings-->`;
+- `frontend/index.html` có marker `<meta name="pp-settings">`;
 - `app/server.py` không còn `webbrowser` hay `free_port`;
 - cổng trong `server.py` khớp proxy trong `vite.config.ts`;
 - `requirements.txt` có `openpyxl` và `pywebview`.
@@ -293,7 +319,7 @@ người dùng chạy tay:
 | `app/server.py` | Cổng cố định, tách dựng/chạy/dừng, hook focus, nhúng setting vào `index.html`, `run_locked` |
 | `app/api.py` | 4 endpoint: `instance`, `focus`, `ui_settings`, `ui_settings_set` |
 | `ProductPlanner.pyw`, `chay.py` | Gọi `desktop.main()` |
-| `frontend/index.html` | Marker `<!--pp-settings-->` |
+| `frontend/index.html` | Marker `<meta name="pp-settings">` |
 | `frontend/src/services/storage.ts` | Map từ `__ppSettings` + hàng chờ + `flush` |
 | `frontend/src/app/store.tsx` | Fetch `ui_settings` chỉ khi không có `__ppSettings` (dev) |
 | `frontend/src/cockpit/SizeDial.tsx` | Bỏ ba bộ đếm giờ riêng; `change` → flush |

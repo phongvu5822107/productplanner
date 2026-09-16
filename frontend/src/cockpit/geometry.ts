@@ -181,7 +181,7 @@ const clamp = (v: number, lo: number, hi: number) =>
  *  phụ thuộc vào nó. Chốt ngược lại thì P được kẹp theo một W chưa chắc chắn
  *  rồi W đổi, và cặp giá trị cuối cùng có thể rơi ra ngoài vùng hợp lệ.
  *
- *  Đây là lưới an toàn cuối: localStorage có thể chứa bất cứ thứ gì — người
+ *  Đây là lưới an toàn cuối: setting đã lưu có thể chứa bất cứ thứ gì — người
  *  dùng sửa tay, dữ liệu phiên bản cũ, JSON hỏng. Hàm này luôn phải trả về
  *  một cấu hình mà `isValid` chấp nhận. */
 export function fit(g: Partial<Geo>, viewportW: number, viewportH: number): Geo {

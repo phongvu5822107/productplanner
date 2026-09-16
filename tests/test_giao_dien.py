@@ -417,7 +417,8 @@ class TestCauHinhBuild(unittest.TestCase):
         self.assertIn("outDir: '../web'", read(FE / "vite.config.ts"))
 
     def test_duong_dan_asset_la_tuong_doi(self):
-        """Tool tự tìm cổng trống, nên không có gốc URL cố định."""
+        """Asset tương đối thì bản build chạy được dưới bất kỳ gốc URL nào —
+        server Python, `vite preview`, hay mở từ thư mục khác."""
         self.assertIn("base: './'", read(FE / "vite.config.ts"))
 
     def test_index_khong_tro_hut_file(self):

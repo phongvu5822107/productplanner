@@ -575,7 +575,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**295 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**325 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -595,12 +595,12 @@ python -m unittest discover -s tests
 | `test_xuat_file.py` | 28 | Kiểu ô, trống vs `N/A`, chống ghi đè, ba lớp chặn đường dẫn |
 | `test_api.py` | 15 | Định tuyến JSON, và quét mã nguồn bảo vệ file `.xlsx` |
 | `test_search.py` | 11 | Tìm kiếm, lọc, ký tự đặc biệt, SKU đã rời bị loại |
-| `test_phuc_vu_build.py` | 13 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
-| `test_server.py` | 12 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ |
-| `test_ui_settings.py` | 22 | Khoá ui.*, kiểm tra hợp lệ, đọc/ghi, hai endpoint |
-| `test_desktop.py` | 28 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main() |
+| `test_phuc_vu_build.py` | 14 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
+| `test_server.py` | 14 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ |
+| `test_ui_settings.py` | 23 | Khoá ui.*, kiểm tra hợp lệ, đọc/ghi, hai endpoint |
+| `test_desktop.py` | 54 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main() |
 
-**115 test giao diện** chạy trên DOM giả lập:
+**116 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
@@ -666,7 +666,7 @@ productplanner/
 │   ├── history.py         ← lịch sử clone, tua ngược change log
 │   ├── overview.py        ← ba nhóm chỉ số, chỉ đọc
 │   ├── export.py          ← dựng bảng và ghi .xlsx vào outputs/
-│   ├── api.py             ← 13 endpoint JSON
+│   ├── api.py             ← 17 endpoint JSON (+ 2 endpoint vòng đời ở server.py)
 │   ├── ui_settings.py     ← setting ui.*
 │   ├── desktop.py         ← điểm vào: cửa sổ, một app
 │   └── server.py          ← HTTP server localhost

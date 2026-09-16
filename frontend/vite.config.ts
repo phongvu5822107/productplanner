@@ -34,9 +34,8 @@ export default defineConfig({
   },
   server: {
     port: 5199,
-    // Chuyển tiếp /api sang tool Python đang chạy. Tool tự tìm cổng trống bắt
-    // đầu từ 8760, nên nếu đã có gì chiếm cổng đó thì sửa số này cho khớp với
-    // địa chỉ mà tool in ra lúc khởi động.
+    // Chuyển tiếp /api sang tool Python đang chạy (`python -m app.server`).
+    // Cổng cố định 8760 — khớp PORT trong app/server.py.
     proxy: { '/api': { target: 'http://127.0.0.1:8760', changeOrigin: true } },
   },
   test: {

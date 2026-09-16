@@ -82,7 +82,7 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
 
   // Áp giá trị đã lưu, kẹp về vùng hợp lệ của khung nhìn hiện tại.
   //
-  // Điểm dễ làm sai: KHÔNG ghi giá trị đã kẹp trở lại localStorage. Cắm laptop
+  // Điểm dễ làm sai: KHÔNG ghi giá trị đã kẹp trở lại setting đã lưu. Cắm laptop
   // vào màn ngoài rồi rút ra, nếu ghi đè thì cấu hình lớn mất vĩnh viễn. Giữ
   // nguyên bản lưu thì cắm lại là nó tự trở về.
   useEffect(() => {
