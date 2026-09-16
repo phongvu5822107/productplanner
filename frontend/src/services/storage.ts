@@ -1,24 +1,77 @@
-/** localStorage có namespace pp.*, bọc try/catch.
+/** Setting giao diện: đọc đồng bộ từ bộ nhớ, ghi lên server.
  *
- *  Trình duyệt ở chế độ riêng tư và một số thiết lập chặn site data sẽ ném
- *  ngay ở lúc ĐỌC, không chỉ lúc ghi. Không bọc thì app trắng màn hình trước
- *  khi render được gì. */
-const NS = 'pp.'
+ *  Server nhúng setting hiện có vào index.html (`window.__ppSettings`) trước
+ *  khi module này chạy, nên `load()` đồng bộ như đọc localStorage — không có
+ *  bước chờ, không nháy nền sáng một nhịp với người dùng Sumi.
+ *
+ *  Ghi đi hai đường: `flush` gửi ngay (thả chuột, đổi theme); mặc định gom
+ *  250ms (đang kéo thanh trượt). Một lần gửi mang cả những khoá đang chờ.
+ *
+ *  Không dùng localStorage: nó gắn với origin gồm cả cổng, và đó là lý do
+ *  setting từng "tự reset" mỗi khi server lên cổng khác.
+ */
+import { api, ApiError } from './api'
+
+declare global {
+  interface Window { __ppSettings?: Record<string, unknown> }
+}
+
+const NS = 'ui.'
+export const SETTINGS_DEBOUNCE_MS = 250
+
+const mem = new Map<string, unknown>()
+const pending = new Map<string, unknown>()
+let timer: number | undefined
+let initial = false
+let onError: ((msg: string) => void) | null = null
+let reported = false
+
+export function seedSettings(values: Record<string, unknown> | null): void {
+  mem.clear()
+  pending.clear()
+  window.clearTimeout(timer)
+  timer = undefined
+  reported = false
+  initial = values !== null
+  for (const [k, v] of Object.entries(values ?? {})) mem.set(k, v)
+}
+
+export function hasInitialSettings(): boolean {
+  return initial
+}
+
+export function onSettingsSaveError(fn: ((msg: string) => void) | null): void {
+  onError = fn
+}
 
 export function load<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(NS + key)
-    if (raw === null) return fallback
-    return JSON.parse(raw) as T
-  } catch {
-    return fallback
-  }
+  const v = mem.get(NS + key)
+  return v === undefined || v === null ? fallback : (v as T)
 }
 
-export function save(key: string, value: unknown): void {
-  try {
-    localStorage.setItem(NS + key, JSON.stringify(value))
-  } catch {
-    /* hết dung lượng hoặc bị chặn — tiện ích ghi nhớ mất, app vẫn chạy */
-  }
+export function save(key: string, value: unknown, opts?: { flush?: boolean }): void {
+  const full = NS + key
+  if (value === null || value === undefined) mem.delete(full)
+  else mem.set(full, value)
+  pending.set(full, value ?? null)
+  if (opts?.flush) { flushSettings(); return }
+  window.clearTimeout(timer)
+  timer = window.setTimeout(flushSettings, SETTINGS_DEBOUNCE_MS)
 }
+
+export function flushSettings(): void {
+  window.clearTimeout(timer)
+  timer = undefined
+  if (pending.size === 0) return
+  const values = Object.fromEntries(pending)
+  pending.clear()
+  api.uiSettingsSet(values).catch((e: unknown) => {
+    // Báo một lần mỗi phiên; giá trị trong `mem` vẫn giữ để giao diện đúng
+    // tới khi đóng — mất setting lần sau đỡ tệ hơn giao diện nhảy ngược.
+    if (reported) return
+    reported = true
+    onError?.(e instanceof ApiError ? e.message : String(e))
+  })
+}
+
+seedSettings(window.__ppSettings ?? null)

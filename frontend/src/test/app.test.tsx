@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '@/app/App'
+import { seedSettings } from '@/services/storage'
 import { installServer, type FakeServer } from './server'
 
 let srv: FakeServer
@@ -239,13 +240,13 @@ describe('Nền', () => {
     const user = await boot()
     await user.click(screen.getByRole('button', { name: /nền tối/i }))
     expect(document.documentElement.dataset.theme).toBe('dark')
-    expect(localStorage.getItem('pp.theme')).toBe('"dark"')
+    expect(srv.last('ui_settings_set')?.values).toEqual({ 'ui.theme': 'dark' })
     await user.click(screen.getByRole('button', { name: /nền sáng/i }))
     expect(document.documentElement.dataset.theme).toBe('light')
   })
 
   it('lần mở sau dùng lại nền đã lưu', async () => {
-    localStorage.setItem('pp.theme', '"dark"')
+    seedSettings({ 'ui.theme': 'dark' })
     await boot()
     expect(document.documentElement.dataset.theme).toBe('dark')
   })
@@ -582,7 +583,7 @@ describe('Thanh trong suốt', () => {
     const user = await boot()
     const slider = await openDial(user)
     fireEvent.change(slider, { target: { value: '55' } })
-    await waitFor(() => expect(localStorage.getItem('pp.panelOp')).toBe('55'))
+    await waitFor(() => expect(srv.last('ui_settings_set')?.values).toEqual({ 'ui.panelOp': 55 }))
   })
 
   it('kéo hết cỡ được về 0 — khung panel biến mất hẳn', async () => {
@@ -622,7 +623,8 @@ describe('Thanh trong suốt', () => {
 
     fireEvent.change(slider, { target: { value: '45' } })
     expect((screen.getByLabelText(/^Rộng/) as HTMLInputElement).value).toBe(before)
-    expect(localStorage.getItem('pp.drum')).toBeNull()
+    await waitFor(() => expect(srv.last('ui_settings_set')).toBeDefined())
+    expect(srv.last('ui_settings_set')?.values).not.toHaveProperty('ui.drum')
   })
 })
 
@@ -654,7 +656,7 @@ describe('Nền vườn hoa', () => {
     const img = media() as HTMLImageElement
     expect(img.tagName).toBe('IMG')
     expect(img.getAttribute('src')).toContain('sakura.webp')
-    await waitFor(() => expect(localStorage.getItem('pp.bgMode')).toBe('"image"'))
+    expect(srv.last('ui_settings_set')?.values).toEqual({ 'ui.bgMode': 'image' })
   })
 
   it('đổi về video được', async () => {
@@ -667,7 +669,7 @@ describe('Nền vườn hoa', () => {
   it('reduce-motion ép về ảnh tĩnh dù công tắc đang chọn video', async () => {
     // Video 4 giây lặp vô hạn là chuyển động liên tục — đúng thứ mà thiết lập
     // này muốn tắt. Công tắc của người dùng không được phép thắng nó.
-    localStorage.setItem('pp.bgMode', '"video"')
+    seedSettings({ 'ui.bgMode': 'video' })
     vi.spyOn(window, 'matchMedia').mockImplementation(((q: string) => ({
       matches: q.includes('reduced-motion'), media: q, onchange: null,
       addListener() {}, removeListener() {},
@@ -687,7 +689,7 @@ describe('Nền vườn hoa', () => {
 
     fireEvent.change(screen.getByLabelText(/^Làm mờ/), { target: { value: '12' } })
     expect(el.getPropertyValue('--bg-blur')).toBe('12px')
-    await waitFor(() => expect(localStorage.getItem('pp.bgBlur')).toBe('12'))
+    await waitFor(() => expect(srv.last('ui_settings_set')?.values).toEqual({ 'ui.bgBlur': 12 }))
   })
 
   it('nút Mặc định trả cả độ mờ về', async () => {
@@ -834,5 +836,73 @@ describe('Xuất file', () => {
     await user.keyboard('{Escape}')
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: /Xuất file/ })).not.toBeInTheDocument())
+  })
+})
+
+describe('Lưu setting phía server', () => {
+  it('có __ppSettings thì áp ngay, không gọi ui_settings', async () => {
+    seedSettings({ 'ui.theme': 'dark', 'ui.panelOp': 40, 'ui.bgBlur': 6, 'ui.bgMode': 'image' })
+    await boot()
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    // `boot()` chỉ chờ nút Clone ngay — nút đó luôn có mặt kể cả khi
+    // `booting` còn true, nên SizeDial (nằm trong Drum, chỉ mount sau khi
+    // bốn lời gọi boot xong) có thể chưa kịp áp css lúc đọc thẳng. waitFor
+    // đợi commit đó, không phải đợi mạng: srv.names() dưới đây xác nhận
+    // ui_settings không hề được gọi.
+    await waitFor(() => {
+      expect(document.documentElement.style.getPropertyValue('--panel-op')).toBe('0.4')
+      expect(document.documentElement.style.getPropertyValue('--bg-blur')).toBe('6px')
+    })
+    expect(srv.names()).not.toContain('ui_settings')
+  })
+
+  it('không có __ppSettings (dev) thì fetch ui_settings rồi mới render', async () => {
+    seedSettings(null)
+    srv.setUiSettings({ 'ui.theme': 'dark' })
+    await boot()
+    expect(srv.names()).toContain('ui_settings')
+    // setThemeState chạy sau `await api.uiSettings()` bên trong effect boot —
+    // một vòng mạng nữa so với nhánh có __ppSettings, nên cần chờ commit.
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe('dark'))
+  })
+
+  it('đang kéo thì gom, 250ms sau gửi một lần', async () => {
+    const user = await boot()
+    await user.click(screen.getByRole('button', { name: /Chỉnh hình học khung/ }))
+    const slider = screen.getByLabelText(/^Trong suốt/)
+    fireEvent.change(slider, { target: { value: '70' } })
+    fireEvent.change(slider, { target: { value: '60' } })
+    fireEvent.change(slider, { target: { value: '50' } })
+    expect(srv.names().filter((n) => n === 'ui_settings_set')).toHaveLength(0)
+    await waitFor(() => expect(srv.last('ui_settings_set')?.values).toEqual({ 'ui.panelOp': 50 }))
+    expect(srv.names().filter((n) => n === 'ui_settings_set')).toHaveLength(1)
+  })
+
+  it('thả chuột là gửi ngay, kèm khoá đang chờ', async () => {
+    const user = await boot()
+    await user.click(screen.getByRole('button', { name: /Chỉnh hình học khung/ }))
+    fireEvent.change(screen.getByLabelText(/^Làm mờ/), { target: { value: '8' } })
+    const slider = screen.getByLabelText(/^Trong suốt/)
+    fireEvent.change(slider, { target: { value: '65' } })
+    fireEvent.pointerUp(slider)
+    expect(srv.last('ui_settings_set')?.values).toEqual({ 'ui.bgBlur': 8, 'ui.panelOp': 65 })
+  })
+
+  it('nút Mặc định gửi null cho ba khoá', async () => {
+    const user = await boot()
+    await user.click(screen.getByRole('button', { name: /Chỉnh hình học khung/ }))
+    fireEvent.change(screen.getByLabelText(/^Trong suốt/), { target: { value: '65' } })
+    fireEvent.pointerUp(screen.getByLabelText(/^Trong suốt/))
+    await user.click(screen.getByRole('button', { name: /^Mặc định$/ }))
+    expect(srv.last('ui_settings_set')?.values).toEqual(
+      { 'ui.drum': null, 'ui.panelOp': null, 'ui.bgBlur': null })
+  })
+
+  it('ghi lỗi thì có toast, giá trị trong phiên vẫn giữ', async () => {
+    srv.fail('ui_settings_set', 'DB khoá')
+    const user = await boot()
+    await user.click(screen.getByRole('button', { name: /nền tối/i }))
+    expect(await screen.findByText(/Không lưu được setting/)).toBeInTheDocument()
+    expect(document.documentElement.dataset.theme).toBe('dark')
   })
 })

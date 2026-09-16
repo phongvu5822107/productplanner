@@ -15,6 +15,7 @@ export interface FakeServer {
   fail: (name: string, message: string) => void
   setProducts: (list: Product[]) => void
   cloneResult: (status: string, extra?: Record<string, unknown>) => void
+  setUiSettings: (v: Record<string, unknown>) => void
 }
 
 export function installServer(): FakeServer {
@@ -22,6 +23,7 @@ export function installServer(): FakeServer {
   const failures = new Map<string, string>()
   let items = [...fx.products]
   let clone: Record<string, unknown> = { status: 'OK', run_id: 5 }
+  let ui: Record<string, unknown> = {}
 
   function sorted(order: string, dir: SortDir) {
     const out = [...items]
@@ -117,6 +119,8 @@ export function installServer(): FakeServer {
       return { file: 'ketqua-260904.xlsx', rows, missing }
     },
     open_export: () => ({ ok: true }),
+    ui_settings: () => ({ values: ui }),
+    ui_settings_set: (p) => ({ values: (p.values as Record<string, unknown>) ?? {} }),
   }
 
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
@@ -137,5 +141,6 @@ export function installServer(): FakeServer {
     fail: (n, m) => failures.set(n, m),
     setProducts: (l) => { items = [...l] },
     cloneResult: (s, extra) => { clone = { status: s, ...extra } },
+    setUiSettings: (v) => { ui = { ...v } },
   }
 }

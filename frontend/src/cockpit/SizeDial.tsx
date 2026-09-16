@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FilmSlate, Image as ImageIcon, Sliders, X } from '@phosphor-icons/react'
 import { useBgMode } from '@/components/Backdrop'
-import { load, save } from '@/services/storage'
+import { flushSettings, load, save } from '@/services/storage'
 import {
   angRange, defaults, fit, hRange, pRange, wRange, type Geo,
 } from './geometry'
@@ -79,9 +79,6 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
   const [blur, setBlur] = useState<number | null>(() => load<number | null>(BLUR_KEY, null))
   const [vp, setVp] = useState(viewport)
   const box = useRef<HTMLDivElement>(null)
-  const writeTimer = useRef<number | undefined>(undefined)
-  const opTimer = useRef<number | undefined>(undefined)
-  const blurTimer = useRef<number | undefined>(undefined)
 
   // Áp giá trị đã lưu, kẹp về vùng hợp lệ của khung nhìn hiện tại.
   //
@@ -133,44 +130,19 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
     }
   }, [open])
 
-  useEffect(() => () => {
-    window.clearTimeout(writeTimer.current)
-    window.clearTimeout(opTimer.current)
-    window.clearTimeout(blurTimer.current)
-  }, [])
-
   const live: Geo = geo ? fit(geo, vp.w, vp.h) : currentFromCss()
 
   // Ghi sau khi kéo dừng 250ms. Kéo một lượt sinh một lần ghi, không phải hai
-  // trăm lần.
-  const commit = useCallback((next: Geo) => {
-    setGeo(next)
-    window.clearTimeout(writeTimer.current)
-    writeTimer.current = window.setTimeout(() => save(KEY, next), 250)
-  }, [])
-
-  const commitOp = useCallback((next: number) => {
-    setOp(next)
-    window.clearTimeout(opTimer.current)
-    opTimer.current = window.setTimeout(() => save(OP_KEY, next), 250)
-  }, [])
-
-  const commitBlur = useCallback((next: number) => {
-    setBlur(next)
-    window.clearTimeout(blurTimer.current)
-    blurTimer.current = window.setTimeout(() => save(BLUR_KEY, next), 250)
-  }, [])
+  // trăm lần. `save()` tự gom debounce; thả chuột gọi `flushSettings()` để
+  // gửi ngay không cần chờ.
+  const commit = useCallback((next: Geo) => { setGeo(next); save(KEY, next) }, [])
+  const commitOp = useCallback((next: number) => { setOp(next); save(OP_KEY, next) }, [])
+  const commitBlur = useCallback((next: number) => { setBlur(next); save(BLUR_KEY, next) }, [])
 
   const reset = useCallback(() => {
-    setGeo(null)
-    setOp(null)
-    setBlur(null)
-    window.clearTimeout(writeTimer.current)
-    window.clearTimeout(opTimer.current)
-    window.clearTimeout(blurTimer.current)
-    save(KEY, null)
-    save(OP_KEY, null)
-    save(BLUR_KEY, null)
+    setGeo(null); setOp(null); setBlur(null)
+    save(KEY, null); save(OP_KEY, null); save(BLUR_KEY, null)
+    flushSettings()
     clearCss()
   }, [])
 
@@ -205,16 +177,16 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
 
           <Row id="w" label="Rộng" unit="px"
                min={wLo} max={wHi} step={10} value={live.W} onChange={setW}
-               onSizing={onSizing} />
+               onSizing={onSizing} onRelease={flushSettings} />
           <Row id="h" label="Cao" unit="px"
                min={hLo} max={hHi} step={10} value={live.H} onChange={setH}
-               onSizing={onSizing} />
+               onSizing={onSizing} onRelease={flushSettings} />
           <Row id="p" label="Khoảng cách" unit="px"
                min={pLo} max={pHi} step={10} value={live.P} onChange={setP}
-               onSizing={onSizing} />
+               onSizing={onSizing} onRelease={flushSettings} />
           <Row id="a" label="Góc" unit="°"
                min={aLo} max={aHi} step={0.5} value={live.ANG} onChange={setAng}
-               onSizing={onSizing} />
+               onSizing={onSizing} onRelease={flushSettings} />
 
           {/* Vạch ngăn: bốn thanh trên ràng buộc lẫn nhau qua ba bất đẳng thức,
               thanh này thì không liên quan gì tới hình học. Xếp chung một khối
@@ -222,11 +194,11 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
           <div className="dial__sep" />
           <Row id="op" label="Trong suốt" unit="%"
                min={OP_MIN} max={100} step={5} value={op ?? 100} onChange={commitOp}
-               onSizing={onSizing} />
+               onSizing={onSizing} onRelease={flushSettings} />
 
           <Row id="blur" label="Làm mờ" unit="px"
                min={0} max={30} step={2} value={blur ?? BLUR_DEFAULT}
-               onChange={commitBlur} onSizing={onSizing} />
+               onChange={commitBlur} onSizing={onSizing} onRelease={flushSettings} />
 
           {/* Công tắc nền: vườn hoa chạy hay đứng yên. Không phải nút tắt —
               tắt hẳn thì panel trong suốt chẳng còn gì để nhìn xuyên qua. */}
@@ -281,9 +253,10 @@ interface RowProps {
   value: number
   onChange: (v: number) => void
   onSizing: (on: boolean) => void
+  onRelease: () => void
 }
 
-function Row({ id, label, unit, min, max, step, value, onChange, onSizing }: RowProps) {
+function Row({ id, label, unit, min, max, step, value, onChange, onSizing, onRelease }: RowProps) {
   // Giá trị hiển thị phải kẹp trong [min, max] hiện hành: khi người dùng đổi
   // một thanh khác, khoảng của thanh này co lại và giá trị cũ có thể rơi ra
   // ngoài. Không kẹp thì thumb dính vào mép mà số lại hiện giá trị khác.
@@ -298,8 +271,10 @@ function Row({ id, label, unit, min, max, step, value, onChange, onSizing }: Row
         id={`dial-${id}`} type="range"
         min={min} max={max} step={step} value={v} disabled={stuck}
         onPointerDown={() => onSizing(true)}
-        onPointerUp={() => onSizing(false)}
-        onPointerCancel={() => onSizing(false)}
+        onPointerUp={() => { onSizing(false); onRelease() }}
+        onPointerCancel={() => { onSizing(false); onRelease() }}
+        onKeyUp={onRelease}
+        onBlur={onRelease}
         onChange={(e) => onChange(Number(e.target.value))}
       />
       <span className="dial__px" aria-live="polite">{shown} {unit}</span>

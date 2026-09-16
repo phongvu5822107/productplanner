@@ -412,24 +412,6 @@ class TestTruyCapDuoc(unittest.TestCase):
         self.assertEqual(bad, [], f"nút chỉ có icon mà thiếu nhãn: {bad}")
 
 
-class TestLuuTruCucBo(unittest.TestCase):
-    def test_localStorage_luon_boc_try_catch(self):
-        """Trình duyệt chế độ riêng tư ném ngay ở lúc ĐỌC, không chỉ lúc ghi."""
-        bad = [p.name for p in CODE
-               if p.name != "storage.ts" and "localStorage" in strip_comments(read(p))]
-        self.assertEqual(bad, [], f"dùng localStorage ngoài storage.ts: {bad}")
-        src = read(SRC / "services" / "storage.ts")
-        self.assertEqual(src.count("try {"), 2, "cả đọc và ghi đều phải bọc try/catch")
-
-    def test_chi_luu_dung_mot_khoa(self):
-        """Bỏ bảng 55 cột thì cũng bỏ luôn bốn khoá ghi nhớ của nó."""
-        keys = set()
-        for path in CODE:
-            keys |= set(re.findall(
-                r"""(?:load|save)\s*(?:<[^>]*>)?\s*\(\s*['"](\w+)['"]""", read(path)))
-        self.assertEqual(keys, {"theme"}, f"khoá ngoài dự kiến: {sorted(keys)}")
-
-
 class TestCauHinhBuild(unittest.TestCase):
     def test_build_ra_dung_thu_muc_server_phuc_vu(self):
         self.assertIn("outDir: '../web'", read(FE / "vite.config.ts"))
@@ -501,6 +483,17 @@ class TestCuaSoRieng(unittest.TestCase):
         port = re.search(r"^PORT\s*=\s*(\d+)", src, re.M).group(1)
         vite = read(FE / "vite.config.ts")
         self.assertIn(f"http://127.0.0.1:{port}", vite)
+
+    def test_frontend_khong_con_localstorage(self):
+        # strip_comments: geometry.ts và storage.ts nhắc tới localStorage trong
+        # chú thích để giải thích vì sao KHÔNG dùng nó nữa.
+        bad = [str(p) for p in SRC.rglob("*.ts*")
+               if "test" not in p.parts and "localStorage" in strip_comments(read(p))]
+        self.assertEqual(bad, [])
+
+    def test_index_html_co_marker_setting(self):
+        self.assertIn('name="pp-settings"', read(FE / "index.html"))
+        self.assertIn('name="pp-settings"', read(ROOT / "web" / "index.html"))
 
 
 if __name__ == "__main__":

@@ -36,7 +36,7 @@ export function getBgMode(): BgMode {
 
 export function setBgMode(next: BgMode): void {
   mode = next
-  save(KEY, next)
+  save(KEY, next, { flush: true })
   for (const fn of listeners) fn()
 }
 

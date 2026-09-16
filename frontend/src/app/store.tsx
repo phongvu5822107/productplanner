@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import { api, ApiError } from '@/services/api'
-import { load, save } from '@/services/storage'
+import { hasInitialSettings, load, onSettingsSaveError, save, seedSettings } from '@/services/storage'
 import type { Facets, Meta, Overview, Status, Theme } from '@/services/types'
 
 export interface Toast {
@@ -76,7 +76,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const setTheme = useCallback((t: Theme) => {
     setThemeState(t)
-    save('theme', t)
+    save('theme', t, { flush: true })
   }, [])
 
   const pushToast = useCallback((t: Omit<Toast, 'id'>) => {
@@ -90,12 +90,33 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setToasts((list) => list.filter((x) => x.id !== id))
   }, [])
 
+  useEffect(() => {
+    onSettingsSaveError((detail) =>
+      pushToast({ text: 'Không lưu được setting', tone: 'warn', detail }))
+    return () => onSettingsSaveError(null)
+  }, [pushToast])
+
   // -- boot: bốn lời gọi song song ------------------------------------------
   useEffect(() => {
     let alive = true
     setBooting(true)
     setBootError(null)
-    Promise.all([api.meta(), api.status(), api.facets(), api.overview()])
+    const boot = async () => {
+      // Không có __ppSettings nghĩa là trang do Vite dev phục vụ, không phải
+      // server Python — nạp setting qua API trước khi render. Bản chạy thật
+      // không đi đường này.
+      if (!hasInitialSettings()) {
+        try {
+          const { values } = await api.uiSettings()
+          seedSettings(values)
+          setThemeState(load<Theme>('theme', 'light'))
+        } catch {
+          seedSettings({})
+        }
+      }
+      return Promise.all([api.meta(), api.status(), api.facets(), api.overview()])
+    }
+    boot()
       .then(([m, s, f, o]) => {
         if (!alive) return
         setMeta(m); setStatus(s); setFacets(f); setOverview(o)
