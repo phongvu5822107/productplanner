@@ -866,6 +866,15 @@ describe('Lưu setting phía server', () => {
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe('dark'))
   })
 
+  it('không có __ppSettings (dev) thì nền động/tĩnh cũng được nạp', async () => {
+    seedSettings(null)
+    srv.setUiSettings({ 'ui.bgMode': 'image' })
+    await boot()
+    await waitFor(() =>
+      expect(document.querySelector('.bg__media')?.tagName).toBe('IMG'))
+    expect(srv.names()).not.toContain('ui_settings_set')
+  })
+
   it('đang kéo thì gom, 250ms sau gửi một lần', async () => {
     const user = await boot()
     await user.click(screen.getByRole('button', { name: /Chỉnh hình học khung/ }))

@@ -34,6 +34,17 @@ export function getBgMode(): BgMode {
   return mode
 }
 
+/** Đọc lại `mode` từ storage sau khi `store.tsx` seed setting từ API (đường
+ *  dev, không có `window.__ppSettings`) — `mode` ở trên chỉ được tính MỘT
+ *  LẦN lúc module nạp, lúc đó `mem` còn rỗng. Chỉ dùng cho đường dev sau khi
+ *  seed từ API; bản chạy thật không cần, vì `__ppSettings` đã có trước khi
+ *  module này chạy lần đầu. KHÔNG gọi `save` — đây là đọc lại, không phải
+ *  người dùng đổi ý. */
+export function reloadBgMode(): void {
+  mode = load<BgMode>(KEY, 'video') === 'image' ? 'image' : 'video'
+  for (const fn of listeners) fn()
+}
+
 export function setBgMode(next: BgMode): void {
   mode = next
   save(KEY, next, { flush: true })
