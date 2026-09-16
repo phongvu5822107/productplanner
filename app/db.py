@@ -174,6 +174,15 @@ DEFAULT_SETTINGS = {
     "db_version": str(SCHEMA_VERSION),
 }
 
+# Năm cột được nâng từ extra lên cột lõi ở bản v2. Bản code cũ (chưa biết
+# 5 cột này) VẪN mở được một DB v2 — nó tạo lại cell_changes và ghi ngược 5
+# giá trị vào extra, để 5 cột đứng yên (không NULL nhưng lệch). Lần mở kế bằng
+# code mới phải điền lại 5 cột này bất cứ khi nào thấy dấu vết code cũ từng
+# chạm vào (cell_changes tồn tại), không chỉ khi chúng "thiếu" hẳn — xem
+# migrate().
+_COT_GIA_TU_EXTRA = ["pct_ship", "pct_sales_staff", "pct_marketing",
+                     "pct_other", "list_factor"]
+
 
 def has_fts5(conn):
     """SQLite trên máy có bật FTS5 không.
@@ -319,9 +328,14 @@ def _vacuum(conn):
     đây chỉ là dọn dẹp thêm (thu hồi khoảng trống của cell_changes vừa xoá).
     Thất bại (ổ đĩa tạm thời bận, file đang bị khoá...) thì báo ra stderr và
     bỏ qua — init() sẽ thử lại ở lần mở sau nếu freelist vẫn còn lớn.
+
+    VACUUM ở chế độ WAL ghi trang mới vào -wal, không thu nhỏ file .db ngay —
+    phải checkpoint(TRUNCATE) ngay sau đó thì file mới thật sự nhỏ lại, và
+    file -wal mới về lại kích thước gần 0 thay vì phình to bằng cả DB.
     """
     try:
         conn.execute("VACUUM")
+        conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     except sqlite3.OperationalError as exc:
         print(f"Cảnh báo: VACUUM thất bại, bỏ qua ({exc}).", file=sys.stderr)
 
@@ -341,6 +355,10 @@ def migrate(conn):
     """Nâng cấp DB bản cũ. Một chiều: xoá cell_changes, thêm cột lõi còn thiếu,
     điền từ extra, ghi db_version. Trả về True nếu có làm gì.
 
+    db_version lớn hơn SCHEMA_VERSION nghĩa là DB do một bản code MỚI HƠN ghi
+    ra — chạy tiếp sẽ âm thầm hạ cấp nó. Từ chối thẳng bằng RuntimeError,
+    trước cả BEGIN, không đụng gì tới DB.
+
     DROP TABLE và ALTER TABLE tự commit ngay lập tức nếu không có transaction
     tường minh (Python sqlite3, chế độ điều khiển transaction mặc định) — đã
     xác nhận trên Python 3.11.15/SQLite tại đây. Bọc cả DROP, ALTER và điền dữ
@@ -353,11 +371,28 @@ def migrate(conn):
 
     Xoá lịch sử cũ là quyết định có chủ đích: 617 nghìn dòng trong đó phần
     lớn là cột công thức, và người dùng đã chọn bắt đầu lại.
+
+    co_cu=True (còn bảng cell_changes) không chỉ có nghĩa "DB chưa từng nâng
+    cấp" — nó cũng là dấu vết bản code CŨ vừa mở một DB đã nâng cấp: code cũ
+    không biết 5 cột mới, tạo lại cell_changes và ghi ngược giá trị vào
+    extra, để 5 cột đứng yên (lệch, không đồng bộ với extra vừa ghi). Vì vậy
+    hễ co_cu là điền lại cả 5 cột từ extra, không chỉ những cột đang "thiếu"
+    hẳn — xem _COT_GIA_TU_EXTRA.
     """
+    phien_ban_raw = get_setting(conn, "db_version")
+    try:
+        phien_ban = int(phien_ban_raw)
+    except (TypeError, ValueError):
+        phien_ban = 1  # thiếu hoặc rác — coi như DB cũ nhất, an toàn hơn coi như mới nhất
+    if phien_ban > SCHEMA_VERSION:
+        raise RuntimeError(
+            f"DB phiên bản {phien_ban} mới hơn bản code này ({SCHEMA_VERSION}) "
+            "— cập nhật Product Planner")
+
     co_cu = _co_bang(conn, "cell_changes")
     hien_co = {r[1] for r in conn.execute("PRAGMA table_info(products)")}
     thieu = [c.key for c in C.CORE if c.key != "model" and c.key not in hien_co]
-    chua_dung_ban = get_setting(conn, "db_version") != str(SCHEMA_VERSION)
+    chua_dung_ban = phien_ban < SCHEMA_VERSION
     if not co_cu and not thieu and not chua_dung_ban:
         return False
 
@@ -367,8 +402,14 @@ def migrate(conn):
             conn.execute("DROP TABLE cell_changes")
         for key in thieu:
             conn.execute(f'ALTER TABLE products ADD COLUMN "{key}" {_SQL_TYPE[C.CORE_BY_KEY[key].kind]}')
-        if thieu:
-            _dien_cot_tu_extra(conn, thieu)
+        # co_cu=True là dấu vết bản code cũ từng chạm vào DB này (xem
+        # _COT_GIA_TU_EXTRA ở trên) — điền lại cả 5 cột dù không cột nào
+        # "thiếu". _dien_cot_tu_extra tự bỏ qua dòng không có gì để điền nên
+        # gọi thêm lần nữa (khi khoá đã trùng với `thieu`) không hại gì.
+        khoa_can_dien = list(dict.fromkeys(
+            thieu + (_COT_GIA_TU_EXTRA if co_cu else [])))
+        if khoa_can_dien:
+            _dien_cot_tu_extra(conn, khoa_can_dien)
         set_setting(conn, "db_version", str(SCHEMA_VERSION))
         conn.commit()
     except Exception:

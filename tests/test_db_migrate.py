@@ -110,6 +110,11 @@ class TestNangCap(unittest.TestCase):
 
     def test_vacuum_thu_nho_file(self):
         conn = db.open_db(self.path)
+        # VACUUM ở chế độ WAL không thu nhỏ .db ngay nếu không checkpoint —
+        # kiểm ngay khi conn còn mở, trước khi đóng tự động checkpoint hộ.
+        wal = Path(str(self.path) + "-wal")
+        if wal.exists():
+            self.assertLessEqual(wal.stat().st_size, 1 << 20)
         conn.close()
         self.assertLess(self.path.stat().st_size, self.size_v1 // 2)
 
@@ -152,6 +157,32 @@ class TestNangCap(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_ban_cu_ghi_nguoc_roi_mo_lai_van_dien_du(self):
+        """Bản code cũ mở được một DB v2: nó không biết 5 cột mới, tạo lại
+        cell_changes và ghi ngược 5 giá trị vào extra, để cột NULL rồi hạ
+        db_version về '1'. Lần mở kế bằng code mới phải dọn cell_changes VÀ
+        điền lại 5 cột dù chúng không 'thiếu' — cột đã có sẵn, chỉ là rỗng."""
+        db.open_db(self.path).close()
+
+        conn = db.connect(self.path)
+        conn.execute("CREATE TABLE cell_changes(id INTEGER PRIMARY KEY)")
+        conn.execute(
+            "UPDATE products SET pct_ship=NULL, extra=? WHERE model_norm='ABC-100'",
+            (json.dumps(EXTRA_V1, ensure_ascii=False),))
+        conn.execute("UPDATE settings SET value='1' WHERE key='db_version'")
+        conn.commit()
+        conn.close()
+
+        conn = db.open_db(self.path)
+        try:
+            self.assertNotIn("cell_changes", self._bang(conn))
+            row = conn.execute(
+                "SELECT * FROM products WHERE model_norm='ABC-100'").fetchone()
+            self.assertEqual(row["pct_ship"], 0.005)
+            self.assertEqual(json.loads(row["extra"]), {"SO T1": "5"})
+        finally:
+            conn.close()
+
     def test_hong_giua_chung_thi_lan_mo_sau_lam_not(self):
         """migrate() phải nguyên tử: hỏng giữa chừng (ở đây giả bằng C.coerce
         ném lỗi trong lúc điền cột từ extra) không được để lại DB nửa vời —
@@ -189,6 +220,25 @@ class TestNangCap(unittest.TestCase):
             self.assertEqual(db.get_setting(conn, "db_version"), "2")
         finally:
             conn.close()
+
+    def test_db_phien_ban_moi_hon_thi_tu_choi(self):
+        """migrate() so chuỗi db_version trước đây coi MỌI khác biệt (kể cả
+        MỚI hơn) là 'chưa đúng bản', rồi ghi đè db_version về SCHEMA_VERSION —
+        tức là tự hạ cấp một DB tương lai. Phải từ chối thẳng, không đụng gì."""
+        conn = db.open_db(self.path)
+        db.set_setting(conn, "db_version", "99")
+        conn.commit()
+        conn.close()
+
+        with self.assertRaises(RuntimeError):
+            db.open_db(self.path)
+
+        kiem = db.connect(self.path)
+        try:
+            self.assertEqual(db.get_setting(kiem, "db_version"), "99")
+            self.assertIn("changes", self._bang(kiem))
+        finally:
+            kiem.close()
 
     def test_fts5_co_san_tu_truoc_khong_hong_sau_migrate(self):
         """Biến thể fixture thứ hai: một DB v1 thật đã bật FTS5 từ trước (đây
