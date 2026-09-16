@@ -345,7 +345,11 @@ def _apply(conn, run_id, header_map, data_rows):
                     _log(conn, run_id, KIND_VALUE, sku_id=sku_id, model_norm=model_norm,
                          field=col.key, label=col.label, old=before, new=after)
                     counts["cells_changed"] += 1
-        counts["rows_changed"] += 1
+        if not returned:
+            # SKU quay lại đã được đếm vào rows_new ở trên (đúng khối "Quay lại
+            # = ghi như thêm mới") — đếm thêm vào rows_changed ở đây sẽ đếm nó
+            # hai lần trong cùng một lần chạy.
+            counts["rows_changed"] += 1
         _update(conn, run_id, sku_id, current, extra_text, digest, excel_row)
 
     gone = [r for norm, r in existing.items()
@@ -409,15 +413,28 @@ def _save_params(conn, run_id, params, header_map, counts):
         "SELECT key, value FROM settings WHERE key LIKE ?", (prefix + "%",))}
     da_co_tham_so = bool(cu)
 
-    def chuoi(v):
+    def _chuan(v):
+        """Chuẩn hoá một giá trị dòng 2 về chuỗi để so hai lần clone.
+
+        bool phải xử lý TRƯỚC coerce: bool là subclass của int nên
+        coerce(True, "num") ép thành 1.0, trong khi settings lưu lại đúng
+        chuỗi "True" (set_setting luôn str() giá trị) — so lệch nhau sinh một
+        dòng PARAM giả mỗi lần clone dù ô không hề đổi. Gặp lại chuỗi
+        "True"/"False" (đọc từ settings ở lần trước) thì giữ nguyên, không cho
+        coerce hiểu nhầm thành số.
+        """
         if v is None:
             return None
+        if isinstance(v, bool):
+            return str(v)
+        if isinstance(v, str) and v in ("True", "False"):
+            return v
         n = C.coerce(v, "num")
         return to_text(n, "num") if n is not None else str(v)
 
     for idx in sorted(set(cu) | set(params)):
-        truoc = chuoi(cu.get(idx))
-        sau = chuoi(params.get(idx))
+        truoc = _chuan(cu.get(idx))
+        sau = _chuan(params.get(idx))
         if da_co_tham_so and truoc != sau:
             _log(conn, run_id, KIND_PARAM, field=str(idx),
                  label=header_map.headers.get(idx), old=truoc, new=sau)

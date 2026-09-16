@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app import clone, db  # noqa: E402
-from tests.helpers import make_workbook, sku  # noqa: E402
+from tests.helpers import make_workbook, perm_headers, sku  # noqa: E402
 
 
 class CloneCase(unittest.TestCase):
@@ -87,12 +87,27 @@ class TestPhatHienThayDoi(CloneCase):
         self.assertEqual((r["rows_changed"], r["cells_changed"]), (1, 1))
 
     def test_sua_cot_khong_theo_doi_cap_nhat_nhung_khong_log(self):
-        """Giá List là công thức. Gương vẫn phải đúng, log thì không."""
-        make_workbook(self.xlsx, [sku("ABC-100", **{"Giá List": 1000})])
+        """Mô tả không nằm trong TRACKED_KEYS. Gương vẫn phải đúng, log thì không."""
+        make_workbook(self.xlsx, [sku("ABC-100", **{"Mô tả": "Aptomat 100A"})])
         self.run_clone()
-        make_workbook(self.xlsx, [sku("ABC-100", **{"Giá List": 1200})])
+        make_workbook(self.xlsx, [sku("ABC-100", **{"Mô tả": "Aptomat 125A"})])
         r = self.run_clone()
-        self.assertEqual(self.product("ABC-100")["list_price"], 1200)
+        self.assertEqual(self.product("ABC-100")["description"], "Aptomat 125A")
+        self.assertEqual(self.changes(r["run_id"]), [])
+        self.assertEqual((r["rows_changed"], r["cells_changed"]), (1, 0))
+
+    def test_sua_cot_phan_quyen_khong_theo_doi_cap_nhat_nhung_khong_log(self):
+        """TBP là số nhưng thuộc khối lợi nhuận phân quyền, không nằm trong
+        TRACKED_KEYS — cùng một quy tắc như Mô tả, chỉ khác kiểu số."""
+        make_workbook(self.xlsx, [sku("ABC-100", **{"TBP": 1000})],
+                      extra_headers=perm_headers(41, 49))
+        self.run_clone()
+        make_workbook(self.xlsx, [sku("ABC-100", **{"TBP": 2000})],
+                      extra_headers=perm_headers(41, 49))
+        r = self.run_clone()
+        # make_workbook ánh xạ nhãn -> cột bằng dict thường; "TBP" trùng tên ở
+        # cả hai khối nên nhãn sau (khối Đại Lý, cột 49) thắng khi ghi giá trị.
+        self.assertEqual(self.product("ABC-100")["profit_dealer_tbp"], 2000)
         self.assertEqual(self.changes(r["run_id"]), [])
         self.assertEqual((r["rows_changed"], r["cells_changed"]), (1, 0))
 
@@ -183,6 +198,9 @@ class TestVongDoiSku(CloneCase):
         self.assertEqual(self.product("XYZ-200")["is_present"], 1)
         self.assertEqual(self.product("XYZ-200")["sku_id"], truoc)
         self.assertEqual((r["rows_new"], r["rows_returned"]), (1, 0))
+        self.assertEqual(r["rows_changed"], 0,
+                         "SKU quay lại được ghi qua nhánh rows_new, không được "
+                         "đếm thêm vào rows_changed")
         logs = self.changes(r["run_id"])
         self.assertEqual([x["kind"] for x in logs], ["MODEL_ADDED"])
 
@@ -256,6 +274,17 @@ class TestThamSoDong2(CloneCase):
         self._wb([sku("ABC-100", **{"FOB": 1})], {"W": 26500.0})
         r = self.run_clone()
         self.assertEqual([x["kind"] for x in self.changes(r["run_id"])], ["VALUE"])
+
+    def test_tham_so_bool_khong_sinh_param_gia(self):
+        """Ô dòng 2 có thể là boolean (checkbox). coerce(True, "num") ép
+        thành 1.0 trong khi settings lưu lại đúng chuỗi "True" — so hai bên
+        lệch nhau và sinh một dòng PARAM giả mỗi lần clone dù giá trị không
+        hề đổi."""
+        self._wb([sku("ABC-100")], {"W": True})
+        self.run_clone()
+        self._wb([sku("ABC-100")], {"W": True})
+        r = self.run_clone(force=True)
+        self.assertEqual([x["kind"] for x in self.changes(r["run_id"])], [])
 
     def test_save_params_khong_commit_rieng(self):
         """_finish_run là điểm commit duy nhất (nguyên tắc 4). _save_params đổi

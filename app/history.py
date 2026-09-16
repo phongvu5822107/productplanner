@@ -72,6 +72,14 @@ def value_at(conn, model_norm, column_key, run_id):
     Tìm thay đổi đầu tiên của ô đó SAU run_id; giá trị cũ của nó chính là giá
     trị đang có tại run_id. Không có thay đổi nào sau đó nghĩa là giá trị hiện
     tại vẫn đúng.
+
+    Một SKU từng rời khỏi Excel rồi quay lại là một trường hợp KHÔNG dựng lại
+    được: lúc quay lại, clone.py chỉ ghi một dòng MODEL_ADDED (xem "Quay lại =
+    ghi như thêm mới" trong _apply), không ghi VALUE cho từng cột dù giá trị
+    đã đổi trong lúc SKU vắng mặt — nên hàm này không có dấu vết nào để tua
+    ngược qua khoảng đó. Với một run_id nằm TRƯỚC lần quay lại, hàm vẫn trả về
+    giá trị SAU khi quay lại (giá trị hiện tại, nếu không còn thay đổi nào kể
+    từ đó), chứ không phải giá trị thật sự có tại thời điểm run_id.
     """
     row = conn.execute("SELECT sku_id FROM products WHERE model_norm=?",
                        (model_norm,)).fetchone()
