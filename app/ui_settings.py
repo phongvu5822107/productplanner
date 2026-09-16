@@ -104,6 +104,8 @@ def apply(conn, values, *, allow_window=False):
         raise ValueError("values phải là dict")
     checked = {}
     for key, value in values.items():
+        if key not in ALL_KEYS:
+            raise ValueError(f"Khoá setting không hợp lệ: {key!r}")
         if key == WINDOW_KEY and not allow_window:
             raise ValueError("ui.window chỉ do ứng dụng ghi")
         checked[key] = None if value is None else validate(key, value)

@@ -98,6 +98,20 @@ class TestDocGhi(unittest.TestCase):
         self.conn.commit()
         self.assertEqual(U.read_all(self.conn), {})
 
+    def test_xoa_khoa_la_bi_tu_choi_va_khong_dung_setting_khac(self):
+        db.set_setting(self.conn, "source_path", "C:/x.xlsx")
+        self.conn.commit()
+        with self.assertRaises(ValueError):
+            U.apply(self.conn, {"source_path": None})
+        self.assertEqual(db.get_setting(self.conn, "source_path"), "C:/x.xlsx")
+
+    def test_xoa_window_tu_api_bi_tu_choi(self):
+        win = {"x": 0, "y": 0, "width": 1600, "height": 900, "maximized": False}
+        U.apply(self.conn, {"ui.window": win}, allow_window=True)
+        with self.assertRaises(ValueError):
+            U.apply(self.conn, {"ui.window": None})
+        self.assertEqual(U.apply(self.conn, {"ui.window": None}, allow_window=True), {})
+
 
 if __name__ == "__main__":
     unittest.main()
