@@ -1,6 +1,11 @@
 # Cửa sổ riêng và lưu setting
 
-Ngày 16/09/2026. Trạng thái: đã duyệt thiết kế trong hội thoại, chờ duyệt tài liệu.
+Ngày 16/09/2026. Trạng thái: đã duyệt.
+
+**Sửa đổi r2 (cùng ngày), sau lần rà lại:** bỏ đường lấy setting đang chờ bằng
+`evaluate_js` lúc đóng (dễ kẹt luồng giao diện) — thay bằng gửi ngay khi thả
+chuột; nhúng setting vào `index.html` thay vì boot chờ API; sửa cách theo dõi
+phóng to; thêm khoá DB, thông báo server treo, DevTools cho `chay.py`.
 
 ---
 
@@ -19,6 +24,8 @@ Tool mở giao diện bằng trình duyệt mặc định. Ba hệ quả:
 
 Ngoài ra thanh trượt ghi localStorage sau 250ms, không có handler lúc đóng, và
 bộ đếm giờ bị huỷ khi unmount — đóng ngay sau khi kéo là mất giá trị cuối.
+Mọi thanh trượt đều có sự kiện `change` bắn đúng lúc thả chuột; không dùng nó
+là tự tạo ra một khoảng trống 250ms không cần thiết.
 
 ## 2. Phạm vi
 
@@ -28,7 +35,8 @@ bộ đếm giờ bị huỷ khi unmount — đóng ngay sau khi kéo là mất 
 - Cổng cố định 8760. Chỉ một app chạy; mở lần hai thì đưa cửa sổ cũ lên trước.
 - Setting giao diện lưu trong SQLite thay vì localStorage.
 - Nhớ kích thước, vị trí, trạng thái phóng to của cửa sổ.
-- `chay.py` mở cùng cửa sổ riêng, kèm console.
+- `chay.py` mở cùng cửa sổ riêng, kèm console và DevTools
+  (`webview.start(debug=True)`) — thay cho DevTools của trình duyệt đã mất.
 
 **Không làm:**
 
@@ -80,14 +88,23 @@ Module mới `app/desktop.py`. `ProductPlanner.pyw` và `chay.py` cùng gọi
 | `focus` | `{"ok": true}` | `restore()` + `show()`, bật tắt nhanh `on_top` để Windows chịu đưa cửa sổ lên. Không có cửa sổ (chạy test, `npm run dev`) thì no-op |
 
 `focus` gọi vào cửa sổ qua một hook do `desktop.py` đăng ký với `server.py`.
-`server.py` không import pywebview.
+`server.py` không import pywebview. Hook chạy trên luồng của server; pywebview
+tự chuyển lời gọi sang luồng giao diện, không cần làm gì thêm.
 
 ### 4.2 `server.py`
 
 - Bỏ `free_port()` và `webbrowser`. Cổng cố định `PORT = 8760`.
 - `serve()` tách thành hai phần: dựng server (trả về đối tượng để dừng được) và
   chạy vòng lặp. `desktop.py` chạy vòng lặp trong luồng nền và gọi
-  `shutdown()` khi cửa sổ đóng.
+  `shutdown()` rồi `server_close()` khi cửa sổ đóng. `server_close()` của
+  `ThreadingHTTPServer` chờ các request đang dở xong — đây là điều kiện để lần
+  ghi setting cuối cùng (5.4) không bị cắt ngang.
+- Phục vụ `index.html`: thay marker `<!--pp-settings-->` bằng
+  `<script>window.__ppSettings = {…}</script>` chứa các khoá `ui.*` hiện có
+  (5.3). `index.html` đã là `no-store` nên không có chuyện dính bản cũ.
+- Mở ra một hàm `run_locked(fn)` để `desktop.py` ghi DB qua đúng Lock mà mọi
+  lời gọi API đang dùng. Server giữ một connection `same_thread=False`; hai
+  luồng cùng chạm nó mà không qua Lock là hỏng.
 - Proxy của Vite (`frontend/vite.config.ts`) đã trỏ 8760 — giữ nguyên.
 
 ### 4.3 Lỗi khởi động
@@ -97,6 +114,7 @@ Module mới `app/desktop.py`. `ProductPlanner.pyw` và `chay.py` cùng gọi
 | `import webview` thất bại | Hộp thông báo: "Thiếu thư viện pywebview. Cài bằng: `pip install -r requirements.txt`" |
 | `webview.start()` ném lỗi khi dựng cửa sổ (thường là thiếu WebView2 Runtime) | Hộp thông báo kèm nội dung lỗi và link tải WebView2 của Microsoft, tắt server, thoát mã 2 |
 | Cổng 8760 bị chương trình lạ chiếm | Hộp thông báo nêu rõ cổng, thoát mã 2 |
+| Dò instance bị timeout (server cũ treo) | Hộp thông báo: "Product Planner cũ có thể đang treo — tắt `pythonw.exe` trong Task Manager rồi mở lại", thoát mã 2 |
 
 Hộp thông báo dùng `ctypes.windll.user32.MessageBoxW` — có sẵn, không thêm
 thư viện, và hoạt động cả khi pywebview không import được.
@@ -135,40 +153,54 @@ và cho đường ghi trực tiếp lúc đóng cửa sổ (5.4).
 
 `services/storage.ts` giữ chữ ký `load(key, fallback)` và `save(key, value)`.
 
-- **Boot:** `store.tsx` gọi `ui_settings` song song với `meta`/`status`/
-  `facets`/`overview`, và **chờ có kết quả mới render**. Kết quả nạp vào một
-  Map trong bộ nhớ; `load()` đọc Map đó, đồng bộ như trước.
-- **`Backdrop.tsx`** đang đọc `bgMode` ở cấp module, lúc import — trước khi có
-  dữ liệu. Chuyển sang đọc khi Map đã nạp.
-- **`save()`:** cập nhật Map ngay, đưa khoá vào hàng chờ, gửi `ui_settings_set`
-  sau 250ms kể từ lần `save` cuối. Ba bộ đếm giờ riêng trong `SizeDial.tsx` bị
-  bỏ — debounce gom về một chỗ.
-- **`window.__ppTakePending()`:** trả object các khoá đang chờ và xoá hàng chờ.
+- **Nạp:** `storage.ts` đọc `window.__ppSettings` (do server nhúng vào
+  `index.html`, mục 4.2) vào một Map ngay lúc module được import. `load()` đọc
+  Map đó — đồng bộ, y như đọc localStorage hiện nay. Không có bước chờ, không
+  nháy nền sáng một nhịp với người dùng Sumi, và `Backdrop.tsx` (đọc `bgMode` ở
+  cấp module) không phải sửa.
+- **`npm run dev`:** Vite phục vụ `index.html` nên không có nhúng. Khi
+  `window.__ppSettings` không tồn tại, `store.tsx` fetch `ui_settings` lúc boot
+  và nạp vào Map trước khi render. Nháy một nhịp trong dev là chấp nhận được;
+  bản chạy thật không đi đường này.
+- **`save(key, value)`** cập nhật Map ngay, rồi gửi `ui_settings_set`:
+  - `flush: true` → gửi ngay. Dùng cho theme, nền động/tĩnh, nút Mặc định, và
+    sự kiện `change` của mọi thanh trượt (bắn đúng lúc thả chuột).
+  - mặc định → gom, gửi sau 250ms kể từ lần `save` cuối. Dùng cho sự kiện
+    `input` của thanh trượt (đang kéo). Ba bộ đếm giờ riêng trong
+    `SizeDial.tsx` bị bỏ — debounce gom về một chỗ.
+  - Một `flush` gửi cả những khoá đang chờ trong hàng, không chỉ khoá vừa ghi.
 - Không còn lời gọi `localStorage` nào trong `frontend/src`.
 
-Lỗi `ui_settings` lúc boot: không chặn app. Dùng giá trị mặc định và hiện toast
-cảnh báo — mất setting tệ hơn nhiều so với không mở được app.
+Lỗi mạng khi `ui_settings_set`: hiện toast một lần, giữ giá trị trong Map để
+giao diện vẫn đúng trong phiên. Lỗi fetch lúc boot (chỉ dev): dùng mặc định,
+không chặn app.
 
 ### 5.4 Đóng cửa sổ
 
 ```
-closing
-  → pending = window.evaluate_js("window.__ppTakePending()")   (tối đa 1 giây)
-  → ui_settings.apply(conn, pending)   ghi thẳng DB, không qua HTTP
-  → ghi ui.window
+closing → ghi ui.window qua run_locked()
+closed  → server.shutdown() → server.server_close() (chờ request dở xong) → đóng DB
 ```
 
-Ghi thẳng DB chứ không để JS gửi HTTP: server sắp tắt, request có thể tới sau
-khi luồng server đã dừng.
+Python **không** hỏi ngược JS lúc đóng. Bản r1 định gọi `evaluate_js` trong
+`closing` để lấy phần đang chờ 250ms; bỏ vì `closing` chạy trên luồng giao diện
+WinForms, còn `evaluate_js` đứng chờ một kết quả cần chính luồng đó để trả về —
+kẹt, và timeout chỉ biến "kẹt" thành "mất setting". Với `flush` khi thả chuột
+(5.3), khoảng trống còn lại chỉ bằng một request localhost đang bay, và
+`server_close()` chờ nó xong. Đủ.
 
-`evaluate_js` lỗi hoặc quá 1 giây → bỏ qua phần đang chờ, vẫn ghi `ui.window`,
-vẫn đóng. Lưu setting không bao giờ chặn việc đóng app.
+Lưu `ui.window` không bao giờ chặn việc đóng: handler `closing` không trả về
+`False`, mọi lỗi ghi DB được nuốt và ghi ra stderr.
 
 ### 5.5 Hình học cửa sổ
 
-- Bộ theo dõi nghe `resized`, `moved`, `maximized`, `restored`. Chỉ cập nhật
-  `x, y, width, height` khi cửa sổ **không** phóng to — để lúc bỏ phóng to ở
-  lần mở sau, cửa sổ về đúng cỡ thường cũ.
+- Bộ theo dõi nghe `resized`, `moved`, `maximized`, `restored`, giữ hai bộ giá
+  trị `normal` và `prev`. Mỗi `resized`/`moved` khi không phóng to:
+  `prev = normal; normal = mới`. `maximized`: `normal = prev` — vì `resized` có
+  thể bắn **trước** `maximized`, và không lùi lại thì cỡ phóng to bị ghi nhầm
+  thành cỡ thường. `restored`: tắt cờ.
+- Lúc đóng: không phóng to → đọc thẳng `x, y, width, height` của cửa sổ (nguồn
+  chắc nhất); đang phóng to → dùng `normal` đã theo dõi, `maximized: true`.
 - Lúc mở: vị trí đã lưu hợp lệ khi hình chữ nhật cửa sổ giao với ít nhất một
   màn hình trong `webview.screens` một vùng tối thiểu 100×100px. Không hợp lệ
   (màn ngoài đã rút) → 1600×900 căn giữa màn hình chính. `maximized` vẫn áp.
@@ -192,25 +224,37 @@ hình qua tham số — test được không cần pywebview.
 
 - dò app đang chạy trên server giả ở cổng tạm: Product Planner → focus rồi
   thoát; cổng trống → khởi động; chương trình lạ (HTML, 404) → báo lỗi;
+  không phản hồi → thông báo server treo;
 - hàm kiểm tra vị trí cửa sổ với danh sách màn hình giả;
-- bộ theo dõi hình học: resize khi phóng to không ghi đè cỡ thường;
-- luồng đóng: `evaluate_js` giả trả pending / ném lỗi / quá giờ → DB ghi đúng,
-  hàm đóng luôn trả về.
+- bộ theo dõi hình học: `resized` rồi `maximized` không ghi đè cỡ thường;
+  lúc đóng khi không phóng to đọc thẳng cửa sổ;
+- `closing` với DB lỗi vẫn trả về, không trả `False`.
+
+`tests/test_server.py` (thêm):
+
+- `index.html` phục vụ ra có `window.__ppSettings` đúng nội dung `ui.*`; file
+  khác không bị đụng;
+- `server_close()` chờ request đang dở xong: một request `ui_settings_set`
+  chậm được gửi, gọi shutdown ngay, giá trị vẫn vào DB.
 
 Quét mã nguồn (thêm vào `test_giao_dien.py`):
 
 - `frontend/src` không còn `localStorage`;
+- `frontend/index.html` có marker `<!--pp-settings-->`;
 - `app/server.py` không còn `webbrowser` hay `free_port`;
 - cổng trong `server.py` khớp proxy trong `vite.config.ts`;
 - `requirements.txt` có `openpyxl` và `pywebview`.
 
 ### 6.2 Vitest
 
-- boot chờ `ui_settings`, áp đúng theme, hình học, trong suốt, làm mờ, nền;
-- `save()` gom nhiều thay đổi thành một lần gửi sau 250ms;
-- `__ppTakePending()` trả đúng pending rồi xoá hàng chờ;
+- có `window.__ppSettings` → áp đúng theme, hình học, trong suốt, làm mờ, nền
+  ngay từ lần render đầu, không gọi `ui_settings`;
+- không có `__ppSettings` → boot fetch `ui_settings` rồi mới render;
+- kéo thanh trượt (`input` liên tiếp) → một lần gửi sau 250ms; thả chuột
+  (`change`) → gửi ngay, kèm cả khoá đang chờ;
+- đổi theme, đổi nền → gửi ngay;
 - nút Mặc định gửi `null` cho `ui.drum`, `ui.panelOp`, `ui.bgBlur`;
-- `ui_settings` lỗi lúc boot → app vẫn render, có toast.
+- `ui_settings_set` lỗi → toast, giá trị trong phiên vẫn giữ.
 
 Toàn bộ test hiện có phải xanh.
 
@@ -225,7 +269,7 @@ người dùng chạy tay:
 4. Phóng to, đóng, mở lại → vẫn phóng to; bỏ phóng to → về đúng cỡ cũ.
 5. Đang mở, double-click lần nữa → cửa sổ cũ hiện lên, không có cửa sổ thứ hai.
 6. Đóng → Task Manager không còn `pythonw` của app.
-7. `chay.py` → cùng cửa sổ riêng, có console.
+7. `chay.py` → cùng cửa sổ riêng, có console, F12 mở DevTools.
 
 ---
 
@@ -246,13 +290,14 @@ người dùng chạy tay:
 |---|---|
 | `app/desktop.py` | Mới — vòng đời, dò instance, cửa sổ, đóng |
 | `app/ui_settings.py` | Mới — danh sách khoá, kiểm tra hợp lệ, đọc/ghi |
-| `app/server.py` | Cổng cố định, tách dựng/chạy/dừng, hook focus |
+| `app/server.py` | Cổng cố định, tách dựng/chạy/dừng, hook focus, nhúng setting vào `index.html`, `run_locked` |
 | `app/api.py` | 4 endpoint: `instance`, `focus`, `ui_settings`, `ui_settings_set` |
 | `ProductPlanner.pyw`, `chay.py` | Gọi `desktop.main()` |
-| `frontend/src/services/storage.ts` | Map trong bộ nhớ + hàng chờ + `__ppTakePending` |
-| `frontend/src/app/store.tsx` | Boot chờ `ui_settings` |
-| `frontend/src/components/Backdrop.tsx` | Đọc `bgMode` sau khi nạp |
-| `frontend/src/cockpit/SizeDial.tsx` | Bỏ ba bộ đếm giờ riêng |
+| `frontend/index.html` | Marker `<!--pp-settings-->` |
+| `frontend/src/services/storage.ts` | Map từ `__ppSettings` + hàng chờ + `flush` |
+| `frontend/src/app/store.tsx` | Fetch `ui_settings` chỉ khi không có `__ppSettings` (dev) |
+| `frontend/src/cockpit/SizeDial.tsx` | Bỏ ba bộ đếm giờ riêng; `change` → flush |
+| `frontend/src/app/store.tsx`, `Backdrop.tsx` | theme, bgMode → `save(…, {flush: true})` |
 | `frontend/src/services/api.ts`, `types.ts` | Hai lời gọi mới |
 | `requirements.txt`, `README.md` | Cài đặt và tài liệu |
 | `web/` | Build lại |
