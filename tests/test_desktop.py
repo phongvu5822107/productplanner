@@ -179,6 +179,14 @@ class TestTheoDoiHinhHoc(unittest.TestCase):
         t.on_maximized()
         self.assertEqual(t.snapshot()["width"], 1200)
 
+    def test_doi_cua_so_roi_phong_to_giu_vi_tri_moi(self):
+        w = _CuaSo(10, 20, 1000, 700)
+        t = desktop.GeometryTracker(w)
+        w.x, w.y = 200, 250; t.on_moved(200, 250)
+        w.x, w.y, w.width, w.height = 0, 0, 1920, 1040
+        t.on_moved(0, 0); t.on_resized(1920, 1040); t.on_maximized()
+        self.assertEqual(t.snapshot(), _win(x=200, y=250, width=1000, height=700, maximized=True))
+
 
 class TestDongCuaSo(unittest.TestCase):
     def test_ghi_ui_window(self):

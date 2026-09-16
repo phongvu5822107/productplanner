@@ -134,9 +134,10 @@ def initial_geometry(saved, screens):
 class GeometryTracker:
     """Nhớ cỡ THƯỜNG của cửa sổ qua các sự kiện của pywebview.
 
-    `resized` có thể bắn TRƯỚC `maximized`, nên lúc nhận `maximized` phải lùi
-    về giá trị ngay trước đó — không thì cỡ phóng to bị ghi nhầm thành cỡ
-    thường, và lần sau bỏ phóng to cửa sổ vẫn to bằng màn hình."""
+    `resized` và `moved` có thể bắn TRƯỚC `maximized`, nên lúc nhận `maximized`
+    phải lùi về giá trị ngay trước đó. Sự kiện không đổi hình học (moved rồi
+    resized cùng một bộ bounds khi phóng to) không được đẩy `prev`, nhờ vậy
+    lùi một bước ở `maximized` vẫn về đúng cỡ thường."""
 
     def __init__(self, window):
         self._w = window
@@ -151,14 +152,17 @@ class GeometryTracker:
     def _ghi_nhan(self):
         if self.maximized:
             return
+        moi = self._doc()
+        if moi == self._normal:
+            return
         self._prev = self._normal
-        self._normal = self._doc()
+        self._normal = moi
 
     def on_resized(self, *_):
         self._ghi_nhan()
 
     def on_moved(self, *_):
-        pass
+        self._ghi_nhan()
 
     def on_maximized(self, *_):
         self._normal = self._prev
