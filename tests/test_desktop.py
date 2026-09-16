@@ -98,5 +98,107 @@ class TestThongBao(unittest.TestCase):
         self.assertIn("Nội dung", buf.getvalue())
 
 
+class _Man:
+    def __init__(self, x, y, w, h):
+        self.x, self.y, self.width, self.height = x, y, w, h
+
+
+class _CuaSo:
+    def __init__(self, x=100, y=100, width=1600, height=900):
+        self.x, self.y, self.width, self.height = x, y, width, height
+
+
+MAN_CHINH = [_Man(0, 0, 1920, 1080)]
+
+
+def _win(x=100, y=100, width=1600, height=900, maximized=False):
+    return {"x": x, "y": y, "width": width, "height": height, "maximized": maximized}
+
+
+class TestViTriCuaSo(unittest.TestCase):
+    def test_nam_tron_trong_man_hinh(self):
+        self.assertTrue(desktop.fits_screen(_win(), MAN_CHINH))
+
+    def test_man_ngoai_da_rut(self):
+        self.assertFalse(desktop.fits_screen(_win(x=2500, y=100), MAN_CHINH))
+
+    def test_giao_it_hon_100px_coi_nhu_ngoai(self):
+        self.assertFalse(desktop.fits_screen(_win(x=1850, y=100), MAN_CHINH))
+        self.assertTrue(desktop.fits_screen(_win(x=1800, y=100), MAN_CHINH))
+
+    def test_hai_man_hinh(self):
+        hai = MAN_CHINH + [_Man(1920, 0, 1920, 1080)]
+        self.assertTrue(desktop.fits_screen(_win(x=2500, y=100), hai))
+
+    def test_initial_geometry_dung_gia_tri_da_luu(self):
+        self.assertEqual(desktop.initial_geometry(_win(maximized=True), MAN_CHINH),
+                         _win(maximized=True))
+
+    def test_initial_geometry_mac_dinh_can_giua(self):
+        for saved in (None, _win(x=5000, y=5000)):
+            with self.subTest(saved=saved):
+                g = desktop.initial_geometry(saved, MAN_CHINH)
+                self.assertEqual((g["width"], g["height"]), desktop.DEFAULT_SIZE)
+                self.assertEqual((g["x"], g["y"]), (160, 90))
+                self.assertFalse(g["maximized"])
+
+    def test_initial_geometry_ngoai_man_nhung_maximized_giu_co(self):
+        g = desktop.initial_geometry(_win(x=5000, y=5000, maximized=True), MAN_CHINH)
+        self.assertTrue(g["maximized"])
+        self.assertEqual((g["x"], g["y"]), (160, 90))
+
+
+class TestTheoDoiHinhHoc(unittest.TestCase):
+    def test_snapshot_khi_khong_phong_to_doc_thang_cua_so(self):
+        w = _CuaSo(10, 20, 1000, 700)
+        t = desktop.GeometryTracker(w)
+        w.x, w.width = 30, 1100
+        self.assertEqual(t.snapshot(), _win(x=30, y=20, width=1100, height=700))
+
+    def test_resized_truoc_maximized_khong_ghi_de_co_thuong(self):
+        w = _CuaSo(10, 20, 1000, 700)
+        t = desktop.GeometryTracker(w)
+        w.x, w.y, w.width, w.height = 0, 0, 1920, 1040   # Windows phóng to
+        t.on_resized(1920, 1040)
+        t.on_moved(0, 0)
+        t.on_maximized()
+        self.assertEqual(t.snapshot(), _win(x=10, y=20, width=1000, height=700, maximized=True))
+
+    def test_restored_tat_co(self):
+        w = _CuaSo()
+        t = desktop.GeometryTracker(w)
+        t.on_maximized(); t.on_restored()
+        self.assertFalse(t.maximized)
+        self.assertFalse(t.snapshot()["maximized"])
+
+    def test_keo_binh_thuong_duoc_ghi_nhan(self):
+        w = _CuaSo(10, 20, 1000, 700)
+        t = desktop.GeometryTracker(w)
+        w.width = 1200; t.on_resized(1200, 700)
+        w.width = 1300; t.on_resized(1300, 700)
+        t.on_maximized()
+        self.assertEqual(t.snapshot()["width"], 1200)
+
+
+class TestDongCuaSo(unittest.TestCase):
+    def test_ghi_ui_window(self):
+        ghi = []
+        t = desktop.GeometryTracker(_CuaSo(1, 2, 800, 600))
+        self.assertIsNone(desktop.on_closing(t, ghi.append))
+        self.assertEqual(ghi, [{"ui.window": _win(x=1, y=2, width=800, height=600)}])
+
+    def test_ghi_loi_van_dong_va_khong_tra_false(self):
+        import io
+        from unittest import mock
+
+        def hong(_):
+            raise RuntimeError("database is locked")
+        buf = io.StringIO()
+        with mock.patch.object(sys, "stderr", buf):
+            ret = desktop.on_closing(desktop.GeometryTracker(_CuaSo()), hong)
+        self.assertIsNone(ret)
+        self.assertIn("database is locked", buf.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

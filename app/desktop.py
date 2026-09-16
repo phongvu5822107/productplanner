@@ -100,3 +100,83 @@ def notify(title, text):
         ctypes.windll.user32.MessageBoxW(None, text, title, 0x10)
     else:
         print(f"[{title}] {text}", file=sys.stderr)
+
+
+# ---------------------------------------------------------------------------
+# Hình học cửa sổ
+# ---------------------------------------------------------------------------
+
+def fits_screen(win, screens):
+    """Cửa sổ có giao với một màn hình đang cắm ít nhất MIN_OVERLAP² không.
+
+    Vị trí lưu từ màn ngoài, hôm sau rút màn đi, là một cửa sổ mở ở toạ độ
+    không ai nhìn thấy — và không có cách nào kéo nó về."""
+    for s in screens:
+        dx = min(win["x"] + win["width"], s.x + s.width) - max(win["x"], s.x)
+        dy = min(win["y"] + win["height"], s.y + s.height) - max(win["y"], s.y)
+        if dx >= MIN_OVERLAP and dy >= MIN_OVERLAP:
+            return True
+    return False
+
+
+def initial_geometry(saved, screens):
+    """Hình học lúc mở: bản đã lưu nếu còn hợp lệ, không thì mặc định căn giữa
+    màn hình đầu. Cờ maximized giữ nguyên kể cả khi vị trí phải về mặc định."""
+    maximized = bool(saved and saved.get("maximized"))
+    if saved and fits_screen(saved, screens):
+        return {k: saved[k] for k in ("x", "y", "width", "height")} | {"maximized": maximized}
+    w, h = DEFAULT_SIZE
+    s = screens[0]
+    return {"x": s.x + (s.width - w) // 2, "y": s.y + (s.height - h) // 2,
+            "width": w, "height": h, "maximized": maximized}
+
+
+class GeometryTracker:
+    """Nhớ cỡ THƯỜNG của cửa sổ qua các sự kiện của pywebview.
+
+    `resized` có thể bắn TRƯỚC `maximized`, nên lúc nhận `maximized` phải lùi
+    về giá trị ngay trước đó — không thì cỡ phóng to bị ghi nhầm thành cỡ
+    thường, và lần sau bỏ phóng to cửa sổ vẫn to bằng màn hình."""
+
+    def __init__(self, window):
+        self._w = window
+        self.maximized = False
+        self._normal = self._doc()
+        self._prev = self._normal
+
+    def _doc(self):
+        w = self._w
+        return {"x": int(w.x), "y": int(w.y), "width": int(w.width), "height": int(w.height)}
+
+    def _ghi_nhan(self):
+        if self.maximized:
+            return
+        self._prev = self._normal
+        self._normal = self._doc()
+
+    def on_resized(self, *_):
+        self._ghi_nhan()
+
+    def on_moved(self, *_):
+        pass
+
+    def on_maximized(self, *_):
+        self._normal = self._prev
+        self.maximized = True
+
+    def on_restored(self, *_):
+        self.maximized = False
+
+    def snapshot(self):
+        base = self._normal if self.maximized else self._doc()
+        return base | {"maximized": self.maximized}
+
+
+def on_closing(tracker, write):
+    """Handler `closing`. Trả về None — trả False là HUỶ đóng, và lưu setting
+    không bao giờ được quyền giữ cửa sổ lại."""
+    try:
+        write({ui_settings.WINDOW_KEY: tracker.snapshot()})
+    except Exception as exc:                                  # noqa: BLE001
+        print(f"Không lưu được vị trí cửa sổ: {exc}", file=sys.stderr)
+    return None
