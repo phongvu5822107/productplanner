@@ -102,13 +102,13 @@ LIFECYCLE = {
 def _nhung_setting(html):
     """Thay thẻ marker bằng setting hiện có. Không có marker thì trả nguyên."""
     values = run_locked(ui_settings.read_all)
-    # Mọi `<` → `<` (JSON.parse vẫn ra đúng ký tự) để giá trị không bao
+    # Mọi `<` → `\u003c` (JSON.parse vẫn ra đúng ký tự) để giá trị không bao
     # giờ đóng được thẻ <script> hay mở `<!--`, dù validate đã chặn chuỗi lạ —
     # hai lớp rẻ hơn một lỗi XSS cục bộ.
     payload = json.dumps(values, ensure_ascii=False, sort_keys=True).replace("<", "\\u003c")
     tag = f"<script>window.__ppSettings = {payload}</script>"
     # Thay bằng hàm chứ không bằng chuỗi: re.sub đọc `\` trong chuỗi thay thế
-    # như escape của regex, và `<` ở trên là "bad escape".
+    # như escape của regex, và `\u003c` ở trên là "bad escape".
     return SETTINGS_MARKER.sub(lambda _: tag, html, count=1)
 
 
