@@ -84,12 +84,15 @@ def validate(key, value):
 
 
 def read_all(conn):
-    """Mọi khoá ui.* đang có. Giá trị không đọc được (JSON hỏng) bị bỏ qua —
-    một dòng hỏng không được làm mất cả bộ setting."""
+    """Mọi khoá ui.* hợp lệ đang có. Giá trị không đọc được (JSON hỏng) bị bỏ
+    qua — một dòng hỏng không được làm mất cả bộ setting. Khoá `ui.*` lạ (bản
+    cũ, sửa tay) cũng bị bỏ: thứ này đi thẳng vào index.html."""
     rows = conn.execute(
         "SELECT key, value FROM settings WHERE key LIKE ?", (PREFIX + "%",)).fetchall()
     out = {}
     for r in rows:
+        if r["key"] not in ALL_KEYS:
+            continue
         try:
             out[r["key"]] = json.loads(r["value"])
         except (TypeError, ValueError):

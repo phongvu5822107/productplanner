@@ -93,6 +93,12 @@ class TestDocGhi(unittest.TestCase):
         self.assertEqual(db.get_setting(self.conn, "source_path"), "C:/x.xlsx")
         self.assertNotIn("source_path", U.read_all(self.conn))
 
+    def test_khoa_ui_la_trong_db_khong_duoc_doc(self):
+        """Khoá `ui.*` lạ (bản cũ, sửa tay) không được lọt ra index.html."""
+        db.set_setting(self.conn, "ui.font", '"</script>"')
+        U.apply(self.conn, {"ui.theme": "dark"})
+        self.assertEqual(U.read_all(self.conn), {"ui.theme": "dark"})
+
     def test_gia_tri_hong_trong_db_bi_bo_qua(self):
         db.set_setting(self.conn, "ui.theme", "{khong-phai-json")
         self.conn.commit()

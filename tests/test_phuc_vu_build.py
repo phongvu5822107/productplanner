@@ -194,6 +194,18 @@ class TestNhungSetting(unittest.TestCase):
         self.assertNotIn('name="pp-settings"', html)
         self.assertIn('<script>window.__ppSettings = {"ui.bgBlur": 4, "ui.theme": "dark"}</script>', html)
 
+    def test_moi_dau_nho_hon_deu_bi_thoat(self):
+        """Hai lớp: validate chặn chuỗi lạ, và mọi `<` trong JSON nhúng thành
+        `\\u003c` — không chuỗi nào đóng được thẻ <script> hay mở thẻ mới."""
+        from unittest import mock
+        from app import ui_settings
+        with mock.patch.object(ui_settings, "read_all",
+                               return_value={"ui.theme": "</script><img src=x>"}):
+            html = server._nhung_setting('<meta name="pp-settings">')
+        self.assertEqual(
+            html,
+            '<script>window.__ppSettings = {"ui.theme": "\\u003c/script>\\u003cimg src=x>"}</script>')
+
     def test_index_rong_van_co_object(self):
         server.run_locked(lambda c: ui_settings_xoa(c))
         self.assertIn("window.__ppSettings = {}", self.get("/index.html"))

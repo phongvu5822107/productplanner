@@ -12,6 +12,7 @@ chạy; server này không cần né ai cả.
 import json
 import mimetypes
 import re
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -79,8 +80,13 @@ def _lifecycle_instance(_):
 
 
 def _lifecycle_focus(_):
+    # Hook chạm cửa sổ thật: cửa sổ đang đóng dở hay pywebview ném lỗi thì bên
+    # gọi (bản thứ hai vừa mở) nhận lỗi đọc được, không phải một kết nối đứt.
     if _FOCUS_HOOK:
-        _FOCUS_HOOK()
+        try:
+            _FOCUS_HOOK()
+        except Exception as exc:                              # noqa: BLE001
+            return {"ok": False, "error": str(exc)}
     return {"ok": True}
 
 
@@ -96,10 +102,23 @@ LIFECYCLE = {
 def _nhung_setting(html):
     """Thay thẻ marker bằng setting hiện có. Không có marker thì trả nguyên."""
     values = run_locked(ui_settings.read_all)
-    # `</` → `<\/` để giá trị không bao giờ đóng được thẻ <script>, dù validate
-    # đã chặn chuỗi lạ — hai lớp rẻ hơn một lỗi XSS cục bộ.
-    payload = json.dumps(values, ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
-    return SETTINGS_MARKER.sub(f"<script>window.__ppSettings = {payload}</script>", html, count=1)
+    # Mọi `<` → `<` (JSON.parse vẫn ra đúng ký tự) để giá trị không bao
+    # giờ đóng được thẻ <script> hay mở `<!--`, dù validate đã chặn chuỗi lạ —
+    # hai lớp rẻ hơn một lỗi XSS cục bộ.
+    payload = json.dumps(values, ensure_ascii=False, sort_keys=True).replace("<", "\\u003c")
+    tag = f"<script>window.__ppSettings = {payload}</script>"
+    # Thay bằng hàm chứ không bằng chuỗi: re.sub đọc `\` trong chuỗi thay thế
+    # như escape của regex, và `<` ở trên là "bad escape".
+    return SETTINGS_MARKER.sub(lambda _: tag, html, count=1)
+
+
+class _Server(ThreadingHTTPServer):
+    """ThreadingHTTPServer bật SO_REUSEADDR. Trên Windows cờ đó KHÔNG giống
+    Unix: nó cho tiến trình thứ hai bind đè lên cổng đang có người nghe — hai
+    Product Planner cùng chạy 8760, build() không bao giờ ném OSError, và cơ
+    chế "một app duy nhất" mất hẳn. Nơi khác giữ cờ để bind lại được ngay sau
+    khi tắt (TIME_WAIT)."""
+    allow_reuse_address = sys.platform != "win32"
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -202,7 +221,7 @@ def build(port=PORT, db_path=None):
     global _CONN
     conn = D.open_db(db_path, same_thread=False)
     try:
-        httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+        httpd = _Server(("127.0.0.1", port), Handler)
     except OSError:
         conn.close()
         raise

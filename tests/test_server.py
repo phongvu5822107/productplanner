@@ -150,6 +150,22 @@ class TestVongDoi(unittest.TestCase):
     def test_focus_khong_hook_van_ok(self):
         self.assertEqual(self.post("focus"), {"ok": True})
 
+    def test_focus_hook_loi_tra_ok_false_kem_loi(self):
+        """Cửa sổ đang đóng dở hay pywebview ném lỗi: bên gọi nhận lỗi đọc
+        được, server không trả 500 rỗng."""
+        def hong():
+            raise RuntimeError("cửa sổ đã đóng")
+        server.set_focus_hook(hong)
+        self.assertEqual(self.post("focus"), {"ok": False, "error": "cửa sổ đã đóng"})
+
+    def test_khong_tai_su_dung_dia_chi_tren_windows(self):
+        """SO_REUSEADDR trên Windows cho hai tiến trình cùng bind 8760 — mất
+        hẳn cơ chế "một app duy nhất". Nơi khác giữ mặc định để bind lại
+        nhanh sau khi tắt."""
+        self.assertEqual(server._Server.allow_reuse_address, sys.platform != "win32")
+        self.assertIsInstance(self.httpd, server._Server)
+        self.assertFalse(self.httpd.daemon_threads)
+
     def test_build_lan_hai_cung_cong_nem_oserror(self):
         with self.assertRaises(OSError):
             server.build(port=self.port, db_path=self.tmp / "t2.db")
