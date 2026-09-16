@@ -181,7 +181,8 @@ Hình dạng JSON giữ nguyên tên trường (`change_type`, `column_key`,
 3. `ALTER TABLE products ADD COLUMN` cho 5 cột mới.
 4. Điền 5 cột mới từ `products.extra`: với mỗi dòng có `extra`, đọc JSON, tìm
    khoá có `norm_header` khớp tiêu đề của từng cột (dùng ánh xạ trong
-   `columns.py`), ép kiểu bằng `clone.coerce(…, "num")`, ghi vào cột mới và
+   `columns.py`), ép kiểu số (dùng `coerce` chuyển sang `columns.py` để `db.py` không phải
+   import `clone.py` — import vòng), ghi vào cột mới và
    **xoá khoá đó khỏi `extra`**. Không làm vậy thì lần clone kế thấy 5 cột đi
    từ NULL lên giá trị và sinh ~12 nghìn dòng VALUE giả.
 5. `UPDATE settings SET value='2' WHERE key='db_version'`.
