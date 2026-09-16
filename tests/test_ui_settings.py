@@ -1,0 +1,103 @@
+"""Kiểm thử app/ui_settings.py: khoá hợp lệ, khoảng giá trị, đọc/ghi khứ hồi."""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from app import db, ui_settings as U  # noqa: E402
+
+
+class TestKiemTraHopLe(unittest.TestCase):
+    def test_theme_chi_nhan_hai_gia_tri(self):
+        self.assertEqual(U.validate("ui.theme", "dark"), "dark")
+        with self.assertRaises(ValueError):
+            U.validate("ui.theme", "blue")
+
+    def test_bg_mode_chi_nhan_hai_gia_tri(self):
+        self.assertEqual(U.validate("ui.bgMode", "image"), "image")
+        with self.assertRaises(ValueError):
+            U.validate("ui.bgMode", "gif")
+
+    def test_panel_op_trong_khoang_0_100(self):
+        self.assertEqual(U.validate("ui.panelOp", 55), 55)
+        for bad in (-1, 101, "55", True, None):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                U.validate("ui.panelOp", bad)
+
+    def test_bg_blur_trong_khoang_0_30(self):
+        self.assertEqual(U.validate("ui.bgBlur", 12.5), 12.5)
+        with self.assertRaises(ValueError):
+            U.validate("ui.bgBlur", 31)
+
+    def test_drum_la_dict_bon_so_duong_co_the_thieu(self):
+        self.assertEqual(U.validate("ui.drum", {"W": 760, "ANG": 28}), {"W": 760, "ANG": 28})
+        for bad in ({}, {"W": -1}, {"W": "760"}, {"X": 1}, [760], {"W": float("nan")}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                U.validate("ui.drum", bad)
+
+    def test_window_dung_hinh_dang(self):
+        ok = {"x": -5, "y": 0, "width": 1600, "height": 900, "maximized": False}
+        self.assertEqual(U.validate("ui.window", ok), ok)
+        for bad in ({"x": 0}, {**ok, "width": 100}, {**ok, "maximized": 1}, {**ok, "extra": 1}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                U.validate("ui.window", bad)
+
+    def test_khoa_la_bi_tu_choi(self):
+        with self.assertRaises(ValueError):
+            U.validate("ui.font", "x")
+        with self.assertRaises(ValueError):
+            U.validate("source_path", "x")
+
+
+class TestDocGhi(unittest.TestCase):
+    def setUp(self):
+        self.conn = db.open_db(":memory:")
+
+    def tearDown(self):
+        self.conn.close()
+
+    def test_rong_thi_tra_dict_rong(self):
+        self.assertEqual(U.read_all(self.conn), {})
+
+    def test_khu_hoi(self):
+        U.apply(self.conn, {"ui.theme": "dark", "ui.drum": {"W": 800}})
+        self.assertEqual(U.read_all(self.conn), {"ui.theme": "dark", "ui.drum": {"W": 800}})
+
+    def test_ghi_mot_phan_khong_mat_khoa_khac(self):
+        U.apply(self.conn, {"ui.theme": "dark", "ui.panelOp": 40})
+        U.apply(self.conn, {"ui.panelOp": 60})
+        self.assertEqual(U.read_all(self.conn), {"ui.theme": "dark", "ui.panelOp": 60})
+
+    def test_none_la_xoa_khoa(self):
+        U.apply(self.conn, {"ui.panelOp": 40})
+        U.apply(self.conn, {"ui.panelOp": None})
+        self.assertEqual(U.read_all(self.conn), {})
+
+    def test_mot_khoa_sai_thi_khong_ghi_khoa_nao(self):
+        U.apply(self.conn, {"ui.theme": "light"})
+        with self.assertRaises(ValueError):
+            U.apply(self.conn, {"ui.theme": "dark", "ui.panelOp": 500})
+        self.assertEqual(U.read_all(self.conn), {"ui.theme": "light"})
+
+    def test_window_bi_tu_choi_khi_khong_cho_phep(self):
+        win = {"x": 0, "y": 0, "width": 1600, "height": 900, "maximized": False}
+        with self.assertRaises(ValueError):
+            U.apply(self.conn, {"ui.window": win})
+        self.assertEqual(U.apply(self.conn, {"ui.window": win}, allow_window=True),
+                         {"ui.window": win})
+
+    def test_khong_dung_toi_setting_khac(self):
+        db.set_setting(self.conn, "source_path", "C:/x.xlsx")
+        U.apply(self.conn, {"ui.theme": "dark"})
+        self.assertEqual(db.get_setting(self.conn, "source_path"), "C:/x.xlsx")
+        self.assertNotIn("source_path", U.read_all(self.conn))
+
+    def test_gia_tri_hong_trong_db_bi_bo_qua(self):
+        db.set_setting(self.conn, "ui.theme", "{khong-phai-json")
+        self.conn.commit()
+        self.assertEqual(U.read_all(self.conn), {})
+
+
+if __name__ == "__main__":
+    unittest.main()
