@@ -495,6 +495,17 @@ class TestCuaSoRieng(unittest.TestCase):
         self.assertIn('name="pp-settings"', read(FE / "index.html"))
         self.assertIn('name="pp-settings"', read(ROOT / "web" / "index.html"))
 
+    def test_requirements_co_openpyxl_va_pywebview(self):
+        req = read(ROOT / "requirements.txt")
+        self.assertIn("openpyxl", req)
+        self.assertRegex(req, r"pywebview>=6\.2")
+
+    def test_hai_diem_vao_cung_goi_desktop_main(self):
+        for name in ("ProductPlanner.pyw", "chay.py"):
+            src = read(ROOT / name)
+            self.assertIn("desktop.main(", src, name)
+            self.assertNotIn("webbrowser", src, name)
+        self.assertIn("debug=True", read(ROOT / "chay.py"))
 
 if __name__ == "__main__":
     unittest.main()

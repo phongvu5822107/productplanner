@@ -184,3 +184,100 @@ def on_closing(tracker, write):
     except Exception as exc:                                  # noqa: BLE001
         print(f"Không lưu được vị trí cửa sổ: {exc}", file=sys.stderr)
     return None
+
+
+# ---------------------------------------------------------------------------
+# Điểm vào
+# ---------------------------------------------------------------------------
+
+def _import_webview():
+    import webview  # noqa: F401  — chỉ ở đây, chỉ trong main()
+    return True
+
+
+def _open_window(url, geometry, debug):
+    """Tạo cửa sổ và chặn tới khi nó đóng. Chỉ hàm này chạm pywebview."""
+    import webview
+
+    saved = server.run_locked(lambda c: ui_settings.read_all(c).get(ui_settings.WINDOW_KEY))
+    geo = initial_geometry(saved, webview.screens) if webview.screens else geometry
+
+    window = webview.create_window(
+        "Product Planner", url,
+        x=geo["x"], y=geo["y"], width=geo["width"], height=geo["height"],
+        maximized=geo["maximized"], min_size=(900, 600), text_select=True)
+
+    tracker = GeometryTracker(window)
+    if geo["maximized"]:
+        tracker.on_maximized()
+    window.events.resized += tracker.on_resized
+    window.events.moved += tracker.on_moved
+    window.events.maximized += tracker.on_maximized
+    window.events.restored += tracker.on_restored
+    window.events.closing += lambda *_: on_closing(
+        tracker, lambda values: server.run_locked(
+            lambda c: ui_settings.apply(c, values, allow_window=True)))
+
+    def focus():
+        window.restore()
+        window.show()
+        # Windows từ chối đưa cửa sổ của tiến trình khác lên trước; nháy
+        # on_top là mẹo được chấp nhận rộng rãi để vượt qua hạn chế đó.
+        window.on_top = True
+        window.on_top = False
+    server.set_focus_hook(focus)
+
+    try:
+        webview.start(debug=debug)
+    finally:
+        server.set_focus_hook(None)
+
+
+def main(debug=False, *, port=server.PORT, db_path=None,
+         open_window=_open_window, notify=notify, import_webview=_import_webview):
+    """Mã thoát: 0 = xong hoặc đã chuyển sang cửa sổ đang mở; 2 = không mở được."""
+    title = "Product Planner"
+
+    state = probe(port)
+    if state == "running":
+        request_focus(port)
+        return 0
+    if state == "hung":
+        notify(title, MSG_TREO)
+        return 2
+    if state == "foreign":
+        notify(title, MSG_CONG_BAN)
+        return 2
+
+    try:
+        import_webview()
+    except ImportError:
+        notify(title, MSG_THIEU_PYWEBVIEW)
+        return 2
+
+    try:
+        httpd = server.build(port, db_path)
+    except OSError:
+        # Hai cú double-click gần nhau: cả hai thấy cổng trống, một bên bind
+        # trước. Bên thua dò lại đúng một lần.
+        if probe(port) == "running":
+            request_focus(port)
+            return 0
+        notify(title, MSG_CONG_BAN)
+        return 2
+
+    thread = threading.Thread(target=server.run, args=(httpd,), daemon=True)
+    thread.start()
+
+    url = f"http://127.0.0.1:{port}/"
+    w, h = DEFAULT_SIZE
+    geometry = {"x": 160, "y": 90, "width": w, "height": h, "maximized": False}
+    try:
+        open_window(url, geometry, debug)
+    except Exception as exc:                                  # noqa: BLE001
+        notify(title, MSG_WEBVIEW2.format(err=exc))
+        server.stop(httpd)
+        return 2
+
+    server.stop(httpd)
+    return 0

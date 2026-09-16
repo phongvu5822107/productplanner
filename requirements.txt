@@ -1,0 +1,2 @@
+openpyxl
+pywebview>=6.2

@@ -208,5 +208,67 @@ class TestDongCuaSo(unittest.TestCase):
         self.assertIn("database is locked", buf.getvalue())
 
 
+class TestMain(unittest.TestCase):
+    """main() với pywebview được mock: chỉ kiểm luồng quyết định."""
+
+    def setUp(self):
+        from unittest import mock
+        self.mock = mock
+        self.port = _cong_trong()
+        self.tmp = Path(__import__("tempfile").mkdtemp())
+        self.addCleanup(lambda: __import__("shutil").rmtree(self.tmp, ignore_errors=True))
+        self.calls = []
+
+    def _main(self, **over):
+        m = self.mock
+        opts = dict(port=self.port, db_path=self.tmp / "t.db",
+                    open_window=lambda url, geo, debug: self.calls.append(("open", url, geo, debug)),
+                    notify=lambda t, x: self.calls.append(("notify", t)),
+                    import_webview=lambda: True)
+        opts.update(over)
+        return desktop.main(**opts)
+
+    def test_cong_trong_thi_mo_cua_so_va_tat_server_khi_dong(self):
+        code = self._main()
+        self.assertEqual(code, 0)
+        self.assertEqual(self.calls[0][:2], ("open", f"http://127.0.0.1:{self.port}/"))
+        self.assertEqual(desktop.probe(self.port, timeout=0.5), "free")
+
+    def test_dang_chay_thi_focus_roi_thoat(self):
+        _GiaLap.kieu = "productplanner"; _GiaLap.focus_calls = []
+        httpd = HTTPServer(("127.0.0.1", self.port), _GiaLap)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        self.addCleanup(httpd.server_close); self.addCleanup(httpd.shutdown)
+        self.assertEqual(self._main(), 0)
+        self.assertEqual(_GiaLap.focus_calls, [1])
+        self.assertEqual(self.calls, [])
+
+    def test_chuong_trinh_la_thi_bao_va_thoat_2(self):
+        _GiaLap.kieu = "html"
+        httpd = HTTPServer(("127.0.0.1", self.port), _GiaLap)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        self.addCleanup(httpd.server_close); self.addCleanup(httpd.shutdown)
+        self.assertEqual(self._main(), 2)
+        self.assertEqual(self.calls, [("notify", "Product Planner")])
+
+    def test_thieu_pywebview_thi_bao_va_thoat_2(self):
+        def thieu():
+            raise ImportError("No module named 'webview'")
+        self.assertEqual(self._main(import_webview=thieu), 2)
+        self.assertEqual([c[0] for c in self.calls], ["notify"])
+        self.assertEqual(desktop.probe(self.port, timeout=0.5), "free")
+
+    def test_mo_cua_so_hong_thi_bao_tat_server_thoat_2(self):
+        def hong(url, geo, debug):
+            raise RuntimeError("WebView2 not found")
+        self.assertEqual(self._main(open_window=hong), 2)
+        self.assertEqual([c[0] for c in self.calls], ["notify"])
+        self.assertEqual(desktop.probe(self.port, timeout=0.5), "free")
+
+    def test_debug_di_toi_open_window(self):
+        self._main(debug=True)
+        self.assertTrue(self.calls[0][3])
+
+
 if __name__ == "__main__":
     unittest.main()
