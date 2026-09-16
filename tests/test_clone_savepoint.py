@@ -44,7 +44,7 @@ class TestSavepointKhiClone(CloneCase):
         r = self._hai_lan_lan_sau_hong()
         self.assertEqual(self.product("ABC-100")["list_price"], 100)
         self.assertIsNone(self.product("NEW-1"))
-        n = self.conn.execute("SELECT COUNT(*) c FROM cell_changes WHERE run_id=?",
+        n = self.conn.execute("SELECT COUNT(*) c FROM changes WHERE run_id=?",
                               (r["run_id"],)).fetchone()["c"]
         self.assertEqual(n, 0)
 

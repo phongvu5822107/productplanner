@@ -1,71 +1,22 @@
 """Truy vấn lịch sử clone và change log.
 
 Không có snapshot đầy đủ theo ngày — trạng thái quá khứ được dựng lại bằng cách
-tua ngược cell_changes từ hiện tại. Chính xác, và rẻ hơn nhiều so với chép cả
+tua ngược `changes` từ hiện tại. Chính xác, và rẻ hơn nhiều so với chép cả
 bảng mỗi ngày.
 """
-import json
 
 from . import columns as C
 
+SELECT_CHANGE = """
+    SELECT c.id, c.run_id, c.sku_id, c.model_norm, c.kind AS change_type,
+           c.field AS column_key, c.label AS column_label,
+           c.old_value, c.new_value, c.changed_at, p.model, p.brand, p.series
+    FROM changes c LEFT JOIN products p ON p.sku_id = c.sku_id
+"""
 
-def expand_extra_change(row):
-    """Bung một dòng đổi cột `extra` thành từng khoá thật sự đổi.
-
-    `extra` là một ô duy nhất chứa cả khối cột chưa được map, dạng JSON. Đổi
-    một khoá thì cell_changes ghi cả khối cũ lẫn cả khối mới — giao diện in ra
-    hai chuỗi 900 ký tự để nói một chuyện: 1677 xuống 1667.
-
-    Trả về danh sách dòng cùng hình dạng với dòng gốc, nên giao diện không cần
-    biết gì về việc này. Dòng không phải `extra`, hoặc JSON hỏng, thì trả về
-    nguyên dòng gốc trong một danh sách một phần tử.
-
-    Việc bung diễn ra lúc ĐỌC, không đụng tới cách lưu. Dữ liệu cũ trong DB vì
-    thế cũng hiển thị đúng ngay.
-    """
-    if row.get("column_key") != "extra":
-        return [row]
-
-    def doc(text):
-        if text in (None, ""):
-            return {}
-        return json.loads(text)
-
-    try:
-        cu = doc(row.get("old_value"))
-        moi = doc(row.get("new_value"))
-    except (ValueError, TypeError):
-        # Dữ liệu xấu không được làm sập cả trang lịch sử.
-        return [row]
-    if not isinstance(cu, dict) or not isinstance(moi, dict):
-        return [row]
-
-    def chuoi(v):
-        return None if v is None else str(v)
-
-    out = []
-    for khoa in sorted(set(cu) | set(moi)):
-        a, b = chuoi(cu.get(khoa)), chuoi(moi.get(khoa))
-        if a == b:
-            continue
-        item = dict(row)
-        item["column_key"] = f"extra:{khoa}"
-        # Tiêu đề Excel có xuống dòng ngay trong tên cột, gộp lại cho dễ đọc.
-        item["column_label"] = " ".join(str(khoa).split())
-        item["old_value"] = a
-        item["new_value"] = b
-        out.append(item)
-
-    # Khối đổi mà không khoá nào khác nhau — thứ tự khoá đổi, hoặc khoảng
-    # trắng. Không có gì để khoe, nhưng cũng đừng nuốt mất dòng đó.
-    return out or [row]
-
-
-def expand_changes(rows):
-    out = []
-    for r in rows:
-        out.extend(expand_extra_change(r))
-    return out
+# PARAM lên đầu (ảnh hưởng cả danh mục), rồi model thêm/xoá, rồi từng ô.
+ORDER_KIND = ("CASE c.kind WHEN 'PARAM' THEN 0 WHEN 'MODEL_ADDED' THEN 1 "
+              "WHEN 'MODEL_REMOVED' THEN 1 ELSE 2 END")
 
 
 def runs(conn, limit=None, offset=0):
@@ -91,33 +42,28 @@ def run_detail(conn, run_id):
     if not run:
         return None
     changes = conn.execute(
-        "SELECT c.*, p.model FROM cell_changes c "
-        "JOIN products p ON p.sku_id = c.sku_id "
-        "WHERE c.run_id=? ORDER BY c.id LIMIT 2000", (run_id,)).fetchall()
+        SELECT_CHANGE + f"WHERE c.run_id=? ORDER BY {ORDER_KIND}, c.id",
+        (run_id,)).fetchall()
     warnings = conn.execute(
         "SELECT * FROM run_warnings WHERE run_id=? ORDER BY id", (run_id,)).fetchall()
     schema = conn.execute(
         "SELECT * FROM schema_log WHERE run_id=? ORDER BY position", (run_id,)).fetchall()
     return {
         "run": dict(run),
-        "changes": expand_changes([dict(r) for r in changes]),
+        "changes": [dict(r) for r in changes],
         "warnings": [dict(r) for r in warnings],
         "schema": [dict(r) for r in schema],
     }
 
 
 def sku_history(conn, sku_id, limit=200):
-    rows = conn.execute(
-        "SELECT c.*, r.started_at FROM cell_changes c "
-        "JOIN sync_runs r ON r.run_id = c.run_id "
-        "WHERE c.sku_id=? ORDER BY c.id DESC LIMIT ?", (sku_id, limit)).fetchall()
-    out = []
-    for r in rows:
-        item = dict(r)
-        col = C.CORE_BY_KEY.get(r["column_key"])
-        item["column_label"] = r["column_label"] or (col.label if col else None)
-        out.append(item)
-    return expand_changes(out)
+    rows = conn.execute("""
+        SELECT c.id, c.run_id, c.sku_id, c.model_norm, c.kind AS change_type,
+               c.field AS column_key, c.label AS column_label,
+               c.old_value, c.new_value, c.changed_at, r.started_at
+        FROM changes c JOIN sync_runs r ON r.run_id = c.run_id
+        WHERE c.sku_id = ? ORDER BY c.id DESC LIMIT ?""", (sku_id, limit)).fetchall()
+    return [dict(r) for r in rows]
 
 
 def value_at(conn, model_norm, column_key, run_id):
@@ -134,8 +80,8 @@ def value_at(conn, model_norm, column_key, run_id):
     sku_id = row["sku_id"]
 
     later = conn.execute(
-        "SELECT old_value FROM cell_changes WHERE sku_id=? AND column_key=? "
-        "AND run_id > ? ORDER BY run_id ASC, id ASC LIMIT 1",
+        "SELECT old_value FROM changes WHERE sku_id=? AND field=? "
+        "AND kind='VALUE' AND run_id > ? ORDER BY run_id ASC, id ASC LIMIT 1",
         (sku_id, column_key, run_id)).fetchone()
     if later:
         return later["old_value"]

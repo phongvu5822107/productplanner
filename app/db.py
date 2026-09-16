@@ -5,7 +5,7 @@ Module duy nhất biết cấu trúc bảng. Mọi module khác đi qua đây.
 Sáu bảng:
   products      gương của sheet Master Data, sku_id bền vững
   sync_runs     một dòng mỗi lần clone
-  cell_changes  từng ô đã đổi
+  changes       sự kiện: model thêm/xoá, ô theo dõi đổi, tham số đổi
   schema_log    header quan sát được, để lần lại lịch sử cột
   run_warnings  mã trùng, dòng lỗi
   settings      đường dẫn Excel, giờ chạy, tham số đọc từ dòng 2
@@ -116,6 +116,21 @@ CREATE TABLE IF NOT EXISTS cell_changes (
 CREATE INDEX IF NOT EXISTS idx_changes_sku    ON cell_changes(sku_id, run_id);
 CREATE INDEX IF NOT EXISTS idx_changes_run    ON cell_changes(run_id);
 CREATE INDEX IF NOT EXISTS idx_changes_column ON cell_changes(column_key);
+
+CREATE TABLE IF NOT EXISTS changes (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  run_id      INTEGER NOT NULL REFERENCES sync_runs(run_id),
+  kind        TEXT NOT NULL,
+  sku_id      INTEGER REFERENCES products(sku_id),
+  model_norm  TEXT,
+  field       TEXT,
+  label       TEXT,
+  old_value   TEXT,
+  new_value   TEXT,
+  changed_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_chg_run ON changes(run_id);
+CREATE INDEX IF NOT EXISTS idx_chg_sku ON changes(sku_id, id);
 
 CREATE TABLE IF NOT EXISTS schema_log (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -70,10 +70,10 @@ def recent_changes(conn, run_id, limit=MAX_RECENT):
         return []
     return _rows(conn, """
         SELECT c.model_norm, p.model, p.brand, p.series,
-               c.change_type, c.column_key, c.column_label,
+               c.kind AS change_type, c.field AS column_key, c.label AS column_label,
                c.old_value, c.new_value, c.changed_at
-        FROM cell_changes c
-        JOIN products p ON p.sku_id = c.sku_id
+        FROM changes c
+        LEFT JOIN products p ON p.sku_id = c.sku_id
         WHERE c.run_id = ?
         ORDER BY c.id DESC LIMIT ?
     """, (run_id, limit))

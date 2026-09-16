@@ -25,7 +25,7 @@ class CloneCase(unittest.TestCase):
         return clone.run(self.conn, str(self.xlsx), trigger="test", **kwargs)
 
     def changes(self, run_id=None):
-        q = "SELECT * FROM cell_changes"
+        q = "SELECT * FROM changes"
         args = ()
         if run_id is not None:
             q += " WHERE run_id = ?"
@@ -70,25 +70,47 @@ class TestLanDauVaKhongDoi(CloneCase):
 
 
 class TestPhatHienThayDoi(CloneCase):
-    def test_sua_mot_o_sinh_dung_mot_dong_log(self):
-        make_workbook(self.xlsx, [sku("ABC-100", **{"Giá List": 1000})])
+    def test_sua_cot_theo_doi_sinh_dung_mot_dong(self):
+        make_workbook(self.xlsx, [sku("ABC-100", **{"FOB": 12})])
         self.run_clone()
-        make_workbook(self.xlsx, [sku("ABC-100", **{"Giá List": 1200})])
+        make_workbook(self.xlsx, [sku("ABC-100", **{"FOB": 15})])
         r = self.run_clone()
 
         rows = self.changes(r["run_id"])
         self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["column_key"], "list_price")
-        self.assertEqual(rows[0]["old_value"], "1000.0")
-        self.assertEqual(rows[0]["new_value"], "1200.0")
-        self.assertEqual(rows[0]["change_type"], "CELL_UPDATE")
-        self.assertEqual(r["rows_changed"], 1)
+        row = rows[0]
+        self.assertEqual(row["kind"], "VALUE")
+        self.assertEqual(row["field"], "fob_usd")
+        self.assertEqual(row["label"], "FOB")
+        self.assertEqual((row["old_value"], row["new_value"]), ("12.0", "15.0"))
+        self.assertEqual(row["sku_id"], self.product("ABC-100")["sku_id"])
+        self.assertEqual((r["rows_changed"], r["cells_changed"]), (1, 1))
+
+    def test_sua_cot_khong_theo_doi_cap_nhat_nhung_khong_log(self):
+        """Giá List là công thức. Gương vẫn phải đúng, log thì không."""
+        make_workbook(self.xlsx, [sku("ABC-100", **{"Giá List": 1000})])
+        self.run_clone()
+        make_workbook(self.xlsx, [sku("ABC-100", **{"Giá List": 1200})])
+        r = self.run_clone()
+        self.assertEqual(self.product("ABC-100")["list_price"], 1200)
+        self.assertEqual(self.changes(r["run_id"]), [])
+        self.assertEqual((r["rows_changed"], r["cells_changed"]), (1, 0))
+
+    def test_sua_extra_khong_log(self):
+        make_workbook(self.xlsx, [sku("ABC-100", **{"Ghi chú lạ": "a"})],
+                      extra_headers=[(50, "Ghi chú lạ")])
+        self.run_clone()
+        make_workbook(self.xlsx, [sku("ABC-100", **{"Ghi chú lạ": "b"})],
+                      extra_headers=[(50, "Ghi chú lạ")])
+        r = self.run_clone()
+        self.assertIn('"b"', self.product("ABC-100")["extra"])
+        self.assertEqual(self.changes(r["run_id"]), [])
 
     def test_so_sanh_sau_khi_ep_kieu_khong_sinh_thay_doi_gia(self):
-        """26500 và 26500.0 là một. Nếu so chuỗi thô sẽ có hàng nghìn thay đổi giả."""
-        make_workbook(self.xlsx, [sku("ABC-100", **{"Giá List": 26500})])
+        """26.5 và 26.50 là một. So chuỗi thô sẽ có hàng nghìn thay đổi giả."""
+        make_workbook(self.xlsx, [sku("ABC-100", **{"FOB": 26.5})])
         self.run_clone()
-        make_workbook(self.xlsx, [sku("ABC-100", **{"Giá List": 26500.0})])
+        make_workbook(self.xlsx, [sku("ABC-100", **{"FOB": 26.50})])
         r = self.run_clone(force=True)
         self.assertEqual(r["cells_changed"], 0)
 
@@ -98,14 +120,40 @@ class TestPhatHienThayDoi(CloneCase):
         make_workbook(self.xlsx, [sku("ABC-100", **{"Mô tả": "  Aptomat 100A "})])
         self.assertEqual(self.run_clone(force=True)["cells_changed"], 0)
 
-    def test_san_pham_moi_ghi_change_type_new_sku(self):
+    def test_trong_sang_co_gia_tri_va_nguoc_lai(self):
         make_workbook(self.xlsx, [sku("ABC-100")])
         self.run_clone()
-        make_workbook(self.xlsx, [sku("ABC-100"), sku("NEW-1", **{"FOB": 5})])
+        make_workbook(self.xlsx, [sku("ABC-100", **{"FOB": 12})])
+        r2 = self.run_clone()
+        row = self.changes(r2["run_id"])[0]
+        self.assertEqual((row["kind"], row["old_value"], row["new_value"]), ("VALUE", None, "12.0"))
+        make_workbook(self.xlsx, [sku("ABC-100")])
+        r3 = self.run_clone()
+        row = self.changes(r3["run_id"])[0]
+        self.assertEqual((row["old_value"], row["new_value"]), ("12.0", None))
+
+    def test_sku_moi_mot_dong_model_added_khong_kem_o(self):
+        make_workbook(self.xlsx, [sku("ABC-100")])
+        self.run_clone()
+        make_workbook(self.xlsx, [sku("ABC-100"), sku("NEW-1", **{"FOB": 5, "Giá List": 9})])
         r = self.run_clone()
-        kinds = {row["change_type"] for row in self.changes(r["run_id"])}
-        self.assertEqual(kinds, {"NEW_SKU"})
-        self.assertEqual(r["rows_new"], 1)
+        rows = self.changes(r["run_id"])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["kind"], "MODEL_ADDED")
+        self.assertEqual(rows[0]["sku_id"], self.product("NEW-1")["sku_id"])
+        self.assertIsNone(rows[0]["field"])
+        self.assertIsNone(rows[0]["old_value"])
+        self.assertEqual((r["rows_new"], r["cells_changed"]), (1, 1))
+
+    def test_cells_changed_dem_so_dong_log(self):
+        make_workbook(self.xlsx, [sku("ABC-100", **{"FOB": 1}), sku("XYZ-200", **{"FOB": 1})])
+        self.run_clone()
+        make_workbook(self.xlsx, [sku("ABC-100", **{"FOB": 2, "Chi phí nhập khẩu": 0.04}),
+                                  sku("XYZ-200", **{"FOB": 3})],
+                      extra_headers=[(21, "Chi phí nhập khẩu")])
+        r = self.run_clone()
+        self.assertEqual(r["cells_changed"], 3)
+        self.assertEqual(len(self.changes(r["run_id"])), 3)
 
 
 class TestVongDoiSku(CloneCase):
@@ -119,36 +167,80 @@ class TestVongDoiSku(CloneCase):
         self.assertIsNotNone(row, "SKU biến mất khỏi Excel không được xoá khỏi DB")
         self.assertEqual(row["is_present"], 0)
         self.assertEqual(r["rows_gone"], 1)
-        self.assertEqual(self.changes(r["run_id"])[0]["change_type"], "GONE")
+        logs = self.changes(r["run_id"])
+        self.assertEqual([x["kind"] for x in logs], ["MODEL_REMOVED"])
+        self.assertEqual(logs[0]["sku_id"], row["sku_id"])
 
-    def test_sku_quay_lai_duoc_bat_co(self):
+    def test_sku_quay_lai_la_model_added_cung_sku_id(self):
         make_workbook(self.xlsx, [sku("ABC-100"), sku("XYZ-200")])
         self.run_clone()
+        truoc = self.product("XYZ-200")["sku_id"]
         make_workbook(self.xlsx, [sku("ABC-100")])
         self.run_clone()
         make_workbook(self.xlsx, [sku("ABC-100"), sku("XYZ-200")])
         r = self.run_clone()
 
         self.assertEqual(self.product("XYZ-200")["is_present"], 1)
-        self.assertEqual(r["rows_returned"], 1)
-        kinds = {row["change_type"] for row in self.changes(r["run_id"])}
-        self.assertIn("RETURNED", kinds)
+        self.assertEqual(self.product("XYZ-200")["sku_id"], truoc)
+        self.assertEqual((r["rows_new"], r["rows_returned"]), (1, 0))
+        logs = self.changes(r["run_id"])
+        self.assertEqual([x["kind"] for x in logs], ["MODEL_ADDED"])
 
     def test_sku_id_khong_doi_qua_cac_lan_clone(self):
-        """Tính năng tồn kho/báo giá sau này bám vào sku_id, nó phải bất biến."""
-        make_workbook(self.xlsx, [sku("ABC-100", **{"Giá List": 1})])
+        make_workbook(self.xlsx, [sku("ABC-100")])
         self.run_clone()
         first = self.product("ABC-100")["sku_id"]
-        make_workbook(self.xlsx, [sku("ABC-100", **{"Giá List": 2})])
+        make_workbook(self.xlsx, [sku("ABC-100", **{"FOB": 99})])
         self.run_clone()
         self.assertEqual(self.product("ABC-100")["sku_id"], first)
 
     def test_ma_chuan_hoa_bo_khoang_trang_va_dau(self):
-        make_workbook(self.xlsx, [sku("TGM1NE-160L/3300 160A")])
+        make_workbook(self.xlsx, [sku("TGB1NLE-63Y/3P C16 30mA")])
         self.run_clone()
-        make_workbook(self.xlsx, [sku("TGM1NE-160L/3300  160A")])
+        self.assertIsNotNone(self.product("TGB1NLE-63Y/3PC1630MA"))
+
+
+class TestThamSoDong2(CloneCase):
+    HDR = [(23, "Giá NK (VND)"), (35, "Bán Lẻ")]
+
+    def _wb(self, rows, params):
+        make_workbook(self.xlsx, rows, extra_headers=self.HDR, params=params)
+
+    def test_lan_dau_khong_sinh_param(self):
+        self._wb([sku("ABC-100")], {"W": 26500, "AI": 0.3})
         r = self.run_clone()
-        self.assertEqual(r["rows_new"], 0, "chỉ khác khoảng trắng, không phải SKU mới")
+        self.assertEqual([x["kind"] for x in self.changes(r["run_id"])], ["MODEL_ADDED"])
+
+    def test_doi_ty_gia_sinh_mot_dong_param(self):
+        self._wb([sku("ABC-100")], {"W": 26500, "AI": 0.3})
+        self.run_clone()
+        self._wb([sku("ABC-100")], {"W": 26800, "AI": 0.3})
+        r = self.run_clone()
+        rows = self.changes(r["run_id"])
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertEqual(row["kind"], "PARAM")
+        self.assertIsNone(row["sku_id"])
+        self.assertEqual((row["field"], row["label"]), ("23", "Giá NK (VND)"))
+        self.assertEqual((row["old_value"], row["new_value"]), ("26500.0", "26800.0"))
+        self.assertEqual(r["cells_changed"], 1)
+
+    def test_tham_so_mat_va_moi(self):
+        self._wb([sku("ABC-100")], {"W": 26500})
+        self.run_clone()
+        self._wb([sku("ABC-100")], {"AI": 0.3})
+        r = self.run_clone()
+        rows = {x["field"]: x for x in self.changes(r["run_id"])}
+        self.assertEqual((rows["23"]["old_value"], rows["23"]["new_value"]), ("26500.0", None))
+        self.assertEqual((rows["35"]["old_value"], rows["35"]["new_value"]), (None, "0.3"))
+        self.assertEqual(rows["35"]["label"], "Bán Lẻ")
+
+    def test_tham_so_khong_doi_khong_log(self):
+        self._wb([sku("ABC-100")], {"W": 26500})
+        self.run_clone()
+        self._wb([sku("ABC-100", **{"FOB": 1})], {"W": 26500.0})
+        r = self.run_clone()
+        self.assertEqual([x["kind"] for x in self.changes(r["run_id"])], ["VALUE"])
 
 
 class TestSchemaDrift(CloneCase):
@@ -218,16 +310,40 @@ class TestCanhBao(CloneCase):
 
 class TestTuaNguoc(CloneCase):
     def test_tua_nguoc_change_log_ve_trang_thai_cu(self):
-        make_workbook(self.xlsx, [sku("ABC-100", **{"Giá List": 1000})])
+        make_workbook(self.xlsx, [sku("ABC-100", **{"FOB": 10})])
         r1 = self.run_clone()
-        make_workbook(self.xlsx, [sku("ABC-100", **{"Giá List": 1200})])
+        make_workbook(self.xlsx, [sku("ABC-100", **{"FOB": 12})])
         self.run_clone()
-        make_workbook(self.xlsx, [sku("ABC-100", **{"Giá List": 1500})])
+        make_workbook(self.xlsx, [sku("ABC-100", **{"FOB": 15})])
         self.run_clone()
 
         from app import history
-        snapshot = history.value_at(self.conn, "ABC-100", "list_price", r1["run_id"])
-        self.assertEqual(snapshot, "1000.0")
+        self.assertEqual(history.value_at(self.conn, "ABC-100", "fob_usd", r1["run_id"]), "10.0")
+
+    def test_lich_su_sku_va_run_detail_dung_hinh_dang_cu(self):
+        make_workbook(self.xlsx, [sku("ABC-100", **{"FOB": 10})])
+        self.run_clone()
+        make_workbook(self.xlsx, [sku("ABC-100", **{"FOB": 12})])
+        r = self.run_clone()
+        from app import history
+        hist = history.sku_history(self.conn, self.product("ABC-100")["sku_id"])
+        self.assertEqual(hist[0]["change_type"], "VALUE")
+        self.assertEqual((hist[0]["column_key"], hist[0]["column_label"]), ("fob_usd", "FOB"))
+        self.assertIn("started_at", hist[0])
+        det = history.run_detail(self.conn, r["run_id"])
+        self.assertEqual(det["changes"][0]["model"], "ABC-100")
+        self.assertEqual(det["changes"][0]["change_type"], "VALUE")
+
+    def test_run_detail_xep_param_truoc_model_truoc_value_va_khong_cat(self):
+        make_workbook(self.xlsx, [sku(f"M-{i}", **{"FOB": 1}) for i in range(5)],
+                      extra_headers=[(23, "Giá NK (VND)")], params={"W": 1})
+        self.run_clone()
+        make_workbook(self.xlsx, [sku(f"M-{i}", **{"FOB": 2}) for i in range(4)] + [sku("NEW-1")],
+                      extra_headers=[(23, "Giá NK (VND)")], params={"W": 2})
+        r = self.run_clone()
+        from app import history
+        kinds = [c["change_type"] for c in history.run_detail(self.conn, r["run_id"])["changes"]]
+        self.assertEqual(kinds, ["PARAM", "MODEL_ADDED", "MODEL_REMOVED"] + ["VALUE"] * 4)
 
 
 class TestBaoVeFileGoc(CloneCase):

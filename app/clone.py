@@ -7,6 +7,8 @@ Nguyên tắc:
 3. Không bao giờ xoá dòng — SKU rời khỏi Excel chỉ bị tắt cờ is_present.
 4. Toàn bộ một lần clone nằm trong một transaction; phần ghi dữ liệu nằm trong
    savepoint, hỏng thì chỉ phần đó quay về, dòng sync_runs vẫn thành FAILED.
+5. Log chỉ ghi khoá trong columns.TRACKED_KEYS, sự kiện model, tham số dòng 2.
+   Cột khác chỉ được cập nhật.
 """
 import hashlib
 import json
@@ -184,12 +186,16 @@ def _warn(conn, run_id, kind, model, excel_row, detail):
         "VALUES(?,?,?,?,?)", (run_id, kind, model, excel_row, detail))
 
 
-def _change(conn, run_id, sku_id, model_norm, key, label, old, new, kind):
+KIND_ADDED, KIND_REMOVED, KIND_VALUE, KIND_PARAM = (
+    "MODEL_ADDED", "MODEL_REMOVED", "VALUE", "PARAM")
+
+
+def _log(conn, run_id, kind, *, sku_id=None, model_norm=None,
+         field=None, label=None, old=None, new=None):
     conn.execute(
-        "INSERT INTO cell_changes(run_id, sku_id, model_norm, column_key, "
-        "column_label, old_value, new_value, change_type, changed_at) "
-        "VALUES(?,?,?,?,?,?,?,?,?)",
-        (run_id, sku_id, model_norm, key, label, old, new, kind, now()))
+        "INSERT INTO changes(run_id, kind, sku_id, model_norm, field, label, "
+        "old_value, new_value, changed_at) VALUES(?,?,?,?,?,?,?,?,?)",
+        (run_id, kind, sku_id, model_norm, field, label, old, new, now()))
 
 
 # ---------------------------------------------------------------------------
@@ -252,7 +258,7 @@ def run(conn, source_path=None, trigger="manual", force=False):
         return _finish_run(conn, run_id, "FAILED", error=f"{type(exc).__name__}: {exc}")
     conn.execute("RELEASE SAVEPOINT clone_apply")
 
-    _save_params(conn, params)
+    _save_params(conn, run_id, params, header_map, counts)
     D.set_setting(conn, "source_path", str(path))
     D.set_setting(conn, "last_clone_at", now())
 
@@ -310,42 +316,32 @@ def _apply(conn, run_id, header_map, data_rows):
             sku_id = _insert(conn, run_id, model_norm, current, extra_text,
                              digest, excel_row)
             counts["rows_new"] += 1
-            for col in C.CORE:
-                if current[col.key] is not None:
-                    _change(conn, run_id, sku_id, model_norm, col.key, col.label,
-                            None, current[col.key], "NEW_SKU")
-                    counts["cells_changed"] += 1
+            _log(conn, run_id, KIND_ADDED, sku_id=sku_id, model_norm=model_norm)
+            counts["cells_changed"] += 1
             continue
 
         sku_id = old["sku_id"]
         returned = not old["is_present"]
         if returned:
-            counts["rows_returned"] += 1
-            _change(conn, run_id, sku_id, model_norm, None, None, "0", "1", "RETURNED")
+            counts["rows_new"] += 1
+            counts["cells_changed"] += 1
+            _log(conn, run_id, KIND_ADDED, sku_id=sku_id, model_norm=model_norm)
 
         if old["row_hash"] == digest and not returned:
             conn.execute("UPDATE products SET last_seen_run=? WHERE sku_id=?",
                          (run_id, sku_id))
             continue
 
-        diffs = []
         for col in C.CORE:
+            if col.key not in C.TRACKED_KEYS:
+                continue
             before = to_text(old[col.key], col.kind)
             after = current[col.key]
             if before != after:
-                diffs.append((col, before, after))
-        if to_text(old["extra"], "text") != to_text(extra_text, "text"):
-            diffs.append((None, old["extra"], extra_text))
-
-        for col, before, after in diffs:
-            _change(conn, run_id, sku_id, model_norm,
-                    col.key if col else "extra",
-                    col.label if col else "(cột ngoài danh sách)",
-                    before, after, "CELL_UPDATE")
-        counts["cells_changed"] += len(diffs)
-        if diffs:
-            counts["rows_changed"] += 1
-
+                _log(conn, run_id, KIND_VALUE, sku_id=sku_id, model_norm=model_norm,
+                     field=col.key, label=col.label, old=before, new=after)
+                counts["cells_changed"] += 1
+        counts["rows_changed"] += 1
         _update(conn, run_id, sku_id, current, extra_text, digest, excel_row)
 
     gone = [r for norm, r in existing.items()
@@ -354,9 +350,9 @@ def _apply(conn, run_id, header_map, data_rows):
         conn.execute(
             "UPDATE products SET is_present=0, updated_at=? WHERE sku_id=?",
             (now(), row["sku_id"]))
-        _change(conn, run_id, row["sku_id"], row["model_norm"],
-                None, None, "1", "0", "GONE")
+        _log(conn, run_id, KIND_REMOVED, sku_id=row["sku_id"], model_norm=row["model_norm"])
     counts["rows_gone"] = len(gone)
+    counts["cells_changed"] += len(gone)
 
     # Không commit ở đây: commit sẽ đóng savepoint của run(). _finish_run commit.
     return counts
@@ -400,8 +396,30 @@ def _update(conn, run_id, sku_id, current, extra_text, digest, excel_row):
                  + [extra_text, digest, excel_row, run_id, now(), sku_id])
 
 
-def _save_params(conn, params):
-    """Dòng 2 chứa tỷ giá và các mức % chiết khấu. Lưu riêng, không vào products."""
-    for idx, value in params.items():
-        D.set_setting(conn, f"excel_param.col{idx}", value)
+def _save_params(conn, run_id, params, header_map, counts):
+    """Dòng 2 chứa tỷ giá và các mức % chiết khấu. Lưu riêng, không vào
+    products. Ô nào khác lần trước thì ghi một dòng PARAM cấp lần chạy —
+    một dòng, không phải 2.400 dòng theo SKU như log cũ."""
+    prefix = "excel_param.col"
+    cu = {int(r["key"][len(prefix):]): r["value"] for r in conn.execute(
+        "SELECT key, value FROM settings WHERE key LIKE ?", (prefix + "%",))}
+    da_co_tham_so = bool(cu)
+
+    def chuoi(v):
+        if v is None:
+            return None
+        n = C.coerce(v, "num")
+        return to_text(n, "num") if n is not None else str(v)
+
+    for idx in sorted(set(cu) | set(params)):
+        truoc = chuoi(cu.get(idx))
+        sau = chuoi(params.get(idx))
+        if da_co_tham_so and truoc != sau:
+            _log(conn, run_id, KIND_PARAM, field=str(idx),
+                 label=header_map.headers.get(idx), old=truoc, new=sau)
+            counts["cells_changed"] += 1
+        if idx in params:
+            D.set_setting(conn, f"{prefix}{idx}", params[idx])
+        else:
+            conn.execute("DELETE FROM settings WHERE key = ?", (f"{prefix}{idx}",))
     conn.commit()
