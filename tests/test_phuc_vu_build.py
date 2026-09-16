@@ -156,5 +156,57 @@ class PhucVuBuildCase(unittest.TestCase):
         self.assertEqual(data["totals"]["total"], 2)
 
 
+class TestNhungSetting(unittest.TestCase):
+    PORT = 8797
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp())
+        cls.web = cls.tmp / "web"
+        (cls.web / "assets").mkdir(parents=True)
+        (cls.web / "index.html").write_text(
+            '<!doctype html><head><meta name="pp-settings" content="">'
+            '<script type="module" src="./assets/a.js"></script></head><body></body>',
+            encoding="utf-8")
+        (cls.web / "assets" / "a.js").write_text(
+            'const m=\'<meta name="pp-settings">\'', encoding="utf-8")
+        (cls.web / "trong.html").write_text("<p>khong marker</p>", encoding="utf-8")
+        cls._web_goc = server.WEB_DIR
+        server.WEB_DIR = cls.web
+        cls.httpd = server.build(port=cls.PORT, db_path=cls.tmp / "t.db")
+        threading.Thread(target=server.run, args=(cls.httpd,), daemon=True).start()
+        cls.base = f"http://127.0.0.1:{cls.PORT}"
+
+    @classmethod
+    def tearDownClass(cls):
+        server.stop(cls.httpd)
+        server.WEB_DIR = cls._web_goc
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def get(self, path):
+        with urllib.request.urlopen(self.base + path, timeout=5) as res:
+            return res.read().decode()
+
+    def test_index_nhung_setting_hien_co(self):
+        from app import ui_settings
+        server.run_locked(lambda c: ui_settings.apply(c, {"ui.theme": "dark", "ui.bgBlur": 4}))
+        html = self.get("/")
+        self.assertNotIn('name="pp-settings"', html)
+        self.assertIn('<script>window.__ppSettings = {"ui.bgBlur": 4, "ui.theme": "dark"}</script>', html)
+
+    def test_index_rong_van_co_object(self):
+        server.run_locked(lambda c: ui_settings_xoa(c))
+        self.assertIn("window.__ppSettings = {}", self.get("/index.html"))
+
+    def test_file_khac_khong_bi_dung(self):
+        self.assertIn('<meta name="pp-settings">', self.get("/assets/a.js"))
+        self.assertEqual(self.get("/trong.html"), "<p>khong marker</p>")
+
+
+def ui_settings_xoa(conn):
+    conn.execute("DELETE FROM settings WHERE key LIKE 'ui.%'")
+    conn.commit()
+
+
 if __name__ == "__main__":
     unittest.main()

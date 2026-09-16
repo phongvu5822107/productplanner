@@ -488,5 +488,20 @@ class TestCauHinhBuild(unittest.TestCase):
                          "có file sinh tự động bị git track")
 
 
+class TestCuaSoRieng(unittest.TestCase):
+    """Cổng cố định và không còn đường mở trình duyệt."""
+
+    def test_server_khong_con_webbrowser_va_free_port(self):
+        src = read(ROOT / "app" / "server.py")
+        self.assertNotIn("webbrowser", src)
+        self.assertNotIn("free_port", src)
+
+    def test_cong_khop_proxy_vite(self):
+        src = read(ROOT / "app" / "server.py")
+        port = re.search(r"^PORT\s*=\s*(\d+)", src, re.M).group(1)
+        vite = read(FE / "vite.config.ts")
+        self.assertIn(f"http://127.0.0.1:{port}", vite)
+
+
 if __name__ == "__main__":
     unittest.main()

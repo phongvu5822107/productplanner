@@ -2,19 +2,33 @@
 
 Một Lock bao quanh mọi lời gọi API vì SQLite không chịu được ghi đồng thời.
 Chỉ bind 127.0.0.1 — không mở ra mạng.
+
+Cổng CỐ ĐỊNH 8760. Bản trước dò cổng trống từ 8760 trở lên; khi server cũ còn
+chạy ngầm, server mới lên 8761 và localStorage của trình duyệt — gắn với
+origin gồm cả cổng — coi đó là một site khác: mọi setting biến mất. Cổng đổi
+là lý do duy nhất khiến setting "tự reset". desktop.py bảo đảm chỉ một app
+chạy; server này không cần né ai cả.
 """
 import json
 import mimetypes
+import re
 import threading
-import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import api, db as D
+from . import api, db as D, ui_settings
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = ROOT / "web"
-FIRST_PORT = 8760
+PORT = 8760
+
+#: Chữ ký để desktop.py phân biệt Product Planner với một chương trình lạ tình
+#: cờ chiếm cổng 8760.
+APP_SIGNATURE = "productplanner"
+
+#: Thẻ trong index.html được thay bằng setting hiện có lúc phục vụ. Dùng <meta>
+#: chứ không dùng comment HTML: Vite chắc chắn giữ lại thẻ, comment thì không.
+SETTINGS_MARKER = re.compile(r'<meta name="pp-settings"[^>]*>')
 
 # mimetypes đọc registry Windows và ở nhiều máy trả sai kiểu cho .js — có máy
 # trả text/plain, có máy trả application/x-javascript. Trình duyệt từ chối
@@ -42,18 +56,50 @@ TEXTUAL = {"application/javascript", "application/json", "image/svg+xml"}
 
 _LOCK = threading.Lock()
 _CONN = None
+_FOCUS_HOOK = None
 
 
-def free_port(start=FIRST_PORT, tries=40):
-    import socket
-    for port in range(start, start + tries):
-        with socket.socket() as s:
-            try:
-                s.bind(("127.0.0.1", port))
-                return port
-            except OSError:
-                continue
-    raise RuntimeError("Không tìm được cổng trống")
+def set_focus_hook(fn):
+    """desktop.py đăng ký hàm đưa cửa sổ lên trước. None = không có cửa sổ
+    (chạy test, `npm run dev`) và /api/focus thành no-op."""
+    global _FOCUS_HOOK
+    _FOCUS_HOOK = fn
+
+
+def run_locked(fn):
+    """Chạy fn(conn) dưới đúng Lock mà mọi request đang dùng. desktop.py ghi
+    ui.window lúc đóng cửa sổ qua đây; connection là same_thread=False và hai
+    luồng cùng chạm nó không qua Lock là hỏng."""
+    with _LOCK:
+        return fn(_CONN)
+
+
+def _lifecycle_instance(_):
+    return {"app": APP_SIGNATURE}
+
+
+def _lifecycle_focus(_):
+    if _FOCUS_HOOK:
+        _FOCUS_HOOK()
+    return {"ok": True}
+
+
+#: Hai endpoint của vòng đời app. Nằm ngoài api.ROUTES có chủ đích: chúng do
+#: desktop.py gọi, không phải client React, và test parity endpoint bắt mọi
+#: route trong api.ROUTES phải có người gọi ở api.ts.
+LIFECYCLE = {
+    "instance": _lifecycle_instance,
+    "focus": _lifecycle_focus,
+}
+
+
+def _nhung_setting(html):
+    """Thay thẻ marker bằng setting hiện có. Không có marker thì trả nguyên."""
+    values = run_locked(ui_settings.read_all)
+    # `</` → `<\/` để giá trị không bao giờ đóng được thẻ <script>, dù validate
+    # đã chặn chuỗi lạ — hai lớp rẻ hơn một lỗi XSS cục bộ.
+    payload = json.dumps(values, ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
+    return SETTINGS_MARKER.sub(f"<script>window.__ppSettings = {payload}</script>", html, count=1)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -107,11 +153,16 @@ class Handler(BaseHTTPRequestHandler):
 
         # Vite băm tên file trong assets/, nên nội dung đổi thì tên cũng đổi —
         # cache vĩnh viễn là an toàn. Phông chữ cũng vậy. index.html thì không:
-        # nó là thứ trỏ tới các file đã băm, cache nó là tự khoá mình vào bản cũ.
+        # nó là thứ trỏ tới các file đã băm, cache nó là tự khoá mình vào bản cũ
+        # — và giờ nó còn mang setting, đổi theo từng lần mở.
         rel = target.relative_to(root).as_posix()
         cache = ("public, max-age=31536000, immutable"
                  if rel.startswith(("assets/", "fonts/")) else "no-store")
-        self._send(200, target.read_bytes(), ctype, cache)
+
+        body = target.read_bytes()
+        if rel == "index.html":
+            body = _nhung_setting(body.decode("utf-8")).encode("utf-8")
+        self._send(200, body, ctype, cache)
 
     def do_POST(self):
         if not self.path.startswith("/api/"):
@@ -127,24 +178,64 @@ class Handler(BaseHTTPRequestHandler):
             self._send(400, b'{"error":"JSON khong hop le"}')
             return
 
-        with _LOCK:
-            result, code = api.handle(_CONN, name, payload)
+        if name in LIFECYCLE:
+            result, code = LIFECYCLE[name](payload), 200
+        else:
+            with _LOCK:
+                result, code = api.handle(_CONN, name, payload)
         self._send(code, json.dumps(result, ensure_ascii=False, default=str).encode())
 
 
-def serve(open_browser=True, port=None):
+def build(port=PORT, db_path=None):
+    """Mở DB và bind cổng. Ném OSError nếu cổng bận — desktop.py bắt lỗi đó
+    để dò lại xem có phải một Product Planner khác vừa mở cùng lúc."""
     global _CONN
-    _CONN = D.open_db(same_thread=False)
-    port = port or free_port()
-    httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    url = f"http://127.0.0.1:{port}/"
-    if open_browser:
-        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
-    print(f"Product Planner đang chạy tại {url}   (Ctrl+C để dừng)")
+    conn = D.open_db(db_path, same_thread=False)
     try:
-        httpd.serve_forever()
+        httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    except OSError:
+        conn.close()
+        raise
+    # ThreadingHTTPServer đặt daemon_threads=True, và _Threads.append() của
+    # socketserver bỏ qua hẳn luồng daemon — nghĩa là block_on_close (mặc định
+    # True) không có luồng nào để join, và server_close() trả về ngay dù
+    # request vẫn đang chạy dở. Tắt daemon_threads để mỗi luồng xử lý request
+    # được đăng ký, và stop() thật sự chờ nó xong trước khi đóng _CONN.
+    httpd.daemon_threads = False
+    _CONN = conn
+    return httpd
+
+
+def run(httpd):
+    """Chặn tới khi stop() được gọi từ luồng khác."""
+    httpd.serve_forever()
+
+
+def stop(httpd):
+    """Dừng nhận request mới, CHỜ request đang dở xong, rồi đóng DB.
+
+    server_close() của ThreadingHTTPServer join mọi luồng request còn sống —
+    đó là điều kiện để lần ghi setting cuối cùng, gửi đúng lúc cửa sổ đóng,
+    không bị cắt ngang."""
+    global _CONN
+    httpd.shutdown()
+    httpd.server_close()
+    if _CONN is not None:
+        _CONN.close()
+        _CONN = None
+
+
+def serve(port=PORT):
+    """Chạy server không có cửa sổ — cho `npm run dev`. Ctrl+C để dừng."""
+    httpd = build(port)
+    print(f"Product Planner API đang chạy tại http://127.0.0.1:{port}/   (Ctrl+C để dừng)")
+    try:
+        run(httpd)
     except KeyboardInterrupt:
         pass
     finally:
-        httpd.server_close()
-        _CONN.close()
+        stop(httpd)
+
+
+if __name__ == "__main__":
+    serve()

@@ -114,5 +114,75 @@ class TestServer(unittest.TestCase):
         self.assertEqual(ctx.exception.code, 400)
 
 
+class TestVongDoi(unittest.TestCase):
+    """instance/focus và build/stop — những thứ desktop.py dựa vào."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.port = 8795
+        self.httpd = server.build(port=self.port, db_path=self.tmp / "t.db")
+        self.thread = threading.Thread(target=server.run, args=(self.httpd,), daemon=True)
+        self.thread.start()
+        self.base = f"http://127.0.0.1:{self.port}"
+
+    def tearDown(self):
+        if self.httpd:
+            server.stop(self.httpd)
+        server.set_focus_hook(None)
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def post(self, name, payload=None, timeout=5):
+        req = urllib.request.Request(
+            f"{self.base}/api/{name}", data=json.dumps(payload or {}).encode(),
+            headers={"Content-Type": "application/json"})
+        return json.loads(urllib.request.urlopen(req, timeout=timeout).read())
+
+    def test_instance_tra_chu_ky(self):
+        self.assertEqual(self.post("instance"), {"app": server.APP_SIGNATURE})
+
+    def test_focus_goi_hook(self):
+        called = []
+        server.set_focus_hook(lambda: called.append(1))
+        self.assertEqual(self.post("focus"), {"ok": True})
+        self.assertEqual(called, [1])
+
+    def test_focus_khong_hook_van_ok(self):
+        self.assertEqual(self.post("focus"), {"ok": True})
+
+    def test_build_lan_hai_cung_cong_nem_oserror(self):
+        with self.assertRaises(OSError):
+            server.build(port=self.port, db_path=self.tmp / "t2.db")
+
+    def test_stop_cho_request_dang_do_xong(self):
+        """Lần ghi setting cuối cùng có thể đang bay đúng lúc cửa sổ đóng."""
+        from app import api
+        goc = api.ROUTES["ui_settings_set"]
+
+        def cham(conn, p):
+            time.sleep(0.6)
+            return goc(conn, p)
+        api.ROUTES["ui_settings_set"] = cham
+        try:
+            t = threading.Thread(target=lambda: self.post(
+                "ui_settings_set", {"values": {"ui.theme": "dark"}}), daemon=True)
+            t.start()
+            time.sleep(0.15)
+            server.stop(self.httpd)
+            self.httpd = None
+            t.join(5)
+        finally:
+            api.ROUTES["ui_settings_set"] = goc
+        conn = db.open_db(self.tmp / "t.db")
+        try:
+            self.assertEqual(db.get_setting(conn, "ui.theme"), '"dark"')
+        finally:
+            conn.close()
+
+    def test_lifecycle_khong_nam_trong_routes_cua_api(self):
+        from app import api
+        self.assertNotIn("instance", api.ROUTES)
+        self.assertNotIn("focus", api.ROUTES)
+
+
 if __name__ == "__main__":
     unittest.main()
