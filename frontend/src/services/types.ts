@@ -212,3 +212,6 @@ export interface ExportResult {
 }
 
 export type Theme = 'dark' | 'light'
+
+/** Setting giao diện lưu phía server, khoá `ui.*`. Giá trị do storage.ts hiểu. */
+export type UiSettings = Record<string, unknown>

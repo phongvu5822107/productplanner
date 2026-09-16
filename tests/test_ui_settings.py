@@ -113,5 +113,44 @@ class TestDocGhi(unittest.TestCase):
         self.assertEqual(U.apply(self.conn, {"ui.window": None}, allow_window=True), {})
 
 
+class TestApi(unittest.TestCase):
+    def setUp(self):
+        from app import api
+        self.api = api
+        self.conn = db.open_db(":memory:")
+
+    def tearDown(self):
+        self.conn.close()
+
+    def test_doc_rong(self):
+        res, code = self.api.handle(self.conn, "ui_settings", {})
+        self.assertEqual((code, res), (200, {"values": {}}))
+
+    def test_ghi_roi_doc(self):
+        res, code = self.api.handle(self.conn, "ui_settings_set",
+                                    {"values": {"ui.theme": "dark"}})
+        self.assertEqual(code, 200)
+        self.assertEqual(res["values"], {"ui.theme": "dark"})
+        res, _ = self.api.handle(self.conn, "ui_settings", {})
+        self.assertEqual(res["values"], {"ui.theme": "dark"})
+
+    def test_sai_tra_400_va_khong_ghi(self):
+        res, code = self.api.handle(self.conn, "ui_settings_set",
+                                    {"values": {"ui.theme": "dark", "ui.bgBlur": 99}})
+        self.assertEqual(code, 400)
+        self.assertIn("ui.bgBlur", res["error"])
+        self.assertEqual(U.read_all(self.conn), {})
+
+    def test_window_tu_api_bi_tu_choi(self):
+        win = {"x": 0, "y": 0, "width": 1600, "height": 900, "maximized": False}
+        res, code = self.api.handle(self.conn, "ui_settings_set", {"values": {"ui.window": win}})
+        self.assertEqual(code, 400)
+        self.assertEqual(U.read_all(self.conn), {})
+
+    def test_thieu_values_tra_400(self):
+        _, code = self.api.handle(self.conn, "ui_settings_set", {})
+        self.assertEqual(code, 400)
+
+
 if __name__ == "__main__":
     unittest.main()

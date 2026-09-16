@@ -1,5 +1,5 @@
 """Định tuyến JSON. Mọi endpoint nhận POST, trả dict."""
-from . import clone, columns as C, db as D, export, history, overview, search
+from . import clone, columns as C, db as D, export, history, overview, search, ui_settings
 
 
 def meta(conn, _):
@@ -100,6 +100,19 @@ def do_open_export(conn, p):
     return {"ok": True}
 
 
+def do_ui_settings(conn, _):
+    return {"values": ui_settings.read_all(conn)}
+
+
+def do_ui_settings_set(conn, p):
+    # Một khoá sai là cả lần gọi bị từ chối, không ghi gì. ValueError mang lý
+    # do đọc được, trả 400 để client hiện đúng câu đó thay vì "Lỗi HTTP 500".
+    try:
+        return {"values": ui_settings.apply(conn, p.get("values"))}
+    except ValueError as exc:
+        return {"error": str(exc)}
+
+
 ROUTES = {
     "meta": meta,
     "status": status,
@@ -116,6 +129,8 @@ ROUTES = {
     "set_source": set_source,
     "export": do_export,
     "open_export": do_open_export,
+    "ui_settings": do_ui_settings,
+    "ui_settings_set": do_ui_settings_set,
 }
 
 

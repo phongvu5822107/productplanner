@@ -6,7 +6,7 @@
  */
 import type {
   CloneResult, Duplicates, ExportResult, Facets, Meta, MissingPage, Overview, Product,
-  LookupResult, RunDetail, Run, SearchFilters, SearchResult, SortDir, Status, Change,
+  LookupResult, RunDetail, Run, SearchFilters, SearchResult, SortDir, Status, Change, UiSettings,
 } from './types'
 
 export class ApiError extends Error {
@@ -82,4 +82,7 @@ export const api = {
   openExport: (file: string) => post<{ ok: true }>('open_export', { file }),
   setSource: (source_path: string) =>
     post<{ source_path: string }>('set_source', { source_path }),
+  uiSettings: () => post<{ values: UiSettings }>('ui_settings'),
+  uiSettingsSet: (values: UiSettings) =>
+    post<{ values: UiSettings }>('ui_settings_set', { values }),
 }
