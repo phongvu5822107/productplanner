@@ -105,6 +105,16 @@ def _nhung_setting(html):
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
+    # Kết nối keep-alive rảnh (không có request nào đang bay) phải tự thoát
+    # trong 1 giây: StreamRequestHandler.setup() dùng timeout này để giới hạn
+    # rfile.readline() lúc chờ request tiếp theo, và handle_one_request() bắt
+    # TimeoutError rồi đóng kết nối. Không có nó, luồng xử lý đứng chờ mãi ở
+    # đó, _Threads.join() trong server_close() không bao giờ trả về, và
+    # stop() treo vô thời hạn — trong khi webview luôn giữ ít nhất một kết
+    # nối keep-alive mở. 1 giây là vô hại trên localhost: không request thật
+    # nào mất hơn 1s giữa lúc đọc xong dòng trước và dòng kế tiếp.
+    timeout = 1.0
+
     def log_message(self, *_):
         pass  # không đổ log ra console
 

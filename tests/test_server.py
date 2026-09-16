@@ -2,6 +2,7 @@
 import json
 import re
 import shutil
+import socket
 import sys
 import tempfile
 import threading
@@ -182,6 +183,37 @@ class TestVongDoi(unittest.TestCase):
         from app import api
         self.assertNotIn("instance", api.ROUTES)
         self.assertNotIn("focus", api.ROUTES)
+
+    def test_stop_khong_treo_vi_keep_alive_ranh(self):
+        """Webview luôn giữ kết nối keep-alive mở dù đã xong request; stop()
+        không được chờ nó mãi."""
+        sock = socket.create_connection(("127.0.0.1", self.port))
+        try:
+            sock.sendall(
+                b"POST /api/instance HTTP/1.1\r\n"
+                b"Host: 127.0.0.1\r\n"
+                b"Content-Type: application/json\r\n"
+                b"Content-Length: 2\r\n"
+                b"\r\n"
+                b"{}")
+            sock.recv(4096)  # đọc phản hồi, KHÔNG đóng socket — giả lập keep-alive rảnh
+
+            result = {}
+
+            def goi_stop():
+                result["bat_dau"] = time.time()
+                server.stop(self.httpd)
+                result["ket_thuc"] = time.time()
+
+            t = threading.Thread(target=goi_stop, daemon=True)
+            t.start()
+            t.join(5)
+            self.httpd = None
+            self.assertFalse(t.is_alive(), "stop() vẫn treo sau 5s")
+            self.assertLess(result["ket_thuc"] - result["bat_dau"], 3,
+                            "stop() phải trả về dưới 3s dù còn kết nối keep-alive rảnh")
+        finally:
+            sock.close()
 
 
 if __name__ == "__main__":
