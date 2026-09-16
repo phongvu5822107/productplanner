@@ -20,6 +20,7 @@ from . import db as D
 
 CHUNK = 1 << 20
 NUM_PRECISION = 6   # làm tròn trước khi so, tránh nhiễu dấu phẩy động của Excel
+coerce = C.coerce   # import từ columns.py để tránh vòng lặp import (clone import db)
 
 
 def now():
@@ -40,32 +41,6 @@ def sha256_file(path):
 # ---------------------------------------------------------------------------
 # Ép kiểu và so sánh
 # ---------------------------------------------------------------------------
-
-def coerce(value, kind):
-    """Ép giá trị ô Excel về kiểu của cột. Ô trống luôn thành None.
-
-    Phân biệt None (chưa có dữ liệu) với 0 (đã xác nhận bằng không) — hai thứ
-    khác nhau và phải giữ khác nhau suốt từ đây lên giao diện.
-    """
-    if value is None:
-        return None
-    if kind == "text":
-        s = str(value).strip()
-        return s or None
-    if isinstance(value, bool):
-        return int(value) if kind == "int" else float(value)
-    if isinstance(value, (int, float)):
-        return int(value) if kind == "int" else float(value)
-
-    s = str(value).strip().replace(" ", "")
-    if not s or s.startswith("#"):     # #REF!, #N/A, #DIV/0!
-        return None
-    s = s.replace(",", "")
-    try:
-        return int(float(s)) if kind == "int" else float(s)
-    except ValueError:
-        return None
-
 
 def to_text(value, kind):
     """Chuỗi dùng để so sánh và lưu vào change log."""

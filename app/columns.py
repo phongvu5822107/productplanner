@@ -146,6 +146,16 @@ _CORE = [
     # Giá — Excel đã tính sẵn, tool không tính lại
     ("fob_usd",            "FOB",                             "num",  None),
     ("pct_import",         "Chi phí nhập khẩu",               "num",  None),
+
+    # Năm cột chi phí bán hàng và hệ số giá list. Trước đây nằm trong extra;
+    # nâng lên cột lõi vì chúng là đầu vào tay của người dùng và là thứ cần
+    # theo dõi lịch sử (xem TRACKED_KEYS).
+    ("pct_ship",           "% Chi phí vận chuyển (từ kho đến khách hàng)", "num", None),
+    ("pct_sales_staff",    "% Chi phí lương nhân sự trực tiếp bán hàng",  "num", None),
+    ("pct_marketing",      "% Chi phí Marketing",                          "num", None),
+    ("pct_other",          "% Chi phí khác (dịch vụ, commission...)",      "num", None),
+    ("list_factor",        "Hệ số giá list",                               "num", None),
+
     ("price_nk_usd",       "Giá NK",                          "num",  None),
     ("price_nk_vnd",       "Giá NK (VND)",                    "num",  None),
     ("cost_vnd",           "Giá vốn (VND) (Giá cost + chi phí bán hàng)", "num", None),
@@ -206,6 +216,12 @@ CORE_KEYS = [c.key for c in CORE]
 # không còn gì để đối chiếu.
 REQUIRED_KEYS = ["brand", "model"]
 
+# Cột được ghi changelog. Mọi cột khác vẫn được clone vào products nhưng
+# không sinh dòng log nào: 16 cột phân quyền là công thức, đổi một tham số là
+# 2.400 dòng × 16 cột "thay đổi" — đó là lý do bảng log cũ phình tới 130 MB.
+TRACKED_KEYS = ["fob_usd", "pct_import", "pct_ship", "pct_sales_staff",
+                "pct_marketing", "pct_other", "list_factor"]
+
 NUMERIC_KINDS = {"num", "int"}
 
 # Cột dùng cho tìm kiếm toàn văn
@@ -223,7 +239,9 @@ GROUPS = [
     ("Đóng gói", ["weight_box_kg", "box_l_cm", "box_w_cm", "box_h_cm", "pack_qty",
                   "weight_carton_kg", "carton_l_cm", "carton_w_cm", "carton_h_cm"]),
     ("Tài liệu", ["catalogue", "image"]),
-    ("Giá nhập", ["fob_usd", "pct_import", "price_nk_usd", "price_nk_vnd", "cost_vnd"]),
+    ("Giá nhập", ["fob_usd", "pct_import", "pct_ship", "pct_sales_staff",
+                  "pct_marketing", "pct_other", "list_factor",
+                  "price_nk_usd", "price_nk_vnd", "cost_vnd"]),
     ("Giá bán", ["list_price", "price_retail", "price_oem", "price_dealer",
                  "price_panel", "bonus_quarter", "bonus_year"]),
     ("Phân quyền — Tủ Bảng", ["profit_panel_tbp", "profit_panel_buh",
@@ -387,3 +405,32 @@ def map_headers(header_row, block_title_row=None):
         extra.append((i, label))
 
     return HeaderMap(resolved, extra, missing, duplicates, headers)
+
+
+def coerce(value, kind):
+    """Ép giá trị ô Excel về kiểu của cột. Ô trống luôn thành None.
+
+    Phân biệt None (chưa có dữ liệu) với 0 (đã xác nhận bằng không) — hai thứ
+    khác nhau và phải giữ khác nhau suốt từ đây lên giao diện.
+
+    Nằm ở đây chứ không ở clone.py vì migration trong db.py cũng cần nó, và
+    db.py không thể import clone.py (clone import db — vòng).
+    """
+    if value is None:
+        return None
+    if kind == "text":
+        s = str(value).strip()
+        return s or None
+    if isinstance(value, bool):
+        return int(value) if kind == "int" else float(value)
+    if isinstance(value, (int, float)):
+        return int(value) if kind == "int" else float(value)
+
+    s = str(value).strip().replace(" ", "")
+    if not s or s.startswith("#"):     # #REF!, #N/A, #DIV/0!
+        return None
+    s = s.replace(",", "")
+    try:
+        return int(float(s)) if kind == "int" else float(s)
+    except ValueError:
+        return None
