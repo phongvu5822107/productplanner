@@ -1,7 +1,8 @@
 # Product Planner
 
 Clone sheet `Master_Data` của `Product Master Database.xlsx` sang cơ sở dữ liệu
-SQLite, ghi lại từng ô đã đổi, và cho tra cứu nhanh toàn bộ danh mục.
+SQLite, ghi lại model thêm/xoá và thay đổi ở các cột quan trọng, và cho tra cứu
+nhanh toàn bộ danh mục.
 
 Chạy hoàn toàn trên máy bạn. Không cần internet, không gửi dữ liệu đi đâu.
 
@@ -250,15 +251,34 @@ thư mục. Bản đầu hỏng đúng như vậy; giờ có test canh cách gh�
 Nổi đè lên tất cả. Mặc định chỉ bốn thứ: hãng · series, mã, tên, **Giá List**.
 
 Phần còn lại thu gọn sau nút **Mở rộng** ở góc phải phía dưới. Mở ra thì có giá
-nhập, giá bán theo kênh, đóng gói và lịch sử thay đổi của riêng SKU đó. Ô trống
-được ẩn, số trường đã ẩn hiện ngay cạnh nút.
+nhập, giá bán theo kênh, đóng gói và lịch sử của riêng SKU đó (thêm/xoá, bảy
+cột theo dõi). Ô trống được ẩn, số trường đã ẩn hiện ngay cạnh nút.
 
 Ba cách đóng: nút ✕, phím `Esc`, bấm ra nền.
 
 ### Lịch sử clone
 
-Mọi lần chạy, mới nhất trước. Bấm một dòng để xem từng ô đã đổi, giá trị cũ bên
-trái, giá trị mới bên phải.
+Mọi lần chạy, mới nhất trước. Bấm một dòng để xem sự kiện của lần đó. Có bốn
+loại:
+
+| Sự kiện | Nghĩa |
+|---|---|
+| **Thêm** | Model mới xuất hiện trong Excel, hoặc quay lại sau khi đã rời |
+| **Xoá** | Model không còn trong Excel (vẫn giữ trong DB, ẩn khỏi tra cứu) |
+| **Đổi giá trị** | Một trong bảy cột theo dõi đổi: FOB, Chi phí nhập khẩu, bốn cột % chi phí bán hàng, Hệ số giá list |
+| **Tham số** | Một ô ở dòng 2 đổi: tỷ giá hoặc các mức % chiết khấu |
+
+**Chỉ bảy cột đó được ghi lịch sử.** Mọi cột khác vẫn được clone vào DB đầy
+đủ, nhưng đổi thì không ghi. Lý do: 16 cột lợi nhuận phân quyền và các cột
+giá VND là công thức — đổi một tham số là 2.400 dòng × 16 cột "thay đổi", và
+bảng log cũ đã phình tới 130 MB toàn nhiễu như thế. Danh sách theo dõi nằm ở
+`TRACKED_KEYS` trong `app/columns.py`.
+
+Trống → có giá trị và ngược lại đều là một thay đổi. Model mới không kèm giá
+trị từng ô — giá trị hiện tại nằm ở card chi tiết.
+
+Lịch sử giữ vô hạn. Một đợt cập nhật giá toàn hãng ~2.400 dòng (~200 KB),
+clone hằng ngày vài chục dòng.
 
 ---
 
@@ -504,16 +524,22 @@ và sẽ coi toàn bộ danh mục là mới toanh. Dừng lại và hỏi là h
 Không cần sao lưu gấp — dữ liệu gốc luôn nằm trong file Excel, xoá cả DB đi thì
 lần clone sau dựng lại được toàn bộ. Thứ duy nhất mất là lịch sử thay đổi.
 
+**Nâng cấp từ bản trước (v1 → v2) là một chiều.** Lần mở đầu tiên với bản
+này xoá bảng `cell_changes` cũ, thêm năm cột, rồi thu gọn file. Bản code cũ
+không mở được DB đã nâng cấp. Muốn giữ lịch sử cũ thì copy `data/productplanner.db`
+đi chỗ khác TRƯỚC khi mở.
+
 ---
 
 ## Cấu trúc dữ liệu
 
-47 cột được ánh xạ sang tên kỹ thuật ổn định, chia tám nhóm: định danh, mô tả,
+52 cột được ánh xạ sang tên kỹ thuật ổn định, chia tám nhóm: định danh, mô tả,
 đóng gói, tài liệu, giá nhập, giá bán, phân quyền Tủ Bảng, phân quyền Đại Lý.
 
-10 cột còn lại (`Stock bán được MN`, `% Chi phí vận chuyển`, `Chi phí Marketing`…)
-vào phần mở rộng. Vẫn được clone đủ, chỉ là chưa có tên riêng cho tới khi có
-tính năng cần đến.
+Các cột còn lại (`SO T1`…`SO T12`, `Stock bán được MN/MB`…) vào phần mở rộng.
+Vẫn được clone đủ, chỉ là chưa có tên riêng cho tới khi có tính năng cần đến.
+
+Bảy cột trong `TRACKED_KEYS` là những cột được ghi changelog.
 
 **Vị trí 16 cột lợi nhuận phân quyền được dò động, không ghi cứng.** Excel dùng
 lặp đúng bốn tiêu đề `TBP`/`BUH`/`GDKD`/`TGD` cho hai khối, nên tên cột không đủ
@@ -575,7 +601,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**325 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**345 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -583,12 +609,13 @@ python -m unittest discover -s tests
 
 | File | Số test | Nội dung |
 |---|---|---|
-| `test_giao_dien.py` | 46 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
+| `test_giao_dien.py` | 47 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
 | `test_tong_quan.py` | 25 | Ba nhóm chỉ số, hai endpoint mới, chỉ đọc |
-| `test_clone.py` | 20 | Phát hiện thay đổi từng ô, vòng đời SKU, chống trôi cấu trúc cột |
+| `test_clone.py` | 32 | Phát hiện sự kiện model, tham số dòng 2, vòng đời SKU, chống trôi cấu trúc cột |
 | `test_clone_savepoint.py` | 4 | Clone hỏng giữa chừng: dữ liệu quay về, lần chạy vẫn ghi FAILED kèm lý do thật |
 | `test_cot_phan_quyen.py` | 14 | Dò khối phân quyền, nhãn extra duy nhất, bất biến không mất cột |
-| `test_lich_su_extra.py` | 8 | Bung ô `extra` thành từng khoá đổi, JSON hỏng không làm sập trang |
+| `test_cot_theo_doi.py` | 6 | Bảy cột theo dõi, năm cột lõi mới, coerce |
+| `test_db_migrate.py` | 9 | Nâng cấp v1→v2: xoá cell_changes, điền 5 cột từ extra, VACUUM, chạy lại được |
 | `test_tra_nhieu_ma.py` | 20 | Tra danh sách mã, mã không có, mã lặp, giới hạn 500 |
 | `test_mau_sac.py` | 15 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định |
 | `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
@@ -600,7 +627,7 @@ python -m unittest discover -s tests
 | `test_ui_settings.py` | 23 | Khoá ui.*, kiểm tra hợp lệ, đọc/ghi, hai endpoint |
 | `test_desktop.py` | 54 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main() |
 
-**116 test giao diện** chạy trên DOM giả lập:
+**119 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
@@ -663,7 +690,7 @@ productplanner/
 │   ├── clone.py           ← đọc Excel, so sánh, ghi
 │   ├── db.py              ← schema sáu bảng, normalize_model
 │   ├── search.py          ← tra cứu, lọc, sắp xếp
-│   ├── history.py         ← lịch sử clone, tua ngược change log
+│   ├── history.py         ← lịch sử clone, tua ngược changelog
 │   ├── overview.py        ← ba nhóm chỉ số, chỉ đọc
 │   ├── export.py          ← dựng bảng và ghi .xlsx vào outputs/
 │   ├── api.py             ← 17 endpoint JSON (+ 2 endpoint vòng đời ở server.py)
@@ -681,14 +708,14 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history
 │       ├── services/      ← api · storage · format · màu hãng
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 115 test Vitest
+│       └── test/          ← 119 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← cơ sở dữ liệu và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
 │   └── superpowers/specs/ ← tài liệu thiết kế
-└── tests/                 ← 295 test Python
+└── tests/                 ← 345 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build
