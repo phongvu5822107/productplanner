@@ -186,6 +186,21 @@ class TestVongDoiSku(CloneCase):
         logs = self.changes(r["run_id"])
         self.assertEqual([x["kind"] for x in logs], ["MODEL_ADDED"])
 
+    def test_sku_quay_lai_khong_ghi_value_du_gia_doi(self):
+        """Quay lại = ghi như thêm mới. Không chạy vòng so cột theo dõi cho
+        dòng này, dù FOB đã đổi trong lúc SKU vắng mặt."""
+        make_workbook(self.xlsx, [sku("ABC-100"), sku("XYZ-200", **{"FOB": 1})])
+        self.run_clone()
+        make_workbook(self.xlsx, [sku("ABC-100")])
+        self.run_clone()
+        make_workbook(self.xlsx, [sku("ABC-100"), sku("XYZ-200", **{"FOB": 9})])
+        r = self.run_clone()
+
+        logs = self.changes(r["run_id"])
+        self.assertEqual([x["kind"] for x in logs], ["MODEL_ADDED"])
+        self.assertEqual(self.product("XYZ-200")["fob_usd"], 9)
+        self.assertEqual(r["cells_changed"], 1)
+
     def test_sku_id_khong_doi_qua_cac_lan_clone(self):
         make_workbook(self.xlsx, [sku("ABC-100")])
         self.run_clone()
@@ -241,6 +256,26 @@ class TestThamSoDong2(CloneCase):
         self._wb([sku("ABC-100", **{"FOB": 1})], {"W": 26500.0})
         r = self.run_clone()
         self.assertEqual([x["kind"] for x in self.changes(r["run_id"])], ["VALUE"])
+
+    def test_save_params_khong_commit_rieng(self):
+        """_finish_run là điểm commit duy nhất (nguyên tắc 4). _save_params đổi
+        tham số không được tự commit riêng — nếu có, sync_runs vẫn RUNNING mà
+        products/changes/settings đã ghi cứng ra đĩa trước đó."""
+        self._wb([sku("ABC-100")], {"W": 26500, "AI": 0.3})
+        self.run_clone()
+        self._wb([sku("ABC-100")], {"W": 26800, "AI": 0.3})
+
+        log = []
+        self.conn.set_trace_callback(log.append)
+        try:
+            r = self.run_clone()
+        finally:
+            self.conn.set_trace_callback(None)
+
+        self.assertEqual(r["status"], "OK")
+        self.assertEqual(log.count("COMMIT"), 1,
+                          "phải đúng một COMMIT cho cả lần chạy, không phải một ở "
+                          "_save_params và một ở _finish_run")
 
 
 class TestSchemaDrift(CloneCase):

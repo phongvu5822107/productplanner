@@ -332,15 +332,19 @@ def _apply(conn, run_id, header_map, data_rows):
                          (run_id, sku_id))
             continue
 
-        for col in C.CORE:
-            if col.key not in C.TRACKED_KEYS:
-                continue
-            before = to_text(old[col.key], col.kind)
-            after = current[col.key]
-            if before != after:
-                _log(conn, run_id, KIND_VALUE, sku_id=sku_id, model_norm=model_norm,
-                     field=col.key, label=col.label, old=before, new=after)
-                counts["cells_changed"] += 1
+        if not returned:
+            # Quay lại = ghi như thêm mới: một dòng MODEL_ADDED đã đủ nói hết
+            # chuyện, không chạy vòng so cột theo dõi nữa dù giá trị đã đổi
+            # trong lúc SKU vắng mặt.
+            for col in C.CORE:
+                if col.key not in C.TRACKED_KEYS:
+                    continue
+                before = to_text(old[col.key], col.kind)
+                after = current[col.key]
+                if before != after:
+                    _log(conn, run_id, KIND_VALUE, sku_id=sku_id, model_norm=model_norm,
+                         field=col.key, label=col.label, old=before, new=after)
+                    counts["cells_changed"] += 1
         counts["rows_changed"] += 1
         _update(conn, run_id, sku_id, current, extra_text, digest, excel_row)
 
@@ -422,4 +426,6 @@ def _save_params(conn, run_id, params, header_map, counts):
             D.set_setting(conn, f"{prefix}{idx}", params[idx])
         else:
             conn.execute("DELETE FROM settings WHERE key = ?", (f"{prefix}{idx}",))
-    conn.commit()
+    # Không commit ở đây: _finish_run là điểm commit duy nhất của một lần chạy
+    # (nguyên tắc 4). Commit riêng ở đây sẽ ghi cứng products/changes/settings
+    # ra đĩa trong khi dòng sync_runs vẫn còn RUNNING.
