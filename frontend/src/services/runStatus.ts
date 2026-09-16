@@ -15,10 +15,10 @@ export function runInfo(status: string): Info {
 }
 
 const CHANGE_LABEL: Record<string, string> = {
-  NEW_SKU: 'SKU mới',
-  CELL_UPDATE: 'Sửa ô',
-  GONE: 'Rời khỏi Excel',
-  RETURNED: 'Quay lại',
+  MODEL_ADDED: 'Thêm',
+  MODEL_REMOVED: 'Xoá',
+  VALUE: 'Đổi giá trị',
+  PARAM: 'Tham số',
 }
 
 export function changeLabel(kind: string): string {
@@ -26,9 +26,9 @@ export function changeLabel(kind: string): string {
 }
 
 export function changeTone(kind: string): 'ok' | 'warn' | 'err' | 'info' {
-  if (kind === 'NEW_SKU') return 'ok'
-  if (kind === 'GONE') return 'err'
-  if (kind === 'RETURNED') return 'info'
+  if (kind === 'MODEL_ADDED') return 'ok'
+  if (kind === 'MODEL_REMOVED') return 'err'
+  if (kind === 'PARAM') return 'info'
   return 'warn'
 }
 

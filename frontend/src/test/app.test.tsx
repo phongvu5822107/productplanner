@@ -314,6 +314,50 @@ describe('Hai khung cần xử lý', () => {
   })
 })
 
+describe('Lịch sử: bốn loại sự kiện', () => {
+  async function openRun(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(nav(/^Lịch sử/))
+    const p = panel(/Lịch sử clone/)
+    await user.click(await within(p).findByRole('button', { name: /7 mới/ }))
+    await waitFor(() => expect(srv.names()).toContain('run_detail'))
+    return p
+  }
+
+  it('dòng tham số hiện nhãn Tham số và tiêu đề, không có model', async () => {
+    srv.setRunDetailChanges([{
+      id: 1, model_norm: null, model: null, change_type: 'PARAM',
+      column_key: '23', column_label: 'Giá NK (VND)', old_value: '26500.0', new_value: '26800.0',
+    }])
+    const user = await boot()
+    const p = await openRun(user)
+    expect(await within(p).findByText(/Tham số/)).toBeInTheDocument()
+    expect(within(p).getByText('Giá NK (VND)')).toBeInTheDocument()
+    expect(within(p).getByText('26500.0')).toBeInTheDocument()
+  })
+
+  it('dòng model thêm/xoá hiện nhãn Thêm / Xoá, không có cũ → mới', async () => {
+    srv.setRunDetailChanges([
+      { id: 1, model_norm: 'NEW1', model: 'NEW-1', change_type: 'MODEL_ADDED',
+        column_key: null, column_label: null, old_value: null, new_value: null },
+      { id: 2, model_norm: 'OLD1', model: 'OLD-1', change_type: 'MODEL_REMOVED',
+        column_key: null, column_label: null, old_value: null, new_value: null },
+    ])
+    const user = await boot()
+    const p = await openRun(user)
+    expect(await within(p).findByText('Thêm')).toBeInTheDocument()
+    expect(within(p).getByText('Xoá')).toBeInTheDocument()
+    expect(within(p).queryByText('trống')).not.toBeInTheDocument()
+  })
+
+  it('card chi tiết dùng nhãn mới cho VALUE', async () => {
+    const user = await boot()
+    await user.type(screen.getByLabelText('Tra cứu'), 'MV520G1-4T')
+    await user.click(await screen.findByText('MV520G1-4T0.75B'))
+    expect(await screen.findByText('Đổi giá trị')).toBeInTheDocument()
+    expect(screen.getByText(/86,00/)).toBeInTheDocument()
+  })
+})
+
 describe('Tra nhiều mã', () => {
   const box = () => screen.getByLabelText('Danh sách mã cần tra')
 

@@ -91,15 +91,17 @@ export interface SearchFilters {
   has?: string
 }
 
+export type ChangeKind = 'MODEL_ADDED' | 'MODEL_REMOVED' | 'VALUE' | 'PARAM'
+
 export interface Change {
   id?: number
   run_id?: number
   sku_id?: number
-  model?: string
-  model_norm: string
+  model?: string | null
+  model_norm: string | null
   brand?: string | null
   series?: string | null
-  change_type: string
+  change_type: ChangeKind | string
   column_key: string | null
   column_label: string | null
   old_value: string | null

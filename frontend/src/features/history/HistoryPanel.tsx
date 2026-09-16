@@ -4,7 +4,7 @@ import { useApp } from '@/app/store'
 import { ErrorState, Spinner, StatusPill } from '@/components/Bits'
 import { Empty } from '@/components/List'
 import { count, when } from '@/services/format'
-import { runSummary } from '@/services/runStatus'
+import { changeLabel, runSummary } from '@/services/runStatus'
 import type { Run, RunDetail } from '@/services/types'
 import './history.css'
 
@@ -72,25 +72,31 @@ export function HistoryPanel() {
                   )}
 
                   {detail.changes.length === 0 ? (
-                    <p className="hrun__note">Không ô nào đổi trong lần chạy này.</p>
+                    <p className="hrun__note">Không có sự kiện nào trong lần chạy này.</p>
                   ) : (
                     <ul className="hchg">
                       {detail.changes.slice(0, 40).map((c, i) => (
-                        // Một dòng `extra` bung thành nhiều dòng con dùng chung
-                        // id, nên phải kèm chỉ số để khoá không trùng.
-                        <li key={`${c.id ?? 'x'}-${i}`}>
-                          <span className="mono hchg__m">{c.model ?? c.model_norm}</span>
-                          <span className="hchg__c">{c.column_label ?? c.column_key ?? '—'}</span>
-                          <span className="hchg__d">
-                            <span className="old">{c.old_value || 'trống'}</span>
-                            {' → '}
-                            <span className="new">{c.new_value || 'trống'}</span>
-                          </span>
+                        <li key={c.id ?? i}>
+                          {c.change_type === 'PARAM'
+                            ? <span className="hchg__m">Tham số</span>
+                            : <span className="mono hchg__m">{c.model ?? c.model_norm}</span>}
+                          {c.change_type === 'VALUE' || c.change_type === 'PARAM' ? (
+                            <>
+                              <span className="hchg__c">{c.column_label ?? c.column_key ?? '—'}</span>
+                              <span className="hchg__d">
+                                <span className="old">{c.old_value || 'trống'}</span>
+                                {' → '}
+                                <span className="new">{c.new_value || 'trống'}</span>
+                              </span>
+                            </>
+                          ) : (
+                            <span className="hchg__c">{changeLabel(c.change_type)}</span>
+                          )}
                         </li>
                       ))}
                       {detail.changes.length > 40 && (
                         <li className="hchg__rest">
-                          còn {count(detail.changes.length - 40)} ô nữa
+                          còn {count(detail.changes.length - 40)} sự kiện nữa
                         </li>
                       )}
                     </ul>

@@ -216,7 +216,7 @@ class TestMauMangNghia(unittest.TestCase):
         """
         src = (SRC / "services" / "runStatus.ts").read_text(encoding="utf-8")
         for label in ("Xong", "Không đổi", "Cần xem lại", "Lỗi", "Đang chạy",
-                      "SKU mới", "Sửa ô", "Rời khỏi Excel", "Quay lại"):
+                      "Thêm", "Xoá", "Đổi giá trị", "Tham số"):
             with self.subTest(label=label):
                 self.assertRegex(src, rf"""['"]{re.escape(label)}['"]""",
                                  f"thiếu nhãn chữ cho trạng thái: {label}")

@@ -16,6 +16,7 @@ export interface FakeServer {
   setProducts: (list: Product[]) => void
   cloneResult: (status: string, extra?: Record<string, unknown>) => void
   setUiSettings: (v: Record<string, unknown>) => void
+  setRunDetailChanges: (list: unknown[]) => void
 }
 
 export function installServer(): FakeServer {
@@ -24,6 +25,7 @@ export function installServer(): FakeServer {
   let items = [...fx.products]
   let clone: Record<string, unknown> = { status: 'OK', run_id: 5 }
   let ui: Record<string, unknown> = {}
+  let runChanges: unknown[] | null = null
 
   function sorted(order: string, dir: SortDir) {
     const out = [...items]
@@ -70,7 +72,7 @@ export function installServer(): FakeServer {
     product: (p) => ({
       product: items.find((x) => x.sku_id === p.sku_id) ?? items[0],
       history: [{
-        id: 1, model_norm: 'MV520G14T075B', change_type: 'CELL_UPDATE',
+        id: 1, model_norm: 'MV520G14T075B', change_type: 'VALUE',
         column_key: 'fob_usd', column_label: 'FOB',
         old_value: '86,00', new_value: '88,20', started_at: '2026-08-27T14:01:55',
       }],
@@ -94,8 +96,8 @@ export function installServer(): FakeServer {
     runs: () => ({ items: [fx.run] }),
     run_detail: () => ({
       run: fx.run,
-      changes: [{ id: 1, model: 'MV520G1-4T0.75B', model_norm: 'MV520G14T075B',
-                  change_type: 'CELL_UPDATE', column_key: 'fob_usd', column_label: 'FOB',
+      changes: runChanges ?? [{ id: 1, model: 'MV520G1-4T0.75B', model_norm: 'MV520G14T075B',
+                  change_type: 'VALUE', column_key: 'fob_usd', column_label: 'FOB',
                   old_value: '86,00', new_value: '88,20' }],
       warnings: [], schema: [],
     }),
@@ -142,5 +144,6 @@ export function installServer(): FakeServer {
     setProducts: (l) => { items = [...l] },
     cloneResult: (s, extra) => { clone = { status: s, ...extra } },
     setUiSettings: (v) => { ui = { ...v } },
+    setRunDetailChanges: (l) => { runChanges = l },
   }
 }

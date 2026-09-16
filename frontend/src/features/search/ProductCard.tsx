@@ -136,7 +136,7 @@ export function ProductCard({ meta, skuId, onClose }: {
                         <Pill tone={changeTone(h.change_type)}>
                           {changeLabel(h.change_type)}
                         </Pill>
-                        {h.change_type === 'CELL_UPDATE' && (
+                        {h.change_type === 'VALUE' && (
                           <span className="chist__d mono">
                             {h.column_label ?? h.column_key}:{' '}
                             <span className="old">{h.old_value || 'trống'}</span>
