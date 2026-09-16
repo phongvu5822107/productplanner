@@ -3,20 +3,25 @@
 Vòng đời:
 
     probe(8760) ──running──▶ request_focus ──▶ thoát 0
-        │ foreign/hung ──▶ notify ──▶ thoát 2
+        │ foreign/hung/old ──▶ notify ──▶ thoát 2
         │ free
         ▼
     server.build() ──OSError──▶ probe lần nữa (hai lần mở cùng lúc)
         │
         ▼
-    tạo cửa sổ ──▶ webview.start() ──(đóng)──▶ server.stop() ──▶ thoát 0
+    tạo cửa sổ ──▶ webview.start() ──(đóng)──▶ ghi ui.window ──▶ server.stop() ──▶ thoát 0
 
-`closing` chỉ ghi ui.window. Phần setting đang chờ của giao diện KHÔNG được
-hỏi ngược ở đây: `closing` chạy trên luồng giao diện WinForms và evaluate_js
-đứng chờ kết quả cần chính luồng đó — kẹt. Frontend đã gửi ngay khi thả
-chuột, server.stop() chờ request dở xong; thế là đủ.
+`closing` chạy trên luồng giao diện WinForms nên chỉ CHỤP hình học cửa sổ
+vào bộ nhớ: không lấy _LOCK, không chạm DB — một request đang giữ Lock sẽ
+làm đơ cửa sổ đúng lúc đóng. Ghi DB xảy ra sau khi webview.start() trả về.
+Phần setting đang chờ của giao diện cũng KHÔNG được hỏi ngược ở đây:
+evaluate_js đứng chờ kết quả cần chính luồng giao diện — kẹt. Frontend đã
+gửi ngay khi thả chuột, server.stop() chờ request dở xong; thế là đủ.
 
-Module này là nơi DUY NHẤT import pywebview, và chỉ import bên trong main().
+Module này là nơi DUY NHẤT import pywebview, và chỉ import bên trong
+_open_window()/_import_webview(). Trước webview.start() KHÔNG được đọc
+window.x/y/width/height: pywebview 6.2.1 chờ `events.shown` 15 giây rồi hỏng
+vì giao diện chưa dựng — cửa sổ không bao giờ mở.
 """
 import json
 import socket
@@ -28,6 +33,7 @@ import urllib.request
 from . import server, ui_settings
 
 DEFAULT_SIZE = (1600, 900)
+_HINH = ("x", "y", "width", "height")
 MIN_OVERLAP = 100
 
 MSG_THIEU_PYWEBVIEW = (
@@ -37,6 +43,9 @@ MSG_THIEU_PYWEBVIEW = (
 MSG_CONG_BAN = (
     f"Cổng {server.PORT} đang bị một chương trình khác dùng.\n\n"
     "Tắt chương trình đó hoặc đổi PORT trong app/server.py rồi mở lại.")
+MSG_CU = (
+    "Một Product Planner bản cũ đang chạy ngầm.\n\n"
+    "Mở Task Manager, tắt pythonw.exe rồi mở lại.")
 MSG_TREO = (
     "Product Planner cũ có thể đang treo.\n\n"
     "Mở Task Manager, tắt pythonw.exe rồi mở lại.")
@@ -53,18 +62,30 @@ def _post(port, name, timeout):
         return res.status, res.read()
 
 
-def probe(port=server.PORT, timeout=1.0):
+def _la_ban_cu(exc):
+    """404 JSON của api.handle bản trước (chưa có endpoint instance):
+    `{"error": "Không có endpoint 'instance'"}`."""
+    try:
+        error = json.loads(exc.read()).get("error")
+    except Exception:                                         # noqa: BLE001
+        return False
+    return isinstance(error, str) and "instance" in error
+
+
+def probe(port=server.PORT, timeout=3.0):
     """Có gì đang nghe ở cổng này?
 
     running  Product Planner — trả đúng chữ ký
+    old      Product Planner bản cũ, chưa có endpoint instance (thường là
+             server ngầm từ trước bản cửa sổ riêng, không tự tắt)
     free     không ai nghe (kết nối bị từ chối)
     foreign  có gì đó nhưng không phải Product Planner
     hung     có nghe nhưng không trả lời trong `timeout`
     """
     try:
         status, body = _post(port, "instance", timeout)
-    except urllib.error.HTTPError:
-        return "foreign"
+    except urllib.error.HTTPError as exc:
+        return "old" if _la_ban_cu(exc) else "foreign"
     except urllib.error.URLError as exc:
         reason = exc.reason
         if isinstance(reason, ConnectionRefusedError):
@@ -84,6 +105,15 @@ def probe(port=server.PORT, timeout=1.0):
 
 
 def request_focus(port=server.PORT, timeout=2.0):
+    if sys.platform == "win32":
+        # Windows chỉ cho đưa cửa sổ lên trước khi tiến trình đang ở
+        # foreground — chính bản vừa double-click này — nhường quyền đó.
+        # ASFW_ANY = -1: nhường cho bất kỳ tiến trình nào (bản đang chạy).
+        try:
+            import ctypes
+            ctypes.windll.user32.AllowSetForegroundWindow(-1)
+        except Exception:                                     # noqa: BLE001
+            pass
     try:
         status, _ = _post(port, "focus", timeout)
         return status == 200
@@ -119,30 +149,51 @@ def fits_screen(win, screens):
     return False
 
 
+def _man_chinh(screens):
+    """Màn chính là màn chứa điểm (0, 0); screens[0] có thể là màn phụ."""
+    for s in screens:
+        if s.x <= 0 < s.x + s.width and s.y <= 0 < s.y + s.height:
+            return s
+    return screens[0]
+
+
 def initial_geometry(saved, screens):
     """Hình học lúc mở: bản đã lưu nếu còn hợp lệ, không thì mặc định căn giữa
-    màn hình đầu. Cờ maximized giữ nguyên kể cả khi vị trí phải về mặc định."""
+    màn hình chính, thu lại cho vừa màn nhỏ (laptop 1366×768 — 1600×900 tràn
+    và thanh tiêu đề nằm ngoài màn). Cờ maximized giữ nguyên kể cả khi vị trí
+    phải về mặc định."""
     maximized = bool(saved and saved.get("maximized"))
     if saved and fits_screen(saved, screens):
-        return {k: saved[k] for k in ("x", "y", "width", "height")} | {"maximized": maximized}
-    w, h = DEFAULT_SIZE
-    s = screens[0]
-    return {"x": s.x + (s.width - w) // 2, "y": s.y + (s.height - h) // 2,
+        return {k: saved[k] for k in _HINH} | {"maximized": maximized}
+    s = _man_chinh(screens)
+    w = min(DEFAULT_SIZE[0], s.width - 40)
+    h = min(DEFAULT_SIZE[1], s.height - 60)
+    return {"x": s.x + (s.width - w) // 2, "y": max(s.y, s.y + (s.height - h) // 2),
             "width": w, "height": h, "maximized": maximized}
 
 
 class GeometryTracker:
-    """Nhớ cỡ THƯỜNG của cửa sổ qua các sự kiện của pywebview.
+    """Nhớ cỡ THƯỜNG của cửa sổ qua các sự kiện của pywebview — đường lùi khi
+    không đọc được trạng thái gốc của Form lúc đóng (native_geometry).
 
     `resized` và `moved` có thể bắn TRƯỚC `maximized`, nên lúc nhận `maximized`
     phải lùi về giá trị ngay trước đó. Sự kiện không đổi hình học (moved rồi
     resized cùng một bộ bounds khi phóng to) không được đẩy `prev`, nhờ vậy
-    lùi một bước ở `maximized` vẫn về đúng cỡ thường."""
+    lùi một bước ở `maximized` vẫn về đúng cỡ thường.
 
-    def __init__(self, window):
+    pywebview chạy mỗi handler trên một luồng mới, nên mọi thay đổi trạng thái
+    đi qua một Lock; đọc cửa sổ nằm NGOÀI Lock và cờ `maximized` được xét lại
+    sau khi đọc — một `maximized` chen vào lúc đang đọc thì bỏ kết quả đọc.
+
+    `initial` (x, y, width, height) là hình học vừa truyền cho create_window:
+    trước webview.start() không được đọc cửa sổ (xem docstring module)."""
+
+    def __init__(self, window, initial=None):
         self._w = window
+        self._lock = threading.Lock()
         self.maximized = False
-        self._normal = self._doc()
+        self._normal = ({k: int(initial[k]) for k in _HINH}
+                        if initial is not None else self._doc())
         self._prev = self._normal
 
     def _doc(self):
@@ -153,10 +204,11 @@ class GeometryTracker:
         if self.maximized:
             return
         moi = self._doc()
-        if moi == self._normal:
-            return
-        self._prev = self._normal
-        self._normal = moi
+        with self._lock:
+            if self.maximized or moi == self._normal:
+                return
+            self._prev = self._normal
+            self._normal = moi
 
     def on_resized(self, *_):
         self._ghi_nhan()
@@ -165,25 +217,88 @@ class GeometryTracker:
         self._ghi_nhan()
 
     def on_maximized(self, *_):
-        self._normal = self._prev
-        self.maximized = True
+        with self._lock:
+            if not self.maximized:
+                self._normal = self._prev
+            self.maximized = True
 
     def on_restored(self, *_):
-        self.maximized = False
+        with self._lock:
+            self.maximized = False
 
     def snapshot(self):
-        base = self._normal if self.maximized else self._doc()
-        return base | {"maximized": self.maximized}
+        with self._lock:
+            maximized, normal = self.maximized, self._normal
+        base = normal if maximized else self._doc()
+        return base | {"maximized": maximized}
 
 
-def on_closing(tracker, write):
-    """Handler `closing`. Trả về None — trả False là HUỶ đóng, và lưu setting
-    không bao giờ được quyền giữ cửa sổ lại."""
+#: FormWindowState của WinForms: Normal = 0, Minimized = 1, Maximized = 2.
+_TRANG_THAI = ("Normal", "Minimized", "Maximized")
+
+
+def window_state(window):
+    """Tên FormWindowState của Form gốc, None nếu không đọc được (không phải
+    WinForms, Form chưa dựng hay đã dispose). pythonnet trả enum mà str() ra
+    tên thành viên; bản cũ trả số nguyên — nhận cả hai."""
     try:
-        write({ui_settings.WINDOW_KEY: tracker.snapshot()})
+        state = window.native.WindowState
+        ten = str(state).rsplit(".", 1)[-1]
+        if ten in _TRANG_THAI:
+            return ten
+        i = int(state)
+        return _TRANG_THAI[i] if 0 <= i < len(_TRANG_THAI) else None
+    except Exception:                                         # noqa: BLE001
+        return None
+
+
+def native_geometry(window):
+    """Hình học lúc đóng đọc thẳng từ Form WinForms — nguồn đáng tin hơn thứ
+    tự sự kiện (WinForms bắn `maximized` trước `resized`, mỗi handler một
+    luồng). Đang phóng to hay thu nhỏ thì cỡ thường nằm ở RestoreBounds.
+
+    Bounds là pixel VẬT LÝ; chia cho `form._scale` (DPI/96) y như
+    winforms.get_position/get_size để ra pixel logic — đơn vị mà create_window
+    nhận lúc mở lại. Lỗi gì cũng trả None để bên gọi lùi về GeometryTracker."""
+    try:
+        ten = window_state(window)
+        if ten is None:
+            return None
+        form = window.native
+        rect = form.Bounds if ten == "Normal" else form.RestoreBounds
+        scale = form._scale
+        return {"x": int(rect.X / scale), "y": int(rect.Y / scale),
+                "width": int(rect.Width / scale), "height": int(rect.Height / scale),
+                "maximized": ten == "Maximized"}
+    except Exception:                                         # noqa: BLE001
+        return None
+
+
+def on_closing(tracker, stash, window=None):
+    """Handler `closing`: chụp hình học rồi đưa cho `stash` (một chỗ chứa
+    trong bộ nhớ). KHÔNG ghi DB — handler chạy trên luồng giao diện, còn ghi
+    DB phải chờ _LOCK; bên gọi ghi sau khi webview.start() trả về.
+
+    Luôn trả None, kể cả khi lỗi: trả False là HUỶ đóng, và lưu setting không
+    bao giờ được quyền giữ cửa sổ lại."""
+    try:
+        snap = native_geometry(window) if window is not None else None
+        stash(snap if snap is not None else tracker.snapshot())
     except Exception as exc:                                  # noqa: BLE001
         print(f"Không lưu được vị trí cửa sổ: {exc}", file=sys.stderr)
     return None
+
+
+def _ghi_ui_window(snap):
+    """Ghi hình học đã chụp lúc `closing`. Lỗi ghi ra stderr, không ném: cửa
+    sổ đã đóng rồi, server vẫn phải được tắt."""
+    if snap is None:
+        return
+    try:
+        server.run_locked(lambda c: ui_settings.apply(
+            c, {ui_settings.WINDOW_KEY: snap}, allow_window=True))
+    except Exception as exc:                                  # noqa: BLE001
+        print(f"Không lưu được vị trí cửa sổ: {exc}", file=sys.stderr)
 
 
 # ---------------------------------------------------------------------------
@@ -195,31 +310,44 @@ def _import_webview():
     return True
 
 
+def _doc_ui_window():
+    """ui.window đã lưu, đã qua validate. Hỏng hay thiếu thì None — một dòng
+    width=0 trong DB không được thành một cửa sổ không nhìn thấy."""
+    try:
+        saved = server.run_locked(lambda c: ui_settings.read_all(c).get(ui_settings.WINDOW_KEY))
+        return ui_settings.validate(ui_settings.WINDOW_KEY, saved)
+    except Exception:                                         # noqa: BLE001
+        return None
+
+
 def _open_window(url, geometry, debug):
-    """Tạo cửa sổ và chặn tới khi nó đóng. Chỉ hàm này chạm pywebview."""
+    """Tạo cửa sổ và chặn tới khi nó đóng, rồi ghi ui.window. Chỉ hàm này
+    chạm pywebview."""
     import webview
 
-    saved = server.run_locked(lambda c: ui_settings.read_all(c).get(ui_settings.WINDOW_KEY))
-    geo = initial_geometry(saved, webview.screens) if webview.screens else geometry
+    screens = webview.screens
+    geo = initial_geometry(_doc_ui_window(), screens) if screens else geometry
 
     window = webview.create_window(
         "Product Planner", url,
         x=geo["x"], y=geo["y"], width=geo["width"], height=geo["height"],
         maximized=geo["maximized"], min_size=(900, 600), text_select=True)
 
-    tracker = GeometryTracker(window)
+    tracker = GeometryTracker(window, initial={k: geo[k] for k in _HINH})
     if geo["maximized"]:
         tracker.on_maximized()
     window.events.resized += tracker.on_resized
     window.events.moved += tracker.on_moved
     window.events.maximized += tracker.on_maximized
     window.events.restored += tracker.on_restored
-    window.events.closing += lambda *_: on_closing(
-        tracker, lambda values: server.run_locked(
-            lambda c: ui_settings.apply(c, values, allow_window=True)))
+    chup = []
+    window.events.closing += lambda *_: on_closing(tracker, chup.append, window)
 
     def focus():
-        window.restore()
+        # Chỉ restore khi đang thu nhỏ: restore() đưa về Normal, tức là bỏ
+        # phóng to. Không đọc được trạng thái thì cũng không restore.
+        if window_state(window) == "Minimized":
+            window.restore()
         window.show()
         # Windows từ chối đưa cửa sổ của tiến trình khác lên trước; nháy
         # on_top là mẹo được chấp nhận rộng rãi để vượt qua hạn chế đó.
@@ -231,6 +359,7 @@ def _open_window(url, geometry, debug):
         webview.start(debug=debug)
     finally:
         server.set_focus_hook(None)
+    _ghi_ui_window(chup[-1] if chup else None)
 
 
 def main(debug=False, *, port=server.PORT, db_path=None,
@@ -244,6 +373,9 @@ def main(debug=False, *, port=server.PORT, db_path=None,
         return 0
     if state == "hung":
         notify(title, MSG_TREO)
+        return 2
+    if state == "old":
+        notify(title, MSG_CU)
         return 2
     if state == "foreign":
         notify(title, MSG_CONG_BAN)

@@ -8,13 +8,14 @@ import socket
 import sys
 import threading
 import time
+import types
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app import desktop, server  # noqa: E402
+from app import db, desktop, server, ui_settings  # noqa: E402
 
 
 def _cong_trong():
@@ -43,6 +44,14 @@ class _GiaLap(BaseHTTPRequestHandler):
             code, ctype = 200, "application/json"
         elif self.kieu == "html":
             body, code, ctype = b"<html>khac</html>", 200, "text/html"
+        elif self.kieu == "cu":
+            # Product Planner trước bản cửa sổ riêng: api.handle trả 404 JSON
+            # cho endpoint nó chưa có.
+            body = json.dumps({"error": "Không có endpoint 'instance'"},
+                              ensure_ascii=False).encode()
+            code, ctype = 404, "application/json; charset=utf-8"
+        elif self.kieu == "404json":
+            body, code, ctype = b'{"error": "not found"}', 404, "application/json"
         else:  # 404
             body, code, ctype = b"not found", 404, "text/plain"
         self.send_response(code)
@@ -75,6 +84,18 @@ class TestDoAppDangChay(unittest.TestCase):
     def test_chuong_trinh_la_tra_404(self):
         self.assertEqual(desktop.probe(self._chay("404")), "foreign")
 
+    def test_ban_cu_chua_co_endpoint_instance(self):
+        self.assertEqual(desktop.probe(self._chay("cu")), "old")
+
+    def test_404_json_khac_van_la_la(self):
+        self.assertEqual(desktop.probe(self._chay("404json")), "foreign")
+
+    def test_timeout_mac_dinh_du_rong_cho_may_cham(self):
+        """Server bận ghi DB hay máy vừa thức dậy trả lời chậm hơn 1s; báo
+        "treo" nhầm là chặn người dùng mở app."""
+        import inspect
+        self.assertEqual(inspect.signature(desktop.probe).parameters["timeout"].default, 3.0)
+
     def test_khong_phan_hoi_la_treo(self):
         self.assertEqual(desktop.probe(self._chay("treo"), timeout=0.3), "hung")
 
@@ -85,6 +106,37 @@ class TestDoAppDangChay(unittest.TestCase):
 
     def test_request_focus_that_bai_tra_false(self):
         self.assertFalse(desktop.request_focus(_cong_trong(), timeout=0.3))
+
+    def test_request_focus_tren_windows_cho_phep_nhuong_foreground(self):
+        """Tiến trình đang ở foreground (bản vừa double-click) phải cho phép
+        trước thì bản đang chạy mới được đưa cửa sổ lên."""
+        import ctypes
+        from unittest import mock
+        port = self._chay("productplanner")
+        thu_tu = []
+        user32 = mock.Mock()
+        user32.AllowSetForegroundWindow.side_effect = lambda n: thu_tu.append(("allow", n))
+        goc = desktop._post
+
+        def post(*a, **k):
+            thu_tu.append(("post", a[1]))
+            return goc(*a, **k)
+        with mock.patch.object(sys, "platform", "win32"), \
+                mock.patch.object(ctypes, "windll", mock.Mock(user32=user32), create=True), \
+                mock.patch.object(desktop, "_post", post):
+            self.assertTrue(desktop.request_focus(port))
+        self.assertEqual(thu_tu, [("allow", -1), ("post", "focus")])
+
+    def test_request_focus_allow_hong_van_goi_focus(self):
+        import ctypes
+        from unittest import mock
+        port = self._chay("productplanner")
+        user32 = mock.Mock()
+        user32.AllowSetForegroundWindow.side_effect = OSError("không có user32")
+        with mock.patch.object(sys, "platform", "win32"), \
+                mock.patch.object(ctypes, "windll", mock.Mock(user32=user32), create=True):
+            self.assertTrue(desktop.request_focus(port))
+        self.assertEqual(_GiaLap.focus_calls, [1])
 
 
 class TestThongBao(unittest.TestCase):
@@ -142,13 +194,82 @@ class TestViTriCuaSo(unittest.TestCase):
                 self.assertEqual((g["x"], g["y"]), (160, 90))
                 self.assertFalse(g["maximized"])
 
+    def test_initial_geometry_man_nho_thi_kep_vua_man(self):
+        """Laptop 1366×768: 1600×900 tràn cả hai chiều, thanh tiêu đề nằm ngoài
+        màn và không kéo cửa sổ về được."""
+        g = desktop.initial_geometry(None, [_Man(0, 0, 1366, 768)])
+        self.assertEqual(g, _win(x=20, y=30, width=1326, height=708))
+
+    def test_initial_geometry_can_giua_man_chinh_khong_phai_man_dau(self):
+        """screens[0] có thể là màn phụ nằm bên trái (x âm); màn chính là màn
+        chứa điểm (0, 0)."""
+        g = desktop.initial_geometry(None, [_Man(-1920, 0, 1920, 1080), _Man(0, 0, 2560, 1440)])
+        self.assertEqual(g, _win(x=480, y=270, width=1600, height=900))
+
+    def test_initial_geometry_khong_man_nao_chua_goc_thi_dung_man_dau(self):
+        g = desktop.initial_geometry(None, [_Man(100, 50, 1920, 1080)])
+        self.assertEqual(g, _win(x=260, y=140, width=1600, height=900))
+
     def test_initial_geometry_ngoai_man_nhung_maximized_giu_co(self):
         g = desktop.initial_geometry(_win(x=5000, y=5000, maximized=True), MAN_CHINH)
         self.assertTrue(g["maximized"])
         self.assertEqual((g["x"], g["y"]), (160, 90))
 
 
+class _CuaSoChuaHien:
+    """Như Window của pywebview 6.2.1: đọc x/y/width/height trước khi cửa sổ
+    hiện là chờ `events.shown` 15s rồi hỏng vì `gui` còn None."""
+
+    def __init__(self, x=160, y=90, width=1600, height=900):
+        self.hien = False
+        self._g = {"x": x, "y": y, "width": width, "height": height}
+
+    def _doc(self, k):
+        if not self.hien:
+            raise RuntimeError("chưa start")
+        return self._g[k]
+
+    x = property(lambda self: self._doc("x"))
+    y = property(lambda self: self._doc("y"))
+    width = property(lambda self: self._doc("width"))
+    height = property(lambda self: self._doc("height"))
+
+
 class TestTheoDoiHinhHoc(unittest.TestCase):
+    def test_initial_khong_cham_cua_so(self):
+        w = _CuaSoChuaHien()
+        t = desktop.GeometryTracker(w, initial={"x": 160, "y": 90, "width": 1600, "height": 900})
+        t.on_maximized()
+        self.assertEqual(t.snapshot(), _win(x=160, y=90, width=1600, height=900, maximized=True))
+
+    def test_resized_dang_doc_do_thi_maximized_chen_vao_khong_ghi_nham(self):
+        """pywebview chạy mỗi handler trên một luồng mới. Luồng `resized` đọc
+        bounds (đã là cỡ phóng to) trong khi luồng `maximized` chạy xong trước
+        — kết quả đọc đó không được thành cỡ thường."""
+        dang_doc, cho_doc = threading.Event(), threading.Event()
+
+        class Cham(_CuaSo):
+            @property
+            def x(self):
+                dang_doc.set()
+                cho_doc.wait(5)
+                return self._x
+
+            @x.setter
+            def x(self, v):
+                self._x = v
+
+        w = Cham(10, 20, 1000, 700)
+        t = desktop.GeometryTracker(w, initial={"x": 10, "y": 20, "width": 1000, "height": 700})
+        w.x, w.y, w.width, w.height = 0, 0, 1920, 1040        # Windows đã phóng to
+        luong = threading.Thread(target=t.on_resized, args=(1920, 1040))
+        luong.start()
+        self.assertTrue(dang_doc.wait(5))
+        t.on_maximized()
+        cho_doc.set()
+        luong.join(5)
+        self.assertEqual(t.snapshot(), _win(x=10, y=20, width=1000, height=700, maximized=True))
+
     def test_snapshot_khi_khong_phong_to_doc_thang_cua_so(self):
         w = _CuaSo(10, 20, 1000, 700)
         t = desktop.GeometryTracker(w)
@@ -188,24 +309,225 @@ class TestTheoDoiHinhHoc(unittest.TestCase):
         self.assertEqual(t.snapshot(), _win(x=200, y=250, width=1000, height=700, maximized=True))
 
 
-class TestDongCuaSo(unittest.TestCase):
-    def test_ghi_ui_window(self):
-        ghi = []
-        t = desktop.GeometryTracker(_CuaSo(1, 2, 800, 600))
-        self.assertIsNone(desktop.on_closing(t, ghi.append))
-        self.assertEqual(ghi, [{"ui.window": _win(x=1, y=2, width=800, height=600)}])
+class _TrangThai:
+    """Giả enum .NET qua pythonnet: str() ra tên thành viên."""
 
-    def test_ghi_loi_van_dong_va_khong_tra_false(self):
+    def __init__(self, ten):
+        self.ten = ten
+
+    def __str__(self):
+        return self.ten
+
+
+class _Rect:
+    def __init__(self, x, y, w, h):
+        self.X, self.Y, self.Width, self.Height = x, y, w, h
+
+
+class _Form:
+    """Giả BrowserView (WinForms Form) của pywebview: Bounds/RestoreBounds là
+    pixel VẬT LÝ, `_scale` là DPI/96 — winforms.get_position/get_size chia cho
+    nó để ra pixel logic."""
+
+    def __init__(self, state="Normal", bounds=(0, 0, 0, 0), restore=(0, 0, 0, 0), scale=1.0):
+        self.WindowState = _TrangThai(state)
+        self.Bounds = _Rect(*bounds)
+        self.RestoreBounds = _Rect(*restore)
+        self._scale = scale
+
+
+class TestHinhHocGoc(unittest.TestCase):
+    def test_binh_thuong_doc_bounds_chia_scale(self):
+        w = types.SimpleNamespace(native=_Form("Normal", (300, 150, 2400, 1350), (0, 0, 1, 1), 1.5))
+        self.assertEqual(desktop.native_geometry(w),
+                         _win(x=200, y=100, width=1600, height=900))
+
+    def test_phong_to_doc_restore_bounds(self):
+        w = types.SimpleNamespace(native=_Form("Maximized", (-12, -12, 3864, 2184),
+                                               (300, 150, 2400, 1350), 1.5))
+        self.assertEqual(desktop.native_geometry(w),
+                         _win(x=200, y=100, width=1600, height=900, maximized=True))
+
+    def test_thu_nho_doc_restore_bounds_va_khong_phong_to(self):
+        w = types.SimpleNamespace(native=_Form("Minimized", (-32000, -32000, 160, 28),
+                                               (100, 50, 1200, 800), 1.0))
+        self.assertEqual(desktop.native_geometry(w),
+                         _win(x=100, y=50, width=1200, height=800))
+
+    def test_khong_co_native_tra_none(self):
+        self.assertIsNone(desktop.native_geometry(None))
+        self.assertIsNone(desktop.native_geometry(types.SimpleNamespace(native=None)))
+
+    def test_native_hong_tra_none(self):
+        class Hong:
+            @property
+            def WindowState(self):
+                raise RuntimeError("form đã dispose")
+        self.assertIsNone(desktop.native_geometry(types.SimpleNamespace(native=Hong())))
+
+
+class TestDongCuaSo(unittest.TestCase):
+    def test_luu_snapshot_vao_cho_chua_khong_ghi_db(self):
+        cat = []
+        t = desktop.GeometryTracker(_CuaSo(1, 2, 800, 600))
+        self.assertIsNone(desktop.on_closing(t, cat.append))
+        self.assertEqual(cat, [_win(x=1, y=2, width=800, height=600)])
+
+    def test_uu_tien_hinh_hoc_goc(self):
+        """Thứ tự sự kiện không đáng tin (WinForms bắn maximized trước resized,
+        mỗi handler một luồng); trạng thái của Form lúc đóng thì đáng tin."""
+        cat = []
+        t = desktop.GeometryTracker(_CuaSo(1, 2, 800, 600))
+        w = types.SimpleNamespace(native=_Form("Maximized", (0, 0, 1920, 1040),
+                                               (40, 50, 1000, 700), 1.0))
+        desktop.on_closing(t, cat.append, w)
+        self.assertEqual(cat, [_win(x=40, y=50, width=1000, height=700, maximized=True)])
+
+    def test_native_hong_thi_lui_ve_bo_theo_doi(self):
+        class Hong:
+            @property
+            def WindowState(self):
+                raise RuntimeError("form đã dispose")
+        cat = []
+        t = desktop.GeometryTracker(_CuaSo(1, 2, 800, 600))
+        desktop.on_closing(t, cat.append, types.SimpleNamespace(native=Hong()))
+        self.assertEqual(cat, [_win(x=1, y=2, width=800, height=600)])
+
+    def test_loi_van_dong_va_khong_tra_false(self):
         import io
         from unittest import mock
 
         def hong(_):
-            raise RuntimeError("database is locked")
+            raise RuntimeError("không đọc được cửa sổ")
         buf = io.StringIO()
         with mock.patch.object(sys, "stderr", buf):
             ret = desktop.on_closing(desktop.GeometryTracker(_CuaSo()), hong)
         self.assertIsNone(ret)
+        self.assertIn("không đọc được cửa sổ", buf.getvalue())
+
+
+class _SuKien:
+    """Như webview.event.Event, nhưng chạy handler đồng bộ để test tất định."""
+
+    def __init__(self):
+        self.items = []
+
+    def __iadd__(self, fn):
+        self.items.append(fn)
+        return self
+
+    def set(self, *args):
+        return any(fn(*args) is False for fn in self.items)
+
+
+class _CuaSoWebview(_CuaSoChuaHien):
+    def __init__(self, **kw):
+        super().__init__(kw["x"], kw["y"], kw["width"], kw["height"])
+        self.tao = kw
+        self.events = types.SimpleNamespace(**{k: _SuKien() for k in (
+            "resized", "moved", "maximized", "restored", "closing")})
+        self.native = None
+        self.goi = []
+
+    def restore(self):
+        self.goi.append("restore")
+
+    def show(self):
+        self.goi.append("show")
+
+    on_top = property(lambda self: False, lambda self, v: self.goi.append(("on_top", v)))
+
+
+class TestMoCuaSo(unittest.TestCase):
+    """_open_window với module `webview` giả trong sys.modules."""
+
+    def setUp(self):
+        from unittest import mock
+        self.mock = mock
+        self.tmp = Path(__import__("tempfile").mkdtemp())
+        self.addCleanup(lambda: __import__("shutil").rmtree(self.tmp, ignore_errors=True))
+        goc = server._CONN
+        server._CONN = db.open_db(self.tmp / "t.db", same_thread=False)
+
+        def dong():
+            server._CONN.close()
+            server._CONN = goc
+        self.addCleanup(dong)
+        self.addCleanup(server.set_focus_hook, None)
+        self.window = None
+        self.ghi_nhan = {}
+
+    def _webview(self, trong_start):
+        def create_window(title, url, **kw):
+            self.window = _CuaSoWebview(**kw)
+            return self.window
+
+        def start(**_):
+            self.window.hien = True
+            trong_start(self.window)
+        return types.SimpleNamespace(screens=[_Man(0, 0, 1920, 1080)],
+                                     create_window=create_window, start=start)
+
+    def _mo(self, trong_start):
+        with self.mock.patch.dict(sys.modules, {"webview": self._webview(trong_start)}):
+            desktop._open_window("http://127.0.0.1:1/", None, False)
+
+    def _ui_window(self):
+        return server.run_locked(lambda c: ui_settings.read_all(c).get("ui.window"))
+
+    def test_khong_doc_hinh_hoc_truoc_khi_start_va_ghi_ui_window_luc_dong(self):
+        def trong_start(w):
+            self.ghi_nhan["huy"] = w.events.closing.set()
+        self._mo(trong_start)
+        self.assertFalse(self.ghi_nhan["huy"])
+        self.assertEqual(self._ui_window(), _win(x=160, y=90, width=1600, height=900))
+
+    def test_closing_khong_cho_lock_cua_server(self):
+        """`closing` chạy trên luồng giao diện. Một request đang giữ _LOCK
+        không được làm đơ cửa sổ lúc đóng — ghi DB để sau webview.start()."""
+        def trong_start(w):
+            with server._LOCK:
+                luong = threading.Thread(target=w.events.closing.set, daemon=True)
+                luong.start()
+                luong.join(2)
+                self.ghi_nhan["xong_khi_lock_bi_giu"] = not luong.is_alive()
+            self.ghi_nhan["db_luc_closing"] = self._ui_window()
+        self._mo(trong_start)
+        self.assertTrue(self.ghi_nhan["xong_khi_lock_bi_giu"])
+        self.assertIsNone(self.ghi_nhan["db_luc_closing"])
+        self.assertEqual(self._ui_window(), _win(x=160, y=90, width=1600, height=900))
+
+    def test_ui_window_hong_trong_db_thi_ve_mac_dinh(self):
+        server.run_locked(lambda c: (db.set_setting(
+            c, "ui.window", json.dumps({"x": 5, "y": 5, "width": 0, "height": 0})), c.commit()))
+        self._mo(lambda w: None)
+        self.assertEqual({k: self.window.tao[k] for k in ("x", "y", "width", "height")},
+                         {"x": 160, "y": 90, "width": 1600, "height": 900})
+
+    def test_ghi_db_loi_khong_nem(self):
+        import io
+        buf = io.StringIO()
+        with self.mock.patch.object(ui_settings, "apply", side_effect=RuntimeError("database is locked")), \
+                self.mock.patch.object(sys, "stderr", buf):
+            self._mo(lambda w: w.events.closing.set())
         self.assertIn("database is locked", buf.getvalue())
+
+    def _focus_khi(self, trang_thai):
+        def trong_start(w):
+            w.native = None if trang_thai is None else _Form(trang_thai)
+            server._FOCUS_HOOK()
+        self._mo(trong_start)
+        return self.window.goi
+
+    def test_focus_khi_phong_to_khong_restore(self):
+        self.assertEqual(self._focus_khi("Maximized"), ["show", ("on_top", True), ("on_top", False)])
+
+    def test_focus_khi_thu_nho_thi_restore(self):
+        self.assertEqual(self._focus_khi("Minimized"),
+                         ["restore", "show", ("on_top", True), ("on_top", False)])
+
+    def test_focus_khong_biet_trang_thai_khong_restore(self):
+        self.assertEqual(self._focus_khi(None), ["show", ("on_top", True), ("on_top", False)])
 
 
 class TestMain(unittest.TestCase):
@@ -223,7 +545,7 @@ class TestMain(unittest.TestCase):
         m = self.mock
         opts = dict(port=self.port, db_path=self.tmp / "t.db",
                     open_window=lambda url, geo, debug: self.calls.append(("open", url, geo, debug)),
-                    notify=lambda t, x: self.calls.append(("notify", t)),
+                    notify=lambda t, x: (self.calls.append(("notify", t)), setattr(self, "text", x)),
                     import_webview=lambda: True)
         opts.update(over)
         return desktop.main(**opts)
@@ -250,6 +572,21 @@ class TestMain(unittest.TestCase):
         self.addCleanup(httpd.server_close); self.addCleanup(httpd.shutdown)
         self.assertEqual(self._main(), 2)
         self.assertEqual(self.calls, [("notify", "Product Planner")])
+
+    def test_ban_cu_thi_bao_tat_pythonw_va_thoat_2(self):
+        _GiaLap.kieu = "cu"
+        httpd = HTTPServer(("127.0.0.1", self.port), _GiaLap)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        self.addCleanup(httpd.server_close); self.addCleanup(httpd.shutdown)
+        self.assertEqual(self._main(), 2)
+        self.assertEqual(self.calls, [("notify", "Product Planner")])
+        self.assertEqual(self.text, desktop.MSG_CU)
+
+    def test_treo_thi_bao_treo_va_thoat_2(self):
+        with self.mock.patch.object(desktop, "probe", return_value="hung"):
+            self.assertEqual(self._main(), 2)
+        self.assertEqual(self.calls, [("notify", "Product Planner")])
+        self.assertEqual(self.text, desktop.MSG_TREO)
 
     def test_thieu_pywebview_thi_bao_va_thoat_2(self):
         def thieu():
