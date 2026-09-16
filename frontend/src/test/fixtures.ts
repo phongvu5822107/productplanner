@@ -10,6 +10,7 @@ export const meta: Meta = {
     { key: 'specs', label: 'Thông số', full_label: 'Thông số', kind: 'text' },
     { key: 'catalogue', label: 'Catalogue', full_label: 'Catalogue', kind: 'text' },
     { key: 'fob_usd', label: 'FOB', full_label: 'FOB', kind: 'num' },
+    { key: 'list_factor', label: 'Hệ số giá list', full_label: 'Hệ số giá list', kind: 'num' },
     { key: 'cost_vnd', label: 'Giá vốn', full_label: 'Giá vốn', kind: 'num' },
     { key: 'list_price', label: 'Giá List', full_label: 'Giá List', kind: 'num' },
     { key: 'price_dealer', label: 'Đại lý', full_label: 'Đại lý', kind: 'num' },
@@ -18,7 +19,7 @@ export const meta: Meta = {
   groups: [
     { title: 'Định danh', keys: ['brand', 'category', 'series', 'product_name', 'model'] },
     { title: 'Mô tả', keys: ['specs'] },
-    { title: 'Giá nhập', keys: ['fob_usd', 'cost_vnd'] },
+    { title: 'Giá nhập', keys: ['fob_usd', 'list_factor', 'cost_vnd'] },
     { title: 'Giá bán', keys: ['list_price', 'price_dealer'] },
     { title: 'Đóng gói', keys: ['pack_qty', 'catalogue'] },
   ],
@@ -90,8 +91,8 @@ export function product(over: Partial<Product> = {}): Product {
     brand: 'Megmeet', category: 'Biến tần', series: 'MV520',
     product_name: 'Biến tần 380/480V 3 pha 0.75kW',
     specs: '380/480V, 3 pha', catalogue: null,
-    fob_usd: 88.2, cost_vnd: 2843200, list_price: 3163000, price_dealer: 2214100,
-    pack_qty: 6, extra: {}, ...over,
+    fob_usd: 88.2, list_factor: 2.2, cost_vnd: 2843200, list_price: 3163000,
+    price_dealer: 2214100, pack_qty: 6, extra: {}, ...over,
   } as Product
 }
 

@@ -197,6 +197,14 @@ describe('Card chi tiết', () => {
     expect(within(card).getByText('88,2')).toBeInTheDocument()
   })
 
+  it('mở rộng thì nhóm Giá nhập hiện Hệ số giá list', async () => {
+    const user = await boot()
+    const card = await openCard(user)
+    await user.click(within(card).getByRole('button', { name: /Mở rộng/ }))
+    expect(within(card).getByText('Hệ số giá list')).toBeInTheDocument()
+    expect(within(card).getByText('2,2')).toBeInTheDocument()
+  })
+
   it('ba đường đóng đều hoạt động', async () => {
     const user = await boot()
 

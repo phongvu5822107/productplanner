@@ -525,8 +525,10 @@ Không cần sao lưu gấp — dữ liệu gốc luôn nằm trong file Excel, 
 lần clone sau dựng lại được toàn bộ. Thứ duy nhất mất là lịch sử thay đổi.
 
 **Nâng cấp từ bản trước (v1 → v2) là một chiều.** Lần mở đầu tiên với bản
-này xoá bảng `cell_changes` cũ, thêm năm cột, rồi thu gọn file. Bản code cũ
-không mở được DB đã nâng cấp. Muốn giữ lịch sử cũ thì copy `data/productplanner.db`
+này xoá bảng `cell_changes` cũ, thêm năm cột, rồi thu gọn file. Đừng chạy bản
+cũ trên DB đã nâng cấp: nó tạo lại `cell_changes` và ghi năm cột ngược vào
+`extra`; bản mới mở lại sẽ dọn và điền lại, nhưng lịch sử trong khoảng đó
+không có. Muốn giữ lịch sử cũ thì copy `data/productplanner.db`
 đi chỗ khác TRƯỚC khi mở.
 
 ---

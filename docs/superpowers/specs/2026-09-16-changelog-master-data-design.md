@@ -164,7 +164,7 @@ Hình dạng JSON giữ nguyên tên trường (`change_type`, `column_key`,
 **Frontend:**
 
 - `types.ts`: `Change.change_type: 'MODEL_ADDED' | 'MODEL_REMOVED' | 'VALUE' | 'PARAM'`; `model` có thể null.
-- `runStatus.ts`: nhãn `MODEL_ADDED → "Thêm"`, `MODEL_REMOVED → "Xoá"`, `VALUE → "Đổi giá trị"`, `PARAM → "Tham số"`; tone: added `ok`, removed `err`, param `info`, value `plain`.
+- `runStatus.ts`: nhãn `MODEL_ADDED → "Thêm"`, `MODEL_REMOVED → "Xoá"`, `VALUE → "Đổi giá trị"`, `PARAM → "Tham số"`; tone: added `ok`, removed `err`, param `info`, value `muted`.
 - `HistoryPanel`: dòng PARAM hiển thị "Tham số · <label>: cũ → mới", không có model. Dòng model hiển thị model + nhãn, không có cũ/mới.
 - `ProductCard`: lịch sử dùng cùng cách hiển thị; 5 cột mới hiện trong nhóm Giá nhập.
 - `OverviewPanel`: thẻ thay đổi gần nhất hiển thị được dòng PARAM.
@@ -188,8 +188,9 @@ Hình dạng JSON giữ nguyên tên trường (`change_type`, `column_key`,
 5. `UPDATE settings SET value='2' WHERE key='db_version'`.
 
 Sau commit: `VACUUM` (ngoài transaction) để thu hồi ~130 MB. DB mới tạo dựng
-thẳng schema v2. Nâng cấp là một chiều; bản code cũ mở DB v2 sẽ lỗi, chấp
-nhận được vì Excel là nguồn gốc.
+thẳng schema v2. Nâng cấp là một chiều. Đừng chạy bản cũ trên DB đã nâng cấp:
+nó tạo lại `cell_changes` và ghi năm cột ngược vào `extra`; bản mới mở lại sẽ
+dọn và điền lại, nhưng lịch sử trong khoảng đó không có.
 
 `row_hash` của mọi dòng vẫn đổi ở lần clone kế (thứ tự cột trong hash đổi),
 nên lần đó cập nhật `products` toàn bộ nhưng không sinh VALUE nào ngoài thay

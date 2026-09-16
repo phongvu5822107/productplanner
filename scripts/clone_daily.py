@@ -42,7 +42,7 @@ def main():
         if status == "OK":
             log(f"OK — {run['rows_read']} dòng · {run['rows_new']} mới · "
                 f"{run['rows_changed']} sửa · {run['rows_gone']} mất · "
-                f"{run['cells_changed']} ô đổi"
+                f"{run['cells_changed']} sự kiện"
                 + (f" · {run['note']}" if run.get("note") else ""))
             return 0
         if status == "SKIPPED":

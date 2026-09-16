@@ -25,14 +25,16 @@ export function changeLabel(kind: string): string {
   return CHANGE_LABEL[kind] ?? kind
 }
 
-export function changeTone(kind: string): 'ok' | 'warn' | 'err' | 'info' {
+export function changeTone(kind: string): 'ok' | 'warn' | 'err' | 'info' | 'muted' {
   if (kind === 'MODEL_ADDED') return 'ok'
   if (kind === 'MODEL_REMOVED') return 'err'
   if (kind === 'PARAM') return 'info'
-  return 'warn'
+  // VALUE là sự kiện thường ngày (một ô theo dõi đổi giá trị) — không phải
+  // cảnh báo, nên không dùng tone 'warn'.
+  return 'muted'
 }
 
-/** Tóm tắt một lần chạy: "3 mới · 47 sửa · 1 mất · 92 ô đổi". */
+/** Tóm tắt một lần chạy: "3 mới · 47 sửa · 1 mất · 92 sự kiện". */
 export function runSummary(r: {
   rows_new: number; rows_changed: number; rows_gone: number
   rows_returned: number; cells_changed: number
@@ -42,6 +44,6 @@ export function runSummary(r: {
   if (r.rows_changed) parts.push(`${r.rows_changed} sửa`)
   if (r.rows_gone) parts.push(`${r.rows_gone} mất`)
   if (r.rows_returned) parts.push(`${r.rows_returned} quay lại`)
-  if (r.cells_changed) parts.push(`${r.cells_changed} ô đổi`)
+  if (r.cells_changed) parts.push(`${r.cells_changed} sự kiện`)
   return parts.join(' · ') || 'không có thay đổi'
 }
