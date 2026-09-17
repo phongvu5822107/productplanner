@@ -558,13 +558,16 @@ thêm năm cột theo dõi, điền lại từ `extra`, rồi VACUUM thu gọn f
 
 **v2 → v3:** thêm ba cột tồn kho `stock_mb`/`stock_mn`/`stock_total`, bảng
 `stock_changes`, cột `sync_runs.stock_changed`. Không xoá gì nên không
-VACUUM.
+VACUUM. Lần clone đầu sau nâng cấp báo mọi dòng là "sửa" (`row_hash` đổi vì
+thêm ba khoá vào `CORE_KEYS`), 0 sự kiện, 0 tồn kho — bình thường.
 
-**Đừng chạy bản cũ trên DB đã nâng cấp lên v3**: nó không biết ba cột tồn
-kho, tạo lại `cell_changes` và ghi tồn kho ngược vào `extra`; ba cột đứng
-yên, lệch với `extra` cho tới lần clone kế bằng bản mới, lúc đó tool điền lại
-từ `extra` như mọi cột lõi khác. Muốn giữ lịch sử cũ thì copy
-`data/productplanner.db` đi chỗ khác TRƯỚC khi mở bằng bản mới.
+**Đừng chạy bản cũ trên DB đã nâng cấp lên v3.** Bản v2 từ chối mở, báo
+"DB phiên bản 3 mới hơn bản code này (2) — cập nhật Product Planner": khôi
+phục bản sao lưu hoặc cập nhật lên bản mới. Chỉ bản v1 mới mở được — nó tạo
+lại `cell_changes` và ghi tồn kho ngược vào `extra`; bản v3 mở lại sẽ dọn
+`cell_changes` và điền lại cả tám cột (năm cột giá, ba cột tồn kho) từ
+`extra`. Muốn giữ lịch sử cũ thì copy `data/productplanner.db` đi chỗ khác
+TRƯỚC khi mở bằng bản mới.
 
 ---
 
@@ -644,7 +647,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**385 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**388 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -658,9 +661,9 @@ python -m unittest discover -s tests
 | `test_clone_savepoint.py` | 4 | Clone hỏng giữa chừng: dữ liệu quay về, lần chạy vẫn ghi FAILED kèm lý do thật |
 | `test_cot_phan_quyen.py` | 14 | Dò khối phân quyền, nhãn extra duy nhất, bất biến không mất cột |
 | `test_cot_theo_doi.py` | 6 | Bảy cột theo dõi, năm cột lõi mới, coerce |
-| `test_db_migrate.py` | 16 | Nâng cấp v1→v2→v3: xoá cell_changes, điền cột từ extra, thêm cột/bảng tồn kho, VACUUM chỉ ở v1→v2, chạy lại được |
+| `test_db_migrate.py` | 17 | Nâng cấp v1→v2→v3: xoá cell_changes, điền cột từ extra, thêm cột/bảng tồn kho, VACUUM chỉ ở v1→v2, chạy lại được |
 | `test_ton_kho.py` | 17 | Ba cột tồn kho, nhóm cột, không tính vào theo dõi/bắt buộc, đọc từ Excel |
-| `test_stock_api.py` | 14 | Danh sách tồn kho, lịch sử `stock_changes` một SKU, tổng hợp cho Tổng quan |
+| `test_stock_api.py` | 16 | Danh sách tồn kho, lịch sử `stock_changes` một SKU, tổng hợp cho Tổng quan |
 | `test_tra_nhieu_ma.py` | 20 | Tra danh sách mã, mã không có, mã lặp, giới hạn 500 |
 | `test_mau_sac.py` | 15 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định |
 | `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
@@ -761,7 +764,7 @@ productplanner/
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
 │   └── superpowers/specs/ ← tài liệu thiết kế
-└── tests/                 ← 385 test Python
+└── tests/                 ← 388 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build

@@ -230,10 +230,12 @@ trước BEGIN; điều kiện chạy theo cấu trúc thật; BEGIN/commit/roll
 - `_vacuum_an_toan` chỉ gọi khi có `DROP` (tức đường v1→v2). v2→v3 không xoá
   gì, không VACUUM.
 
-Bản code v2 mở DB v3: không biết ba cột, ghi giá trị vào `extra`, để cột
-đứng yên; lần clone v3 kế tiếp đọc lại từ Excel và so với cột (có thể lệch)
-→ có thể sinh vài dòng `stock_changes` phản ánh thay đổi thật trong lúc chạy
-bản cũ. Chấp nhận; README ghi "đừng chạy bản cũ trên DB này".
+Bản code v2 từ chối mở DB v3 (`migrate()` ném "DB phiên bản 3 mới hơn bản
+code này (2) — cập nhật Product Planner"): khôi phục bản sao lưu hoặc cập
+nhật. Chỉ bản v1 mới mở được: nó tạo lại `cell_changes` và ghi tồn kho ngược
+vào `extra`; bản v3 mở lại thấy `cell_changes` nên dọn bảng và điền lại cả
+tám cột (năm cột giá `_COT_GIA_TU_EXTRA`, ba cột `C.STOCK_KEYS`) từ `extra`,
+không đợi lần clone kế. README ghi "đừng chạy bản cũ trên DB này".
 
 Sau nâng cấp, Excel còn trống ba cột → lần clone đầu ghi 0 dòng
 `stock_changes`. Khi Excel được điền → mỗi SKU có ít nhất một ô có giá trị
@@ -274,7 +276,9 @@ README: mục "Tồn kho" (nguồn ba cột, quy tắc sự kiện, panel, card)
 phiên bản DB thêm dòng v3, câu "đừng chạy bản cũ" cập nhật cho v3.
 
 Bàn giao: sao lưu `data/productplanner.db` (+`-wal`/`-shm`) khi app đóng;
-mở app một lần → `db_version=3`, bảng `stock_changes` có; clone → 0 dòng;
+mở app một lần → `db_version=3`, bảng `stock_changes` có; clone → 0 dòng
+(lần clone đầu sau nâng cấp báo mọi dòng là "sửa" — `row_hash` đổi vì thêm
+ba khoá vào `CORE_KEYS` — 0 sự kiện, 0 tồn kho: bình thường);
 điền thử ba ô cho một SKU → clone → 1 dòng old NULL; đổi một ô → 1 dòng đủ
 ba cặp; panel Tồn kho hiện SKU đó; card hiện nhóm và lịch sử.
 

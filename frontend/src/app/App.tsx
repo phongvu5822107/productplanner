@@ -106,7 +106,7 @@ function Cockpit() {
       ) },
     { slot: 2, label: 'Lịch sử',
       node: <HistoryPanel /> },
-    { slot: 3, label: 'Tồn kho', count: overview?.stock.skus ?? 0,
+    { slot: 3, label: 'Tồn kho', count: overview?.stock?.skus ?? 0,
       node: <StockPanel onOpen={setOpenSku} /> },
   ]
 

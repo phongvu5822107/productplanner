@@ -669,7 +669,7 @@ describe('Bung khung ra full-bleed', () => {
     expect(blown()).toBe(true)
   })
 
-  it('bung xong thì bốn mặt kia thành inert, mặt trước thì không', async () => {
+  it('bung xong thì năm mặt kia thành inert, mặt trước thì không', async () => {
     const user = await boot()
     await user.click(nav(/^Tổng quan$/))
 
