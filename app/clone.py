@@ -8,7 +8,8 @@ Nguyên tắc:
 4. Toàn bộ một lần clone nằm trong một transaction; phần ghi dữ liệu nằm trong
    savepoint, hỏng thì chỉ phần đó quay về, dòng sync_runs vẫn thành FAILED.
 5. Log chỉ ghi khoá trong columns.TRACKED_KEYS, sự kiện model, tham số dòng 2.
-   Cột khác chỉ được cập nhật.
+   Tồn kho (columns.STOCK_KEYS) ghi vào bảng riêng stock_changes, một dòng đủ
+   ba cặp. Cột khác chỉ được cập nhật.
 """
 import hashlib
 import json
@@ -136,12 +137,13 @@ def _finish_run(conn, run_id, status, counts=None, note=None, error=None):
     counts = counts or {}
     conn.execute(
         "UPDATE sync_runs SET finished_at=?, status=?, rows_read=?, rows_new=?, "
-        "rows_changed=?, rows_gone=?, rows_returned=?, cells_changed=?, note=?, "
-        "error=? WHERE run_id=?",
+        "rows_changed=?, rows_gone=?, rows_returned=?, cells_changed=?, "
+        "stock_changed=?, note=?, error=? WHERE run_id=?",
         (now(), status,
          counts.get("rows_read", 0), counts.get("rows_new", 0),
          counts.get("rows_changed", 0), counts.get("rows_gone", 0),
          counts.get("rows_returned", 0), counts.get("cells_changed", 0),
+         counts.get("stock_changed", 0),
          note, error, run_id))
     conn.commit()
     return dict(conn.execute("SELECT * FROM sync_runs WHERE run_id=?",
@@ -196,6 +198,41 @@ def _log(conn, run_id, kind, *, sku_id=None, model_norm=None,
         "INSERT INTO changes(run_id, kind, sku_id, model_norm, field, label, "
         "old_value, new_value, changed_at) VALUES(?,?,?,?,?,?,?,?,?)",
         (run_id, kind, sku_id, model_norm, field, label, old, new, now()))
+
+
+def _so_stock(value):
+    """Chuỗi to_text của một ô tồn kho → số để lưu vào cột REAL. None giữ None."""
+    return None if value is None else float(value)
+
+
+def _stock_doi(old_row, current):
+    """Ba cột tồn kho có ô nào khác giữa DB và Excel không.
+
+    So bằng to_text như cột giá: trống ≠ 0 (quy tắc D4 của spec) — ô bị xoá
+    trắng là một sự kiện, không phải "về 0".
+    """
+    return any(to_text(old_row[k], "num") != current[k] for k in C.STOCK_KEYS)
+
+
+def _log_stock(conn, run_id, sku_id, model_norm, old, new):
+    """Một dòng stock_changes chứa đủ ba cặp cũ→mới.
+
+    old/new: dict khoá STOCK_KEYS → chuỗi to_text hoặc None (old có thể là
+    None hoàn toàn khi model mới/quay lại — khi đó ba ô cũ đều NULL).
+    """
+    old = old or {}
+    conn.execute(
+        "INSERT INTO stock_changes(run_id, sku_id, model_norm, old_mb, new_mb, "
+        "old_mn, new_mn, old_total, new_total, changed_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        (run_id, sku_id, model_norm,
+         _so_stock(old.get("stock_mb")), _so_stock(new["stock_mb"]),
+         _so_stock(old.get("stock_mn")), _so_stock(new["stock_mn"]),
+         _so_stock(old.get("stock_total")), _so_stock(new["stock_total"]),
+         now()))
+
+
+def _co_ton(current):
+    return any(current[k] is not None for k in C.STOCK_KEYS)
 
 
 # ---------------------------------------------------------------------------
@@ -269,8 +306,8 @@ def run(conn, source_path=None, trigger="manual", force=False):
 
 
 def _apply(conn, run_id, header_map, data_rows):
-    counts = dict(rows_read=0, rows_new=0, rows_changed=0,
-                  rows_gone=0, rows_returned=0, cells_changed=0)
+    counts = dict(rows_read=0, rows_new=0, rows_changed=0, rows_gone=0,
+                  rows_returned=0, cells_changed=0, stock_changed=0)
 
     existing = {r["model_norm"]: r for r in
                 conn.execute("SELECT * FROM products").fetchall()}
@@ -318,6 +355,9 @@ def _apply(conn, run_id, header_map, data_rows):
             counts["rows_new"] += 1
             _log(conn, run_id, KIND_ADDED, sku_id=sku_id, model_norm=model_norm)
             counts["cells_changed"] += 1
+            if _co_ton(current):
+                _log_stock(conn, run_id, sku_id, model_norm, None, current)
+                counts["stock_changed"] += 1
             continue
 
         sku_id = old["sku_id"]
@@ -326,6 +366,9 @@ def _apply(conn, run_id, header_map, data_rows):
             counts["rows_new"] += 1
             counts["cells_changed"] += 1
             _log(conn, run_id, KIND_ADDED, sku_id=sku_id, model_norm=model_norm)
+            if _co_ton(current):
+                _log_stock(conn, run_id, sku_id, model_norm, None, current)
+                counts["stock_changed"] += 1
 
         if old["row_hash"] == digest and not returned:
             conn.execute("UPDATE products SET last_seen_run=? WHERE sku_id=?",
@@ -345,6 +388,10 @@ def _apply(conn, run_id, header_map, data_rows):
                     _log(conn, run_id, KIND_VALUE, sku_id=sku_id, model_norm=model_norm,
                          field=col.key, label=col.label, old=before, new=after)
                     counts["cells_changed"] += 1
+            if _stock_doi(old, current):
+                cu = {k: to_text(old[k], "num") for k in C.STOCK_KEYS}
+                _log_stock(conn, run_id, sku_id, model_norm, cu, current)
+                counts["stock_changed"] += 1
         if not returned:
             # SKU quay lại đã được đếm vào rows_new ở trên (đúng khối "Quay lại
             # = ghi như thêm mới") — đếm thêm vào rows_changed ở đây sẽ đếm nó

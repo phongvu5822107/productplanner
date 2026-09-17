@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -56,6 +57,150 @@ class TestSchemaV3(unittest.TestCase):
             self.assertEqual(db.SCHEMA_VERSION, 3)
         finally:
             conn.close()
+
+
+class TonKhoCase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.xlsx = self.tmp / "master.xlsx"
+        self.conn = db.open_db(":memory:")
+
+    def tearDown(self):
+        self.conn.close()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def book(self, rows, **kw):
+        kw.setdefault("extra_headers", STOCK_HEADERS)
+        make_workbook(self.xlsx, rows, **kw)
+
+    def run_clone(self):
+        return clone.run(self.conn, str(self.xlsx), trigger="test")
+
+    def stock_rows(self, run_id=None):
+        q, args = "SELECT * FROM stock_changes", ()
+        if run_id is not None:
+            q, args = q + " WHERE run_id=?", (run_id,)
+        return self.conn.execute(q + " ORDER BY id", args).fetchall()
+
+    def changes(self, run_id):
+        return self.conn.execute(
+            "SELECT * FROM changes WHERE run_id=? ORDER BY id", (run_id,)).fetchall()
+
+
+def ton(mb=None, mn=None, tong=None):
+    d = {}
+    if mb is not None: d["Miền bắc"] = mb
+    if mn is not None: d["Miền Nam"] = mn
+    if tong is not None: d["Tổng"] = tong
+    return d
+
+
+class TestCloneTonKho(TonKhoCase):
+    def test_thieu_ba_cot_van_clone_ok(self):
+        make_workbook(self.xlsx, [sku("ABC-100")])       # không có STOCK_HEADERS
+        r = self.run_clone()
+        self.assertEqual(r["status"], "OK")
+        row = self.conn.execute("SELECT * FROM products").fetchone()
+        self.assertIsNone(row["stock_mb"])
+        self.assertEqual(self.stock_rows(), [])
+        self.assertEqual(r["stock_changed"], 0)
+
+    def test_dien_lan_dau_mot_dong_old_null(self):
+        self.book([sku("ABC-100", **ton(5, 0, 5)), sku("XYZ-200")])
+        r = self.run_clone()
+        rows = self.stock_rows(r["run_id"])
+        self.assertEqual(len(rows), 1)
+        s = rows[0]
+        self.assertEqual(s["model_norm"], "ABC-100")
+        self.assertEqual((s["old_mb"], s["old_mn"], s["old_total"]), (None, None, None))
+        self.assertEqual((s["new_mb"], s["new_mn"], s["new_total"]), (5.0, 0.0, 5.0))
+        self.assertEqual(r["stock_changed"], 1)
+
+    def test_chi_mot_o_co_gia_tri_van_ghi(self):
+        self.book([sku("ABC-100", **ton(mn=3))])
+        r = self.run_clone()
+        s = self.stock_rows(r["run_id"])[0]
+        self.assertEqual((s["new_mb"], s["new_mn"], s["new_total"]), (None, 3.0, None))
+
+    def test_doi_mot_cot_mot_dong_du_ba_cap(self):
+        self.book([sku("ABC-100", **ton(5, 2, 7))])
+        self.run_clone()
+        self.book([sku("ABC-100", **ton(5, 4, 9))])
+        r = self.run_clone()
+        rows = self.stock_rows(r["run_id"])
+        self.assertEqual(len(rows), 1)
+        s = rows[0]
+        self.assertEqual((s["old_mb"], s["new_mb"]), (5.0, 5.0))
+        self.assertEqual((s["old_mn"], s["new_mn"]), (2.0, 4.0))
+        self.assertEqual((s["old_total"], s["new_total"]), (7.0, 9.0))
+
+    def test_trong_va_0_khac_nhau(self):
+        self.book([sku("ABC-100", **ton(0, 0, 0))])
+        self.run_clone()
+        self.book([sku("ABC-100", **ton(mn=0, tong=0))])   # MB trống
+        r = self.run_clone()
+        s = self.stock_rows(r["run_id"])[0]
+        self.assertEqual((s["old_mb"], s["new_mb"]), (0.0, None))
+        self.book([sku("ABC-100", **ton(0, 0, 0))])
+        r3 = self.run_clone()
+        s3 = self.stock_rows(r3["run_id"])[0]
+        self.assertEqual((s3["old_mb"], s3["new_mb"]), (None, 0.0))
+
+    def test_khong_doi_khong_ghi(self):
+        self.book([sku("ABC-100", **ton(5, 2, 7), **{"FOB": 10})])
+        self.run_clone()
+        self.book([sku("ABC-100", **ton(5, 2, 7), **{"FOB": 12})])   # chỉ giá đổi
+        r = self.run_clone()
+        self.assertEqual(self.stock_rows(r["run_id"]), [])
+        self.assertEqual(r["stock_changed"], 0)
+        self.assertEqual(r["cells_changed"], 1)
+
+    def test_chi_ton_kho_doi_khong_dong_cells_changed(self):
+        self.book([sku("ABC-100", **ton(5, 2, 7))])
+        self.run_clone()
+        self.book([sku("ABC-100", **ton(6, 2, 8))])
+        r = self.run_clone()
+        self.assertEqual(r["cells_changed"], 0)
+        self.assertEqual(self.changes(r["run_id"]), [])
+        self.assertEqual(r["stock_changed"], 1)
+        self.assertEqual(r["rows_changed"], 1)
+
+    def test_model_roi_khong_ghi(self):
+        self.book([sku("ABC-100", **ton(5, 2, 7)), sku("XYZ-200")])
+        self.run_clone()
+        self.book([sku("XYZ-200")])
+        r = self.run_clone()
+        self.assertEqual(self.stock_rows(r["run_id"]), [])
+        self.assertEqual(r["rows_gone"], 1)
+
+    def test_model_quay_lai_co_hang_ghi_old_null(self):
+        self.book([sku("ABC-100", **ton(5, 2, 7)), sku("XYZ-200")])
+        self.run_clone()
+        self.book([sku("XYZ-200")])
+        self.run_clone()
+        self.book([sku("ABC-100", **ton(5, 2, 7)), sku("XYZ-200")])
+        r = self.run_clone()
+        rows = self.stock_rows(r["run_id"])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0]["old_mb"], rows[0]["new_mb"]), (None, 5.0))
+
+    def test_model_moi_ca_ba_trong_khong_ghi(self):
+        self.book([sku("ABC-100")])
+        r = self.run_clone()
+        self.assertEqual(self.stock_rows(r["run_id"]), [])
+
+    def test_ghi_trong_cung_savepoint_voi_apply(self):
+        """Hỏng sau khi ghi stock_changes (ở _update, gọi ngay sau _log_stock
+        trong nhánh đổi) → savepoint quay về, dòng của lần chạy hỏng biến mất,
+        dòng lần trước còn nguyên."""
+        self.book([sku("ABC-100", **ton(5, 2, 7))])
+        self.run_clone()
+        self.book([sku("ABC-100", **ton(6, 2, 8))])
+        with mock.patch.object(clone, "_update", side_effect=RuntimeError("boom")):
+            r = self.run_clone()
+        self.assertEqual(r["status"], "FAILED")
+        self.assertEqual(len(self.stock_rows()), 1)
+        self.assertEqual(self.stock_rows(r["run_id"]), [])
 
 
 if __name__ == "__main__":
