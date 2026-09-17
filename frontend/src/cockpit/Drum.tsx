@@ -1,4 +1,4 @@
-/** Trống xoay năm mặt.
+/** Trống xoay sáu mặt (slot −2…3).
  *
  *  Mắt người dùng nằm ở TÂM vòng cung, không phải ở ngoài nhìn vào. Đây là
  *  điểm khác biệt duy nhất mà mọi thứ khác phụ thuộc vào:
@@ -19,7 +19,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { SizeDial } from './SizeDial'
 import './drum.css'
 
-export const SLOTS = [-2, -1, 0, 1, 2] as const
+export const SLOTS = [-2, -1, 0, 1, 2, 3] as const
 export type Slot = (typeof SLOTS)[number]
 
 export interface Face {
@@ -39,7 +39,7 @@ interface Props {
 }
 
 export function clampSlot(n: number): Slot {
-  return Math.max(-2, Math.min(2, n)) as Slot
+  return Math.max(-2, Math.min(3, n)) as Slot
 }
 
 export function Drum({ faces, at, onSpin }: Props) {
@@ -108,7 +108,7 @@ export function Drum({ faces, at, onSpin }: Props) {
                 }}
                 data-near={dist === 1 ? '1' : '0'}
                 data-slot={f.slot}
-                // Lúc bung, bốn mặt kia bị mặt trước che kín. `inert` gỡ chúng
+                // Lúc bung, các mặt kia bị mặt trước che kín. `inert` gỡ chúng
                 // khỏi cả chuột lẫn trình đọc màn hình cùng một lúc — dùng
                 // `pointer-events` không thôi thì Tab vẫn lọt vào một panel
                 // không ai nhìn thấy.

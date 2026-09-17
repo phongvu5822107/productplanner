@@ -7,6 +7,7 @@
 import type {
   CloneResult, Duplicates, ExportResult, Facets, Meta, MissingPage, Overview, Product,
   LookupResult, RunDetail, Run, SearchFilters, SearchResult, SortDir, Status, Change, UiSettings,
+  StockList, StockOrder, StockChange,
 } from './types'
 
 export class ApiError extends Error {
@@ -50,6 +51,8 @@ export const api = {
   missingPrice: (limit = 40, offset = 0) =>
     post<MissingPage>('missing_price', { limit, offset }),
   duplicates: () => post<Duplicates>('duplicates'),
+  stock: (p: { q?: string; order?: StockOrder; direction?: SortDir; limit?: number; offset?: number }) =>
+    post<StockList>('stock', p),
 
   search: (p: {
     query?: string
@@ -63,7 +66,7 @@ export const api = {
   lookupMany: (models: string[]) => post<LookupResult>('lookup_many', { models }),
 
   product: (sku_id: number) =>
-    post<{ product: Product; history: Change[] }>('product', { sku_id }),
+    post<{ product: Product; history: Change[]; stock_history: StockChange[] }>('product', { sku_id }),
 
   // Không truyền limit là lấy TẤT CẢ. Xem chú thích trong app/history.py.
   runs: () => post<{ items: Run[] }>('runs'),

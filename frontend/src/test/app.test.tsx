@@ -22,7 +22,7 @@ const panel = (name: RegExp) =>
 const nav = (name: RegExp) => screen.getByRole('button', { name })
 
 describe('Khởi động', () => {
-  it('nạp bốn nguồn dữ liệu và dựng đủ năm khung', async () => {
+  it('nạp bốn nguồn dữ liệu và dựng đủ sáu khung', async () => {
     await boot()
     // `runs` KHÔNG nằm trong nhóm boot. Trước đây nó bị gọi chỉ để đếm số lần
     // chạy cho cái nhãn ở thanh đáy — một round-trip cho một con số mà bản
@@ -31,7 +31,7 @@ describe('Khởi động', () => {
       expect(srv.names()).toContain(n)
     }
     expect(srv.names()).not.toContain('runs')
-    for (const t of [/Tổng quan/, /Thiếu Giá List/, /Trùng mã/, /Kết quả/, /Lịch sử clone/]) {
+    for (const t of [/Tổng quan/, /Thiếu Giá List/, /Trùng mã/, /Kết quả/, /Lịch sử clone/, /Tồn kho/]) {
       expect(screen.getByRole('heading', { name: t })).toBeInTheDocument()
     }
   })
@@ -68,11 +68,13 @@ describe('Xoay trống', () => {
     expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
   })
 
-  it('không xoay quá hai nấc mỗi bên', async () => {
+  it('không xoay quá hai nấc trái, ba nấc phải', async () => {
     const user = await boot()
     document.body.focus()
     await user.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}')
     expect(nav(/^Trùng mã/)).toHaveAttribute('aria-current', 'true')
+    await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}')
+    expect(nav(/^Tồn kho/)).toHaveAttribute('aria-current', 'true')
   })
 
   it('mũi tên không cướp phím khi con trỏ ở trong ô tìm kiếm', async () => {
@@ -319,6 +321,60 @@ describe('Hai khung cần xử lý', () => {
     await user.click(row)
     await waitFor(() => expect(srv.names()).toContain('run_detail'))
     expect(await within(p).findByText(/86,00/)).toBeInTheDocument()
+    expect(within(p).getByText(/12 tồn kho/)).toBeInTheDocument()
+  })
+})
+
+describe('Tồn kho', () => {
+  it('khung liệt kê tồn theo Tổng giảm dần và dòng tóm tắt', async () => {
+    const user = await boot()
+    await user.click(nav(/^Tồn kho/))
+    const p = panel(/^Tồn kho$/)
+    await within(p).findByText('MV520G1-2S0.4B')
+    expect(within(p).getByText(/2 SKU có hàng/)).toBeInTheDocument()
+    expect(within(p).getByText(/Miền Bắc 5/)).toBeInTheDocument()
+    expect(within(p).getByText(/Miền Nam 12/)).toBeInTheDocument()
+    const rows = within(p).getAllByRole('row').slice(1)   // bỏ dòng tiêu đề
+    expect(rows[0]).toHaveTextContent('MV520G1-2S0.4B')
+    expect(rows[2]).toHaveTextContent('—')                  // Tổng trống hiện gạch
+    expect(srv.last('stock')).toMatchObject({ order: 'total', direction: 'desc', offset: 0 })
+  })
+
+  it('bấm tiêu đề cột đổi sắp xếp, bấm lại đảo chiều', async () => {
+    const user = await boot()
+    await user.click(nav(/^Tồn kho/))
+    const p = panel(/^Tồn kho$/)
+    await within(p).findByText('MV520G1-2S0.4B')
+    await user.click(within(p).getByRole('button', { name: /^MB/ }))
+    await waitFor(() => expect(srv.last('stock')).toMatchObject({ order: 'mb', direction: 'desc' }))
+    await user.click(within(p).getByRole('button', { name: /^MB/ }))
+    await waitFor(() => expect(srv.last('stock')).toMatchObject({ order: 'mb', direction: 'asc' }))
+  })
+
+  it('ô lọc gửi q đã debounce từ offset 0', async () => {
+    const user = await boot()
+    await user.click(nav(/^Tồn kho/))
+    const p = panel(/^Tồn kho$/)
+    await within(p).findByText('MV520G1-2S0.4B')
+    await user.type(within(p).getByLabelText('Lọc tồn kho'), 'TGM1')
+    await waitFor(() => expect(srv.last('stock')).toMatchObject({ q: 'TGM1', offset: 0 }))
+    expect(await within(p).findByText('TGM1NE-160L/3300 160A')).toBeInTheDocument()
+    expect(within(p).queryByText('MV520G1-2S0.4B')).not.toBeInTheDocument()
+  })
+
+  it('bấm dòng mở card', async () => {
+    const user = await boot()
+    await user.click(nav(/^Tồn kho/))
+    const p = panel(/^Tồn kho$/)
+    await user.click(await within(p).findByText('MV520G1-2S0.4B'))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('không có dữ liệu thì nói rõ ba cột Excel đang trống', async () => {
+    srv.setStock([])
+    const user = await boot()
+    await user.click(nav(/^Tồn kho/))
+    expect(await within(panel(/^Tồn kho$/)).findByText(/ba cột Miền bắc/)).toBeInTheDocument()
   })
 })
 
@@ -587,7 +643,7 @@ describe('Bung khung ra full-bleed', () => {
     await user.click(nav(/^Tổng quan$/))
 
     expect(faceOf(/Tổng quan/)).not.toHaveAttribute('inert')
-    for (const t of [/Thiếu Giá List/, /Trùng mã/, /Kết quả/, /Lịch sử clone/]) {
+    for (const t of [/Thiếu Giá List/, /Trùng mã/, /Kết quả/, /Lịch sử clone/, /Tồn kho/]) {
       expect(faceOf(t)).toHaveAttribute('inert')
     }
   })

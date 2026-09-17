@@ -34,10 +34,10 @@ export function changeTone(kind: string): 'ok' | 'warn' | 'err' | 'info' | 'mute
   return 'muted'
 }
 
-/** Tóm tắt một lần chạy: "3 mới · 47 sửa · 1 mất · 92 sự kiện". */
+/** Tóm tắt một lần chạy: "3 mới · 47 sửa · 1 mất · 92 sự kiện · 12 tồn kho". */
 export function runSummary(r: {
   rows_new: number; rows_changed: number; rows_gone: number
-  rows_returned: number; cells_changed: number
+  rows_returned: number; cells_changed: number; stock_changed?: number
 }): string {
   const parts: string[] = []
   if (r.rows_new) parts.push(`${r.rows_new} mới`)
@@ -45,5 +45,6 @@ export function runSummary(r: {
   if (r.rows_gone) parts.push(`${r.rows_gone} mất`)
   if (r.rows_returned) parts.push(`${r.rows_returned} quay lại`)
   if (r.cells_changed) parts.push(`${r.cells_changed} sự kiện`)
+  if (r.stock_changed) parts.push(`${r.stock_changed} tồn kho`)
   return parts.join(' · ') || 'không có thay đổi'
 }

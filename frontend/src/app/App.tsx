@@ -16,6 +16,7 @@ import { ProductCard } from '@/features/search/ProductCard'
 import { ExportDialog } from '@/features/search/ExportDialog'
 import { useExport } from '@/features/search/useExport'
 import { HistoryPanel } from '@/features/history/HistoryPanel'
+import { StockPanel } from '@/features/stock/StockPanel'
 import { useSearch } from '@/features/search/useSearch'
 import { useTick } from '@/features/search/useTick'
 
@@ -105,6 +106,8 @@ function Cockpit() {
       ) },
     { slot: 2, label: 'Lịch sử',
       node: <HistoryPanel /> },
+    { slot: 3, label: 'Tồn kho', count: overview?.stock.skus ?? 0,
+      node: <StockPanel onOpen={setOpenSku} /> },
   ]
 
   // AppShell luôn render, kể cả khi boot hỏng. Một lỗi nạp dữ liệu không được

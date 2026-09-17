@@ -1,0 +1,154 @@
+/** Khung Tồn kho: tồn hiện tại theo model, hai miền và Tổng.
+ *
+ *  Chỉ hiện trạng thái hiện tại. Lịch sử đổi tồn kho nằm trong card từng SKU
+ *  — người dùng hỏi "mã này còn bao nhiêu" nhiều hơn "hôm qua mã nào đổi".
+ */
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { api, ApiError } from '@/services/api'
+import { useApp } from '@/app/store'
+import { ErrorState, Spinner } from '@/components/Bits'
+import { Empty, LoadMore } from '@/components/List'
+import { brandVar } from '@/services/brands'
+import { count, num } from '@/services/format'
+import type { SortDir, StockItem, StockOrder } from '@/services/types'
+import './stock.css'
+
+const PAGE = 40
+const DEBOUNCE = 250
+
+const COLS: { key: StockOrder; label: string }[] = [
+  { key: 'model', label: 'Model' },
+  { key: 'mb', label: 'MB' },
+  { key: 'mn', label: 'MN' },
+  { key: 'total', label: 'Tổng' },
+]
+
+function cell(v: number | null): string {
+  return v === null || v === undefined ? '—' : num(v)
+}
+
+export function StockPanel({ onOpen }: { onOpen: (sku: number) => void }) {
+  const { overview, dataVersion } = useApp()
+  const [items, setItems] = useState<StockItem[]>([])
+  const [total, setTotal] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const [more, setMore] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [text, setText] = useState('')
+  const [q, setQ] = useState('')
+  const [order, setOrder] = useState<StockOrder>('total')
+  const [direction, setDirection] = useState<SortDir>('desc')
+  const timer = useRef<number | null>(null)
+
+  const load = useCallback(async (offset: number) => {
+    try {
+      const r = await api.stock({ q: q || undefined, order, direction, limit: PAGE, offset })
+      setTotal(r.total)
+      setItems((prev) => (offset === 0 ? r.items : [...prev, ...r.items]))
+      setError(null)
+    } catch (e: unknown) {
+      setError(e instanceof ApiError ? e.message : String(e))
+    } finally {
+      setLoading(false); setMore(false)
+    }
+  }, [q, order, direction])
+
+  useEffect(() => { setLoading(true); void load(0) }, [load, dataVersion])
+
+  // Debounce ô lọc: gõ từng chữ không bắn từng request.
+  const onText = (v: string) => {
+    setText(v)
+    if (timer.current) window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => setQ(v.trim()), DEBOUNCE)
+  }
+  useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current) }, [])
+
+  const sortBy = (key: StockOrder) => {
+    if (key === order) setDirection((d) => (d === 'desc' ? 'asc' : 'desc'))
+    else { setOrder(key); setDirection(key === 'model' ? 'asc' : 'desc') }
+  }
+
+  const s = overview?.stock
+  const empty = !loading && !error && items.length === 0
+
+  return (
+    <section className="panel">
+      <div className="panel__hd">
+        <h2 className="panel__t">Tồn kho</h2>
+        <span className="panel__n">{count(s?.skus ?? 0)}</span>
+        <span className="panel__sub">
+          {s ? `${count(s.skus)} SKU có hàng · Miền Bắc ${num(s.total_mb)} · Miền Nam ${num(s.total_mn)}` : ''}
+        </span>
+      </div>
+
+      <div className="panel__bd">
+        <input
+          className="stk__q"
+          type="search"
+          value={text}
+          onChange={(e) => onText(e.target.value)}
+          placeholder="Lọc theo model hoặc tên"
+          aria-label="Lọc tồn kho"
+        />
+
+        {loading && <Spinner />}
+        {!loading && error && <ErrorState message={error} onRetry={() => void load(0)} />}
+
+        {empty && (
+          <Empty>
+            {q
+              ? 'Không có model khớp.'
+              : 'Chưa có dữ liệu tồn kho — ba cột Miền bắc / Miền Nam / Tổng trong Excel đang trống.'}
+          </Empty>
+        )}
+
+        {!loading && !error && items.length > 0 && (
+          <>
+            <table className="stk">
+              <thead>
+                <tr>
+                  <th className="stk__b" aria-label="Hãng" />
+                  {COLS.map((c) => (
+                    <th key={c.key} className={c.key === 'model' ? '' : 'n'}>
+                      <button
+                        type="button"
+                        className={`stk__sort ${order === c.key ? 'is-on' : ''}`}
+                        onClick={() => sortBy(c.key)}
+                        aria-sort={order === c.key ? (direction === 'asc' ? 'ascending' : 'descending') : undefined}
+                      >
+                        {c.label}{order === c.key ? (direction === 'asc' ? ' ↑' : ' ↓') : ''}
+                      </button>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((it) => (
+                  <tr key={it.sku_id} className="stk__row" onClick={() => onOpen(it.sku_id)}
+                      tabIndex={0}
+                      onKeyDown={(e) => { if (e.key === 'Enter') onOpen(it.sku_id) }}>
+                    <td className="stk__b">
+                      <i aria-hidden="true" style={{ ['--bc' as string]: `var(${brandVar(it.brand)})` }} />
+                    </td>
+                    <td>
+                      <span className="stk__m">{it.model}</span>
+                      {it.product_name && <span className="stk__s">{it.product_name}</span>}
+                    </td>
+                    <td className="n mono">{cell(it.stock_mb)}</td>
+                    <td className="n mono">{cell(it.stock_mn)}</td>
+                    <td className="n mono stk__t">{cell(it.stock_total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <LoadMore
+              left={total - items.length}
+              busy={more}
+              onClick={() => { setMore(true); void load(items.length) }}
+            />
+          </>
+        )}
+      </div>
+    </section>
+  )
+}

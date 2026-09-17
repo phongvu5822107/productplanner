@@ -1,0 +1,21 @@
+/* Khung Tồn kho. Chỉ dùng token có trong styles/tokens.css. */
+.stk__q {
+  width: 100%; margin-bottom: 10px; padding: 7px 10px;
+  border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--raise); color: var(--tx); font: inherit;
+}
+.stk__q:focus { outline: none; border-color: var(--sakura); }
+
+.stk { width: 100%; border-collapse: collapse; font-size: 12px; }
+.stk th { text-align: left; font-weight: 500; color: var(--tx-3); padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.stk th.n, .stk td.n { text-align: right; }
+.stk__sort { all: unset; cursor: pointer; color: inherit; }
+.stk__sort.is-on { color: var(--tx); }
+.stk__row { cursor: pointer; }
+.stk__row:hover, .stk__row:focus-visible { background: var(--raise-2); outline: none; }
+.stk td { padding: 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.stk__b { width: 14px; padding-right: 0 !important; }
+.stk__b i { display: inline-block; width: 6px; height: 6px; border-radius: 2px; background: var(--bc); }
+.stk__m { display: block; }
+.stk__s { display: block; font-size: 10.5px; color: var(--tx-3); }
+.stk__t { font-weight: 600; }

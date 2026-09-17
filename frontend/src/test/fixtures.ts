@@ -1,4 +1,6 @@
-import type { Duplicates, Facets, Meta, MissingPage, Overview, Product, Run, Status } from '@/services/types'
+import type {
+  Duplicates, Facets, Meta, MissingPage, Overview, Product, Run, Status, StockChange, StockList,
+} from '@/services/types'
 
 export const meta: Meta = {
   columns: [
@@ -14,6 +16,9 @@ export const meta: Meta = {
     { key: 'cost_vnd', label: 'Giá vốn', full_label: 'Giá vốn', kind: 'num' },
     { key: 'list_price', label: 'Giá List', full_label: 'Giá List', kind: 'num' },
     { key: 'price_dealer', label: 'Đại lý', full_label: 'Đại lý', kind: 'num' },
+    { key: 'stock_mb', label: 'Miền bắc', full_label: 'Miền bắc', kind: 'num' },
+    { key: 'stock_mn', label: 'Miền Nam', full_label: 'Miền Nam', kind: 'num' },
+    { key: 'stock_total', label: 'Tổng', full_label: 'Tổng', kind: 'num' },
     { key: 'pack_qty', label: 'Quy cách đóng gói', full_label: 'Quy cách đóng gói', kind: 'int' },
   ],
   groups: [
@@ -21,6 +26,7 @@ export const meta: Meta = {
     { title: 'Mô tả', keys: ['specs'] },
     { title: 'Giá nhập', keys: ['fob_usd', 'list_factor', 'cost_vnd'] },
     { title: 'Giá bán', keys: ['list_price', 'price_dealer'] },
+    { title: 'Tồn kho', keys: ['stock_mb', 'stock_mn', 'stock_total'] },
     { title: 'Đóng gói', keys: ['pack_qty', 'catalogue'] },
   ],
   numeric_kinds: ['int', 'num'],
@@ -32,7 +38,7 @@ export const run: Run = {
   run_id: 4, started_at: '2026-08-28T16:00:00', finished_at: '2026-08-28T16:00:04',
   trigger: 'scheduled', status: 'OK',
   rows_read: 1598, rows_new: 7, rows_changed: 4, rows_gone: 0, rows_returned: 0,
-  cells_changed: 326, note: null, error: null,
+  cells_changed: 326, stock_changed: 12, note: null, error: null,
 }
 
 export const status: Status = { total: 1598, gone: 0, last_run: run, needs_review: 0 }
@@ -65,6 +71,7 @@ export const overview: Overview = {
     ],
   },
   duplicates: { count: 8, run_id: 3 },
+  stock: { skus: 2, total_mb: 5, total_mn: 12 },
 }
 
 export const missingPage: MissingPage = {
@@ -75,6 +82,25 @@ export const missingPage: MissingPage = {
     { sku_id: 93, model: 'FH1M-05T', product_name: 'Đế Relay 5 chân', brand: 'Shizuma', series: 'Đế Relay' },
   ],
 }
+
+export const stockPage: StockList = {
+  total: 3, limit: 40, offset: 0, order: 'total', direction: 'desc',
+  items: [
+    { sku_id: 2, brand: 'Megmeet', model: 'MV520G1-2S0.4B', product_name: 'Biến tần 220V 1 pha 0.4kW',
+      stock_mb: 0, stock_mn: 9, stock_total: 9 },
+    { sku_id: 1, brand: 'Megmeet', model: 'MV520G1-4T0.75B', product_name: 'Biến tần 380/480V 3 pha 0.75kW',
+      stock_mb: 5, stock_mn: 2, stock_total: 7 },
+    { sku_id: 3, brand: 'Tengen', model: 'TGM1NE-160L/3300 160A', product_name: 'Aptomat khối chỉnh dòng 160A 3P',
+      stock_mb: null, stock_mn: 1, stock_total: null },
+  ],
+}
+
+export const stockHistory: StockChange[] = [
+  { id: 2, run_id: 5, started_at: '2026-09-17T08:05:00', old_mb: 5, new_mb: 6, old_mn: 2, new_mn: 2,
+    old_total: 7, new_total: 8, changed_at: '2026-09-17T08:05:01' },
+  { id: 1, run_id: 4, started_at: '2026-09-16T08:05:00', old_mb: null, new_mb: 5, old_mn: null, new_mn: 2,
+    old_total: null, new_total: 7, changed_at: '2026-09-16T08:05:01' },
+]
 
 export const duplicates: Duplicates = {
   count: 8, run_id: 3, started_at: '2026-08-27T14:01:53',
@@ -92,7 +118,8 @@ export function product(over: Partial<Product> = {}): Product {
     product_name: 'Biến tần 380/480V 3 pha 0.75kW',
     specs: '380/480V, 3 pha', catalogue: null,
     fob_usd: 88.2, list_factor: 2.2, cost_vnd: 2843200, list_price: 3163000,
-    price_dealer: 2214100, pack_qty: 6, extra: {}, ...over,
+    price_dealer: 2214100, pack_qty: 6, stock_mb: 6, stock_mn: 2, stock_total: 8,
+    extra: {}, ...over,
   } as Product
 }
 

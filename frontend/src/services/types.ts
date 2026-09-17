@@ -32,6 +32,7 @@ export interface Run {
   rows_gone: number
   rows_returned: number
   cells_changed: number
+  stock_changed: number
   note?: string | null
   error?: string | null
 }
@@ -172,6 +173,38 @@ export interface MissingPage {
   items: MissingItem[]
 }
 
+export interface StockItem {
+  sku_id: number
+  brand: string | null
+  model: string
+  product_name: string | null
+  stock_mb: number | null
+  stock_mn: number | null
+  stock_total: number | null
+}
+
+export type StockOrder = 'total' | 'mb' | 'mn' | 'model'
+
+export interface StockList {
+  total: number
+  limit: number
+  offset: number
+  order: StockOrder
+  direction: SortDir
+  items: StockItem[]
+}
+
+/** Một lần đổi tồn kho của một SKU: đủ ba cặp, NULL = ô trống. */
+export interface StockChange {
+  id: number
+  run_id: number
+  started_at: string
+  old_mb: number | null; new_mb: number | null
+  old_mn: number | null; new_mn: number | null
+  old_total: number | null; new_total: number | null
+  changed_at: string
+}
+
 export interface DupItem {
   id: number
   model: string | null
@@ -194,6 +227,7 @@ export interface Overview {
   recent_changes: Change[]
   missing_price: MissingPrice
   duplicates: { count: number; run_id: number | null }
+  stock: { skus: number; total_mb: number; total_mn: number }
 }
 
 export interface CloneResult {

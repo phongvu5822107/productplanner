@@ -6,7 +6,7 @@
  */
 import { vi } from 'vitest'
 import * as fx from './fixtures'
-import type { Product, SortDir } from '@/services/types'
+import type { Product, SortDir, StockItem } from '@/services/types'
 
 export interface FakeServer {
   calls: { name: string; payload: Record<string, unknown> }[]
@@ -17,6 +17,7 @@ export interface FakeServer {
   cloneResult: (status: string, extra?: Record<string, unknown>) => void
   setUiSettings: (v: Record<string, unknown>) => void
   setRunDetailChanges: (list: unknown[]) => void
+  setStock: (items: StockItem[]) => void
 }
 
 export function installServer(): FakeServer {
@@ -26,6 +27,7 @@ export function installServer(): FakeServer {
   let clone: Record<string, unknown> = { status: 'OK', run_id: 5 }
   let ui: Record<string, unknown> = {}
   let runChanges: unknown[] | null = null
+  let stockItems = [...fx.stockPage.items]
 
   function sorted(order: string, dir: SortDir) {
     const out = [...items]
@@ -55,6 +57,26 @@ export function installServer(): FakeServer {
                items: fx.missingPage.items.slice(off, off + lim) }
     },
     duplicates: () => fx.duplicates,
+    stock: (p) => {
+      const q = String(p.q ?? '').toLowerCase()
+      const order = (p.order as string) ?? 'total'
+      const dir = (p.direction as SortDir) ?? 'desc'
+      const key = ({ total: 'stock_total', mb: 'stock_mb', mn: 'stock_mn', model: 'model' } as
+        Record<string, keyof StockItem>)[order] ?? 'stock_total'
+      let list = [...stockItems]
+      if (q) list = list.filter((d) => `${d.model} ${d.product_name ?? ''}`.toLowerCase().includes(q))
+      list.sort((a, b) => {
+        const av = a[key], bv = b[key]
+        if ((av === null) !== (bv === null)) return av === null ? 1 : -1
+        if (av === null || bv === null) return a.model.localeCompare(b.model)
+        const cmp = typeof av === 'number' && typeof bv === 'number' ? av - bv : String(av).localeCompare(String(bv))
+        return dir === 'desc' ? -cmp : cmp
+      })
+      const off = (p.offset as number) ?? 0
+      const lim = (p.limit as number) ?? 40
+      return { total: list.length, limit: lim, offset: off, order, direction: dir,
+               items: list.slice(off, off + lim) }
+    },
     search: (p) => {
       const q = String(p.query ?? '').toLowerCase()
       const f = (p.filters ?? {}) as Record<string, string>
@@ -76,6 +98,7 @@ export function installServer(): FakeServer {
         column_key: 'fob_usd', column_label: 'FOB',
         old_value: '86,00', new_value: '88,20', started_at: '2026-08-27T14:01:55',
       }],
+      stock_history: fx.stockHistory,
     }),
     lookup_many: (p) => {
       const asked = ((p.models as string[]) ?? []).map((m) => String(m).trim()).filter(Boolean)
@@ -145,5 +168,6 @@ export function installServer(): FakeServer {
     cloneResult: (s, extra) => { clone = { status: s, ...extra } },
     setUiSettings: (v) => { ui = { ...v } },
     setRunDetailChanges: (l) => { runChanges = l },
+    setStock: (l) => { stockItems = [...l] },
   }
 }
