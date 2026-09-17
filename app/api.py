@@ -1,5 +1,5 @@
 """Định tuyến JSON. Mọi endpoint nhận POST, trả dict."""
-from . import clone, columns as C, db as D, export, history, overview, search, ui_settings
+from . import clone, columns as C, db as D, export, history, overview, search, stock, ui_settings
 
 
 def meta(conn, _):
@@ -48,11 +48,18 @@ def do_duplicates(conn, _):
     return overview.duplicates(conn)
 
 
+def do_stock(conn, p):
+    return stock.list_stock(conn, p.get("q"), p.get("order", "total"),
+                            p.get("direction", "desc"), p.get("limit", 40), p.get("offset", 0))
+
+
 def product(conn, p):
     item = search.get(conn, p["sku_id"])
     if not item:
         return {"error": "Không tìm thấy SKU"}
-    return {"product": item, "history": history.sku_history(conn, p["sku_id"])}
+    return {"product": item,
+            "history": history.sku_history(conn, p["sku_id"]),
+            "stock_history": stock.sku_stock_history(conn, p["sku_id"])}
 
 
 def runs(conn, p):
@@ -122,6 +129,7 @@ ROUTES = {
     "overview": do_overview,
     "missing_price": do_missing_price,
     "duplicates": do_duplicates,
+    "stock": do_stock,
     "product": product,
     "runs": runs,
     "run_detail": run_detail,

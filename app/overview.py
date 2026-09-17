@@ -16,6 +16,8 @@ Hai chỉ số "cần xử lý" có nguồn khác hẳn nhau, và đây là ch�
   đếm số DÒNG EXCEL bị bỏ qua, không phải số bản ghi trong DB.
 """
 
+from . import stock
+
 MAX_RECENT = 12
 MISSING_PRICE_COL = "list_price"
 
@@ -174,4 +176,5 @@ def build(conn):
         "recent_changes": recent_changes(conn, run["run_id"] if run else None),
         "missing_price": missing_price_summary(conn),
         "duplicates": {"count": dup["count"], "run_id": dup["run_id"]},
+        "stock": stock.summary(conn),
     }
