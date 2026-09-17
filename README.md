@@ -88,15 +88,17 @@ Muốn cron báo động khi có vấn đề thì bắt mã thoát khác `0`.
 
 ---
 
-## Một màn hình, năm khung
+## Một màn hình, sáu khung
 
-Không có điều hướng. Năm khung nằm trên một vòng cung ôm quanh bạn, như ngồi
+Không có điều hướng. Sáu khung nằm trên một vòng cung ôm quanh bạn, như ngồi
 giữa một dàn ba màn hình. Khung nào cũng ở cùng một khoảng cách tới mắt.
 
 ```
-  Trùng mã  ·  Thiếu giá  ·  TỔNG QUAN  ·  Kết quả  ·  Lịch sử
-     (8)        (124)                                   (4)
+  Trùng mã  ·  Thiếu giá  ·  TỔNG QUAN  ·  Kết quả  ·  Lịch sử  ·  Tồn kho
+     (8)        (124)                                   (4)         (37)
 ```
+
+**Tồn kho** là mặt thứ sáu, ở ngoài cùng bên phải.
 
 **Ô tìm kiếm và hàng lọc nằm ngoài trống**, cố định trên cùng, dùng được ở mọi
 vị trí xoay.
@@ -127,7 +129,7 @@ không thành một trò đoán.
 cũ vừa rời đi — kể cả khi trống tự xoay vì bạn bắt đầu gõ tìm kiếm. Nếu bung
 theo từng mặt thì mỗi lần gõ bạn lại rơi về trống 3D và phải bấm thêm một cú.
 
-Lúc bung, bốn mặt kia mang `inert`: không nhận chuột, và trình đọc màn hình
+Lúc bung, năm mặt kia mang `inert`: không nhận chuột, và trình đọc màn hình
 cũng không lạc vào một panel không ai nhìn thấy.
 
 Trống xoay **vẫn là cơ chế chuyển khung** — bung chỉ đổi khuôn, không thay nó.
@@ -135,8 +137,8 @@ Chuyển giữa hai chế độ là một nhịp mờ dần 0,28 giây, cố tì
 khung: panel chứa danh sách cuộn, đổi bề rộng từng frame là reflow từng frame.
 
 Hai khung ngoài cùng nằm ngoài khung hình lúc nghỉ. Đó là bản chất của trống
-xoay: năm mặt không thể cùng nằm trong một khung hình mà vẫn giữ mặt giữa ở
-đúng tỉ lệ 1:1. Thanh dưới đáy luôn liệt kê đủ năm khung kèm số đếm nên không
+xoay: sáu mặt không thể cùng nằm trong một khung hình mà vẫn giữ mặt giữa ở
+đúng tỉ lệ 1:1. Thanh dưới đáy luôn liệt kê đủ sáu khung kèm số đếm nên không
 có gì bị giấu.
 
 ### Tổng quan
@@ -280,6 +282,30 @@ trị từng ô — giá trị hiện tại nằm ở card chi tiết.
 Lịch sử giữ vô hạn. Một đợt cập nhật giá toàn hãng ~2.400 dòng (~200 KB),
 clone hằng ngày vài chục dòng.
 
+Dòng lịch sử hiện thêm `· N tồn kho` khi lần chạy có thay đổi tồn kho; những
+thay đổi đó không nằm trong bốn loại sự kiện ở trên — xem mục Tồn kho.
+
+---
+
+## Tồn kho
+
+Nguồn: ba cột `Miền bắc`, `Miền Nam`, `Tổng` (BQ–BS) trong `Master_Data`,
+dưới tiêu đề khối `Dữ liệu tồn kho`. Tool đọc giá trị đã tính — Excel điền
+bằng công thức hay dán số đều được, miễn đã lưu. Sheet `Stockuptodate`
+không được đọc. Thiếu ba cột thì clone vẫn chạy, tồn kho để trống.
+
+Khung **Tồn kho** (mặt ngoài cùng bên phải) liệt kê SKU có ít nhất một ô
+tồn, mặc định Tổng giảm dần, ô trống xếp cuối và hiện `—`. Lọc theo model
+hoặc tên; bấm tiêu đề cột để đổi sắp xếp; bấm dòng mở card.
+
+Thay đổi tồn kho KHÔNG đi vào bảng `changes` và không đếm vào "sự kiện".
+Mỗi model đổi bất kỳ ô nào trong ba ô sinh MỘT dòng trong bảng riêng
+`stock_changes` chứa đủ ba cặp cũ→mới; ô trống và 0 là hai giá trị khác
+nhau. Model mới (hoặc quay lại) có hàng thì dòng đầu có ba ô cũ trống.
+Model rời Excel không sinh dòng tồn kho. Dòng lịch sử clone hiện thêm
+"· N tồn kho". Lịch sử tồn kho của một SKU xem trong card, khối "Lịch sử
+tồn kho", ngay dưới "Lịch sử thay đổi".
+
 ---
 
 ## Phím tắt
@@ -309,7 +335,7 @@ chất của một thiết lập trợ năng.
 
 ## Chỉnh hình học khung
 
-Nút ở **cuối trang**, bên phải thanh điều hướng năm khung. Bấm bung lên sáu
+Nút ở **cuối trang**, bên phải thanh điều hướng sáu khung. Bấm bung lên sáu
 thanh trượt và một công tắc:
 
 | Thanh | Đổi gì |
@@ -524,24 +550,39 @@ và sẽ coi toàn bộ danh mục là mới toanh. Dừng lại và hỏi là h
 Không cần sao lưu gấp — dữ liệu gốc luôn nằm trong file Excel, xoá cả DB đi thì
 lần clone sau dựng lại được toàn bộ. Thứ duy nhất mất là lịch sử thay đổi.
 
-**Nâng cấp từ bản trước (v1 → v2) là một chiều.** Lần mở đầu tiên với bản
-này xoá bảng `cell_changes` cũ, thêm năm cột, rồi thu gọn file. Đừng chạy bản
-cũ trên DB đã nâng cấp: nó tạo lại `cell_changes` và ghi năm cột ngược vào
-`extra`; bản mới mở lại sẽ dọn và điền lại, nhưng lịch sử trong khoảng đó
-không có. Muốn giữ lịch sử cũ thì copy `data/productplanner.db`
-đi chỗ khác TRƯỚC khi mở.
+**Nâng cấp DB qua các bản là một chiều.** DB tự nâng cấp lúc mở, tới đúng
+phiên bản code đang chạy (`SCHEMA_VERSION`), không cần thao tác gì thêm.
+
+**v1 → v2:** lần mở đầu tiên với bản có changelog xoá bảng `cell_changes` cũ,
+thêm năm cột theo dõi, điền lại từ `extra`, rồi VACUUM thu gọn file.
+
+**v2 → v3:** thêm ba cột tồn kho `stock_mb`/`stock_mn`/`stock_total`, bảng
+`stock_changes`, cột `sync_runs.stock_changed`. Không xoá gì nên không
+VACUUM.
+
+**Đừng chạy bản cũ trên DB đã nâng cấp lên v3**: nó không biết ba cột tồn
+kho, tạo lại `cell_changes` và ghi tồn kho ngược vào `extra`; ba cột đứng
+yên, lệch với `extra` cho tới lần clone kế bằng bản mới, lúc đó tool điền lại
+từ `extra` như mọi cột lõi khác. Muốn giữ lịch sử cũ thì copy
+`data/productplanner.db` đi chỗ khác TRƯỚC khi mở bằng bản mới.
 
 ---
 
 ## Cấu trúc dữ liệu
 
-52 cột được ánh xạ sang tên kỹ thuật ổn định, chia tám nhóm: định danh, mô tả,
-đóng gói, tài liệu, giá nhập, giá bán, phân quyền Tủ Bảng, phân quyền Đại Lý.
+55 cột được ánh xạ sang tên kỹ thuật ổn định, chia chín nhóm: định danh, mô
+tả, đóng gói, tài liệu, giá nhập, giá bán, **tồn kho**, phân quyền Tủ Bảng,
+phân quyền Đại Lý.
+
+Nhóm **Tồn kho** là ba cột `stock_mb`/`stock_mn`/`stock_total` (Miền bắc /
+Miền Nam / Tổng) — xem mục Tồn kho ở trên. Thay đổi ở ba cột này đi vào bảng
+riêng `stock_changes`, không phải `changes`.
 
 Các cột còn lại (`SO T1`…`SO T12`, `Stock bán được MN/MB`…) vào phần mở rộng.
 Vẫn được clone đủ, chỉ là chưa có tên riêng cho tới khi có tính năng cần đến.
 
-Bảy cột trong `TRACKED_KEYS` là những cột được ghi changelog.
+Bảy cột trong `TRACKED_KEYS` là những cột được ghi changelog. Ba cột tồn kho
+không nằm trong đó — chúng có bảng lịch sử riêng.
 
 **Vị trí 16 cột lợi nhuận phân quyền được dò động, không ghi cứng.** Excel dùng
 lặp đúng bốn tiêu đề `TBP`/`BUH`/`GDKD`/`TGD` cho hai khối, nên tên cột không đủ
@@ -603,7 +644,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**345 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**385 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -613,11 +654,13 @@ python -m unittest discover -s tests
 |---|---|---|
 | `test_giao_dien.py` | 47 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
 | `test_tong_quan.py` | 25 | Ba nhóm chỉ số, hai endpoint mới, chỉ đọc |
-| `test_clone.py` | 32 | Phát hiện sự kiện model, tham số dòng 2, vòng đời SKU, chống trôi cấu trúc cột |
+| `test_clone.py` | 34 | Phát hiện sự kiện model, tham số dòng 2, vòng đời SKU, chống trôi cấu trúc cột |
 | `test_clone_savepoint.py` | 4 | Clone hỏng giữa chừng: dữ liệu quay về, lần chạy vẫn ghi FAILED kèm lý do thật |
 | `test_cot_phan_quyen.py` | 14 | Dò khối phân quyền, nhãn extra duy nhất, bất biến không mất cột |
 | `test_cot_theo_doi.py` | 6 | Bảy cột theo dõi, năm cột lõi mới, coerce |
-| `test_db_migrate.py` | 9 | Nâng cấp v1→v2: xoá cell_changes, điền 5 cột từ extra, VACUUM, chạy lại được |
+| `test_db_migrate.py` | 16 | Nâng cấp v1→v2→v3: xoá cell_changes, điền cột từ extra, thêm cột/bảng tồn kho, VACUUM chỉ ở v1→v2, chạy lại được |
+| `test_ton_kho.py` | 17 | Ba cột tồn kho, nhóm cột, không tính vào theo dõi/bắt buộc, đọc từ Excel |
+| `test_stock_api.py` | 14 | Danh sách tồn kho, lịch sử `stock_changes` một SKU, tổng hợp cho Tổng quan |
 | `test_tra_nhieu_ma.py` | 20 | Tra danh sách mã, mã không có, mã lặp, giới hạn 500 |
 | `test_mau_sac.py` | 15 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định |
 | `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
@@ -629,7 +672,7 @@ python -m unittest discover -s tests
 | `test_ui_settings.py` | 23 | Khoá ui.*, kiểm tra hợp lệ, đọc/ghi, hai endpoint |
 | `test_desktop.py` | 54 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main() |
 
-**119 test giao diện** chạy trên DOM giả lập:
+**128 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
@@ -690,12 +733,13 @@ productplanner/
 ├── app/
 │   ├── columns.py         ← ánh xạ cột Excel, file quan trọng nhất
 │   ├── clone.py           ← đọc Excel, so sánh, ghi
-│   ├── db.py              ← schema sáu bảng, normalize_model
+│   ├── db.py              ← schema bảy bảng, normalize_model
 │   ├── search.py          ← tra cứu, lọc, sắp xếp
 │   ├── history.py         ← lịch sử clone, tua ngược changelog
 │   ├── overview.py        ← ba nhóm chỉ số, chỉ đọc
+│   ├── stock.py           ← danh sách tồn kho, lịch sử một SKU
 │   ├── export.py          ← dựng bảng và ghi .xlsx vào outputs/
-│   ├── api.py             ← 17 endpoint JSON (+ 2 endpoint vòng đời ở server.py)
+│   ├── api.py             ← 18 endpoint JSON (+ 2 endpoint vòng đời ở server.py)
 │   ├── ui_settings.py     ← setting ui.*
 │   ├── desktop.py         ← điểm vào: cửa sổ, một app
 │   └── server.py          ← HTTP server localhost
@@ -707,17 +751,17 @@ productplanner/
 │       ├── app/           ← shell, state toàn cục
 │       ├── cockpit/       ← trống xoay, CSS 3D thuần
 │       ├── components/    ← danh sách, toast, nền, error boundary
-│       ├── features/      ← overview · issues · search · history
+│       ├── features/      ← overview · issues · search · history · stock
 │       ├── services/      ← api · storage · format · màu hãng
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 119 test Vitest
+│       └── test/          ← 128 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← cơ sở dữ liệu và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
 │   └── superpowers/specs/ ← tài liệu thiết kế
-└── tests/                 ← 345 test Python
+└── tests/                 ← 385 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build
