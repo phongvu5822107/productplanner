@@ -134,6 +134,12 @@
   transition: background .34s var(--ease);
 }
 .face[data-near='1'] .panel::after { background: var(--veil-1); }
+
+/* Từ ba nấc trở đi mặt nằm sau lưng người xem — trừ khi ANG lớn (> 54°) thì
+   5×ANG vòng quá 270° và mặt xa nhất ló ra phía bên kia. Trống năm mặt
+   không bao giờ vượt 4×ANG = 240° nên chưa từng cần luật này. Mờ đi bằng
+   opacity như chế độ bung đang làm; .face đã có transition opacity .28s. */
+.face[data-far='1'] { opacity: 0; pointer-events: none; }
 .face.is-front .panel::after { background: transparent; }
 
 .panel__hd {

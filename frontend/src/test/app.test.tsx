@@ -77,6 +77,13 @@ describe('Xoay trống', () => {
     expect(nav(/^Tồn kho/)).toHaveAttribute('aria-current', 'true')
   })
 
+  it('mặt cách từ ba nấc trở lên bị ẩn, để ANG lớn không làm nó ló ra', async () => {
+    const user = await boot()
+    await user.click(nav(/^Tồn kho/))
+    expect(faceOf(/Trùng mã/)).toHaveAttribute('data-far', '1')
+    expect(faceOf(/Lịch sử clone/)).toHaveAttribute('data-far', '0')
+  })
+
   it('mũi tên không cướp phím khi con trỏ ở trong ô tìm kiếm', async () => {
     const user = await boot()
     await user.click(screen.getByLabelText('Tra cứu'))

@@ -109,12 +109,12 @@ export function StockPanel({ onOpen }: { onOpen: (sku: number) => void }) {
                 <tr>
                   <th className="stk__b" aria-label="Hãng" />
                   {COLS.map((c) => (
-                    <th key={c.key} className={c.key === 'model' ? '' : 'n'}>
+                    <th key={c.key} className={c.key === 'model' ? '' : 'n'}
+                        aria-sort={order === c.key ? (direction === 'asc' ? 'ascending' : 'descending') : undefined}>
                       <button
                         type="button"
                         className={`stk__sort ${order === c.key ? 'is-on' : ''}`}
                         onClick={() => sortBy(c.key)}
-                        aria-sort={order === c.key ? (direction === 'asc' ? 'ascending' : 'descending') : undefined}
                       >
                         {c.label}{order === c.key ? (direction === 'asc' ? ' ↑' : ' ↓') : ''}
                       </button>

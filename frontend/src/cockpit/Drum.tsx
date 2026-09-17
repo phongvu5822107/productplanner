@@ -107,6 +107,7 @@ export function Drum({ faces, at, onSpin }: Props) {
                   zIndex: 10 - dist,
                 }}
                 data-near={dist === 1 ? '1' : '0'}
+                data-far={dist >= 3 ? '1' : '0'}
                 data-slot={f.slot}
                 // Lúc bung, các mặt kia bị mặt trước che kín. `inert` gỡ chúng
                 // khỏi cả chuột lẫn trình đọc màn hình cùng một lúc — dùng
