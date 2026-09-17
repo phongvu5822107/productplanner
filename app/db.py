@@ -24,7 +24,7 @@ DATA_DIR = ROOT / "data"
 DB_PATH = DATA_DIR / "productplanner.db"
 LOG_PATH = DATA_DIR / "clone.log"
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 def normalize_model(value):
@@ -60,6 +60,29 @@ def _product_columns_ddl():
     return ",\n  ".join(
         f'"{c.key}" {_SQL_TYPE[c.kind]}' for c in C.CORE if c.key != "model"
     )
+
+
+# DDL của bảng stock_changes, dùng chung cho executescript(SCHEMA) (DB mới)
+# lẫn từng execute() riêng trong transaction của migrate() (DB v2→v3) — một
+# nguồn DDL duy nhất, vì executescript tự COMMIT nên không gọi được trong
+# BEGIN...COMMIT của migrate().
+_DDL_STOCK = [
+    """CREATE TABLE IF NOT EXISTS stock_changes (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  run_id     INTEGER NOT NULL REFERENCES sync_runs(run_id),
+  sku_id     INTEGER NOT NULL REFERENCES products(sku_id),
+  model_norm TEXT    NOT NULL,
+  old_mb     REAL,
+  new_mb     REAL,
+  old_mn     REAL,
+  new_mn     REAL,
+  old_total  REAL,
+  new_total  REAL,
+  changed_at TEXT    NOT NULL
+)""",
+    "CREATE INDEX IF NOT EXISTS idx_stk_sku ON stock_changes(sku_id, id)",
+    "CREATE INDEX IF NOT EXISTS idx_stk_run ON stock_changes(run_id)",
+]
 
 
 SCHEMA = f"""
@@ -98,6 +121,7 @@ CREATE TABLE IF NOT EXISTS sync_runs (
   rows_gone     INTEGER DEFAULT 0,
   rows_returned INTEGER DEFAULT 0,
   cells_changed INTEGER DEFAULT 0,
+  stock_changed INTEGER NOT NULL DEFAULT 0,
   note          TEXT,
   error         TEXT
 );
@@ -117,6 +141,8 @@ CREATE TABLE IF NOT EXISTS changes (
 );
 CREATE INDEX IF NOT EXISTS idx_chg_run ON changes(run_id);
 CREATE INDEX IF NOT EXISTS idx_chg_sku ON changes(sku_id, id);
+
+{";".join(_DDL_STOCK)};
 
 CREATE TABLE IF NOT EXISTS schema_log (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -284,8 +310,12 @@ def _co_bang(conn, name):
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone() is not None
 
 
+def _co_cot(conn, table, name):
+    return any(r[1] == name for r in conn.execute(f"PRAGMA table_info({table})"))
+
+
 def _dien_cot_tu_extra(conn, keys):
-    """Chuyển giá trị 5 cột từ products.extra sang cột riêng, xoá khoá khỏi extra.
+    """Chuyển giá trị cột lõi từ products.extra sang cột riêng, xoá khoá khỏi extra.
 
     Không làm bước này thì lần clone kế thấy 5 cột đi từ NULL lên giá trị trên
     mọi dòng và sinh ~12 nghìn dòng VALUE giả.
@@ -378,6 +408,10 @@ def migrate(conn):
     extra, để 5 cột đứng yên (lệch, không đồng bộ với extra vừa ghi). Vì vậy
     hễ co_cu là điền lại cả 5 cột từ extra, không chỉ những cột đang "thiếu"
     hẳn — xem _COT_GIA_TU_EXTRA.
+
+    v2→v3: thêm ba cột tồn kho (đi qua `thieu`, điền từ extra như mọi cột
+    lõi mới), bảng stock_changes, cột sync_runs.stock_changed. Không xoá gì
+    nên không VACUUM.
     """
     phien_ban_raw = get_setting(conn, "db_version")
     try:
@@ -392,8 +426,10 @@ def migrate(conn):
     co_cu = _co_bang(conn, "cell_changes")
     hien_co = {r[1] for r in conn.execute("PRAGMA table_info(products)")}
     thieu = [c.key for c in C.CORE if c.key != "model" and c.key not in hien_co]
+    thieu_stock_changed = not _co_cot(conn, "sync_runs", "stock_changed")
+    thieu_bang_stock = not _co_bang(conn, "stock_changes")
     chua_dung_ban = phien_ban < SCHEMA_VERSION
-    if not co_cu and not thieu and not chua_dung_ban:
+    if not (co_cu or thieu or thieu_stock_changed or thieu_bang_stock or chua_dung_ban):
         return False
 
     conn.execute("BEGIN")
@@ -402,6 +438,14 @@ def migrate(conn):
             conn.execute("DROP TABLE cell_changes")
         for key in thieu:
             conn.execute(f'ALTER TABLE products ADD COLUMN "{key}" {_SQL_TYPE[C.CORE_BY_KEY[key].kind]}')
+        if thieu_stock_changed:
+            conn.execute("ALTER TABLE sync_runs ADD COLUMN stock_changed INTEGER NOT NULL DEFAULT 0")
+        if thieu_bang_stock:
+            # init() đã executescript(SCHEMA) trước migrate() nên bình thường
+            # bảng đã có; nhánh này chỉ chạy khi migrate() được gọi trực tiếp.
+            # Không dùng executescript ở đây — nó COMMIT transaction đang mở.
+            for stmt in _DDL_STOCK:
+                conn.execute(stmt)
         # co_cu=True là dấu vết bản code cũ từng chạm vào DB này (xem
         # _COT_GIA_TU_EXTRA ở trên) — điền lại cả 5 cột dù không cột nào
         # "thiếu". _dien_cot_tu_extra tự bỏ qua dòng không có gì để điền nên
@@ -415,5 +459,8 @@ def migrate(conn):
     except Exception:
         conn.rollback()
         raise
-    _vacuum_an_toan(conn)
+    if co_cu:
+        # Chỉ đường v1→v2 mới xoá gì đó đáng thu hồi. v2→v3 chỉ thêm — VACUUM
+        # ở đây là chép lại cả file để không được gì.
+        _vacuum_an_toan(conn)
     return True

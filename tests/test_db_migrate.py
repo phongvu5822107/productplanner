@@ -88,9 +88,13 @@ class TestNangCap(unittest.TestCase):
         try:
             self.assertNotIn("cell_changes", self._bang(conn))
             self.assertIn("changes", self._bang(conn))
-            self.assertEqual(db.get_setting(conn, "db_version"), "2")
+            self.assertEqual(db.get_setting(conn, "db_version"), str(db.SCHEMA_VERSION))
             cols = {r[1] for r in conn.execute("PRAGMA table_info(products)")}
             self.assertTrue(set(COT_MOI) <= cols)
+            self.assertIn("stock_changes", self._bang(conn))
+            self.assertTrue({"stock_mb", "stock_mn", "stock_total"} <= cols)
+            cot_runs = {r[1] for r in conn.execute("PRAGMA table_info(sync_runs)")}
+            self.assertIn("stock_changed", cot_runs)
         finally:
             conn.close()
 
@@ -131,7 +135,7 @@ class TestNangCap(unittest.TestCase):
         try:
             self.assertFalse(db.migrate(conn))
             self.assertNotIn("cell_changes", self._bang(conn))
-            self.assertEqual(db.get_setting(conn, "db_version"), "2")
+            self.assertEqual(db.get_setting(conn, "db_version"), str(db.SCHEMA_VERSION))
         finally:
             conn.close()
 
@@ -206,7 +210,7 @@ class TestNangCap(unittest.TestCase):
             self.assertNotIn("cell_changes", self._bang(conn))
             row = conn.execute("SELECT * FROM products WHERE model_norm='ABC-100'").fetchone()
             self.assertEqual(row["pct_ship"], 0.005)
-            self.assertEqual(db.get_setting(conn, "db_version"), "2")
+            self.assertEqual(db.get_setting(conn, "db_version"), str(db.SCHEMA_VERSION))
         finally:
             conn.close()
 
@@ -217,7 +221,7 @@ class TestNangCap(unittest.TestCase):
             conn = db.open_db(self.path)
         try:
             self.assertNotIn("cell_changes", self._bang(conn))
-            self.assertEqual(db.get_setting(conn, "db_version"), "2")
+            self.assertEqual(db.get_setting(conn, "db_version"), str(db.SCHEMA_VERSION))
         finally:
             conn.close()
 
@@ -277,6 +281,117 @@ class TestNangCap(unittest.TestCase):
                 self.fail(f"chỉ mục fts5 hỏng sau migrate: {exc}")
         finally:
             conn.close()
+
+
+def _ddl_v2(cot_bo):
+    """DDL của bản v2: đủ bảng changes, thiếu ba cột tồn kho và stock_changed."""
+    cols = ",\n  ".join(f'"{c.key}" {db._SQL_TYPE[c.kind]}'
+                        for c in C.CORE if c.key != "model" and c.key not in cot_bo)
+    return f"""
+CREATE TABLE products (
+  sku_id INTEGER PRIMARY KEY AUTOINCREMENT, model_norm TEXT NOT NULL UNIQUE,
+  model TEXT NOT NULL, {cols}, extra TEXT, row_hash TEXT, excel_row INTEGER,
+  first_seen_run INTEGER, last_seen_run INTEGER, is_present INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE sync_runs (run_id INTEGER PRIMARY KEY AUTOINCREMENT, started_at TEXT NOT NULL,
+  finished_at TEXT, trigger TEXT NOT NULL, source_path TEXT, source_mtime REAL,
+  source_size INTEGER, source_sha256 TEXT, status TEXT NOT NULL, rows_read INTEGER DEFAULT 0,
+  rows_new INTEGER DEFAULT 0, rows_changed INTEGER DEFAULT 0, rows_gone INTEGER DEFAULT 0,
+  rows_returned INTEGER DEFAULT 0, cells_changed INTEGER DEFAULT 0, note TEXT, error TEXT);
+CREATE TABLE changes (id INTEGER PRIMARY KEY AUTOINCREMENT, run_id INTEGER NOT NULL,
+  kind TEXT NOT NULL, sku_id INTEGER, model_norm TEXT, field TEXT, label TEXT,
+  old_value TEXT, new_value TEXT, changed_at TEXT NOT NULL);
+CREATE TABLE schema_log (id INTEGER PRIMARY KEY AUTOINCREMENT, run_id INTEGER NOT NULL,
+  position INTEGER, header_text TEXT, mapped_to TEXT, status TEXT NOT NULL);
+CREATE TABLE run_warnings (id INTEGER PRIMARY KEY AUTOINCREMENT, run_id INTEGER NOT NULL,
+  kind TEXT NOT NULL, model TEXT, excel_row INTEGER, detail TEXT);
+CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT);
+INSERT INTO settings VALUES ('db_version', '2');
+"""
+
+
+class TestNangCapV2LenV3(unittest.TestCase):
+    """DB v2 (bản code trước đã clone Excel có ba cột tồn kho → giá trị nằm
+    trong extra) lên v3: thêm cột/bảng, điền từ extra, không xoá gì."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.path = self.tmp / "v2.db"
+        conn = db.connect(self.path)
+        conn.executescript(_ddl_v2(C.STOCK_KEYS))
+        extra = {"Miền bắc": "5", "Miền Nam": "0", "Tổng": "5", "SO T1": "9"}
+        conn.execute(
+            "INSERT INTO products(model_norm, model, brand, extra, is_present, created_at, updated_at) "
+            "VALUES('ABC-100','ABC-100','Tengen',?,1,'t','t')", (json.dumps(extra, ensure_ascii=False),))
+        conn.execute("INSERT INTO sync_runs(started_at, trigger, status) VALUES('t','test','OK')")
+        conn.execute("INSERT INTO changes(run_id, kind, sku_id, model_norm, changed_at) "
+                     "VALUES(1,'MODEL_ADDED',1,'ABC-100','t')")
+        conn.commit()
+        conn.close()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _bang(self, conn):
+        return {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+
+    def test_len_v3_du_cot_bang_va_dien_tu_extra(self):
+        conn = db.open_db(self.path)
+        try:
+            self.assertEqual(db.get_setting(conn, "db_version"), "3")
+            self.assertIn("stock_changes", self._bang(conn))
+            self.assertIn("changes", self._bang(conn))
+            row = conn.execute("SELECT * FROM products WHERE model_norm='ABC-100'").fetchone()
+            self.assertEqual((row["stock_mb"], row["stock_mn"], row["stock_total"]), (5.0, 0.0, 5.0))
+            self.assertEqual(json.loads(row["extra"]), {"SO T1": "9"})
+            run = conn.execute("SELECT stock_changed FROM sync_runs").fetchone()
+            self.assertEqual(run["stock_changed"], 0)
+            n = conn.execute("SELECT COUNT(*) c FROM changes").fetchone()["c"]
+            self.assertEqual(n, 1)
+        finally:
+            conn.close()
+
+    def test_khong_vacuum_khi_chi_them(self):
+        with mock.patch.object(db, "_vacuum_an_toan") as v:
+            conn = db.open_db(self.path)
+            conn.close()
+        v.assert_not_called()
+
+    def test_hong_giua_chung_rollback_roi_lam_not(self):
+        with mock.patch.object(C, "coerce", side_effect=RuntimeError("boom")):
+            with self.assertRaises(RuntimeError):
+                db.open_db(self.path)
+        kiem = db.connect(self.path)
+        try:
+            self.assertEqual(db.get_setting(kiem, "db_version"), "2")
+            cols = {r[1] for r in kiem.execute("PRAGMA table_info(products)")}
+            self.assertNotIn("stock_mb", cols)
+        finally:
+            kiem.close()
+        conn = db.open_db(self.path)
+        try:
+            self.assertEqual(db.get_setting(conn, "db_version"), "3")
+            row = conn.execute("SELECT stock_mb FROM products").fetchone()
+            self.assertEqual(row["stock_mb"], 5.0)
+        finally:
+            conn.close()
+
+    def test_mo_lan_hai_khong_lam_gi(self):
+        db.open_db(self.path).close()
+        conn = db.connect(self.path)
+        try:
+            self.assertFalse(db.migrate(conn))
+        finally:
+            conn.close()
+
+    def test_tu_choi_v4(self):
+        db.open_db(self.path).close()
+        conn = db.connect(self.path)
+        db.set_setting(conn, "db_version", "4")
+        conn.commit()
+        conn.close()
+        with self.assertRaises(RuntimeError):
+            db.open_db(self.path)
 
 
 if __name__ == "__main__":

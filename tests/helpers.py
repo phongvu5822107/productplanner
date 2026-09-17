@@ -74,3 +74,9 @@ def sku(model, brand="Tengen", **kwargs):
            "Sản phẩm": f"Thiết bị {model}"}
     row.update(kwargs)
     return row
+
+
+# Ba cột tồn kho BQ/BR/BS như Excel thật. Không nằm trong BASIC_HEADERS để
+# các test cũ không bỗng nhiên có thêm ba cột; test tồn kho truyền qua
+# extra_headers=STOCK_HEADERS.
+STOCK_HEADERS = [(69, "Miền bắc"), (70, "Miền Nam"), (71, "Tổng")]

@@ -169,6 +169,13 @@ _CORE = [
     ("bonus_quarter",      "Thưởng Quý (chỉ Đại Lý)",         "num",  None),
     ("bonus_year",         "Thưởng Năm (chỉ Đại Lý)",         "num",  None),
 
+    # Tồn kho — ba cột BQ/BR/BS dưới tiêu đề khối "Dữ liệu tồn kho" (tháng
+    # 9/2026). Excel tính Tổng, tool chỉ lưu và so. Không bắt buộc, không đi
+    # qua bảng changes: thay đổi ghi vào stock_changes riêng, xem STOCK_KEYS.
+    ("stock_mb",           "Miền bắc",                        "num",  None),
+    ("stock_mn",           "Miền Nam",                        "num",  None),
+    ("stock_total",        "Tổng",                            "num",  None),
+
     # Lợi nhuận phân quyền — kênh Tủ Bảng. Vị trí dò động theo mẫu tám tên,
     # không ghi cứng chữ cột: Excel đã đi từ 29 lên 55 lên 59 cột và sẽ còn đổi.
     ("profit_panel_tbp",       "TBP",    "num", ("panel", 0)),
@@ -222,6 +229,11 @@ REQUIRED_KEYS = ["brand", "model"]
 TRACKED_KEYS = ["fob_usd", "pct_import", "pct_ship", "pct_sales_staff",
                 "pct_marketing", "pct_other", "list_factor"]
 
+# Ba cột tồn kho. Không nằm trong TRACKED_KEYS: đổi tồn kho ghi MỘT dòng
+# stock_changes chứa đủ ba cặp cũ→mới (bảng có cột cố định), không phải ba
+# dòng VALUE trong changes. Thứ tự này là thứ tự cột old_/new_ trong bảng.
+STOCK_KEYS = ["stock_mb", "stock_mn", "stock_total"]
+
 NUMERIC_KINDS = {"num", "int"}
 
 # Cột dùng cho tìm kiếm toàn văn
@@ -244,6 +256,7 @@ GROUPS = [
                   "price_nk_usd", "price_nk_vnd", "cost_vnd"]),
     ("Giá bán", ["list_price", "price_retail", "price_oem", "price_dealer",
                  "price_panel", "bonus_quarter", "bonus_year"]),
+    ("Tồn kho", ["stock_mb", "stock_mn", "stock_total"]),
     ("Phân quyền — Tủ Bảng", ["profit_panel_tbp", "profit_panel_buh",
                               "profit_panel_gdkd", "profit_panel_tgd",
                               "pct_profit_panel_tbp", "pct_profit_panel_buh",
