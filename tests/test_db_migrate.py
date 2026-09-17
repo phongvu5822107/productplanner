@@ -376,6 +376,29 @@ class TestNangCapV2LenV3(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_ban_v1_ghi_nguoc_ton_kho_roi_mo_lai_dien_du(self):
+        """Chỉ bản v1 mở được DB v3 (v2 từ chối): nó tạo lại cell_changes và
+        ghi tồn kho ngược vào extra, để stock_mb đứng yên ở giá trị cũ. Mở lại
+        bằng v3 phải dọn cell_changes VÀ điền lại ba cột tồn kho từ extra."""
+        db.open_db(self.path).close()
+
+        conn = db.connect(self.path)
+        conn.execute("CREATE TABLE cell_changes(id INTEGER PRIMARY KEY)")
+        conn.execute("UPDATE products SET extra=? WHERE model_norm='ABC-100'",
+                     (json.dumps({"Miền bắc": "9"}, ensure_ascii=False),))
+        conn.commit()
+        conn.close()
+
+        conn = db.open_db(self.path)
+        try:
+            self.assertNotIn("cell_changes", self._bang(conn))
+            row = conn.execute("SELECT * FROM products WHERE model_norm='ABC-100'").fetchone()
+            self.assertEqual(row["stock_mb"], 9.0)
+            self.assertIsNone(row["extra"])
+            self.assertEqual(db.get_setting(conn, "db_version"), "3")
+        finally:
+            conn.close()
+
     def test_mo_lan_hai_khong_lam_gi(self):
         db.open_db(self.path).close()
         conn = db.connect(self.path)

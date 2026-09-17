@@ -29,6 +29,7 @@ class StockCase(unittest.TestCase):
             sku("BBB-2", brand="Megmeet", **ton(0, 9, 9), **{"Sản phẩm": "Biến tần lớn"}),
             sku("CCC-3", brand="Tengen",  **ton(mn=1)),          # Tổng trống
             sku("DDD-4", brand="Tengen"),                         # không có tồn
+            sku("EEE-5", brand="Tengen",  **ton(1, 3, 4), **{"Sản phẩm": "Ổ CẮM ĐIỆN"}),
         ]
         make_workbook(self.xlsx, self.rows, extra_headers=STOCK_HEADERS)
         clone.run(self.conn, str(self.xlsx), trigger="test")
@@ -49,37 +50,48 @@ class StockCase(unittest.TestCase):
 class TestDanhSach(StockCase):
     def test_chi_sku_co_it_nhat_mot_o(self):
         res = stock.list_stock(self.conn)
-        self.assertEqual(res["total"], 3)
+        self.assertEqual(res["total"], 4)
         self.assertNotIn("DDD-4", self.models(res))
 
     def test_mac_dinh_tong_giam_dan_null_cuoi(self):
-        self.assertEqual(self.models(stock.list_stock(self.conn)), ["BBB-2", "AAA-1", "CCC-3"])
+        self.assertEqual(self.models(stock.list_stock(self.conn)), ["BBB-2", "AAA-1", "EEE-5", "CCC-3"])
 
     def test_tang_dan_null_van_cuoi(self):
         res = stock.list_stock(self.conn, direction="asc")
-        self.assertEqual(self.models(res), ["AAA-1", "BBB-2", "CCC-3"])
+        self.assertEqual(self.models(res), ["EEE-5", "AAA-1", "BBB-2", "CCC-3"])
 
     def test_sap_theo_mb_mn_model(self):
-        self.assertEqual(self.models(stock.list_stock(self.conn, order="mb")), ["AAA-1", "BBB-2", "CCC-3"])
-        self.assertEqual(self.models(stock.list_stock(self.conn, order="mn")), ["BBB-2", "AAA-1", "CCC-3"])
+        self.assertEqual(self.models(stock.list_stock(self.conn, order="mb")),
+                         ["AAA-1", "EEE-5", "BBB-2", "CCC-3"])
+        self.assertEqual(self.models(stock.list_stock(self.conn, order="mn")),
+                         ["BBB-2", "EEE-5", "AAA-1", "CCC-3"])
         self.assertEqual(self.models(stock.list_stock(self.conn, order="model", direction="asc")),
-                         ["AAA-1", "BBB-2", "CCC-3"])
+                         ["AAA-1", "BBB-2", "CCC-3", "EEE-5"])
 
     def test_order_la_thi_ve_total(self):
         res = stock.list_stock(self.conn, order="DROP TABLE", direction="sideways")
-        self.assertEqual(self.models(res), ["BBB-2", "AAA-1", "CCC-3"])
+        self.assertEqual(self.models(res), ["BBB-2", "AAA-1", "EEE-5", "CCC-3"])
 
     def test_loc_theo_model_va_ten(self):
         self.assertEqual(self.models(stock.list_stock(self.conn, q="bbb")), ["BBB-2"])
         self.assertEqual(self.models(stock.list_stock(self.conn, q="biến tần")), ["BBB-2"])
         self.assertEqual(stock.list_stock(self.conn, q="zzz")["total"], 0)
 
+    def test_loc_khong_phan_biet_hoa_thuong_tieng_viet(self):
+        # LIKE của SQLite chỉ gập ASCII: "ổ cắm" không khớp "Ổ CẮM ĐIỆN".
+        self.assertEqual(self.models(stock.list_stock(self.conn, q="ổ cắm")), ["EEE-5"])
+        self.assertEqual(self.models(stock.list_stock(self.conn, q="Ổ CẮM")), ["EEE-5"])
+
+    def test_loc_chi_khoang_trang_la_khong_loc(self):
+        res = stock.list_stock(self.conn, q="   ")
+        self.assertEqual(res["total"], stock.list_stock(self.conn)["total"])
+
     def test_phan_trang_va_kep_limit(self):
         res = stock.list_stock(self.conn, limit=2, offset=0)
         self.assertEqual(len(res["items"]), 2)
-        self.assertEqual(res["total"], 3)
+        self.assertEqual(res["total"], 4)
         res2 = stock.list_stock(self.conn, limit=2, offset=2)
-        self.assertEqual(self.models(res2), ["CCC-3"])
+        self.assertEqual(self.models(res2), ["EEE-5", "CCC-3"])
         self.assertEqual(stock.list_stock(self.conn, limit=0)["limit"], 1)
         self.assertEqual(stock.list_stock(self.conn, limit=9999)["limit"], 500)
 
@@ -115,7 +127,7 @@ class TestLichSuVaTongHop(StockCase):
 
     def test_overview_stock(self):
         d = overview.build(self.conn)
-        self.assertEqual(d["stock"], {"skus": 2, "total_mb": 5.0, "total_mn": 12.0})
+        self.assertEqual(d["stock"], {"skus": 3, "total_mb": 6.0, "total_mn": 15.0})
 
     def test_overview_stock_khong_co_gi(self):
         conn = db.open_db(":memory:")
@@ -126,4 +138,4 @@ class TestLichSuVaTongHop(StockCase):
 
     def test_runs_co_stock_changed(self):
         res = self.call("runs")
-        self.assertEqual(res["items"][0]["stock_changed"], 3)
+        self.assertEqual(res["items"][0]["stock_changed"], 4)

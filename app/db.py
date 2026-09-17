@@ -200,12 +200,12 @@ DEFAULT_SETTINGS = {
     "db_version": str(SCHEMA_VERSION),
 }
 
-# Năm cột được nâng từ extra lên cột lõi ở bản v2. Bản code cũ (chưa biết
-# 5 cột này) VẪN mở được một DB v2 — nó tạo lại cell_changes và ghi ngược 5
-# giá trị vào extra, để 5 cột đứng yên (không NULL nhưng lệch). Lần mở kế bằng
-# code mới phải điền lại 5 cột này bất cứ khi nào thấy dấu vết code cũ từng
-# chạm vào (cell_changes tồn tại), không chỉ khi chúng "thiếu" hẳn — xem
-# migrate().
+# Năm cột giá được nâng từ extra lên cột lõi ở bản v2 (ba cột tồn kho ở bản
+# v3 là C.STOCK_KEYS). Bản code v1 (chưa biết tám cột này) VẪN mở được DB
+# v2/v3 — nó tạo lại cell_changes và ghi ngược giá trị vào extra, để cột đứng
+# yên (không NULL nhưng lệch). Lần mở kế bằng code mới phải điền lại năm cột
+# giá và ba cột tồn kho bất cứ khi nào thấy dấu vết code cũ từng chạm vào
+# (cell_changes tồn tại), không chỉ khi chúng "thiếu" hẳn — xem migrate().
 _COT_GIA_TU_EXTRA = ["pct_ship", "pct_sales_staff", "pct_marketing",
                      "pct_other", "list_factor"]
 
@@ -224,6 +224,12 @@ def has_fts5(conn):
         return False
 
 
+def _py_lower(s):
+    """LIKE của SQLite chỉ gập hoa/thường ASCII ("Ổ" không khớp "ổ"); tiếng
+    Việt cần lower() của Python. Đăng ký thành hàm SQL py_lower trong connect()."""
+    return s.lower() if isinstance(s, str) else s
+
+
 def connect(path=None, same_thread=True):
     """same_thread=False cho server: ThreadingHTTPServer xử lý mỗi request trên
     một luồng riêng, nhưng server.py bọc mọi lời gọi API trong một Lock nên
@@ -232,6 +238,7 @@ def connect(path=None, same_thread=True):
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(path or DB_PATH), check_same_thread=same_thread)
     conn.row_factory = sqlite3.Row
+    conn.create_function("py_lower", 1, _py_lower, deterministic=True)
     conn.execute("PRAGMA foreign_keys = ON")
     try:
         conn.execute("PRAGMA journal_mode = WAL")
@@ -403,10 +410,11 @@ def migrate(conn):
     lớn là cột công thức, và người dùng đã chọn bắt đầu lại.
 
     co_cu=True (còn bảng cell_changes) không chỉ có nghĩa "DB chưa từng nâng
-    cấp" — nó cũng là dấu vết bản code CŨ vừa mở một DB đã nâng cấp: code cũ
-    không biết 5 cột mới, tạo lại cell_changes và ghi ngược giá trị vào
-    extra, để 5 cột đứng yên (lệch, không đồng bộ với extra vừa ghi). Vì vậy
-    hễ co_cu là điền lại cả 5 cột từ extra, không chỉ những cột đang "thiếu"
+    cấp" — nó cũng là dấu vết bản code v1 vừa mở một DB đã nâng cấp (bản v2
+    từ chối mở DB v3, xem RuntimeError ở trên): code v1 không biết các cột
+    mới, tạo lại cell_changes và ghi ngược giá trị vào extra, để cột đứng yên
+    (lệch, không đồng bộ với extra vừa ghi). Vì vậy hễ co_cu là điền lại cả
+    năm cột giá và ba cột tồn kho từ extra, không chỉ những cột đang "thiếu"
     hẳn — xem _COT_GIA_TU_EXTRA.
 
     v2→v3: thêm ba cột tồn kho (đi qua `thieu`, điền từ extra như mọi cột
@@ -447,11 +455,12 @@ def migrate(conn):
             for stmt in _DDL_STOCK:
                 conn.execute(stmt)
         # co_cu=True là dấu vết bản code cũ từng chạm vào DB này (xem
-        # _COT_GIA_TU_EXTRA ở trên) — điền lại cả 5 cột dù không cột nào
-        # "thiếu". _dien_cot_tu_extra tự bỏ qua dòng không có gì để điền nên
-        # gọi thêm lần nữa (khi khoá đã trùng với `thieu`) không hại gì.
+        # _COT_GIA_TU_EXTRA ở trên) — điền lại cả năm cột giá và ba cột tồn
+        # kho dù không cột nào "thiếu". _dien_cot_tu_extra tự bỏ qua dòng
+        # không có gì để điền nên gọi thêm lần nữa (khi khoá đã trùng với
+        # `thieu`) không hại gì.
         khoa_can_dien = list(dict.fromkeys(
-            thieu + (_COT_GIA_TU_EXTRA if co_cu else [])))
+            thieu + (_COT_GIA_TU_EXTRA + C.STOCK_KEYS if co_cu else [])))
         if khoa_can_dien:
             _dien_cot_tu_extra(conn, khoa_can_dien)
         set_setting(conn, "db_version", str(SCHEMA_VERSION))

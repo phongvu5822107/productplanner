@@ -30,9 +30,11 @@ def list_stock(conn, q=None, order="total", direction="desc", limit=40, offset=0
 
     where = f"is_present = 1 AND ({_CO_TON})"
     args = []
+    q = (q or "").strip()
     if q:
-        where += " AND (model LIKE ? COLLATE NOCASE OR product_name LIKE ? COLLATE NOCASE)"
-        like = f"%{q.strip()}%"
+        # py_lower (db.connect) thay COLLATE NOCASE: LIKE chỉ gập ASCII.
+        where += " AND (py_lower(model) LIKE ? OR py_lower(product_name) LIKE ?)"
+        like = f"%{q.lower()}%"
         args += [like, like]
 
     items = _rows(conn, f"""
