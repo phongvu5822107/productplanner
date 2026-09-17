@@ -12,16 +12,29 @@ import { ErrorState, Pill, Spinner } from '@/components/Bits'
 import { brandVar } from '@/services/brands'
 import { cellText, num, when } from '@/services/format'
 import { changeLabel, changeTone } from '@/services/runStatus'
-import type { Change, Meta, Product } from '@/services/types'
+import type { Change, Meta, Product, StockChange } from '@/services/types'
 import './card.css'
 
 const HIDDEN_IN_HEAD = new Set(['brand', 'series', 'model', 'product_name', 'list_price'])
+
+/** Một cặp cũ→mới trong khối "Lịch sử tồn kho". Cặp không đổi in mờ để mắt
+ *  chỉ dừng lại ở những cặp thật sự thay đổi. */
+function Pair({ label, a, b }: { label: string; a: number | null; b: number | null }) {
+  const same = a === b
+  const f = (v: number | null) => (v === null || v === undefined ? '—' : num(v))
+  return (
+    <span className={`shist__p mono ${same ? 'muted' : ''}`}>
+      {label} {f(a)} → {f(b)}
+    </span>
+  )
+}
 
 export function ProductCard({ meta, skuId, onClose }: {
   meta: Meta; skuId: number; onClose: () => void
 }) {
   const [product, setProduct] = useState<Product | null>(null)
   const [history, setHistory] = useState<Change[]>([])
+  const [stockHist, setStockHist] = useState<StockChange[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
@@ -30,7 +43,9 @@ export function ProductCard({ meta, skuId, onClose }: {
     let alive = true
     setLoading(true); setError(null); setOpen(false)
     api.product(skuId)
-      .then((r) => { if (alive) { setProduct(r.product); setHistory(r.history) } })
+      .then((r) => {
+        if (alive) { setProduct(r.product); setHistory(r.history); setStockHist(r.stock_history ?? []) }
+      })
       .catch((e: unknown) => {
         if (alive) setError(e instanceof ApiError ? e.message : String(e))
       })
@@ -122,7 +137,7 @@ export function ProductCard({ meta, skuId, onClose }: {
                 </section>
               ))}
 
-              <section className="card__grp card__grp--last">
+              <section className={`card__grp ${stockHist.length ? '' : 'card__grp--last'}`}>
                 <p className="card__gt">Lịch sử thay đổi</p>
                 {history.length === 0 ? (
                   <p className="card__none">Chưa có thay đổi nào được ghi lại.</p>
@@ -149,6 +164,24 @@ export function ProductCard({ meta, skuId, onClose }: {
                   </ul>
                 )}
               </section>
+
+              {stockHist.length > 0 && (
+                <section className="card__grp card__grp--last">
+                  <p className="card__gt">Lịch sử tồn kho</p>
+                  <ul className="chist">
+                    {stockHist.slice(0, 20).map((h) => (
+                      <li key={h.id}>
+                        <span className="chist__t mono">{when(h.started_at ?? h.changed_at, true)}</span>
+                        <span className="chist__d shist">
+                          <Pair label="MB" a={h.old_mb} b={h.new_mb} />
+                          <Pair label="MN" a={h.old_mn} b={h.new_mn} />
+                          <Pair label="Tổng" a={h.old_total} b={h.new_total} />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
             </div>
 
             <div className="card__ft">

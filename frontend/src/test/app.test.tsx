@@ -246,6 +246,30 @@ describe('Card chi tiết', () => {
     await user.click(await within(panel(/Thiếu Giá List/)).findByText('BA9S-XG220'))
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
+
+  it('mở rộng thì nhóm Tồn kho hiện ba ô và lịch sử tồn kho', async () => {
+    const user = await boot()
+    const card = await openCard(user)
+    await user.click(within(card).getByRole('button', { name: /Mở rộng/ }))
+    expect(within(card).getByText('Tồn kho')).toBeInTheDocument()
+    expect(within(card).getByText('Miền bắc')).toBeInTheDocument()
+    const hist = within(card).getByText('Lịch sử tồn kho').closest('section') as HTMLElement
+    const rows = within(hist).getAllByRole('listitem')
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toHaveTextContent('MB 5 → 6')
+    expect(rows[0]).toHaveTextContent('Tổng 7 → 8')
+    expect(rows[1]).toHaveTextContent('MB — → 5')
+    // cặp không đổi in mờ
+    expect(within(rows[0]).getByText(/MN 2 → 2/).closest('span')).toHaveClass('muted')
+  })
+
+  it('không có lịch sử tồn kho thì không hiện khối', async () => {
+    srv.setStockHistory([])
+    const user = await boot()
+    const card = await openCard(user)
+    await user.click(within(card).getByRole('button', { name: /Mở rộng/ }))
+    expect(within(card).queryByText('Lịch sử tồn kho')).not.toBeInTheDocument()
+  })
 })
 
 describe('Nền', () => {

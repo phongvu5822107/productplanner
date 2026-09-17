@@ -6,7 +6,7 @@
  */
 import { vi } from 'vitest'
 import * as fx from './fixtures'
-import type { Product, SortDir, StockItem } from '@/services/types'
+import type { Product, SortDir, StockChange, StockItem } from '@/services/types'
 
 export interface FakeServer {
   calls: { name: string; payload: Record<string, unknown> }[]
@@ -18,6 +18,7 @@ export interface FakeServer {
   setUiSettings: (v: Record<string, unknown>) => void
   setRunDetailChanges: (list: unknown[]) => void
   setStock: (items: StockItem[]) => void
+  setStockHistory: (list: StockChange[]) => void
 }
 
 export function installServer(): FakeServer {
@@ -28,6 +29,7 @@ export function installServer(): FakeServer {
   let ui: Record<string, unknown> = {}
   let runChanges: unknown[] | null = null
   let stockItems = [...fx.stockPage.items]
+  let stockHist = [...fx.stockHistory]
 
   function sorted(order: string, dir: SortDir) {
     const out = [...items]
@@ -98,7 +100,7 @@ export function installServer(): FakeServer {
         column_key: 'fob_usd', column_label: 'FOB',
         old_value: '86,00', new_value: '88,20', started_at: '2026-08-27T14:01:55',
       }],
-      stock_history: fx.stockHistory,
+      stock_history: stockHist,
     }),
     lookup_many: (p) => {
       const asked = ((p.models as string[]) ?? []).map((m) => String(m).trim()).filter(Boolean)
@@ -169,5 +171,6 @@ export function installServer(): FakeServer {
     setUiSettings: (v) => { ui = { ...v } },
     setRunDetailChanges: (l) => { runChanges = l },
     setStock: (l) => { stockItems = [...l] },
+    setStockHistory: (l) => { stockHist = [...l] },
   }
 }

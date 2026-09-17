@@ -75,6 +75,8 @@
 .chist__d { flex: 1 1 100%; font-size: 10.5px; overflow-wrap: anywhere; }
 .chist__d .old { color: var(--err); }
 .chist__d .new { color: var(--ok); }
+.shist { display: flex; gap: 10px; flex-wrap: wrap; }
+.shist__p.muted { color: var(--tx-3); }
 
 .card__ft {
   flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
