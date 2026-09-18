@@ -1,5 +1,14 @@
 # Xuất kết quả ra file Excel — Kế hoạch triển khai
 
+> **Trạng thái: ĐÃ SHIP — đối soát 2026-09-18.**
+> Bằng chứng: `app/export.py` (`build`, `open_in_explorer`); route `export` +
+> `open_export` trong `app/api.py`; `outputs/` trong `.gitignore`;
+> `frontend/src/features/search/{useTick.ts,useExport.ts,ExportDialog.tsx,export.css}`;
+> prop `missing` trong `List.tsx`; README mục "Xuất ra file";
+> `tests/test_xuat_file.py` (28 test) xanh.
+> Commit: `6a99393`, `75f6436`, `200a824`, `cff1530`, `8d2b451`, `75c6ce7`.
+
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Xuất kết quả tra cứu ra file `.xlsx` trong `outputs/`, bấm một cái mở Explorer và highlight file đó.
@@ -41,7 +50,7 @@
   - `export.build(conn, *, sku_ids=None, query=None, filters=None, order=None, direction=None, models=None) -> {"file": str, "rows": int, "missing": int}`
   - `export.NOT_FOUND` — hằng chuỗi `"N/A"`
 
-- [ ] **Step 1: Viết test thất bại cho ba đường vào**
+- [x] **Step 1: Viết test thất bại cho ba đường vào**
 
 Tạo `tests/test_xuat_file.py`:
 
@@ -119,12 +128,12 @@ class TestBaDuongVao(Nen):
                          ["SZ-100", "TG-001"])
 ```
 
-- [ ] **Step 2: Chạy để chắc chắn nó đỏ**
+- [x] **Step 2: Chạy để chắc chắn nó đỏ**
 
 Chạy: `python -m unittest tests.test_xuat_file -v`
 Kỳ vọng: `ModuleNotFoundError: No module named 'app.export'`
 
-- [ ] **Step 3: Viết `app/export.py`**
+- [x] **Step 3: Viết `app/export.py`**
 
 ```python
 """Xuất kết quả tra cứu ra .xlsx.
@@ -287,12 +296,12 @@ def build(conn, *, sku_ids=None, query=None, filters=None,
     }
 ```
 
-- [ ] **Step 4: Chạy test, phải xanh**
+- [x] **Step 4: Chạy test, phải xanh**
 
 Chạy: `python -m unittest tests.test_xuat_file -v`
 Kỳ vọng: 3 test PASS
 
-- [ ] **Step 5: Thêm test cho kiểu ô và phân biệt trống/N-A**
+- [x] **Step 5: Thêm test cho kiểu ô và phân biệt trống/N-A**
 
 Thêm vào `tests/test_xuat_file.py`:
 
@@ -341,12 +350,12 @@ class TestKieuO(Nen):
         self.assertEqual(wb.sheetnames, ["Ket qua"])
 ```
 
-- [ ] **Step 6: Chạy, phải xanh ngay**
+- [x] **Step 6: Chạy, phải xanh ngay**
 
 Chạy: `python -m unittest tests.test_xuat_file -v`
 Kỳ vọng: 9 test PASS (bước 3 đã cài đủ)
 
-- [ ] **Step 7: Thêm test đặt tên và chống ghi đè**
+- [x] **Step 7: Thêm test đặt tên và chống ghi đè**
 
 ```python
 class TestDatTen(Nen):
@@ -377,12 +386,12 @@ class TestGitignore(unittest.TestCase):
         self.assertIn("outputs/", (goc / ".gitignore").read_text(encoding="utf-8"))
 ```
 
-- [ ] **Step 8: Chạy — `TestGitignore` phải đỏ**
+- [x] **Step 8: Chạy — `TestGitignore` phải đỏ**
 
 Chạy: `python -m unittest tests.test_xuat_file -v`
 Kỳ vọng: `test_outputs_khong_vao_git` FAIL, 12 test còn lại PASS
 
-- [ ] **Step 9: Thêm `outputs/` vào `.gitignore`**
+- [x] **Step 9: Thêm `outputs/` vào `.gitignore`**
 
 Sửa `.gitignore`, chèn ngay sau khối `data/`:
 
@@ -394,12 +403,12 @@ Sửa `.gitignore`, chèn ngay sau khối `data/`:
 outputs/
 ```
 
-- [ ] **Step 10: Chạy toàn bộ, phải xanh**
+- [x] **Step 10: Chạy toàn bộ, phải xanh**
 
 Chạy: `python -m unittest discover -s tests`
 Kỳ vọng: OK, số test tăng thêm 13
 
-- [ ] **Step 11: Commit**
+- [x] **Step 11: Commit**
 
 ```bash
 git add app/export.py tests/test_xuat_file.py .gitignore
@@ -424,7 +433,7 @@ git commit -m "Xuất kết quả ra .xlsx: module dựng bảng và ghi file"
   - Endpoint `export` → `{file, rows, missing}`
   - Endpoint `open_export` → `{ok: True}`
 
-- [ ] **Step 1: Viết test thất bại cho ba lớp chặn**
+- [x] **Step 1: Viết test thất bại cho ba lớp chặn**
 
 Thêm vào `tests/test_xuat_file.py`:
 
@@ -456,12 +465,12 @@ class TestChanDuongDan(Nen):
             export.open_in_explorer("ketqua-260904.xlsx")
 ```
 
-- [ ] **Step 2: Chạy để chắc chắn nó đỏ**
+- [x] **Step 2: Chạy để chắc chắn nó đỏ**
 
 Chạy: `python -m unittest tests.test_xuat_file.TestChanDuongDan -v`
 Kỳ vọng: FAIL với `AttributeError: module 'app.export' has no attribute 'open_in_explorer'`
 
-- [ ] **Step 3: Thêm `open_in_explorer` vào `app/export.py`**
+- [x] **Step 3: Thêm `open_in_explorer` vào `app/export.py`**
 
 Thêm `import re`, `import subprocess`, `import sys` ở đầu file, và cuối file:
 
@@ -505,12 +514,12 @@ def open_in_explorer(ten):
     subprocess.Popen(["explorer", f"/select,{duong_dan}"])
 ```
 
-- [ ] **Step 4: Chạy test, phải xanh**
+- [x] **Step 4: Chạy test, phải xanh**
 
 Chạy: `python -m unittest tests.test_xuat_file.TestChanDuongDan -v`
 Kỳ vọng: 3 test PASS
 
-- [ ] **Step 5: Viết test thất bại cho hai endpoint**
+- [x] **Step 5: Viết test thất bại cho hai endpoint**
 
 Thêm vào `tests/test_api.py`:
 
@@ -529,12 +538,12 @@ Thêm vào `tests/test_api.py`:
         self.assertIn("không hợp lệ", body["error"])
 ```
 
-- [ ] **Step 6: Chạy để chắc chắn nó đỏ**
+- [x] **Step 6: Chạy để chắc chắn nó đỏ**
 
 Chạy: `python -m unittest tests.test_api -v`
 Kỳ vọng: FAIL — `'export' not found in ROUTES`
 
-- [ ] **Step 7: Thêm hai endpoint vào `app/api.py`**
+- [x] **Step 7: Thêm hai endpoint vào `app/api.py`**
 
 Thêm `export` vào dòng import đầu file, rồi thêm hai hàm ngay trước `ROUTES`:
 
@@ -586,12 +595,12 @@ Sửa `handle` để lỗi có khoá `error` trả về 400 thay vì 200 — tì
         return ket_qua, 200
 ```
 
-- [ ] **Step 8: Chạy toàn bộ test Python**
+- [x] **Step 8: Chạy toàn bộ test Python**
 
 Chạy: `python -m unittest discover -s tests`
 Kỳ vọng: OK. Nếu có test cũ đỏ vì đổi mã trạng thái, sửa test đó cho khớp — endpoint `product` và `run_detail` cũng trả `{"error": ...}` khi không tìm thấy, và 400 là mã đúng cho chúng.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add app/api.py app/export.py tests/test_xuat_file.py tests/test_api.py
@@ -613,7 +622,7 @@ git commit -m "Hai endpoint xuất file, ba lớp chặn đường dẫn cho ope
   - `api.exportFile(p: {sku_ids?: number[]; query?: string; filters?: SearchFilters; order?: string; direction?: SortDir; models?: string[]}) => Promise<ExportResult>`
   - `api.openExport(file: string) => Promise<{ ok: true }>`
 
-- [ ] **Step 1: Thêm kiểu vào `types.ts`**
+- [x] **Step 1: Thêm kiểu vào `types.ts`**
 
 ```typescript
 export interface ExportResult {
@@ -624,7 +633,7 @@ export interface ExportResult {
 }
 ```
 
-- [ ] **Step 2: Thêm hai hàm vào `api.ts`**
+- [x] **Step 2: Thêm hai hàm vào `api.ts`**
 
 Thêm `ExportResult` vào khối import kiểu, rồi thêm vào object `api`:
 
@@ -641,7 +650,7 @@ Thêm `ExportResult` vào khối import kiểu, rồi thêm vào object `api`:
   openExport: (file: string) => post<{ ok: true }>('open_export', { file }),
 ```
 
-- [ ] **Step 3: Dạy server giả lập trả lời hai endpoint mới**
+- [x] **Step 3: Dạy server giả lập trả lời hai endpoint mới**
 
 Trong `frontend/src/test/server.ts`, thêm vào bảng phản hồi:
 
@@ -650,12 +659,12 @@ Trong `frontend/src/test/server.ts`, thêm vào bảng phản hồi:
   open_export: { ok: true },
 ```
 
-- [ ] **Step 4: Chạy test giao diện, phải vẫn xanh**
+- [x] **Step 4: Chạy test giao diện, phải vẫn xanh**
 
 Chạy: `cd frontend && npx vitest run`
 Kỳ vọng: mọi test cũ PASS, chưa có test mới
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add frontend/src/services frontend/src/test/server.ts
@@ -678,7 +687,7 @@ git commit -m "Client API cho xuất file"
 - Consumes: `LookupResult` (đã có `items` và `missing`, cả hai theo thứ tự đã dán)
 - Produces: `Row` nhận thêm prop `missing?: boolean`
 
-- [ ] **Step 1: Viết test thất bại**
+- [x] **Step 1: Viết test thất bại**
 
 Sửa bài đang có trong `tests` Vitest — tìm `'tra và tách rõ mã tìm thấy với mã không có'` trong `frontend/src/test/app.test.tsx` và thay bằng:
 
@@ -707,12 +716,12 @@ Sửa bài đang có trong `tests` Vitest — tìm `'tra và tách rõ mã tìm 
   })
 ```
 
-- [ ] **Step 2: Chạy để chắc chắn nó đỏ**
+- [x] **Step 2: Chạy để chắc chắn nó đỏ**
 
 Chạy: `cd frontend && npx vitest run -t "nằm CUỐI bảng"`
 Kỳ vọng: FAIL — dòng cuối hiện đang là `TGM1NE...`, và `KHONG-TON-TAI` đang nằm trong khối `lk__miss` ở đầu
 
-- [ ] **Step 3: Thêm prop `missing` vào `Row`**
+- [x] **Step 3: Thêm prop `missing` vào `Row`**
 
 Trong `frontend/src/components/List.tsx`, sửa `Row`:
 
@@ -749,7 +758,7 @@ Thêm vào `frontend/src/components/list.css`:
 .lrow.is-missing .lrow__m { color: var(--tx-2); }
 ```
 
-- [ ] **Step 4: Sửa `LookupPanel` — một bảng, tóm tắt bấm được ở đầu**
+- [x] **Step 4: Sửa `LookupPanel` — một bảng, tóm tắt bấm được ở đầu**
 
 Thay toàn bộ khối `{!loading && !error && result && (...)}` bằng:
 
@@ -833,7 +842,7 @@ Sửa luôn `panel__n` ở đầu panel để nó đếm cả dòng không tìm 
         )}
 ```
 
-- [ ] **Step 5: Thêm CSS cho nút tóm tắt**
+- [x] **Step 5: Thêm CSS cho nút tóm tắt**
 
 Trong `frontend/src/features/search/lookup.css`, xoá các quy tắc `.lk__miss`, `.lk__mt`, `.lk__codes` (không còn ai dùng) và thêm:
 
@@ -851,12 +860,12 @@ Trong `frontend/src/features/search/lookup.css`, xoá các quy tắc `.lk__miss`
 .lk__jhint { margin-left: auto; color: var(--tx-3); font-size: 10.5px; }
 ```
 
-- [ ] **Step 6: Chạy test, phải xanh**
+- [x] **Step 6: Chạy test, phải xanh**
 
 Chạy: `cd frontend && npx vitest run`
 Kỳ vọng: tất cả PASS
 
-- [ ] **Step 7: Sửa README cho khớp**
+- [x] **Step 7: Sửa README cho khớp**
 
 Trong `README.md`, mục **Tra nhiều mã**, thay đoạn:
 
@@ -877,7 +886,7 @@ trước của file sắp xuất** — một bảng thì chỉ có một thứ t
 rời trên màn mà hợp nhất trong file là hai thứ khác nhau đội cùng một tên.
 ```
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add frontend/src README.md
@@ -902,7 +911,7 @@ git commit -m "Mã không tìm thấy thành dòng nằm cuối bảng, tóm t�
   - `Row` nhận thêm `ticked?: boolean` và `onTick?: () => void`
   - `TickAll` — component dòng điều khiển
 
-- [ ] **Step 1: Viết test thất bại**
+- [x] **Step 1: Viết test thất bại**
 
 Thêm vào `frontend/src/test/app.test.tsx`:
 
@@ -945,12 +954,12 @@ describe('Tick chọn', () => {
 })
 ```
 
-- [ ] **Step 2: Chạy để chắc chắn nó đỏ**
+- [x] **Step 2: Chạy để chắc chắn nó đỏ**
 
 Chạy: `cd frontend && npx vitest run -t "Tick chọn"`
 Kỳ vọng: FAIL — không tìm thấy checkbox nào
 
-- [ ] **Step 3: Viết `useTick.ts`**
+- [x] **Step 3: Viết `useTick.ts`**
 
 ```typescript
 /** Tick chọn dòng để xuất.
@@ -986,7 +995,7 @@ export function useTick(resetKey: string) {
 }
 ```
 
-- [ ] **Step 4: Thêm ô tick vào `Row` và component `TickAll`**
+- [x] **Step 4: Thêm ô tick vào `Row` và component `TickAll`**
 
 Trong `frontend/src/components/List.tsx`, sửa `Row` để nhận thêm hai prop và render ô tick **ngoài** thẻ `<button>` — nút lồng trong nút là HTML không hợp lệ và trình duyệt sẽ tự gỡ:
 
@@ -1074,7 +1083,7 @@ Thêm vào `frontend/src/components/list.css`:
 .lst__tick button:hover { color: var(--err); }
 ```
 
-- [ ] **Step 5: Gắn tick vào `ResultsPanel`**
+- [x] **Step 5: Gắn tick vào `ResultsPanel`**
 
 Thêm vào `Props`: `tick: ReturnType<typeof useTick>`. Trong khối `items.length > 0`, chèn `<TickAll>` ngay trước `<ListHead>` và truyền `ticked`/`onTick` vào từng `Row`:
 
@@ -1106,7 +1115,7 @@ Làm y hệt cho `LookupPanel`, nhưng **chỉ các dòng tìm thấy** mới c�
               />
 ```
 
-- [ ] **Step 6: Nối `useTick` vào `App.tsx`**
+- [x] **Step 6: Nối `useTick` vào `App.tsx`**
 
 Trong `Cockpit`, thêm sau `const lk = useLookup()`:
 
@@ -1119,12 +1128,12 @@ Trong `Cockpit`, thêm sau `const lk = useLookup()`:
 
 Truyền `tick={tickSearch}` vào `ResultsPanel` và `tick={tickLookup}` vào `LookupPanel`.
 
-- [ ] **Step 7: Chạy test, phải xanh**
+- [x] **Step 7: Chạy test, phải xanh**
 
 Chạy: `cd frontend && npx vitest run`
 Kỳ vọng: tất cả PASS
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add frontend/src
@@ -1151,7 +1160,7 @@ git commit -m "Tick chọn dòng ở hai chế độ của khung Kết quả"
   - `useExport() => { state: 'idle'|'busy'|'done'|'error'; result: ExportResult | null; error: string | null; openError: string | null; run(p): Promise<void>; open(): Promise<void>; close(): void }`
   - `<ExportDialog />` — hộp thoại, tự ẩn khi `state === 'idle'`
 
-- [ ] **Step 1: Viết test thất bại**
+- [x] **Step 1: Viết test thất bại**
 
 ```typescript
 describe('Xuất file', () => {
@@ -1209,12 +1218,12 @@ describe('Xuất file', () => {
 })
 ```
 
-- [ ] **Step 2: Chạy để chắc chắn nó đỏ**
+- [x] **Step 2: Chạy để chắc chắn nó đỏ**
 
 Chạy: `cd frontend && npx vitest run -t "Xuất file"`
 Kỳ vọng: FAIL — không tìm thấy nút `Xuất`
 
-- [ ] **Step 3: Viết `useExport.ts`**
+- [x] **Step 3: Viết `useExport.ts`**
 
 ```typescript
 /** Trạng thái của một lần xuất file. */
@@ -1273,7 +1282,7 @@ export function useExport() {
 }
 ```
 
-- [ ] **Step 4: Viết `ExportDialog.tsx`**
+- [x] **Step 4: Viết `ExportDialog.tsx`**
 
 ```tsx
 import { useCallback, useEffect } from 'react'
@@ -1348,7 +1357,7 @@ export function ExportDialog({ x }: { x: ReturnType<typeof useExport> }) {
 }
 ```
 
-- [ ] **Step 5: Viết `export.css`**
+- [x] **Step 5: Viết `export.css`**
 
 ```css
 .xp__scrim {
@@ -1398,7 +1407,7 @@ export function ExportDialog({ x }: { x: ReturnType<typeof useExport> }) {
 }
 ```
 
-- [ ] **Step 6: Gắn nút Xuất vào hai panel**
+- [x] **Step 6: Gắn nút Xuất vào hai panel**
 
 Trong `ResultsPanel`, thêm prop `onExport: () => void` và chèn nút cạnh nút Xoá:
 
@@ -1414,7 +1423,7 @@ Trong `ResultsPanel`, thêm prop `onExport: () => void` và chèn nút cạnh n�
 
 Import `DownloadSimple` từ `@phosphor-icons/react`. Làm y hệt cho `LookupPanel`, với `total` thay bằng `result.items.length + result.missing.length`.
 
-- [ ] **Step 7: Nối vào `App.tsx`**
+- [x] **Step 7: Nối vào `App.tsx`**
 
 ```tsx
   const xp = useExport()
@@ -1434,12 +1443,12 @@ Import `DownloadSimple` từ `@phosphor-icons/react`. Làm y hệt cho `LookupPa
 
 Truyền `onExport` vào hai panel, và render `<ExportDialog x={xp} />` cạnh `<ProductCard>` ở cuối `Cockpit`.
 
-- [ ] **Step 8: Chạy toàn bộ test giao diện**
+- [x] **Step 8: Chạy toàn bộ test giao diện**
 
 Chạy: `cd frontend && npx vitest run`
 Kỳ vọng: tất cả PASS
 
-- [ ] **Step 9: Cập nhật README**
+- [x] **Step 9: Cập nhật README**
 
 Thêm mục mới sau **Tra nhiều mã**:
 
@@ -1470,7 +1479,7 @@ Mở thư mục hỏng không làm việc xuất thành hỏng — file đã n�
 
 Xoá dòng **Xuất kết quả ra file** khỏi mục **Chưa có**.
 
-- [ ] **Step 10: Chạy đủ ba bộ và build lại `web/`**
+- [x] **Step 10: Chạy đủ ba bộ và build lại `web/`**
 
 ```bash
 python -m unittest discover -s tests
@@ -1479,7 +1488,7 @@ cd frontend && npx vitest run && npm run build
 
 Kỳ vọng: cả hai bộ OK, `web/` có file mới. Xoá file `assets/` cũ không còn được `index.html` trỏ tới.
 
-- [ ] **Step 11: Commit**
+- [x] **Step 11: Commit**
 
 ```bash
 git add frontend/src README.md web/

@@ -1,5 +1,15 @@
 # Changelog mới cho Master_Data — Kế hoạch triển khai
 
+> **Trạng thái: ĐÃ SHIP — đối soát 2026-09-18.**
+> Bằng chứng: `C.TRACKED_KEYS`, `C.coerce`, 5 cột `pct_*`/`list_factor`;
+> bảng `changes` trong `SCHEMA`, `cell_changes` đã biến mất;
+> `history.value_at/sku_history`, `overview.recent_changes`, `db.migrate`;
+> `changeLabel`/`changeTone` trong `runStatus.ts`; `setRunDetailChanges` trong mock server.
+> Commit: `0ffb3ab`, `ca32e81`, `ede7197`, `92abb07`, `6f2bf07`, `8e7cb3c`.
+> **Ngoại lệ:** Task 5 Step 4 (bàn giao cho người dùng) để trống theo đúng ghi chú
+> "không tự làm" trong plan.
+
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Changelog chỉ ghi model thêm/xoá, thay đổi của 7 cột theo dõi và tham số dòng 2, trong bảng `changes` mới thay cho `cell_changes` 617 nghìn dòng.
@@ -55,7 +65,7 @@
 **Interfaces:**
 - Produces: `C.TRACKED_KEYS: list[str]`; `C.coerce(value, kind)` (cùng hành vi `clone.coerce` cũ; `clone.coerce` vẫn trỏ tới nó); 5 `Column` mới với key `pct_ship`, `pct_sales_staff`, `pct_marketing`, `pct_other`, `list_factor`, kind `num`, so theo tên.
 
-- [ ] **Step 1: Test đỏ — `tests/test_cot_theo_doi.py`**
+- [x] **Step 1: Test đỏ — `tests/test_cot_theo_doi.py`**
 
 ```python
 """Bảy cột theo dõi và năm cột lõi mới rời khỏi extra."""
@@ -117,12 +127,12 @@ if __name__ == "__main__":
     unittest.main()
 ```
 
-- [ ] **Step 2: Chạy, xác nhận đỏ**
+- [x] **Step 2: Chạy, xác nhận đỏ**
 
 Run: `python3 -m unittest tests.test_cot_theo_doi 2>&1 | tail -3`
 Expected: `AttributeError: module 'app.columns' has no attribute 'TRACKED_KEYS'` (và các lỗi tương tự).
 
-- [ ] **Step 3: Sửa `app/columns.py`**
+- [x] **Step 3: Sửa `app/columns.py`**
 
 Trong `_CORE`, ngay sau dòng `("pct_import", "Chi phí nhập khẩu", "num", None),` thêm:
 
@@ -191,12 +201,12 @@ def coerce(value, kind):
 
 `app/clone.py`: xoá hàm `coerce` và thay bằng `coerce = C.coerce` ngay dưới `NUM_PRECISION = 6` (giữ tên `clone.coerce` cho code và test đang dùng).
 
-- [ ] **Step 4: Chạy xanh — cả bộ**
+- [x] **Step 4: Chạy xanh — cả bộ**
 
 Run: `python3 -m unittest discover -s tests 2>&1 | grep -E "^(FAIL|ERROR):|^Ran|^OK|^FAILED"`
 Expected: `OK`. `test_cot_phan_quyen.test_khong_cot_nao_roi_mat` tự canh 5 cột mới. Nếu một test cũ dựng workbook có 5 tiêu đề này trong `extra_headers` và đếm số khoá `extra` thì cập nhật số đếm.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/columns.py app/clone.py tests/test_cot_theo_doi.py
@@ -217,7 +227,7 @@ git commit -m "columns: 5 cột lõi mới, TRACKED_KEYS, coerce"
 **Interfaces:**
 - Produces: bảng `changes(id, run_id, kind, sku_id, model_norm, field, label, old_value, new_value, changed_at)`; `clone.run()` trả `rows_returned = 0`; `history.run_detail(conn, run_id)["changes"]` là list dict có `change_type`, `column_key`, `column_label`, `old_value`, `new_value`, `model`, `model_norm`, `sku_id`, `id`; `history.sku_history(conn, sku_id, limit=200)` cùng khoá + `started_at`; `history.value_at(conn, model_norm, column_key, run_id)`; `overview.recent_changes(conn, run_id, limit)`.
 
-- [ ] **Step 1: Test đỏ — sửa `tests/test_clone.py`**
+- [x] **Step 1: Test đỏ — sửa `tests/test_clone.py`**
 
 Helper `changes()` trong `CloneCase`: `q = "SELECT * FROM changes"`. Thay toàn bộ class `TestPhatHienThayDoi`, `TestVongDoiSku`, `TestTuaNguoc` bằng:
 
@@ -438,12 +448,12 @@ class TestTuaNguoc(CloneCase):
 
 Xoá file `tests/test_lich_su_extra.py` (`git rm`).
 
-- [ ] **Step 2: Chạy, xác nhận đỏ**
+- [x] **Step 2: Chạy, xác nhận đỏ**
 
 Run: `python3 -m unittest tests.test_clone tests.test_clone_savepoint 2>&1 | grep -E "^(FAIL|ERROR):|^Ran|^OK|^FAILED"`
 Expected: nhiều `OperationalError: no such table: changes`.
 
-- [ ] **Step 3: `app/db.py` — thêm bảng `changes`**
+- [x] **Step 3: `app/db.py` — thêm bảng `changes`**
 
 Trong `SCHEMA`, ngay sau khối `cell_changes` (giữ khối đó, Task 3 xoá), thêm:
 
@@ -467,7 +477,7 @@ CREATE INDEX IF NOT EXISTS idx_chg_sku ON changes(sku_id, id);
 Docstring đầu file: thay dòng `cell_changes  từng ô đã đổi` bằng
 `changes       sự kiện: model thêm/xoá, ô theo dõi đổi, tham số đổi`.
 
-- [ ] **Step 4: `app/clone.py` — ghi log mới**
+- [x] **Step 4: `app/clone.py` — ghi log mới**
 
 Thay hàm `_change` bằng:
 
@@ -555,7 +565,7 @@ Trong `run()`: `_save_params(conn, params)` → `_save_params(conn, run_id, para
 
 Docstring đầu file `clone.py`: thêm nguyên tắc `5. Log chỉ ghi khoá trong columns.TRACKED_KEYS, sự kiện model, tham số dòng 2. Cột khác chỉ được cập nhật.`
 
-- [ ] **Step 5: `app/history.py` — đọc `changes`**
+- [x] **Step 5: `app/history.py` — đọc `changes`**
 
 Xoá `expand_extra_change`, `expand_changes` và import `json`. Thêm hàm ánh xạ:
 
@@ -591,7 +601,7 @@ def sku_history(conn, sku_id, limit=200):
 
 `stats` không đổi.
 
-- [ ] **Step 6: `app/overview.py` — `recent_changes`**
+- [x] **Step 6: `app/overview.py` — `recent_changes`**
 
 ```python
 def recent_changes(conn, run_id, limit=MAX_RECENT):
@@ -608,12 +618,12 @@ def recent_changes(conn, run_id, limit=MAX_RECENT):
     """, (run_id, limit))
 ```
 
-- [ ] **Step 7: Chạy xanh — cả bộ**
+- [x] **Step 7: Chạy xanh — cả bộ**
 
 Run: `python3 -m unittest discover -s tests 2>&1 | grep -E "^(FAIL|ERROR):|^Ran|^OK|^FAILED"`
 Expected: `OK`. `test_api.test_search_va_product` cần `detail["history"]` khác rỗng — SKU mới có 1 dòng MODEL_ADDED nên vẫn đúng.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add app/db.py app/clone.py app/history.py app/overview.py tests/test_clone.py tests/test_clone_savepoint.py
@@ -632,7 +642,7 @@ git commit -m "Changelog: bảng changes, chỉ ghi model thêm/xoá, 7 cột th
 **Interfaces:**
 - Produces: `db.migrate(conn) -> bool` (True nếu đã nâng cấp); `db.init(conn)` gọi nó; `db.open_db` không đổi chữ ký.
 
-- [ ] **Step 1: Test đỏ — `tests/test_db_migrate.py`**
+- [x] **Step 1: Test đỏ — `tests/test_db_migrate.py`**
 
 ```python
 """Nâng cấp DB v1 (cell_changes, 5 cột nằm trong extra) lên v2. Một chiều."""
@@ -789,12 +799,12 @@ if __name__ == "__main__":
     unittest.main()
 ```
 
-- [ ] **Step 2: Chạy, xác nhận đỏ**
+- [x] **Step 2: Chạy, xác nhận đỏ**
 
 Run: `python3 -m unittest tests.test_db_migrate 2>&1 | grep -E "^(FAIL|ERROR):|^Ran|^OK|^FAILED"`
 Expected: FAIL/ERROR (`cell_changes` vẫn còn, `migrate` không tồn tại).
 
-- [ ] **Step 3: `app/db.py`**
+- [x] **Step 3: `app/db.py`**
 
 - `SCHEMA_VERSION = 2`; `DEFAULT_SETTINGS["db_version"] = str(SCHEMA_VERSION)`.
 - Xoá khối `CREATE TABLE IF NOT EXISTS cell_changes ...` và 3 index của nó khỏi `SCHEMA`.
@@ -874,12 +884,12 @@ def init(conn):
 
 (`migrate` chạy SAU `SCHEMA` để bảng `changes` đã có, và TRƯỚC `FTS_SCHEMA` — trigger FTS chỉ nhắc các cột cũ nên thứ tự nào cũng được, nhưng đặt trước cho rõ.) Với `PRAGMA table_info` cần `conn.row_factory` — dùng chỉ số `r[1]` như trên để không phụ thuộc.
 
-- [ ] **Step 4: Chạy xanh — cả bộ**
+- [x] **Step 4: Chạy xanh — cả bộ**
 
 Run: `python3 -m unittest discover -s tests 2>&1 | grep -E "^(FAIL|ERROR):|^Ran|^OK|^FAILED"`
 Expected: `OK`. Nếu `test_vacuum_thu_nho_file` đỏ vì WAL: sau `VACUUM` gọi `conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")`.
 
-- [ ] **Step 5: Quét nguồn — thêm vào `TestCuaSoRieng` trong `tests/test_giao_dien.py`**
+- [x] **Step 5: Quét nguồn — thêm vào `TestCuaSoRieng` trong `tests/test_giao_dien.py`**
 
 ```python
     def test_app_khong_con_cell_changes(self):
@@ -891,7 +901,7 @@ Expected: `OK`. Nếu `test_vacuum_thu_nho_file` đỏ vì WAL: sau `VACUUM` g�
 
 Run: `python3 -m unittest tests.test_giao_dien 2>&1 | tail -1` → `OK`.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add app/db.py tests/test_db_migrate.py tests/test_giao_dien.py
@@ -912,7 +922,7 @@ git commit -m "db: nâng cấp v2 — xoá cell_changes, thêm 5 cột, điền 
 - Lệch spec (có chủ đích): spec mục 6 nói `OverviewPanel` hiển thị dòng PARAM, nhưng `OverviewPanel.tsx` hiện không render `recent_changes` ở đâu cả. Không thêm gì vào Overview; backend `recent_changes` vẫn trả PARAM cho sau này.
 - Produces: `changeLabel(kind)`: `MODEL_ADDED → 'Thêm'`, `MODEL_REMOVED → 'Xoá'`, `VALUE → 'Đổi giá trị'`, `PARAM → 'Tham số'`; `changeTone`: added `ok`, removed `err`, param `info`, value `warn`. `FakeServer.setRunDetailChanges(list: Change[])`.
 
-- [ ] **Step 1: Test đỏ — `frontend/src/test/app.test.tsx`**
+- [x] **Step 1: Test đỏ — `frontend/src/test/app.test.tsx`**
 
 Trong `server.ts`: `change_type: 'CELL_UPDATE'` → `'VALUE'` (2 chỗ); thêm `let runChanges: unknown[] | null = null`, handler `run_detail` dùng `changes: runChanges ?? [{...cũ}]`, và trong object trả về `setRunDetailChanges: (l) => { runChanges = l }` (thêm vào interface `FakeServer`).
 
@@ -964,12 +974,12 @@ describe('Lịch sử: bốn loại sự kiện', () => {
 })
 ```
 
-- [ ] **Step 2: Chạy, xác nhận đỏ**
+- [x] **Step 2: Chạy, xác nhận đỏ**
 
 Run: `cd frontend && npx vitest run 2>&1 | grep -E "×|Tests "`
 Expected: 3 bài mới đỏ.
 
-- [ ] **Step 3: Sửa frontend**
+- [x] **Step 3: Sửa frontend**
 
 `types.ts`:
 
@@ -1029,14 +1039,14 @@ export function changeTone(kind: string): 'ok' | 'warn' | 'err' | 'info' {
 
 `ProductCard.tsx`: `h.change_type === 'CELL_UPDATE'` → `h.change_type === 'VALUE'`.
 
-- [ ] **Step 4: Xanh + build**
+- [x] **Step 4: Xanh + build**
 
 Run: `cd frontend && npx tsc -b && npx vitest run 2>&1 | grep -E "×|Tests " && npm run build 2>&1 | tail -2`
 Expected: `Tests  119 passed (119)`; build xong.
 
 Run: `python3 -m unittest discover -s tests 2>&1 | tail -1` → `OK`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add frontend/src web
@@ -1050,7 +1060,7 @@ git commit -m "Frontend: nhãn cho bốn loại sự kiện changelog"
 **Files:**
 - Modify: `README.md`
 
-- [ ] **Step 1: Sửa README**
+- [x] **Step 1: Sửa README**
 
 1. Mục **"Lịch sử clone"**: thay bằng:
 
@@ -1094,7 +1104,7 @@ không mở được DB đã nâng cấp. Muốn giữ lịch sử cũ thì copy
 5. Bảng test: bỏ dòng `test_lich_su_extra.py`; thêm `test_cot_theo_doi.py` (6) và `test_db_migrate.py` (6); cập nhật `test_clone.py` và `test_giao_dien.py` bằng `grep -c "    def test_"`; tổng Python và Vitest theo kết quả chạy thật; hai dòng trong sơ đồ thư mục.
 6. Sơ đồ thư mục: `history.py` mô tả "lịch sử clone, tua ngược changelog".
 
-- [ ] **Step 2: Xác minh cuối**
+- [x] **Step 2: Xác minh cuối**
 
 ```bash
 python3 -m unittest discover -s tests 2>&1 | tail -3
@@ -1104,7 +1114,7 @@ git status --short
 
 Expected: `OK`; Vitest xanh; build xong; chỉ README (và `web/` nếu hash đổi).
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add README.md web

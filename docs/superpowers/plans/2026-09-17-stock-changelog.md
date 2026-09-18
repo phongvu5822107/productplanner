@@ -1,5 +1,14 @@
 # Tồn kho: cột lõi, changelog riêng, panel — Implementation Plan
 
+> **Trạng thái: ĐÃ SHIP — đối soát 2026-09-18.**
+> Bằng chứng: `C.STOCK_KEYS` + 3 cột `stock_*`; `SCHEMA_VERSION = 3`, bảng
+> `stock_changes`, `sync_runs.stock_changed`; `clone._log_stock`/`_stock_doi`;
+> `app/stock.py` (`list_stock`, `sku_stock_history`, `summary`); route `stock`;
+> `StockPanel.tsx` + `stock.css`; Drum "sáu mặt"; README mục "Tồn kho";
+> `tests/test_ton_kho.py` (17) + `tests/test_stock_api.py` (16) xanh.
+> Commit: `45422ba`, `6a1d729`, `7b9c25b`, `440e9ab`, `fb2b59a`, `0e4e969`, `4e12b9f`.
+
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Đọc ba cột tồn kho `Miền bắc`/`Miền Nam`/`Tổng` của `Master_Data` vào ba cột lõi, ghi thay đổi vào bảng riêng `stock_changes`, hiện tồn hiện tại trong panel "Tồn kho" mới và lịch sử tồn kho trong card SKU.
@@ -36,7 +45,7 @@
 **Interfaces:**
 - Produces: `C.STOCK_KEYS = ["stock_mb", "stock_mn", "stock_total"]`; cột `products.stock_mb/stock_mn/stock_total REAL`; bảng `stock_changes`; cột `sync_runs.stock_changed INTEGER NOT NULL DEFAULT 0`; `db.SCHEMA_VERSION == 3`; `tests.helpers.STOCK_HEADERS`.
 
-- [ ] **Step 1: Viết test cột (fail trước)**
+- [x] **Step 1: Viết test cột (fail trước)**
 
 Tạo `tests/test_ton_kho.py`:
 
@@ -114,12 +123,12 @@ Thêm vào cuối `tests/helpers.py`:
 STOCK_HEADERS = [(69, "Miền bắc"), (70, "Miền Nam"), (71, "Tổng")]
 ```
 
-- [ ] **Step 2: Chạy test, xác nhận fail**
+- [x] **Step 2: Chạy test, xác nhận fail**
 
 Run: `python3 -m unittest tests.test_ton_kho -v`
 Expected: FAIL/ERROR — `AttributeError: module 'app.columns' has no attribute 'STOCK_KEYS'`, bảng `stock_changes` không có.
 
-- [ ] **Step 3: `app/columns.py`**
+- [x] **Step 3: `app/columns.py`**
 
 Trong `_CORE`, ngay sau dòng `("bonus_year", ...)` và trước comment "Lợi nhuận phân quyền — kênh Tủ Bảng", thêm:
 
@@ -147,7 +156,7 @@ Trong `GROUPS`, sau tuple `("Giá bán", [...])` thêm:
     ("Tồn kho", ["stock_mb", "stock_mn", "stock_total"]),
 ```
 
-- [ ] **Step 4: `app/db.py` — schema v3**
+- [x] **Step 4: `app/db.py` — schema v3**
 
 `SCHEMA_VERSION = 3`.
 
@@ -250,7 +259,7 @@ Cập nhật docstring `migrate()`: thêm đoạn "v2→v3: thêm ba cột tồn
 
 Sửa `_dien_cot_tu_extra` docstring câu đầu: "Chuyển giá trị cột lõi từ products.extra sang cột riêng" (không còn "5 cột").
 
-- [ ] **Step 5: Cập nhật `tests/test_db_migrate.py`**
+- [x] **Step 5: Cập nhật `tests/test_db_migrate.py`**
 
 Bốn chỗ `self.assertEqual(db.get_setting(conn, "db_version"), "2")` (dòng ~91, ~134, ~209, ~220) đổi thành `str(db.SCHEMA_VERSION)`. Test `test_open_db_nang_cap_mot_lan` thêm hai assert:
 
@@ -377,7 +386,7 @@ class TestNangCapV2LenV3(unittest.TestCase):
 
 Lưu ý cho `test_hong_giua_chung_rollback_roi_lam_not`: `init()` chạy `executescript(SCHEMA)` TRƯỚC `migrate()`, nên bảng `stock_changes` đã được tạo ngoài transaction — test chỉ khẳng định `db_version` và cột `products`, không khẳng định bảng chưa có.
 
-- [ ] **Step 6: Chạy test**
+- [x] **Step 6: Chạy test**
 
 Run: `python3 -m unittest tests.test_ton_kho tests.test_db_migrate -v`
 Expected: PASS toàn bộ.
@@ -385,7 +394,7 @@ Expected: PASS toàn bộ.
 Run: `python3 -m unittest discover -s tests 2>&1 | tail -3`
 Expected: OK (một số test ở `test_cot_theo_doi.py`/`test_giao_dien.py` đếm cột hoặc nhóm có thể cần cập nhật số — sửa con số, không nới lỏng assert).
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add app/columns.py app/db.py tests/helpers.py tests/test_ton_kho.py tests/test_db_migrate.py
@@ -404,7 +413,7 @@ git commit -m "columns+db: ba cột tồn kho, bảng stock_changes, sync_runs.s
 - Consumes: `C.STOCK_KEYS`, bảng `stock_changes`, cột `sync_runs.stock_changed` (Task 1).
 - Produces: `clone._log_stock(conn, run_id, sku_id, model_norm, old, new)`; `clone._stock_doi(old_row, current) -> bool`; `counts["stock_changed"]`; `run()` trả về dict có `stock_changed`.
 
-- [ ] **Step 1: Viết test clone (fail trước)**
+- [x] **Step 1: Viết test clone (fail trước)**
 
 Thêm vào `tests/test_ton_kho.py`, sau `TestSchemaV3`:
 
@@ -555,12 +564,12 @@ class TestCloneTonKho(TonKhoCase):
 
 Thêm `from unittest import mock` vào đầu file test.
 
-- [ ] **Step 2: Chạy test, xác nhận fail**
+- [x] **Step 2: Chạy test, xác nhận fail**
 
 Run: `python3 -m unittest tests.test_ton_kho.TestCloneTonKho -v`
 Expected: FAIL — `KeyError: 'stock_changed'` hoặc `stock_rows` rỗng.
 
-- [ ] **Step 3: `app/clone.py`**
+- [x] **Step 3: `app/clone.py`**
 
 Module docstring, mục 5 → "5. Log chỉ ghi khoá trong columns.TRACKED_KEYS, sự kiện model, tham số dòng 2. Tồn kho (columns.STOCK_KEYS) ghi vào bảng riêng stock_changes, một dòng đủ ba cặp. Cột khác chỉ được cập nhật."
 
@@ -634,7 +643,7 @@ Trong `_apply`:
 
 `_finish_run`: thêm `stock_changed=?` vào câu UPDATE (sau `cells_changed=?`) và `counts.get("stock_changed", 0)` vào tuple đúng vị trí.
 
-- [ ] **Step 4: Chạy test**
+- [x] **Step 4: Chạy test**
 
 Run: `python3 -m unittest tests.test_ton_kho -v`
 Expected: PASS.
@@ -642,7 +651,7 @@ Expected: PASS.
 Run: `python3 -m unittest discover -s tests 2>&1 | tail -3`
 Expected: OK. `test_clone_savepoint.py` có thể khẳng định danh sách cột của `sync_runs` hoặc dict trả về — nếu vỡ vì thêm khoá `stock_changed`, cập nhật kỳ vọng cho đúng.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/clone.py tests/test_ton_kho.py
@@ -663,7 +672,7 @@ git commit -m "clone: ghi stock_changes một dòng đủ ba cặp, đếm stock
 - Consumes: cột `products.stock_*`, bảng `stock_changes` (Task 1/2).
 - Produces: `stock.list_stock(conn, q=None, order="total", direction="desc", limit=40, offset=0)`; `stock.sku_stock_history(conn, sku_id, limit=200)`; `stock.summary(conn)`; route `stock`; `product` trả thêm `stock_history`; `overview.build()` trả thêm `stock`.
 
-- [ ] **Step 1: Viết test (fail trước)**
+- [x] **Step 1: Viết test (fail trước)**
 
 Tạo `tests/test_stock_api.py`:
 
@@ -799,12 +808,12 @@ class TestLichSuVaTongHop(StockCase):
         self.assertEqual(res["items"][0]["stock_changed"], 3)
 ```
 
-- [ ] **Step 2: Chạy test, xác nhận fail**
+- [x] **Step 2: Chạy test, xác nhận fail**
 
 Run: `python3 -m unittest tests.test_stock_api -v`
 Expected: ERROR — `ImportError: cannot import name 'stock'`.
 
-- [ ] **Step 3: `app/stock.py`**
+- [x] **Step 3: `app/stock.py`**
 
 ```python
 """Tồn kho: danh sách tồn hiện tại, lịch sử một SKU, tổng hợp.
@@ -877,7 +886,7 @@ def summary(conn):
 
 Kiểm tra `direction` tăng dần với NULL cuối: `ORDER BY (col IS NULL), col ASC` — NULL có `IS NULL = 1` nên xuống cuối ở cả hai chiều. Với `order="model"` cột `model` không NULL nên biểu thức vô hại.
 
-- [ ] **Step 4: `app/api.py` và `app/overview.py`**
+- [x] **Step 4: `app/api.py` và `app/overview.py`**
 
 `api.py`: import thêm `stock` (`from . import clone, columns as C, db as D, export, history, overview, search, stock, ui_settings`). Sửa `product`:
 
@@ -903,7 +912,7 @@ def do_stock(conn, p):
 
 `overview.py`: `from . import stock` ở đầu (kiểm tra không vòng import: `stock` chỉ import `columns`). Trong `build()` thêm `"stock": stock.summary(conn),` sau `"duplicates"`.
 
-- [ ] **Step 5: Chạy test**
+- [x] **Step 5: Chạy test**
 
 Run: `python3 -m unittest tests.test_stock_api -v`
 Expected: PASS.
@@ -911,7 +920,7 @@ Expected: PASS.
 Run: `python3 -m unittest discover -s tests 2>&1 | tail -3`
 Expected: OK. `test_tong_quan.py` / `test_api.py` nếu so khớp tập khoá chính xác của `build()` hoặc `product` thì cập nhật kỳ vọng (thêm `stock` / `stock_history`).
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add app/stock.py app/api.py app/overview.py tests/test_stock_api.py
@@ -933,7 +942,7 @@ git commit -m "api: route stock, product.stock_history, overview.stock"
 - Consumes: route `stock`, `overview.stock`, `Run.stock_changed` (Task 3).
 - Produces: `api.stock(p)`; kiểu `StockItem`, `StockList`, `StockChange`, `StockOrder`; `Slot` mở rộng tới 3; component `StockPanel({ onOpen })`; `runSummary` có "· N tồn kho".
 
-- [ ] **Step 1: Kiểu và API client**
+- [x] **Step 1: Kiểu và API client**
 
 `types.ts` — thêm sau `MissingPage`:
 
@@ -990,11 +999,11 @@ thêm sau `duplicates`:
 
 Cập nhật docstring ví dụ: `"3 mới · 47 sửa · 1 mất · 92 sự kiện · 12 tồn kho"`.
 
-- [ ] **Step 2: Drum sáu mặt**
+- [x] **Step 2: Drum sáu mặt**
 
 `Drum.tsx`: `export const SLOTS = [-2, -1, 0, 1, 2, 3] as const`; `clampSlot`: `Math.max(-2, Math.min(3, n))`. Docstring đầu file: "Trống xoay năm mặt" → "Trống xoay sáu mặt (slot −2…3)"; chú thích nào nói "bốn mặt kia" sửa thành "các mặt kia". CSS không ghi cứng số mặt (mỗi mặt xoay `slot × ANG`), không cần sửa `drum.css`.
 
-- [ ] **Step 3: Fixture và server giả (test fail trước)**
+- [x] **Step 3: Fixture và server giả (test fail trước)**
 
 `fixtures.ts`: `run` thêm `stock_changed: 12`; `overview` thêm `stock: { skus: 2, total_mb: 5, total_mn: 12 }`; thêm:
 
@@ -1120,12 +1129,12 @@ describe('Tồn kho', () => {
 
 Thêm vào `FakeServer` interface và return: `setStock: (items: StockItem[]) => void` — gán vào biến `let stockItems = [...fx.stockPage.items]` mà handler `stock` dùng thay `fx.stockPage.items`.
 
-- [ ] **Step 4: Chạy Vitest, xác nhận fail**
+- [x] **Step 4: Chạy Vitest, xác nhận fail**
 
 Run: `cd frontend && npx vitest run 2>&1 | tail -15`
 Expected: FAIL — không tìm thấy nút "Tồn kho", `StockPanel` chưa có.
 
-- [ ] **Step 5: `StockPanel.tsx` và `stock.css`**
+- [x] **Step 5: `StockPanel.tsx` và `stock.css`**
 
 `frontend/src/features/stock/StockPanel.tsx`:
 
@@ -1313,7 +1322,7 @@ Kiểm tra `Empty` trong `components/List.tsx` nhận children (đã dùng ở M
 .stk__t { font-weight: 600; }
 ```
 
-- [ ] **Step 6: Mặt thứ sáu trong `App.tsx`**
+- [x] **Step 6: Mặt thứ sáu trong `App.tsx`**
 
 Import `StockPanel` từ `@/features/stock/StockPanel`. Trong mảng `faces`, sau mặt `slot: 2` (Lịch sử) thêm:
 
@@ -1322,12 +1331,12 @@ Import `StockPanel` từ `@/features/stock/StockPanel`. Trong mảng `faces`, sa
       node: <StockPanel onOpen={setOpenSku} /> },
 ```
 
-- [ ] **Step 7: Chạy Vitest và typecheck**
+- [x] **Step 7: Chạy Vitest và typecheck**
 
 Run: `cd frontend && npx tsc --noEmit -p . && npx vitest run 2>&1 | tail -8`
 Expected: 0 lỗi kiểu; toàn bộ test PASS (kể cả các test cũ đã cập nhật).
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add frontend/src
@@ -1345,7 +1354,7 @@ git commit -m "frontend: khung Tồn kho (mặt thứ sáu), api.stock, runSumma
 **Interfaces:**
 - Consumes: `api.product(...).stock_history: StockChange[]` (Task 4), fixture `stockHistory`.
 
-- [ ] **Step 1: Test (fail trước)**
+- [x] **Step 1: Test (fail trước)**
 
 Thêm vào `describe('Card chi tiết', ...)` trong `app.test.tsx`:
 
@@ -1377,12 +1386,12 @@ Thêm vào `describe('Card chi tiết', ...)` trong `app.test.tsx`:
 
 `server.ts`: thêm `setStockHistory: (list: StockChange[]) => void` vào `FakeServer`, biến `let stockHist = [...fx.stockHistory]`, handler `product` dùng `stock_history: stockHist`.
 
-- [ ] **Step 2: Chạy, xác nhận fail**
+- [x] **Step 2: Chạy, xác nhận fail**
 
 Run: `cd frontend && npx vitest run -t "Card chi tiết" 2>&1 | tail -12`
 Expected: FAIL — "Lịch sử tồn kho" không tìm thấy.
 
-- [ ] **Step 3: `ProductCard.tsx`**
+- [x] **Step 3: `ProductCard.tsx`**
 
 - Import thêm `StockChange` từ types; state `const [stockHist, setStockHist] = useState<StockChange[]>([])`; trong `.then` thêm `setStockHist(r.stock_history ?? [])`.
 - Thêm helper trên component:
@@ -1430,12 +1439,12 @@ Khi `stockHist` rỗng, section "Lịch sử thay đổi" phải giữ `card__gr
 .shist__p.muted { color: var(--tx-3); }
 ```
 
-- [ ] **Step 4: Chạy Vitest và typecheck**
+- [x] **Step 4: Chạy Vitest và typecheck**
 
 Run: `cd frontend && npx tsc --noEmit -p . && npx vitest run 2>&1 | tail -8`
 Expected: PASS toàn bộ.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add frontend/src
@@ -1451,7 +1460,7 @@ git commit -m "card: nhóm Tồn kho và khối Lịch sử tồn kho"
 - Modify: `web/` (kết quả `npm run build`)
 - Modify: `tests/test_giao_dien.py` (nếu có test đối chiếu `web/` hoặc nhãn)
 
-- [ ] **Step 1: README**
+- [x] **Step 1: README**
 
 Đọc README mục "Lịch sử" (~dòng 260) và bảng phiên bản DB (tìm `db_version` / "v2"). Thêm mục mới **"Tồn kho"** ngay sau mục Lịch sử, nội dung:
 
@@ -1478,12 +1487,12 @@ tồn kho", ngay dưới "Lịch sử thay đổi".
 
 Bảng phiên bản DB: thêm dòng `3` — "thêm `stock_mb/stock_mn/stock_total`, bảng `stock_changes`, `sync_runs.stock_changed`; không xoá gì, không VACUUM". Câu "Đừng chạy bản cũ…" cập nhật thành áp dụng cho DB v3 (bản cũ ghi tồn kho ngược vào `extra`, cột đứng yên cho tới lần clone kế).
 
-- [ ] **Step 2: Build**
+- [x] **Step 2: Build**
 
 Run: `cd frontend && npm run build 2>&1 | tail -5`
 Expected: build OK, `web/assets/index-*.js` mới, `web/index.html` trỏ đúng hash. Xoá file chunk cũ trong `web/assets/` mà build không còn tạo (git sẽ hiện `D`).
 
-- [ ] **Step 3: Kiểm tra toàn bộ**
+- [x] **Step 3: Kiểm tra toàn bộ**
 
 Run: `python3 -m unittest discover -s tests 2>&1 | tail -3`
 Expected: OK. `test_giao_dien.py` có thể đọc `web/` — nếu nó đếm số mặt hay đối chiếu nhãn nav, cập nhật.
@@ -1493,7 +1502,7 @@ Expected: PASS.
 
 Run: `python3 -c "import app.server"` để chắc không vỡ import.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add README.md web/ tests/

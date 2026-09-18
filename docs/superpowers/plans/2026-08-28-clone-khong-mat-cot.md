@@ -1,5 +1,14 @@
 # Clone không mất cột — Kế hoạch triển khai
 
+> **Trạng thái: ĐÃ SHIP — đối soát 2026-09-18.**
+> Bằng chứng: `columns.col_index_to_letter`, `PERM_SLOTS`, `find_permission_blocks`;
+> `Column` dùng `(block, slot)`; nhãn extra có hậu tố chữ cột;
+> `tests/test_cot_phan_quyen.py::TestBatBienKhongMatCot` (14 test) chạy xanh.
+> Commit: `374eace`, `0de120d`, `342a425`, `b502586`, `7a9b99a`.
+> Task 5 (vận hành): README đã có mục "dò động", bản sao lưu tạm
+> `data/productplanner.db.truoc-sua-cot` đã xoá.
+
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Mọi cột có tiêu đề trong Excel tới được đúng một chỗ trong DB, không cột nào đè cột nào.
@@ -48,7 +57,7 @@ Test đặt vào file mới thay vì nhồi vào `test_clone.py` (20 test, đã 
   - `PERM_SLOTS: list[str]` — tám tên đã chuẩn hoá
   - `find_permission_blocks(header_row: list, block_title_row: list | None = None) -> dict` — trả `{"panel": int, "dealer": int}` (chỉ số cột 1-based của ô đầu mỗi khối) hoặc `{}` khi không xác định được
 
-- [ ] **Step 1: Viết test thất bại**
+- [x] **Step 1: Viết test thất bại**
 
 Tạo `tests/test_cot_phan_quyen.py`:
 
@@ -100,7 +109,7 @@ class TestDoKhoiPhanQuyen(unittest.TestCase):
                          {"panel": 42, "dealer": 50})
 ```
 
-- [ ] **Step 2: Chạy test để chắc nó đỏ**
+- [x] **Step 2: Chạy test để chắc nó đỏ**
 
 ```
 python -m unittest tests.test_cot_phan_quyen -v
@@ -108,7 +117,7 @@ python -m unittest tests.test_cot_phan_quyen -v
 
 Expected: FAIL — `AttributeError: module 'app.columns' has no attribute 'find_permission_blocks'`
 
-- [ ] **Step 3: Viết `col_index_to_letter` và `find_permission_blocks`**
+- [x] **Step 3: Viết `col_index_to_letter` và `find_permission_blocks`**
 
 Trong `app/columns.py`, đặt ngay sau hàm `col_letter_to_index` đã có:
 
@@ -177,7 +186,7 @@ def find_permission_blocks(header_row, block_title_row=None):
     return {"panel": starts[0], "dealer": starts[1]}
 ```
 
-- [ ] **Step 4: Chạy test để chắc nó xanh**
+- [x] **Step 4: Chạy test để chắc nó xanh**
 
 ```
 python -m unittest tests.test_cot_phan_quyen -v
@@ -185,7 +194,7 @@ python -m unittest tests.test_cot_phan_quyen -v
 
 Expected: PASS — 1 test
 
-- [ ] **Step 5: Thêm năm test còn lại cho hàm dò**
+- [x] **Step 5: Thêm năm test còn lại cho hàm dò**
 
 Thêm vào `class TestDoKhoiPhanQuyen`:
 
@@ -234,7 +243,7 @@ Thêm vào `class TestDoKhoiPhanQuyen`:
                          {"panel": 42, "dealer": 50})
 ```
 
-- [ ] **Step 6: Chạy và chắc cả bảy test xanh**
+- [x] **Step 6: Chạy và chắc cả bảy test xanh**
 
 ```
 python -m unittest tests.test_cot_phan_quyen -v
@@ -242,7 +251,7 @@ python -m unittest tests.test_cot_phan_quyen -v
 
 Expected: PASS — 7 test
 
-- [ ] **Step 7: Chạy toàn bộ để chắc không phá gì**
+- [x] **Step 7: Chạy toàn bộ để chắc không phá gì**
 
 ```
 python -m unittest discover -s tests
@@ -250,7 +259,7 @@ python -m unittest discover -s tests
 
 Expected: `Ran 164 tests` — `OK` (157 cũ + 7 mới)
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add app/columns.py tests/test_cot_phan_quyen.py
@@ -283,7 +292,7 @@ Hàm mới, chưa nối vào map_headers."
   - `map_headers(header_row, block_title_row=None) -> HeaderMap` — chữ ký mở rộng, tham số hai tuỳ chọn
   - `make_workbook(..., perm_blocks=None, block_titles=None)` trong `tests/helpers.py`
 
-- [ ] **Step 1: Viết test thất bại**
+- [x] **Step 1: Viết test thất bại**
 
 Thêm vào `tests/test_cot_phan_quyen.py`:
 
@@ -316,7 +325,7 @@ class TestMapHeadersDungKhoi(unittest.TestCase):
             self.assertIn(key, hm.missing)
 ```
 
-- [ ] **Step 2: Chạy test để chắc nó đỏ**
+- [x] **Step 2: Chạy test để chắc nó đỏ**
 
 ```
 python -m unittest tests.test_cot_phan_quyen.TestMapHeadersDungKhoi -v
@@ -324,7 +333,7 @@ python -m unittest tests.test_cot_phan_quyen.TestMapHeadersDungKhoi -v
 
 Expected: FAIL — `KeyError: 'profit_panel_tbp'` (hiện `resolved` không có khoá này vì hàng tiêu đề không có cột ở AN)
 
-- [ ] **Step 3: Đổi `class Column` sang dùng `(block, slot)`**
+- [x] **Step 3: Đổi `class Column` sang dùng `(block, slot)`**
 
 Trong `app/columns.py`, thay nguyên `class Column`:
 
@@ -347,7 +356,7 @@ class Column:
 CORE = [Column(k, lbl, kind, position) for k, lbl, kind, position in _CORE]
 ```
 
-- [ ] **Step 4: Đổi 16 dòng cuối của `_CORE`**
+- [x] **Step 4: Đổi 16 dòng cuối của `_CORE`**
 
 Thay hai khối cuối trong `_CORE`:
 
@@ -377,7 +386,7 @@ Thay hai khối cuối trong `_CORE`:
 
 Cũng sửa docstring của `_CORE` ở trên: dòng `# col_letter: nếu có, so khớp theo VỊ TRÍ thay vì theo tên` đổi thành `# position: nếu có, (tên_khối, chỉ_số) — vị trí dò động, xem find_permission_blocks`.
 
-- [ ] **Step 5: Đổi vòng một của `map_headers`**
+- [x] **Step 5: Đổi vòng một của `map_headers`**
 
 Trong `app/columns.py`, đổi chữ ký và vòng một:
 
@@ -416,7 +425,7 @@ Phần còn lại của hàm (vòng 2 so theo tên, `duplicates`, `missing`, `ex
 
 Kiểm tra tên ở vị trí đã dò vẫn giữ lại — nó là lớp phòng thủ thứ hai, và chính nó đã ngăn tool ghi giá trị `Thưởng Quý` vào cột `profit_panel_tbp` khi layout lệch.
 
-- [ ] **Step 6: Chạy test map_headers**
+- [x] **Step 6: Chạy test map_headers**
 
 ```
 python -m unittest tests.test_cot_phan_quyen -v
@@ -424,7 +433,7 @@ python -m unittest tests.test_cot_phan_quyen -v
 
 Expected: PASS — 9 test
 
-- [ ] **Step 7: Cho `clone.py` giữ hàng 1**
+- [x] **Step 7: Cho `clone.py` giữ hàng 1**
 
 Trong `app/clone.py`, hàm `read_sheet`, sửa khối đọc:
 
@@ -448,7 +457,7 @@ Trong `app/clone.py`, hàm `read_sheet`, sửa khối đọc:
         return C.map_headers(header_row, block_title_row), data_rows, params
 ```
 
-- [ ] **Step 8: Cho `helpers.py` dựng được hai khối phân quyền**
+- [x] **Step 8: Cho `helpers.py` dựng được hai khối phân quyền**
 
 Trong `tests/helpers.py`, thêm hằng và sửa `make_workbook`:
 
@@ -482,7 +491,7 @@ def make_workbook(path, rows, headers=None, extra_headers=None,
 
 Giữ mặc định cũ nguyên vẹn để 20 test trong `test_clone.py` không đổi hành vi.
 
-- [ ] **Step 9: Test đầu-cuối qua clone thật**
+- [x] **Step 9: Test đầu-cuối qua clone thật**
 
 Thêm vào `tests/test_cot_phan_quyen.py`:
 
@@ -531,7 +540,7 @@ class TestCloneGhiDuCotPhanQuyen(unittest.TestCase):
         self.assertEqual(p["pct_profit_dealer_tgd"], 207)
 ```
 
-- [ ] **Step 10: Chạy toàn bộ**
+- [x] **Step 10: Chạy toàn bộ**
 
 ```
 python -m unittest discover -s tests
@@ -541,7 +550,7 @@ Expected: `Ran 167 tests` — `OK`
 
 Nếu có test đỏ trong `test_clone.py` hoặc `test_giao_dien.py`, dừng lại và đọc kỹ trước khi sửa — đó là dấu hiệu thay đổi đã chạm vào chỗ không định chạm.
 
-- [ ] **Step 11: Commit**
+- [x] **Step 11: Commit**
 
 ```bash
 git add app/columns.py app/clone.py tests/helpers.py tests/test_cot_phan_quyen.py
@@ -570,7 +579,7 @@ layout lệch hai cột."
 - Consumes: `col_index_to_letter(index)` từ Task 1
 - Produces: `HeaderMap.extra` là `[(chỉ_số_cột, nhãn_duy_nhất)]` — nhãn thứ hai trở đi mang hậu tố chữ cột, ví dụ `"TBP (AX)"`
 
-- [ ] **Step 1: Viết test thất bại**
+- [x] **Step 1: Viết test thất bại**
 
 Thêm vào `tests/test_cot_phan_quyen.py`:
 
@@ -604,7 +613,7 @@ class TestExtraKhongDeNhau(unittest.TestCase):
         self.assertEqual([label for _, label in hm.extra], ["Cột lạ"])
 ```
 
-- [ ] **Step 2: Chạy test để chắc nó đỏ**
+- [x] **Step 2: Chạy test để chắc nó đỏ**
 
 ```
 python -m unittest tests.test_cot_phan_quyen.TestExtraKhongDeNhau -v
@@ -612,7 +621,7 @@ python -m unittest tests.test_cot_phan_quyen.TestExtraKhongDeNhau -v
 
 Expected: FAIL — `AssertionError: nhãn extra bị trùng: ['Ghi chú riêng', 'Ghi chú riêng']`
 
-- [ ] **Step 3: Sinh nhãn extra duy nhất**
+- [x] **Step 3: Sinh nhãn extra duy nhất**
 
 Trong `app/columns.py`, cuối `map_headers`, thay đoạn dựng `extra`:
 
@@ -640,7 +649,7 @@ Trong `app/columns.py`, cuối `map_headers`, thay đoạn dựng `extra`:
     return HeaderMap(resolved, extra, missing, duplicates, headers)
 ```
 
-- [ ] **Step 4: Chạy test để chắc nó xanh**
+- [x] **Step 4: Chạy test để chắc nó xanh**
 
 ```
 python -m unittest tests.test_cot_phan_quyen.TestExtraKhongDeNhau -v
@@ -648,7 +657,7 @@ python -m unittest tests.test_cot_phan_quyen.TestExtraKhongDeNhau -v
 
 Expected: PASS — 2 test
 
-- [ ] **Step 5: Chạy toàn bộ**
+- [x] **Step 5: Chạy toàn bộ**
 
 ```
 python -m unittest discover -s tests
@@ -656,7 +665,7 @@ python -m unittest discover -s tests
 
 Expected: `Ran 169 tests` — `OK`
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add app/columns.py tests/test_cot_phan_quyen.py
@@ -688,7 +697,7 @@ Bất biến từ spec mục 3:
 số cột có tiêu đề  ==  số cột MAPPED  +  số nhãn extra duy nhất
 ```
 
-- [ ] **Step 1: Viết test**
+- [x] **Step 1: Viết test**
 
 Thêm vào `tests/test_cot_phan_quyen.py`:
 
@@ -740,7 +749,7 @@ class TestBatBienKhongMatCot(unittest.TestCase):
         self.assertEqual(thieu, [], f"cột phân quyền không map được: {thieu}")
 ```
 
-- [ ] **Step 2: Chạy test**
+- [x] **Step 2: Chạy test**
 
 ```
 python -m unittest tests.test_cot_phan_quyen.TestBatBienKhongMatCot -v
@@ -750,7 +759,7 @@ Expected: PASS — 2 test. Trên máy không có file Excel thì `skipped`, khô
 
 Nếu đỏ ở `test_khong_cot_nao_roi_mat`: đọc kỹ thông báo, nó in ra đúng ba con số cần so.
 
-- [ ] **Step 3: Chạy toàn bộ**
+- [x] **Step 3: Chạy toàn bộ**
 
 ```
 python -m unittest discover -s tests
@@ -758,7 +767,7 @@ python -m unittest discover -s tests
 
 Expected: `Ran 171 tests` — `OK`
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add tests/test_cot_phan_quyen.py
@@ -784,7 +793,7 @@ Skip khi không có file Excel, để không làm đỏ bộ test trên máy kh�
 
 Mã băm file Excel không đổi nên clone thường sẽ báo `SKIPPED`. Phải ép.
 
-- [ ] **Step 1: Sao lưu DB trước khi chạy**
+- [x] **Step 1: Sao lưu DB trước khi chạy**
 
 ```bash
 cd "C:\Users\user\Desktop\Product Agentic\productplanner"
@@ -793,7 +802,7 @@ copy data\productplanner.db data\productplanner.db.truoc-sua-cot
 
 DB không nằm trong git (`.gitignore` bỏ `data/`), nên đây là đường lùi duy nhất. Đừng bỏ bước này.
 
-- [ ] **Step 2: Đếm trước khi clone**
+- [x] **Step 2: Đếm trước khi clone**
 
 ```bash
 python -c "import sqlite3; c=sqlite3.connect('data/productplanner.db'); print('cell_changes:', c.execute('select count(*) from cell_changes').fetchone()[0]); print('profit_panel_tbp có giá trị:', c.execute('select count(profit_panel_tbp) from products').fetchone()[0])"
@@ -801,7 +810,7 @@ python -c "import sqlite3; c=sqlite3.connect('data/productplanner.db'); print('c
 
 Expected: `cell_changes: 168389`, `profit_panel_tbp có giá trị: 0`
 
-- [ ] **Step 3: Clone ép**
+- [x] **Step 3: Clone ép**
 
 ```bash
 python -c "from app import db, clone; conn=db.open_db('data/productplanner.db'); r=clone.run(conn, trigger='manual', force=True); print(r); conn.commit()"
@@ -809,7 +818,7 @@ python -c "from app import db, clone; conn=db.open_db('data/productplanner.db');
 
 Expected: `status` là `OK`, `cells_changed` khoảng 39.000.
 
-- [ ] **Step 4: Đếm sau khi clone**
+- [x] **Step 4: Đếm sau khi clone**
 
 ```bash
 python -c "import sqlite3; c=sqlite3.connect('data/productplanner.db'); [print(k, c.execute(f'select count({k}) from products').fetchone()[0]) for k in ('profit_panel_tbp','profit_panel_tgd','pct_profit_panel_tbp','profit_dealer_tbp','pct_profit_dealer_tgd')]"
@@ -819,7 +828,7 @@ Expected: mỗi cột khoảng **2.272** trên 2.451 SKU. Không phải 2.451 �
 
 Nếu vẫn là 0: dừng lại. Nghĩa là `find_permission_blocks` không dò được trên file thật, và Task 4 lẽ ra đã bắt được. Đọc `schema_log` của lần chạy mới nhất.
 
-- [ ] **Step 5: Kiểm một SKU cụ thể so với Excel**
+- [x] **Step 5: Kiểm một SKU cụ thể so với Excel**
 
 ```bash
 python -c "
@@ -834,7 +843,7 @@ print('bonus quý :', p['bonus_quarter'],     '  (Excel AN4 = 51183.0)')
 
 Expected: ba con số khớp đúng chú thích. Đây là chỗ bắt lỗi lệch một cột — nếu `panel TBP` ra `51183.0` thì khối bị dò lệch.
 
-- [ ] **Step 6: Chạy lại toàn bộ test trên dữ liệu mới**
+- [x] **Step 6: Chạy lại toàn bộ test trên dữ liệu mới**
 
 ```
 python -m unittest discover -s tests
@@ -842,7 +851,7 @@ python -m unittest discover -s tests
 
 Expected: `Ran 171 tests` — `OK`. Test bất biến giờ chạy thật (không skip) trên DB đã cập nhật.
 
-- [ ] **Step 7: Cập nhật README**
+- [x] **Step 7: Cập nhật README**
 
 Trong `README.md`, mục **Cấu trúc dữ liệu**, sửa câu:
 
@@ -868,7 +877,7 @@ Trong bảng **lỗi thật đã bắt được**, thêm:
 | Excel chèn hai cột làm mười sáu cột phân quyền rỗng suốt hai mươi lần clone | test bất biến |
 ```
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add README.md
@@ -879,7 +888,7 @@ git commit -m "README: vị trí cột phân quyền dò động, cập nhật s
 171 test Python, thêm test_cot_phan_quyen.py."
 ```
 
-- [ ] **Step 9: Xoá bản sao lưu tạm sau khi yên tâm**
+- [x] **Step 9: Xoá bản sao lưu tạm sau khi yên tâm**
 
 ```bash
 del data\productplanner.db.truoc-sua-cot

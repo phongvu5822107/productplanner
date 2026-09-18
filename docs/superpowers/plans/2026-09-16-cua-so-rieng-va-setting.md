@@ -1,5 +1,16 @@
 # Cửa sổ riêng và lưu setting — Kế hoạch triển khai
 
+> **Trạng thái: ĐÃ SHIP — đối soát 2026-09-18.**
+> Bằng chứng: `app/ui_settings.py` + 2 route; `server.py` `PORT = 8760`,
+> `APP_SIGNATURE`, `SETTINGS_MARKER`; `app/desktop.py` (`main`, `_open_window`, `notify`);
+> `ProductPlanner.pyw`, `chay.py`, `requirements.txt`; `__ppSettings` ở frontend;
+> `tests/test_desktop.py` (54) + `tests/test_ui_settings.py` (23) xanh.
+> Commit: `af110fc`, `f7af485`, `96295a4`, `96bc4ff`, `92d9bff`, `f131c4d`,
+> `d0f1b1e`, `c8875b1`, `fc95ab2`.
+> **Ngoại lệ:** Task 8 Step 4 (gửi checklist Windows cho người dùng) để trống theo
+> đúng ghi chú "không tự tick" trong plan.
+
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Product Planner mở trong cửa sổ riêng (pywebview/WebView2), đóng cửa sổ là tắt server, chỉ một app chạy trên cổng 8760, setting giao diện và hình học cửa sổ lưu trong SQLite.
@@ -63,7 +74,7 @@
   - `read_all(conn) -> dict[str, object]` — mọi khoá `ui.*` đang có, đã `json.loads`
   - `apply(conn, values: dict, *, allow_window=False) -> dict` — kiểm tra **tất cả** trước, rồi mới ghi; `None` là xoá; commit; trả về `read_all`
 
-- [ ] **Step 1: Viết test đỏ**
+- [x] **Step 1: Viết test đỏ**
 
 ```python
 """Kiểm thử app/ui_settings.py: khoá hợp lệ, khoảng giá trị, đọc/ghi khứ hồi."""
@@ -171,12 +182,12 @@ if __name__ == "__main__":
     unittest.main()
 ```
 
-- [ ] **Step 2: Chạy, xác nhận đỏ**
+- [x] **Step 2: Chạy, xác nhận đỏ**
 
 Run: `python3 -m unittest tests.test_ui_settings -v 2>&1 | tail -3`
 Expected: `ModuleNotFoundError: No module named 'app.ui_settings'`
 
-- [ ] **Step 3: Viết `app/ui_settings.py`**
+- [x] **Step 3: Viết `app/ui_settings.py`**
 
 ```python
 """Setting giao diện lưu trong bảng `settings`, khoá `ui.*`, giá trị JSON.
@@ -298,12 +309,12 @@ def apply(conn, values, *, allow_window=False):
     return read_all(conn)
 ```
 
-- [ ] **Step 4: Chạy, xác nhận xanh**
+- [x] **Step 4: Chạy, xác nhận xanh**
 
 Run: `python3 -m unittest tests.test_ui_settings -v 2>&1 | tail -3`
 Expected: `OK` (15 tests)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/ui_settings.py tests/test_ui_settings.py
@@ -325,7 +336,7 @@ git commit -m "ui_settings: khoá ui.*, kiểm tra hợp lệ, đọc/ghi"
   - POST `ui_settings_set` `{"values": {khoá: giá trị | null}}` → `{"values": {...}}` sau khi ghi; sai → 400 `{"error": …}`
   - TS: `api.uiSettings(): Promise<{values: UiSettings}>`, `api.uiSettingsSet(values: UiSettings): Promise<{values: UiSettings}>`, `type UiSettings = Record<string, unknown>`
 
-- [ ] **Step 1: Test đỏ — thêm vào cuối `tests/test_ui_settings.py` (trước `if __name__`)**
+- [x] **Step 1: Test đỏ — thêm vào cuối `tests/test_ui_settings.py` (trước `if __name__`)**
 
 ```python
 class TestApi(unittest.TestCase):
@@ -367,12 +378,12 @@ class TestApi(unittest.TestCase):
         self.assertEqual(code, 400)
 ```
 
-- [ ] **Step 2: Chạy, xác nhận đỏ**
+- [x] **Step 2: Chạy, xác nhận đỏ**
 
 Run: `python3 -m unittest tests.test_ui_settings.TestApi -v 2>&1 | tail -3`
 Expected: FAIL — `code` là 404 (`Không có endpoint 'ui_settings'`)
 
-- [ ] **Step 3: Sửa `app/api.py`**
+- [x] **Step 3: Sửa `app/api.py`**
 
 Đổi dòng import đầu file:
 
@@ -403,7 +414,7 @@ Thêm vào `ROUTES` sau `"open_export": do_open_export,`:
     "ui_settings_set": do_ui_settings_set,
 ```
 
-- [ ] **Step 4: Sửa client để test parity endpoint (`test_giao_dien.test_client_va_backend_khop_danh_sach_endpoint`) không đỏ**
+- [x] **Step 4: Sửa client để test parity endpoint (`test_giao_dien.test_client_va_backend_khop_danh_sach_endpoint`) không đỏ**
 
 `frontend/src/services/types.ts` — thêm cuối file:
 
@@ -420,12 +431,12 @@ export type UiSettings = Record<string, unknown>
     post<{ values: UiSettings }>('ui_settings_set', { values }),
 ```
 
-- [ ] **Step 5: Chạy, xác nhận xanh**
+- [x] **Step 5: Chạy, xác nhận xanh**
 
 Run: `python3 -m unittest tests.test_ui_settings tests.test_giao_dien -v 2>&1 | tail -3`
 Expected: `OK`
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add app/api.py frontend/src/services/api.ts frontend/src/services/types.ts tests/test_ui_settings.py
@@ -452,7 +463,7 @@ git commit -m "API: ui_settings / ui_settings_set"
   - POST `/api/instance` → `{"app": "productplanner"}`; POST `/api/focus` → `{"ok": true}` (gọi hook nếu có)
   - GET `/` / `index.html`: thay `SETTINGS_MARKER` bằng `<script>window.__ppSettings = {…}</script>`
 
-- [ ] **Step 1: Test đỏ trong `tests/test_server.py` — thêm class sau `TestServer`**
+- [x] **Step 1: Test đỏ trong `tests/test_server.py` — thêm class sau `TestServer`**
 
 ```python
 class TestVongDoi(unittest.TestCase):
@@ -525,7 +536,7 @@ class TestVongDoi(unittest.TestCase):
         self.assertNotIn("focus", api.ROUTES)
 ```
 
-- [ ] **Step 2: Test đỏ trong `tests/test_phuc_vu_build.py` — thêm class cuối file (trước `if __name__`)**
+- [x] **Step 2: Test đỏ trong `tests/test_phuc_vu_build.py` — thêm class cuối file (trước `if __name__`)**
 
 Xem `setUpClass` của `PhucVuBuildCase` để biết cách dựng `WEB_DIR` giả; class mới tự dựng riêng:
 
@@ -582,7 +593,7 @@ def ui_settings_xoa(conn):
     conn.commit()
 ```
 
-- [ ] **Step 3: Test quét nguồn trong `tests/test_giao_dien.py` — thêm class cuối file**
+- [x] **Step 3: Test quét nguồn trong `tests/test_giao_dien.py` — thêm class cuối file**
 
 ```python
 class TestCuaSoRieng(unittest.TestCase):
@@ -602,12 +613,12 @@ class TestCuaSoRieng(unittest.TestCase):
 
 (`ROOT`, `FE`, `read`, `re` đã có sẵn đầu file.)
 
-- [ ] **Step 4: Chạy, xác nhận đỏ**
+- [x] **Step 4: Chạy, xác nhận đỏ**
 
 Run: `python3 -m unittest tests.test_server tests.test_phuc_vu_build tests.test_giao_dien 2>&1 | grep -E "^(FAIL|ERROR):|^Ran|^OK|^FAILED"`
 Expected: `AttributeError: module 'app.server' has no attribute 'build'` và các FAIL quét nguồn.
 
-- [ ] **Step 5: Viết lại `app/server.py`**
+- [x] **Step 5: Viết lại `app/server.py`**
 
 Thay toàn bộ file:
 
@@ -849,14 +860,14 @@ if __name__ == "__main__":
     serve()
 ```
 
-- [ ] **Step 6: Chạy, xác nhận xanh — cả bộ Python**
+- [x] **Step 6: Chạy, xác nhận xanh — cả bộ Python**
 
 Run: `python3 -m unittest discover -s tests 2>&1 | grep -E "^(FAIL|ERROR):|^Ran|^OK|^FAILED"`
 Expected: `OK` (số test tăng thêm 11 so với 251 của Task 2). `test_server.TestServer` cũ vẫn dựng `ThreadingHTTPServer` trực tiếp và đặt `server._CONN` — vẫn chạy được vì `Handler` không đổi hợp đồng.
 
 Nếu `test_stop_cho_request_dang_do_xong` đỏ vì `httpd.shutdown()` treo: `shutdown()` phải gọi từ luồng khác luồng `serve_forever` — trong test, `run` chạy ở thread nền, `stop` ở main thread, đúng. Kiểm lại `ThreadingHTTPServer.block_on_close` (mặc định `True`).
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add app/server.py tests/test_server.py tests/test_phuc_vu_build.py tests/test_giao_dien.py
@@ -883,7 +894,7 @@ git commit -m "server: cổng cố định 8760, instance/focus, build/run/stop,
   - `onSettingsSaveError(fn: ((msg: string) => void) | null): void`
   - `SETTINGS_DEBOUNCE_MS = 250`
 
-- [ ] **Step 1: Sửa mock server và setup của Vitest**
+- [x] **Step 1: Sửa mock server và setup của Vitest**
 
 `frontend/src/test/server.ts` — thêm hai handler vào object `H` (sau `open_export`):
 
@@ -908,7 +919,7 @@ beforeEach(() => seedSettings({}))
 
 (và thêm `beforeEach` vào import từ vitest).
 
-- [ ] **Step 2: Test đỏ trong `frontend/src/test/app.test.tsx`**
+- [x] **Step 2: Test đỏ trong `frontend/src/test/app.test.tsx`**
 
 Thay các assertion `localStorage` hiện có:
 
@@ -989,12 +1000,12 @@ describe('Lưu setting phía server', () => {
 
 Thêm vào `FakeServer` (interface + return) trong `server.ts`: `setUiSettings: (v: Record<string, unknown>) => void` — lưu vào biến `let ui: Record<string, unknown> = {}` và handler `ui_settings: () => ({ values: ui })`.
 
-- [ ] **Step 3: Chạy, xác nhận đỏ**
+- [x] **Step 3: Chạy, xác nhận đỏ**
 
 Run: `cd frontend && npx vitest run 2>&1 | grep -E "×|Tests "`
 Expected: các bài mới đỏ vì `seedSettings` không tồn tại (lỗi import làm cả file đỏ — chấp nhận, bước sau xanh lại).
 
-- [ ] **Step 4: Viết lại `frontend/src/services/storage.ts`**
+- [x] **Step 4: Viết lại `frontend/src/services/storage.ts`**
 
 ```ts
 /** Setting giao diện: đọc đồng bộ từ bộ nhớ, ghi lên server.
@@ -1076,7 +1087,7 @@ export function flushSettings(): void {
 seedSettings(window.__ppSettings ?? null)
 ```
 
-- [ ] **Step 5: Sửa `store.tsx`, `Backdrop.tsx`, `SizeDial.tsx`**
+- [x] **Step 5: Sửa `store.tsx`, `Backdrop.tsx`, `SizeDial.tsx`**
 
 `frontend/src/app/store.tsx`:
 
@@ -1152,12 +1163,12 @@ seedSettings(window.__ppSettings ?? null)
     <meta name="pp-settings" content="" />
 ```
 
-- [ ] **Step 6: Chạy Vitest + tsc, xác nhận xanh**
+- [x] **Step 6: Chạy Vitest + tsc, xác nhận xanh**
 
 Run: `cd frontend && npx tsc -b && npx vitest run 2>&1 | grep -E "×|Tests "`
 Expected: `Tests  114 passed (114)` (108 + 6). Nếu bài "thả chuột là gửi ngay" đỏ vì `fireEvent.pointerUp` không chạm `onPointerUp` trong jsdom: dùng `fireEvent.keyUp(slider)` thay thế trong hai bài đó — cả hai đường đều gọi `onRelease`.
 
-- [ ] **Step 7: Test quét nguồn — thêm vào `TestCuaSoRieng` trong `tests/test_giao_dien.py`**
+- [x] **Step 7: Test quét nguồn — thêm vào `TestCuaSoRieng` trong `tests/test_giao_dien.py`**
 
 ```python
     def test_frontend_khong_con_localstorage(self):
@@ -1172,7 +1183,7 @@ Expected: `Tests  114 passed (114)` (108 + 6). Nếu bài "thả chuột là g�
         self.assertIn('name="pp-settings"', read(ROOT / "web" / "index.html"))
 ```
 
-- [ ] **Step 8: Build và chạy Python**
+- [x] **Step 8: Build và chạy Python**
 
 Run: `cd frontend && npm run build 2>&1 | tail -3 && grep -c 'pp-settings' ../web/index.html`
 Expected: build xong, `1`.
@@ -1180,7 +1191,7 @@ Expected: build xong, `1`.
 Run: `python3 -m unittest discover -s tests 2>&1 | grep -E "^(FAIL|ERROR):|^Ran|^OK|^FAILED"`
 Expected: `OK`.
 
-- [ ] **Step 9: Commit** (file asset cũ trong `web/assets/` chuyển vào `to_delete/productplanner-web-assets-cu/`)
+- [x] **Step 9: Commit** (file asset cũ trong `web/assets/` chuyển vào `to_delete/productplanner-web-assets-cu/`)
 
 ```bash
 git add frontend/index.html frontend/src tests/test_giao_dien.py web
@@ -1203,7 +1214,7 @@ git commit -m "Frontend: setting đọc từ __ppSettings, ghi qua API, gửi ng
   - `notify(title: str, text: str) -> None` — Windows: `MessageBoxW`; nơi khác: stderr
   - `MSG_THIEU_PYWEBVIEW`, `MSG_CONG_BAN`, `MSG_TREO`, `MSG_WEBVIEW2` — chuỗi thông báo
 
-- [ ] **Step 1: Test đỏ — `tests/test_desktop.py`**
+- [x] **Step 1: Test đỏ — `tests/test_desktop.py`**
 
 ```python
 """Kiểm thử app/desktop.py: dò app đang chạy, hình học cửa sổ, đóng cửa sổ.
@@ -1310,12 +1321,12 @@ if __name__ == "__main__":
     unittest.main()
 ```
 
-- [ ] **Step 2: Chạy, xác nhận đỏ**
+- [x] **Step 2: Chạy, xác nhận đỏ**
 
 Run: `python3 -m unittest tests.test_desktop -v 2>&1 | tail -3`
 Expected: `ModuleNotFoundError: No module named 'app.desktop'`
 
-- [ ] **Step 3: Viết `app/desktop.py` (phần 1)**
+- [x] **Step 3: Viết `app/desktop.py` (phần 1)**
 
 ```python
 """Điểm vào của app: cửa sổ riêng, một app duy nhất, tắt server khi đóng.
@@ -1422,12 +1433,12 @@ def notify(title, text):
         print(f"[{title}] {text}", file=sys.stderr)
 ```
 
-- [ ] **Step 4: Chạy, xác nhận xanh**
+- [x] **Step 4: Chạy, xác nhận xanh**
 
 Run: `python3 -m unittest tests.test_desktop -v 2>&1 | tail -3`
 Expected: `OK` (8 tests). Nếu `test_khong_phan_hoi_la_treo` trả `foreign`: in `type(exc.reason)` trong test tạm để biết lớp thật của timeout ở phiên bản Python đang dùng, rồi thêm lớp đó vào `isinstance`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/desktop.py tests/test_desktop.py
@@ -1449,7 +1460,7 @@ git commit -m "desktop: dò app đang chạy, focus, hộp thông báo"
   - `on_closing(tracker, write: Callable[[dict], None]) -> None` — không bao giờ trả `False`
   - `initial_geometry(saved: dict | None, screens) -> dict` — `{x,y,width,height,maximized}` hoặc mặc định căn giữa màn hình đầu
 
-- [ ] **Step 1: Test đỏ — thêm vào `tests/test_desktop.py`**
+- [x] **Step 1: Test đỏ — thêm vào `tests/test_desktop.py`**
 
 ```python
 class _Man:
@@ -1554,12 +1565,12 @@ class TestDongCuaSo(unittest.TestCase):
         self.assertIn("database is locked", buf.getvalue())
 ```
 
-- [ ] **Step 2: Chạy, xác nhận đỏ**
+- [x] **Step 2: Chạy, xác nhận đỏ**
 
 Run: `python3 -m unittest tests.test_desktop 2>&1 | tail -3`
 Expected: `AttributeError: module 'app.desktop' has no attribute 'fits_screen'`
 
-- [ ] **Step 3: Thêm vào `app/desktop.py` (sau `notify`)**
+- [x] **Step 3: Thêm vào `app/desktop.py` (sau `notify`)**
 
 ```python
 # ---------------------------------------------------------------------------
@@ -1642,12 +1653,12 @@ def on_closing(tracker, write):
     return None
 ```
 
-- [ ] **Step 4: Chạy, xác nhận xanh**
+- [x] **Step 4: Chạy, xác nhận xanh**
 
 Run: `python3 -m unittest tests.test_desktop -v 2>&1 | tail -3`
 Expected: `OK` (21 tests)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/desktop.py tests/test_desktop.py
@@ -1667,7 +1678,7 @@ git commit -m "desktop: hình học cửa sổ, theo dõi phóng to, handler clo
 - Consumes: `server.build/run/stop/set_focus_hook/run_locked`, `probe`, `request_focus`, `notify`, `initial_geometry`, `GeometryTracker`, `on_closing`
 - Produces: `main(debug=False) -> int` (mã thoát 0/2); `_open_window(url, geometry, debug) -> None` (phần duy nhất chạm pywebview, được mock trong test)
 
-- [ ] **Step 1: Test đỏ — thêm vào `tests/test_desktop.py`**
+- [x] **Step 1: Test đỏ — thêm vào `tests/test_desktop.py`**
 
 ```python
 class TestMain(unittest.TestCase):
@@ -1748,12 +1759,12 @@ Thêm vào `TestCuaSoRieng` trong `tests/test_giao_dien.py`:
         self.assertIn("debug=True", read(ROOT / "chay.py"))
 ```
 
-- [ ] **Step 2: Chạy, xác nhận đỏ**
+- [x] **Step 2: Chạy, xác nhận đỏ**
 
 Run: `python3 -m unittest tests.test_desktop.TestMain tests.test_giao_dien.TestCuaSoRieng 2>&1 | tail -3`
 Expected: `TypeError: main() got an unexpected keyword argument 'port'` / `FileNotFoundError: requirements.txt`
 
-- [ ] **Step 3: Thêm `main()` và `_open_window()` vào cuối `app/desktop.py`**
+- [x] **Step 3: Thêm `main()` và `_open_window()` vào cuối `app/desktop.py`**
 
 ```python
 # ---------------------------------------------------------------------------
@@ -1853,7 +1864,7 @@ def main(debug=False, *, port=server.PORT, db_path=None,
     return 0
 ```
 
-- [ ] **Step 4: Điểm vào và requirements**
+- [x] **Step 4: Điểm vào và requirements**
 
 `ProductPlanner.pyw`:
 
@@ -1899,12 +1910,12 @@ openpyxl
 pywebview>=6.2
 ```
 
-- [ ] **Step 5: Chạy, xác nhận xanh — toàn bộ**
+- [x] **Step 5: Chạy, xác nhận xanh — toàn bộ**
 
 Run: `python3 -m unittest discover -s tests 2>&1 | grep -E "^(FAIL|ERROR):|^Ran|^OK|^FAILED"`
 Expected: `OK`.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add app/desktop.py ProductPlanner.pyw chay.py requirements.txt tests/test_desktop.py tests/test_giao_dien.py
@@ -1918,7 +1929,7 @@ git commit -m "desktop.main: một app, cửa sổ riêng, tắt server khi đó
 **Files:**
 - Modify: `README.md`
 
-- [ ] **Step 1: Sửa README**
+- [x] **Step 1: Sửa README**
 
 Các mục cần đổi (tìm theo tiêu đề):
 
@@ -1969,7 +1980,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 6. Bảng test: thêm `test_ui_settings.py` và `test_desktop.py` với số test thật (đếm bằng `grep -c "    def test_"`), cập nhật `test_server.py`, `test_phuc_vu_build.py`, `test_giao_dien.py`; cập nhật hai con số tổng ("**N test Python**", "**N test giao diện**") và hai dòng trong sơ đồ thư mục.
 7. Sơ đồ thư mục: thêm `app/desktop.py ← điểm vào: cửa sổ, một app`, `app/ui_settings.py ← setting ui.*`, `requirements.txt`.
 
-- [ ] **Step 2: Xác minh cuối**
+- [x] **Step 2: Xác minh cuối**
 
 ```bash
 python3 -m unittest discover -s tests 2>&1 | tail -3
@@ -1979,7 +1990,7 @@ git status --short
 
 Expected: Python `OK`; Vitest `114 passed`; build xong; `git status` chỉ còn README (web/ đã commit ở Task 4 — nếu build lần này đổi hash asset thì `git add web` cùng README).
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add README.md web
