@@ -1177,3 +1177,20 @@ describe('Bento Tổng quan', () => {
     expect(tile.textContent).toContain('7,72 tỷ')
   })
 })
+
+// --- Cột Hãng trong Tồn kho ----------------------------------------------
+
+describe('Cột Hãng trong Tồn kho', () => {
+  it('hiện tên hãng thành chữ, sắp xếp được', async () => {
+    const user = await boot()
+    await user.click(nav(/^Tồn kho/))
+    expect(await screen.findByRole('button', { name: /^Hãng/ })).toBeInTheDocument()
+  })
+
+  it('không còn tên sản phẩm dưới model', async () => {
+    const user = await boot()
+    await user.click(nav(/^Tồn kho/))
+    await screen.findByRole('button', { name: /^Hãng/ })
+    expect(document.querySelector('.stk__s')).toBeNull()
+  })
+})

@@ -17,6 +17,7 @@ const PAGE = 40
 const DEBOUNCE = 250
 
 const COLS: { key: StockOrder; label: string }[] = [
+  { key: 'brand', label: 'Hãng' },
   { key: 'model', label: 'Model' },
   { key: 'mb', label: 'MB' },
   { key: 'mn', label: 'MN' },
@@ -65,7 +66,7 @@ export function StockPanel({ onOpen }: { onOpen: (sku: number) => void }) {
 
   const sortBy = (key: StockOrder) => {
     if (key === order) setDirection((d) => (d === 'desc' ? 'asc' : 'desc'))
-    else { setOrder(key); setDirection(key === 'model' ? 'asc' : 'desc') }
+    else { setOrder(key); setDirection(key === 'model' || key === 'brand' ? 'asc' : 'desc') }
   }
 
   const s = overview?.stock
@@ -107,9 +108,9 @@ export function StockPanel({ onOpen }: { onOpen: (sku: number) => void }) {
             <table className="stk">
               <thead>
                 <tr>
-                  <th className="stk__b" aria-label="Hãng" />
                   {COLS.map((c) => (
-                    <th key={c.key} className={c.key === 'model' ? '' : 'n'}
+                    <th key={c.key}
+                        className={c.key === 'model' || c.key === 'brand' ? '' : 'n'}
                         aria-sort={order === c.key ? (direction === 'asc' ? 'ascending' : 'descending') : undefined}>
                       <button
                         type="button"
@@ -129,11 +130,9 @@ export function StockPanel({ onOpen }: { onOpen: (sku: number) => void }) {
                       onKeyDown={(e) => { if (e.key === 'Enter') onOpen(it.sku_id) }}>
                     <td className="stk__b">
                       <i aria-hidden="true" style={{ ['--bc' as string]: `var(${brandVar(it.brand)})` }} />
+                      <span className="stk__bn">{it.brand ?? '—'}</span>
                     </td>
-                    <td>
-                      <span className="stk__m">{it.model}</span>
-                      {it.product_name && <span className="stk__s">{it.product_name}</span>}
-                    </td>
+                    <td><span className="stk__m">{it.model}</span></td>
                     <td className="n mono">{cell(it.stock_mb)}</td>
                     <td className="n mono">{cell(it.stock_mn)}</td>
                     <td className="n mono stk__t">{cell(it.stock_total)}</td>

@@ -177,7 +177,7 @@ export interface StockItem {
   stock_total: number | null
 }
 
-export type StockOrder = 'total' | 'mb' | 'mn' | 'model'
+export type StockOrder = 'total' | 'mb' | 'mn' | 'model' | 'brand'
 
 export interface StockList {
   total: number
