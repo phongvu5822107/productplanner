@@ -1,6 +1,9 @@
 /* Khung Tồn kho. Chỉ dùng token có trong styles/tokens.css. */
+/* Ô lọc chữ chiếm ba cột còn lại của hàng đầu, cạnh ô tiêu đề hai cột. Nhờ
+   vậy hàng hai đúng năm ô lọc — hai hàng đều nhau, không lỗ hổng. */
 .stk__q {
-  width: 100%; margin-bottom: 10px; padding: 7px 10px;
+  grid-column: span 3;
+  width: 100%; min-width: 0; height: 29px; padding: 0 10px;
   border: 1px solid var(--line); border-radius: var(--r);
   background: var(--raise); color: var(--tx); font: inherit;
 }

@@ -34,9 +34,13 @@ export function ResultsPanel({
   return (
     <section className="panel">
       <div className="panel__hd">
-        <h2 className="panel__t">Kết quả</h2>
-        <span className="panel__n">{count(total)}</span>
-        <span className="panel__sub">{query ? `khớp “${query}”` : 'chưa tìm'}</span>
+        {/* Tiêu đề là MỘT ô của lưới, chiếm hai cột. Không bọc lại thì ba
+            phần tử con thành ba ô riêng và lưới lệch hẳn. */}
+        <div className="panel__ttl">
+          <h2 className="panel__t">Kết quả</h2>
+          <span className="panel__n">{count(total)}</span>
+          <span className="panel__sub">{query ? `khớp “${query}”` : 'chưa tìm'}</span>
+        </div>
         <FilterBar filters={filters} onPatch={onPatch} order={order}
                    direction={direction} onSort={onSort} sortKeys={SEARCH_SORT} />
         {/* Xoá cả từ khoá lẫn bộ lọc, không chỉ xoá danh sách đang hiện. Xoá

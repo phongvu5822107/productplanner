@@ -334,6 +334,33 @@ class TestTrongXoay(unittest.TestCase):
             self.assertNotIn("max-width", block,
                              "ô bento có max-width cố định — lại khoá số ô")
 
+    def test_luoi_hang_tieu_de_khong_de_lai_lo_hong(self):
+        """Hàng tiêu đề panel là lưới bento, ba luật giữ nó kín.
+
+        Ba thứ dưới đây trông như chi tiết CSS vặt, nhưng thiếu bất kỳ cái nào
+        thì lưới vỡ theo kiểu KHÔNG có triệu chứng nào ngoài hình dạng: vẫn
+        render, vẫn bấm được, chỉ là lệch. Đúng loại lỗi mà bộ test này có mặt
+        để bắt.
+        """
+        drum = read(SRC / "cockpit" / "drum.css")
+        fbar = read(SRC / "components" / "filterbar.css")
+
+        # 1. `.filters` phải trong suốt về bố cục, nếu không năm ô lọc chen
+        #    nhau trong MỘT cột thay vì thành năm ô của lưới.
+        self.assertRegex(fbar, r"\.filters\s*\{\s*display:\s*contents",
+                         "`.filters` không còn display:contents — ô lọc sẽ dồn một cột")
+
+        # 2. Ô lọc không được có max-width: bề ngang do lưới cấp. Đây chính là
+        #    thứ làm hàng lọc cũ lệch.
+        khoi_fsel = re.search(r"\.fsel\s*\{([^}]*)\}", fbar, re.S).group(1)
+        self.assertNotIn("max-width", khoi_fsel,
+                         "ô lọc có max-width cố định — lưới lại lệch")
+
+        # 3. Ô cuối kéo tới vạch cuối. Số ô đổi theo trạng thái (nút Xuất và
+        #    Xoá hiện rồi biến mất), nên không thể chép cứng vị trí nào.
+        self.assertRegex(drum, r"\.panel__hd\s*>\s*:last-child\s*\{[^}]*grid-column:\s*auto\s*/\s*-1",
+                         "ô cuối không kéo tới mép — hàng dở để lại lỗ hổng")
+
     def test_bung_full_bleed_khong_dung_lai_bien_hinh_hoc(self):
         """Chế độ bung phải độc lập với W/H/P/ANG — bốn thanh kia chỉ chi phối
         chế độ 3D. Nhét var(--W) vào quy tắc is-blown là trói hai thứ lại."""

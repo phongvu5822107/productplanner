@@ -95,9 +95,29 @@ gì trong `Drum.tsx`.
 
 **Ô tìm kiếm nằm ngoài trống**, cố định trên cùng, dùng được ở mọi vị trí xoay.
 
-**Hàng lọc nằm TRONG hàng tiêu đề của panel**, mỗi khung một hàng với state
-riêng: hãng · nhóm · series · ô trống · sắp xếp. Tiêu đề, số đếm và bộ lọc
-chung một khung; panel hẹp thì ô lọc xuống hàng trong cùng khung đó. Đặt bộ lọc ở Kết quả không đụng tới Tồn kho và
+**Hàng tiêu đề panel là một lưới bento năm cột**, mỗi ô bằng nhau. Bộ lọc
+sống ở đây, mỗi khung một bộ với state riêng: hãng · nhóm · series · ô trống ·
+sắp xếp.
+
+```
+Kết quả:   [ tiêu đề 179 ][ Hãng ][ Nhóm ][ Series ]
+           [ Ô trống ][ Sắp ][ Xuất ][    Xoá     ]
+
+Tồn kho:   [ tiêu đề 571 ][  Lọc theo model hoặc tên  ]
+           [ Hãng ][ Nhóm ][ Series ][ Ô trống ][ Sắp ]
+```
+
+Ô lọc **không có bề ngang riêng** — lưới cấp cho chúng. Bản trước để chúng co
+theo nội dung, nên "Mọi hãng" hẹp còn "Ô trống: bỏ qua" rộng, và hàng cuối bỏ
+lại một lỗ hổng lệch hẳn sang phải.
+
+**Ô cuối của hàng dở luôn kéo tới mép.** Số ô đổi theo trạng thái — nút Xuất
+và Xoá hiện rồi biến mất — nên không thể chép cứng vị trí nào; một luật
+`grid-column: auto / -1` trên ô cuối giữ lưới kín ở mọi trạng thái.
+
+Panel hẹp thì **bớt cột chứ không bóp ô**: dưới 700px còn ba cột, dưới 480px
+còn hai. Đo theo bề rộng PANEL chứ không phải cửa sổ, vì panel bung full-bleed
+và panel trong trống 3D rộng khác hẳn nhau. Đặt bộ lọc ở Kết quả không đụng tới Tồn kho và
 ngược lại. Bốn ô lọc giống nhau ở hai khung vì chúng lọc trên cùng bảng
 `products` qua cùng một hàm; chỉ ô sắp xếp là khác — Kết quả sắp theo giá,
 Tồn kho sắp theo lượng tồn.
@@ -738,7 +758,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**425 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**426 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -746,7 +766,7 @@ python -m unittest discover -s tests
 
 | File | Số test | Nội dung |
 |---|---|---|
-| `test_giao_dien.py` | 47 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
+| `test_giao_dien.py` | 48 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
 | `test_tong_quan.py` | 27 | Ba nhóm chỉ số, giá trị tồn theo hãng, chỉ đọc |
 | `test_clone.py` | 34 | Phát hiện sự kiện model, tham số dòng 2, vòng đời SKU, chống trôi cấu trúc cột |
 | `test_clone_savepoint.py` | 4 | Clone hỏng giữa chừng: dữ liệu quay về, lần chạy vẫn ghi FAILED kèm lý do thật |
@@ -855,7 +875,7 @@ productplanner/
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
 │   └── superpowers/specs/ ← tài liệu thiết kế
-└── tests/                 ← 425 test Python
+└── tests/                 ← 426 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build

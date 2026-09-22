@@ -101,6 +101,10 @@
     0 calc(18px * var(--panel-op)) calc(46px * var(--panel-op))
       rgb(45 20 45 / calc(.16 * var(--panel-op))),
     inset 0 1px 0 rgb(255 255 255 / calc(.95 * var(--panel-op)));
+  /* Mốc cho container query của hàng tiêu đề: ô lọc phải co theo bề rộng
+     PANEL, không theo bề rộng cửa sổ — panel bung full-bleed và panel trong
+     trống 3D rộng khác nhau hẳn. */
+  container: panel / inline-size;
 }
 [data-theme='dark'] .panel {
   box-shadow:
@@ -144,9 +148,18 @@
 
 .panel__hd {
   flex: none;
-  /* `flex-wrap` vì hàng lọc sống ở đây: panel hẹp thì ô lọc xuống hàng trong
-     cùng khung thay vì tràn ra ngoài. */
-  display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+  /* LƯỚI BENTO, không phải flex-wrap.
+     
+     Flex-wrap xếp theo bề rộng TỰ NHIÊN của từng ô, nên "Mọi hãng" hẹp còn
+     "Ô trống: bỏ qua" rộng, và hàng cuối bỏ lại một lỗ hổng lệch hẳn sang
+     phải. Lưới năm cột bằng nhau thì mọi ô cùng bề ngang dù chữ dài ngắn
+     khác nhau.
+     
+     Năm cột chia ra: Kết quả = tiêu đề(2) + ba ô lọc / hai ô lọc + Xuất +
+     Xoá. Tồn kho = tiêu đề(2) + ô tìm(3) / năm ô lọc. Hai hàng đều ở cả hai
+     panel. */
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px; align-items: center;
   padding: 9px 12px;
   /* Vạch ngăn là bộ phận của khung, không phải của nội dung — tan cùng khung. */
   border-bottom: 1px solid color-mix(in srgb, var(--line),
@@ -164,9 +177,16 @@
 .panel__n--warn { background: var(--warn-s); color: var(--warn); }
 .panel__n--err  { background: var(--err-s);  color: var(--err); }
 .panel__sub {
-  margin-left: auto;
   font-size: 10.5px; color: var(--tx-3);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* Ô tiêu đề: ba phần tử con nhưng MỘT ô của lưới, chiếm hai cột.
+   `min-width: 0` để dòng meta dài của Tồn kho cắt bằng dấu ba chấm thay vì
+   nong ô ra và đẩy lệch bốn cột còn lại. */
+.panel__ttl {
+  grid-column: span 2; min-width: 0;
+  display: flex; align-items: center; gap: 8px;
 }
 .panel__bd { flex: 1; min-height: 0; overflow-y: auto; padding: 13px 14px 15px; }
 
@@ -216,10 +236,11 @@
   .face { transition: none; }
 }
 
+/* Nút Xuất/Xoá là một ô của lưới như mọi ô khác — cùng chiều cao với ô lọc
+   để hàng không so le. `justify-content: center` vì ô rộng hơn chữ. */
 .panel__clear {
-  flex: none;
-  display: inline-flex; align-items: center; gap: 5px;
-  height: 23px; padding: 0 9px;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  width: 100%; min-width: 0; height: 29px; padding: 0 9px;
   border: 1px solid var(--line-2); border-radius: 100px;
   background: none; color: var(--tx-3);
   font-family: inherit; font-size: 11px;
@@ -231,6 +252,21 @@
   color: var(--err); border-color: var(--err);
   background: var(--err-s);
 }
-/* panel__sub đang chiếm margin-left:auto để đẩy sang phải; khi có nút Xoá thì
-   nút mới là thứ đứng cuối, nên trả margin về cho nó. */
-.panel__hd .panel__sub + .panel__clear { margin-left: 8px; }
+/* Ô CUỐI CỦA HÀNG DỞ KÉO TỚI MÉP.
+   
+   Chín ô trong lưới năm cột để lại một chỗ trống ở hàng hai. `auto / -1` cho
+   ô cuối bắt đầu ở chỗ nó tự rơi vào và kết thúc ở vạch cuối cùng, nên không
+   bao giờ còn lỗ hổng — bất kể số ô là bao nhiêu. Đây là luật duy nhất giữ
+   cho lưới kín khi nút Xuất và Xoá xuất hiện rồi biến mất theo trạng thái. */
+.panel__hd > :last-child { grid-column: auto / -1; }
+
+/* Panel hẹp: bớt cột thay vì bóp ô. Dưới 700px năm ô ~120px mỗi ô thì
+   "Ô trống: bỏ qua" chỉ còn ba chữ đầu. Ô tiêu đề và ô tìm kiếm chiếm cả
+   hàng, nên lưới vẫn kín ở mọi bề rộng. */
+@container panel (max-width: 700px) {
+  .panel__hd { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .panel__ttl, .stk__q { grid-column: 1 / -1; }
+}
+@container panel (max-width: 480px) {
+  .panel__hd { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

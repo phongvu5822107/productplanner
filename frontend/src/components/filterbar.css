@@ -1,18 +1,17 @@
-/* Hàng lọc, nằm TRONG hàng tiêu đề của panel.
+/* Hàng lọc, nằm TRONG lưới bento của hàng tiêu đề panel.
  *
- *  Trước đây nó là một dải riêng dưới tiêu đề, nên panel trông như hai khung
- *  chồng nhau. Giờ nó chiếm phần còn lại của hàng tiêu đề: tiêu đề, số đếm và
- *  bộ lọc cùng một khung, cùng một vạch ngăn dưới.
+ *  `display: contents` là điểm mấu chốt: nó gỡ chính `.filters` ra khỏi luồng
+ *  bố cục, nên năm ô chọn trở thành ô TRỰC TIẾP của lưới `.panel__hd` thay vì
+ *  nằm gọn trong một ô. Không có nó thì cả năm ô chen nhau trong một cột và
+ *  mọi thứ về "chia đều" mất nghĩa.
  *
- *  `flex: 1` để nó đẩy nút Xuất/Xoá về sát mép phải; `flex-wrap` để panel hẹp
- *  thì ô lọc xuống hàng trong CÙNG khung, không tràn ra ngoài. Khung cao lên
- *  là đúng — cắt chữ trong ô chọn mới là hỏng. */
-.filters {
-  flex: 1; min-width: 0;
-  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-}
+ *  Ô lọc KHÔNG đặt `max-width`: bề ngang do lưới cấp, không do nội dung. Đó
+ *  chính là thứ làm hàng lọc cũ lệch — "Mọi hãng" hẹp còn "Ô trống: bỏ qua"
+ *  rộng, và hàng cuối bỏ lại một lỗ hổng. */
+.filters { display: contents; }
 .fsel {
-  height: 29px; padding: 0 26px 0 10px; max-width: 210px;
+  width: 100%; min-width: 0;
+  height: 29px; padding: 0 24px 0 10px;
   font-family: inherit; font-size: 11.5px; color: var(--tx-2);
   background-color: var(--glass); border: 1px solid var(--line); border-radius: 8px;
   appearance: none; cursor: pointer; text-overflow: ellipsis;
