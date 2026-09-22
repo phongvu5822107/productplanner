@@ -79,17 +79,19 @@ clone, ghi kết quả vào `data/clone.log` rồi thoát. Chạy từ thư mụ
 
 ---
 
-## Một màn hình, sáu khung
+## Một màn hình, bốn khung
 
-Không có điều hướng. Sáu khung nằm trên một vòng cung ôm quanh bạn, như ngồi
+Không có điều hướng. Bốn khung nằm trên một vòng cung ôm quanh bạn, như ngồi
 giữa một dàn ba màn hình. Khung nào cũng ở cùng một khoảng cách tới mắt.
 
 ```
-  Trùng mã  ·  Thiếu giá  ·  TỔNG QUAN  ·  Kết quả  ·  Lịch sử  ·  Tồn kho
-     (8)        (124)                                   (4)         (37)
+  TỔNG QUAN  ·  Kết quả  ·  Lịch sử  ·  Tồn kho
+                   (4)                    (37)
 ```
 
-**Tồn kho** là mặt thứ sáu, ở ngoài cùng bên phải.
+**Số mặt không còn chép cứng trong code.** Vị trí của một mặt là thứ tự của nó
+trong danh sách mặt; thêm khung thứ năm sau này là thêm một phần tử, không sửa
+gì trong `Drum.tsx`.
 
 **Ô tìm kiếm và hàng lọc nằm ngoài trống**, cố định trên cùng, dùng được ở mọi
 vị trí xoay.
@@ -100,7 +102,7 @@ Bấm một khung bên cạnh, bấm nút dưới đáy, hoặc phím `←` `→
 
 Nhưng phần lớn thời gian bạn không cần xoay: **trống tự xoay theo việc bạn
 làm**. Bắt đầu gõ thì sang Kết quả, xoá hết từ khoá thì về Tổng quan, bấm một
-thẻ cảnh báo ở Tổng quan thì sang đúng khung đó.
+thẻ cảnh báo ở Tổng quan thì lớp nổi bật ra ngay tại chỗ.
 
 ### Bung ra full-bleed
 
@@ -120,28 +122,52 @@ không thành một trò đoán.
 cũ vừa rời đi — kể cả khi trống tự xoay vì bạn bắt đầu gõ tìm kiếm. Nếu bung
 theo từng mặt thì mỗi lần gõ bạn lại rơi về trống 3D và phải bấm thêm một cú.
 
-Lúc bung, năm mặt kia mang `inert`: không nhận chuột, và trình đọc màn hình
+Lúc bung, ba mặt kia mang `inert`: không nhận chuột, và trình đọc màn hình
 cũng không lạc vào một panel không ai nhìn thấy.
 
 Trống xoay **vẫn là cơ chế chuyển khung** — bung chỉ đổi khuôn, không thay nó.
 Chuyển giữa hai chế độ là một nhịp mờ dần 0,28 giây, cố tình **không** co giãn
 khung: panel chứa danh sách cuộn, đổi bề rộng từng frame là reflow từng frame.
 
-Hai khung ngoài cùng nằm ngoài khung hình lúc nghỉ. Đó là bản chất của trống
-xoay: sáu mặt không thể cùng nằm trong một khung hình mà vẫn giữ mặt giữa ở
-đúng tỉ lệ 1:1. Thanh dưới đáy luôn liệt kê đủ sáu khung kèm số đếm nên không
-có gì bị giấu.
+Khung ngoài cùng nằm ngoài khung hình lúc nghỉ. Đó là bản chất của trống xoay:
+các mặt không thể cùng nằm trong một khung hình mà vẫn giữ mặt giữa ở đúng tỉ
+lệ 1:1. Thanh dưới đáy luôn liệt kê đủ bốn khung kèm số đếm nên không có gì bị
+giấu.
+
+Đứng ở Tổng quan thì không còn mặt nào bên trái. Đó là hình dạng đúng của một
+dãy bốn mặt, không phải lỗi.
 
 ### Tổng quan
 
-Mở tool lên là ở đây. Ba nhóm:
+Mở tool lên là ở đây. Một lưới bento, ô to nhỏ theo độ quan trọng:
 
-- **Model theo hãng** — bốn thẻ xếp thành vòng cung nhẹ. Rê chuột thì thẻ xoay
-  thẳng lại và tiến ra trước.
-- **Cần xử lý** — hai thẻ bấm được, mỗi thẻ xoay sang khung chi tiết của nó.
-- **Trạng thái clone gần nhất.**
+```
+┌───────────────────────┬───────────┬───────────┐
+│ TỔNG GIÁ TRỊ TỒN KHO  │ ● Tengen  │ ● Megmeet │
+│                       │ 1.270 mã  │ 76 mã     │
+│ 12,04 tỷ              │ 7,72 tỷ   │ 2,50 tỷ   │
+│ 571 SKU · 165.864 sp  ├───────────┼───────────┤
+│                       │ ● Shizuma │ ● HaoPhg  │
+│                       │ 247 mã    │ 5 mã      │
+│                       │ 1,82 tỷ   │ —         │
+├───────────────────────┴─────┬─────┴───────────┤
+│ 124  Chưa có Giá List       │ 8  Trùng mã     │
+├─────────────────────────────┴─────────────────┤
+│ ● Clone 10:00 · 2.419 dòng · 15 sự kiện       │
+└───────────────────────────────────────────────┘
+```
+
+**Thẻ hãng tự chảy theo lưới.** Bản trước xếp bốn thẻ thành vòng cung bằng bốn
+góc xoay chép cứng vào `nth-child`; hãng thứ năm xuất hiện trong Excel là thẻ
+thứ năm không có góc, nằm thẳng giữa bốn thẻ nghiêng, và không có gì báo. Lưới
+thì hãng thứ năm xuống hàng dưới, xong.
+
+Hai thẻ cảnh báo bấm ra **lớp nổi**, không xoay trống.
 
 ### Thiếu Giá List
+
+Lớp nổi bật ra khi bấm thẻ cảnh báo trong Tổng quan — không còn là khung riêng
+của trống. Đóng bằng ✕, `Esc`, hoặc bấm ra nền.
 
 Danh sách SKU chưa có giá, kèm một dòng nói con số đó dồn vào đâu:
 *118 trong số 124 là Shizuma, gần một nửa hãng này.*
@@ -150,6 +176,8 @@ Danh sách SKU chưa có giá, kèm một dòng nói con số đó dồn vào đ
 điền, khác hẳn ô chưa ai đụng tới.
 
 ### Trùng mã
+
+Lớp nổi, mở giống mục trên.
 
 Những dòng Excel bị clone bỏ qua vì trùng mã, kèm số dòng để bạn mở Excel sửa
 được ngay.
@@ -286,8 +314,12 @@ bằng công thức hay dán số đều được, miễn đã lưu. Sheet `Stoc
 không được đọc. Thiếu ba cột thì clone vẫn chạy, tồn kho để trống.
 
 Khung **Tồn kho** (mặt ngoài cùng bên phải) liệt kê SKU có ít nhất một ô
-tồn, mặc định Tổng giảm dần, ô trống xếp cuối và hiện `—`. Lọc theo model
-hoặc tên; bấm tiêu đề cột để đổi sắp xếp; bấm dòng mở card.
+tồn, mặc định Tổng giảm dần, ô trống xếp cuối và hiện `—`. Năm cột: **Hãng ·
+Model · MB · MN · Tổng**. Bấm tiêu đề cột để đổi sắp xếp; bấm dòng mở card.
+
+Ô lọc **vẫn tìm theo cả tên sản phẩm**, dù tên không còn hiện trong bảng. Gõ
+"biến tần" vẫn ra đúng SKU; kết quả trông như không liên quan tới chữ vừa gõ,
+nhưng bỏ đi thì mất một đường tra hữu ích.
 
 Thay đổi tồn kho KHÔNG đi vào bảng `changes` và không đếm vào "sự kiện".
 Mỗi model đổi bất kỳ ô nào trong ba ô sinh MỘT dòng trong bảng riêng
@@ -298,6 +330,24 @@ Model rời Excel không sinh dòng tồn kho. Dòng lịch sử clone hiện th
 tồn kho", ngay dưới "Lịch sử thay đổi".
 
 ---
+
+### Giá trị tồn kho
+
+Màn Tổng quan quy tồn kho ra tiền: **Giá NK (VND) × Tổng SL tồn**, cộng trên
+mọi SKU đang có trong Excel. SKU đã rời Excel không được tính.
+
+Phép nhân làm tròn **TỪNG DÒNG** rồi mới cộng. `Giá NK (VND)` là số thực; cộng
+vài trăm số dấu phẩy động rồi làm tròn ở cuối sẽ trôi vài đồng lẻ, và hai lần
+mở tool có thể ra hai con số khác nhau ở hàng đơn vị. Tiền không phải đại lượng
+đo được — nó phải lặp lại y hệt.
+
+Hãng không có ô tồn nào hiện `—`, không phải `0 tỷ`. Đây là cùng một phân biệt
+giữa ô trống và số 0 mà phần tồn kho giữ ở mọi chỗ. Số rút gọn về tỷ hoặc triệu
+cho vừa ô; rê chuột lên nó để đọc số đầy đủ.
+
+**`Giá NK (VND)` là cột công thức trong Excel.** Tool đọc giá trị đã tính. Lưu
+file mà Excel chưa tính lại thì tiền là con số cũ — và khác với sai lệch số
+lượng tồn, sai lệch tiền không nhìn ra được bằng mắt.
 
 ## Phím tắt
 
@@ -326,7 +376,7 @@ chất của một thiết lập trợ năng.
 
 ## Chỉnh hình học khung
 
-Nút ở **cuối trang**, bên phải thanh điều hướng sáu khung. Bấm bung lên sáu
+Nút ở **cuối trang**, bên phải thanh điều hướng bốn khung. Bấm bung lên sáu
 thanh trượt và một công tắc:
 
 | Thanh | Đổi gì |
@@ -636,7 +686,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**388 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**398 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -645,14 +695,14 @@ python -m unittest discover -s tests
 | File | Số test | Nội dung |
 |---|---|---|
 | `test_giao_dien.py` | 47 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
-| `test_tong_quan.py` | 25 | Ba nhóm chỉ số, hai endpoint mới, chỉ đọc |
+| `test_tong_quan.py` | 27 | Ba nhóm chỉ số, giá trị tồn theo hãng, chỉ đọc |
 | `test_clone.py` | 34 | Phát hiện sự kiện model, tham số dòng 2, vòng đời SKU, chống trôi cấu trúc cột |
 | `test_clone_savepoint.py` | 4 | Clone hỏng giữa chừng: dữ liệu quay về, lần chạy vẫn ghi FAILED kèm lý do thật |
 | `test_cot_phan_quyen.py` | 14 | Dò khối phân quyền, nhãn extra duy nhất, bất biến không mất cột |
 | `test_cot_theo_doi.py` | 6 | Bảy cột theo dõi, năm cột lõi mới, coerce |
 | `test_db_migrate.py` | 17 | Nâng cấp v1→v2→v3: xoá cell_changes, điền cột từ extra, thêm cột/bảng tồn kho, VACUUM chỉ ở v1→v2, chạy lại được |
-| `test_ton_kho.py` | 17 | Ba cột tồn kho, nhóm cột, không tính vào theo dõi/bắt buộc, đọc từ Excel |
-| `test_stock_api.py` | 16 | Danh sách tồn kho, lịch sử `stock_changes` một SKU, tổng hợp cho Tổng quan |
+| `test_ton_kho.py` | 20 | Ba cột tồn kho, nhóm cột, không tính vào theo dõi, sắp xếp theo hãng |
+| `test_stock_api.py` | 21 | Danh sách tồn kho, lịch sử một SKU, tổng hợp, giá trị tồn bằng tiền |
 | `test_tra_nhieu_ma.py` | 20 | Tra danh sách mã, mã không có, mã lặp, giới hạn 500 |
 | `test_mau_sac.py` | 15 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định |
 | `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
@@ -664,7 +714,7 @@ python -m unittest discover -s tests
 | `test_ui_settings.py` | 23 | Khoá ui.*, kiểm tra hợp lệ, đọc/ghi, hai endpoint |
 | `test_desktop.py` | 54 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main() |
 
-**128 test giao diện** chạy trên DOM giả lập:
+**145 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
@@ -746,14 +796,14 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history · stock
 │       ├── services/      ← api · storage · format · màu hãng
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 128 test Vitest
+│       └── test/          ← 145 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← cơ sở dữ liệu và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
 │   └── superpowers/specs/ ← tài liệu thiết kế
-└── tests/                 ← 388 test Python
+└── tests/                 ← 398 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build
