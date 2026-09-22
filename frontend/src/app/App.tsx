@@ -5,10 +5,9 @@ import { Boundary } from '@/components/Boundary'
 import { ErrorState, Spinner } from '@/components/Bits'
 import { ToastRegion } from '@/components/Toasts'
 import { Backdrop } from '@/components/Backdrop'
-import { clampSlot, Drum, type Face, type Slot } from '@/cockpit/Drum'
+import { Drum, type Face, type FaceId } from '@/cockpit/Drum'
 import { OverviewPanel } from '@/features/overview/OverviewPanel'
-import { MissingPricePanel } from '@/features/issues/MissingPricePanel'
-import { DuplicatesPanel } from '@/features/issues/DuplicatesPanel'
+import { IssueSheet, type IssueKind } from '@/features/issues/IssueSheet'
 import { ResultsPanel } from '@/features/search/ResultsPanel'
 import { LookupPanel } from '@/features/search/LookupPanel'
 import { useLookup } from '@/features/search/useLookup'
@@ -46,18 +45,19 @@ function Cockpit() {
       : { models: lk.codes })
   }, [xp, tickLookup, lk.codes])
   const [multi, setMulti] = useState(false)
-  const [at, setAt] = useState<Slot>(0)
+  const [at, setAt] = useState<FaceId>('overview')
   const [openSku, setOpenSku] = useState<number | null>(null)
+  const [issue, setIssue] = useState<IssueKind | null>(null)
   const wasActive = useRef(false)
 
-  const spin = useCallback((slot: Slot) => setAt(clampSlot(slot)), [])
+  const spin = useCallback((id: FaceId) => setAt(id), [])
 
   // Trống tự xoay theo việc đang làm: bắt đầu tìm thì sang Kết quả, xoá hết
   // thì về Tổng quan. Người dùng không phải coi việc xoay là một bước riêng.
   useEffect(() => {
     if (multi) return
-    if (s.active && !wasActive.current) setAt(1)
-    if (!s.active && wasActive.current) setAt(0)
+    if (s.active && !wasActive.current) setAt('results')
+    if (!s.active && wasActive.current) setAt('overview')
     wasActive.current = s.active
   }, [s.active, multi])
 
@@ -65,29 +65,25 @@ function Cockpit() {
   // không còn số đếm cũ nằm lại trên thanh điều hướng.
   const toggleMulti = useCallback((on: boolean) => {
     setMulti(on)
-    setAt(on ? 1 : 0)
+    setAt(on ? 'results' : 'overview')
     if (on) s.setQuery('')
     else lk.clear()
   }, [s, lk])
 
-  const runLookup = useCallback(() => { setAt(1); void lk.run() }, [lk])
+  const runLookup = useCallback(() => { setAt('results'); void lk.run() }, [lk])
 
   // Nút Xoá trong panel kết quả. Xoá xong thì về Tổng quan, vì khung Kết quả
   // rỗng không còn gì để nhìn.
   const clearResults = useCallback(() => {
     if (multi) lk.clear()
     else s.reset()
-    setAt(0)
+    setAt('overview')
   }, [multi, lk, s])
 
   const faces: Face[] = [
-    { slot: -2, label: 'Trùng mã', count: overview?.duplicates.count ?? 0, tone: 'err',
-      node: <DuplicatesPanel /> },
-    { slot: -1, label: 'Thiếu giá', count: overview?.missing_price.count ?? 0, tone: 'warn',
-      node: <MissingPricePanel onOpen={setOpenSku} /> },
-    { slot: 0, label: 'Tổng quan',
-      node: <OverviewPanel onGo={spin} /> },
-    { slot: 1,
+    { id: 'overview', label: 'Tổng quan',
+      node: <OverviewPanel onOpenIssue={setIssue} /> },
+    { id: 'results',
       label: multi ? 'Nhiều mã' : 'Kết quả',
       count: multi ? (lk.result?.items.length ?? lk.codes.length) : s.total,
       node: multi ? (
@@ -104,9 +100,9 @@ function Cockpit() {
           onExport={exportSearch} tick={tickSearch}
         />
       ) },
-    { slot: 2, label: 'Lịch sử',
+    { id: 'history', label: 'Lịch sử',
       node: <HistoryPanel /> },
-    { slot: 3, label: 'Tồn kho', count: overview?.stock?.skus ?? 0,
+    { id: 'stock', label: 'Tồn kho', count: overview?.stock?.skus ?? 0,
       node: <StockPanel onOpen={setOpenSku} /> },
   ]
 
@@ -141,6 +137,9 @@ function Cockpit() {
       {openSku !== null && meta && (
         <ProductCard meta={meta} skuId={openSku} onClose={() => setOpenSku(null)} />
       )}
+
+      {issue && <IssueSheet kind={issue} onOpen={setOpenSku}
+                            onClose={() => setIssue(null)} />}
 
       <ExportDialog x={xp} />
     </>

@@ -4,10 +4,11 @@ import { Spinner } from '@/components/Bits'
 import { brandVar } from '@/services/brands'
 import { count, pct, when } from '@/services/format'
 import { runSummary } from '@/services/runStatus'
-import type { Slot } from '@/cockpit/Drum'
 import './overview.css'
 
-export function OverviewPanel({ onGo }: { onGo: (s: Slot) => void }) {
+export function OverviewPanel({ onOpenIssue }: {
+  onOpenIssue: (kind: 'price' | 'dup') => void
+}) {
   const { overview } = useApp()
 
   if (!overview) {
@@ -56,7 +57,7 @@ export function OverviewPanel({ onGo }: { onGo: (s: Slot) => void }) {
           <div className="oalerts">
             <button
               type="button" className="acard" style={{ ['--ac' as string]: 'var(--warn)' }}
-              onClick={() => onGo(-1)}
+              onClick={() => onOpenIssue('price')}
             >
               <span className="acard__v mono">{count(miss.count)}</span>
               <span className="acard__b">
@@ -73,7 +74,7 @@ export function OverviewPanel({ onGo }: { onGo: (s: Slot) => void }) {
 
             <button
               type="button" className="acard" style={{ ['--ac' as string]: 'var(--err)' }}
-              onClick={() => onGo(-2)}
+              onClick={() => onOpenIssue('dup')}
             >
               <span className="acard__v mono">{count(dup.count)}</span>
               <span className="acard__b">

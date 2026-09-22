@@ -22,8 +22,14 @@ const panel = (name: RegExp) =>
   screen.getByRole('heading', { name }).closest('.panel') as HTMLElement
 const nav = (name: RegExp) => screen.getByRole('button', { name })
 
+/** Hai cảnh báo không còn là mặt trống: mở chúng bằng thẻ trong Tổng quan. */
+async function moIssue(user: ReturnType<typeof userEvent.setup>, card: RegExp) {
+  await user.click(screen.getByRole('button', { name: card }))
+  return screen.findByRole('dialog')
+}
+
 describe('Khởi động', () => {
-  it('nạp bốn nguồn dữ liệu và dựng đủ sáu khung', async () => {
+  it('nạp bốn nguồn dữ liệu và dựng đủ bốn khung', async () => {
     await boot()
     // `runs` KHÔNG nằm trong nhóm boot. Trước đây nó bị gọi chỉ để đếm số lần
     // chạy cho cái nhãn ở thanh đáy — một round-trip cho một con số mà bản
@@ -32,9 +38,12 @@ describe('Khởi động', () => {
       expect(srv.names()).toContain(n)
     }
     expect(srv.names()).not.toContain('runs')
-    for (const t of [/Tổng quan/, /Thiếu Giá List/, /Trùng mã/, /Kết quả/, /Lịch sử clone/, /Tồn kho/]) {
+    for (const t of [/Tổng quan/, /Kết quả/, /Lịch sử clone/, /Tồn kho/]) {
       expect(screen.getByRole('heading', { name: t })).toBeInTheDocument()
     }
+    // Hai cảnh báo không còn là mặt trống.
+    expect(screen.queryByRole('heading', { name: /Thiếu Giá List/ })).toBeNull()
+    expect(screen.queryByRole('heading', { name: /^Trùng mã$/ })).toBeNull()
   })
 
   it('mở lên là ở khung Tổng quan', async () => {
@@ -61,27 +70,27 @@ describe('Xoay trống', () => {
   it('phím mũi tên xoay được cả hai chiều', async () => {
     const user = await boot()
     document.body.focus()
-    await user.keyboard('{ArrowLeft}')
-    expect(nav(/^Thiếu giá/)).toHaveAttribute('aria-current', 'true')
-    await user.keyboard('{ArrowLeft}')
-    expect(nav(/^Trùng mã/)).toHaveAttribute('aria-current', 'true')
-    await user.keyboard('{ArrowRight}{ArrowRight}')
+    await user.keyboard('{ArrowRight}')
+    expect(nav(/^Kết quả/)).toHaveAttribute('aria-current', 'true')
+    await user.keyboard('{ArrowRight}')
+    expect(nav(/^Lịch sử/)).toHaveAttribute('aria-current', 'true')
+    await user.keyboard('{ArrowLeft}{ArrowLeft}')
     expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
   })
 
-  it('không xoay quá hai nấc trái, ba nấc phải', async () => {
+  it('không xoay ra ngoài dãy bốn mặt', async () => {
     const user = await boot()
     document.body.focus()
-    await user.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}')
-    expect(nav(/^Trùng mã/)).toHaveAttribute('aria-current', 'true')
-    await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}')
+    await user.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}')
+    expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
+    await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}')
     expect(nav(/^Tồn kho/)).toHaveAttribute('aria-current', 'true')
   })
 
-  it('mặt cách từ ba nấc trở lên bị ẩn, để ANG lớn không làm nó ló ra', async () => {
-    const user = await boot()
-    await user.click(nav(/^Tồn kho/))
-    expect(faceOf(/Trùng mã/)).toHaveAttribute('data-far', '1')
+  it('bốn mặt thì không mặt nào bị ẩn, kể cả mặt xa nhất', async () => {
+    // Ngưỡng mờ cũ `dist >= 3` sẽ nuốt mất Tồn kho khi đứng ở Tổng quan.
+    await boot()
+    expect(faceOf(/Tồn kho/)).toHaveAttribute('data-far', '0')
     expect(faceOf(/Lịch sử clone/)).toHaveAttribute('data-far', '0')
   })
 
@@ -92,14 +101,19 @@ describe('Xoay trống', () => {
     expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
   })
 
-  it('bấm thẻ cảnh báo xoay sang đúng khung', async () => {
+  it('bấm thẻ cảnh báo mở lớp nổi, trống KHÔNG xoay', async () => {
     const user = await boot()
-    await user.click(screen.getByRole('button', { name: /Chưa có Giá List/ }))
-    expect(nav(/^Thiếu giá/)).toHaveAttribute('aria-current', 'true')
+    const box = await moIssue(user, /Chưa có Giá List/)
+    expect(box).toHaveAttribute('aria-label', 'Thiếu Giá List')
+    // Lớp nổi không đụng tới trống: Tổng quan vẫn là khung đang mở.
+    expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
+  })
 
-    await user.click(nav(/^Tổng quan$/))
-    await user.click(screen.getByRole('button', { name: /Dòng Excel trùng mã/ }))
-    expect(nav(/^Trùng mã/)).toHaveAttribute('aria-current', 'true')
+  it('Esc đóng lớp nổi', async () => {
+    const user = await boot()
+    await moIssue(user, /Dòng Excel trùng mã/)
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
   it('gõ tìm kiếm thì tự xoay sang Kết quả, xoá thì tự về Tổng quan', async () => {
@@ -241,11 +255,11 @@ describe('Card chi tiết', () => {
     expect(within(card).getByText('chưa có')).toBeInTheDocument()
   })
 
-  it('mở được từ khung Thiếu giá', async () => {
+  it('mở được từ lớp nổi Thiếu giá', async () => {
     const user = await boot()
-    await user.click(nav(/^Thiếu giá/))
-    await user.click(await within(panel(/Thiếu Giá List/)).findByText('BA9S-XG220'))
-    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    const box = await moIssue(user, /Chưa có Giá List/)
+    await user.click(await within(box).findByText('BA9S-XG220'))
+    expect(await screen.findByLabelText(/Chi tiết/)).toBeInTheDocument()
   })
 
   it('mở rộng thì nhóm Tồn kho hiện ba ô và lịch sử tồn kho', async () => {
@@ -326,11 +340,10 @@ describe('Clone', () => {
   })
 })
 
-describe('Hai khung cần xử lý', () => {
+describe('Hai lớp nổi cần xử lý', () => {
   it('Thiếu giá liệt kê SKU và giải thích số dồn vào đâu', async () => {
     const user = await boot()
-    await user.click(nav(/^Thiếu giá/))
-    const p = panel(/Thiếu Giá List/)
+    const p = await moIssue(user, /Chưa có Giá List/)
     expect(await within(p).findByText('SOLARPACK1P7.5KW')).toBeInTheDocument()
     expect(within(p).getByText(/118 trong số 124 là Shizuma/)).toBeInTheDocument()
     expect(within(p).getByText(/Hao Phuong thiếu cả 5 trên 5/)).toBeInTheDocument()
@@ -338,8 +351,7 @@ describe('Hai khung cần xử lý', () => {
 
   it('Trùng mã hiện số dòng Excel và nói rõ ai phải sửa', async () => {
     const user = await boot()
-    await user.click(nav(/^Trùng mã/))
-    const p = panel(/Trùng mã/)
+    const p = await moIssue(user, /Dòng Excel trùng mã/)
     expect(await within(p).findByText('dòng 1204')).toBeInTheDocument()
     expect(within(p).getByText('dòng 1198')).toBeInTheDocument()
     expect(within(p).getByText(/cần sửa trong Excel/)).toBeInTheDocument()
@@ -670,12 +682,12 @@ describe('Bung khung ra full-bleed', () => {
     expect(blown()).toBe(true)
   })
 
-  it('bung xong thì năm mặt kia thành inert, mặt trước thì không', async () => {
+  it('bung xong thì ba mặt kia thành inert, mặt trước thì không', async () => {
     const user = await boot()
     await user.click(nav(/^Tổng quan$/))
 
     expect(faceOf(/Tổng quan/)).not.toHaveAttribute('inert')
-    for (const t of [/Thiếu Giá List/, /Trùng mã/, /Kết quả/, /Lịch sử clone/, /Tồn kho/]) {
+    for (const t of [/Kết quả/, /Lịch sử clone/, /Tồn kho/]) {
       expect(faceOf(t)).toHaveAttribute('inert')
     }
   })
@@ -684,7 +696,7 @@ describe('Bung khung ra full-bleed', () => {
     const user = await boot()
     await user.click(nav(/^Tổng quan$/))
     await user.click(nav(/^Tổng quan$/))
-    for (const t of [/Tổng quan/, /Thiếu Giá List/, /Lịch sử clone/]) {
+    for (const t of [/Tổng quan/, /Kết quả/, /Lịch sử clone/]) {
       expect(faceOf(t)).not.toHaveAttribute('inert')
     }
   })
