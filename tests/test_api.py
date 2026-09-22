@@ -93,14 +93,15 @@ class TestApi(unittest.TestCase):
     def test_status_dem_dung(self):
         s = self.call("status")
         self.assertEqual(s["total"], 2)
-        self.assertEqual(s["gone"], 0)
         self.assertNotIn("present", s)
+        self.assertNotIn("gone", s)
 
     def test_status_total_khong_tinh_sku_da_roi(self):
         make_workbook(self.xlsx, [sku("ABC-100", **{"Giá List": 1000})])
         clone.run(self.conn, str(self.xlsx), trigger="test")
         s = self.call("status")
-        self.assertEqual((s["total"], s["gone"]), (1, 1))
+        self.assertEqual(s["total"], 1)
+        self.assertNotIn("gone", s)
 
     def test_product_cua_sku_da_roi_tra_400(self):
         gone_id = self.conn.execute(

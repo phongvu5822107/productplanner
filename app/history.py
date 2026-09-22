@@ -105,7 +105,7 @@ def value_at(conn, model_norm, column_key, run_id):
 
 def stats(conn):
     row = conn.execute(
-        "SELECT COUNT(*) total, SUM(is_present) present FROM products").fetchone()
+        "SELECT SUM(is_present) present FROM products").fetchone()
     last = conn.execute(
         "SELECT * FROM sync_runs WHERE status IN ('OK','SKIPPED') "
         "ORDER BY run_id DESC LIMIT 1").fetchone()
@@ -115,7 +115,6 @@ def stats(conn):
     # không còn tra cứu được nên cũng không được tính vào đó.
     return {
         "total": row["present"] or 0,
-        "gone": (row["total"] or 0) - (row["present"] or 0),
         "last_run": dict(last) if last else None,
         "needs_review": review["c"],
     }

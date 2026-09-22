@@ -1121,7 +1121,7 @@ git add README.md web
 git commit -m "README: changelog bốn loại sự kiện, bảy cột theo dõi, nâng cấp DB"
 ```
 
-- [ ] **Step 4: Bàn giao cho người dùng** (không tự làm)
+- [x] **Step 4: Bàn giao cho người dùng** (không tự làm)
 
 1. Sao lưu `data/productplanner.db`.
 2. Mở app một lần → nâng cấp chạy, DB co từ ~133 MB xuống vài MB.

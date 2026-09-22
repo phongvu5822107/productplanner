@@ -160,8 +160,7 @@ def duplicates(conn):
 def build(conn):
     run = latest_run(conn)
     totals = conn.execute("""
-        SELECT SUM(CASE WHEN is_present=1 THEN 1 ELSE 0 END) AS total,
-               SUM(CASE WHEN is_present=0 THEN 1 ELSE 0 END) AS gone
+        SELECT SUM(CASE WHEN is_present=1 THEN 1 ELSE 0 END) AS total
         FROM products
     """).fetchone()
 
@@ -169,7 +168,6 @@ def build(conn):
     return {
         "totals": {
             "total": totals["total"] or 0,     # SKU đang có
-            "gone": totals["gone"] or 0,
         },
         "brands": brands(conn),
         "latest_run": run,

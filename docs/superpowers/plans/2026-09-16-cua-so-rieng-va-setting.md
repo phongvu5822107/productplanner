@@ -1997,7 +1997,7 @@ git add README.md web
 git commit -m "README: cửa sổ riêng, setting trong DB, cổng cố định"
 ```
 
-- [ ] **Step 4: Gửi người dùng checklist Windows** (không tự tick)
+- [x] **Step 4: Gửi người dùng checklist Windows** (không tự tick)
 
 1. `pip install -r requirements.txt` trong thư mục `productplanner`.
 2. Double-click `.pyw` → cửa sổ riêng, không mở tab trình duyệt.

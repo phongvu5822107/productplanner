@@ -41,7 +41,7 @@ export const run: Run = {
   cells_changed: 326, stock_changed: 12, note: null, error: null,
 }
 
-export const status: Status = { total: 1598, gone: 0, last_run: run, needs_review: 0 }
+export const status: Status = { total: 1598, last_run: run, needs_review: 0 }
 
 export const facets: Facets = {
   brand: [
@@ -53,7 +53,7 @@ export const facets: Facets = {
 }
 
 export const overview: Overview = {
-  totals: { total: 1598, gone: 0 },
+  totals: { total: 1598 },
   brands: [
     { brand: 'Tengen', total: 1270 },
     { brand: 'Shizuma', total: 247 },

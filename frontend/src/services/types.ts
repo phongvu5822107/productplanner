@@ -40,7 +40,6 @@ export interface Run {
 export interface Status {
   /** Số SKU đang có trong Excel. SKU đã rời không tính. */
   total: number
-  gone: number
   last_run: Run | null
   needs_review: number
 }
@@ -134,13 +133,6 @@ export interface RunDetail {
   schema: SchemaRow[]
 }
 
-export interface SeriesCount {
-  series: string
-  total: number
-  present: number
-  gone: number
-}
-
 /** Số SKU đang có của một hãng. */
 export interface BrandCount {
   brand: string
@@ -220,8 +212,8 @@ export interface Duplicates {
 }
 
 export interface Overview {
-  /** total = SKU đang có; gone = đã rời Excel, không tra cứu được. */
-  totals: { total: number; gone: number }
+  /** total = SKU đang có. SKU đã rời Excel không được tính vào. */
+  totals: { total: number }
   brands: BrandCount[]
   latest_run: Run | null
   recent_changes: Change[]

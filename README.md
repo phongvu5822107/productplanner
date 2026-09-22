@@ -35,8 +35,8 @@ Nếu cần xem lỗi, chạy bản có console: `python chay.py` — cùng cử
 console và DevTools (F12).
 
 Clone bằng nút **Clone ngay** ở cuối hàng tiêu đề trên cùng. Nó gọi đúng hàm
-mà `clone_daily.py` gọi. **Đây là cách đang dùng — clone tự động hiện đang
-tắt.**
+mà `clone_daily.py` gọi. **Không có clone tự động** — mọi lần clone đều do
+bạn bấm nút hoặc tự chạy script.
 
 ### Hai đường clone ghi nhật ký ở hai chỗ khác nhau
 
@@ -48,33 +48,26 @@ Chỗ dễ nhầm nhất của tool. Đọc kỹ một lần rồi khỏi mất 
 | `scripts/clone_daily.py` | có | có |
 
 `clone.log` chỉ do `clone_daily.py` ghi — `app/db.py` định nghĩa `LOG_PATH`,
-nhưng `api.clone_now()` không hề đụng tới nó. Nên khi clone tự động tắt,
-`clone.log` đứng yên ở ngày cuối cùng cron chạy, **và điều đó không có nghĩa
-là không ai clone.**
+nhưng `api.clone_now()` không hề đụng tới nó. Nên nếu bạn chỉ bấm nút,
+`clone.log` đứng yên ở lần cuối chạy script, **và điều đó không có nghĩa là
+không ai clone.**
 
-Nguồn sự thật về mọi lần chạy — thủ công lẫn tự động, thành công lẫn thất bại
-— là bảng `sync_runs`. Xem ở khung **Lịch sử**.
+Nguồn sự thật về mọi lần chạy — bấm nút lẫn chạy script, thành công lẫn thất
+bại — là bảng `sync_runs`. Xem ở khung **Lịch sử**.
 
 ---
 
-## Bật lại clone tự động
+## Clone bằng script
 
-Hiện đang tắt. Muốn bật thì trỏ cron hoặc Task Scheduler vào file này:
+Ngoài nút **Clone ngay**, có một script chạy được từ dòng lệnh:
 
 ```
-scripts/clone_daily.py
+python scripts/clone_daily.py
 ```
 
 Không tham số. Nó đọc đường dẫn Excel từ `settings` trong DB, chạy một lần
-clone, ghi kết quả vào `data/clone.log` rồi thoát.
-
-```
-"C:\Path\To\pythonw.exe" "C:\Users\user\Desktop\Product Agentic\productplanner\scripts\clone_daily.py"
-```
-
-Dùng `pythonw.exe` thay `python.exe` để không nháy cửa sổ đen. Chạy từ thư mục
-nào cũng được — script tự xác định đường dẫn gốc. Nhật ký tự cắt bớt khi vượt
-512KB.
+clone, ghi kết quả vào `data/clone.log` rồi thoát. Chạy từ thư mục nào cũng
+được — script tự xác định đường dẫn gốc. Nhật ký tự cắt bớt khi vượt 512KB.
 
 **Mã thoát:**
 
@@ -83,8 +76,6 @@ nào cũng được — script tự xác định đường dẫn gốc. Nhật k
 | `0` | Clone xong, hoặc file không đổi nên bỏ qua |
 | `1` | Cấu trúc cột đã đổi — không ghi gì, cần xem lại |
 | `2` | Lỗi: không tìm thấy file, chưa cấu hình đường dẫn, hoặc đọc hỏng |
-
-Muốn cron báo động khi có vấn đề thì bắt mã thoát khác `0`.
 
 ---
 
@@ -542,7 +533,7 @@ và sẽ coi toàn bộ danh mục là mới toanh. Dừng lại và hỏi là h
 | Thứ | Chỗ |
 |---|---|
 | Cơ sở dữ liệu | `data/productplanner.db` |
-| Nhật ký clone tự động | `data/clone.log` |
+| Nhật ký khi clone bằng script | `data/clone.log` |
 | Dữ liệu bản cũ (v1) | `data/productplanner.old.db` |
 
 **Sao lưu:** copy `data/productplanner.db` đi chỗ khác. **Khôi phục:** chép trở lại.
@@ -614,8 +605,6 @@ Con số hiện tại không chép cứng vào tài liệu này. Chúng nằm �
   trong Excel; thẻ hãng ở Tổng quan và các ô lọc cũng vậy.
 - **Lần clone gần nhất** — ba chỗ: cuối hàng lọc, dải dưới cùng khung Tổng
   quan, và khung Lịch sử.
-- **Bao nhiêu SKU đã rời đi** — không hiện thành một con số ở đâu cả. API
-  `status` có trả `gone`, nhưng giao diện chưa dùng tới.
 
 ---
 
@@ -747,7 +736,7 @@ productplanner/
 │   ├── desktop.py         ← điểm vào: cửa sổ, một app
 │   └── server.py          ← HTTP server localhost
 ├── scripts/
-│   └── clone_daily.py     ← cron / Task Scheduler gọi file này
+│   └── clone_daily.py     ← clone từ dòng lệnh, không cần mở app
 ├── frontend/              ← NGUỒN React, cần Node để build
 │   ├── public/bg/         ← video và ảnh nền, build copy sang web/bg/
 │   └── src/
