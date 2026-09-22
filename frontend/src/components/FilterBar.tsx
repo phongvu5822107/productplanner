@@ -32,12 +32,10 @@ interface Props {
   /** Khoá sắp xếp. Chuỗi thì lấy nhãn từ meta; object thì dùng nhãn cho sẵn
    *  (cột tồn kho không có trong meta.columns dưới tên người dùng hiểu). */
   sortKeys: (string | SortOpt)[]
-  /** Ô lọc chữ của khung Tồn kho, đứng đầu hàng. */
-  children?: React.ReactNode
 }
 
 export function FilterBar({
-  filters, onPatch, order, direction, onSort, sortKeys, children,
+  filters, onPatch, order, direction, onSort, sortKeys,
 }: Props) {
   const { meta, facets } = useApp()
   const label = (k: string) =>
@@ -47,8 +45,6 @@ export function FilterBar({
 
   return (
     <div className="filters">
-      {children}
-
       <select className="fsel" aria-label="Lọc theo hãng"
               value={filters.brand ?? ''} onChange={(e) => onPatch({ brand: e.target.value })}>
         <option value="">Mọi hãng</option>

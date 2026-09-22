@@ -1,14 +1,28 @@
-/* Hàng lọc, nằm TRONG lưới bento của hàng tiêu đề panel.
- *
- *  `display: contents` là điểm mấu chốt: nó gỡ chính `.filters` ra khỏi luồng
- *  bố cục, nên năm ô chọn trở thành ô TRỰC TIẾP của lưới `.panel__hd` thay vì
- *  nằm gọn trong một ô. Không có nó thì cả năm ô chen nhau trong một cột và
- *  mọi thứ về "chia đều" mất nghĩa.
+/* Hàng lọc: MỘT hàng riêng dưới tiêu đề, năm cột bằng nhau.
  *
  *  Ô lọc KHÔNG đặt `max-width`: bề ngang do lưới cấp, không do nội dung. Đó
- *  chính là thứ làm hàng lọc cũ lệch — "Mọi hãng" hẹp còn "Ô trống: bỏ qua"
- *  rộng, và hàng cuối bỏ lại một lỗ hổng. */
-.filters { display: contents; }
+ *  chính là thứ làm bản flex-wrap lệch — "Mọi hãng" hẹp còn "Ô trống: bỏ qua"
+ *  rộng, và hàng cuối bỏ lại một lỗ hổng.
+ *
+ *  Panel hẹp thì BỚT CỘT chứ không bóp ô: năm ô ~120px mỗi ô thì "Ô trống:
+ *  bỏ qua" chỉ còn ba chữ đầu. Đo bằng container query trên `.panel` chứ
+ *  không phải cửa sổ — panel bung full-bleed và panel trong trống 3D rộng
+ *  khác hẳn nhau. */
+.filters {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* Ô CUỐI CỦA HÀNG DỞ KÉO TỚI MÉP. Ở ba hay hai cột thì năm ô để lại một chỗ
+   trống; `auto / -1` cho ô cuối kết thúc ở vạch cuối cùng nên lưới luôn kín. */
+.filters > :last-child { grid-column: auto / -1; }
+
+@container panel (max-width: 700px) {
+  .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container panel (max-width: 480px) {
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .fsel {
   width: 100%; min-width: 0;
   height: 29px; padding: 0 24px 0 10px;

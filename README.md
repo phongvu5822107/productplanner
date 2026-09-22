@@ -95,29 +95,30 @@ gì trong `Drum.tsx`.
 
 **Ô tìm kiếm nằm ngoài trống**, cố định trên cùng, dùng được ở mọi vị trí xoay.
 
-**Hàng tiêu đề panel là một lưới bento năm cột**, mỗi ô bằng nhau. Bộ lọc
-sống ở đây, mỗi khung một bộ với state riêng: hãng · nhóm · series · ô trống ·
-sắp xếp.
+**Khung tiêu đề panel xếp hai hàng.** Hàng trên là tiêu đề, số đếm, dòng phụ,
+rồi điều khiển phụ đẩy sát mép phải. Hàng dưới là **đúng năm ô lọc, chia đều
+hết bề ngang** — hãng · nhóm · series · ô trống · sắp xếp, mỗi khung một bộ
+với state riêng.
 
 ```
-Kết quả:   [ tiêu đề 179 ][ Hãng ][ Nhóm ][ Series ]
-           [ Ô trống ][ Sắp ][ Xuất ][    Xoá     ]
+Kết quả:   Kết quả 179  khớp "TGM1N"          [Xuất 2] [Xoá]
+           [  Hãng  ][  Nhóm  ][ Series ][ Ô trống ][  Sắp  ]
 
-Tồn kho:   [ tiêu đề 571 ][  Lọc theo model hoặc tên  ]
-           [ Hãng ][ Nhóm ][ Series ][ Ô trống ][ Sắp ]
+Tồn kho:   Tồn kho 571  571 SKU có hàng…  [Lọc theo model…]
+           [  Hãng  ][  Nhóm  ][ Series ][ Ô trống ][  Sắp  ]
 ```
 
-Ô lọc **không có bề ngang riêng** — lưới cấp cho chúng. Bản trước để chúng co
-theo nội dung, nên "Mọi hãng" hẹp còn "Ô trống: bỏ qua" rộng, và hàng cuối bỏ
-lại một lỗ hổng lệch hẳn sang phải.
+**Tiêu đề KHÔNG chung lưới với ô lọc.** Bản trước để chung: tiêu đề chiếm hai
+cột nên năm ô lọc bị cắt thành 3 + 2, và ở mọi bề rộng từ 710px trở lên bố cục
+trông lệch. Tách ra thì hàng lọc có trọn năm cột cho đúng năm ô.
 
-**Ô cuối của hàng dở luôn kéo tới mép.** Số ô đổi theo trạng thái — nút Xuất
-và Xoá hiện rồi biến mất — nên không thể chép cứng vị trí nào; một luật
-`grid-column: auto / -1` trên ô cuối giữ lưới kín ở mọi trạng thái.
+Ô lọc **không có bề ngang riêng** — lưới cấp cho chúng. Bản flex-wrap trước đó
+để chúng co theo nội dung, nên "Mọi hãng" hẹp còn "Ô trống: bỏ qua" rộng.
 
 Panel hẹp thì **bớt cột chứ không bóp ô**: dưới 700px còn ba cột, dưới 480px
-còn hai. Đo theo bề rộng PANEL chứ không phải cửa sổ, vì panel bung full-bleed
-và panel trong trống 3D rộng khác hẳn nhau. Đặt bộ lọc ở Kết quả không đụng tới Tồn kho và
+còn hai, và ô cuối của hàng dở kéo tới mép nên không để lại lỗ hổng. Đo theo
+bề rộng PANEL chứ không phải cửa sổ, vì panel bung full-bleed và panel trong
+trống 3D rộng khác hẳn nhau. Đặt bộ lọc ở Kết quả không đụng tới Tồn kho và
 ngược lại. Bốn ô lọc giống nhau ở hai khung vì chúng lọc trên cùng bảng
 `products` qua cùng một hàm; chỉ ô sắp xếp là khác — Kết quả sắp theo giá,
 Tồn kho sắp theo lượng tồn.

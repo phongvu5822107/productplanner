@@ -345,10 +345,15 @@ class TestTrongXoay(unittest.TestCase):
         drum = read(SRC / "cockpit" / "drum.css")
         fbar = read(SRC / "components" / "filterbar.css")
 
-        # 1. `.filters` phải trong suốt về bố cục, nếu không năm ô lọc chen
-        #    nhau trong MỘT cột thay vì thành năm ô của lưới.
-        self.assertRegex(fbar, r"\.filters\s*\{\s*display:\s*contents",
-                         "`.filters` không còn display:contents — ô lọc sẽ dồn một cột")
+        # 1. Hàng lọc là lưới NĂM cột riêng, không chung lưới với tiêu đề.
+        #    Để chung thì tiêu đề ăn hai cột và năm ô bị cắt thành 3 + 2 — đúng
+        #    chỗ bố cục lệch ở mọi bề rộng từ 710px trở lên.
+        self.assertRegex(
+            fbar, r"\.filters\s*\{[^}]*grid-template-columns:\s*repeat\(5,",
+            "hàng lọc không còn là lưới năm cột riêng")
+        self.assertRegex(
+            drum, r"\.panel__hd\s*\{[^}]*flex-direction:\s*column",
+            "khung tiêu đề không còn xếp hai hàng — ô lọc lại chung lưới với tiêu đề")
 
         # 2. Ô lọc không được có max-width: bề ngang do lưới cấp. Đây chính là
         #    thứ làm hàng lọc cũ lệch.
@@ -358,7 +363,7 @@ class TestTrongXoay(unittest.TestCase):
 
         # 3. Ô cuối kéo tới vạch cuối. Số ô đổi theo trạng thái (nút Xuất và
         #    Xoá hiện rồi biến mất), nên không thể chép cứng vị trí nào.
-        self.assertRegex(drum, r"\.panel__hd\s*>\s*:last-child\s*\{[^}]*grid-column:\s*auto\s*/\s*-1",
+        self.assertRegex(fbar, r"\.filters\s*>\s*:last-child\s*\{[^}]*grid-column:\s*auto\s*/\s*-1",
                          "ô cuối không kéo tới mép — hàng dở để lại lỗ hổng")
 
     def test_bung_full_bleed_khong_dung_lai_bien_hinh_hoc(self):

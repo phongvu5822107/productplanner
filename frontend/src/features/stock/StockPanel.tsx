@@ -94,17 +94,15 @@ export function StockPanel({ onOpen }: { onOpen: (sku: number) => void }) {
   return (
     <section className="panel">
       <div className="panel__hd">
-        <div className="panel__ttl">
+        {/* Cùng cấu trúc với khung Kết quả: hàng trên là tiêu đề cộng điều
+            khiển phụ, hàng dưới đúng năm ô lọc. Ô lọc chữ đứng ở chỗ hai nút
+            Xuất/Xoá đứng bên Kết quả. */}
+        <div className="panel__top">
           <h2 className="panel__t">Tồn kho</h2>
           <span className="panel__n">{count(s?.skus ?? 0)}</span>
           <span className="panel__sub">
             {s ? `${count(s.skus)} SKU có hàng · Miền Bắc ${num(s.total_mb)} · Miền Nam ${num(s.total_mn)}` : ''}
           </span>
-        </div>
-        <FilterBar filters={filters} onPatch={patch} order={order}
-                   direction={direction}
-                   onSort={(o, d) => { setOrder(o as StockOrder); setDirection(d) }}
-                   sortKeys={SORT_OPTS}>
           <input
             className="stk__q"
             type="search"
@@ -113,7 +111,11 @@ export function StockPanel({ onOpen }: { onOpen: (sku: number) => void }) {
             placeholder="Lọc theo model hoặc tên"
             aria-label="Lọc tồn kho"
           />
-        </FilterBar>
+        </div>
+        <FilterBar filters={filters} onPatch={patch} order={order}
+                   direction={direction}
+                   onSort={(o, d) => { setOrder(o as StockOrder); setDirection(d) }}
+                   sortKeys={SORT_OPTS} />
       </div>
 
       <div className="panel__bd">

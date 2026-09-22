@@ -34,32 +34,33 @@ export function ResultsPanel({
   return (
     <section className="panel">
       <div className="panel__hd">
-        {/* Tiêu đề là MỘT ô của lưới, chiếm hai cột. Không bọc lại thì ba
-            phần tử con thành ba ô riêng và lưới lệch hẳn. */}
-        <div className="panel__ttl">
+        {/* Hàng trên: tiêu đề và nút. Hàng dưới: NĂM ô lọc, không gì khác.
+            Để tiêu đề chung lưới với ô lọc thì nó ăn mất hai cột và năm ô bị
+            cắt thành 3 + 2 — đúng chỗ bố cục lệch ở mọi bề rộng ≥ 710px. */}
+        <div className="panel__top">
           <h2 className="panel__t">Kết quả</h2>
           <span className="panel__n">{count(total)}</span>
           <span className="panel__sub">{query ? `khớp “${query}”` : 'chưa tìm'}</span>
+          {/* Xoá cả từ khoá lẫn bộ lọc, không chỉ xoá danh sách đang hiện. Xoá
+              mỗi danh sách mà để bộ lọc nguyên thì lần gõ sau vẫn bị nó thu
+              hẹp, và người dùng không hiểu vì sao kết quả thiếu. */}
+          {items.length > 0 && (
+            <button type="button" className="panel__clear" onClick={onExport}
+                    title="Xuất ra file Excel trong outputs/">
+              <DownloadSimple size={13} aria-hidden="true" />
+              Xuất {tick.count > 0 ? count(tick.count) : count(total)}
+            </button>
+          )}
+          {active && (
+            <button type="button" className="panel__clear" onClick={onClear}
+                    title="Xoá từ khoá và mọi bộ lọc">
+              <Broom size={13} aria-hidden="true" />
+              Xoá
+            </button>
+          )}
         </div>
         <FilterBar filters={filters} onPatch={onPatch} order={order}
                    direction={direction} onSort={onSort} sortKeys={SEARCH_SORT} />
-        {/* Xoá cả từ khoá lẫn bộ lọc, không chỉ xoá danh sách đang hiện. Xoá
-            mỗi danh sách mà để bộ lọc nguyên thì lần gõ sau vẫn bị nó thu hẹp,
-            và người dùng không hiểu vì sao kết quả thiếu. */}
-        {items.length > 0 && (
-          <button type="button" className="panel__clear" onClick={onExport}
-                  title="Xuất ra file Excel trong outputs/">
-            <DownloadSimple size={13} aria-hidden="true" />
-            Xuất {tick.count > 0 ? count(tick.count) : count(total)}
-          </button>
-        )}
-        {active && (
-          <button type="button" className="panel__clear" onClick={onClear}
-                  title="Xoá từ khoá và mọi bộ lọc">
-            <Broom size={13} aria-hidden="true" />
-            Xoá
-          </button>
-        )}
       </div>
 
       <div className="panel__bd">
