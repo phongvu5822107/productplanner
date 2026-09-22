@@ -134,12 +134,23 @@ function Cockpit() {
         )}
       </AppShell>
 
+      {/* THỨ TỰ QUAN TRỌNG. Hai lớp nổi dùng chung `.scrim` với cùng z-index,
+          nên cái đứng SAU trong DOM nằm trên. Card mở TỪ TRONG lớp nổi cảnh
+          báo, nên nó phải render sau — đảo lại là bấm một dòng trong danh
+          sách trông như không có gì xảy ra: card mount đúng nhưng nằm dưới
+          màn đục của lớp nổi, và rộng hơn nó nên bị che kín.
+
+          `escLocked` gỡ phím Esc của lớp nổi trong lúc card đang mở. Hai
+          handler cùng gắn capture-phase trên document, `stopPropagation` không
+          chặn được listener kia trên CÙNG một node — một cú Esc sẽ đóng cả
+          hai, và người dùng mất luôn danh sách vừa tra. */}
+      {issue && <IssueSheet kind={issue} onOpen={setOpenSku}
+                            escLocked={openSku !== null}
+                            onClose={() => setIssue(null)} />}
+
       {openSku !== null && meta && (
         <ProductCard meta={meta} skuId={openSku} onClose={() => setOpenSku(null)} />
       )}
-
-      {issue && <IssueSheet kind={issue} onOpen={setOpenSku}
-                            onClose={() => setIssue(null)} />}
 
       <ExportDialog x={xp} />
     </>

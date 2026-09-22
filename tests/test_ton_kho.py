@@ -203,9 +203,6 @@ class TestCloneTonKho(TonKhoCase):
         self.assertEqual(self.stock_rows(r["run_id"]), [])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class TestSapXepTheoHang(unittest.TestCase):
     def setUp(self):
@@ -234,7 +231,24 @@ class TestSapXepTheoHang(unittest.TestCase):
         self.assertEqual([i["brand"] for i in r["items"]],
                          ["Tengen", "Shizuma", "Megmeet"])
 
+    def test_hang_trong_xep_cuoi_o_ca_hai_chieu(self):
+        """Hãng trống là "không biết", không phải "nhỏ nhất". Đứng đầu bảng
+        khi sắp giảm dần sẽ đánh lừa người xem — cùng luật mà ba cột số đã
+        giữ cho ô tồn trống."""
+        make_workbook(self.xlsx, [
+            sku("A-1", brand="Tengen", **{"Miền bắc": 1, "Tổng": 1}),
+            sku("Z-9", brand="", **{"Miền bắc": 9, "Tổng": 9}),
+        ], extra_headers=STOCK_HEADERS)
+        clone.run(self.conn, str(self.xlsx), trigger="test")
+        for chieu in ("asc", "desc"):
+            with self.subTest(chieu=chieu):
+                r = stock.list_stock(self.conn, order="brand", direction=chieu)
+                self.assertIsNone(r["items"][-1]["brand"])
+
     def test_order_la_chuoi_la_thi_ve_total(self):
         """Chống injection: mọi chuỗi lạ rơi về 'total', không ghép vào SQL."""
         r = stock.list_stock(self.conn, order="brand; DROP TABLE products")
         self.assertEqual(r["order"], "total")
+
+if __name__ == "__main__":
+    unittest.main()

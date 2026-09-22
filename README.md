@@ -686,7 +686,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**398 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**399 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -701,7 +701,7 @@ python -m unittest discover -s tests
 | `test_cot_phan_quyen.py` | 14 | Dò khối phân quyền, nhãn extra duy nhất, bất biến không mất cột |
 | `test_cot_theo_doi.py` | 6 | Bảy cột theo dõi, năm cột lõi mới, coerce |
 | `test_db_migrate.py` | 17 | Nâng cấp v1→v2→v3: xoá cell_changes, điền cột từ extra, thêm cột/bảng tồn kho, VACUUM chỉ ở v1→v2, chạy lại được |
-| `test_ton_kho.py` | 20 | Ba cột tồn kho, nhóm cột, không tính vào theo dõi, sắp xếp theo hãng |
+| `test_ton_kho.py` | 21 | Ba cột tồn kho, nhóm cột, không tính vào theo dõi, sắp xếp theo hãng |
 | `test_stock_api.py` | 21 | Danh sách tồn kho, lịch sử một SKU, tổng hợp, giá trị tồn bằng tiền |
 | `test_tra_nhieu_ma.py` | 20 | Tra danh sách mã, mã không có, mã lặp, giới hạn 500 |
 | `test_mau_sac.py` | 15 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định |
@@ -714,7 +714,7 @@ python -m unittest discover -s tests
 | `test_ui_settings.py` | 23 | Khoá ui.*, kiểm tra hợp lệ, đọc/ghi, hai endpoint |
 | `test_desktop.py` | 54 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main() |
 
-**145 test giao diện** chạy trên DOM giả lập:
+**148 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
@@ -796,14 +796,14 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history · stock
 │       ├── services/      ← api · storage · format · màu hãng
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 145 test Vitest
+│       └── test/          ← 148 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← cơ sở dữ liệu và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
 │   └── superpowers/specs/ ← tài liệu thiết kế
-└── tests/                 ← 398 test Python
+└── tests/                 ← 399 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build

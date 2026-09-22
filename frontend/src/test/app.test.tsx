@@ -1194,3 +1194,45 @@ describe('Cột Hãng trong Tồn kho', () => {
     expect(document.querySelector('.stk__s')).toBeNull()
   })
 })
+
+// --- Lớp nổi chồng lớp nổi ------------------------------------------------
+// Mở card SKU TỪ TRONG lớp nổi cảnh báo là đường duy nhất có hai lớp nổi cùng
+// lúc. Cả hai dùng chung `.scrim` z-index 40, nên thứ tự trong DOM là thứ
+// quyết định cái nào nằm trên.
+
+describe('Card mở từ lớp nổi cảnh báo', () => {
+  it('card nằm TRÊN lớp nổi, không bị màn đục của nó che', async () => {
+    const user = await boot()
+    const box = await moIssue(user, /Chưa có Giá List/)
+    await user.click(await within(box).findByText('BA9S-XG220'))
+    await screen.findByLabelText(/Chi tiết/)
+
+    const scrims = [...document.querySelectorAll('.scrim')]
+    expect(scrims).toHaveLength(2)
+    // Hai scrim cùng z-index thì cái sau trong DOM thắng. Card phải là cái sau.
+    expect(scrims[scrims.length - 1].querySelector('.card')).not.toBeNull()
+  })
+
+  it('Esc đóng card thôi, lớp nổi ở lại', async () => {
+    const user = await boot()
+    const box = await moIssue(user, /Chưa có Giá List/)
+    await user.click(await within(box).findByText('BA9S-XG220'))
+    await screen.findByLabelText(/Chi tiết/)
+
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByLabelText(/Chi tiết/)).toBeNull())
+    // Đóng card là quay lại danh sách, không phải bị ném về Tổng quan.
+    expect(screen.getByRole('dialog', { name: 'Thiếu Giá List' })).toBeInTheDocument()
+  })
+})
+
+// --- Lớp nổi khi số đếm bằng 0 -------------------------------------------
+
+describe('Lớp nổi khi không có gì để xử lý', () => {
+  it('trùng mã bằng 0 vẫn mở và nói rõ là không có dòng nào', async () => {
+    srv.setDuplicates({ count: 0, run_id: 9, started_at: null, items: [] })
+    const user = await boot()
+    const box = await moIssue(user, /Dòng Excel trùng mã/)
+    expect(await within(box).findByText(/Không dòng nào bị bỏ qua/)).toBeInTheDocument()
+  })
+})

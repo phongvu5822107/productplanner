@@ -28,10 +28,12 @@ function winner(detail: string | null): string {
   return m ? m[1] : '—'
 }
 
-export function IssueSheet({ kind, onOpen, onClose }: {
+export function IssueSheet({ kind, onOpen, onClose, escLocked = false }: {
   kind: IssueKind
   onOpen: (sku: number) => void
   onClose: () => void
+  /** Card SKU đang mở đè lên: nhường phím Esc cho nó. */
+  escLocked?: boolean
 }) {
   const { overview, dataVersion } = useApp()
   const [items, setItems] = useState<MissingItem[]>([])
@@ -60,13 +62,19 @@ export function IssueSheet({ kind, onOpen, onClose }: {
   useEffect(() => { setLoading(true); void load(0) }, [load, dataVersion])
 
   // Esc đóng. Chặn lan lên trên để nó không đồng thời xoá ô tìm kiếm.
+  //
+  // Đứng im khi card SKU đang mở đè lên. Hai handler cùng gắn capture-phase
+  // trên `document`, và `stopPropagation` KHÔNG chặn listener khác trên cùng
+  // một node — nên không thể nhường bằng cách chặn sự kiện, phải nhường bằng
+  // cách không nghe.
   useEffect(() => {
+    if (escLocked) return
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') { e.stopPropagation(); onClose() }
     }
     document.addEventListener('keydown', onKey, true)
     return () => document.removeEventListener('keydown', onKey, true)
-  }, [onClose])
+  }, [onClose, escLocked])
 
   const onScrim = useCallback((e: React.MouseEvent) => {
     if (e.target === e.currentTarget) onClose()

@@ -19,6 +19,7 @@ export interface FakeServer {
   setRunDetailChanges: (list: unknown[]) => void
   setStock: (items: StockItem[]) => void
   setStockHistory: (list: StockChange[]) => void
+  setDuplicates: (d: typeof fx.duplicates) => void
 }
 
 export function installServer(): FakeServer {
@@ -27,6 +28,7 @@ export function installServer(): FakeServer {
   let items = [...fx.products]
   let clone: Record<string, unknown> = { status: 'OK', run_id: 5 }
   let ui: Record<string, unknown> = {}
+  let dups = fx.duplicates
   let runChanges: unknown[] | null = null
   let stockItems = [...fx.stockPage.items]
   let stockHist = [...fx.stockHistory]
@@ -58,7 +60,7 @@ export function installServer(): FakeServer {
       return { ...fx.missingPage, limit: lim, offset: off,
                items: fx.missingPage.items.slice(off, off + lim) }
     },
-    duplicates: () => fx.duplicates,
+    duplicates: () => dups,
     stock: (p) => {
       const q = String(p.q ?? '').toLowerCase()
       const order = (p.order as string) ?? 'total'
@@ -172,5 +174,6 @@ export function installServer(): FakeServer {
     setRunDetailChanges: (l) => { runChanges = l },
     setStock: (l) => { stockItems = [...l] },
     setStockHistory: (l) => { stockHist = [...l] },
+    setDuplicates: (d) => { dups = d },
   }
 }
