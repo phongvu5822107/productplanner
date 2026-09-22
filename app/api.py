@@ -105,7 +105,7 @@ def _do_export(conn, p):
         order=p.get("order"),
         direction=p.get("direction"),
         models=p.get("models"),
-        groups=p.get("groups"),
+        cols=p.get("cols"),
     )
 
 

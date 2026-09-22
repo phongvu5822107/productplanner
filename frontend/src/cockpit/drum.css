@@ -144,8 +144,10 @@
 
 .panel__hd {
   flex: none;
-  display: flex; align-items: center; gap: 9px;
-  padding: 11px 14px 10px;
+  /* `flex-wrap` vì hàng lọc sống ở đây: panel hẹp thì ô lọc xuống hàng trong
+     cùng khung thay vì tràn ra ngoài. */
+  display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+  padding: 9px 12px;
   /* Vạch ngăn là bộ phận của khung, không phải của nội dung — tan cùng khung. */
   border-bottom: 1px solid color-mix(in srgb, var(--line),
                                      transparent calc(100% - var(--panel-op) * 100%));

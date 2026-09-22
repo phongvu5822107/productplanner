@@ -95,8 +95,9 @@ gì trong `Drum.tsx`.
 
 **Ô tìm kiếm nằm ngoài trống**, cố định trên cùng, dùng được ở mọi vị trí xoay.
 
-**Hàng lọc nằm TRONG panel**, mỗi khung một hàng với state riêng: hãng · nhóm ·
-series · ô trống · sắp xếp. Đặt bộ lọc ở Kết quả không đụng tới Tồn kho và
+**Hàng lọc nằm TRONG hàng tiêu đề của panel**, mỗi khung một hàng với state
+riêng: hãng · nhóm · series · ô trống · sắp xếp. Tiêu đề, số đếm và bộ lọc
+chung một khung; panel hẹp thì ô lọc xuống hàng trong cùng khung đó. Đặt bộ lọc ở Kết quả không đụng tới Tồn kho và
 ngược lại. Bốn ô lọc giống nhau ở hai khung vì chúng lọc trên cùng bảng
 `products` qua cùng một hàm; chỉ ô sắp xếp là khác — Kết quả sắp theo giá,
 Tồn kho sắp theo lượng tồn.
@@ -238,34 +239,43 @@ Nút **Xuất** ở khung Kết quả, cả hai chế độ. Ghi `.xlsx` vào `o
 `ketqua-260904.xlsx` — xuất lần thứ hai trong ngày thì thành `-2`, `-3`. Không
 hỏi tên, không bao giờ ghi đè.
 
-#### Chọn nhóm thông tin
+#### Chọn cột
 
-Bấm **Xuất** chỉ MỞ một bảng chọn, chưa chạy gì. Bảng liệt kê chín nhóm — cùng
-chín nhóm của card chi tiết — kèm số cột mỗi nhóm:
+Bấm **Xuất** chỉ MỞ một bảng chọn, chưa chạy gì. Bảng có **một ô cho mỗi cột**,
+xếp dưới chín tiêu đề nhóm — cùng chín nhóm của card chi tiết:
 
 ```
-Định danh   5     Mô tả        3
-Đóng gói    9     Tài liệu     2
-Giá nhập   10     Giá bán      7
-Tồn kho     3     PQ Tủ Bảng   8
-PQ Đại Lý   8
+ĐỊNH DANH 2/5 ─────────────────────────
+ (Hãng)  (Nhóm sản phẩm)  (Series)  Sản phẩm  Model
+MÔ TẢ 0/3 ─────────────────────────────
+ Mô tả  Thông số  Ghi chú
+TỒN KHO 0/3 ───────────────────────────
+ Miền bắc  Miền Nam  Tổng
+…
 ```
 
-**Mặc định tắt hết.** Bấm nhóm nào thì nhóm đó sáng lên. Nút Xuất đếm tổng số
-cột và **khoá cho tới khi bật ít nhất một nhóm** — một file không cột nào thì
-mở lên không có gì.
+**Mặc định tắt hết.** Bấm ô nào thì ô đó sáng lên. **Bấm tiêu đề nhóm là bật
+cả nhóm** — nhóm đã bật đủ thì bấm lần nữa là tắt hết. Con số cạnh tiêu đề
+đếm số cột đang bật trong nhóm đó.
+
+**Ô tìm kiếm** ở đầu bảng lọc theo tên cột, **bỏ dấu vẫn tìm ra**: gõ
+`gia list` ra `Giá List`. Nhóm không còn cột nào khớp thì biến mất hẳn thay vì
+để lại một tiêu đề rỗng. Lọc chỉ đổi thứ đang HIỆN, không đụng tới những cột
+đã bật ngoài bộ lọc.
+
+Nút Xuất đếm tổng số cột và **khoá cho tới khi bật ít nhất một cột** — một
+file không cột nào thì mở lên không có gì.
 
 Cột ra theo **thứ tự khai báo trong `GROUPS`**, không theo thứ tự bấm: hai lần
-xuất cùng một bộ nhóm phải ra hai file giống hệt nhau. Khoá nằm trong hai nhóm
-chỉ ra một cột — chọn cả "Giá nhập" lẫn "Giá bán" không sinh hai cột cùng tên.
+xuất cùng một bộ cột phải ra hai file giống hệt nhau.
 
 Lựa chọn được **nhớ cho lần sau**, lưu trong `settings` cùng chỗ với setting
 giao diện. Nó chỉ ghi lúc bạn bấm Xuất, không phải mỗi cú bấm ô.
 
-**Ở chế độ nhiều mã, tắt nhóm "Định danh" là mất chỗ ghi mã.** `model` nằm
-trong nhóm đó, và với một mã không tìm thấy thì Model là ô DUY NHẤT có dữ
-liệu — tắt đi thì dòng ấy ra toàn `N/A` và không còn gì nói cho bạn biết mã
-nào đã sai. Bảng chọn cảnh báo đúng lúc rơi vào tình huống này.
+**Ở chế độ nhiều mã, tắt cột Model là mất chỗ ghi mã.** Với một mã không tìm
+thấy thì Model là ô DUY NHẤT có dữ liệu — tắt đi thì dòng ấy ra toàn `N/A` và
+không còn gì nói cho bạn biết mã nào đã sai. Bảng chọn cảnh báo đúng lúc rơi
+vào tình huống này.
 
 **Chưa tick dòng nào thì xuất TOÀN BỘ kết quả khớp**, không phải 60 dòng đang
 hiện. Tìm `TGM` ra 400 kết quả mà mới tải 60 — xuất 60 rồi gọi nó là "kết quả"
@@ -728,7 +738,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**424 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**425 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -748,15 +758,15 @@ python -m unittest discover -s tests
 | `test_tra_nhieu_ma.py` | 20 | Tra danh sách mã, mã không có, mã lặp, giới hạn 500 |
 | `test_mau_sac.py` | 15 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định |
 | `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
-| `test_xuat_file.py` | 38 | Kiểu ô, trống vs `N/A`, chống ghi đè, cột dựng theo nhóm đã chọn |
+| `test_xuat_file.py` | 38 | Kiểu ô, trống vs `N/A`, chống ghi đè, cột dựng theo lựa chọn |
 | `test_api.py` | 15 | Định tuyến JSON, và quét mã nguồn bảo vệ file `.xlsx` |
 | `test_search.py` | 11 | Tìm kiếm, lọc, ký tự đặc biệt, SKU đã rời bị loại |
 | `test_phuc_vu_build.py` | 14 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
 | `test_server.py` | 14 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ |
-| `test_ui_settings.py` | 29 | Khoá ui.*, kiểm tra hợp lệ, nhóm xuất file, đọc/ghi |
+| `test_ui_settings.py` | 29 | Khoá ui.*, kiểm tra hợp lệ, cột xuất file, đọc/ghi |
 | `test_desktop.py` | 54 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main() |
 
-**158 test giao diện** chạy trên DOM giả lập:
+**163 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
@@ -838,14 +848,14 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history · stock
 │       ├── services/      ← api · storage · format · màu hãng
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 158 test Vitest
+│       └── test/          ← 163 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← cơ sở dữ liệu và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
 │   └── superpowers/specs/ ← tài liệu thiết kế
-└── tests/                 ← 424 test Python
+└── tests/                 ← 425 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build

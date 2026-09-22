@@ -158,8 +158,8 @@ class TestApi(unittest.TestCase):
         self.assertEqual(code, 400)
 
 
-class TestExportGroups(unittest.TestCase):
-    """Nhóm thông tin chọn để xuất, nhớ lại cho lần sau."""
+class TestExportCols(unittest.TestCase):
+    """Cột chọn để xuất, nhớ lại cho lần sau."""
 
     def setUp(self):
         self.conn = db.open_db(":memory:")
@@ -167,33 +167,38 @@ class TestExportGroups(unittest.TestCase):
     def tearDown(self):
         self.conn.close()
 
-    def test_nhan_danh_sach_ten_nhom_co_that(self):
-        v = U.validate("ui.exportGroups", ["Định danh", "Tồn kho"])
-        self.assertEqual(v, ["Định danh", "Tồn kho"])
+    def test_nhan_danh_sach_khoa_cot_co_that(self):
+        v = U.validate("ui.exportCols", ["model", "stock_total"])
+        self.assertEqual(v, ["model", "stock_total"])
 
     def test_danh_sach_rong_la_hop_le(self):
-        """Chưa chọn nhóm nào là một trạng thái thật, không phải lỗi."""
-        self.assertEqual(U.validate("ui.exportGroups", []), [])
+        """Chưa chọn cột nào là một trạng thái thật, không phải lỗi."""
+        self.assertEqual(U.validate("ui.exportCols", []), [])
 
-    def test_ten_nhom_khong_co_that_bi_tu_choi(self):
-        """Tên nhóm đi thẳng vào chỗ dựng cột của file xuất. Nhận bừa thì lần
+    def test_khoa_cot_khong_co_that_bi_tu_choi(self):
+        """Khoá cột đi thẳng vào chỗ dựng cột của file xuất. Nhận bừa thì lần
         xuất sau ra file thiếu cột mà không ai báo."""
         with self.assertRaises(ValueError):
-            U.validate("ui.exportGroups", ["Nhóm không có thật"])
+            U.validate("ui.exportCols", ["khong_co_cot_nay"])
 
     def test_phai_la_danh_sach_chuoi(self):
-        for xau in ("Định danh", [1, 2], {"a": 1}, None):
+        for xau in ("model", [1, 2], {"a": 1}, None):
             with self.subTest(gia_tri=xau):
                 with self.assertRaises(ValueError):
-                    U.validate("ui.exportGroups", xau)
+                    U.validate("ui.exportCols", xau)
 
-    def test_trung_ten_bi_gop(self):
-        self.assertEqual(
-            U.validate("ui.exportGroups", ["Tồn kho", "Tồn kho"]), ["Tồn kho"])
+    def test_trung_khoa_bi_gop(self):
+        self.assertEqual(U.validate("ui.exportCols", ["model", "model"]), ["model"])
 
     def test_ghi_va_doc_lai(self):
-        U.apply(self.conn, {"ui.exportGroups": ["Giá bán"]})
-        self.assertEqual(U.read_all(self.conn)["ui.exportGroups"], ["Giá bán"])
+        U.apply(self.conn, {"ui.exportCols": ["list_price"]})
+        self.assertEqual(U.read_all(self.conn)["ui.exportCols"], ["list_price"])
+
+    def test_khoa_cu_exportGroups_khong_con_duoc_nhan(self):
+        """Đổi từ chọn-theo-nhóm sang chọn-theo-cột. Giá trị cũ trong DB bị
+        read_all bỏ qua như mọi khoá ui.* lạ; ghi lại thì bị từ chối."""
+        with self.assertRaises(ValueError):
+            U.validate("ui.exportGroups", ["Tồn kho"])
 
 
 if __name__ == "__main__":

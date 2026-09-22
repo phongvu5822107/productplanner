@@ -38,40 +38,29 @@ W_MODEL = 42
 W_TEXT = 20
 W_NUM = 14
 
-_NHOM_THEO_TEN = dict(C.GROUPS)
+#: Khoá cột theo thứ tự khai báo trong GROUPS. Đây là thứ tự cột trong file.
+ORDERED_KEYS = []
+for _ten, _keys in C.GROUPS:
+    for _k in _keys:
+        if _k not in ORDERED_KEYS and _k in C.CORE_BY_KEY:
+            ORDERED_KEYS.append(_k)
 
 
-def _cot_tu_nhom(groups):
-    """[(nhãn, khoá)] dựng từ tên nhóm người dùng chọn.
+def _cot_tu_khoa(cols):
+    """[(nhãn, khoá)] dựng từ danh sách khoá cột người dùng chọn.
 
-    Thứ tự theo `C.GROUPS`, KHÔNG theo thứ tự bấm: bố cục file phải giống nhau
-    giữa hai lần xuất cùng một bộ nhóm, nếu không thì hai file trông khác nhau
-    mà dữ liệu y hệt.
-
-    Khoá trùng giữa hai nhóm chỉ ra MỘT cột. `list_price` nằm trong "Giá bán",
-    `fob_usd` trong "Giá nhập" — chọn cả hai mà không gộp thì file có hai cột
-    cùng tên, và người nhận không biết cột nào là thật.
+    Thứ tự theo `ORDERED_KEYS`, KHÔNG theo thứ tự bấm: bố cục file phải giống
+    nhau giữa hai lần xuất cùng một bộ cột, nếu không thì hai file trông khác
+    nhau mà dữ liệu y hệt. Khoá lặp chỉ ra MỘT cột.
     """
-    la = [t for t in groups if t not in _NHOM_THEO_TEN]
+    la = [k for k in cols if k not in C.CORE_BY_KEY]
     if la:
-        raise ValueError(f"Nhóm không có thật: {la}")
-    if not groups:
-        raise ValueError("Chưa chọn nhóm thông tin nào để xuất")
+        raise ValueError(f"Cột không có thật: {la}")
+    if not cols:
+        raise ValueError("Chưa chọn cột thông tin nào để xuất")
 
-    chon = set(groups)
-    cot, da_co = [], set()
-    for ten, keys in C.GROUPS:
-        if ten not in chon:
-            continue
-        for k in keys:
-            if k in da_co:
-                continue
-            col = C.CORE_BY_KEY.get(k)
-            if col is None:
-                continue
-            da_co.add(k)
-            cot.append((C.FULL_LABELS[k], k))
-    return cot
+    chon = set(cols)
+    return [(C.FULL_LABELS[k], k) for k in ORDERED_KEYS if k in chon]
 
 
 def _la_so(key):
@@ -176,8 +165,8 @@ def _o_cua_dong(dong, cot):
 
 
 def build(conn, *, sku_ids=None, query=None, filters=None,
-          order=None, direction=None, models=None, groups=None):
-    cot = COLUMNS if groups is None else _cot_tu_nhom(groups)
+          order=None, direction=None, models=None, cols=None):
+    cot = COLUMNS if cols is None else _cot_tu_khoa(cols)
 
     if models is not None:
         hang = _tim_theo_models(conn, models)

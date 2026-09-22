@@ -1,9 +1,15 @@
-/* Hàng lọc bên trong panel. Trước đây nó nằm trong header với
-   `max-width: 1400px; margin: 10px auto 0` để căn giữa trang; giờ nó là hàng
-   đầu của một panel nên co theo panel và không tự căn giữa nữa. */
+/* Hàng lọc, nằm TRONG hàng tiêu đề của panel.
+ *
+ *  Trước đây nó là một dải riêng dưới tiêu đề, nên panel trông như hai khung
+ *  chồng nhau. Giờ nó chiếm phần còn lại của hàng tiêu đề: tiêu đề, số đếm và
+ *  bộ lọc cùng một khung, cùng một vạch ngăn dưới.
+ *
+ *  `flex: 1` để nó đẩy nút Xuất/Xoá về sát mép phải; `flex-wrap` để panel hẹp
+ *  thì ô lọc xuống hàng trong CÙNG khung, không tràn ra ngoài. Khung cao lên
+ *  là đúng — cắt chữ trong ô chọn mới là hỏng. */
 .filters {
-  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
-  margin-bottom: 9px;
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
 }
 .fsel {
   height: 29px; padding: 0 26px 0 10px; max-width: 210px;

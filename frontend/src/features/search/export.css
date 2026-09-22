@@ -6,7 +6,7 @@
 [data-theme='dark'] .xp__scrim { background: rgb(7 5 12 / .58); }
 
 .xp {
-  width: min(420px, calc(100vw - 32px));
+  width: min(480px, calc(100vw - 32px));
   padding: 13px 15px 14px;
   background: linear-gradient(168deg, var(--panel-a), var(--panel-b));
   border: 1px solid var(--line-2); border-radius: var(--r-lg);
@@ -53,32 +53,65 @@
 }
 .xp__no:hover { color: var(--tx); border-color: var(--line-3); }
 
-/* Bảng chọn nhóm thông tin.
+.xp__go:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+/* --- Bảng chọn cột -------------------------------------------------------
  *
- *  Mặc định tắt hết: viền mờ, chữ nhạt. Bật thì ô sáng lên bằng đúng cặp
- *  màu mà thanh điều hướng dùng cho khung đang mở — người dùng đã học nghĩa
- *  của màu đó rồi, không cần học thêm màu thứ hai cho cùng ý "đang bật". */
-.xp__ask { font-size: 11.5px; color: var(--tx-3); margin-bottom: 9px; }
+ *  55 ô là quá nhiều cho một lưới phẳng: không có mốc nào để mắt bám khi
+ *  cuộn. Xếp dưới chín tiêu đề nhóm — cùng chín nhóm của card chi tiết — thì
+ *  người dùng đã biết trước cột mình cần nằm ở đâu.
+ */
+.xp__find {
+  display: flex; align-items: center; gap: 7px;
+  height: 30px; padding: 0 10px; margin-bottom: 9px;
+  border-radius: 9px; background: var(--glass); border: 1px solid var(--line);
+  color: var(--tx-3);
+}
+.xp__find:focus-within { border-color: var(--sakura); }
+.xp__find input {
+  flex: 1; min-width: 0; border: none; background: none; outline: none;
+  font-family: inherit; font-size: 11.5px; color: var(--tx);
+}
+.xp__find input::placeholder { color: var(--tx-3); }
+.xp__findx {
+  flex: none; display: grid; place-items: center; width: 16px; height: 16px;
+  border: none; background: none; color: var(--tx-3); cursor: pointer;
+}
+.xp__findx:hover { color: var(--err); }
 
-.xp__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.xp__list { max-height: 46vh; overflow-y: auto; margin: 0 -3px; padding: 0 3px; }
+.xp__none { font-size: 11.5px; color: var(--tx-3); padding: 12px 2px; }
 
-.xpg {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 8px 10px; border-radius: 9px; cursor: pointer; text-align: left;
+.xpn + .xpn { margin-top: 10px; }
+.xpn__t {
+  display: flex; align-items: center; gap: 7px; width: 100%;
+  margin-bottom: 5px; padding: 0; border: none; background: none;
+  cursor: pointer; font-family: inherit;
+  font-size: 10px; font-weight: 500; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--tx-3);
+  transition: color .16s var(--ease);
+}
+.xpn__t::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.xpn__t:hover { color: var(--tx-2); }
+.xpn__t.is-on { color: var(--sakura); }
+.xpn__t b { font-weight: 400; opacity: .8; order: 3; }
+
+.xpn__g { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.xpc {
+  max-width: 100%; padding: 5px 9px; border-radius: 100px;
+  cursor: pointer; text-align: left; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
   background: none; border: 1px solid var(--line); color: var(--tx-3);
-  font-family: inherit;
+  font-family: inherit; font-size: 11px;
   transition: color .16s var(--ease), border-color .16s var(--ease),
               background-color .16s var(--ease), box-shadow .16s var(--ease);
 }
-.xpg:hover { color: var(--tx-2); border-color: var(--line-2); }
-.xpg.is-on {
+.xpc:hover { color: var(--tx-2); border-color: var(--line-2); }
+.xpc.is-on {
   color: var(--sakura); border-color: var(--sakura);
   background: var(--sakura-dim);
   box-shadow: inset 0 0 0 1px var(--sakura);
 }
-.xpg__t { font-size: 11.5px; font-weight: 500; }
-.xpg__n { font-size: 10.5px; opacity: .75; flex: none; }
 
-.xp__go:disabled { opacity: .45; cursor: not-allowed; filter: none; }
-
-@media (prefers-reduced-motion: reduce) { .xpg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .xpc, .xpn__t { transition: none; } }

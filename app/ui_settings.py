@@ -28,11 +28,10 @@ DRUM_FIELDS = ("W", "H", "P", "ANG")
 WINDOW_FIELDS = {"x": int, "y": int, "width": int, "height": int, "maximized": bool}
 MIN_WINDOW_SIDE = 200
 
-EXPORT_GROUPS_KEY = "ui.exportGroups"
-GROUP_TITLES = frozenset(t for t, _ in C.GROUPS)
+EXPORT_COLS_KEY = "ui.exportCols"
 
 FRONTEND_KEYS = frozenset(
-    list(_ENUM) + list(_RANGE) + ["ui.drum", EXPORT_GROUPS_KEY])
+    list(_ENUM) + list(_RANGE) + ["ui.drum", EXPORT_COLS_KEY])
 ALL_KEYS = FRONTEND_KEYS | {WINDOW_KEY}
 
 
@@ -73,18 +72,18 @@ def validate(key, value):
             out[k] = n
         return out
 
-    if key == EXPORT_GROUPS_KEY:
-        # Tên nhóm đi thẳng vào chỗ dựng cột của file xuất. Nhận bừa thì lần
+    if key == EXPORT_COLS_KEY:
+        # Khoá cột đi thẳng vào chỗ dựng cột của file xuất. Nhận bừa thì lần
         # xuất sau ra file thiếu cột mà không ai báo — file trông vẫn đúng.
-        # Danh sách RỖNG là hợp lệ: chưa chọn nhóm nào là một trạng thái thật.
+        # Danh sách RỖNG là hợp lệ: chưa chọn cột nào là một trạng thái thật.
         if not isinstance(value, list):
-            raise ValueError(f"{key} phải là danh sách tên nhóm, nhận {value!r}")
+            raise ValueError(f"{key} phải là danh sách khoá cột, nhận {value!r}")
         ra = []
-        for t in value:
-            if not isinstance(t, str) or t not in GROUP_TITLES:
-                raise ValueError(f"Nhóm không có thật: {t!r}")
-            if t not in ra:
-                ra.append(t)
+        for k in value:
+            if not isinstance(k, str) or k not in C.CORE_BY_KEY:
+                raise ValueError(f"Cột không có thật: {k!r}")
+            if k not in ra:
+                ra.append(k)
         return ra
 
     # ui.window

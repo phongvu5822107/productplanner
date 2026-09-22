@@ -81,7 +81,7 @@ export const api = {
     order?: string
     direction?: SortDir
     models?: string[]
-    groups?: string[]
+    cols?: string[]
   }) => post<ExportResult>('export', p),
 
   openExport: (file: string) => post<{ ok: true }>('open_export', { file }),

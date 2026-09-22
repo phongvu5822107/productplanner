@@ -1,23 +1,30 @@
-import { useCallback, useEffect } from 'react'
-import { CheckCircle, FolderOpen, Warning, X } from '@phosphor-icons/react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { CheckCircle, FolderOpen, MagnifyingGlass, Warning, X } from '@phosphor-icons/react'
 import { useApp } from '@/app/store'
 import { Spinner } from '@/components/Bits'
 import { count } from '@/services/format'
 import type { useExport } from './useExport'
 import './export.css'
 
-/** Nhóm chứa `model`. Ở chế độ nhiều mã, mã KHÔNG tìm thấy chỉ có chỗ ghi
- *  trong cột Model — tắt nhóm này thì dòng đó ra toàn N/A và không ai biết
- *  mã nào đã sai. */
-const NHOM_CO_MODEL = 'Định danh'
+/** Ở chế độ nhiều mã, mã KHÔNG tìm thấy chỉ có chỗ ghi trong cột Model — tắt
+ *  cột này thì dòng đó ra toàn N/A và không ai biết mã nào đã sai. */
+const COT_MODEL = 'model'
+
+/** Bỏ dấu tiếng Việt để gõ "gia list" cũng tìm ra "Giá List". Người đang vội
+ *  không bỏ dấu, và bắt họ gõ đúng dấu để tìm một cột là vô lý. */
+function khongDau(s: string): string {
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
+}
 
 export function ExportDialog({ x, multi = false }: {
   x: ReturnType<typeof useExport>
   multi?: boolean
 }) {
-  const { state, result, error, openError, groups, toggle, confirm,
+  const { state, result, error, openError, cols, toggle, toggleMany, confirm,
           retry, open, close } = x
   const { meta } = useApp()
+  const [tim, setTim] = useState('')
 
   // Esc đóng. Chặn lan lên trên để nó không đồng thời xoá ô tìm kiếm — cùng
   // lý do đã ghi trong ProductCard.
@@ -34,12 +41,25 @@ export function ExportDialog({ x, multi = false }: {
     if (e.target === e.currentTarget) close()
   }, [close])
 
+  /** Nhãn đầy đủ của một cột. `full_label` là tên người dùng đọc được; `key`
+   *  chỉ là tên kỹ thuật và không ai tìm theo nó. */
+  const nhan = useCallback((k: string) =>
+    meta?.columns.find((c) => c.key === k)?.full_label ?? k, [meta])
+
+  /** Nhóm còn cột khớp từ khoá. Nhóm rỗng bị bỏ hẳn — một tiêu đề không có ô
+   *  nào bên dưới chỉ làm danh sách dài ra. */
+  const hienThi = useMemo(() => {
+    const q = khongDau(tim.trim())
+    const nhomGoc = meta?.groups ?? []
+    if (!q) return nhomGoc
+    return nhomGoc
+      .map((g) => ({ ...g, keys: g.keys.filter((k) => khongDau(nhan(k)).includes(q)) }))
+      .filter((g) => g.keys.length > 0)
+  }, [tim, meta, nhan])
+
   if (state === 'idle') return null
 
-  const nhom = meta?.groups ?? []
-  const soCot = new Set(
-    nhom.filter((g) => groups.includes(g.title)).flatMap((g) => g.keys)).size
-  const thieuModel = multi && !groups.includes(NHOM_CO_MODEL)
+  const thieuModel = multi && !cols.includes(COT_MODEL)
 
   return (
     <div className="xp__scrim" onClick={onScrim}>
@@ -53,35 +73,73 @@ export function ExportDialog({ x, multi = false }: {
 
         {state === 'pick' && (
           <>
-            <p className="xp__ask">Chọn nhóm thông tin muốn lấy</p>
-            <div className="xp__grid">
-              {nhom.map((g) => {
-                const on = groups.includes(g.title)
+            <div className="xp__find">
+              <MagnifyingGlass size={13} aria-hidden="true" />
+              <input
+                value={tim} onChange={(e) => setTim(e.target.value)}
+                placeholder="Tìm cột…" aria-label="Tìm cột"
+                autoComplete="off" spellCheck={false}
+              />
+              {tim && (
+                <button type="button" className="xp__findx" onClick={() => setTim('')}
+                        aria-label="Xoá từ khoá">
+                  <X size={10} weight="bold" />
+                </button>
+              )}
+            </div>
+
+            <div className="xp__list">
+              {hienThi.length === 0 && (
+                <p className="xp__none">Không cột nào khớp “{tim}”.</p>
+              )}
+              {hienThi.map((g) => {
+                const du = g.keys.every((k) => cols.includes(k))
                 return (
-                  <button
-                    key={g.title} type="button"
-                    className={`xpg ${on ? 'is-on' : ''}`}
-                    aria-pressed={on}
-                    onClick={() => toggle(g.title)}
-                  >
-                    <span className="xpg__t">{g.title}</span>
-                    <span className="xpg__n mono">{g.keys.length}</span>
-                  </button>
+                  <section className="xpn" key={g.title}>
+                    {/* Bấm tiêu đề nhóm là "cho tôi cả nhóm này", không phải
+                        đảo từng ô: đủ rồi thì tắt hết, còn thiếu thì bật nốt. */}
+                    <button
+                      type="button" className={`xpn__t ${du ? 'is-on' : ''}`}
+                      aria-pressed={du}
+                      onClick={() => toggleMany(g.keys)}
+                    >
+                      {g.title}{' '}
+                      <b className="mono">
+                        {g.keys.filter((k) => cols.includes(k)).length}/{g.keys.length}
+                      </b>
+                    </button>
+                    <div className="xpn__g">
+                      {g.keys.map((k) => {
+                        const on = cols.includes(k)
+                        return (
+                          <button
+                            key={k} type="button"
+                            className={`xpc ${on ? 'is-on' : ''}`}
+                            aria-pressed={on}
+                            onClick={() => toggle(k)}
+                            title={nhan(k)}
+                          >
+                            {nhan(k)}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </section>
                 )
               })}
             </div>
 
             {thieuModel && (
               <p className="xp__warn">
-                Chưa bật {NHOM_CO_MODEL} — mã không tìm thấy sẽ ra một dòng
-                toàn N/A, không còn chỗ nào ghi mã bạn đã dán.
+                Chưa bật cột Model — mã không tìm thấy sẽ ra một dòng toàn N/A,
+                không còn chỗ nào ghi mã bạn đã dán.
               </p>
             )}
 
             <div className="xp__ft">
               <button type="button" className="xp__go" onClick={confirm}
-                      disabled={groups.length === 0}>
-                Xuất {soCot > 0 ? `${soCot} cột` : ''}
+                      disabled={cols.length === 0}>
+                Xuất {cols.length > 0 ? `${cols.length} cột` : ''}
               </button>
               <button type="button" className="xp__no" onClick={close}>Huỷ</button>
             </div>

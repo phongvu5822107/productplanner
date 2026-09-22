@@ -37,6 +37,8 @@ export function ResultsPanel({
         <h2 className="panel__t">Kết quả</h2>
         <span className="panel__n">{count(total)}</span>
         <span className="panel__sub">{query ? `khớp “${query}”` : 'chưa tìm'}</span>
+        <FilterBar filters={filters} onPatch={onPatch} order={order}
+                   direction={direction} onSort={onSort} sortKeys={SEARCH_SORT} />
         {/* Xoá cả từ khoá lẫn bộ lọc, không chỉ xoá danh sách đang hiện. Xoá
             mỗi danh sách mà để bộ lọc nguyên thì lần gõ sau vẫn bị nó thu hẹp,
             và người dùng không hiểu vì sao kết quả thiếu. */}
@@ -57,8 +59,6 @@ export function ResultsPanel({
       </div>
 
       <div className="panel__bd">
-        <FilterBar filters={filters} onPatch={onPatch} order={order}
-                   direction={direction} onSort={onSort} sortKeys={SEARCH_SORT} />
 
         {loading && items.length === 0 && <Spinner label="Đang tra cứu" />}
         {error && <ErrorState message={error} />}

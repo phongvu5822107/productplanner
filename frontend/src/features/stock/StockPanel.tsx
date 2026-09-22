@@ -99,9 +99,6 @@ export function StockPanel({ onOpen }: { onOpen: (sku: number) => void }) {
         <span className="panel__sub">
           {s ? `${count(s.skus)} SKU có hàng · Miền Bắc ${num(s.total_mb)} · Miền Nam ${num(s.total_mn)}` : ''}
         </span>
-      </div>
-
-      <div className="panel__bd">
         <FilterBar filters={filters} onPatch={patch} order={order}
                    direction={direction}
                    onSort={(o, d) => { setOrder(o as StockOrder); setDirection(d) }}
@@ -115,6 +112,9 @@ export function StockPanel({ onOpen }: { onOpen: (sku: number) => void }) {
             aria-label="Lọc tồn kho"
           />
         </FilterBar>
+      </div>
+
+      <div className="panel__bd">
 
         {loading && <Spinner />}
         {!loading && error && <ErrorState message={error} onRetry={() => void load(0)} />}
