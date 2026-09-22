@@ -5,7 +5,8 @@ Chỉ đọc. Nguồn là ba cột lõi stock_mb/stock_mn/stock_total của `pro
 """
 from . import columns as C
 
-ORDERS = {"total": "stock_total", "mb": "stock_mb", "mn": "stock_mn", "model": "model"}
+ORDERS = {"total": "stock_total", "mb": "stock_mb", "mn": "stock_mn",
+          "model": "model", "brand": "brand"}
 MAX_LIMIT = 500
 
 _CO_TON = " OR ".join(f'"{k}" IS NOT NULL' for k in C.STOCK_KEYS)

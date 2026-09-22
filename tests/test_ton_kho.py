@@ -8,7 +8,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app import clone, columns as C, db  # noqa: E402
+from app import clone, columns as C, db, stock  # noqa: E402
 from tests.helpers import STOCK_HEADERS, make_workbook, sku  # noqa: E402
 
 
@@ -205,3 +205,36 @@ class TestCloneTonKho(TonKhoCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSapXepTheoHang(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.xlsx = self.tmp / "master.xlsx"
+        self.conn = db.open_db(":memory:")
+        make_workbook(self.xlsx, [
+            sku("A-1", brand="Tengen",  **{"Miền bắc": 1, "Tổng": 1}),
+            sku("B-2", brand="Megmeet", **{"Miền bắc": 2, "Tổng": 2}),
+            sku("C-3", brand="Shizuma", **{"Miền bắc": 3, "Tổng": 3}),
+        ], extra_headers=STOCK_HEADERS)
+        clone.run(self.conn, str(self.xlsx), trigger="test")
+
+    def tearDown(self):
+        self.conn.close()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_sap_theo_hang_tang_dan(self):
+        r = stock.list_stock(self.conn, order="brand", direction="asc")
+        self.assertEqual([i["brand"] for i in r["items"]],
+                         ["Megmeet", "Shizuma", "Tengen"])
+        self.assertEqual(r["order"], "brand")
+
+    def test_sap_theo_hang_giam_dan(self):
+        r = stock.list_stock(self.conn, order="brand", direction="desc")
+        self.assertEqual([i["brand"] for i in r["items"]],
+                         ["Tengen", "Shizuma", "Megmeet"])
+
+    def test_order_la_chuoi_la_thi_ve_total(self):
+        """Chống injection: mọi chuỗi lạ rơi về 'total', không ghép vào SQL."""
+        r = stock.list_stock(self.conn, order="brand; DROP TABLE products")
+        self.assertEqual(r["order"], "total")
