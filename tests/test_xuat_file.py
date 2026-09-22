@@ -299,3 +299,87 @@ class TestGitignore(unittest.TestCase):
         lý do với data/."""
         goc = Path(__file__).resolve().parent.parent
         self.assertIn("outputs/", (goc / ".gitignore").read_text(encoding="utf-8"))
+
+
+class TestChonNhomThongTin(Nen):
+    """Cột trong file do nhóm người dùng chọn quyết định, không còn cố định."""
+
+    def tieu_de(self, ten):
+        _, ws = self.doc(ten)
+        return [c.value for c in ws[1]]
+
+    def test_mot_nhom_ra_dung_cot_cua_nhom_do(self):
+        r = export.build(self.conn, query="", filters={}, groups=["Tồn kho"])
+        self.assertEqual(self.tieu_de(r["file"]), ["Miền bắc", "Miền Nam", "Tổng"])
+
+    def test_nhieu_nhom_giu_thu_tu_khai_bao_trong_GROUPS(self):
+        """Bấm Tồn kho trước rồi Định danh, file vẫn theo thứ tự GROUPS — thứ
+        tự bấm không được quyết định bố cục file."""
+        r = export.build(self.conn, query="", filters={},
+                         groups=["Tồn kho", "Định danh"])
+        tieu_de = self.tieu_de(r["file"])
+        self.assertEqual(tieu_de[0], "Hãng")
+        self.assertEqual(tieu_de[-1], "Tổng")
+
+    def test_cot_trung_giua_hai_nhom_chi_xuat_mot_lan(self):
+        r = export.build(self.conn, query="", filters={},
+                         groups=["Định danh", "Giá bán", "Giá nhập"])
+        tieu_de = self.tieu_de(r["file"])
+        self.assertEqual(len(tieu_de), len(set(tieu_de)))
+
+    def test_o_so_van_la_kieu_so_va_mang_dinh_dang(self):
+        # Xuất đúng một SKU CÓ giá: sắp theo model thì dòng 2 là SZ-100, mà
+        # SKU đó không có Giá List — ô trống, đúng như nó phải thế.
+        r = export.build(self.conn, models=["TG-001"], groups=["Giá bán"])
+        _, ws = self.doc(r["file"])
+        cot = self.tieu_de(r["file"]).index("Giá List") + 1
+        o = ws.cell(2, cot)
+        self.assertIsInstance(o.value, (int, float))
+        self.assertEqual(o.number_format, "#,##0")
+
+    def test_o_chu_khong_mang_dinh_dang_so(self):
+        r = export.build(self.conn, query="", filters={}, groups=["Định danh"],
+                         order="model", direction="asc")
+        _, ws = self.doc(r["file"])
+        cot = self.tieu_de(r["file"]).index("Model") + 1
+        self.assertEqual(ws.cell(2, cot).number_format, "General")
+
+    def test_ma_khong_tim_thay_ghi_N_A_o_moi_cot_tru_model(self):
+        r = export.build(self.conn, models=["TG-001", "KHONG-CO"],
+                         groups=["Định danh", "Tồn kho"])
+        _, ws = self.doc(r["file"])
+        tieu_de = self.tieu_de(r["file"])
+        cot_model = tieu_de.index("Model") + 1
+        self.assertEqual(ws.cell(3, cot_model).value, "KHONG-CO")
+        khac = [ws.cell(3, i).value for i in range(1, len(tieu_de) + 1)
+                if i != cot_model]
+        self.assertTrue(all(v == export.NOT_FOUND for v in khac), khac)
+
+    def test_khong_chon_nhom_nao_thi_tu_choi(self):
+        """File không cột không phải là file. Backend từ chối thay vì ghi ra
+        một thứ mở lên không có gì."""
+        with self.assertRaises(ValueError):
+            export.build(self.conn, query="", filters={}, groups=[])
+
+    def test_nhom_la_bi_tu_choi(self):
+        with self.assertRaises(ValueError):
+            export.build(self.conn, query="", filters={}, groups=["Nhóm ma"])
+
+    def test_endpoint_tra_400_chu_khong_phai_500_khi_chua_chon_nhom(self):
+        """Người dùng gửi sai là 400. Rơi xuống 500 thì hộp thoại hiện
+        "ValueError: ..." thay vì câu tiếng Việt."""
+        from app import api
+        res, code = api.handle(self.conn, "export", {"query": "", "groups": []})
+        self.assertEqual(code, 400)
+        self.assertIn("nhóm", res["error"].lower())
+
+    def test_khong_truyen_groups_thi_giu_bon_cot_cu(self):
+        """Đường gọi cũ không được vỡ."""
+        r = export.build(self.conn, query="", filters={})
+        self.assertEqual(self.tieu_de(r["file"]),
+                         ["Hãng", "Nhóm sản phẩm", "Model", "Giá List"])
+
+
+if __name__ == "__main__":
+    unittest.main()
+

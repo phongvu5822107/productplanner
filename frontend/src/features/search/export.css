@@ -6,7 +6,7 @@
 [data-theme='dark'] .xp__scrim { background: rgb(7 5 12 / .58); }
 
 .xp {
-  width: min(360px, calc(100vw - 32px));
+  width: min(420px, calc(100vw - 32px));
   padding: 13px 15px 14px;
   background: linear-gradient(168deg, var(--panel-a), var(--panel-b));
   border: 1px solid var(--line-2); border-radius: var(--r-lg);
@@ -52,3 +52,33 @@
   transition: color .16s var(--ease), border-color .16s var(--ease);
 }
 .xp__no:hover { color: var(--tx); border-color: var(--line-3); }
+
+/* Bảng chọn nhóm thông tin.
+ *
+ *  Mặc định tắt hết: viền mờ, chữ nhạt. Bật thì ô sáng lên bằng đúng cặp
+ *  màu mà thanh điều hướng dùng cho khung đang mở — người dùng đã học nghĩa
+ *  của màu đó rồi, không cần học thêm màu thứ hai cho cùng ý "đang bật". */
+.xp__ask { font-size: 11.5px; color: var(--tx-3); margin-bottom: 9px; }
+
+.xp__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+.xpg {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: 9px; cursor: pointer; text-align: left;
+  background: none; border: 1px solid var(--line); color: var(--tx-3);
+  font-family: inherit;
+  transition: color .16s var(--ease), border-color .16s var(--ease),
+              background-color .16s var(--ease), box-shadow .16s var(--ease);
+}
+.xpg:hover { color: var(--tx-2); border-color: var(--line-2); }
+.xpg.is-on {
+  color: var(--sakura); border-color: var(--sakura);
+  background: var(--sakura-dim);
+  box-shadow: inset 0 0 0 1px var(--sakura);
+}
+.xpg__t { font-size: 11.5px; font-weight: 500; }
+.xpg__n { font-size: 10.5px; opacity: .75; flex: none; }
+
+.xp__go:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+@media (prefers-reduced-motion: reduce) { .xpg { transition: none; } }

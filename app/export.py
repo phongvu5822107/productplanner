@@ -16,10 +16,15 @@ from pathlib import Path
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font
 
+from . import columns as C
 from . import search
 
 OUT_DIR = Path(__file__).resolve().parent.parent / "outputs"
 
+#: Bộ cột khi KHÔNG truyền `groups` — bảng báo giá bốn cột của bản đầu.
+#:
+#: Giữ lại vì nó là đường gọi mặc định của `build()`: script, test và mọi chỗ
+#: chưa biết tới nhóm vẫn ra đúng file cũ.
 COLUMNS = [
     ("Hãng", "brand"),
     ("Nhóm sản phẩm", "category"),
@@ -27,9 +32,57 @@ COLUMNS = [
     ("Giá List", "list_price"),
 ]
 
-# Bề rộng cột, cùng thứ tự với COLUMNS. Model là cột dài nhất: mã thật dài tới
-# 33 ký tự ("BH(SDH)-0.66 100 1000/5 Class 0.5").
-WIDTHS = [16, 20, 42, 14]
+#: Bề rộng mặc định theo kiểu cột. Model là cột dài nhất: mã thật dài tới 33
+#: ký tự ("BH(SDH)-0.66 100 1000/5 Class 0.5").
+W_MODEL = 42
+W_TEXT = 20
+W_NUM = 14
+
+_NHOM_THEO_TEN = dict(C.GROUPS)
+
+
+def _cot_tu_nhom(groups):
+    """[(nhãn, khoá)] dựng từ tên nhóm người dùng chọn.
+
+    Thứ tự theo `C.GROUPS`, KHÔNG theo thứ tự bấm: bố cục file phải giống nhau
+    giữa hai lần xuất cùng một bộ nhóm, nếu không thì hai file trông khác nhau
+    mà dữ liệu y hệt.
+
+    Khoá trùng giữa hai nhóm chỉ ra MỘT cột. `list_price` nằm trong "Giá bán",
+    `fob_usd` trong "Giá nhập" — chọn cả hai mà không gộp thì file có hai cột
+    cùng tên, và người nhận không biết cột nào là thật.
+    """
+    la = [t for t in groups if t not in _NHOM_THEO_TEN]
+    if la:
+        raise ValueError(f"Nhóm không có thật: {la}")
+    if not groups:
+        raise ValueError("Chưa chọn nhóm thông tin nào để xuất")
+
+    chon = set(groups)
+    cot, da_co = [], set()
+    for ten, keys in C.GROUPS:
+        if ten not in chon:
+            continue
+        for k in keys:
+            if k in da_co:
+                continue
+            col = C.CORE_BY_KEY.get(k)
+            if col is None:
+                continue
+            da_co.add(k)
+            cot.append((C.FULL_LABELS[k], k))
+    return cot
+
+
+def _la_so(key):
+    col = C.CORE_BY_KEY.get(key)
+    return col is not None and col.kind in C.NUMERIC_KINDS
+
+
+def _be_rong(key):
+    if key == "model":
+        return W_MODEL
+    return W_NUM if _la_so(key) else W_TEXT
 
 #: Ghi vào ba cột còn lại của một mã KHÔNG có trong danh mục.
 #:
@@ -101,25 +154,31 @@ def _ten_trong(hom_nay):
     raise RuntimeError(f"Đã có {_MAX_TRUNG} file {goc} trong outputs/")
 
 
-def _o_cua_dong(dong):
-    """Bốn ô của một dòng: (sản phẩm hoặc None, nguyên văn mã)."""
+def _o_cua_dong(dong, cot):
+    """Một ô cho mỗi cột: (sản phẩm hoặc None, nguyên văn mã)."""
     sp, nguyen_van = dong
     if sp is None:
         # Model giữ NGUYÊN VĂN người dùng gõ, không chuẩn hoá — để họ dò lại
-        # đúng ký tự đã gõ sai trong danh sách gốc của mình.
-        return [NOT_FOUND, NOT_FOUND, nguyen_van, NOT_FOUND]
+        # đúng ký tự đã gõ sai trong danh sách gốc của mình. Mọi cột khác là
+        # N/A: không có mặt hàng này thì không có gì để điền.
+        return [nguyen_van if k == "model" else NOT_FOUND for _, k in cot]
 
-    gia = sp.get("list_price")
-    return [
-        sp.get("brand") or None,
-        sp.get("category") or None,
-        sp.get("model") or "",
-        gia if isinstance(gia, (int, float)) else None,
-    ]
+    ra = []
+    for _, k in cot:
+        gt = sp.get(k)
+        if k == "model":
+            ra.append(gt or "")
+        elif _la_so(k):
+            ra.append(gt if isinstance(gt, (int, float)) else None)
+        else:
+            ra.append(gt if gt not in ("", None) else None)
+    return ra
 
 
 def build(conn, *, sku_ids=None, query=None, filters=None,
-          order=None, direction=None, models=None):
+          order=None, direction=None, models=None, groups=None):
+    cot = COLUMNS if groups is None else _cot_tu_nhom(groups)
+
     if models is not None:
         hang = _tim_theo_models(conn, models)
     elif sku_ids is not None:
@@ -136,24 +195,25 @@ def build(conn, *, sku_ids=None, query=None, filters=None,
         ws.title = "Ket qua"
 
         dam = Font(bold=True)
-        for i, (nhan, _) in enumerate(COLUMNS, start=1):
+        for i, (nhan, key) in enumerate(cot, start=1):
             o = ws.cell(1, i, nhan)
             o.font = dam
             o.alignment = Alignment(vertical="center")
-            ws.column_dimensions[o.column_letter].width = WIDTHS[i - 1]
+            ws.column_dimensions[o.column_letter].width = _be_rong(key)
 
         for r, dong in enumerate(hang, start=2):
-            for c, gt in enumerate(_o_cua_dong(dong), start=1):
+            for c, gt in enumerate(_o_cua_dong(dong, cot), start=1):
                 o = ws.cell(r, c, gt)
                 # Định dạng số CHỈ đặt khi ô thật sự là số. Đặt lên ô "N/A"
                 # thì Excel hiện một ô chuỗi mang định dạng số — vô hại nhưng
                 # gây hiểu nhầm khi người nhận mở hộp Format Cells.
-                if c == 4 and isinstance(gt, (int, float)):
+                if isinstance(gt, (int, float)) and not isinstance(gt, bool):
                     o.number_format = "#,##0"
 
         ws.freeze_panes = "A2"
         if hang:
-            ws.auto_filter.ref = f"A1:D{len(hang) + 1}"
+            cuoi = ws.cell(1, len(cot)).column_letter
+            ws.auto_filter.ref = f"A1:{cuoi}{len(hang) + 1}"
 
         wb.save(duong_dan)
     except Exception:

@@ -158,5 +158,43 @@ class TestApi(unittest.TestCase):
         self.assertEqual(code, 400)
 
 
+class TestExportGroups(unittest.TestCase):
+    """Nhóm thông tin chọn để xuất, nhớ lại cho lần sau."""
+
+    def setUp(self):
+        self.conn = db.open_db(":memory:")
+
+    def tearDown(self):
+        self.conn.close()
+
+    def test_nhan_danh_sach_ten_nhom_co_that(self):
+        v = U.validate("ui.exportGroups", ["Định danh", "Tồn kho"])
+        self.assertEqual(v, ["Định danh", "Tồn kho"])
+
+    def test_danh_sach_rong_la_hop_le(self):
+        """Chưa chọn nhóm nào là một trạng thái thật, không phải lỗi."""
+        self.assertEqual(U.validate("ui.exportGroups", []), [])
+
+    def test_ten_nhom_khong_co_that_bi_tu_choi(self):
+        """Tên nhóm đi thẳng vào chỗ dựng cột của file xuất. Nhận bừa thì lần
+        xuất sau ra file thiếu cột mà không ai báo."""
+        with self.assertRaises(ValueError):
+            U.validate("ui.exportGroups", ["Nhóm không có thật"])
+
+    def test_phai_la_danh_sach_chuoi(self):
+        for xau in ("Định danh", [1, 2], {"a": 1}, None):
+            with self.subTest(gia_tri=xau):
+                with self.assertRaises(ValueError):
+                    U.validate("ui.exportGroups", xau)
+
+    def test_trung_ten_bi_gop(self):
+        self.assertEqual(
+            U.validate("ui.exportGroups", ["Tồn kho", "Tồn kho"]), ["Tồn kho"])
+
+    def test_ghi_va_doc_lai(self):
+        U.apply(self.conn, {"ui.exportGroups": ["Giá bán"]})
+        self.assertEqual(U.read_all(self.conn)["ui.exportGroups"], ["Giá bán"])
+
+
 if __name__ == "__main__":
     unittest.main()

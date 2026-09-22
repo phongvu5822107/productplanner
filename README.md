@@ -238,7 +238,34 @@ Nút **Xuất** ở khung Kết quả, cả hai chế độ. Ghi `.xlsx` vào `o
 `ketqua-260904.xlsx` — xuất lần thứ hai trong ngày thì thành `-2`, `-3`. Không
 hỏi tên, không bao giờ ghi đè.
 
-Bốn cột: **Hãng · Nhóm sản phẩm · Model · Giá List**.
+#### Chọn nhóm thông tin
+
+Bấm **Xuất** chỉ MỞ một bảng chọn, chưa chạy gì. Bảng liệt kê chín nhóm — cùng
+chín nhóm của card chi tiết — kèm số cột mỗi nhóm:
+
+```
+Định danh   5     Mô tả        3
+Đóng gói    9     Tài liệu     2
+Giá nhập   10     Giá bán      7
+Tồn kho     3     PQ Tủ Bảng   8
+PQ Đại Lý   8
+```
+
+**Mặc định tắt hết.** Bấm nhóm nào thì nhóm đó sáng lên. Nút Xuất đếm tổng số
+cột và **khoá cho tới khi bật ít nhất một nhóm** — một file không cột nào thì
+mở lên không có gì.
+
+Cột ra theo **thứ tự khai báo trong `GROUPS`**, không theo thứ tự bấm: hai lần
+xuất cùng một bộ nhóm phải ra hai file giống hệt nhau. Khoá nằm trong hai nhóm
+chỉ ra một cột — chọn cả "Giá nhập" lẫn "Giá bán" không sinh hai cột cùng tên.
+
+Lựa chọn được **nhớ cho lần sau**, lưu trong `settings` cùng chỗ với setting
+giao diện. Nó chỉ ghi lúc bạn bấm Xuất, không phải mỗi cú bấm ô.
+
+**Ở chế độ nhiều mã, tắt nhóm "Định danh" là mất chỗ ghi mã.** `model` nằm
+trong nhóm đó, và với một mã không tìm thấy thì Model là ô DUY NHẤT có dữ
+liệu — tắt đi thì dòng ấy ra toàn `N/A` và không còn gì nói cho bạn biết mã
+nào đã sai. Bảng chọn cảnh báo đúng lúc rơi vào tình huống này.
 
 **Chưa tick dòng nào thì xuất TOÀN BỘ kết quả khớp**, không phải 60 dòng đang
 hiện. Tìm `TGM` ra 400 kết quả mà mới tải 60 — xuất 60 rồi gọi nó là "kết quả"
@@ -255,8 +282,10 @@ quả cũ sẽ tạo ra file chứa những dòng bạn không còn nhìn thấy
 | ô trống | Có mặt hàng, chưa ai điền | Đi hỏi giá |
 | `N/A` | Không có mặt hàng này | Kiểm lại mã |
 
-Giá ghi bằng **kiểu số** với định dạng `#,##0`, nên cộng và sắp xếp được ngay.
-Model ghi bằng kiểu chuỗi tường minh — đó là lý do chọn `.xlsx` chứ không phải
+Cột số ghi bằng **kiểu số** với định dạng `#,##0`, nên cộng và sắp xếp được
+ngay. Kiểu ô quyết định theo `kind` của từng cột trong `columns.py`, không theo
+vị trí — thêm nhóm mới không phải sửa gì ở đây. Model ghi bằng kiểu chuỗi
+tường minh — đó là lý do chọn `.xlsx` chứ không phải
 CSV, vì Excel đọc CSV sẽ tự biến `1-4T0.75` thành ngày tháng.
 
 Xuất xong, bấm **Mở thư mục** là Explorer mở ra với file đã chọn sẵn. Mở thư
@@ -699,7 +728,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**408 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**424 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -719,15 +748,15 @@ python -m unittest discover -s tests
 | `test_tra_nhieu_ma.py` | 20 | Tra danh sách mã, mã không có, mã lặp, giới hạn 500 |
 | `test_mau_sac.py` | 15 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định |
 | `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
-| `test_xuat_file.py` | 28 | Kiểu ô, trống vs `N/A`, chống ghi đè, ba lớp chặn đường dẫn |
+| `test_xuat_file.py` | 38 | Kiểu ô, trống vs `N/A`, chống ghi đè, cột dựng theo nhóm đã chọn |
 | `test_api.py` | 15 | Định tuyến JSON, và quét mã nguồn bảo vệ file `.xlsx` |
 | `test_search.py` | 11 | Tìm kiếm, lọc, ký tự đặc biệt, SKU đã rời bị loại |
 | `test_phuc_vu_build.py` | 14 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
 | `test_server.py` | 14 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ |
-| `test_ui_settings.py` | 23 | Khoá ui.*, kiểm tra hợp lệ, đọc/ghi, hai endpoint |
+| `test_ui_settings.py` | 29 | Khoá ui.*, kiểm tra hợp lệ, nhóm xuất file, đọc/ghi |
 | `test_desktop.py` | 54 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main() |
 
-**153 test giao diện** chạy trên DOM giả lập:
+**158 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
@@ -809,14 +838,14 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history · stock
 │       ├── services/      ← api · storage · format · màu hãng
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 153 test Vitest
+│       └── test/          ← 158 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← cơ sở dữ liệu và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
 │   └── superpowers/specs/ ← tài liệu thiết kế
-└── tests/                 ← 408 test Python
+└── tests/                 ← 424 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build

@@ -5,9 +5,12 @@
  */
 import { useCallback, useState } from 'react'
 import { api, ApiError } from '@/services/api'
+import { load, save } from '@/services/storage'
 import type { ExportResult, SearchFilters, SortDir } from '@/services/types'
 
-export type ExportState = 'idle' | 'busy' | 'done' | 'error'
+/** `pick` là bước chọn nhóm thông tin, đứng TRƯỚC khi chạy. Bốn cột cố định
+ *  của bản đầu không còn: file ra đúng những nhóm được bật. */
+export type ExportState = 'idle' | 'pick' | 'busy' | 'done' | 'error'
 
 export interface ExportInput {
   sku_ids?: number[]
@@ -20,6 +23,8 @@ export interface ExportInput {
 
 export function useExport() {
   const [state, setState] = useState<ExportState>('idle')
+  // Nhóm đã chọn lần trước. Mặc định rỗng — lần đầu mở là tắt hết.
+  const [groups, setGroups] = useState<string[]>(() => load('exportGroups', []))
   const [result, setResult] = useState<ExportResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   // Lỗi mở thư mục để RIÊNG. Nó không được phép đẩy hộp thoại về trạng thái
@@ -28,10 +33,20 @@ export function useExport() {
   const [openError, setOpenError] = useState<string | null>(null)
   const [last, setLast] = useState<ExportInput | null>(null)
 
-  const run = useCallback(async (p: ExportInput) => {
-    setLast(p); setState('busy'); setError(null); setOpenError(null)
+  // Bấm Xuất ở panel chỉ MỞ bảng chọn. Việc chạy thật do `confirm` làm, sau
+  // khi người dùng đã bật những nhóm họ cần.
+  const ask = useCallback((p: ExportInput) => {
+    setLast(p); setError(null); setOpenError(null); setState('pick')
+  }, [])
+
+  const toggle = useCallback((title: string) => {
+    setGroups((g) => (g.includes(title) ? g.filter((t) => t !== title) : [...g, title]))
+  }, [])
+
+  const run = useCallback(async (p: ExportInput, chon: string[]) => {
+    setState('busy'); setError(null); setOpenError(null)
     try {
-      setResult(await api.exportFile(p))
+      setResult(await api.exportFile({ ...p, groups: chon }))
       setState('done')
     } catch (e: unknown) {
       setError(e instanceof ApiError ? e.message : String(e))
@@ -39,7 +54,15 @@ export function useExport() {
     }
   }, [])
 
-  const retry = useCallback(() => { if (last) void run(last) }, [last, run])
+  // Lưu lựa chọn ở đây chứ không ở mỗi cú bấm: một request cho mỗi lần bật/tắt
+  // là lãng phí cho một giá trị chỉ được đọc lúc mở bảng chọn.
+  const confirm = useCallback(() => {
+    if (!last || groups.length === 0) return
+    save('exportGroups', groups, { flush: true })
+    void run(last, groups)
+  }, [last, groups, run])
+
+  const retry = useCallback(() => { if (last) void run(last, groups) }, [last, groups, run])
 
   const open = useCallback(async () => {
     if (!result) return
@@ -55,5 +78,6 @@ export function useExport() {
     setState('idle'); setResult(null); setError(null); setOpenError(null)
   }, [])
 
-  return { state, result, error, openError, run, retry, open, close }
+  return { state, result, error, openError, groups, ask, toggle, confirm,
+           retry, open, close }
 }

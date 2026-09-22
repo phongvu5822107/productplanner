@@ -87,6 +87,16 @@ def set_source(conn, p):
 
 
 def do_export(conn, p):
+    # ValueError ở đây là dữ liệu người dùng gửi sai (chưa chọn nhóm, tên nhóm
+    # lạ), không phải sự cố máy chủ. Trả về {"error": ...} để handle() đổi
+    # thành HTTP 400 kèm câu đọc được, thay vì 500 "ValueError: ...".
+    try:
+        return _do_export(conn, p)
+    except ValueError as exc:
+        return {"error": str(exc)}
+
+
+def _do_export(conn, p):
     return export.build(
         conn,
         sku_ids=p.get("sku_ids"),
@@ -95,6 +105,7 @@ def do_export(conn, p):
         order=p.get("order"),
         direction=p.get("direction"),
         models=p.get("models"),
+        groups=p.get("groups"),
     )
 
 

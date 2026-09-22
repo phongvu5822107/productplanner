@@ -10,6 +10,7 @@ người dùng không có cách nào sửa nó ngoài việc xoá DB.
 import json
 import math
 
+from . import columns as C
 from . import db as D
 
 PREFIX = "ui."
@@ -27,7 +28,11 @@ DRUM_FIELDS = ("W", "H", "P", "ANG")
 WINDOW_FIELDS = {"x": int, "y": int, "width": int, "height": int, "maximized": bool}
 MIN_WINDOW_SIDE = 200
 
-FRONTEND_KEYS = frozenset(list(_ENUM) + list(_RANGE) + ["ui.drum"])
+EXPORT_GROUPS_KEY = "ui.exportGroups"
+GROUP_TITLES = frozenset(t for t, _ in C.GROUPS)
+
+FRONTEND_KEYS = frozenset(
+    list(_ENUM) + list(_RANGE) + ["ui.drum", EXPORT_GROUPS_KEY])
 ALL_KEYS = FRONTEND_KEYS | {WINDOW_KEY}
 
 
@@ -67,6 +72,20 @@ def validate(key, value):
                 raise ValueError(f"ui.drum.{k} không hợp lệ: {v!r}")
             out[k] = n
         return out
+
+    if key == EXPORT_GROUPS_KEY:
+        # Tên nhóm đi thẳng vào chỗ dựng cột của file xuất. Nhận bừa thì lần
+        # xuất sau ra file thiếu cột mà không ai báo — file trông vẫn đúng.
+        # Danh sách RỖNG là hợp lệ: chưa chọn nhóm nào là một trạng thái thật.
+        if not isinstance(value, list):
+            raise ValueError(f"{key} phải là danh sách tên nhóm, nhận {value!r}")
+        ra = []
+        for t in value:
+            if not isinstance(t, str) or t not in GROUP_TITLES:
+                raise ValueError(f"Nhóm không có thật: {t!r}")
+            if t not in ra:
+                ra.append(t)
+        return ra
 
     # ui.window
     if not isinstance(value, dict) or set(value) != set(WINDOW_FIELDS):

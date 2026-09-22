@@ -34,13 +34,13 @@ function Cockpit() {
   // chạy lại không giới hạn. Gửi danh sách 60 dòng đang hiện sẽ ra một file
   // thiếu phần chưa Tải thêm mà không báo gì.
   const exportSearch = useCallback(() => {
-    void xp.run(tickSearch.count > 0
+    xp.ask(tickSearch.count > 0
       ? { sku_ids: [...tickSearch.picked] }
       : { query: s.debQuery, filters: s.filters, order: s.order, direction: s.direction })
   }, [xp, tickSearch, s.debQuery, s.filters, s.order, s.direction])
 
   const exportLookup = useCallback(() => {
-    void xp.run(tickLookup.count > 0
+    xp.ask(tickLookup.count > 0
       ? { sku_ids: [...tickLookup.picked] }
       : { models: lk.codes })
   }, [xp, tickLookup, lk.codes])
@@ -152,7 +152,7 @@ function Cockpit() {
         <ProductCard meta={meta} skuId={openSku} onClose={() => setOpenSku(null)} />
       )}
 
-      <ExportDialog x={xp} />
+      <ExportDialog x={xp} multi={multi} />
     </>
   )
 }
