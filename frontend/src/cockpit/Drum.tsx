@@ -1,4 +1,4 @@
-/** Trống xoay sáu mặt (slot −2…3).
+/** Trống xoay N mặt.
  *
  *  Mắt người dùng nằm ở TÂM vòng cung, không phải ở ngoài nhìn vào. Đây là
  *  điểm khác biệt duy nhất mà mọi thứ khác phụ thuộc vào:
@@ -14,16 +14,25 @@
  *  Cách dựng SAI đã bị loại: đặt panel trên hình trụ tâm O rồi để camera cách
  *  O một đoạn. Khi đó mặt trước ở z = R còn mặt bên ở z = R·cos(ANG), nên cạnh
  *  luôn xa hơn giữa. Không sửa được bằng cách chỉnh số.
+ *
+ *  ## Vị trí là thứ tự trong mảng
+ *
+ *  Drum KHÔNG biết trước có bao nhiêu mặt. Vị trí của một mặt là chỉ số của
+ *  nó trong `faces`, biên xoay là `0 … faces.length - 1`. Thêm một mặt là
+ *  thêm một phần tử vào mảng, không sửa gì trong file này.
+ *
+ *  Mặt định danh bằng `id` chữ chứ không phải chỉ số, vì `at` là trạng thái
+ *  sống: nếu nó là số 3 mà danh sách mặt đổi thì số 3 âm thầm trỏ sang mặt
+ *  khác và không có gì báo. Một id thì hoặc tìm thấy, hoặc không.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { SizeDial } from './SizeDial'
 import './drum.css'
 
-export const SLOTS = [-2, -1, 0, 1, 2, 3] as const
-export type Slot = (typeof SLOTS)[number]
+export type FaceId = string
 
 export interface Face {
-  slot: Slot
+  id: FaceId
   /** Nhãn cho thanh điều hướng và cho screen reader */
   label: string
   /** Số đếm hiện cạnh nhãn; bỏ qua nếu không có */
@@ -32,14 +41,22 @@ export interface Face {
   node: ReactNode
 }
 
+/** Mặt cách từng này nấc trở lên thì mờ hẳn. */
+export const FAR_DIST = 3
+
+/** Luật mờ chỉ bật từ dãy này trở lên.
+ *
+ *  Khoảng cách lớn nhất trong dãy n mặt là n-1. Dãy bốn mặt có khoảng cách
+ *  lớn nhất đúng bằng FAR_DIST, nên không ngưỡng cố định nào vừa ẩn được mặt
+ *  xa vừa giữ được mặt cuối — con số 3 được chọn hồi trống có sáu mặt và
+ *  không ai ghi lại điều đó. Dãy ngắn thì mặt xa nhất vẫn nằm trong khung
+ *  nhìn: ẩn nó là mất thông tin, không phải giảm nhiễu. */
+export const FADE_FROM = 5
+
 interface Props {
   faces: Face[]
-  at: Slot
-  onSpin: (slot: Slot) => void
-}
-
-export function clampSlot(n: number): Slot {
-  return Math.max(-2, Math.min(3, n)) as Slot
+  at: FaceId
+  onSpin: (id: FaceId) => void
 }
 
 export function Drum({ faces, at, onSpin }: Props) {
@@ -52,9 +69,21 @@ export function Drum({ faces, at, onSpin }: Props) {
 
   // Bung mặt trước ra full-bleed. Đây là một CHẾ ĐỘ, không phải trạng thái của
   // riêng một mặt: đổi khung thì trống vẫn xoay như thường rồi mặt mới bung
-  // ra ở đúng chỗ mặt cũ vừa rời đi. Nếu bung theo từng mặt thì mỗi lần gõ
-  // vào ô tìm kiếm người dùng lại bị rơi về trống 3D và phải bấm thêm một cú.
+  // ra ở đúng chỗ mặt cũ vừa rời đi.
   const [blown, setBlown] = useState(false)
+
+  // `at` không khớp mặt nào thì về mặt đầu. Xảy ra thật khi danh sách mặt đổi
+  // lúc chạy; render rỗng thì người dùng thấy một trống trắng và không có
+  // đường nào thoát ra.
+  const found = faces.findIndex((f) => f.id === at)
+  const cur = found >= 0 ? found : 0
+  const fades = faces.length >= FADE_FROM
+
+  const goTo = useCallback((i: number) => {
+    const j = Math.max(0, Math.min(faces.length - 1, i))
+    const f = faces[j]
+    if (f) onSpin(f.id)
+  }, [faces, onSpin])
 
   // Phím mũi tên xoay trống. Bỏ qua khi con trỏ đang ở trong một ô nhập,
   // nếu không sẽ không di chuyển được con trỏ trong ô tìm kiếm.
@@ -63,58 +92,57 @@ export function Drum({ faces, at, onSpin }: Props) {
       const el = e.target as HTMLElement | null
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' ||
                  el.tagName === 'SELECT' || el.isContentEditable)) return
-      if (e.key === 'ArrowLeft') { e.preventDefault(); onSpin(clampSlot(at - 1)) }
-      if (e.key === 'ArrowRight') { e.preventDefault(); onSpin(clampSlot(at + 1)) }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(cur - 1) }
+      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(cur + 1) }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [at, onSpin])
+  }, [cur, goTo])
 
   // Bấm vào một mặt bên thì xoay nó ra trước. Bỏ qua khi cú bấm rơi vào một
   // phần tử tương tác bên trong: người dùng bấm một dòng trong danh sách là
   // muốn mở dòng đó, không phải muốn xoay trống.
-  const onFaceClick = useCallback((slot: Slot, e: React.MouseEvent) => {
-    if (slot === at) return
+  const onFaceClick = useCallback((i: number, e: React.MouseEvent) => {
+    if (i === cur) return
     if ((e.target as HTMLElement).closest('button, a, input, select, [role="button"]')) return
-    onSpin(slot)
-  }, [at, onSpin])
+    goTo(i)
+  }, [cur, goTo])
 
   // Nút trong thanh điều hướng mang ba nghĩa, phân biệt bằng khung đang mở:
   // khung khác thì xoay tới, khung đang mở thì bung ra, đang bung thì thu về.
-  // Một nút, không thêm nút thứ hai cho một việc mà vị trí đã nói rõ.
-  const onNav = useCallback((slot: Slot) => {
-    if (slot !== at) { onSpin(slot); return }
+  const onNav = useCallback((i: number) => {
+    if (i !== cur) { goTo(i); return }
     setBlown((v) => !v)
-  }, [at, onSpin])
+  }, [cur, goTo])
 
   return (
     <div className="drum">
       <div
         className="drum__stage"
         ref={rig}
-        style={{ ['--spin' as string]: `calc(${at} * var(--ANG))` }}
+        style={{ ['--spin' as string]: `calc(${cur} * var(--ANG))` }}
       >
         <div className={`drum__rig ${sizing ? 'is-sizing' : ''} ${blown ? 'is-blown' : ''}`}>
-          {faces.map((f) => {
-            const dist = Math.abs(f.slot - at)
+          {faces.map((f, i) => {
+            const dist = Math.abs(i - cur)
             return (
               <div
-                key={f.slot}
+                key={f.id}
                 className={`face ${dist === 0 ? 'is-front' : ''}`}
                 style={{
-                  ['--slot' as string]: f.slot,
+                  ['--slot' as string]: i,
                   // Mặt ở xa lùi xuống dưới để nó không ăn mất cú bấm của mặt gần
                   zIndex: 10 - dist,
                 }}
                 data-near={dist === 1 ? '1' : '0'}
-                data-far={dist >= 3 ? '1' : '0'}
-                data-slot={f.slot}
+                data-far={fades && dist >= FAR_DIST ? '1' : '0'}
+                data-slot={i}
                 // Lúc bung, các mặt kia bị mặt trước che kín. `inert` gỡ chúng
                 // khỏi cả chuột lẫn trình đọc màn hình cùng một lúc — dùng
                 // `pointer-events` không thôi thì Tab vẫn lọt vào một panel
                 // không ai nhìn thấy.
                 inert={blown && dist !== 0}
-                onClick={(e) => onFaceClick(f.slot, e)}
+                onClick={(e) => onFaceClick(i, e)}
               >
                 {f.node}
               </div>
@@ -129,15 +157,15 @@ export function Drum({ faces, at, onSpin }: Props) {
       <div className="drum__foot">
         <span />
         <nav className="drum__nav" aria-label="Chuyển khung">
-          {faces.map((f) => (
+          {faces.map((f, i) => (
             <button
-              key={f.slot}
+              key={f.id}
               type="button"
-              className={`dnav ${f.slot === at ? 'is-on' : ''} ${
-                f.slot === at && blown ? 'is-blown' : ''}`}
-              onClick={() => onNav(f.slot)}
-              aria-current={f.slot === at ? 'true' : undefined}
-              aria-expanded={f.slot === at ? blown : undefined}
+              className={`dnav ${i === cur ? 'is-on' : ''} ${
+                i === cur && blown ? 'is-blown' : ''}`}
+              onClick={() => onNav(i)}
+              aria-current={i === cur ? 'true' : undefined}
+              aria-expanded={i === cur ? blown : undefined}
             >
               {f.label}
               {f.count !== undefined && (

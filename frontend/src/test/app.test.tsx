@@ -6,6 +6,7 @@ import { App } from '@/app/App'
 import { reloadBgMode } from '@/components/Backdrop'
 import { save, seedSettings } from '@/services/storage'
 import { installServer, type FakeServer } from './server'
+import { Drum, type Face as DrumFace } from '@/cockpit/Drum'
 
 let srv: FakeServer
 beforeEach(() => { srv = installServer() })
@@ -1080,5 +1081,58 @@ describe('Lưu setting phía server', () => {
     await user.click(screen.getByRole('button', { name: /nền tối/i }))
     expect(await screen.findByText(/Không lưu được setting/)).toBeInTheDocument()
     expect(document.documentElement.dataset.theme).toBe('dark')
+  })
+})
+
+// --- Trống xoay không cố định số mặt -------------------------------------
+// Dựng Drum trực tiếp, không qua App: số mặt là thứ đang kiểm, nên nó phải
+// đến từ bài test chứ không phải từ danh sách mặt thật của ứng dụng.
+
+function dungFaces(n: number): DrumFace[] {
+  return Array.from({ length: n }, (_, i) => ({
+    id: `f${i}`, label: `Mặt ${i}`, node: <p>noi dung {i}</p>,
+  }))
+}
+
+describe('Trống xoay không cố định số mặt', () => {
+  it('vẽ đúng số mặt được truyền vào, không phải sáu', () => {
+    render(<Drum faces={dungFaces(4)} at="f0" onSpin={() => {}} />)
+    expect(screen.getAllByRole('button', { name: /^Mặt/ })).toHaveLength(4)
+  })
+
+  it('với bốn mặt thì KHÔNG mặt nào bị ẩn', () => {
+    // Ngưỡng cũ `dist >= 3` nuốt mất mặt cuối của dãy bốn: đứng ở mặt 0 thì
+    // mặt 3 cách đúng 3 nấc. Lỗi này không có triệu chứng nào ngoài việc
+    // panel biến mất, nên nó cần một bài test của riêng nó.
+    const { container } = render(<Drum faces={dungFaces(4)} at="f0" onSpin={() => {}} />)
+    expect(container.querySelectorAll('.face[data-far="1"]')).toHaveLength(0)
+  })
+
+  it('với sáu mặt thì luật mờ vẫn bật như cũ', () => {
+    const { container } = render(<Drum faces={dungFaces(6)} at="f0" onSpin={() => {}} />)
+    expect(container.querySelectorAll('.face[data-far="1"]').length).toBeGreaterThan(0)
+  })
+
+  it('mũi tên phải không đẩy ra ngoài mảng', async () => {
+    const spun: string[] = []
+    render(<Drum faces={dungFaces(2)} at="f1" onSpin={(id) => spun.push(id)} />)
+    document.body.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(spun).toEqual(['f1'])
+  })
+
+  it('một mặt duy nhất: hai phím mũi tên đều đứng yên', async () => {
+    const spun: string[] = []
+    render(<Drum faces={dungFaces(1)} at="f0" onSpin={(id) => spun.push(id)} />)
+    document.body.focus()
+    await userEvent.keyboard('{ArrowLeft}{ArrowRight}')
+    expect(spun).toEqual(['f0', 'f0'])
+  })
+
+  it('id không tồn tại thì mặt đầu tiên ra trước, không render rỗng', () => {
+    const { container } = render(
+      <Drum faces={dungFaces(3)} at="khong-co-that" onSpin={() => {}} />)
+    expect(container.querySelector('.face.is-front')).not.toBeNull()
+    expect(container.querySelector('.face.is-front')?.getAttribute('data-slot')).toBe('0')
   })
 })
