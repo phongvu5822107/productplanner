@@ -23,6 +23,7 @@ const read = (rel: string) => readFileSync(join(SRC, rel), 'utf-8')
 const CSS = read('styles/tokens.css')
 const DRUM = read('cockpit/drum.css')
 const DRUM_TSX = read('cockpit/Drum.tsx')
+const SHELL = read('app/shell.css')
 
 /** Một bề rộng W dùng chung cho cả năm panel. */
 interface Cfg { label: string; W: number; H: number; P: number; ANG: number }
@@ -193,6 +194,31 @@ describe('hình học khi người dùng tự chỉnh kích thước', () => {
     const b = checks(2400, defaults(2400).P, ANG_DEFAULT)
     expect(Math.abs(a.occupied - b.occupied)).toBeLessThan(0.01)
     expect(Math.abs(a.warp - b.warp)).toBeLessThan(0.001)
+  })
+
+  it('H_CHROME khớp shell.css và drum.css', () => {
+    // Chép cứng chiều cao của header và thanh đáy vào một hằng số TypeScript
+    // là loại trôi im lặng mà repo này đã trả giá một lần với --W/--P: sửa
+    // padding trong CSS, quên con số ở đây, panel cao quá chỗ có thật và
+    // không có gì báo.
+    //
+    // `.top { padding: A B C }` → đệm trên A + đệm dưới C
+    const top = /\.top\s*\{[^}]*padding:\s*([\d.]+)px\s+[\d.]+px\s+([\d.]+)px/.exec(SHELL)
+    expect(top, 'không đọc được padding của .top').not.toBeNull()
+    // Ô tìm kiếm là phần tử cao nhất trong hàng tiêu đề.
+    const search = /\.search\s*\{[^}]*height:\s*([\d.]+)px/.exec(SHELL)
+    expect(search, 'không đọc được height của .search').not.toBeNull()
+    // `.drum__foot { padding: A B C }` cộng chiều cao nút .dnav
+    const foot = /\.drum__foot\s*\{[^}]*padding:\s*([\d.]+)px\s+[\d.]+px\s+([\d.]+)px/.exec(DRUM)
+    expect(foot, 'không đọc được padding của .drum__foot').not.toBeNull()
+    const dnav = /\.dnav\s*\{[^}]*height:\s*([\d.]+)px/.exec(DRUM)
+    expect(dnav, 'không đọc được height của .dnav').not.toBeNull()
+
+    const header = +top![1] + +search![1] + +top![2]
+    const bottom = +foot![1] + +dnav![1] + +foot![2]
+    expect(H_CHROME,
+      `header ${header}px + thanh đáy ${bottom}px = ${header + bottom}px`)
+      .toBe(header + bottom)
   })
 
   it('hRange chặn hai đầu theo khung nhìn', () => {

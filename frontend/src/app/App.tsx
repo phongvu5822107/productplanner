@@ -98,6 +98,9 @@ function Cockpit() {
           loading={s.loading} more={s.more} error={s.error}
           onMore={s.loadMore} onOpen={setOpenSku} onClear={clearResults}
           onExport={exportSearch} tick={tickSearch}
+          filters={s.filters} onPatch={s.patch}
+          order={s.order} direction={s.direction}
+          onSort={(o, d) => { s.setOrder(o); s.setDirection(d) }}
         />
       ) },
     { id: 'history', label: 'Lịch sử',
@@ -116,9 +119,6 @@ function Cockpit() {
         codes={lk.text} onCodes={lk.setText}
         codeCount={lk.codes.length} onRunLookup={runLookup}
         query={s.query} onQuery={s.setQuery}
-        filters={s.filters} onPatch={s.patch}
-        order={s.order} direction={s.direction}
-        onSort={(o, d) => { s.setOrder(o); s.setDirection(d) }}
       >
         {booting && <Spinner label="Đang khởi động" />}
         {!booting && bootError && (

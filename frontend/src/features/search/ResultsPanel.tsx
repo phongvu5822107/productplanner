@@ -1,9 +1,10 @@
 import { Broom, DownloadSimple } from '@phosphor-icons/react'
 import { ErrorState, Spinner } from '@/components/Bits'
 import { Empty, ListHead, LoadMore, Row, TickAll } from '@/components/List'
+import { FilterBar, SEARCH_SORT } from '@/components/FilterBar'
 import { brandVar } from '@/services/brands'
 import { count, num } from '@/services/format'
-import type { Product } from '@/services/types'
+import type { Product, SearchFilters, SortDir } from '@/services/types'
 import type { useTick } from './useTick'
 
 interface Props {
@@ -19,10 +20,16 @@ interface Props {
   onClear: () => void
   onExport: () => void
   tick: ReturnType<typeof useTick>
+  filters: SearchFilters
+  onPatch: (p: Partial<SearchFilters>) => void
+  order: string
+  direction: SortDir
+  onSort: (order: string, dir: SortDir) => void
 }
 
 export function ResultsPanel({
   query, active, items, total, loading, more, error, onMore, onOpen, onClear, onExport, tick,
+  filters, onPatch, order, direction, onSort,
 }: Props) {
   return (
     <section className="panel">
@@ -50,6 +57,9 @@ export function ResultsPanel({
       </div>
 
       <div className="panel__bd">
+        <FilterBar filters={filters} onPatch={onPatch} order={order}
+                   direction={direction} onSort={onSort} sortKeys={SEARCH_SORT} />
+
         {loading && items.length === 0 && <Spinner label="Đang tra cứu" />}
         {error && <ErrorState message={error} />}
 

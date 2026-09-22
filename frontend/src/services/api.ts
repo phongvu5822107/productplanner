@@ -51,7 +51,8 @@ export const api = {
   missingPrice: (limit = 40, offset = 0) =>
     post<MissingPage>('missing_price', { limit, offset }),
   duplicates: () => post<Duplicates>('duplicates'),
-  stock: (p: { q?: string; order?: StockOrder; direction?: SortDir; limit?: number; offset?: number }) =>
+  stock: (p: { q?: string; order?: StockOrder; direction?: SortDir
+            filters?: SearchFilters; limit?: number; offset?: number }) =>
     post<StockList>('stock', p),
 
   search: (p: {

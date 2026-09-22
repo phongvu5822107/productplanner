@@ -38,8 +38,17 @@ export const H_MIN = 300
 /** Chừa hai bên panel trước để nó không dán vào mép cửa sổ. */
 export const W_PAD = 48
 
-/** Header (~100px) cộng thanh điều hướng đáy (~58px). */
-export const H_CHROME = 150
+/** Header một hàng (14 + 40 + 10 = 64px) cộng thanh điều hướng đáy
+ *  (12 + 30 + 16 = 58px).
+ *
+ *  Hàng lọc từng nằm trong header và ăn 39px nữa; giờ nó là hàng đầu của
+ *  panel Kết quả và panel Tồn kho, nên chỗ đó trả về cho trống xoay.
+ *
+ *  Con số này chép cứng từ CSS. `H_CHROME khớp shell.css và drum.css` trong
+ *  hinh-hoc.test.ts đọc thẳng hai file đó và cộng lại — cùng kiểu với bài
+ *  `RATIO khớp tokens.css`, và cùng lý do: sửa padding trong CSS mà quên con
+ *  số ở đây thì panel cao quá chỗ có thật, không có gì báo. */
+export const H_CHROME = 122
 
 /** Trần của P là thực dụng, không phải hình học: P càng lớn càng an toàn về
  *  mặt toán, nhưng quá 5×W thì hai panel bên dạt hẳn khỏi màn hình và thanh

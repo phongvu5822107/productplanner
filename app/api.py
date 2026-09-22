@@ -50,7 +50,8 @@ def do_duplicates(conn, _):
 
 def do_stock(conn, p):
     return stock.list_stock(conn, p.get("q"), p.get("order", "total"),
-                            p.get("direction", "desc"), p.get("limit", 40), p.get("offset", 0))
+                            p.get("direction", "desc"), p.get("limit", 40),
+                            p.get("offset", 0), p.get("filters") or {})
 
 
 def product(conn, p):

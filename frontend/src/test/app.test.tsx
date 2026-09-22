@@ -22,6 +22,10 @@ const panel = (name: RegExp) =>
   screen.getByRole('heading', { name }).closest('.panel') as HTMLElement
 const nav = (name: RegExp) => screen.getByRole('button', { name })
 
+/** Hàng lọc giờ nằm TRONG panel, và có hai cái (Kết quả và Tồn kho). Mọi
+ *  truy vấn tới nó phải nói rõ panel nào, nếu không là nhập nhằng. */
+const fl = (p: RegExp, name: string) => within(panel(p)).getByLabelText(name)
+
 /** Hai cảnh báo không còn là mặt trống: mở chúng bằng thẻ trong Tổng quan. */
 async function moIssue(user: ReturnType<typeof userEvent.setup>, card: RegExp) {
   await user.click(screen.getByRole('button', { name: card }))
@@ -156,7 +160,7 @@ describe('Tra cứu', () => {
     const user = await boot()
     await user.type(screen.getByLabelText('Tra cứu'), 'MV')
     await waitFor(() => expect(srv.last('search')).toBeDefined())
-    await user.selectOptions(screen.getByLabelText('Sắp xếp'), 'list_price|desc')
+    await user.selectOptions(fl(/Kết quả/, 'Sắp xếp'), 'list_price|desc')
     await waitFor(() => {
       expect(srv.last('search')?.order).toBe('list_price')
       expect(srv.last('search')?.direction).toBe('desc')
@@ -165,7 +169,7 @@ describe('Tra cứu', () => {
 
   it('lọc theo hãng đi vào payload và tự mở Kết quả', async () => {
     const user = await boot()
-    await user.selectOptions(screen.getByLabelText('Lọc theo hãng'), 'Tengen')
+    await user.selectOptions(fl(/Kết quả/, 'Lọc theo hãng'), 'Tengen')
     await waitFor(() =>
       expect((srv.last('search')?.filters as Record<string, string>).brand).toBe('Tengen'))
     expect(nav(/^Kết quả/)).toHaveAttribute('aria-current', 'true')
@@ -565,11 +569,12 @@ describe('Tra nhiều mã', () => {
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
 
-  it('hàng lọc bị ẩn vì không còn ý nghĩa với danh sách mã cố định', async () => {
+  it('hàng lọc biến mất vì không còn ý nghĩa với danh sách mã cố định', async () => {
     const user = await boot()
-    expect(screen.getByLabelText('Lọc theo hãng')).toBeVisible()
+    expect(fl(/Kết quả/, 'Lọc theo hãng')).toBeInTheDocument()
     await toMulti(user)
-    expect(screen.getByLabelText('Lọc theo hãng')).not.toBeVisible()
+    // Khung Nhiều mã thay chỗ khung Kết quả, và nó không mang hàng lọc.
+    expect(within(panel(/Tra nhiều mã/)).queryByLabelText('Lọc theo hãng')).toBeNull()
   })
 
   it('quay về chế độ một mã thì dọn sạch kết quả cũ', async () => {
@@ -596,13 +601,13 @@ describe('Xoá kết quả', () => {
 
   it('xoá cả từ khoá lẫn bộ lọc, không chỉ xoá danh sách', async () => {
     const user = await boot()
-    await user.selectOptions(screen.getByLabelText('Lọc theo hãng'), 'Tengen')
+    await user.selectOptions(fl(/Kết quả/, 'Lọc theo hãng'), 'Tengen')
     await user.type(screen.getByLabelText('Tra cứu'), 'TGM')
     await waitFor(() => expect(srv.last('search')?.query).toBe('TGM'))
 
     await user.click(within(panel(/Kết quả/)).getByRole('button', { name: /^Xoá$/ }))
     expect(screen.getByLabelText('Tra cứu')).toHaveValue('')
-    expect(screen.getByLabelText('Lọc theo hãng')).toHaveValue('')
+    expect(fl(/Kết quả/, 'Lọc theo hãng')).toHaveValue('')
   })
 
   it('xoá xong thì xoay về Tổng quan', async () => {
@@ -627,7 +632,7 @@ describe('Xoá kết quả', () => {
 
   it('bấm Xoá rồi gõ lại thì không còn bộ lọc cũ thu hẹp kết quả', async () => {
     const user = await boot()
-    await user.selectOptions(screen.getByLabelText('Lọc theo hãng'), 'Tengen')
+    await user.selectOptions(fl(/Kết quả/, 'Lọc theo hãng'), 'Tengen')
     await user.click(within(panel(/Kết quả/)).getByRole('button', { name: /^Xoá$/ }))
 
     await user.type(screen.getByLabelText('Tra cứu'), 'MV')
@@ -1234,5 +1239,46 @@ describe('Lớp nổi khi không có gì để xử lý', () => {
     const user = await boot()
     const box = await moIssue(user, /Dòng Excel trùng mã/)
     expect(await within(box).findByText(/Không dòng nào bị bỏ qua/)).toBeInTheDocument()
+  })
+})
+
+// --- Hàng lọc trong panel ------------------------------------------------
+
+describe('Hàng lọc nằm trong panel', () => {
+  it('mỗi panel có hàng lọc riêng, đặt ở panel này không đụng panel kia', async () => {
+    const user = await boot()
+    await user.selectOptions(fl(/Kết quả/, 'Lọc theo hãng'), 'Tengen')
+    await user.click(nav(/^Tồn kho/))
+    expect(fl(/Tồn kho/, 'Lọc theo hãng')).toHaveValue('')
+  })
+
+  it('lọc hãng ở Tồn kho gửi filters lên API, không gửi sang search', async () => {
+    const user = await boot()
+    await user.click(nav(/^Tồn kho/))
+    await user.selectOptions(fl(/Tồn kho/, 'Lọc theo hãng'), 'Tengen')
+    await waitFor(() =>
+      expect((srv.last('stock')?.filters as Record<string, string>).brand).toBe('Tengen'))
+    expect(srv.last('search')).toBeUndefined()
+  })
+
+  it('ô chọn Sắp và bấm tiêu đề cột là hai đường vào MỘT trạng thái', async () => {
+    const user = await boot()
+    await user.click(nav(/^Tồn kho/))
+    await user.selectOptions(fl(/Tồn kho/, 'Sắp xếp'), 'mb|asc')
+    await waitFor(() => expect(srv.last('stock')?.order).toBe('mb'))
+    // Bấm tiêu đề cột Tổng phải kéo ô chọn theo, không để hai chỗ báo hai thứ.
+    await user.click(within(panel(/Tồn kho/)).getByRole('button', { name: /^Tổng/ }))
+    await waitFor(() => expect(srv.last('stock')?.order).toBe('total'))
+    expect(fl(/Tồn kho/, 'Sắp xếp')).toHaveValue('total|desc')
+  })
+
+  it('bỏ chọn hãng thì gỡ khoá khỏi filters, không gửi chuỗi rỗng', async () => {
+    const user = await boot()
+    await user.click(nav(/^Tồn kho/))
+    await user.selectOptions(fl(/Tồn kho/, 'Lọc theo hãng'), 'Tengen')
+    await waitFor(() => expect(srv.last('stock')?.filters).toBeDefined())
+    await user.selectOptions(fl(/Tồn kho/, 'Lọc theo hãng'), '')
+    await waitFor(() =>
+      expect((srv.last('stock')?.filters as Record<string, string>).brand).toBeUndefined())
   })
 })

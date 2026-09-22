@@ -4,7 +4,13 @@
   display: flex; flex-direction: column;
 }
 
-.top { flex: none; padding: 14px 22px 0; }
+/* Header một hàng. `padding-bottom: 10px` thay cho khoảng cách mà hàng lọc
+   từng tạo ra — thiếu nó thì panel dán thẳng vào ô tìm kiếm.
+
+   Chiều cao thật: 14 + 40 (ô tìm kiếm) + 10 = 64px. `H_CHROME` trong
+   cockpit/geometry.ts cộng con số này với 58px của thanh đáy; bài test
+   `H_CHROME khớp shell.css và drum.css` canh đúng chỗ đó. */
+.top { flex: none; padding: 14px 22px 10px; }
 .top__row {
   display: flex; align-items: center; gap: 12px;
   max-width: 1400px; margin: 0 auto; min-width: 0;
@@ -71,32 +77,10 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
 
-.filters {
-  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
-  max-width: 1400px; margin: 10px auto 0;
-}
-.fsel {
-  height: 29px; padding: 0 26px 0 10px; max-width: 210px;
-  font-family: inherit; font-size: 11.5px; color: var(--tx-2);
-  background-color: var(--glass); border: 1px solid var(--line); border-radius: 8px;
-  appearance: none; cursor: pointer; text-overflow: ellipsis;
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='%23978b9c' d='M2.5 4.5 6 8l3.5-3.5z'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 9px center; background-size: 11px;
-  transition: border-color .16s var(--ease), color .16s var(--ease);
-}
-.fsel:hover { border-color: var(--line-2); color: var(--tx); }
-.filters__sp { flex: 1; }
-.filters__n { font-size: 11px; color: var(--tx-3); white-space: nowrap; }
-.filters__warn {
-  display: inline-flex; align-items: center; gap: 5px;
-  font-size: 11px; font-weight: 500; color: var(--warn); white-space: nowrap;
-}
-
 .stage { flex: 1; min-height: 0; position: relative; }
 
 @media (max-width: 900px) {
   .mark__n { display: none; }
-  .filters__n, .filters__warn { display: none; }
 }
 
 /* Chế độ tra nhiều mã: ô tìm kiếm nở thành vùng dán nhiều dòng. */

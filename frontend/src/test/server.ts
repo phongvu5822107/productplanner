@@ -63,12 +63,15 @@ export function installServer(): FakeServer {
     duplicates: () => dups,
     stock: (p) => {
       const q = String(p.q ?? '').toLowerCase()
+      const f = (p.filters ?? {}) as Record<string, string>
       const order = (p.order as string) ?? 'total'
       const dir = (p.direction as SortDir) ?? 'desc'
-      const key = ({ total: 'stock_total', mb: 'stock_mb', mn: 'stock_mn', model: 'model' } as
+      const key = ({ total: 'stock_total', mb: 'stock_mb', mn: 'stock_mn',
+                     model: 'model', brand: 'brand' } as
         Record<string, keyof StockItem>)[order] ?? 'stock_total'
       let list = [...stockItems]
       if (q) list = list.filter((d) => `${d.model} ${d.product_name ?? ''}`.toLowerCase().includes(q))
+      if (f.brand) list = list.filter((d) => d.brand === f.brand)
       list.sort((a, b) => {
         const av = a[key], bv = b[key]
         if ((av === null) !== (bv === null)) return av === null ? 1 : -1

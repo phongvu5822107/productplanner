@@ -1,10 +1,8 @@
 import { useEffect, useRef } from 'react'
 import {
-  ArrowsClockwise, ListBullets, MagnifyingGlass, Moon, Sun, WarningCircle, X,
+  ArrowsClockwise, ListBullets, MagnifyingGlass, Moon, Sun, X,
 } from '@phosphor-icons/react'
 import { useApp } from './store'
-import { ago } from '@/services/format'
-import type { SearchFilters, SortDir } from '@/services/types'
 import './shell.css'
 
 interface Props {
@@ -16,24 +14,14 @@ interface Props {
   onRunLookup: () => void
   query: string
   onQuery: (v: string) => void
-  filters: SearchFilters
-  onPatch: (p: Partial<SearchFilters>) => void
-  order: string
-  direction: SortDir
-  onSort: (order: string, dir: SortDir) => void
   children: React.ReactNode
 }
 
-/** Cột đáng đưa vào bộ lọc "ô trống". Liệt kê cả 47 cột biến ô chọn thành một
- *  danh sách không ai đọc hết. */
-const MISSING_KEYS = ['list_price', 'fob_usd', 'price_dealer', 'cost_vnd', 'specs', 'catalogue']
-const SORT_KEYS = ['model', 'list_price', 'fob_usd', 'price_dealer', 'brand']
-
 export function AppShell({
   multi, onMulti, codes, onCodes, codeCount, onRunLookup,
-  query, onQuery, filters, onPatch, order, direction, onSort, children,
+  query, onQuery, children,
 }: Props) {
-  const { meta, facets, status, theme, setTheme, cloning, cloneNow } = useApp()
+  const { status, theme, setTheme, cloning, cloneNow } = useApp()
   const input = useRef<HTMLInputElement>(null)
   const area = useRef<HTMLTextAreaElement>(null)
 
@@ -52,9 +40,6 @@ export function AppShell({
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [multi])
-
-  const label = (k: string) =>
-    meta?.columns.find((c) => c.key === k)?.full_label ?? k
 
   return (
     <div className="app">
@@ -138,62 +123,6 @@ export function AppShell({
           </button>
         </div>
 
-        <div className="filters" hidden={multi}>
-          <select className="fsel" aria-label="Lọc theo hãng"
-                  value={filters.brand ?? ''} onChange={(e) => onPatch({ brand: e.target.value })}>
-            <option value="">Mọi hãng</option>
-            {facets?.brand.map((f) => (
-              <option key={f.value} value={f.value}>{f.value} ({f.count})</option>
-            ))}
-          </select>
-
-          <select className="fsel" aria-label="Lọc theo nhóm"
-                  value={filters.category ?? ''} onChange={(e) => onPatch({ category: e.target.value })}>
-            <option value="">Mọi nhóm</option>
-            {facets?.category.map((f) => (
-              <option key={f.value} value={f.value}>{f.value} ({f.count})</option>
-            ))}
-          </select>
-
-          <select className="fsel" aria-label="Lọc theo series"
-                  value={filters.series ?? ''} onChange={(e) => onPatch({ series: e.target.value })}>
-            <option value="">Mọi series</option>
-            {facets?.series.map((f) => (
-              <option key={f.value} value={f.value}>{f.value} ({f.count})</option>
-            ))}
-          </select>
-
-          <select className="fsel" aria-label="Lọc theo ô trống"
-                  value={filters.missing ?? ''} onChange={(e) => onPatch({ missing: e.target.value })}>
-            <option value="">Ô trống: bỏ qua</option>
-            {MISSING_KEYS.map((k) => <option key={k} value={k}>Ô trống: {label(k)}</option>)}
-          </select>
-
-          {/* Sắp xếp là một ô chọn chứ không phải bấm tiêu đề cột: kết quả giờ
-              là danh sách card, không còn hàng tiêu đề nào để bấm. */}
-          <select className="fsel" aria-label="Sắp xếp"
-                  value={`${order}|${direction}`}
-                  onChange={(e) => {
-                    const [o, d] = e.target.value.split('|')
-                    onSort(o, d as SortDir)
-                  }}>
-            {SORT_KEYS.flatMap((k) => [
-              <option key={`${k}|asc`} value={`${k}|asc`}>Sắp: {label(k)} tăng</option>,
-              <option key={`${k}|desc`} value={`${k}|desc`}>Sắp: {label(k)} giảm</option>,
-            ])}
-          </select>
-
-          <span className="filters__sp" />
-          {meta && !meta.source_path ? (
-            <span className="filters__warn">
-              <WarningCircle size={13} weight="fill" /> Chưa trỏ tới file Excel
-            </span>
-          ) : (
-            <span className="filters__n" title={meta?.source_path}>
-              Clone {ago(status?.last_run?.started_at)}
-            </span>
-          )}
-        </div>
       </header>
 
       <main className="stage">{children}</main>

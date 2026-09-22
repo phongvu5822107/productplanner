@@ -250,5 +250,73 @@ class TestSapXepTheoHang(unittest.TestCase):
         r = stock.list_stock(self.conn, order="brand; DROP TABLE products")
         self.assertEqual(r["order"], "total")
 
+
+class TestLocTonKho(unittest.TestCase):
+    """Panel Tồn kho dùng CÙNG bộ lọc với Kết quả.
+
+    Hai bộ dựng WHERE khác nhau cho cùng một ý nghĩa là chỗ chúng lệch nhau mà
+    không ai tra ra: lọc "Shizuma" ở hai khung ra hai tập SKU khác nhau, và cả
+    hai đều trông hợp lý.
+    """
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.xlsx = self.tmp / "master.xlsx"
+        self.conn = db.open_db(":memory:")
+        make_workbook(self.xlsx, [
+            sku("A-1", brand="Tengen",  **{"Series": "TGM1", "Miền bắc": 1, "Tổng": 1,
+                                           "Giá List": 100}),
+            sku("B-2", brand="Megmeet", **{"Series": "MV520", "Miền bắc": 2, "Tổng": 2,
+                                           "Giá List": 200}),
+            sku("C-3", brand="Tengen",  **{"Series": "MV520", "Miền bắc": 3, "Tổng": 3}),
+            sku("D-4", brand="Tengen",  **{"Miền bắc": 4, "Tổng": 4, "Giá List": 400}),
+        ], extra_headers=STOCK_HEADERS)
+        clone.run(self.conn, str(self.xlsx), trigger="test")
+
+    def tearDown(self):
+        self.conn.close()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def models(self, **kw):
+        return sorted(i["model"] for i in stock.list_stock(self.conn, **kw)["items"])
+
+    def test_loc_theo_hang(self):
+        self.assertEqual(self.models(filters={"brand": "Tengen"}), ["A-1", "C-3", "D-4"])
+
+    def test_loc_theo_nhom(self):
+        """`sku()` đặt Nhóm sản phẩm = MCCB cho mọi dòng, nên nhóm lạ ra rỗng."""
+        self.assertEqual(self.models(filters={"category": "MCCB"}),
+                         ["A-1", "B-2", "C-3", "D-4"])
+        self.assertEqual(self.models(filters={"category": "Khong co"}), [])
+
+    def test_loc_theo_series(self):
+        self.assertEqual(self.models(filters={"series": "MV520"}), ["B-2", "C-3"])
+
+    def test_loc_o_trong_dung_cung_nghia_voi_ket_qua(self):
+        """Ô trống = cột đó IS NULL. Giá bằng 0 là ô đã điền, không tính."""
+        self.assertEqual(self.models(filters={"missing": "list_price"}), ["C-3"])
+
+    def test_hai_bo_loc_cong_don(self):
+        self.assertEqual(self.models(filters={"brand": "Tengen", "series": "MV520"}), ["C-3"])
+
+    def test_tong_dem_theo_bo_loc_chu_khong_phai_toan_bo(self):
+        r = stock.list_stock(self.conn, filters={"brand": "Megmeet"})
+        self.assertEqual(r["total"], 1)
+
+    def test_loc_di_cung_o_loc_chu(self):
+        self.assertEqual(self.models(q="A-1", filters={"brand": "Tengen"}), ["A-1"])
+        self.assertEqual(self.models(q="A-1", filters={"brand": "Megmeet"}), [])
+
+    def test_khoa_loc_la_bi_bo_qua_khong_ghep_vao_sql(self):
+        self.assertEqual(self.models(filters={"brand; DROP TABLE products": "x"}),
+                         ["A-1", "B-2", "C-3", "D-4"])
+        self.assertEqual(self.models(filters={"missing": "khong_co_cot_nay"}),
+                         ["A-1", "B-2", "C-3", "D-4"])
+
+    def test_khong_loc_thi_ra_het(self):
+        self.assertEqual(self.models(), ["A-1", "B-2", "C-3", "D-4"])
+        self.assertEqual(self.models(filters={}), ["A-1", "B-2", "C-3", "D-4"])
+
+
 if __name__ == "__main__":
     unittest.main()

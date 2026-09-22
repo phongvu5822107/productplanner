@@ -1,0 +1,17 @@
+/* Hàng lọc bên trong panel. Trước đây nó nằm trong header với
+   `max-width: 1400px; margin: 10px auto 0` để căn giữa trang; giờ nó là hàng
+   đầu của một panel nên co theo panel và không tự căn giữa nữa. */
+.filters {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  margin-bottom: 9px;
+}
+.fsel {
+  height: 29px; padding: 0 26px 0 10px; max-width: 210px;
+  font-family: inherit; font-size: 11.5px; color: var(--tx-2);
+  background-color: var(--glass); border: 1px solid var(--line); border-radius: 8px;
+  appearance: none; cursor: pointer; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='%23978b9c' d='M2.5 4.5 6 8l3.5-3.5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 9px center; background-size: 11px;
+  transition: border-color .16s var(--ease), color .16s var(--ease);
+}
+.fsel:hover { border-color: var(--line-2); color: var(--tx); }

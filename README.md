@@ -93,8 +93,17 @@ giữa một dàn ba màn hình. Khung nào cũng ở cùng một khoảng cách
 trong danh sách mặt; thêm khung thứ năm sau này là thêm một phần tử, không sửa
 gì trong `Drum.tsx`.
 
-**Ô tìm kiếm và hàng lọc nằm ngoài trống**, cố định trên cùng, dùng được ở mọi
-vị trí xoay.
+**Ô tìm kiếm nằm ngoài trống**, cố định trên cùng, dùng được ở mọi vị trí xoay.
+
+**Hàng lọc nằm TRONG panel**, mỗi khung một hàng với state riêng: hãng · nhóm ·
+series · ô trống · sắp xếp. Đặt bộ lọc ở Kết quả không đụng tới Tồn kho và
+ngược lại. Bốn ô lọc giống nhau ở hai khung vì chúng lọc trên cùng bảng
+`products` qua cùng một hàm; chỉ ô sắp xếp là khác — Kết quả sắp theo giá,
+Tồn kho sắp theo lượng tồn.
+
+Đánh đổi: từ Tổng quan không đặt được bộ lọc nữa, phải xoay sang khung tương
+ứng trước. Bù lại, gõ vào ô tìm kiếm thì trống tự xoay sang Kết quả nên đường
+đi thường ngày không dài thêm.
 
 ### Xoay
 
@@ -190,8 +199,8 @@ nhất, và nó đếm số **dòng Excel** bị bỏ qua.
 
 Danh sách gọn: mã, tên, Giá List. Bấm một dòng mở card chi tiết.
 
-Sắp xếp là một ô chọn trong hàng lọc, không phải bấm tiêu đề cột — kết quả giờ
-là danh sách chứ không còn bảng. **Ô trống luôn xuống cuối ở cả hai chiều:** sắp
+Sắp xếp là một ô chọn trong hàng lọc ngay đầu khung, không phải bấm tiêu đề
+cột — kết quả giờ là danh sách chứ không còn bảng. **Ô trống luôn xuống cuối ở cả hai chiều:** sắp
 FOB tăng dần là thấy ngay SKU rẻ nhất, 124 dòng chưa có giá nằm ở đuôi.
 
 ### Tra nhiều mã
@@ -315,7 +324,11 @@ không được đọc. Thiếu ba cột thì clone vẫn chạy, tồn kho đ�
 
 Khung **Tồn kho** (mặt ngoài cùng bên phải) liệt kê SKU có ít nhất một ô
 tồn, mặc định Tổng giảm dần, ô trống xếp cuối và hiện `—`. Năm cột: **Hãng ·
-Model · MB · MN · Tổng**. Bấm tiêu đề cột để đổi sắp xếp; bấm dòng mở card.
+Model · MB · MN · Tổng**. Bấm dòng mở card.
+
+Đổi sắp xếp bằng **hai đường vào một trạng thái**: bấm tiêu đề cột, hoặc ô
+chọn "Sắp" trong hàng lọc. Hai chỗ luôn báo cùng một thứ — tách chúng ra hai
+state là để chúng lệch nhau lúc nào không biết.
 
 Ô lọc **vẫn tìm theo cả tên sản phẩm**, dù tên không còn hiện trong bảng. Gõ
 "biến tần" vẫn ra đúng SKU; kết quả trông như không liên quan tới chữ vừa gõ,
@@ -427,7 +440,7 @@ Số thật, xuất phát từ `Rộng 760 · Khoảng cách 1872 · Góc 28°` 
 | Thanh | Kéo được trong |
 |---|---|
 | Rộng | 420 – 913 px |
-| Cao | 300 – 930 px |
+| Cao | 300 – 958 px |
 | Khoảng cách | 1565 – 3800 px |
 | Góc | 23,6° – 36° |
 
@@ -653,8 +666,8 @@ Con số hiện tại không chép cứng vào tài liệu này. Chúng nằm �
 
 - **Tổng số SKU** — tiêu đề trên cùng, cạnh tên tool. Chỉ đếm SKU **đang có**
   trong Excel; thẻ hãng ở Tổng quan và các ô lọc cũng vậy.
-- **Lần clone gần nhất** — ba chỗ: cuối hàng lọc, dải dưới cùng khung Tổng
-  quan, và khung Lịch sử.
+- **Lần clone gần nhất** — hai chỗ: dải dưới cùng khung Tổng quan, và khung
+  Lịch sử.
 
 ---
 
@@ -686,7 +699,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**399 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**408 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -701,7 +714,7 @@ python -m unittest discover -s tests
 | `test_cot_phan_quyen.py` | 14 | Dò khối phân quyền, nhãn extra duy nhất, bất biến không mất cột |
 | `test_cot_theo_doi.py` | 6 | Bảy cột theo dõi, năm cột lõi mới, coerce |
 | `test_db_migrate.py` | 17 | Nâng cấp v1→v2→v3: xoá cell_changes, điền cột từ extra, thêm cột/bảng tồn kho, VACUUM chỉ ở v1→v2, chạy lại được |
-| `test_ton_kho.py` | 21 | Ba cột tồn kho, nhóm cột, không tính vào theo dõi, sắp xếp theo hãng |
+| `test_ton_kho.py` | 30 | Ba cột tồn kho, sắp xếp theo hãng, bộ lọc dùng chung với Kết quả |
 | `test_stock_api.py` | 21 | Danh sách tồn kho, lịch sử một SKU, tổng hợp, giá trị tồn bằng tiền |
 | `test_tra_nhieu_ma.py` | 20 | Tra danh sách mã, mã không có, mã lặp, giới hạn 500 |
 | `test_mau_sac.py` | 15 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định |
@@ -714,7 +727,7 @@ python -m unittest discover -s tests
 | `test_ui_settings.py` | 23 | Khoá ui.*, kiểm tra hợp lệ, đọc/ghi, hai endpoint |
 | `test_desktop.py` | 54 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main() |
 
-**148 test giao diện** chạy trên DOM giả lập:
+**153 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
@@ -796,14 +809,14 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history · stock
 │       ├── services/      ← api · storage · format · màu hãng
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 148 test Vitest
+│       └── test/          ← 153 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← cơ sở dữ liệu và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
 │   └── superpowers/specs/ ← tài liệu thiết kế
-└── tests/                 ← 399 test Python
+└── tests/                 ← 408 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build

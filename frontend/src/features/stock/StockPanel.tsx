@@ -8,9 +8,10 @@ import { api, ApiError } from '@/services/api'
 import { useApp } from '@/app/store'
 import { ErrorState, Spinner } from '@/components/Bits'
 import { Empty, LoadMore } from '@/components/List'
+import { FilterBar } from '@/components/FilterBar'
 import { brandVar } from '@/services/brands'
 import { count, num } from '@/services/format'
-import type { SortDir, StockItem, StockOrder } from '@/services/types'
+import type { SearchFilters, SortDir, StockItem, StockOrder } from '@/services/types'
 import './stock.css'
 
 const PAGE = 40
@@ -23,6 +24,11 @@ const COLS: { key: StockOrder; label: string }[] = [
   { key: 'mn', label: 'MN' },
   { key: 'total', label: 'Tổng' },
 ]
+
+/** Cùng danh sách, cùng thứ tự với COLS: ô chọn "Sắp" và việc bấm tiêu đề cột
+ *  là hai đường vào MỘT trạng thái, không phải hai cơ chế. Tách ra hai danh
+ *  sách là để chúng lệch nhau lúc nào không biết. */
+const SORT_OPTS = COLS.map((c) => ({ key: c.key, label: c.label }))
 
 function cell(v: number | null): string {
   return v === null || v === undefined ? '—' : num(v)
@@ -39,11 +45,24 @@ export function StockPanel({ onOpen }: { onOpen: (sku: number) => void }) {
   const [q, setQ] = useState('')
   const [order, setOrder] = useState<StockOrder>('total')
   const [direction, setDirection] = useState<SortDir>('desc')
+  const [filters, setFilters] = useState<SearchFilters>({})
   const timer = useRef<number | null>(null)
+
+  // Giá trị rỗng nghĩa là BỎ khoá đó, không phải lọc theo chuỗi rỗng.
+  const patch = useCallback((pch: Partial<SearchFilters>) => {
+    setFilters((f) => {
+      const next = { ...f, ...pch }
+      for (const k of Object.keys(next) as (keyof SearchFilters)[]) {
+        if (!next[k]) delete next[k]
+      }
+      return next
+    })
+  }, [])
 
   const load = useCallback(async (offset: number) => {
     try {
-      const r = await api.stock({ q: q || undefined, order, direction, limit: PAGE, offset })
+      const r = await api.stock({ q: q || undefined, order, direction,
+                                  filters, limit: PAGE, offset })
       setTotal(r.total)
       setItems((prev) => (offset === 0 ? r.items : [...prev, ...r.items]))
       setError(null)
@@ -52,7 +71,7 @@ export function StockPanel({ onOpen }: { onOpen: (sku: number) => void }) {
     } finally {
       setLoading(false); setMore(false)
     }
-  }, [q, order, direction])
+  }, [q, order, direction, filters])
 
   useEffect(() => { setLoading(true); void load(0) }, [load, dataVersion])
 
@@ -83,14 +102,19 @@ export function StockPanel({ onOpen }: { onOpen: (sku: number) => void }) {
       </div>
 
       <div className="panel__bd">
-        <input
-          className="stk__q"
-          type="search"
-          value={text}
-          onChange={(e) => onText(e.target.value)}
-          placeholder="Lọc theo model hoặc tên"
-          aria-label="Lọc tồn kho"
-        />
+        <FilterBar filters={filters} onPatch={patch} order={order}
+                   direction={direction}
+                   onSort={(o, d) => { setOrder(o as StockOrder); setDirection(d) }}
+                   sortKeys={SORT_OPTS}>
+          <input
+            className="stk__q"
+            type="search"
+            value={text}
+            onChange={(e) => onText(e.target.value)}
+            placeholder="Lọc theo model hoặc tên"
+            aria-label="Lọc tồn kho"
+          />
+        </FilterBar>
 
         {loading && <Spinner />}
         {!loading && error && <ErrorState message={error} onRetry={() => void load(0)} />}
