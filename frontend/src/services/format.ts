@@ -50,3 +50,21 @@ export function cellText(value: unknown, kind: string): string {
   if (kind === 'num' || kind === 'int') return num(value)
   return String(value)
 }
+
+/** Tiền đồng rút gọn cho ô bento.
+ *
+ *  Ô bento rộng chừng 150px; 12.038.894.786 tràn ra ngoài và không ai đọc
+ *  mười một chữ số để so hai hãng. Số đầy đủ luôn nằm trong `title` của ô.
+ *
+ *  null/undefined trả '—' chứ không phải '0': hãng không có tồn kho khác hẳn
+ *  hãng có tồn trị giá không đồng. Cùng phân biệt mà panel Tồn kho giữ giữa
+ *  ô trống và số 0.
+ */
+export function money(v: number | null | undefined): string {
+  if (v === null || v === undefined) return '—'
+  const n = Number(v)
+  if (!Number.isFinite(n)) return '—'
+  if (Math.abs(n) >= 1e9) return `${nf2.format(n / 1e9)} tỷ`
+  if (Math.abs(n) >= 1e6) return `${nf2.format(n / 1e6)} tr`
+  return nf0.format(n)
+}

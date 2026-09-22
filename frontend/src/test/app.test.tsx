@@ -1148,3 +1148,32 @@ describe('Trống xoay không cố định số mặt', () => {
     expect(container.querySelector('.face.is-front')?.getAttribute('data-slot')).toBe('0')
   })
 })
+
+// --- Bento Tổng quan -----------------------------------------------------
+
+describe('Bento Tổng quan', () => {
+  it('ô tổng hiện giá trị tồn kho rút gọn', async () => {
+    await boot()
+    expect(await screen.findByText('12,04 tỷ')).toBeInTheDocument()
+  })
+
+  it('hãng không có tồn hiện gạch ngang, không phải 0 tỷ', async () => {
+    await boot()
+    const tile = (await screen.findByText('Hao Phuong')).closest('.btile') as HTMLElement
+    expect(tile.textContent).toContain('—')
+    expect(tile.textContent).not.toContain('0 tỷ')
+  })
+
+  it('số đầy đủ nằm trong title để rê chuột đọc được', async () => {
+    await boot()
+    const v = await screen.findByText('12,04 tỷ')
+    expect(v.getAttribute('title')).toMatch(/12\.038\.894\.786/)
+  })
+
+  it('mỗi hãng hiện cả số model lẫn tiền', async () => {
+    await boot()
+    const tile = (await screen.findByText('Tengen')).closest('.btile') as HTMLElement
+    expect(tile.textContent).toContain('1.270')
+    expect(tile.textContent).toContain('7,72 tỷ')
+  })
+})

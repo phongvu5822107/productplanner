@@ -120,7 +120,7 @@ class TestBaoVeFileExcel(unittest.TestCase):
     def test_khong_component_nao_sua_du_lieu_san_pham(self):
         for name in ("features/search/ProductCard.tsx",
                      "features/search/ResultsPanel.tsx",
-                     "features/issues/MissingPricePanel.tsx"):
+                     "features/issues/IssueSheet.tsx"):
             src = read(SRC / name)
             with self.subTest(component=name):
                 self.assertNotRegex(src, r"<input(?![^>]*type=[\"']checkbox)",
@@ -315,52 +315,24 @@ class TestTrongXoay(unittest.TestCase):
         tokens = read(SRC / "styles" / "tokens.css")
         self.assertRegex(tokens, r"--lift:\s*calc\(1\s*-\s*var\(--panel-op\)\)")
 
-    def test_vong_cung_bon_the_khong_de_nhau(self):
-        """Bốn thẻ hãng ở Tổng quan xoay quanh trục Y, nên cạnh thẻ bị đẩy ra
-        ngoài ô mà layout cấp cho nó — lượng đẩy tỉ lệ với bề rộng thẻ, còn
-        `gap` thì đứng yên. Thẻ nở tự do là hai cạnh chạm nhau.
+    def test_luoi_bento_khong_khoa_so_o(self):
+        """Ô bento không được có max-width cố định hay nth-child.
 
-        Bài này chạy lại đúng phép chiếu phối cảnh của trình duyệt, ở cả bề
-        rộng hẹp nhất lẫn trần `max-width`. Nó đã bắt được lỗi thật: `gap: 5px`
-        với thẻ không có trần cho khe ÂM 11,8px ở khung bung full-bleed.
+        Vòng cung cũ chép cứng bốn góc `nth-child` và `max-width: 230px`. Hãng
+        thứ năm xuất hiện trong Excel là bố cục hỏng mà không ai báo — thẻ thứ
+        năm không có góc, nằm thẳng giữa bốn thẻ nghiêng. Lưới chỉ giữ được
+        tính chất "số hãng không quan trọng" khi ô co giãn theo cột.
         """
-        css = read(SRC / "features" / "overview" / "overview.css")
-
-        gap = float(re.search(r"\.oarc\s*\{[^}]*?gap:\s*([\d.]+)px", css, re.S).group(1))
-        wmax = float(re.search(r"\.oarc__i\s*\{[^}]*?max-width:\s*([\d.]+)px",
-                               css, re.S).group(1))
-        persp = float(re.search(r"perspective:\s*([\d.]+)px", css).group(1))
-        angles = [float(a) for a in
-                  re.findall(r"nth-child\(\d\)\s*\{\s*transform:\s*rotateY\(([-\d.]+)deg\)", css)]
-        dzs = []
-        for m in re.finditer(r"nth-child\(\d\)\s*\{\s*transform:\s*rotateY\([-\d.]+deg\)"
-                             r"(?:\s*translateZ\(([-\d.]+)px\))?", css):
-            dzs.append(float(m.group(1)) if m.group(1) else 0.0)
-
-        self.assertEqual(len(angles), 4, "phải có đúng bốn thẻ trong vòng cung")
-
-        def khe_that(w):
-            """Khe hở NHỎ NHẤT giữa hai thẻ kề nhau, sau phép chiếu."""
-            total = 4 * w + 3 * gap
-            canh = []
-            for i in range(4):
-                t = math.radians(angles[i])
-                cx = -total / 2 + i * (w + gap) + w / 2
-                pts = []
-                for u in (-w / 2, w / 2):
-                    x = u * math.cos(t) + dzs[i] * math.sin(t)
-                    z = -u * math.sin(t) + dzs[i] * math.cos(t)
-                    pts.append((cx + x) * persp / (persp - z))
-                canh.append(pts)
-            return min(canh[i + 1][0] - canh[i][1] for i in range(3))
-
-        # Hẹp nhất: panel 540px của breakpoint 1180 trừ đệm hai bên.
-        for w in ((540 - 28 - 3 * gap) / 4, wmax):
-            with self.subTest(be_rong_the=round(w, 1)):
-                self.assertGreater(
-                    khe_that(w), 4,
-                    f"thẻ rộng {w:.1f}px chỉ còn khe {khe_that(w):.2f}px — "
-                    f"giảm gap hoặc max-width")
+        # Bỏ comment trước khi quét: tài liệu trong file NÓI về `nth-child` và
+        # `max-width` để giải thích vì sao không dùng chúng. Quét cả comment
+        # thì bài test cấm luôn việc ghi lại lý do.
+        css = re.sub(r"/\*.*?\*/", "", read(SRC / "features" / "overview" / "overview.css"),
+                     flags=re.S)
+        self.assertNotIn(".oarc", css, "vòng cung cũ vẫn còn trong overview.css")
+        self.assertNotIn("nth-child", css, "ô bento không được đánh số thứ tự")
+        for block in re.findall(r"\.btile[^{]*\{([^}]*)\}", css):
+            self.assertNotIn("max-width", block,
+                             "ô bento có max-width cố định — lại khoá số ô")
 
     def test_bung_full_bleed_khong_dung_lai_bien_hinh_hoc(self):
         """Chế độ bung phải độc lập với W/H/P/ANG — bốn thanh kia chỉ chi phối

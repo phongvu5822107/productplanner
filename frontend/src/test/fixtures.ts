@@ -55,10 +55,11 @@ export const facets: Facets = {
 export const overview: Overview = {
   totals: { total: 1598 },
   brands: [
-    { brand: 'Tengen', total: 1270 },
-    { brand: 'Shizuma', total: 247 },
-    { brand: 'Megmeet', total: 76 },
-    { brand: 'Hao Phuong', total: 5 },
+    { brand: 'Tengen', total: 1270, stock_value: 7717055279 },
+    { brand: 'Shizuma', total: 247, stock_value: 1817431244 },
+    { brand: 'Megmeet', total: 76, stock_value: 2504408263 },
+    // Hãng không có ô tồn nào: 0 đồng, và giao diện phải hiện '—'.
+    { brand: 'Hao Phuong', total: 5, stock_value: 0 },
   ],
   latest_run: run,
   recent_changes: [],
@@ -71,7 +72,7 @@ export const overview: Overview = {
     ],
   },
   duplicates: { count: 8, run_id: 3 },
-  stock: { skus: 2, total_mb: 5, total_mn: 12 },
+  stock: { skus: 2, total_mb: 5, total_mn: 12, value_total: 12038894786 },
 }
 
 export const missingPage: MissingPage = {

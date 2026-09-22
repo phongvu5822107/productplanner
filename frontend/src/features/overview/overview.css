@@ -1,60 +1,40 @@
-.ogrp { margin-bottom: 15px; }
-.ogrp__t {
-  display: flex; align-items: center; gap: 9px; margin-bottom: 9px;
-  font-size: 10px; font-weight: 500; letter-spacing: .13em; text-transform: uppercase;
-  color: var(--tx-3);
-}
-.ogrp__t::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-
-/* Vòng cung bốn thẻ.
+/* Lưới bento.
  *
- *  HAI SỐ DƯỚI ĐÂY BỊ RÀNG BUỘC VỚI NHAU, đừng sửa một cái mà quên cái kia.
- *  Thẻ xoay quanh trục Y nên cạnh của nó bị đẩy ngang ra khỏi ô mà layout cấp
- *  cho nó, và lượng đẩy tỉ lệ với BỀ RỘNG thẻ. `gap` thì đứng yên. Thẻ nở đủ
- *  rộng là hai cạnh chạm nhau — đúng bất đẳng thức mà `geometry.ts` canh cho
- *  trống xoay, chỉ là vòng cung này trước đây không có ai canh.
+ *  Bốn cột, ô tổng chiếm 2×2. Thẻ hãng TỰ CHẢY — mỗi thẻ một ô, không thẻ nào
+ *  có `nth-child` riêng. Đây là điểm khác vòng cung cũ: vòng cung chép cứng
+ *  bốn góc xoay và một `max-width: 230px`, nên hãng thứ năm xuất hiện trong
+ *  Excel là nằm thẳng giữa bốn thẻ nghiêng. Lưới thì hãng thứ năm xuống hàng
+ *  dưới, xong.
  *
- *  Bản trước để `gap: 5px` với thẻ `flex: 1 1 0` không trần: ở panel 760px khe
- *  thật chỉ còn 1,5px, và ở khung bung full-bleed 1440px nó là ÂM 11,8px —
- *  thẻ chồng lên nhau đúng như ảnh chụp màn hình.
- *
- *  Khoá trần 230px thì hình học không đổi nữa dù panel rộng bao nhiêu; khe
- *  thật nằm trong khoảng 10,8–15,4px ở mọi bề rộng. `test_vong_cung_bon_the_
- *  khong_de_nhau` trong test_giao_dien.py chạy lại đúng phép chiếu này.
+ *  KHÔNG ô nào được đặt `max-width` cố định — đó chính là thứ đã khoá vòng
+ *  cung ở đúng bốn thẻ. `test_luoi_bento_khong_khoa_so_o` canh chỗ này.
  */
-.oarc {
-  display: flex; justify-content: center; gap: 18px;
-  transform-style: preserve-3d; perspective: 850px;
+.bento {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 9px; align-content: start;
 }
-.oarc__i {
-  flex: 1 1 0; min-width: 0; max-width: 230px;
-  transition: transform .22s var(--ease);
-}
-.oarc__i:nth-child(1) { transform: rotateY(10deg)  translateZ(-11px); }
-.oarc__i:nth-child(2) { transform: rotateY(3.5deg); }
-.oarc__i:nth-child(3) { transform: rotateY(-3.5deg); }
-.oarc__i:nth-child(4) { transform: rotateY(-10deg) translateZ(-11px); }
-.oarc__i:hover { transform: rotateY(0deg) translateZ(12px); }
 
 /* Bóng nổi, tỉ lệ NGHỊCH với độ đục của panel.
  *
- *  Panel còn nguyên (--lift: 0) thì bóng bằng 0 và card nằm phẳng trên mặt
- *  panel, đúng như trước khi có tính năng này. Panel tan hết (--lift: 1) thì
- *  card là vật thể duy nhất còn lại, và cái bóng là thứ nói cho mắt biết nó
- *  đang lơ lửng trước vườn hoa chứ không phải dán lên đó.
+ *  Panel còn nguyên (--lift: 0) thì bóng bằng 0 và ô nằm phẳng trên mặt panel.
+ *  Panel tan hết (--lift: 1) thì ô là vật thể duy nhất còn lại, và cái bóng là
+ *  thứ nói cho mắt biết nó đang lơ lửng trước vườn hoa.
  *
  *  Cả ba giá trị — độ dời, độ nhoè, độ đậm — cùng nhân với --lift, nên không
  *  có mức trung gian nào lộ ra một cái bóng cứng trên nền còn đục. */
-.bcard, .acard, .ostrip {
+.btile {
+  position: relative; overflow: hidden; text-align: left;
+  padding: 11px 12px; border-radius: 12px;
+  background: var(--raise); border: 1px solid var(--line);
+  font-family: inherit;
+  transition: background .18s var(--ease), border-color .18s var(--ease);
   box-shadow:
     0 calc(7px * var(--lift)) calc(20px * var(--lift))
       rgb(45 20 45 / calc(.20 * var(--lift))),
     0 calc(1px * var(--lift)) calc(3px * var(--lift))
       rgb(45 20 45 / calc(.14 * var(--lift)));
 }
-[data-theme='dark'] .bcard,
-[data-theme='dark'] .acard,
-[data-theme='dark'] .ostrip {
+[data-theme='dark'] .btile {
   box-shadow:
     0 calc(7px * var(--lift)) calc(22px * var(--lift))
       rgb(0 0 0 / calc(.58 * var(--lift))),
@@ -62,49 +42,52 @@
       rgb(0 0 0 / calc(.42 * var(--lift)));
 }
 
-.bcard {
-  position: relative; height: 100%; overflow: hidden;
-  padding: 10px 10px 9px; border-radius: 11px;
-  background: var(--raise); border: 1px solid var(--line);
-  transition: background .18s var(--ease), border-color .18s var(--ease);
+.btile__k {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 500; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--tx-3); white-space: nowrap;
 }
-.bcard::after {
+.btile__k i { width: 7px; height: 7px; border-radius: 2px; background: var(--bc); flex: none; }
+
+.btile--sum {
+  grid-column: span 2; grid-row: span 2;
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  padding: 16px 18px;
+}
+.btile__big { font-size: 34px; font-weight: 500; letter-spacing: -1.6px; line-height: 1.05; }
+.btile__sub { font-size: 10.5px; color: var(--tx-3); }
+
+.btile--brand::after {
   content: ''; position: absolute; left: 0; top: 0; bottom: 0;
   width: 2px; background: var(--bc);
 }
-.bcard:hover { background: var(--raise-2); border-color: var(--line-2); }
-.bcard__n {
-  display: flex; align-items: center; gap: 5px;
-  font-size: 10.5px; color: var(--tx-2); white-space: nowrap;
-}
-.bcard__n i { width: 7px; height: 7px; border-radius: 2px; background: var(--bc); flex: none; }
-.bcard__v { margin-top: 5px; font-size: 20px; font-weight: 500; letter-spacing: -.9px; }
-.bcard__p { font-size: 10px; color: var(--tx-3); }
+.btile--brand:hover { background: var(--raise-2); border-color: var(--line-2); }
+.btile__v { margin-top: 6px; font-size: 17px; font-weight: 500; letter-spacing: -.7px; }
+.btile__m { font-size: 12px; color: var(--tx-2); }
 
-.oalerts { display: grid; gap: 7px; }
-.acard {
-  display: flex; align-items: center; gap: 11px; width: 100%;
-  padding: 11px 12px; border-radius: 11px; text-align: left; cursor: pointer;
-  background: var(--raise); border: 1px solid var(--line);
-  font-family: inherit;
-  transition: background .18s var(--ease), border-color .18s var(--ease);
+.btile--alert {
+  grid-column: span 2; cursor: pointer;
+  display: flex; align-items: center; gap: 11px;
 }
-.acard:hover { background: var(--raise-2); border-color: var(--ac); }
-.acard__v {
+.btile--alert:hover { background: var(--raise-2); border-color: var(--ac); }
+.btile__n {
   font-size: 24px; font-weight: 500; line-height: 1;
-  letter-spacing: -1.2px; color: var(--ac);
+  letter-spacing: -1.2px; color: var(--ac); flex: none;
 }
-.acard__b { flex: 1; min-width: 0; }
-.acard__t { display: block; font-size: 11.5px; font-weight: 500; color: var(--tx); }
-.acard__d { display: block; margin-top: 3px; font-size: 10.5px; line-height: 1.5; color: var(--tx-3); }
-.acard__go { flex: none; color: var(--tx-3); transition: color .16s var(--ease), transform .16s var(--ease); }
-.acard:hover .acard__go { color: var(--ac); transform: translateX(-3px); }
+.btile__b { flex: 1; min-width: 0; }
+.btile__t { display: block; font-size: 11.5px; font-weight: 500; color: var(--tx); }
+.btile__d { display: block; margin-top: 3px; font-size: 10.5px; line-height: 1.5; color: var(--tx-3); }
 
-.ostrip {
+.btile--strip {
+  grid-column: 1 / -1;
   display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
-  padding: 9px 11px; border-radius: 10px;
-  background: var(--raise); border: 1px solid var(--line);
   font-size: 10.5px; color: var(--tx-3);
 }
-.ostrip b { color: var(--tx-2); font-weight: 500; }
+.btile--strip b { color: var(--tx-2); font-weight: 500; }
 .ostrip__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); flex: none; }
+
+@media (max-width: 620px) {
+  .bento { grid-template-columns: repeat(2, 1fr); }
+  .btile--sum { grid-column: 1 / -1; grid-row: auto; }
+  .btile--alert { grid-column: 1 / -1; }
+}

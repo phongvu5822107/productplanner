@@ -1,8 +1,12 @@
-import { ArrowLeft } from '@phosphor-icons/react'
+/** Màn Tổng quan: lưới bento.
+ *
+ *  Ô lớn nhất là tiền vốn đang nằm trong kho — việc thường ngày. Hai thẻ cảnh
+ *  báo dọn dữ liệu vẫn ở đây nhưng bấm ra lớp nổi, không còn chiếm mặt trống.
+ */
 import { useApp } from '@/app/store'
 import { Spinner } from '@/components/Bits'
 import { brandVar } from '@/services/brands'
-import { count, pct, when } from '@/services/format'
+import { count, money, num, when } from '@/services/format'
 import { runSummary } from '@/services/runStatus'
 import './overview.css'
 
@@ -20,7 +24,8 @@ export function OverviewPanel({ onOpenIssue }: {
     )
   }
 
-  const { totals, brands, latest_run: run, missing_price: miss, duplicates: dup } = overview
+  const { brands, latest_run: run, missing_price: miss,
+          duplicates: dup, stock } = overview
   const top = miss.by_brand[0]
 
   return (
@@ -33,65 +38,67 @@ export function OverviewPanel({ onOpenIssue }: {
       </div>
 
       <div className="panel__bd">
-        <section className="ogrp">
-          <p className="ogrp__t">Model theo hãng</p>
-          {/* Bốn thẻ, mỗi thẻ là một mặt phẳng riêng xoay quanh trục Y. Cả hàng
-              đọc thành vòng cung nhưng từng thẻ vẫn phẳng tuyệt đối, nên chữ
-              không méo một pixel nào. Uốn cong cả tấm thì CSS không làm được,
-              mà chia tấm thành dải thì chữ bị cắt ngang chỗ nối. */}
-          <div className="oarc">
-            {brands.slice(0, 4).map((b) => (
-              <div className="oarc__i" key={b.brand}>
-                <div className="bcard" style={{ ['--bc' as string]: `var(${brandVar(b.brand)})` }}>
-                  <p className="bcard__n"><i aria-hidden="true" />{b.brand}</p>
-                  <p className="bcard__v mono">{count(b.total)}</p>
-                  <p className="bcard__p">{pct(b.total, totals.total)}</p>
-                </div>
-              </div>
-            ))}
+        <div className="bento">
+          <div className="btile btile--sum">
+            <p className="btile__k">Tổng giá trị tồn kho</p>
+            <p className="btile__big mono" title={`${num(stock?.value_total ?? 0)} VNĐ`}>
+              {money(stock?.value_total)}
+            </p>
+            <p className="btile__sub">
+              {count(stock?.skus ?? 0)} SKU ·{' '}
+              {count((stock?.total_mb ?? 0) + (stock?.total_mn ?? 0))} sản phẩm
+            </p>
           </div>
-        </section>
 
-        <section className="ogrp">
-          <p className="ogrp__t">Cần xử lý</p>
-          <div className="oalerts">
-            <button
-              type="button" className="acard" style={{ ['--ac' as string]: 'var(--warn)' }}
-              onClick={() => onOpenIssue('price')}
-            >
-              <span className="acard__v mono">{count(miss.count)}</span>
-              <span className="acard__b">
-                <span className="acard__t">Chưa có Giá List</span>
-                <span className="acard__d">
-                  {top
-                    ? `${count(top.missing)} dòng là ${top.brand}${
-                        top.missing / top.total > .4 ? ', gần một nửa hãng này' : ''}`
-                    : 'mọi SKU đều đã có giá'}
-                </span>
-              </span>
-              <ArrowLeft size={16} className="acard__go" aria-hidden="true" />
-            </button>
+          {brands.map((b) => (
+            <div className="btile btile--brand" key={b.brand}
+                 style={{ ['--bc' as string]: `var(${brandVar(b.brand)})` }}>
+              <p className="btile__k"><i aria-hidden="true" />{b.brand}</p>
+              <p className="btile__v mono">{count(b.total)} mã</p>
+              {/* Hãng không có ô tồn nào hiện '—', không phải '0 tỷ': ô trống
+                  và không đồng là hai thứ khác nhau. */}
+              <p className="btile__m mono" title={`${num(b.stock_value)} VNĐ`}>
+                {b.stock_value ? money(b.stock_value) : '—'}
+              </p>
+            </div>
+          ))}
 
-            <button
-              type="button" className="acard" style={{ ['--ac' as string]: 'var(--err)' }}
-              onClick={() => onOpenIssue('dup')}
-            >
-              <span className="acard__v mono">{count(dup.count)}</span>
-              <span className="acard__b">
-                <span className="acard__t">Dòng Excel trùng mã</span>
-                <span className="acard__d">
-                  {dup.count ? 'bị bỏ qua ở lần clone gần nhất' : 'không có dòng nào bị bỏ qua'}
-                </span>
+          <button
+            type="button" className="btile btile--alert"
+            style={{ ['--ac' as string]: 'var(--warn)' }}
+            onClick={() => onOpenIssue('price')}
+          >
+            <span className="btile__n mono">{count(miss.count)}</span>
+            <span className="btile__b">
+              <span className="btile__t">Chưa có Giá List</span>
+              <span className="btile__d">
+                {top
+                  ? `${count(top.missing)} dòng là ${top.brand}${
+                      top.missing / top.total > .4 ? ', gần một nửa hãng này' : ''}`
+                  : 'mọi SKU đều đã có giá'}
               </span>
-              <ArrowLeft size={16} className="acard__go" aria-hidden="true" />
-            </button>
+            </span>
+          </button>
+
+          <button
+            type="button" className="btile btile--alert"
+            style={{ ['--ac' as string]: 'var(--err)' }}
+            onClick={() => onOpenIssue('dup')}
+          >
+            <span className="btile__n mono">{count(dup.count)}</span>
+            <span className="btile__b">
+              <span className="btile__t">Dòng Excel trùng mã</span>
+              <span className="btile__d">
+                {dup.count ? 'bị bỏ qua ở lần clone gần nhất' : 'không có dòng nào bị bỏ qua'}
+              </span>
+            </span>
+          </button>
+
+          <div className="btile btile--strip">
+            <span className="ostrip__dot" aria-hidden="true" />
+            <span>Clone <b>{run ? when(run.started_at) : '—'}</b></span>
+            <span>{run ? runSummary(run) : 'chưa có lần chạy nào'}</span>
           </div>
-        </section>
-
-        <div className="ostrip">
-          <span className="ostrip__dot" aria-hidden="true" />
-          <span>Clone <b>{run ? when(run.started_at) : '—'}</b></span>
-          <span>{run ? runSummary(run) : 'chưa có lần chạy nào'}</span>
         </div>
       </div>
     </section>

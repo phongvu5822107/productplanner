@@ -133,10 +133,12 @@ export interface RunDetail {
   schema: SchemaRow[]
 }
 
-/** Số SKU đang có của một hãng. */
+/** Số SKU đang có của một hãng, kèm tiền vốn tồn kho. */
 export interface BrandCount {
   brand: string
   total: number
+  /** Giá NK (VND) × Tổng SL tồn, cộng trên mọi SKU đang có của hãng. */
+  stock_value: number
 }
 
 export interface MissingByBrand {
@@ -219,7 +221,7 @@ export interface Overview {
   recent_changes: Change[]
   missing_price: MissingPrice
   duplicates: { count: number; run_id: number | null }
-  stock: { skus: number; total_mb: number; total_mn: number }
+  stock: { skus: number; total_mb: number; total_mn: number; value_total: number }
 }
 
 export interface CloneResult {
