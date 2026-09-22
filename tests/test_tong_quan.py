@@ -46,6 +46,19 @@ class TongQuanCase(unittest.TestCase):
         d = overview.build(self.conn)
         self.assertEqual(d["totals"], {"total": 4})
 
+    def test_moi_hang_co_gia_tri_ton(self):
+        for b in overview.build(self.conn)["brands"]:
+            self.assertIn("stock_value", b)
+            self.assertIsInstance(b["stock_value"], int)
+
+    def test_hang_khong_co_ton_thi_gia_tri_bang_0_khong_phai_None(self):
+        """None lọt ra JSON thành null và frontend in 'null tỷ'.
+
+        Lỗi chỉ lộ khi có một hãng không tồn — tức là đúng lúc không ai nhìn.
+        """
+        for b in overview.build(self.conn)["brands"]:
+            self.assertIsNotNone(b["stock_value"])
+
     def test_tong_cac_hang_bang_tong_sku(self):
         d = overview.build(self.conn)
         self.assertEqual(sum(b["total"] for b in d["brands"]), d["totals"]["total"])
@@ -68,7 +81,8 @@ class TongQuanCase(unittest.TestCase):
         clone.run(self.conn, str(self.xlsx), trigger="test")
         d = overview.build(self.conn)
         self.assertEqual(d["totals"], {"total": 1})
-        self.assertEqual(d["brands"], [{"brand": "Tengen", "total": 1}])
+        self.assertEqual(d["brands"],
+                         [{"brand": "Tengen", "total": 1, "stock_value": 0}])
 
     # -- thiếu Giá List ----------------------------------------------------
 

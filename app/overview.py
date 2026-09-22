@@ -31,14 +31,21 @@ def _rows(conn, sql, args=()):
 # ---------------------------------------------------------------------------
 
 def brands(conn):
-    """Số SKU ĐANG CÓ theo hãng. SKU đã rời Excel không được đếm.
+    """Số SKU ĐANG CÓ và tiền vốn tồn kho theo hãng. SKU đã rời Excel không đếm.
 
     Hãng trống trong Excel gom vào "Chưa phân loại" thay vì bị bỏ đi — nếu bỏ,
     tổng các hãng sẽ không khớp tổng SKU và không ai tìm ra phần chênh ở đâu.
+
+    `stock_value` dùng CÙNG công thức với `stock.summary()`: ROUND từng dòng
+    rồi SUM. Hai chỗ lệch nhau thì tổng trên màn hình không bằng tổng các hãng
+    cộng lại, và đó là loại sai không ai tra ra được.
     """
     return _rows(conn, """
         SELECT COALESCE(NULLIF(TRIM(brand), ''), 'Chưa phân loại') AS brand,
-               COUNT(*)                                      AS total
+               COUNT(*)                                            AS total,
+               CAST(SUM(ROUND(COALESCE(price_nk_vnd, 0)
+                              * COALESCE(stock_total, 0))) AS INTEGER)
+                                                                   AS stock_value
         FROM products
         WHERE is_present = 1
         GROUP BY 1

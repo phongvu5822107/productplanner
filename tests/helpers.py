@@ -80,3 +80,7 @@ def sku(model, brand="Tengen", **kwargs):
 # các test cũ không bỗng nhiên có thêm ba cột; test tồn kho truyền qua
 # extra_headers=STOCK_HEADERS.
 STOCK_HEADERS = [(69, "Miền bắc"), (70, "Miền Nam"), (71, "Tổng")]
+
+# Cột "Giá NK (VND)" cho test giá trị tồn kho. Chỉ số 31 còn trống trong
+# BASIC_HEADERS; `columns.py` dò cột theo TÊN nên chỉ số nào cũng được.
+PRICE_NK_HEADERS = [(31, "Giá NK (VND)")]

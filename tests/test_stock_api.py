@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app import api, clone, db, overview, stock  # noqa: E402
-from tests.helpers import STOCK_HEADERS, make_workbook, sku  # noqa: E402
+from tests.helpers import PRICE_NK_HEADERS, STOCK_HEADERS, make_workbook, sku  # noqa: E402
 
 
 def ton(mb=None, mn=None, tong=None):
@@ -127,15 +127,72 @@ class TestLichSuVaTongHop(StockCase):
 
     def test_overview_stock(self):
         d = overview.build(self.conn)
-        self.assertEqual(d["stock"], {"skus": 3, "total_mb": 6.0, "total_mn": 15.0})
+        self.assertEqual(d["stock"], {"skus": 3, "total_mb": 6.0, "total_mn": 15.0,
+                                      "value_total": 0})
 
     def test_overview_stock_khong_co_gi(self):
         conn = db.open_db(":memory:")
         try:
-            self.assertEqual(overview.build(conn)["stock"], {"skus": 0, "total_mb": 0, "total_mn": 0})
+            self.assertEqual(overview.build(conn)["stock"],
+                             {"skus": 0, "total_mb": 0, "total_mn": 0, "value_total": 0})
         finally:
             conn.close()
 
     def test_runs_co_stock_changed(self):
         res = self.call("runs")
         self.assertEqual(res["items"][0]["stock_changed"], 4)
+
+
+class TestGiaTriTonKho(unittest.TestCase):
+    """Tiền vốn đang nằm trong kho: Giá NK (VND) × Tổng SL tồn."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.xlsx = self.tmp / "master.xlsx"
+        self.conn = db.open_db(":memory:")
+
+    def tearDown(self):
+        self.conn.close()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def dung(self, rows):
+        make_workbook(self.xlsx, rows,
+                      extra_headers=STOCK_HEADERS + PRICE_NK_HEADERS)
+        clone.run(self.conn, str(self.xlsx), trigger="test")
+
+    def test_value_total_bang_tong_gia_nhan_ton(self):
+        self.dung([
+            sku("A-1", brand="Tengen", **ton(2, 3, 5), **{"Giá NK (VND)": 1000}),
+            sku("B-2", brand="Tengen", **ton(0, 4, 4), **{"Giá NK (VND)": 250}),
+        ])
+        self.assertEqual(stock.summary(self.conn)["value_total"], 5 * 1000 + 4 * 250)
+
+    def test_ton_bang_0_khong_cong_gi(self):
+        """Tồn 0 là ô đã điền, khác ô trống — nhưng giá trị vẫn là 0 đồng."""
+        self.dung([sku("A-1", brand="Tengen", **ton(0, 0, 0), **{"Giá NK (VND)": 9999})])
+        self.assertEqual(stock.summary(self.conn)["value_total"], 0)
+
+    def test_o_trong_khong_lam_vo_tong(self):
+        """SKU thiếu tồn hoặc thiếu giá đều đóng góp 0, không phải None."""
+        self.dung([
+            sku("A-1", brand="Tengen", **ton(1, 1, 2), **{"Giá NK (VND)": 500}),
+            sku("B-2", brand="Tengen"),
+            sku("C-3", brand="Tengen", **ton(9, 9, 18)),
+            sku("D-4", brand="Tengen", **{"Giá NK (VND)": 700}),
+        ])
+        self.assertEqual(stock.summary(self.conn)["value_total"], 2 * 500)
+
+    def test_sku_da_roi_excel_khong_duoc_tinh(self):
+        self.dung([
+            sku("A-1", brand="Tengen", **ton(1, 1, 2), **{"Giá NK (VND)": 500}),
+            sku("B-2", brand="Tengen", **ton(5, 5, 10), **{"Giá NK (VND)": 100}),
+        ])
+        self.dung([sku("A-1", brand="Tengen", **ton(1, 1, 2), **{"Giá NK (VND)": 500})])
+        self.assertEqual(stock.summary(self.conn)["value_total"], 2 * 500)
+
+    def test_database_rong_tra_ve_0(self):
+        empty = db.open_db(":memory:")
+        try:
+            self.assertEqual(stock.summary(empty)["value_total"], 0)
+        finally:
+            empty.close()

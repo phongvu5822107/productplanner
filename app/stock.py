@@ -59,10 +59,22 @@ def sku_stock_history(conn, sku_id, limit=200):
 
 
 def summary(conn):
-    """skus = SKU có Tổng > 0; total_mb/total_mn = tổng theo miền. SUM NULL → 0."""
+    """skus = SKU có Tổng > 0; total_mb/total_mn = tổng theo miền; value_total
+    = tiền vốn đang nằm trong kho.
+
+    ROUND áp cho TỪNG DÒNG rồi mới SUM. `price_nk_vnd` là REAL: cộng vài trăm
+    số dấu phẩy động rồi làm tròn ở cuối sẽ trôi vài đồng lẻ, và hai lần chạy
+    cùng một dữ liệu có thể ra hai con số khác nhau ở hàng đơn vị. Tiền không
+    phải đại lượng đo được — nó phải lặp lại y hệt.
+    """
     row = conn.execute("""
         SELECT SUM(CASE WHEN stock_total > 0 THEN 1 ELSE 0 END) AS skus,
-               SUM(stock_mb) AS total_mb, SUM(stock_mn) AS total_mn
+               SUM(stock_mb) AS total_mb, SUM(stock_mn) AS total_mn,
+               SUM(ROUND(COALESCE(price_nk_vnd, 0) * COALESCE(stock_total, 0)))
+                   AS value_total
         FROM products WHERE is_present = 1
     """).fetchone()
-    return {"skus": row["skus"] or 0, "total_mb": row["total_mb"] or 0, "total_mn": row["total_mn"] or 0}
+    return {"skus": row["skus"] or 0,
+            "total_mb": row["total_mb"] or 0,
+            "total_mn": row["total_mn"] or 0,
+            "value_total": int(row["value_total"] or 0)}
