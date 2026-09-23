@@ -4,6 +4,7 @@
  *  — người dùng hỏi "mã này còn bao nhiêu" nhiều hơn "hôm qua mã nào đổi".
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { X } from '@phosphor-icons/react'
 import { api, ApiError } from '@/services/api'
 import { useApp } from '@/app/store'
 import { ErrorState, Spinner } from '@/components/Bits'
@@ -34,7 +35,14 @@ function cell(v: number | null): string {
   return v === null || v === undefined ? '—' : num(v)
 }
 
-export function StockPanel({ onOpen }: { onOpen: (sku: number) => void }) {
+/** Lệnh "mở Tồn kho với bộ lọc này" từ nơi khác (biểu đồ Trạng thái). `n`
+ *  tăng mỗi lần bấm, để bấm lại cùng một dòng vẫn là một lệnh mới. */
+export interface StockPreset { filters: SearchFilters; n: number }
+
+export function StockPanel({ onOpen, preset }: {
+  onOpen: (sku: number) => void
+  preset?: StockPreset
+}) {
   const { overview, dataVersion } = useApp()
   const [items, setItems] = useState<StockItem[]>([])
   const [total, setTotal] = useState(0)
@@ -75,6 +83,16 @@ export function StockPanel({ onOpen }: { onOpen: (sku: number) => void }) {
 
   useEffect(() => { setLoading(true); void load(0) }, [load, dataVersion])
 
+  // Lệnh từ biểu đồ THAY toàn bộ trạng thái lọc: từ khoá, timer gõ dở, bộ
+  // lọc cũ. Giữ lại cái nào thì số dòng hiện ra lệch với số trên biểu đồ.
+  useEffect(() => {
+    if (!preset) return
+    if (timer.current) window.clearTimeout(timer.current)
+    setText('')
+    setQ('')
+    setFilters(preset.filters)
+  }, [preset])
+
   // Debounce ô lọc: gõ từng chữ không bắn từng request.
   const onText = (v: string) => {
     setText(v)
@@ -103,6 +121,13 @@ export function StockPanel({ onOpen }: { onOpen: (sku: number) => void }) {
           <span className="panel__sub">
             {s ? `${count(s.skus)} SKU có hàng · Miền Bắc ${num(s.total_mb)} · Miền Nam ${num(s.total_mn)}` : ''}
           </span>
+          {filters.stock === 'pos' && (
+            <button type="button" className="stk__chip"
+                    onClick={() => patch({ stock: undefined })}
+                    aria-label="Bỏ lọc tổng tồn > 0">
+              Tổng tồn &gt; 0 <X size={11} weight="bold" aria-hidden="true" />
+            </button>
+          )}
           <input
             className="stk__q"
             type="search"

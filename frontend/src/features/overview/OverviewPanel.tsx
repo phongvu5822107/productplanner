@@ -8,10 +8,14 @@ import { Spinner } from '@/components/Bits'
 import { brandVar } from '@/services/brands'
 import { count, money, num, when } from '@/services/format'
 import { runSummary } from '@/services/runStatus'
+import type { SearchFilters } from '@/services/types'
+import { StatusChart } from './StatusChart'
 import './overview.css'
 
-export function OverviewPanel({ onOpenIssue }: {
+export function OverviewPanel({ onOpenIssue, onStatus }: {
   onOpenIssue: (kind: 'price' | 'dup') => void
+  /** Bấm một dòng biểu đồ Trạng thái: mở Tồn kho với bộ lọc này. */
+  onStatus: (f: SearchFilters) => void
 }) {
   const { overview } = useApp()
 
@@ -93,6 +97,8 @@ export function OverviewPanel({ onOpenIssue }: {
               </span>
             </span>
           </button>
+
+          <StatusChart rows={overview.statuses ?? []} onPick={onStatus} />
 
           <div className="btile btile--strip">
             <span className="ostrip__dot" aria-hidden="true" />

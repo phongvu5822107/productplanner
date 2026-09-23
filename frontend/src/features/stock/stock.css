@@ -27,3 +27,14 @@
 .stk__bn { font-size: 11px; color: var(--tx-2); vertical-align: middle; }
 .stk__m { display: block; }
 .stk__t { font-weight: 600; }
+
+/* Chip bộ lọc không có ô chọn riêng (hiện có: tổng tồn > 0 từ biểu đồ
+   Trạng thái). Luôn nhìn thấy và bỏ được — không có bộ lọc ẩn. */
+.stk__chip {
+  display: inline-flex; align-items: center; gap: 4px; flex: none;
+  height: 22px; padding: 0 8px; border-radius: 11px;
+  border: 1px solid var(--line); background: transparent;
+  color: var(--tx-2); font: inherit; font-size: 11px; cursor: pointer;
+  transition: background .15s var(--ease);
+}
+.stk__chip:hover { background: color-mix(in srgb, var(--tx-3) 10%, transparent); }

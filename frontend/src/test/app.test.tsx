@@ -1455,3 +1455,53 @@ describe('Ô lọc Trạng thái', () => {
     expect(o).toHaveValue('sale_status')
   })
 })
+
+describe('Biểu đồ Trạng thái tồn kho', () => {
+  const bd = () => within(panel(/Tổng quan/)).getByRole('list', { name: 'Trạng thái tồn kho' })
+
+  it('đủ dòng, icon theo trạng thái, tổng khớp tile Tổng giá trị tồn kho', async () => {
+    await boot()
+    const rows = within(bd()).getAllByRole('button')
+    expect(rows).toHaveLength(7)
+    expect(rows[0]).toHaveAccessibleName(/^DƯ/)
+    expect(rows[1].querySelector('[data-icon]')).toHaveAttribute('data-icon', 'skull')
+    expect(rows[5]).toHaveTextContent('<1%')
+    expect(rows[6]).toHaveTextContent('Chưa có trạng thái')
+    expect(rows[6].querySelector('[data-icon]')).toHaveAttribute('data-icon', 'minus')
+    const tile = document.querySelector('.btile--sum .btile__big')!.textContent!
+    expect(document.querySelector('.stc__sum')).toHaveTextContent(tile)
+    expect(document.querySelector('.stc__sum')).toHaveTextContent('573 SKU')
+  })
+
+  it('bấm một dòng: sang Tồn kho, bỏ từ khoá cũ, lọc đúng trạng thái + tồn > 0', async () => {
+    const user = await boot()
+    await user.type(screen.getByLabelText('Lọc tồn kho'), 'abc')
+    await user.click(within(bd()).getByRole('button', { name: /^TỒN CHẾT/ }))
+    expect(nav(/^Tồn kho/)).toHaveAttribute('aria-current', 'true')
+    expect(screen.getByLabelText('Lọc tồn kho')).toHaveValue('')
+    // Đợi quá DEBOUNCE (250ms): timer gõ dở không được bắn lại "abc".
+    await new Promise((r) => setTimeout(r, 400))
+    await waitFor(() => {
+      expect(srv.last('stock')?.filters).toEqual({ status: 'TỒN CHẾT', stock: 'pos' })
+      expect(srv.last('stock')?.q).toBeUndefined()
+    })
+    expect(fl(/Tồn kho/, 'Lọc theo trạng thái')).toHaveValue('TỒN CHẾT')
+  })
+
+  it('chip Tổng tồn > 0 hiện và bỏ được', async () => {
+    const user = await boot()
+    await user.click(within(bd()).getByRole('button', { name: /^TỒN CHẾT/ }))
+    const chip = within(panel(/Tồn kho/)).getByRole('button', { name: /Bỏ lọc tổng tồn > 0/ })
+    await user.click(chip)
+    await waitFor(() =>
+      expect(srv.last('stock')?.filters).toEqual({ status: 'TỒN CHẾT' }))
+    expect(within(panel(/Tồn kho/)).queryByRole('button', { name: /Bỏ lọc tổng tồn/ })).toBeNull()
+  })
+
+  it('dòng Chưa có trạng thái lọc theo ô trống', async () => {
+    const user = await boot()
+    await user.click(within(bd()).getByRole('button', { name: /^Chưa có trạng thái/ }))
+    await waitFor(() =>
+      expect(srv.last('stock')?.filters).toEqual({ missing: 'sale_status', stock: 'pos' }))
+  })
+})

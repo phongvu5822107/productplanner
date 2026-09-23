@@ -15,7 +15,8 @@ import { ProductCard } from '@/features/search/ProductCard'
 import { ExportDialog } from '@/features/search/ExportDialog'
 import { useExport } from '@/features/search/useExport'
 import { HistoryPanel } from '@/features/history/HistoryPanel'
-import { StockPanel } from '@/features/stock/StockPanel'
+import { StockPanel, type StockPreset } from '@/features/stock/StockPanel'
+import type { SearchFilters } from '@/services/types'
 import { useSearch } from '@/features/search/useSearch'
 import { useTick } from '@/features/search/useTick'
 
@@ -52,6 +53,14 @@ function Cockpit() {
 
   const spin = useCallback((id: FaceId) => setAt(id), [])
 
+  // Bấm một dòng biểu đồ Trạng thái: xoay sang Tồn kho và giao cho nó bộ
+  // lọc. `n` tăng để bấm lại đúng dòng cũ vẫn là một lệnh mới.
+  const [stockPreset, setStockPreset] = useState<StockPreset>()
+  const openStatus = useCallback((filters: SearchFilters) => {
+    setStockPreset((p) => ({ filters, n: (p?.n ?? 0) + 1 }))
+    setAt('stock')
+  }, [])
+
   // Trống tự xoay theo việc đang làm: bắt đầu tìm thì sang Kết quả, xoá hết
   // thì về Tổng quan. Người dùng không phải coi việc xoay là một bước riêng.
   useEffect(() => {
@@ -82,7 +91,7 @@ function Cockpit() {
 
   const faces: Face[] = [
     { id: 'overview', label: 'Tổng quan',
-      node: <OverviewPanel onOpenIssue={setIssue} /> },
+      node: <OverviewPanel onOpenIssue={setIssue} onStatus={openStatus} /> },
     { id: 'results',
       label: multi ? 'Nhiều mã' : 'Kết quả',
       count: multi ? (lk.result?.items.length ?? lk.codes.length) : s.total,
@@ -106,7 +115,7 @@ function Cockpit() {
     { id: 'history', label: 'Lịch sử',
       node: <HistoryPanel /> },
     { id: 'stock', label: 'Tồn kho', count: overview?.stock?.skus ?? 0,
-      node: <StockPanel onOpen={setOpenSku} /> },
+      node: <StockPanel onOpen={setOpenSku} preset={stockPreset} /> },
   ]
 
   // AppShell luôn render, kể cả khi boot hỏng. Một lỗi nạp dữ liệu không được
