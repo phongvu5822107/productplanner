@@ -96,9 +96,20 @@ export function LookupPanel({
                   onClear={tick.clear}
                 />
                 <ListHead left="Mã" right="Giá List" />
+                {/* Duyệt `rows` — MỌI mã theo đúng thứ tự đã dán, kể cả mã
+                    không tìm thấy. Panel này là bản xem trước của file sắp
+                    xuất; dựng nó từ hai danh sách rời (tìm thấy trước, không
+                    tìm thấy sau) là để bảng trên màn và bảng trong file mang
+                    hai thứ tự khác nhau dưới cùng một cái tên. */}
                 <div className="lst">
-                  {result.items.map((hit) => {
+                  {result.rows.map((hit, i) => {
                     const p = hit.product
+                    if (!p) {
+                      return (
+                        <Row key={`miss-${i}`} title={hit.input} sub="không tìm thấy"
+                             value="không tìm thấy" tone="warn" missing />
+                      )
+                    }
                     const price = p.list_price as number | null
                     return (
                       <Row
@@ -114,10 +125,6 @@ export function LookupPanel({
                       />
                     )
                   })}
-                  {result.missing.map((m, i) => (
-                    <Row key={`miss-${i}`} title={m} sub="không tìm thấy"
-                         value="không tìm thấy" tone="warn" missing />
-                  ))}
                 </div>
               </>
             )}

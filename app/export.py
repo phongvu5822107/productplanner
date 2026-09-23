@@ -49,18 +49,27 @@ for _ten, _keys in C.GROUPS:
 def _cot_tu_khoa(cols):
     """[(nhãn, khoá)] dựng từ danh sách khoá cột người dùng chọn.
 
-    Thứ tự theo `ORDERED_KEYS`, KHÔNG theo thứ tự bấm: bố cục file phải giống
-    nhau giữa hai lần xuất cùng một bộ cột, nếu không thì hai file trông khác
-    nhau mà dữ liệu y hệt. Khoá lặp chỉ ra MỘT cột.
+    **Model luôn là cột ĐẦU TIÊN, dù người dùng có chọn hay không.** Một file
+    không có mã thì không dòng nào nhận dạng được; và với mã không tìm thấy,
+    Model là ô DUY NHẤT mang dữ liệu — mọi ô khác là N/A. Trong `GROUPS` nó là
+    khoá thứ năm của nhóm Định danh, nhưng trong file nó đứng đầu vì đó là thứ
+    người đọc dò theo.
+
+    Các cột còn lại theo thứ tự `ORDERED_KEYS`, KHÔNG theo thứ tự bấm: bố cục
+    file phải giống nhau giữa hai lần xuất cùng một bộ cột, nếu không thì hai
+    file trông khác nhau mà dữ liệu y hệt. Khoá lặp chỉ ra MỘT cột.
+
+    Danh sách rỗng là hợp lệ: ra file một cột Model, tức danh sách mã theo đúng
+    thứ tự đã dán — một file có ích thật.
     """
     la = [k for k in cols if k not in C.CORE_BY_KEY]
     if la:
         raise ValueError(f"Cột không có thật: {la}")
-    if not cols:
-        raise ValueError("Chưa chọn cột thông tin nào để xuất")
 
     chon = set(cols)
-    return [(C.FULL_LABELS[k], k) for k in ORDERED_KEYS if k in chon]
+    return ([(C.FULL_LABELS["model"], "model")]
+            + [(C.FULL_LABELS[k], k) for k in ORDERED_KEYS
+               if k in chon and k != "model"])
 
 
 def _la_so(key):
@@ -112,15 +121,15 @@ def _tim_theo_ids(conn, sku_ids):
 
 
 def _tim_theo_models(conn, models):
-    """Trả về [(sản phẩm hoặc None, nguyên văn mã đã dán)], giữ thứ tự đã dán.
+    """Trả về [(sản phẩm hoặc None, nguyên văn mã đã dán)], ĐÚNG thứ tự đã dán.
 
-    Mã không tìm thấy nằm CUỐI, không phải đầu: danh sách này là bản xem trước
-    của file sắp xuất, và một bảng thì chỉ có một thứ tự.
+    Mã không tìm thấy giữ nguyên vị trí của nó, không bị dồn xuống cuối. Dán
+    200 mã thì dòng thứ 47 trong file là mã thứ 47 trong danh sách gốc — dò
+    ngược về được ngay. Gom mã sai xuống cuối cho dễ rà thì đổi lại là số dòng
+    trong file không còn khớp số thứ tự trong danh sách đã dán.
     """
     kq = search.lookup_many(conn, models or [])
-    ra = [(hit["product"], hit["input"]) for hit in kq["items"]]
-    ra += [(None, m) for m in kq["missing"]]
-    return ra
+    return [(r["product"], r["input"]) for r in kq["rows"]]
 
 
 def _ten_trong(hom_nay):

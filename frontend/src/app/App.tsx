@@ -152,7 +152,7 @@ function Cockpit() {
         <ProductCard meta={meta} skuId={openSku} onClose={() => setOpenSku(null)} />
       )}
 
-      <ExportDialog x={xp} multi={multi} />
+      <ExportDialog x={xp} />
     </>
   )
 }

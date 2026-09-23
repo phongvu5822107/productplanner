@@ -499,7 +499,7 @@ describe('Tra nhiều mã', () => {
     expect(screen.getByRole('button', { name: /^Tra 2$/ })).toBeInTheDocument()
   })
 
-  it('mã không tìm thấy thành dòng thường, nằm CUỐI bảng', async () => {
+  it('mã không tìm thấy giữ ĐÚNG vị trí đã dán', async () => {
     const user = await boot()
     await user.type(await toMulti(user),
       'KHONG-TON-TAI{Enter}MV520G1-4T0.75B{Enter}TGM1NE-160L/3300 160A')
@@ -507,12 +507,13 @@ describe('Tra nhiều mã', () => {
 
     const p = panel(/Tra nhiều mã/)
     await within(p).findByText('MV520G1-4T0.75B')
-    // Một bảng, một thứ tự: tìm thấy trước, không tìm thấy sau. Panel này là
-    // bản xem trước của file sắp xuất, nên nó phải khớp với file.
+    // Dán mã sai ở ĐẦU thì nó ở dòng đầu. Panel này là bản xem trước của file
+    // sắp xuất, nên thứ tự phải khớp với file — dòng thứ n là mã thứ n.
     const rows = p.querySelectorAll('.lrow')
-    expect(rows[rows.length - 1]).toHaveTextContent('KHONG-TON-TAI')
-    expect(rows[rows.length - 1]).toHaveTextContent(/không tìm thấy/)
-    expect(rows[rows.length - 1]).toHaveClass('is-missing')
+    expect(rows[0]).toHaveTextContent('KHONG-TON-TAI')
+    expect(rows[0]).toHaveTextContent(/không tìm thấy/)
+    expect(rows[0]).toHaveClass('is-missing')
+    expect(rows[1]).toHaveTextContent('MV520G1-4T0.75B')
   })
 
   it('dòng tóm tắt ở đầu panel vẫn nói ngay có bao nhiêu mã hỏng', async () => {
@@ -1000,13 +1001,21 @@ describe('Xuất file', () => {
     expect(srv.last('export')).toBeUndefined()
   })
 
-  it('mặc định tắt hết, nút Xuất khoá cho tới khi bật một cột', async () => {
+  it('mặc định chỉ Model sáng, và nó khoá không tắt được', async () => {
     const user = await boot()
     const p = await coKetQua(user)
     await user.click(nutXuat(p))
     const hop = await screen.findByRole('dialog', { name: 'Xuất file' })
-    expect(within(hop).queryAllByRole('button', { pressed: true })).toHaveLength(0)
-    expect(within(hop).getByRole('button', { name: /^Xuất/ })).toBeDisabled()
+
+    const dangBat = within(hop).getAllByRole('button', { pressed: true })
+    expect(dangBat).toHaveLength(1)
+    expect(dangBat[0]).toHaveTextContent(/^Model/)
+    expect(dangBat[0]).toBeDisabled()
+    // Bấm vào không tắt được — một file không có mã thì không dòng nào nhận
+    // dạng được, và mã không tìm thấy chỉ có chỗ ghi ở cột này.
+    await user.click(dangBat[0])
+    expect(within(hop).getAllByRole('button', { pressed: true })).toHaveLength(1)
+    expect(within(hop).getByRole('button', { name: /^Xuất 1 cột/ })).toBeEnabled()
   })
 
   it('bấm tiêu đề nhóm bật cả nhóm, số cột đổi theo', async () => {
@@ -1015,11 +1024,14 @@ describe('Xuất file', () => {
     await user.click(nutXuat(p))
     const hop = await screen.findByRole('dialog', { name: 'Xuất file' })
 
+    // Model đã sáng sẵn nên mọi con số dưới đây cộng thêm 1.
     const o = within(hop).getByRole('button', { name: /Tồn kho/ })
     await user.click(o)
     expect(o).toHaveAttribute('aria-pressed', 'true')
-    expect(within(hop).getByRole('button', { name: /^Xuất 3 cột/ })).toBeEnabled()
+    expect(within(hop).getByRole('button', { name: /^Xuất 4 cột/ })).toBeEnabled()
 
+    // Định danh có 5 cột nhưng Model đã nằm sẵn trong danh sách, nên chỉ
+    // cộng thêm 4: 4 + 4 = 8, không phải 9.
     await user.click(within(hop).getByRole('button', { name: /Định danh/ }))
     expect(within(hop).getByRole('button', { name: /^Xuất 8 cột/ })).toBeInTheDocument()
 
@@ -1033,11 +1045,13 @@ describe('Xuất file', () => {
     const p = await coKetQua(user)
     await xuat(user, p, 'Tồn kho')
     await waitFor(() =>
-      expect(srv.last('export')?.cols).toEqual(['stock_mb', 'stock_mn', 'stock_total']))
+      expect(srv.last('export')?.cols)
+        .toEqual(['model', 'stock_mb', 'stock_mn', 'stock_total']))
     // Lưu ngay khi bấm Xuất, không phải mỗi cú bấm ô.
     await waitFor(() =>
       expect((srv.last('ui_settings_set')?.values as Record<string, unknown>)
-        ['ui.exportCols']).toEqual(['stock_mb', 'stock_mn', 'stock_total']))
+        ['ui.exportCols'])
+        .toEqual(['model', 'stock_mb', 'stock_mn', 'stock_total']))
   })
 
   it('bật đúng MỘT cột, không kéo theo cả nhóm', async () => {
@@ -1046,9 +1060,10 @@ describe('Xuất file', () => {
     await user.click(nutXuat(p))
     const hop = await screen.findByRole('dialog', { name: 'Xuất file' })
     await user.click(within(hop).getByRole('button', { name: /^Tổng$/ }))
-    expect(within(hop).getByRole('button', { name: /^Xuất 1 cột/ })).toBeEnabled()
-    await user.click(within(hop).getByRole('button', { name: /^Xuất 1 cột/ }))
-    await waitFor(() => expect(srv.last('export')?.cols).toEqual(['stock_total']))
+    expect(within(hop).getByRole('button', { name: /^Xuất 2 cột/ })).toBeEnabled()
+    await user.click(within(hop).getByRole('button', { name: /^Xuất 2 cột/ }))
+    await waitFor(() =>
+      expect(srv.last('export')?.cols).toEqual(['model', 'stock_total']))
   })
 
   it('tiêu đề nhóm đếm số cột đang bật trong nhóm đó', async () => {
@@ -1088,18 +1103,20 @@ describe('Xuất file', () => {
     await user.click(nutXuat(p))
     const hop = await screen.findByRole('dialog', { name: 'Xuất file' })
 
-    await user.click(within(hop).getByRole('button', { name: /^Model$/ }))
+    // Hãng chứ không phải Model: Model luôn bật sẵn nên không chứng minh
+    // được gì về việc lọc có xoá lựa chọn hay không.
+    await user.click(within(hop).getByRole('button', { name: /^Hãng$/ }))
     await user.type(within(hop).getByLabelText('Tìm cột'), 'tong')
     await user.click(within(hop).getByRole('button', { name: /^Tổng$/ }))
     // Xoá từ khoá: cả hai cột phải còn bật.
     await user.click(within(hop).getByRole('button', { name: 'Xoá từ khoá' }))
-    expect(within(hop).getByRole('button', { name: /^Model$/ }))
+    expect(within(hop).getByRole('button', { name: /^Hãng$/ }))
       .toHaveAttribute('aria-pressed', 'true')
     expect(within(hop).getByRole('button', { name: /^Tổng$/ }))
       .toHaveAttribute('aria-pressed', 'true')
   })
 
-  it('chế độ nhiều mã mà tắt Định danh thì cảnh báo mất chỗ ghi mã', async () => {
+  it('chế độ nhiều mã: Model vẫn khoá-bật, mã không tìm thấy luôn có chỗ ghi', async () => {
     const user = await boot()
     await user.click(screen.getByRole('button', { name: /Tra nhiều mã cùng lúc/ }))
     await user.type(screen.getByLabelText('Danh sách mã cần tra'), 'MV520G1-4T0.75B')
@@ -1109,10 +1126,16 @@ describe('Xuất file', () => {
     await user.click(within(panel(/Tra nhiều mã/)).getByRole('button', { name: /^Xuất/ }))
     const hop = await screen.findByRole('dialog', { name: 'Xuất file' })
     await user.click(within(hop).getByRole('button', { name: /Tồn kho/ }))
-    expect(within(hop).getByText(/toàn N\/A/)).toBeInTheDocument()
 
-    await user.click(within(hop).getByRole('button', { name: /^Model$/ }))
-    expect(within(hop).queryByText(/toàn N\/A/)).toBeNull()
+    // Chỉ bật Tồn kho, nhưng Model vẫn bật và vẫn khoá: không còn đường nào
+    // xuất ra một file không có chỗ ghi mã đã dán.
+    const o = within(hop).getByRole('button', { name: /^Model/ })
+    expect(o).toHaveAttribute('aria-pressed', 'true')
+    expect(o).toBeDisabled()
+    await user.click(within(hop).getByRole('button', { name: /^Xuất 4 cột/ }))
+    await waitFor(() =>
+      expect(srv.last('export')?.cols)
+        .toEqual(['model', 'stock_mb', 'stock_mn', 'stock_total']))
   })
 
   it('Esc đóng hộp thoại', async () => {

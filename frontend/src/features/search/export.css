@@ -115,3 +115,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) { .xpc, .xpn__t { transition: none; } }
+
+/* Ô Model: sáng sẵn và khoá. Không dùng màu xám của nút tắt — nó đang BẬT,
+   chỉ là không bấm được. Xám sẽ nói ngược lại sự thật. */
+.xpc.is-locked { cursor: default; opacity: 1; }
+.xpc__lock {
+  margin-left: 6px; font-weight: 400; font-size: 9.5px;
+  letter-spacing: .06em; text-transform: uppercase; opacity: .65;
+}

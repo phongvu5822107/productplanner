@@ -104,11 +104,14 @@ class TestSkuDaRoi(Nen):
         clone.run(self.conn, str(self.tmp / "master.xlsx"), trigger="test")
 
     def test_theo_models_sku_da_roi_ghi_N_A(self):
+        # Không truyền `cols` nên dùng bộ bốn cột cũ: Hãng · Nhóm · Model ·
+        # Giá List, Model ở cột 3.
         r = export.build(self.conn, models=["SZ-100", "TG-001"])
         self.assertEqual((r["rows"], r["missing"]), (2, 1))
         _, ws = self.doc(r["file"])
-        # Mã không tìm thấy nằm cuối bảng.
-        self.assertEqual([ws.cell(3, c).value for c in range(1, 5)],
+        # SZ-100 đã rời Excel: DÒNG ĐẦU vì nó được dán đầu tiên, Model giữ
+        # nguyên văn, ba cột kia N/A.
+        self.assertEqual([ws.cell(2, c).value for c in range(1, 5)],
                          ["N/A", "N/A", "SZ-100", "N/A"])
 
     def test_theo_sku_ids_sku_da_roi_bi_loai(self):
@@ -161,11 +164,14 @@ class TestKieuO(Nen):
         _, ws = self.doc(r["file"])
         self.assertNotEqual(ws.cell(2, 4).number_format, "#,##0")
 
-    def test_ma_khong_co_nam_CUOI_bang(self):
+    def test_ma_khong_co_giu_dung_vi_tri_da_dan(self):
+        """Dán mã sai ở ĐẦU thì nó ở dòng đầu. Dồn xuống cuối cho dễ rà thì
+        số dòng trong file không còn khớp số thứ tự trong danh sách đã dán."""
         r = export.build(self.conn, models=["ZZZ-KHONG-CO", "TG-001"])
         _, ws = self.doc(r["file"])
-        self.assertEqual(ws.cell(2, 3).value, "TG-001")
-        self.assertEqual(ws.cell(3, 3).value, "ZZZ-KHONG-CO")
+        # Bộ bốn cột cũ: Model ở cột 3.
+        self.assertEqual(ws.cell(2, 3).value, "ZZZ-KHONG-CO")
+        self.assertEqual(ws.cell(3, 3).value, "TG-001")
         self.assertEqual(r["missing"], 1)
         self.assertEqual(r["rows"], 2)
 
@@ -308,9 +314,10 @@ class TestChonCotThongTin(Nen):
         _, ws = self.doc(ten)
         return [c.value for c in ws[1]]
 
-    def test_mot_cot_ra_dung_mot_cot(self):
+    def test_mot_cot_ra_model_cong_cot_do(self):
+        """Model luôn đứng đầu — xem TestModelLuonCoVaDungThuTu."""
         r = export.build(self.conn, query="", filters={}, cols=["stock_total"])
-        self.assertEqual(self.tieu_de(r["file"]), ["Tổng"])
+        self.assertEqual(self.tieu_de(r["file"]), ["Model", "Tổng"])
 
     def test_thu_tu_theo_khai_bao_trong_GROUPS_khong_theo_thu_tu_bam(self):
         """Bấm Tổng trước rồi Hãng, file vẫn theo thứ tự GROUPS — thứ tự bấm
@@ -318,18 +325,18 @@ class TestChonCotThongTin(Nen):
         bộ cột ra hai file khác nhau."""
         r = export.build(self.conn, query="", filters={},
                          cols=["stock_total", "brand", "model"])
-        self.assertEqual(self.tieu_de(r["file"]), ["Hãng", "Model", "Tổng"])
+        self.assertEqual(self.tieu_de(r["file"]), ["Model", "Hãng", "Tổng"])
 
     def test_cot_lap_trong_danh_sach_chi_xuat_mot_lan(self):
         r = export.build(self.conn, query="", filters={},
                          cols=["model", "model", "brand"])
         tieu_de = self.tieu_de(r["file"])
-        self.assertEqual(tieu_de, ["Hãng", "Model"])
+        self.assertEqual(tieu_de, ["Model", "Hãng"])
 
     def test_o_so_van_la_kieu_so_va_mang_dinh_dang(self):
         r = export.build(self.conn, models=["TG-001"], cols=["list_price"])
         _, ws = self.doc(r["file"])
-        o = ws.cell(2, 1)
+        o = ws.cell(2, self.tieu_de(r["file"]).index("Giá List") + 1)
         self.assertIsInstance(o.value, (int, float))
         self.assertEqual(o.number_format, "#,##0")
 
@@ -350,21 +357,22 @@ class TestChonCotThongTin(Nen):
                 if i != cot_model]
         self.assertTrue(all(v == export.NOT_FOUND for v in khac), khac)
 
-    def test_khong_chon_cot_nao_thi_tu_choi(self):
-        """File không cột không phải là file. Backend từ chối thay vì ghi ra
-        một thứ mở lên không có gì."""
-        with self.assertRaises(ValueError):
-            export.build(self.conn, query="", filters={}, cols=[])
+    def test_khong_chon_cot_nao_van_ra_file_mot_cot_model(self):
+        """Không còn từ chối: Model luôn có, nên file rỗng nhất vẫn là một danh
+        sách mã theo đúng thứ tự — có ích thật."""
+        r = export.build(self.conn, query="", filters={}, cols=[])
+        self.assertEqual(self.tieu_de(r["file"]), ["Model"])
 
     def test_khoa_cot_la_bi_tu_choi(self):
         with self.assertRaises(ValueError):
             export.build(self.conn, query="", filters={}, cols=["khong_co_cot"])
 
-    def test_endpoint_tra_400_chu_khong_phai_500_khi_chua_chon_cot(self):
+    def test_endpoint_tra_400_chu_khong_phai_500_khi_khoa_cot_la(self):
         """Người dùng gửi sai là 400. Rơi xuống 500 thì hộp thoại hiện
         "ValueError: ..." thay vì câu tiếng Việt."""
         from app import api
-        res, code = api.handle(self.conn, "export", {"query": "", "cols": []})
+        res, code = api.handle(self.conn, "export",
+                               {"query": "", "cols": ["khong_co_cot_nay"]})
         self.assertEqual(code, 400)
         self.assertIn("cột", res["error"].lower())
 
@@ -373,6 +381,67 @@ class TestChonCotThongTin(Nen):
         r = export.build(self.conn, query="", filters={})
         self.assertEqual(self.tieu_de(r["file"]),
                          ["Hãng", "Nhóm sản phẩm", "Model", "Giá List"])
+
+
+
+class TestModelLuonCoVaDungThuTu(Nen):
+    """Hai bất biến của file xuất, không phụ thuộc người dùng tick gì.
+
+    1. Cột Model LUÔN có và đứng ĐẦU. Một file không có mã thì không dòng nào
+       nhận dạng được — và với mã không tìm thấy, Model là ô duy nhất mang dữ
+       liệu.
+    2. Dòng giữ ĐÚNG thứ tự đã dán, kể cả mã không tìm thấy. Dán 200 mã thì
+       dòng thứ 47 trong file là mã thứ 47 trong danh sách gốc; dồn mã sai
+       xuống cuối là phá đúng phép dò ngược đó.
+    """
+
+    def tieu_de(self, ten):
+        _, ws = self.doc(ten)
+        return [c.value for c in ws[1]]
+
+    def cot(self, ten, nhan):
+        _, ws = self.doc(ten)
+        i = self.tieu_de(ten).index(nhan) + 1
+        return [ws.cell(r, i).value for r in range(2, ws.max_row + 1)]
+
+    def test_model_dung_dau_du_khong_tick(self):
+        r = export.build(self.conn, query="", filters={}, cols=["list_price"])
+        self.assertEqual(self.tieu_de(r["file"]), ["Model", "Giá List"])
+
+    def test_model_dung_dau_ke_ca_khi_tick_ca_nhom_dinh_danh(self):
+        """Trong GROUPS, model là khoá THỨ NĂM của nhóm Định danh. Nó vẫn phải
+        ra cột đầu tiên."""
+        r = export.build(self.conn, query="", filters={},
+                         cols=["brand", "category", "series", "product_name", "model"])
+        self.assertEqual(self.tieu_de(r["file"])[0], "Model")
+
+    def test_khong_sinh_hai_cot_model(self):
+        r = export.build(self.conn, query="", filters={}, cols=["model", "brand"])
+        tieu_de = self.tieu_de(r["file"])
+        self.assertEqual(tieu_de.count("Model"), 1)
+
+    def test_khong_tick_cot_nao_van_ra_file_mot_cot_model(self):
+        """Danh sách mã theo đúng thứ tự đã dán là một file có ích thật."""
+        r = export.build(self.conn, query="", filters={}, cols=[])
+        self.assertEqual(self.tieu_de(r["file"]), ["Model"])
+
+    def test_ma_khong_tim_thay_giu_dung_vi_tri_da_dan(self):
+        r = export.build(self.conn, cols=["brand"],
+                         models=["TG-002", "KHONG-CO", "TG-001"])
+        self.assertEqual(self.cot(r["file"], "Model"),
+                         ["TG-002", "KHONG-CO", "TG-001"])
+
+    def test_ma_sai_o_dau_danh_sach_van_dung_cho(self):
+        r = export.build(self.conn, cols=["brand"],
+                         models=["KHONG-CO", "TG-001"])
+        self.assertEqual(self.cot(r["file"], "Model"), ["KHONG-CO", "TG-001"])
+        self.assertEqual(self.cot(r["file"], "Hãng"), [export.NOT_FOUND, "Tengen"])
+
+    def test_dem_missing_van_dung_sau_khi_doi_thu_tu(self):
+        r = export.build(self.conn, cols=["brand"],
+                         models=["KHONG-CO", "TG-001", "CUNG-KHONG-CO"])
+        self.assertEqual(r["rows"], 3)
+        self.assertEqual(r["missing"], 2)
 
 
 if __name__ == "__main__":

@@ -256,21 +256,21 @@ Tách theo xuống dòng, dấu phẩy, chấm phẩy và tab — dán từ Exce
 đều được. **Không tách theo khoảng trắng**, vì mã thật có khoảng trắng bên trong
 (`BH(SDH)-0.66 100 1000/5 Class 0.5`).
 
-**SKU đã rời khỏi Excel coi như không tìm thấy** — nằm cuối bảng cùng mã gõ
-sai, file xuất ghi `N/A`. Giá của nó là giá cũ; trả nó về như hàng bình thường
-là để một báo giá gửi đi mang giá của mặt hàng đã bỏ.
+**SKU đã rời khỏi Excel coi như không tìm thấy** — file xuất ghi `N/A`. Giá
+của nó là giá cũ; trả nó về như hàng bình thường là để một báo giá gửi đi mang
+giá của mặt hàng đã bỏ.
 
-**Mã không tìm thấy nằm CUỐI bảng**, là những dòng bình thường với ba cột còn
-lại ghi "không tìm thấy". Đầu panel có một dòng tóm tắt bấm được để nhảy thẳng
-xuống chúng.
+**Mã không tìm thấy nằm ĐÚNG CHỖ BẠN DÁN**, là những dòng bình thường với các
+cột còn lại ghi "không tìm thấy". Đầu panel có một dòng tóm tắt bấm được để
+nhảy xuống mã không tìm thấy đầu tiên.
 
-Trước đây chúng là một khối riêng đứng đầu. Đổi vì panel này giờ là **bản xem
-trước của file sắp xuất** — một bảng thì chỉ có một thứ tự, và hai khối tách
-rời trên màn mà hợp nhất trong file là hai thứ khác nhau đội cùng một tên.
+Trước đây chúng là một khối riêng — lúc đầu đứng đầu bảng, sau dồn xuống cuối.
+Cả hai đều sai một chỗ: panel này là **bản xem trước của file sắp xuất**, mà
+file xuất giữ nguyên thứ tự dán. Dán 50 mã thì dòng thứ 7 trong file phải là mã
+thứ 7 bạn dán, kể cả khi nó không tìm thấy — có thế mới dò ngược lại được.
 
-Kết quả giữ đúng thứ tự bạn dán vào để dò ngược lại được từng dòng. Mã lặp
-trong chính danh sách được báo riêng và chỉ tra một lần. Tối đa 500 mã một
-lượt; dài hơn thế gần như chắc chắn là dán nhầm cả cột Excel.
+Mã lặp trong chính danh sách được báo riêng và chỉ tra một lần. Tối đa 500 mã
+một lượt; dài hơn thế gần như chắc chắn là dán nhầm cả cột Excel.
 
 Chấp nhận sai hoa thường và thừa khoảng trắng: đối chiếu bằng `model_norm`, cùng
 khoá mà clone dùng.
@@ -287,8 +287,8 @@ Bấm **Xuất** chỉ MỞ một bảng chọn, chưa chạy gì. Bảng có **
 xếp dưới chín tiêu đề nhóm — cùng chín nhóm của card chi tiết:
 
 ```
-ĐỊNH DANH 2/5 ─────────────────────────
- (Hãng)  (Nhóm sản phẩm)  (Series)  Sản phẩm  Model
+ĐỊNH DANH 3/5 ─────────────────────────
+ (Hãng)  (Nhóm sản phẩm)  (Series)  Sản phẩm  (Model · luôn có)
 MÔ TẢ 0/3 ─────────────────────────────
  Mô tả  Thông số  Ghi chú
 TỒN KHO 0/3 ───────────────────────────
@@ -296,28 +296,32 @@ TỒN KHO 0/3 ──────────────────────
 …
 ```
 
-**Mặc định tắt hết.** Bấm ô nào thì ô đó sáng lên. **Bấm tiêu đề nhóm là bật
-cả nhóm** — nhóm đã bật đủ thì bấm lần nữa là tắt hết. Con số cạnh tiêu đề
-đếm số cột đang bật trong nhóm đó.
+**Model luôn bật và không tắt được** — ô của nó khoá, gắn nhãn "luôn có". Mọi
+cột khác mặc định tắt; bấm ô nào thì ô đó sáng lên. **Bấm tiêu đề nhóm là bật
+cả nhóm** — nhóm đã bật đủ thì bấm lần nữa là tắt hết (Model vẫn ở lại). Con số
+cạnh tiêu đề đếm số cột đang bật trong nhóm đó.
 
 **Ô tìm kiếm** ở đầu bảng lọc theo tên cột, **bỏ dấu vẫn tìm ra**: gõ
 `gia list` ra `Giá List`. Nhóm không còn cột nào khớp thì biến mất hẳn thay vì
 để lại một tiêu đề rỗng. Lọc chỉ đổi thứ đang HIỆN, không đụng tới những cột
 đã bật ngoài bộ lọc.
 
-Nút Xuất đếm tổng số cột và **khoá cho tới khi bật ít nhất một cột** — một
-file không cột nào thì mở lên không có gì.
+Nút Xuất đếm tổng số cột và luôn bấm được — ít nhất Model đã ở đó, nên không
+còn đường nào ra một file rỗng cột.
 
-Cột ra theo **thứ tự khai báo trong `GROUPS`**, không theo thứ tự bấm: hai lần
-xuất cùng một bộ cột phải ra hai file giống hệt nhau.
+**Model là cột ĐẦU TIÊN của file**, rồi tới các cột khác theo **thứ tự khai báo
+trong `GROUPS`**, không theo thứ tự bấm: hai lần xuất cùng một bộ cột phải ra
+hai file giống hệt nhau. Model đứng đầu kể cả khi trong `GROUPS` nó nằm cuối
+nhóm Định danh, vì nó là cột bạn dò theo.
 
 Lựa chọn được **nhớ cho lần sau**, lưu trong `settings` cùng chỗ với setting
 giao diện. Nó chỉ ghi lúc bạn bấm Xuất, không phải mỗi cú bấm ô.
 
-**Ở chế độ nhiều mã, tắt cột Model là mất chỗ ghi mã.** Với một mã không tìm
-thấy thì Model là ô DUY NHẤT có dữ liệu — tắt đi thì dòng ấy ra toàn `N/A` và
-không còn gì nói cho bạn biết mã nào đã sai. Bảng chọn cảnh báo đúng lúc rơi
-vào tình huống này.
+**Vì sao Model không tắt được:** với một mã không tìm thấy thì Model là ô DUY
+NHẤT mang dữ liệu — tắt đi thì dòng ấy ra toàn `N/A` và không còn gì nói cho
+bạn biết mã nào đã sai. Trước đây bảng chọn chỉ cảnh báo; giờ chặn hẳn, vì một
+cảnh báo bỏ qua được vẫn ra đúng cái file vô dụng đó. Ô Model ghi nguyên văn
+chuỗi bạn dán, không phải chuỗi đã chuẩn hoá.
 
 **Chưa tick dòng nào thì xuất TOÀN BỘ kết quả khớp**, không phải 60 dòng đang
 hiện. Tìm `TGM` ra 400 kết quả mà mới tải 60 — xuất 60 rồi gọi nó là "kết quả"
@@ -780,7 +784,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**432 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**439 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -800,12 +804,12 @@ python -m unittest discover -s tests
 | `test_tra_nhieu_ma.py` | 20 | Tra danh sách mã, mã không có, mã lặp, giới hạn 500 |
 | `test_mau_sac.py` | 15 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định |
 | `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
-| `test_xuat_file.py` | 38 | Kiểu ô, trống vs `N/A`, chống ghi đè, cột dựng theo lựa chọn |
+| `test_xuat_file.py` | 45 | Kiểu ô, trống vs `N/A`, chống ghi đè, cột dựng theo lựa chọn, Model luôn đứng đầu, giữ thứ tự dán |
 | `test_api.py` | 15 | Định tuyến JSON, và quét mã nguồn bảo vệ file `.xlsx` |
 | `test_search.py` | 17 | Tìm kiếm, lọc, dấu câu tách token, SKU đã rời bị loại |
 | `test_phuc_vu_build.py` | 14 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
 | `test_server.py` | 14 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ |
-| `test_ui_settings.py` | 29 | Khoá ui.*, kiểm tra hợp lệ, cột xuất file, đọc/ghi |
+| `test_ui_settings.py` | 30 | Khoá ui.*, kiểm tra hợp lệ, cột xuất file, đọc/ghi |
 | `test_desktop.py` | 54 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main() |
 
 **163 test giao diện** chạy trên DOM giả lập:

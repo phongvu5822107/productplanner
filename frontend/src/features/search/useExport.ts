@@ -9,8 +9,13 @@ import { load, save } from '@/services/storage'
 import type { ExportResult, SearchFilters, SortDir } from '@/services/types'
 
 /** `pick` là bước chọn cột, đứng TRƯỚC khi chạy. Bốn cột cố định của bản đầu
- *  không còn: file ra đúng những cột được bật. */
+ *  không còn: file ra đúng những cột được bật, cộng Model. */
 export type ExportState = 'idle' | 'pick' | 'busy' | 'done' | 'error'
+
+/** Cột không tắt được. Một file không có mã thì không dòng nào nhận dạng
+ *  được, và với mã không tìm thấy thì Model là ô DUY NHẤT mang dữ liệu.
+ *  Backend cũng tự thêm nó — ở đây chỉ để bảng chọn nói đúng sự thật. */
+export const COT_BAT_BUOC = 'model'
 
 export interface ExportInput {
   sku_ids?: number[]
@@ -23,8 +28,12 @@ export interface ExportInput {
 
 export function useExport() {
   const [state, setState] = useState<ExportState>('idle')
-  // Cột đã chọn lần trước. Mặc định rỗng — lần đầu mở là tắt hết.
-  const [cols, setCols] = useState<string[]>(() => load('exportCols', []))
+  // Cột đã chọn lần trước, Model luôn nằm trong đó. Lần đầu mở thì chỉ có
+  // mình Model sáng.
+  const [cols, setCols] = useState<string[]>(() => {
+    const luu = load<string[]>('exportCols', [])
+    return luu.includes(COT_BAT_BUOC) ? luu : [COT_BAT_BUOC, ...luu]
+  })
   const [result, setResult] = useState<ExportResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   // Lỗi mở thư mục để RIÊNG. Nó không được phép đẩy hộp thoại về trạng thái
@@ -40,6 +49,7 @@ export function useExport() {
   }, [])
 
   const toggle = useCallback((key: string) => {
+    if (key === COT_BAT_BUOC) return
     setCols((c) => (c.includes(key) ? c.filter((k) => k !== key) : [...c, key]))
   }, [])
 
@@ -49,7 +59,8 @@ export function useExport() {
   const toggleMany = useCallback((keys: string[]) => {
     setCols((c) => {
       const du = keys.every((k) => c.includes(k))
-      if (du) return c.filter((k) => !keys.includes(k))
+      // Tắt cả nhóm vẫn chừa Model lại — nó không phải thứ tắt được.
+      if (du) return c.filter((k) => !keys.includes(k) || k === COT_BAT_BUOC)
       return [...c, ...keys.filter((k) => !c.includes(k))]
     })
   }, [])
@@ -68,7 +79,7 @@ export function useExport() {
   // Lưu lựa chọn ở đây chứ không ở mỗi cú bấm: một request cho mỗi lần bật/tắt
   // là lãng phí cho một giá trị chỉ được đọc lúc mở bảng chọn.
   const confirm = useCallback(() => {
-    if (!last || cols.length === 0) return
+    if (!last) return
     save('exportCols', cols, { flush: true })
     void run(last, cols)
   }, [last, cols, run])

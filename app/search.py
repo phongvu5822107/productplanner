@@ -181,7 +181,10 @@ def lookup_many(conn, models):
     báo giá, và thứ họ cần biết trước tiên là **mã nào KHÔNG có**. Nên hàm trả
     về cả ba nhóm chứ không chỉ nhóm tìm thấy:
 
-    - `items`   tìm thấy, theo đúng thứ tự đã nhập để đối chiếu với danh sách gốc
+    - `rows`    MỌI mã theo đúng thứ tự đã nhập, mỗi phần tử `{input, product}`
+      với `product = None` khi không tìm thấy. Đây là thứ tự của file xuất và
+      của bảng xem trước — dòng thứ 47 là mã thứ 47 bạn dán, dù có hay không.
+    - `items`   chỉ những mã tìm thấy, giữ thứ tự nhập
     - `missing` không có trong danh mục (kể cả SKU đã rời Excel), kèm nguyên
       văn người dùng gõ
     - `duplicates` mã lặp trong chính danh sách nhập
@@ -218,9 +221,10 @@ def lookup_many(conn, models):
                 "AND is_present = 1", chunk):
             found[row["model_norm"]] = _shape(row)
 
-    items, missing = [], []
+    rows, items, missing = [], [], []
     for original, norm in cleaned:
         hit = found.get(norm)
+        rows.append({"input": original, "product": hit})
         if hit:
             items.append({"input": original, "product": hit})
         else:
@@ -228,6 +232,7 @@ def lookup_many(conn, models):
 
     return {
         "asked": len(cleaned),
+        "rows": rows,
         "items": items,
         "missing": missing,
         "duplicates": dupes,

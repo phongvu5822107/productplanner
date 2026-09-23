@@ -74,6 +74,9 @@ export interface LookupHit {
 
 export interface LookupResult {
   asked: number
+  /** MỌI mã theo đúng thứ tự đã dán; `product` là null khi không tìm thấy.
+   *  Đây là thứ tự của bảng xem trước VÀ của file xuất. */
+  rows: { input: string; product: Product | null }[]
   items: LookupHit[]
   missing: string[]
   duplicates: string[]

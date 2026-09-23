@@ -3,12 +3,8 @@ import { CheckCircle, FolderOpen, MagnifyingGlass, Warning, X } from '@phosphor-
 import { useApp } from '@/app/store'
 import { Spinner } from '@/components/Bits'
 import { count } from '@/services/format'
-import type { useExport } from './useExport'
+import { COT_BAT_BUOC, type useExport } from './useExport'
 import './export.css'
-
-/** Ở chế độ nhiều mã, mã KHÔNG tìm thấy chỉ có chỗ ghi trong cột Model — tắt
- *  cột này thì dòng đó ra toàn N/A và không ai biết mã nào đã sai. */
-const COT_MODEL = 'model'
 
 /** Bỏ dấu tiếng Việt để gõ "gia list" cũng tìm ra "Giá List". Người đang vội
  *  không bỏ dấu, và bắt họ gõ đúng dấu để tìm một cột là vô lý. */
@@ -17,10 +13,7 @@ function khongDau(s: string): string {
           .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
 }
 
-export function ExportDialog({ x, multi = false }: {
-  x: ReturnType<typeof useExport>
-  multi?: boolean
-}) {
+export function ExportDialog({ x }: { x: ReturnType<typeof useExport> }) {
   const { state, result, error, openError, cols, toggle, toggleMany, confirm,
           retry, open, close } = x
   const { meta } = useApp()
@@ -59,7 +52,6 @@ export function ExportDialog({ x, multi = false }: {
 
   if (state === 'idle') return null
 
-  const thieuModel = multi && !cols.includes(COT_MODEL)
 
   return (
     <div className="xp__scrim" onClick={onScrim}>
@@ -111,15 +103,19 @@ export function ExportDialog({ x, multi = false }: {
                     <div className="xpn__g">
                       {g.keys.map((k) => {
                         const on = cols.includes(k)
+                        const khoa = k === COT_BAT_BUOC
                         return (
                           <button
                             key={k} type="button"
-                            className={`xpc ${on ? 'is-on' : ''}`}
+                            className={`xpc ${on ? 'is-on' : ''} ${khoa ? 'is-locked' : ''}`}
                             aria-pressed={on}
+                            disabled={khoa}
                             onClick={() => toggle(k)}
-                            title={nhan(k)}
+                            title={khoa
+                              ? `${nhan(k)} — luôn có trong file, là cột đầu tiên`
+                              : nhan(k)}
                           >
-                            {nhan(k)}
+                            {nhan(k)}{khoa && <b className="xpc__lock">luôn có</b>}
                           </button>
                         )
                       })}
@@ -129,17 +125,9 @@ export function ExportDialog({ x, multi = false }: {
               })}
             </div>
 
-            {thieuModel && (
-              <p className="xp__warn">
-                Chưa bật cột Model — mã không tìm thấy sẽ ra một dòng toàn N/A,
-                không còn chỗ nào ghi mã bạn đã dán.
-              </p>
-            )}
-
             <div className="xp__ft">
-              <button type="button" className="xp__go" onClick={confirm}
-                      disabled={cols.length === 0}>
-                Xuất {cols.length > 0 ? `${cols.length} cột` : ''}
+              <button type="button" className="xp__go" onClick={confirm}>
+                Xuất {cols.length} cột
               </button>
               <button type="button" className="xp__no" onClick={close}>Huỷ</button>
             </div>

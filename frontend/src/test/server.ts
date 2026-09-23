@@ -115,13 +115,15 @@ export function installServer(): FakeServer {
         if (seen.has(k)) { dupes.push(m); continue }
         seen.add(k); uniq.push(m)
       }
-      const found: unknown[] = []; const missing: string[] = []
+      const rows: unknown[] = []; const found: unknown[] = []; const missing: string[] = []
       for (const m of uniq) {
         const k = m.toUpperCase().replace(/\s+/g, '')
         const hit = items.find((d) => String(d.model).toUpperCase().replace(/\s+/g, '') === k)
+        // `rows` giữ ĐÚNG thứ tự đã dán, kể cả mã không tìm thấy.
+        rows.push({ input: m, product: hit ?? null })
         if (hit) found.push({ input: m, product: hit }); else missing.push(m)
       }
-      return { asked: uniq.length, items: found, missing, duplicates: dupes, overflow: 0 }
+      return { asked: uniq.length, rows, items: found, missing, duplicates: dupes, overflow: 0 }
     },
     runs: () => ({ items: [fx.run] }),
     run_detail: () => ({
