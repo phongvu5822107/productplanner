@@ -13,6 +13,21 @@ describe('icon trạng thái', () => {
   })
 })
 
+describe('màu trạng thái', () => {
+  it('màu theo nghĩa: ổn · chậm/dư · tồn chết · cần nhập · còn lại trung tính', () => {
+    expect(iconOf('ỔN').tone).toBe('ok')
+    expect(iconOf('CHẬM').tone).toBe('warn')
+    expect(iconOf('dư').tone).toBe('warn')
+    expect(iconOf('TỒN CHẾT').tone).toBe('crit')
+    expect(iconOf('SẮP HẾT').tone).toBe('order')
+    expect(iconOf('ĐẶT NGAY').tone).toBe('order')
+    expect(iconOf('NGỦ').tone).toBe('idle')
+    expect(iconOf('DỰ ÁN').tone).toBe('idle')
+    expect(iconOf('HÀNG MẪU').tone).toBe('idle')
+    expect(iconOf(null).tone).toBe('idle')
+  })
+})
+
 describe('phần trăm', () => {
   it('dưới 0,5% là <1%, bằng 0 là 0%, còn lại làm tròn', () => {
     expect(phanTram(38894786, 12038894786)).toBe('<1%')

@@ -39,9 +39,12 @@ function cell(v: number | null): string {
  *  tăng mỗi lần bấm, để bấm lại cùng một dòng vẫn là một lệnh mới. */
 export interface StockPreset { filters: SearchFilters; n: number }
 
-export function StockPanel({ onOpen, preset }: {
+export function StockPanel({ onOpen, preset, onPresetDone }: {
   onOpen: (sku: number) => void
   preset?: StockPreset
+  /** Gọi sau khi đã áp `preset`, để App xoá nó. Không xoá thì panel dựng lại
+   *  (Boundary reset, khởi động lại) áp lại lệnh cũ, đè bộ lọc đặt sau đó. */
+  onPresetDone?: (n: number) => void
 }) {
   const { overview, dataVersion } = useApp()
   const [items, setItems] = useState<StockItem[]>([])
@@ -67,17 +70,24 @@ export function StockPanel({ onOpen, preset }: {
     })
   }, [])
 
+  // Chỉ response của lời gọi MỚI NHẤT được ghi. Gõ "abc" rồi bấm biểu đồ
+  // khi request "abc" còn đang chạy: nếu nó về sau, nó sẽ đè danh sách vừa
+  // lọc bằng kết quả của một từ khoá đã bị xoá.
+  const seq = useRef(0)
   const load = useCallback(async (offset: number) => {
+    const my = ++seq.current
     try {
       const r = await api.stock({ q: q || undefined, order, direction,
                                   filters, limit: PAGE, offset })
+      if (my !== seq.current) return
       setTotal(r.total)
       setItems((prev) => (offset === 0 ? r.items : [...prev, ...r.items]))
       setError(null)
     } catch (e: unknown) {
+      if (my !== seq.current) return
       setError(e instanceof ApiError ? e.message : String(e))
     } finally {
-      setLoading(false); setMore(false)
+      if (my === seq.current) { setLoading(false); setMore(false) }
     }
   }, [q, order, direction, filters])
 
@@ -91,7 +101,8 @@ export function StockPanel({ onOpen, preset }: {
     setText('')
     setQ('')
     setFilters(preset.filters)
-  }, [preset])
+    onPresetDone?.(preset.n)
+  }, [preset, onPresetDone])
 
   // Debounce ô lọc: gõ từng chữ không bắn từng request.
   const onText = (v: string) => {
@@ -152,7 +163,9 @@ export function StockPanel({ onOpen, preset }: {
           <Empty>
             {q
               ? 'Không có model khớp.'
-              : 'Chưa có dữ liệu tồn kho — ba cột Miền bắc / Miền Nam / Tổng trong Excel đang trống.'}
+              : Object.keys(filters).length > 0
+                ? 'Không có SKU nào khớp bộ lọc.'
+                : 'Chưa có dữ liệu tồn kho — ba cột Miền Bắc / Miền Nam / Tổng tồn kho trong Excel đang trống.'}
           </Empty>
         )}
 

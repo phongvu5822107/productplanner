@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '@/app/App'
+import { AppProvider } from '@/app/store'
+import { StockPanel } from '@/features/stock/StockPanel'
 import { reloadBgMode } from '@/components/Backdrop'
 import { save, seedSettings } from '@/services/storage'
 import { installServer, type FakeServer } from './server'
@@ -274,7 +276,7 @@ describe('Card chi tiết', () => {
     const card = await openCard(user)
     await user.click(within(card).getByRole('button', { name: /Mở rộng/ }))
     expect(within(card).getByText('Tồn kho')).toBeInTheDocument()
-    expect(within(card).getByText('Miền bắc')).toBeInTheDocument()
+    expect(within(card).getByText('Miền Bắc')).toBeInTheDocument()
     const hist = within(card).getByText('Lịch sử tồn kho').closest('section') as HTMLElement
     const rows = within(hist).getAllByRole('listitem')
     expect(rows).toHaveLength(2)
@@ -425,7 +427,7 @@ describe('Tồn kho', () => {
     srv.setStock([])
     const user = await boot()
     await user.click(nav(/^Tồn kho/))
-    expect(await within(panel(/^Tồn kho$/)).findByText(/ba cột Miền bắc/)).toBeInTheDocument()
+    expect(await within(panel(/^Tồn kho$/)).findByText(/ba cột Miền Bắc \/ Miền Nam \/ Tổng tồn kho/)).toBeInTheDocument()
   })
 })
 
@@ -1503,5 +1505,47 @@ describe('Biểu đồ Trạng thái tồn kho', () => {
     await user.click(within(bd()).getByRole('button', { name: /^Chưa có trạng thái/ }))
     await waitFor(() =>
       expect(srv.last('stock')?.filters).toEqual({ missing: 'sale_status', stock: 'pos' }))
+  })
+})
+
+describe('Biểu đồ Trạng thái: màu, tên đọc được, và các lỗi nhỏ', () => {
+  const bd = () => within(panel(/Tổng quan/)).getByRole('list', { name: 'Trạng thái tồn kho' })
+
+  it('mỗi dòng mang màu theo nghĩa và tên đọc liền mạch cho trình đọc màn hình', async () => {
+    await boot()
+    const r = within(bd()).getByRole('button', { name: /^TỒN CHẾT/ })
+    expect(r).toHaveAttribute('data-tone', 'crit')
+    expect(r).toHaveAccessibleName(/^TỒN CHẾT: 287 SKU, .+ — mở Tồn kho$/)
+    expect(within(bd()).getByRole('button', { name: /^ỔN/ })).toHaveAttribute('data-tone', 'ok')
+    expect(within(bd()).getByRole('button', { name: /^Chưa có trạng thái/ }))
+      .toHaveAttribute('data-tone', 'idle')
+  })
+
+  it('lọc ra 0 dòng thì nói là không khớp bộ lọc, không đổ lỗi cho Excel', async () => {
+    const user = await boot()
+    srv.setStock([])
+    await user.click(within(bd()).getByRole('button', { name: /^TỒN CHẾT/ }))
+    expect(await within(panel(/Tồn kho/)).findByText(/Không có SKU nào khớp bộ lọc/)).toBeInTheDocument()
+    expect(within(panel(/Tồn kho/)).queryByText(/đang trống/)).toBeNull()
+  })
+
+  it('response cũ về muộn không đè danh sách vừa lọc từ biểu đồ', async () => {
+    const user = await boot()
+    await waitFor(() => expect(srv.last('stock')).toBeDefined())
+    srv.slow('stock', 600, (p) => p.q === 'zzz')
+    await user.type(screen.getByLabelText('Lọc tồn kho'), 'zzz')
+    await new Promise((r) => setTimeout(r, 300))          // debounce đã bắn q=zzz (đang chậm)
+    await user.click(within(bd()).getByRole('button', { name: /^TỒN CHẾT/ }))
+    await new Promise((r) => setTimeout(r, 700))          // response zzz (rỗng) về sau cùng
+    expect(within(panel(/Tồn kho/)).getAllByRole('row').length).toBeGreaterThan(1)
+    expect(within(panel(/Tồn kho/)).queryByText(/Không có model khớp/)).toBeNull()
+  })
+
+  it('StockPanel báo đã áp lệnh để App xoá — dựng lại panel không áp lại lệnh cũ', async () => {
+    const done = vi.fn()
+    const lenh = { filters: { status: 'TỒN CHẾT', stock: 'pos' as const }, n: 7 }
+    render(<AppProvider><StockPanel onOpen={() => {}} preset={lenh} onPresetDone={done} /></AppProvider>)
+    await waitFor(() => expect(done).toHaveBeenCalledWith(7))
+    expect(done).toHaveBeenCalledTimes(1)
   })
 })

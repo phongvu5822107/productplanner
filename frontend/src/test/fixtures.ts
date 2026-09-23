@@ -16,7 +16,7 @@ export const meta: Meta = {
     { key: 'cost_vnd', label: 'Giá vốn', full_label: 'Giá vốn', kind: 'num' },
     { key: 'list_price', label: 'Giá List', full_label: 'Giá List', kind: 'num' },
     { key: 'price_dealer', label: 'Đại lý', full_label: 'Đại lý', kind: 'num' },
-    { key: 'stock_mb', label: 'Miền bắc', full_label: 'Miền bắc', kind: 'num' },
+    { key: 'stock_mb', label: 'Miền Bắc', full_label: 'Miền Bắc', kind: 'num' },
     { key: 'stock_mn', label: 'Miền Nam', full_label: 'Miền Nam', kind: 'num' },
     { key: 'stock_total', label: 'Tổng', full_label: 'Tổng', kind: 'num' },
     { key: 'sale_status', label: 'Trạng thái', full_label: 'Trạng thái', kind: 'text' },

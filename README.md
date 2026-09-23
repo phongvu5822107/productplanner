@@ -228,16 +228,24 @@ là chi tiết**: mỗi trạng thái một dòng với số SKU, giá trị, % 
   hay thêm trạng thái thì biểu đồ tự theo.
 - Tổng ở góc phải **bằng đúng ô Tổng giá trị tồn kho** — cùng công thức, và SKU
   tồn 0 thì giá trị cũng 0. Có test canh.
-- **Không phân biệt bằng màu.** Mọi đoạn cùng một tông; trạng thái nhận ra bằng
-  icon và chữ:
+- **Màu theo nghĩa, luôn kèm icon và chữ.** Năm tông, gom theo việc cần làm:
 
-  | Trạng thái | Icon | | Trạng thái | Icon |
-  |---|---|---|---|---|
-  | TỒN CHẾT | đầu lâu | | ĐẶT NGAY | giỏ hàng |
-  | DƯ | chồng hàng | | NGỦ | mặt trăng |
-  | CHẬM | đồng hồ cát | | DỰ ÁN | cặp tài liệu |
-  | ỔN | dấu tích | | trạng thái lạ | dấu hỏi |
-  | SẮP HẾT | pin yếu | | chưa có trạng thái | gạch ngang |
+  | Trạng thái | Icon | Màu | Nghĩa |
+  |---|---|---|---|
+  | ỔN | dấu tích | xanh ngọc | không cần làm gì |
+  | CHẬM | đồng hồ cát | vàng hổ phách | tiền đang nằm lâu |
+  | DƯ | chồng hàng | vàng hổ phách | tiền đang nằm lâu |
+  | TỒN CHẾT | đầu lâu | đỏ | tiền kẹt hẳn |
+  | SẮP HẾT | pin yếu | xanh dương | cần nhập hàng |
+  | ĐẶT NGAY | giỏ hàng | xanh dương | cần nhập hàng |
+  | NGỦ · DỰ ÁN · trạng thái lạ | mặt trăng · cặp · dấu hỏi | xám | trung tính |
+  | chưa có trạng thái | gạch ngang | xám | trung tính |
+
+  Màu chỉ nằm ở đoạn thanh, thanh ngắn và icon — chữ và số giữ mực thường. Bốn
+  tông màu đã chạy qua bộ kiểm bảng màu (tách được với cả ba dạng mù màu, đủ
+  tương phản với nền) cho **từng** bản nền sáng/tối, nên mỗi bản có bộ mã màu
+  riêng (`--st-*` trong `tokens.css`). Rê chuột vào một dòng thì các đoạn khác
+  lùi mờ lại.
 
   So tên không phân biệt hoa thường và khoảng trắng thừa. Trong thanh tổng hợp,
   icon chỉ hiện ở đoạn chiếm từ 6% trở lên; bảng chi tiết luôn có icon.
@@ -333,7 +341,7 @@ xếp dưới mười một tiêu đề nhóm — cùng các nhóm của card ch
 MÔ TẢ 0/3 ─────────────────────────────
  Mô tả  Thông số  Ghi chú
 TỒN KHO 0/3 ───────────────────────────
- Miền bắc  Miền Nam  Tổng tồn kho
+ Miền Bắc  Miền Nam  Tổng tồn kho
 DOANH SỐ 0/13 ─────────────────────────
  SO T1 … SO T12  SO cả năm
 TÌNH TRẠNG BÁN 0/3 ────────────────────
@@ -712,7 +720,7 @@ Excel đang mở nên khoá file cũng không sao: tool copy ra chỗ tạm rồ
 | Việc bạn làm | Tool phản ứng |
 |---|---|
 | **Thêm cột mới** | Tự nuốt vào phần mở rộng. Không vỡ, vẫn tra cứu được. Cột hiện ở cuối panel chi tiết, mục "Cột ngoài danh sách". |
-| **Đổi tên cột phụ** | Cột cũ coi như mất, cột mới vào phần mở rộng. Có ghi nhận trong màn hình Lịch sử. Ngoại lệ: `Tổng tồn kho` còn nhận tên cũ `Tổng`, và `SO <năm>` nhận theo mẫu — xem Cấu trúc dữ liệu. |
+| **Đổi tên cột phụ** | Cột cũ coi như mất, cột mới vào phần mở rộng. Có ghi nhận trong màn hình Lịch sử. Ngoại lệ: các cột có tên cũ trong bảng "Tên cũ và mẫu" (mục Cấu trúc dữ liệu) vẫn nhận tên cũ, và `SO <năm>` nhận theo mẫu. |
 | **Đổi tên cột `Model` hoặc `Hãng`** | **Dừng hẳn, không ghi một ô nào.** Trạng thái "Cần xem lại". |
 | **Xoá bớt dòng** | SKU đó **không bị xoá** khỏi DB, chỉ đánh dấu đã rời khỏi Excel và **biến khỏi mọi tra cứu, danh sách và file xuất**. Đưa lại vào thì tự bật lại. |
 | **Hai dòng cùng mã** | Dòng trên thắng, dòng dưới bị bỏ qua kèm cảnh báo có số dòng. |
@@ -753,15 +761,20 @@ từng cột (`Trạng thái` là chữ). Khoá `Total` cũ trong `extra` không
 Excel. Lần clone đầu sau nâng cấp báo mọi dòng là "sửa" — `row_hash` giờ tính
 trên 75 cột — 0 sự kiện, 0 tồn kho, bình thường.
 
+**v4 → v5:** thêm cột **Quy cách thùng** (`carton_qty`) — Excel 23/9 chiều
+tách "quy cách đóng gói" thành quy cách hộp và quy cách thùng.
+
 **Mọi lần nâng phiên bản đều tự sao lưu trước.** DB được chép (bằng SQLite
-backup, an toàn với WAL) ra `data/productplanner-v3.bak` trước khi đụng tới
-cấu trúc. Đã có file cùng tên thì bản mới mang thêm hậu tố thời gian — không
-bao giờ ghi đè. Khôi phục: đóng tool, **xoá `productplanner.db-wal` và
+backup, an toàn với WAL) ra `data/productplanner-v<phiên bản cũ>.bak` — ví dụ
+`-v3.bak`, `-v4.bak` — trước khi đụng tới cấu trúc. Bản sao ghi ra file tạm
+rồi mới đổi tên, nên hỏng giữa chừng (đầy đĩa, bị khoá file) không để lại một
+bản dở mang đúng tên đó. Đã có file cùng tên thì bản mới mang thêm hậu tố thời
+gian — không bao giờ ghi đè. Khôi phục: đóng tool, **xoá `productplanner.db-wal` và
 `productplanner.db-shm` nếu có**, rồi chép `.bak` đè lên `productplanner.db`.
 Bỏ sót hai file đó thì SQLite có thể chép lại những trang v4 còn nằm trong
-`-wal` lên bản v3 vừa khôi phục, và file hỏng.
+`-wal` lên bản cũ vừa khôi phục, và file hỏng.
 
-**Đừng chạy bản cũ trên DB đã nâng cấp.** Bản v3 từ chối mở DB v4, cùng cách
+**Đừng chạy bản cũ trên DB đã nâng cấp.** Bản cũ từ chối mở DB mới hơn, cùng cách
 bản v2 từ chối DB v3 dưới đây.
 
 **Với DB v3:** Bản v2 từ chối mở, báo
@@ -776,8 +789,8 @@ TRƯỚC khi mở bằng bản mới.
 
 ## Cấu trúc dữ liệu
 
-75 cột được ánh xạ sang tên kỹ thuật ổn định, chia mười một nhóm: định danh,
-mô tả, đóng gói, tài liệu, giá nhập (kể cả bốn cột chi phí bán hàng bằng
+76 cột được ánh xạ sang tên kỹ thuật ổn định, chia mười một nhóm: định danh,
+mô tả, đóng gói (hộp và thùng), tài liệu, giá nhập (kể cả bốn cột chi phí bán hàng bằng
 tiền), giá bán, **tồn kho**, **doanh số** (SO T1–T12, SO cả năm), **tình trạng
 bán** (Tần suất, Số tháng bán hàng, Trạng thái), phân quyền Tủ Bảng, phân quyền
 Đại Lý.
@@ -790,7 +803,17 @@ Hiện **không còn cột nào nằm trong phần mở rộng**. Cột Excel th
 vào đó như cũ — clone đủ, tra được, chỉ chưa có tên riêng.
 
 **Tên cũ và mẫu.** Ngoài nhãn chính, một cột lõi có thể nhận thêm tên cũ và một
-mẫu. `stock_total` nhận `Tổng tồn kho` và tên cũ `Tổng`. `so_total` nhận mọi
+mẫu. Tên cũ đang nhận:
+
+| Cột | Tên hiện tại trong Excel | Tên cũ vẫn nhận |
+|---|---|---|
+| `pack_qty` | Quy cách hộp (pcs/box) | Quy cách đóng gói (pcs) |
+| `weight_carton_kg` | Trọng lượng thùng (kg) | Trọng lượng kiện hàng (kg) |
+| `carton_l_cm` / `_w_` / `_h_` | Chiều dài / rộng / cao thùng (cm) | … kiện hàng (cm) |
+| `image` | Image | Hình ảnh |
+| `stock_total` | Tổng tồn kho | Tổng |
+
+`carton_qty` — **Quy cách thùng (pcs/carton)** — là cột mới từ v5. `so_total` nhận mọi
 tiêu đề bắt đầu bằng `SO <năm>` — `SO 2026 (Updating)`, `SO 2027` — vì tên cột
 này đổi mỗi năm; `SO T1` thì không khớp. Thứ tự ưu tiên: nhãn chính → tên cũ →
 mẫu. Hai cột cùng khớp nhãn hay tên cũ là tiêu đề lặp (cột sau bị bỏ, có báo);
@@ -860,7 +883,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**463 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**468 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -874,8 +897,8 @@ python -m unittest discover -s tests
 | `test_clone_savepoint.py` | 4 | Clone hỏng giữa chừng: dữ liệu quay về, lần chạy vẫn ghi FAILED kèm lý do thật |
 | `test_cot_phan_quyen.py` | 14 | Dò khối phân quyền, nhãn extra duy nhất, bất biến không mất cột |
 | `test_cot_theo_doi.py` | 6 | Bảy cột theo dõi, năm cột lõi mới, coerce |
-| `test_db_migrate.py` | 23 | Nâng cấp v1→v2→v3→v4: xoá cell_changes, điền cột từ extra theo kiểu, thêm cột/bảng tồn kho, sao lưu không ghi đè, VACUUM chỉ ở v1→v2, chạy lại được |
-| `test_cot_mo_rong.py` | 9 | 20 cột thành cột lõi, tên cũ `Tổng`, mẫu `SO <năm>`, hai cột cùng khớp mẫu lấy năm mới nhất và không mất cột kia |
+| `test_db_migrate.py` | 25 | Nâng cấp v1→v2→v3→v4→v5, bản sao hỏng giữa chừng không để lại file dở: xoá cell_changes, điền cột từ extra theo kiểu, thêm cột/bảng tồn kho, sao lưu không ghi đè, VACUUM chỉ ở v1→v2, chạy lại được |
+| `test_cot_mo_rong.py` | 12 | 20 cột thành cột lõi, khối Đóng gói đổi tên (thùng/hộp/Image) và tên cũ, tên cũ `Tổng`, mẫu `SO <năm>`, hai cột cùng khớp mẫu lấy năm mới nhất và không mất cột kia |
 | `test_trang_thai.py` | 9 | Lọc trạng thái và tồn > 0, facets, dữ liệu biểu đồ khớp tile tổng và khớp số dòng khi bấm |
 | `test_ton_kho.py` | 30 | Ba cột tồn kho, sắp xếp theo hãng, bộ lọc dùng chung với Kết quả |
 | `test_stock_api.py` | 21 | Danh sách tồn kho, lịch sử một SKU, tổng hợp, giá trị tồn bằng tiền |
@@ -890,7 +913,7 @@ python -m unittest discover -s tests
 | `test_ui_settings.py` | 30 | Khoá ui.*, kiểm tra hợp lệ, cột xuất file, đọc/ghi |
 | `test_desktop.py` | 54 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main() |
 
-**173 test giao diện** chạy trên DOM giả lập:
+**178 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test

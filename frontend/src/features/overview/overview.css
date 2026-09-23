@@ -86,9 +86,15 @@
 .btile--strip b { color: var(--tx-2); font-weight: 500; }
 .ostrip__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); flex: none; }
 
-/* Biểu đồ Trạng thái: rộng hết hàng. Một tông cho mọi đoạn — trạng thái
-   nhận ra bằng icon + chữ, không bằng màu. Mọi sắc độ lấy từ currentColor
-   (mực phụ của ô) nên hai bản nền sáng/tối tự đúng. */
+/* Biểu đồ Trạng thái: rộng hết hàng. Màu theo NGHĨA của trạng thái (token
+   --st-* trong tokens.css, mỗi bản nền một bộ), luôn đi kèm icon + chữ.
+   Chữ và số giữ mực thường — màu chỉ nằm ở vạch, đoạn thanh và icon. */
+.stc__seg, .stc__row { --sc: var(--tx-3); }
+[data-tone='ok']    { --sc: var(--st-ok); }
+[data-tone='warn']  { --sc: var(--st-warn); }
+[data-tone='crit']  { --sc: var(--st-crit); }
+[data-tone='order'] { --sc: var(--st-order); }
+[data-tone='idle']  { --sc: var(--tx-3); }
 .btile--status { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; }
 .stc__hd { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .stc__hd .btile__k { margin: 0; }
@@ -97,11 +103,11 @@
 .stc__bar { display: flex; gap: 2px; height: 26px; border-radius: 6px; overflow: hidden; }
 .stc__seg {
   display: flex; align-items: center; justify-content: center; min-width: 0;
-  color: var(--tx-2);
-  background: color-mix(in srgb, var(--tx-3) 22%, transparent);
-  cursor: pointer; transition: background .15s var(--ease);
+  color: var(--raise); background: var(--sc);
+  cursor: pointer; transition: opacity .15s var(--ease);
 }
-.stc__seg[data-hot] { background: color-mix(in srgb, var(--tx-3) 42%, transparent); }
+/* Rê vào một đoạn/dòng: các đoạn khác lùi lại, đoạn đó giữ nguyên màu. */
+.stc__bar:has([data-hot]) .stc__seg:not([data-hot]) { opacity: .4; }
 .stc__rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .stc__row {
   width: 100%; display: grid; align-items: center; gap: 10px;
@@ -112,12 +118,12 @@
 }
 .stc__row[data-hot] { background: color-mix(in srgb, var(--tx-3) 10%, transparent); }
 .stc__row:focus-visible { outline: 2px solid var(--tx-2); outline-offset: 1px; }
-.stc__ic { display: flex; }
+.stc__ic { display: flex; color: var(--sc); }
 .stc__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stc__n, .stc__v, .stc__p { text-align: right; color: var(--tx-3); }
 .stc__mini { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--tx-3) 10%, transparent); }
 .stc__mini > i { display: block; height: 100%; border-radius: 3px;
-  background: color-mix(in srgb, var(--tx-3) 40%, transparent); }
+  background: var(--sc); }
 
 @media (max-width: 620px) {
   .bento { grid-template-columns: repeat(2, 1fr); }

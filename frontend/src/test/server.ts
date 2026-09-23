@@ -20,6 +20,9 @@ export interface FakeServer {
   setStock: (items: StockItem[]) => void
   setStockHistory: (list: StockChange[]) => void
   setDuplicates: (d: typeof fx.duplicates) => void
+  /** Trả lời chậm `ms` cho mọi lời gọi `name` thoả `when` — để dựng cảnh
+   *  response cũ về SAU response mới. */
+  slow: (name: string, ms: number, when?: (p: Record<string, unknown>) => boolean) => void
 }
 
 export function installServer(): FakeServer {
@@ -32,6 +35,7 @@ export function installServer(): FakeServer {
   let runChanges: unknown[] | null = null
   let stockItems = [...fx.stockPage.items]
   let stockHist = [...fx.stockHistory]
+  const slows: { name: string; ms: number; when: (p: Record<string, unknown>) => boolean }[] = []
 
   function sorted(order: string, dir: SortDir) {
     const out = [...items]
@@ -163,6 +167,8 @@ export function installServer(): FakeServer {
     calls.push({ name, payload })
     const fail = failures.get(name)
     if (fail) return new Response(JSON.stringify({ error: fail }), { status: 500 })
+    const cham = slows.find((s) => s.name === name && s.when(payload))
+    if (cham) await new Promise((r) => setTimeout(r, cham.ms))
     const fn = H[name]
     if (!fn) return new Response(JSON.stringify({ error: 'không có' }), { status: 404 })
     return new Response(JSON.stringify(fn(payload)), { status: 200 })
@@ -178,6 +184,7 @@ export function installServer(): FakeServer {
     setUiSettings: (v) => { ui = { ...v } },
     setRunDetailChanges: (l) => { runChanges = l },
     setStock: (l) => { stockItems = [...l] },
+    slow: (name, ms, when = () => true) => { slows.push({ name, ms, when }) },
     setStockHistory: (l) => { stockHist = [...l] },
     setDuplicates: (d) => { dups = d },
   }

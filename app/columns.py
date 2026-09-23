@@ -182,7 +182,7 @@ _CORE = [
     # 9/2026). Excel tính Tổng, tool chỉ lưu và so. Không bắt buộc, không đi
     # qua bảng changes: thay đổi ghi vào stock_changes riêng, xem STOCK_KEYS.
     # "Tổng tồn kho" từng tên là "Tổng" — vẫn nhận tên cũ, xem ALIASES.
-    ("stock_mb",           "Miền bắc",                        "num",  None),
+    ("stock_mb",           "Miền Bắc",                        "num",  None),
     ("stock_mn",           "Miền Nam",                        "num",  None),
     ("stock_total",        "Tổng tồn kho",                    "num",  None),
 

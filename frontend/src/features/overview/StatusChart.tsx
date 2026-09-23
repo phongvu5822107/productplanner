@@ -37,9 +37,9 @@ export function StatusChart({ rows, onPick }: {
             {rows.map((r, i) => {
               const w = tong > 0 ? r.stock_value / tong : 0
               if (w <= 0) return null
-              const { C } = iconOf(r.status)
+              const { C, tone } = iconOf(r.status)
               return (
-                <span key={ten(r)} className="stc__seg"
+                <span key={ten(r)} className="stc__seg" data-tone={tone}
                       data-hot={hot === i ? '1' : undefined}
                       style={{ flex: `${w} 1 0` }}
                       title={`${ten(r)} · ${count(r.total)} SKU · ${money(r.stock_value)}`}
@@ -52,11 +52,16 @@ export function StatusChart({ rows, onPick }: {
 
           <ul className="stc__rows" aria-label="Trạng thái tồn kho">
             {rows.map((r, i) => {
-              const { name, C } = iconOf(r.status)
+              const { name, C, tone } = iconOf(r.status)
               const w = tong > 0 ? r.stock_value / tong : 0
+              const pt = phanTram(r.stock_value, tong)
               return (
                 <li key={ten(r)}>
-                  <button type="button" className="stc__row"
+                  {/* aria-label: các ô trong nút là span liền nhau, trình đọc
+                      màn hình sẽ đọc dính "TỒN CHẾT287 SKU3,55 tỷ" — và không
+                      nói bấm vào thì đi đâu. */}
+                  <button type="button" className="stc__row" data-tone={tone}
+                          aria-label={`${ten(r)}: ${count(r.total)} SKU, ${money(r.stock_value)}, ${pt} giá trị tồn — mở Tồn kho`}
                           data-hot={hot === i ? '1' : undefined}
                           onClick={() => onPick(locCua(r.status))}
                           onFocus={() => setHot(i)} onBlur={() => setHot(null)}
@@ -69,7 +74,7 @@ export function StatusChart({ rows, onPick }: {
                     <span className="stc__v mono" title={`${num(r.stock_value)} VNĐ`}>
                       {money(r.stock_value)}
                     </span>
-                    <span className="stc__p mono">{phanTram(r.stock_value, tong)}</span>
+                    <span className="stc__p mono">{pt}</span>
                     <span className="stc__mini" aria-hidden="true">
                       <i style={{ width: `${w * 100}%` }} />
                     </span>

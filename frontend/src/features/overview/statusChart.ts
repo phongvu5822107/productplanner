@@ -6,21 +6,27 @@ import {
 import type { Icon } from '@phosphor-icons/react'
 import type { SearchFilters } from '@/services/types'
 
-/** Icon theo NGHĨA của trạng thái, thay cho màu: nhận ra được cả khi in đen
- *  trắng hay với người mù màu, và không đụng tới bảng màu hãng. Trạng thái
- *  Excel thêm sau này ra dấu hỏi — biểu đồ vẫn chạy, chỉ thiếu hình. */
-const ICONS: Record<string, { name: string; C: Icon }> = {
-  'TỒN CHẾT': { name: 'skull', C: Skull },
-  'DƯ': { name: 'stack', C: Stack },
-  'CHẬM': { name: 'hourglass', C: Hourglass },
-  'ỔN': { name: 'check-circle', C: CheckCircle },
-  'SẮP HẾT': { name: 'battery-low', C: BatteryLow },
-  'ĐẶT NGAY': { name: 'shopping-cart', C: ShoppingCart },
-  'NGỦ': { name: 'moon', C: Moon },
-  'DỰ ÁN': { name: 'briefcase', C: Briefcase },
+/** Tông màu theo NGHĨA, không theo thứ hạng — năm tông, đủ tách nhau với
+ *  người mù màu (đã chạy bộ kiểm dataviz cho cả hai bản nền):
+ *  ok = ổn · warn = chậm/dư (tiền đang nằm lâu) · crit = tồn chết ·
+ *  order = sắp hết/đặt ngay (cần nhập) · idle = còn lại, trung tính. */
+export type Tone = 'ok' | 'warn' | 'crit' | 'order' | 'idle'
+
+/** Icon + tông theo NGHĨA của trạng thái. Màu không bao giờ đứng một mình:
+ *  icon và chữ luôn đi kèm, nên in đen trắng hay mù màu vẫn đọc được. Trạng
+ *  thái Excel thêm sau này ra dấu hỏi, tông trung tính — biểu đồ vẫn chạy. */
+const ICONS: Record<string, { name: string; C: Icon; tone: Tone }> = {
+  'TỒN CHẾT': { name: 'skull', C: Skull, tone: 'crit' },
+  'DƯ': { name: 'stack', C: Stack, tone: 'warn' },
+  'CHẬM': { name: 'hourglass', C: Hourglass, tone: 'warn' },
+  'ỔN': { name: 'check-circle', C: CheckCircle, tone: 'ok' },
+  'SẮP HẾT': { name: 'battery-low', C: BatteryLow, tone: 'order' },
+  'ĐẶT NGAY': { name: 'shopping-cart', C: ShoppingCart, tone: 'order' },
+  'NGỦ': { name: 'moon', C: Moon, tone: 'idle' },
+  'DỰ ÁN': { name: 'briefcase', C: Briefcase, tone: 'idle' },
 }
-const LA = { name: 'question', C: Question }
-const TRONG = { name: 'minus', C: Minus }
+const LA = { name: 'question', C: Question, tone: 'idle' as Tone }
+const TRONG = { name: 'minus', C: Minus, tone: 'idle' as Tone }
 
 export const NHAN_TRONG = 'Chưa có trạng thái'
 

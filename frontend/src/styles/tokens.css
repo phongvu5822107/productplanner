@@ -67,6 +67,13 @@
   --ok-s:   rgba(12, 111, 66, .10);
   --warn-s: rgba(138, 87, 0, .10);
   --err-s:  rgba(188, 39, 51, .10);
+  /* Tông trạng thái tồn kho (biểu đồ Trạng thái). Riêng với --ok/--warn/
+     --err vì đây là màu TÔ VẠCH, không phải màu chữ: đã chỉnh để bốn tông
+     tách nhau với cả ba dạng mù màu trên nền sáng (bộ kiểm dataviz, mọi cặp). */
+  --st-ok:    #1f9a86;
+  --st-warn:  #c28400;
+  --st-crit:  #a31d2a;
+  --st-order: #3563c9;
 
   --b-tengen:  #2856c8;
   --b-megmeet: #7538cf;
@@ -162,6 +169,10 @@
   --ok-s:   rgba(67, 217, 154, .12);
   --warn-s: rgba(240, 178, 63, .12);
   --err-s:  rgba(255, 95, 109, .12);
+  --st-ok:    #2aa39a;
+  --st-warn:  #c4861c;
+  --st-crit:  #d9434f;
+  --st-order: #6f86ee;
 
   --b-tengen:   #5b8cff;
   --b-megmeet:  #b07dff;

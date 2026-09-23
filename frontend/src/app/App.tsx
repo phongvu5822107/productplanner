@@ -60,6 +60,7 @@ function Cockpit() {
     setStockPreset((p) => ({ filters, n: (p?.n ?? 0) + 1 }))
     setAt('stock')
   }, [])
+  const presetDone = useCallback(() => setStockPreset(undefined), [])
 
   // Trống tự xoay theo việc đang làm: bắt đầu tìm thì sang Kết quả, xoá hết
   // thì về Tổng quan. Người dùng không phải coi việc xoay là một bước riêng.
@@ -115,7 +116,7 @@ function Cockpit() {
     { id: 'history', label: 'Lịch sử',
       node: <HistoryPanel /> },
     { id: 'stock', label: 'Tồn kho', count: overview?.stock?.skus ?? 0,
-      node: <StockPanel onOpen={setOpenSku} preset={stockPreset} /> },
+      node: <StockPanel onOpen={setOpenSku} preset={stockPreset} onPresetDone={presetDone} /> },
   ]
 
   // AppShell luôn render, kể cả khi boot hỏng. Một lỗi nạp dữ liệu không được
