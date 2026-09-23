@@ -119,6 +119,26 @@
 .stc__row[data-hot] { background: color-mix(in srgb, var(--tx-3) 10%, transparent); }
 .stc__row:focus-visible { outline: 2px solid var(--tx-2); outline-offset: 1px; }
 .stc__ic { display: flex; color: var(--sc); }
+/* Quầng sáng cùng màu trạng thái. Chỉ đặt `filter` lên chính <svg> — đặt
+   lên cả dòng thì chữ bị rasterize và nhoè trong ngữ cảnh 3D của trống. Hai
+   lớp: lõi sát nét cho icon "cháy" lên, lớp ngoài loang nhẹ. Nền sáng cần
+   quầng riêng mỗi bản nền, nên độ đậm nằm ở biến --st-glow (không dùng tên
+   --glow: đó là token toàn cục khác trong tokens.css). */
+.btile--status { --st-glow: 80%; }
+[data-theme='dark'] .btile--status { --st-glow: 90%; }
+.stc__ic svg {
+  filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--sc) var(--st-glow), transparent))
+          drop-shadow(0 0 6px color-mix(in srgb, var(--sc) calc(var(--st-glow) - 15%), transparent));
+  transition: filter .2s var(--ease);
+}
+.stc__row[data-hot] .stc__ic svg {
+  filter: drop-shadow(0 0 2px var(--sc)) drop-shadow(0 0 10px var(--sc));
+}
+/* Icon trên đoạn thanh là nét sáng trên nền màu đặc: quầng sáng trắng. */
+.stc__seg svg {
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--raise) 80%, transparent));
+}
+@media (prefers-reduced-motion: reduce) { .stc__ic svg { transition: none; } }
 .stc__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stc__n, .stc__v, .stc__p { text-align: right; color: var(--tx-3); }
 .stc__mini { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--tx-3) 10%, transparent); }

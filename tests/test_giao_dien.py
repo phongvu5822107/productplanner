@@ -334,6 +334,20 @@ class TestTrongXoay(unittest.TestCase):
             self.assertNotIn("max-width", block,
                              "ô bento có max-width cố định — lại khoá số ô")
 
+    def test_icon_trang_thai_phat_sang_theo_mau_cua_no(self):
+        """Icon biểu đồ Trạng thái có quầng sáng CÙNG màu với trạng thái
+        (`var(--sc)`), không phải một màu sáng chung — quầng sáng là để nhấn
+        nghĩa, không phải trang trí. Chỉ đặt `filter` lên chính <svg>: đặt lên
+        cả dòng thì chữ bị rasterize và nhoè trong ngữ cảnh 3D của trống."""
+        css = re.sub(r"/\*.*?\*/", "", read(SRC / "features" / "overview" / "overview.css"), flags=re.S)
+        khoi = re.search(r"\.stc__ic\s+svg\s*\{([^}]*)\}", css)
+        self.assertIsNotNone(khoi, "icon dòng chưa có quầng sáng")
+        self.assertRegex(khoi.group(1), r"filter:\s*drop-shadow\([^;]*var\(--sc\)")
+        self.assertRegex(css, r"\.stc__row\[data-hot\]\s+\.stc__ic\s+svg\s*\{[^}]*drop-shadow",
+                         "rê chuột chưa làm quầng sáng mạnh lên")
+        self.assertNotRegex(css, r"\.stc__row\s*\{[^}]*filter:", "filter đặt lên cả dòng — chữ sẽ nhoè")
+        self.assertNotRegex(css, r"--glow\s*:", "đè token toàn cục --glow của tokens.css")
+
     def test_luoi_hang_tieu_de_khong_de_lai_lo_hong(self):
         """Hàng tiêu đề panel là lưới bento, ba luật giữ nó kín.
 

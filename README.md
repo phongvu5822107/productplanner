@@ -245,7 +245,9 @@ là chi tiết**: mỗi trạng thái một dòng với số SKU, giá trị, % 
   tông màu đã chạy qua bộ kiểm bảng màu (tách được với cả ba dạng mù màu, đủ
   tương phản với nền) cho **từng** bản nền sáng/tối, nên mỗi bản có bộ mã màu
   riêng (`--st-*` trong `tokens.css`). Rê chuột vào một dòng thì các đoạn khác
-  lùi mờ lại.
+  lùi mờ lại. Icon có **quầng sáng cùng màu trạng thái**, sáng mạnh lên khi rê
+  chuột; quầng chỉ đặt trên chính icon, không trên cả dòng, để chữ không nhoè
+  trong trống xoay 3D.
 
   So tên không phân biệt hoa thường và khoảng trắng thừa. Trong thanh tổng hợp,
   icon chỉ hiện ở đoạn chiếm từ 6% trở lên; bảng chi tiết luôn có icon.
@@ -883,7 +885,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**468 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**469 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -891,7 +893,7 @@ python -m unittest discover -s tests
 
 | File | Số test | Nội dung |
 |---|---|---|
-| `test_giao_dien.py` | 48 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
+| `test_giao_dien.py` | 49 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
 | `test_tong_quan.py` | 27 | Ba nhóm chỉ số, giá trị tồn theo hãng, chỉ đọc |
 | `test_clone.py` | 34 | Phát hiện sự kiện model, tham số dòng 2, vòng đời SKU, chống trôi cấu trúc cột |
 | `test_clone_savepoint.py` | 4 | Clone hỏng giữa chừng: dữ liệu quay về, lần chạy vẫn ghi FAILED kèm lý do thật |
