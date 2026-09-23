@@ -349,11 +349,29 @@ def _dien_cot_tu_extra(conn, keys):
             continue
         if not isinstance(d, dict):
             continue
-        gan = {}
+        # Mỗi khoá chọn MỘT nhãn thắng, cùng luật với clone (map_headers):
+        # hạng tốt nhất; cùng hạng nhãn/tên cũ thì cái ghi sau thắng và mọi
+        # nhãn cùng hạng đó bị gỡ khỏi extra; cùng hạng MẪU thì năm mới nhất
+        # thắng và chỉ nhãn thắng bị gỡ — "SO 2025" là cột khác, giữ lại.
+        tot = {}    # key -> (hạng, năm, nhãn)
+        khop = {}   # key -> [nhãn khớp nhãn chính / tên cũ]
         for nhan in list(d):
             col = C.best_match(cot, nhan)
-            if col:
-                gan[col.key] = C.coerce(d.pop(nhan), col.kind)
+            if not col:
+                continue
+            hang = C.header_rank(col, nhan)
+            nam = C.header_year(nhan) if hang == 2 else 0
+            if hang < 2:
+                khop.setdefault(col.key, []).append(nhan)
+            cu = tot.get(col.key)
+            if (cu is None or hang < cu[0]
+                    or (hang == cu[0] and (hang < 2 or nam > cu[1]))):
+                tot[col.key] = (hang, nam, nhan)
+        gan = {}
+        for key, (hang, _, nhan) in tot.items():
+            gan[key] = C.coerce(d[nhan], C.CORE_BY_KEY[key].kind)
+            for bo in (khop.get(key, []) if hang < 2 else [nhan]):
+                d.pop(bo, None)
         if not gan:
             continue
         sets = ", ".join(f'"{k}" = ?' for k in gan)

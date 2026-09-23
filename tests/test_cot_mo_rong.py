@@ -59,11 +59,14 @@ class TestAnhXa(unittest.TestCase):
         self.assertNotIn("so_total", hm.resolved)
         self.assertIn("so_m01", hm.resolved)
 
-    def test_hai_cot_cung_khop_mau_cot_sau_vao_extra_khong_mat(self):
-        hm = C.map_headers(hang("SO 2025", "SO 2026"))
-        self.assertEqual(hm.headers[hm.resolved["so_total"]], "SO 2025")
-        self.assertIn("SO 2026", [t for _, t in hm.extra])
-        self.assertEqual(hm.duplicates, [])
+    def test_hai_cot_cung_khop_mau_lay_nam_moi_nhat_cot_kia_vao_extra(self):
+        """Excel giữ SO 2025 cạnh SO 2026: "SO cả năm" phải là năm MỚI NHẤT,
+        dù cột đó nằm trái hay phải; cột năm cũ vào extra, không mất."""
+        for thu_tu in (("SO 2025", "SO 2026 (Updating)"), ("SO 2026 (Updating)", "SO 2025")):
+            hm = C.map_headers(hang(*thu_tu))
+            self.assertEqual(hm.headers[hm.resolved["so_total"]], "SO 2026 (Updating)", thu_tu)
+            self.assertIn("SO 2025", [t for _, t in hm.extra])
+            self.assertEqual(hm.duplicates, [])
 
     def test_moi_cot_loi_nam_dung_mot_nhom(self):
         keys = [k for _, ks in C.GROUPS for k in ks]

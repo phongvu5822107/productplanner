@@ -756,7 +756,10 @@ trên 75 cột — 0 sự kiện, 0 tồn kho, bình thường.
 **Mọi lần nâng phiên bản đều tự sao lưu trước.** DB được chép (bằng SQLite
 backup, an toàn với WAL) ra `data/productplanner-v3.bak` trước khi đụng tới
 cấu trúc. Đã có file cùng tên thì bản mới mang thêm hậu tố thời gian — không
-bao giờ ghi đè. Khôi phục: đóng tool, chép `.bak` đè lên `productplanner.db`.
+bao giờ ghi đè. Khôi phục: đóng tool, **xoá `productplanner.db-wal` và
+`productplanner.db-shm` nếu có**, rồi chép `.bak` đè lên `productplanner.db`.
+Bỏ sót hai file đó thì SQLite có thể chép lại những trang v4 còn nằm trong
+`-wal` lên bản v3 vừa khôi phục, và file hỏng.
 
 **Đừng chạy bản cũ trên DB đã nâng cấp.** Bản v3 từ chối mở DB v4, cùng cách
 bản v2 từ chối DB v3 dưới đây.
@@ -792,7 +795,8 @@ tiêu đề bắt đầu bằng `SO <năm>` — `SO 2026 (Updating)`, `SO 2027` 
 này đổi mỗi năm; `SO T1` thì không khớp. Thứ tự ưu tiên: nhãn chính → tên cũ →
 mẫu. Hai cột cùng khớp nhãn hay tên cũ là tiêu đề lặp (cột sau bị bỏ, có báo);
 hai cột cùng khớp MẪU thì không phải lặp — `SO 2025` cạnh `SO 2026` là hai cột
-khác nhau — nên cột sau vào phần mở rộng, không mất. Clone và nâng cấp DB dùng
+khác nhau — nên **năm mới nhất** thành `SO cả năm` (dù nằm trái hay phải), cột
+năm cũ vào phần mở rộng, không mất. Clone và nâng cấp DB dùng
 chung một hàm so.
 
 Bảy cột trong `TRACKED_KEYS` là những cột được ghi changelog. Ba cột tồn kho
@@ -856,7 +860,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**462 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**463 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -870,8 +874,8 @@ python -m unittest discover -s tests
 | `test_clone_savepoint.py` | 4 | Clone hỏng giữa chừng: dữ liệu quay về, lần chạy vẫn ghi FAILED kèm lý do thật |
 | `test_cot_phan_quyen.py` | 14 | Dò khối phân quyền, nhãn extra duy nhất, bất biến không mất cột |
 | `test_cot_theo_doi.py` | 6 | Bảy cột theo dõi, năm cột lõi mới, coerce |
-| `test_db_migrate.py` | 22 | Nâng cấp v1→v2→v3→v4: xoá cell_changes, điền cột từ extra theo kiểu, thêm cột/bảng tồn kho, sao lưu không ghi đè, VACUUM chỉ ở v1→v2, chạy lại được |
-| `test_cot_mo_rong.py` | 9 | 20 cột thành cột lõi, tên cũ `Tổng`, mẫu `SO <năm>`, hai cột cùng khớp mẫu không mất |
+| `test_db_migrate.py` | 23 | Nâng cấp v1→v2→v3→v4: xoá cell_changes, điền cột từ extra theo kiểu, thêm cột/bảng tồn kho, sao lưu không ghi đè, VACUUM chỉ ở v1→v2, chạy lại được |
+| `test_cot_mo_rong.py` | 9 | 20 cột thành cột lõi, tên cũ `Tổng`, mẫu `SO <năm>`, hai cột cùng khớp mẫu lấy năm mới nhất và không mất cột kia |
 | `test_trang_thai.py` | 9 | Lọc trạng thái và tồn > 0, facets, dữ liệu biểu đồ khớp tile tổng và khớp số dòng khi bấm |
 | `test_ton_kho.py` | 30 | Ba cột tồn kho, sắp xếp theo hãng, bộ lọc dùng chung với Kết quả |
 | `test_stock_api.py` | 21 | Danh sách tồn kho, lịch sử một SKU, tổng hợp, giá trị tồn bằng tiền |

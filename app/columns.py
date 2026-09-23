@@ -261,6 +261,16 @@ def header_rank(col, text):
     return None
 
 
+def header_year(text):
+    """Năm (4 chữ số đầu tiên) trong tiêu đề, -1 nếu không có.
+
+    Nhiều tiêu đề cùng khớp MẪU `SO <năm>` thì lấy năm mới nhất — Excel hay
+    giữ cột năm cũ bên trái cột năm nay, và "SO cả năm" phải là năm nay.
+    """
+    m = re.search(r"\d{4}", norm_header(text))
+    return int(m.group()) if m else -1
+
+
 def best_match(cols, text):
     """Cột khớp `text` tốt nhất trong `cols` (hạng thấp nhất), hoặc None."""
     tot = None
@@ -436,7 +446,8 @@ def map_headers(header_row, block_title_row=None):
             used_indexes.add(idx)
 
     # Vòng 2 — so theo TÊN: nhãn chính, rồi tên cũ, rồi mẫu. Trong cùng một
-    # hạng mà nhiều cột Excel khớp thì lấy cột đầu. Cột sau khớp NHÃN hoặc
+    # hạng mà nhiều cột Excel khớp thì lấy cột đầu (khớp mẫu: năm mới nhất,
+    # xem header_year). Cột sau khớp NHÃN hoặc
     # TÊN CŨ là tiêu đề lặp thật (Excel gõ trùng) → duplicates như trước.
     # Cột sau khớp MẪU thì không phải lặp — "SO 2025" cạnh "SO 2026" là hai
     # cột khác nhau — nên để nó rơi vào extra, không bỏ đi.
@@ -451,8 +462,11 @@ def map_headers(header_row, block_title_row=None):
                      and header_rank(col, headers[i]) == hang]
             if not found:
                 continue
-            resolved[col.key] = found[0]
-            used_indexes.add(found[0])
+            # Khớp mẫu: năm mới nhất thắng, hoà thì cột đầu. Còn lại: cột đầu.
+            chon = (max(found, key=lambda i: (header_year(headers[i]), -i))
+                    if hang == 2 else found[0])
+            resolved[col.key] = chon
+            used_indexes.add(chon)
             if hang < 2:
                 for extra_idx in found[1:]:
                     duplicates.append((extra_idx, headers[extra_idx]))

@@ -491,6 +491,21 @@ class TestNangCapV3LenV4(unittest.TestCase):
         db.open_db(self.path).close()
         self.assertEqual(len(self._bak()), 1)
 
+    def test_hai_khoa_khop_mau_lay_nam_moi_nhat_khoa_kia_giu_lai(self):
+        """Cùng luật với clone: năm mới nhất thắng, khoá năm cũ nằm lại extra."""
+        conn = db.connect(self.path)
+        conn.execute("UPDATE products SET extra=?", (json.dumps(
+            {"SO 2026 (Updating)": "9", "SO 2025": "5"}, ensure_ascii=False),))
+        conn.commit()
+        conn.close()
+        conn = db.open_db(self.path)
+        try:
+            r = conn.execute("SELECT so_total, extra FROM products").fetchone()
+            self.assertEqual(r["so_total"], 9.0)
+            self.assertEqual(json.loads(r["extra"]), {"SO 2025": "5"})
+        finally:
+            conn.close()
+
     def test_db_moi_khong_sao_luu(self):
         db.open_db(self.tmp / "moi.db").close()
         self.assertFalse(list(self.tmp.glob("moi*.bak")))
