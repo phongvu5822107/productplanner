@@ -317,7 +317,7 @@ class TestChonCotThongTin(Nen):
     def test_mot_cot_ra_model_cong_cot_do(self):
         """Model luôn đứng đầu — xem TestModelLuonCoVaDungThuTu."""
         r = export.build(self.conn, query="", filters={}, cols=["stock_total"])
-        self.assertEqual(self.tieu_de(r["file"]), ["Model", "Tổng"])
+        self.assertEqual(self.tieu_de(r["file"]), ["Model", "Tổng tồn kho"])
 
     def test_thu_tu_theo_khai_bao_trong_GROUPS_khong_theo_thu_tu_bam(self):
         """Bấm Tổng trước rồi Hãng, file vẫn theo thứ tự GROUPS — thứ tự bấm
@@ -325,7 +325,7 @@ class TestChonCotThongTin(Nen):
         bộ cột ra hai file khác nhau."""
         r = export.build(self.conn, query="", filters={},
                          cols=["stock_total", "brand", "model"])
-        self.assertEqual(self.tieu_de(r["file"]), ["Model", "Hãng", "Tổng"])
+        self.assertEqual(self.tieu_de(r["file"]), ["Model", "Hãng", "Tổng tồn kho"])
 
     def test_cot_lap_trong_danh_sach_chi_xuat_mot_lan(self):
         r = export.build(self.conn, query="", filters={},

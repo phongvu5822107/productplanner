@@ -1,7 +1,7 @@
 """Ánh xạ header của sheet Master Data sang tên kỹ thuật ổn định.
 
 Đây là file quan trọng nhất của tool. Excel là cơ sở dữ liệu chính và nó sẽ
-còn đổi — từ 29 cột (đầu 2026) lên 55 cột (tháng 8/2026). Thiết kế ở đây cho
+còn đổi — từ 29 cột (đầu 2026) lên 55 (tháng 8/2026) rồi 75 (tháng 9/2026). Thiết kế ở đây cho
 phép Excel thêm cột tự do mà tool không vỡ, đồng thời giữ một tập tên kỹ thuật
 đứng yên để các tính năng sau này (tồn kho, vận chuyển, báo giá) bám vào.
 
@@ -111,7 +111,7 @@ def find_permission_blocks(header_row, block_title_row=None):
 
 
 # ---------------------------------------------------------------------------
-# 36 cột lõi — (column_key, tiêu đề trong Excel, kiểu, cột cố định hay không)
+# Cột lõi — (column_key, tiêu đề trong Excel, kiểu, cột cố định hay không)
 #
 # kind: "text" giữ nguyên chuỗi | "num" số thực | "int" số nguyên
 # position: nếu có, (tên_khối, chỉ_số) — vị trí dò động, xem find_permission_blocks
@@ -154,6 +154,12 @@ _CORE = [
     ("pct_sales_staff",    "% Chi phí lương nhân sự trực tiếp bán hàng",  "num", None),
     ("pct_marketing",      "% Chi phí Marketing",                          "num", None),
     ("pct_other",          "% Chi phí khác (dịch vụ, commission...)",      "num", None),
+
+    # Bốn cột chi phí bán hàng bằng tiền — Excel tính từ bốn cột % ngay trên.
+    ("cost_ship_vnd",        "Chi phí vận chuyển (từ kho đến khách hàng)", "num", None),
+    ("cost_sales_staff_vnd", "Chi phí lương nhân sự trực tiếp bán hàng",   "num", None),
+    ("cost_marketing_vnd",   "Chi phí Marketing",                          "num", None),
+    ("cost_other_vnd",       "Chi phí khác (dịch vụ, commission...)",      "num", None),
     ("list_factor",        "Hệ số giá list",                               "num", None),
 
     ("price_nk_usd",       "Giá NK",                          "num",  None),
@@ -169,12 +175,23 @@ _CORE = [
     ("bonus_quarter",      "Thưởng Quý (chỉ Đại Lý)",         "num",  None),
     ("bonus_year",         "Thưởng Năm (chỉ Đại Lý)",         "num",  None),
 
-    # Tồn kho — ba cột BQ/BR/BS dưới tiêu đề khối "Dữ liệu tồn kho" (tháng
+    # Tồn kho — ba cột dưới tiêu đề khối "Dữ liệu tồn kho" (BR–BT, tháng
     # 9/2026). Excel tính Tổng, tool chỉ lưu và so. Không bắt buộc, không đi
     # qua bảng changes: thay đổi ghi vào stock_changes riêng, xem STOCK_KEYS.
+    # "Tổng tồn kho" từng tên là "Tổng" — vẫn nhận tên cũ, xem ALIASES.
     ("stock_mb",           "Miền bắc",                        "num",  None),
     ("stock_mn",           "Miền Nam",                        "num",  None),
-    ("stock_total",        "Tổng",                            "num",  None),
+    ("stock_total",        "Tổng tồn kho",                    "num",  None),
+
+    # Doanh số (SO = sell-out) theo tháng và cả năm. Cột cả năm đổi tên mỗi
+    # năm ("SO 2026 (Updating)") nên so theo mẫu, xem PATTERNS.
+    *[(f"so_m{i:02d}", f"SO T{i}", "num", None) for i in range(1, 13)],
+    ("so_total",           "SO cả năm",                       "num",  None),
+
+    # Tình trạng bán — Excel tự phân loại, tool chỉ đọc.
+    ("sale_freq",          "Tần suất",                        "num",  None),
+    ("sale_months",        "Số tháng bán hàng",               "num",  None),
+    ("sale_status",        "Trạng thái",                      "text", None),
 
     # Lợi nhuận phân quyền — kênh Tủ Bảng. Vị trí dò động theo mẫu tám tên,
     # không ghi cứng chữ cột: Excel đã đi từ 29 lên 55 lên 59 cột và sẽ còn đổi.
@@ -199,8 +216,15 @@ _CORE = [
 ]
 
 
+# Tên cũ vẫn nhận, và mẫu cho cột đổi tên theo năm. So trên tiêu đề đã
+# norm_header. Thứ tự ưu tiên: nhãn chính → tên cũ → mẫu (xem header_rank).
+ALIASES = {"stock_total": ["Tổng"]}
+PATTERNS = {"so_total": r"^so \d{4}\b"}
+
+
 class Column:
-    __slots__ = ("key", "label", "kind", "block", "slot", "by_position")
+    __slots__ = ("key", "label", "kind", "block", "slot", "by_position",
+                 "aliases", "pattern")
 
     def __init__(self, key, label, kind, position):
         """position: None, hoặc (tên_khối, chỉ_số_trong_khối) cho cột so theo cấu trúc."""
@@ -209,6 +233,8 @@ class Column:
         self.kind = kind
         self.by_position = position is not None
         self.block, self.slot = position if position else (None, None)
+        self.aliases = tuple(norm_header(a) for a in ALIASES.get(key, ()))
+        self.pattern = re.compile(PATTERNS[key]) if key in PATTERNS else None
 
     def __repr__(self):
         return f"<Column {self.key}>"
@@ -217,6 +243,32 @@ class Column:
 CORE = [Column(k, lbl, kind, position) for k, lbl, kind, position in _CORE]
 CORE_BY_KEY = {c.key: c for c in CORE}
 CORE_KEYS = [c.key for c in CORE]
+
+
+def header_rank(col, text):
+    """0 = khớp nhãn chính, 1 = khớp tên cũ, 2 = khớp mẫu, None = không khớp.
+
+    Clone và migration dùng CHUNG hàm này — hai nơi so tiêu đề theo hai cách
+    là hai nơi ra hai kết quả khác nhau cho cùng một file.
+    """
+    n = norm_header(text)
+    if n == norm_header(col.label):
+        return 0
+    if n in col.aliases:
+        return 1
+    if col.pattern is not None and col.pattern.search(n):
+        return 2
+    return None
+
+
+def best_match(cols, text):
+    """Cột khớp `text` tốt nhất trong `cols` (hạng thấp nhất), hoặc None."""
+    tot = None
+    for col in cols:
+        r = header_rank(col, text)
+        if r is not None and (tot is None or r < tot[0]):
+            tot = (r, col)
+    return tot[1] if tot else None
 
 # Cột bắt buộc phải có, thiếu là dừng clone. Không phải mọi cột lõi đều nằm đây:
 # một cột giá biến mất là chuyện đáng báo nhưng vẫn clone được; mất Model thì
@@ -252,11 +304,15 @@ GROUPS = [
                   "weight_carton_kg", "carton_l_cm", "carton_w_cm", "carton_h_cm"]),
     ("Tài liệu", ["catalogue", "image"]),
     ("Giá nhập", ["fob_usd", "pct_import", "pct_ship", "pct_sales_staff",
-                  "pct_marketing", "pct_other", "list_factor",
-                  "price_nk_usd", "price_nk_vnd", "cost_vnd"]),
+                  "pct_marketing", "pct_other",
+                  "cost_ship_vnd", "cost_sales_staff_vnd",
+                  "cost_marketing_vnd", "cost_other_vnd",
+                  "list_factor", "price_nk_usd", "price_nk_vnd", "cost_vnd"]),
     ("Giá bán", ["list_price", "price_retail", "price_oem", "price_dealer",
                  "price_panel", "bonus_quarter", "bonus_year"]),
     ("Tồn kho", ["stock_mb", "stock_mn", "stock_total"]),
+    ("Doanh số", [f"so_m{i:02d}" for i in range(1, 13)] + ["so_total"]),
+    ("Tình trạng bán", ["sale_freq", "sale_months", "sale_status"]),
     ("Phân quyền — Tủ Bảng", ["profit_panel_tbp", "profit_panel_buh",
                               "profit_panel_gdkd", "profit_panel_tgd",
                               "pct_profit_panel_tbp", "pct_profit_panel_buh",
@@ -379,26 +435,31 @@ def map_headers(header_row, block_title_row=None):
             resolved[col.key] = idx
             used_indexes.add(idx)
 
-    # Vòng 2 — so khớp theo TÊN.
-    by_name = {}
-    for idx, text in headers.items():
-        if idx in used_indexes:
-            continue
-        by_name.setdefault(norm_header(text), []).append(idx)
-
+    # Vòng 2 — so theo TÊN: nhãn chính, rồi tên cũ, rồi mẫu. Trong cùng một
+    # hạng mà nhiều cột Excel khớp thì lấy cột đầu. Cột sau khớp NHÃN hoặc
+    # TÊN CŨ là tiêu đề lặp thật (Excel gõ trùng) → duplicates như trước.
+    # Cột sau khớp MẪU thì không phải lặp — "SO 2025" cạnh "SO 2026" là hai
+    # cột khác nhau — nên để nó rơi vào extra, không bỏ đi.
     duplicates = []
+    dup_indexes = set()
     for col in CORE:
         if col.by_position or col.key in resolved:
             continue
-        found = by_name.get(norm_header(col.label))
-        if found:
+        for hang in (0, 1, 2):
+            found = [i for i in sorted(headers)
+                     if i not in used_indexes and i not in dup_indexes
+                     and header_rank(col, headers[i]) == hang]
+            if not found:
+                continue
             resolved[col.key] = found[0]
             used_indexes.add(found[0])
-            for extra_idx in found[1:]:
-                duplicates.append((extra_idx, headers[extra_idx]))
+            if hang < 2:
+                for extra_idx in found[1:]:
+                    duplicates.append((extra_idx, headers[extra_idx]))
+                    dup_indexes.add(extra_idx)
+            break
 
     missing = [c.key for c in CORE if c.key not in resolved]
-    dup_indexes = {i for i, _ in duplicates}
 
     # Nhãn extra phải duy nhất. Nó thành khoá của dict `products.extra` ở
     # clone.py, nên hai cột cùng tên thì cột sau ghi đè cột trước và dữ liệu cột

@@ -21,7 +21,7 @@ class TestCotTonKho(unittest.TestCase):
     def test_nhan_khop_tieu_de_excel(self):
         self.assertEqual(C.CORE_BY_KEY["stock_mb"].label, "Miền bắc")
         self.assertEqual(C.CORE_BY_KEY["stock_mn"].label, "Miền Nam")
-        self.assertEqual(C.CORE_BY_KEY["stock_total"].label, "Tổng")
+        self.assertEqual(C.CORE_BY_KEY["stock_total"].label, "Tổng tồn kho")
 
     def test_khong_bat_buoc_khong_theo_doi(self):
         for k in C.STOCK_KEYS:
