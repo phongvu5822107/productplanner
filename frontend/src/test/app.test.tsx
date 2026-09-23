@@ -185,7 +185,10 @@ describe('Tra cứu', () => {
 describe('SKU đã rời Excel', () => {
   it('không còn ô lọc trạng thái Đang có / Đã rời đi / Tất cả', async () => {
     await boot()
-    expect(screen.queryByLabelText('Lọc theo trạng thái')).not.toBeInTheDocument()
+    // Nhãn "Lọc theo trạng thái" giờ thuộc ô Trạng thái của Excel (NGỦ, TỒN
+    // CHẾT…). Thứ bị cấm là bộ lọc có mặt/đã rời — kiểm theo lựa chọn của nó.
+    expect(screen.queryByRole('option', { name: /Đã rời đi/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: /^Đang có$/ })).not.toBeInTheDocument()
   })
 
   it('yêu cầu tìm kiếm không gửi tham số presence', async () => {
@@ -1432,5 +1435,23 @@ describe('Hàng lọc nằm trong panel', () => {
     await user.selectOptions(fl(/Tồn kho/, 'Lọc theo hãng'), '')
     await waitFor(() =>
       expect((srv.last('stock')?.filters as Record<string, string>).brand).toBeUndefined())
+  })
+})
+
+describe('Ô lọc Trạng thái', () => {
+  it('có ở cả hai khung, chọn ở Tồn kho thì gửi filters.status', async () => {
+    const user = await boot()
+    expect(fl(/Kết quả/, 'Lọc theo trạng thái')).toBeInTheDocument()
+    await user.click(nav(/^Tồn kho/))
+    await user.selectOptions(fl(/Tồn kho/, 'Lọc theo trạng thái'), 'TỒN CHẾT')
+    await waitFor(() =>
+      expect((srv.last('stock')?.filters as Record<string, string>).status).toBe('TỒN CHẾT'))
+  })
+
+  it('ô trống có thêm Trạng thái', async () => {
+    await boot()
+    const o = within(fl(/Tồn kho/, 'Lọc theo ô trống') as HTMLElement)
+      .getByRole('option', { name: /Ô trống: Trạng thái/ })
+    expect(o).toHaveValue('sale_status')
   })
 })

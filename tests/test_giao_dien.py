@@ -345,12 +345,12 @@ class TestTrongXoay(unittest.TestCase):
         drum = read(SRC / "cockpit" / "drum.css")
         fbar = read(SRC / "components" / "filterbar.css")
 
-        # 1. Hàng lọc là lưới NĂM cột riêng, không chung lưới với tiêu đề.
+        # 1. Hàng lọc là lưới SÁU cột riêng, không chung lưới với tiêu đề.
         #    Để chung thì tiêu đề ăn hai cột và năm ô bị cắt thành 3 + 2 — đúng
         #    chỗ bố cục lệch ở mọi bề rộng từ 710px trở lên.
         self.assertRegex(
-            fbar, r"\.filters\s*\{[^}]*grid-template-columns:\s*repeat\(5,",
-            "hàng lọc không còn là lưới năm cột riêng")
+            fbar, r"\.filters\s*\{[^}]*grid-template-columns:\s*repeat\(6,",
+            "hàng lọc không còn là lưới sáu cột riêng")
         self.assertRegex(
             drum, r"\.panel__hd\s*\{[^}]*flex-direction:\s*column",
             "khung tiêu đề không còn xếp hai hàng — ô lọc lại chung lưới với tiêu đề")

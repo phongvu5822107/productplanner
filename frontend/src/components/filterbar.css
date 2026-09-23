@@ -7,17 +7,19 @@
  *  Ô cuối của hàng dở KHÔNG kéo tới mép. Một bản trước làm thế để bịt chỗ
  *  trống, đổi lại là một ô rộng gấp đôi những ô kia: lưới kín nhưng hết
  *  "chia đều", và mắt đọc ra ngay ô đó to bất thường. Chỗ trống thật thà
- *  hơn — nó chỉ nói rằng năm không chia hết cho ba.
+ *  hơn. Từ khi có ô Trạng thái thì là SÁU ô — chia hết cho cả ba lẫn hai,
+ *  nên ở hai breakpoint hẹp không còn hàng dở nào; luật trên vẫn giữ cho
+ *  ngày số ô đổi lần nữa.
  *
  *  Ô xếp từ TRÁI sang phải theo thứ tự khai báo, nên hàng hai bắt đầu thẳng
  *  cột với hàng một.
  *
- *  Panel hẹp thì BỚT CỘT chứ không bóp ô: năm ô ~120px mỗi ô thì "Ô trống:
+ *  Panel hẹp thì BỚT CỘT chứ không bóp ô: sáu ô ~100px mỗi ô thì "Ô trống:
  *  bỏ qua" chỉ còn ba chữ đầu. Đo bằng container query trên `.panel` chứ
  *  không phải cửa sổ — panel bung full-bleed và panel trong trống 3D rộng
  *  khác hẳn nhau. */
 .filters {
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
 }
 

@@ -19,6 +19,7 @@ export const meta: Meta = {
     { key: 'stock_mb', label: 'Miền bắc', full_label: 'Miền bắc', kind: 'num' },
     { key: 'stock_mn', label: 'Miền Nam', full_label: 'Miền Nam', kind: 'num' },
     { key: 'stock_total', label: 'Tổng', full_label: 'Tổng', kind: 'num' },
+    { key: 'sale_status', label: 'Trạng thái', full_label: 'Trạng thái', kind: 'text' },
     { key: 'pack_qty', label: 'Quy cách đóng gói', full_label: 'Quy cách đóng gói', kind: 'int' },
   ],
   groups: [
@@ -50,6 +51,7 @@ export const facets: Facets = {
   ],
   category: [{ value: 'MCCB', count: 400 }, { value: 'Biến tần', count: 120 }],
   series: [{ value: 'TGM1', count: 88 }, { value: 'MV520', count: 40 }],
+  sale_status: [{ value: 'NGỦ', count: 1798 }, { value: 'TỒN CHẾT', count: 287 }],
 }
 
 export const overview: Overview = {
@@ -73,6 +75,16 @@ export const overview: Overview = {
   },
   duplicates: { count: 8, run_id: 3 },
   stock: { skus: 2, total_mb: 5, total_mn: 12, value_total: 12038894786 },
+  // Tổng stock_value đúng bằng stock.value_total — biểu đồ và tile phải khớp.
+  statuses: [
+    { status: 'DƯ', total: 143, stock_value: 5400000000 },
+    { status: 'TỒN CHẾT', total: 287, stock_value: 3550000000 },
+    { status: 'CHẬM', total: 103, stock_value: 2560000000 },
+    { status: 'ỔN', total: 28, stock_value: 400000000 },
+    { status: 'SẮP HẾT', total: 9, stock_value: 90000000 },
+    { status: 'ĐẶT NGAY', total: 1, stock_value: 38894786 },
+    { status: null, total: 2, stock_value: 0 },
+  ],
 }
 
 export const missingPage: MissingPage = {

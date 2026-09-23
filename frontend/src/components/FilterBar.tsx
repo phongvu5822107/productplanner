@@ -4,7 +4,7 @@
  *  mang hàng lọc của riêng nó, với state riêng: đặt bộ lọc ở Kết quả không
  *  đụng tới Tồn kho và ngược lại.
  *
- *  Bốn ô lọc giống hệt nhau ở hai khung vì chúng lọc trên CÙNG bảng
+ *  Năm ô lọc giống hệt nhau ở hai khung vì chúng lọc trên CÙNG bảng
  *  `products` qua cùng một hàm `search._filters()`. Chỉ ô sắp xếp là khác:
  *  Kết quả sắp theo giá, Tồn kho sắp theo lượng tồn — nên khoá sắp xếp là
  *  tham số, không phải hằng số trong file này.
@@ -16,7 +16,7 @@ import './filterbar.css'
 /** Cột đáng đưa vào bộ lọc "ô trống". Liệt kê cả 47 cột biến ô chọn thành một
  *  danh sách không ai đọc hết. */
 export const MISSING_KEYS =
-  ['list_price', 'fob_usd', 'price_dealer', 'cost_vnd', 'specs', 'catalogue']
+  ['list_price', 'fob_usd', 'price_dealer', 'cost_vnd', 'specs', 'catalogue', 'sale_status']
 
 /** Khoá sắp xếp của khung Kết quả. */
 export const SEARCH_SORT = ['model', 'list_price', 'fob_usd', 'price_dealer', 'brand']
@@ -65,6 +65,14 @@ export function FilterBar({
               value={filters.series ?? ''} onChange={(e) => onPatch({ series: e.target.value })}>
         <option value="">Mọi series</option>
         {facets?.series.map((f) => (
+          <option key={f.value} value={f.value}>{f.value} ({f.count})</option>
+        ))}
+      </select>
+
+      <select className="fsel" aria-label="Lọc theo trạng thái"
+              value={filters.status ?? ''} onChange={(e) => onPatch({ status: e.target.value })}>
+        <option value="">Mọi trạng thái</option>
+        {facets?.sale_status?.map((f) => (
           <option key={f.value} value={f.value}>{f.value} ({f.count})</option>
         ))}
       </select>

@@ -84,15 +84,22 @@ export interface LookupResult {
 }
 
 export interface Facet { value: string; count: number }
-export interface Facets { brand: Facet[]; category: Facet[]; series: Facet[] }
+export interface Facets { brand: Facet[]; category: Facet[]; series: Facet[]; sale_status: Facet[] }
 
 export interface SearchFilters {
   brand?: string
   category?: string
   series?: string
+  /** Giá trị cột Trạng thái của Excel, khớp nguyên văn. */
+  status?: string
   missing?: string
   has?: string
+  /** 'pos' = chỉ SKU có tổng tồn > 0. Luôn hiện chip bỏ được — không lọc ẩn. */
+  stock?: 'pos'
 }
+
+/** Một dòng biểu đồ Trạng thái. status null = "Chưa có trạng thái". */
+export interface StatusSlice { status: string | null; total: number; stock_value: number }
 
 export type ChangeKind = 'MODEL_ADDED' | 'MODEL_REMOVED' | 'VALUE' | 'PARAM'
 
@@ -225,6 +232,8 @@ export interface Overview {
   missing_price: MissingPrice
   duplicates: { count: number; run_id: number | null }
   stock: { skus: number; total_mb: number; total_mn: number; value_total: number }
+  /** SKU tồn > 0 theo Trạng thái, sắp theo giá trị tồn giảm dần. */
+  statuses: StatusSlice[]
 }
 
 export interface CloneResult {
