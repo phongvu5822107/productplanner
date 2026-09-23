@@ -86,8 +86,43 @@
 .btile--strip b { color: var(--tx-2); font-weight: 500; }
 .ostrip__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); flex: none; }
 
+/* Biểu đồ Trạng thái: rộng hết hàng. Một tông cho mọi đoạn — trạng thái
+   nhận ra bằng icon + chữ, không bằng màu. Mọi sắc độ lấy từ currentColor
+   (mực phụ của ô) nên hai bản nền sáng/tối tự đúng. */
+.btile--status { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; }
+.stc__hd { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.stc__hd .btile__k { margin: 0; }
+.stc__sum { margin: 0; font-size: 12px; color: var(--tx-2); }
+.stc__empty { margin: 0; }
+.stc__bar { display: flex; gap: 2px; height: 26px; border-radius: 6px; overflow: hidden; }
+.stc__seg {
+  display: flex; align-items: center; justify-content: center; min-width: 0;
+  color: var(--tx-2);
+  background: color-mix(in srgb, var(--tx-3) 22%, transparent);
+  cursor: pointer; transition: background .15s var(--ease);
+}
+.stc__seg[data-hot] { background: color-mix(in srgb, var(--tx-3) 42%, transparent); }
+.stc__rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.stc__row {
+  width: 100%; display: grid; align-items: center; gap: 10px;
+  grid-template-columns: 18px minmax(0, 1fr) 76px 72px 40px minmax(40px, 22%);
+  padding: 4px 6px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--tx-2); font: inherit; font-size: 11.5px; text-align: left; cursor: pointer;
+  transition: background .15s var(--ease);
+}
+.stc__row[data-hot] { background: color-mix(in srgb, var(--tx-3) 10%, transparent); }
+.stc__row:focus-visible { outline: 2px solid var(--tx-2); outline-offset: 1px; }
+.stc__ic { display: flex; }
+.stc__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stc__n, .stc__v, .stc__p { text-align: right; color: var(--tx-3); }
+.stc__mini { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--tx-3) 10%, transparent); }
+.stc__mini > i { display: block; height: 100%; border-radius: 3px;
+  background: color-mix(in srgb, var(--tx-3) 40%, transparent); }
+
 @media (max-width: 620px) {
   .bento { grid-template-columns: repeat(2, 1fr); }
   .btile--sum { grid-column: 1 / -1; grid-row: auto; }
   .btile--alert { grid-column: 1 / -1; }
+  .stc__row { grid-template-columns: 18px minmax(0, 1fr) 64px 64px 36px; }
+  .stc__mini { display: none; }
 }
