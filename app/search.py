@@ -61,6 +61,13 @@ def _filters(f):
     if f.get("series"):
         where.append("p.series = ?")
         args.append(f["series"])
+    if f.get("status"):
+        where.append("p.sale_status = ?")
+        args.append(f["status"])
+    # "Còn tồn" = tổng tồn > 0. Chỉ nhận đúng chuỗi 'pos'; giá trị lạ bị bỏ
+    # qua như mọi khoá lọc không hợp lệ khác.
+    if f.get("stock") == "pos":
+        where.append("p.stock_total > 0")
 
     # SKU đã rời Excel bị loại khỏi MỌI tra cứu, không tuỳ chọn. Giá của nó là
     # giá cũ; để nó lọt ra kết quả là để nó lọt vào một báo giá gửi đi. Bảng
@@ -251,4 +258,5 @@ def facets(conn):
 
     return {"brand": distinct("brand"),
             "category": distinct("category"),
-            "series": distinct("series")}
+            "series": distinct("series"),
+            "sale_status": distinct("sale_status")}
