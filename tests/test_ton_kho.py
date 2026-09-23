@@ -53,8 +53,8 @@ class TestSchemaV3(unittest.TestCase):
             self.assertIn("stock_changed", cot_runs)
             cot_p = {r[1] for r in conn.execute("PRAGMA table_info(products)")}
             self.assertTrue(set(C.STOCK_KEYS) <= cot_p)
-            self.assertEqual(db.get_setting(conn, "db_version"), "3")
-            self.assertEqual(db.SCHEMA_VERSION, 3)
+            self.assertEqual(db.get_setting(conn, "db_version"), "4")
+            self.assertEqual(db.SCHEMA_VERSION, 4)
         finally:
             conn.close()
 

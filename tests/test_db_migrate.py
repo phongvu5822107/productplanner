@@ -17,11 +17,13 @@ from app import clone, columns as C, db  # noqa: E402
 from tests.helpers import make_workbook, sku  # noqa: E402
 
 COT_MOI = ["pct_ship", "pct_sales_staff", "pct_marketing", "pct_other", "list_factor"]
+# 20 cột của bản v4. DB v1/v2/v3 thật không có chúng, nên DDL giả lập cũng không.
+COT_V4 = [k for k in C.CORE_KEYS if k.startswith(("cost_", "so_", "sale_"))]
 
 
 def _ddl_products_v1():
     cols = ",\n  ".join(f'"{c.key}" {db._SQL_TYPE[c.kind]}'
-                        for c in C.CORE if c.key != "model" and c.key not in COT_MOI)
+                        for c in C.CORE if c.key != "model" and c.key not in COT_MOI + COT_V4)
     return f"""
 CREATE TABLE products (
   sku_id INTEGER PRIMARY KEY AUTOINCREMENT, model_norm TEXT NOT NULL UNIQUE,
@@ -52,7 +54,7 @@ EXTRA_V1 = {
     "% Chi phí Marketing": "0.02",
     "% Chi phí khác (dịch vụ, commission...)": "0.03",
     "Hệ số giá list": "2.2",
-    "SO T1": "5",
+    "Cột lạ": "5",
 }
 
 
@@ -105,7 +107,7 @@ class TestNangCap(unittest.TestCase):
             self.assertEqual(row["pct_ship"], 0.005)
             self.assertEqual(row["pct_sales_staff"], 0.03)
             self.assertEqual(row["list_factor"], 2.2)
-            self.assertEqual(json.loads(row["extra"]), {"SO T1": "5"})
+            self.assertEqual(json.loads(row["extra"]), {"Cột lạ": "5"})
             row2 = conn.execute("SELECT * FROM products WHERE model_norm='XYZ-200'").fetchone()
             self.assertIsNone(row2["pct_ship"])
             self.assertIsNone(row2["extra"])
@@ -148,12 +150,12 @@ class TestNangCap(unittest.TestCase):
             hdr = [(24, "% Chi phí vận chuyển\n(từ kho đến khách hàng)"),
                    (25, "% Chi phí lương nhân sự trực tiếp bán hàng"),
                    (26, "% Chi phí Marketing"), (27, "% Chi phí khác (dịch vụ, commission...)"),
-                   (34, "Hệ số giá list"), (57, "SO T1")]   # 33 đã là "Giá List" trong BASIC_HEADERS
+                   (34, "Hệ số giá list"), (57, "Cột lạ")]   # 33 đã là "Giá List" trong BASIC_HEADERS
             make_workbook(xlsx, [sku("ABC-100", **{
                 "% Chi phí vận chuyển\n(từ kho đến khách hàng)": 0.005,
                 "% Chi phí lương nhân sự trực tiếp bán hàng": 0.03,
                 "% Chi phí Marketing": 0.02, "% Chi phí khác (dịch vụ, commission...)": 0.03,
-                "Hệ số giá list": 2.2, "SO T1": 5}), sku("XYZ-200")], extra_headers=hdr)
+                "Hệ số giá list": 2.2, "Cột lạ": 5}), sku("XYZ-200")], extra_headers=hdr)
             r = clone.run(conn, str(xlsx), trigger="test")
             self.assertEqual(r["status"], "OK")
             kinds = [x[0] for x in conn.execute("SELECT kind FROM changes WHERE run_id=?", (r["run_id"],))]
@@ -183,7 +185,7 @@ class TestNangCap(unittest.TestCase):
             row = conn.execute(
                 "SELECT * FROM products WHERE model_norm='ABC-100'").fetchone()
             self.assertEqual(row["pct_ship"], 0.005)
-            self.assertEqual(json.loads(row["extra"]), {"SO T1": "5"})
+            self.assertEqual(json.loads(row["extra"]), {"Cột lạ": "5"})
         finally:
             conn.close()
 
@@ -318,8 +320,8 @@ class TestNangCapV2LenV3(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.path = self.tmp / "v2.db"
         conn = db.connect(self.path)
-        conn.executescript(_ddl_v2(C.STOCK_KEYS))
-        extra = {"Miền bắc": "5", "Miền Nam": "0", "Tổng": "5", "SO T1": "9"}
+        conn.executescript(_ddl_v2(C.STOCK_KEYS + COT_V4))
+        extra = {"Miền bắc": "5", "Miền Nam": "0", "Tổng": "5", "Cột lạ": "9"}
         conn.execute(
             "INSERT INTO products(model_norm, model, brand, extra, is_present, created_at, updated_at) "
             "VALUES('ABC-100','ABC-100','Tengen',?,1,'t','t')", (json.dumps(extra, ensure_ascii=False),))
@@ -338,12 +340,12 @@ class TestNangCapV2LenV3(unittest.TestCase):
     def test_len_v3_du_cot_bang_va_dien_tu_extra(self):
         conn = db.open_db(self.path)
         try:
-            self.assertEqual(db.get_setting(conn, "db_version"), "3")
+            self.assertEqual(db.get_setting(conn, "db_version"), str(db.SCHEMA_VERSION))
             self.assertIn("stock_changes", self._bang(conn))
             self.assertIn("changes", self._bang(conn))
             row = conn.execute("SELECT * FROM products WHERE model_norm='ABC-100'").fetchone()
             self.assertEqual((row["stock_mb"], row["stock_mn"], row["stock_total"]), (5.0, 0.0, 5.0))
-            self.assertEqual(json.loads(row["extra"]), {"SO T1": "9"})
+            self.assertEqual(json.loads(row["extra"]), {"Cột lạ": "9"})
             run = conn.execute("SELECT stock_changed FROM sync_runs").fetchone()
             self.assertEqual(run["stock_changed"], 0)
             n = conn.execute("SELECT COUNT(*) c FROM changes").fetchone()["c"]
@@ -370,7 +372,7 @@ class TestNangCapV2LenV3(unittest.TestCase):
             kiem.close()
         conn = db.open_db(self.path)
         try:
-            self.assertEqual(db.get_setting(conn, "db_version"), "3")
+            self.assertEqual(db.get_setting(conn, "db_version"), str(db.SCHEMA_VERSION))
             row = conn.execute("SELECT stock_mb FROM products").fetchone()
             self.assertEqual(row["stock_mb"], 5.0)
         finally:
@@ -395,7 +397,7 @@ class TestNangCapV2LenV3(unittest.TestCase):
             row = conn.execute("SELECT * FROM products WHERE model_norm='ABC-100'").fetchone()
             self.assertEqual(row["stock_mb"], 9.0)
             self.assertIsNone(row["extra"])
-            self.assertEqual(db.get_setting(conn, "db_version"), "3")
+            self.assertEqual(db.get_setting(conn, "db_version"), str(db.SCHEMA_VERSION))
         finally:
             conn.close()
 
@@ -407,14 +409,91 @@ class TestNangCapV2LenV3(unittest.TestCase):
         finally:
             conn.close()
 
-    def test_tu_choi_v4(self):
+    def test_tu_choi_ban_moi_hon(self):
         db.open_db(self.path).close()
         conn = db.connect(self.path)
-        db.set_setting(conn, "db_version", "4")
+        db.set_setting(conn, "db_version", str(db.SCHEMA_VERSION + 1))
         conn.commit()
         conn.close()
         with self.assertRaises(RuntimeError):
             db.open_db(self.path)
+
+
+def _ddl_v3():
+    """DB v3: đủ tồn kho và stock_changes, thiếu 20 cột v4."""
+    return _ddl_v2(COT_V4).replace("('db_version', '2')", "('db_version', '3')")
+
+
+EXTRA_V3 = {"Chi phí Marketing": "34174.4", "SO T4": "17", "Total": "20",
+            "Trạng thái": "TỒN CHẾT", "Tần suất": "3", "Cột lạ": "x"}
+
+
+class TestNangCapV3LenV4(unittest.TestCase):
+    """DB v3 (20 cột nằm trong extra) lên v4: thêm cột, điền theo KIỂU cột,
+    sao lưu trước khi nâng."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.path = self.tmp / "pp.db"
+        conn = db.connect(self.path)
+        conn.executescript(_ddl_v3())
+        conn.execute("ALTER TABLE sync_runs ADD COLUMN stock_changed INTEGER NOT NULL DEFAULT 0")
+        for stmt in db._DDL_STOCK:
+            conn.execute(stmt)
+        conn.execute(
+            "INSERT INTO products(model_norm, model, brand, extra, is_present, created_at, updated_at) "
+            "VALUES('ABC-100','ABC-100','Tengen',?,1,'t','t')",
+            (json.dumps(EXTRA_V3, ensure_ascii=False),))
+        conn.commit()
+        conn.close()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _bak(self):
+        return sorted(self.tmp.glob("*.bak"))
+
+    def test_dien_theo_kieu_cot(self):
+        conn = db.open_db(self.path)
+        try:
+            self.assertEqual(db.get_setting(conn, "db_version"), "4")
+            r = conn.execute("SELECT * FROM products").fetchone()
+            self.assertEqual(r["cost_marketing_vnd"], 34174.4)
+            self.assertEqual(r["so_m04"], 17.0)
+            self.assertEqual(r["sale_status"], "TỒN CHẾT")   # chữ, không bị ép thành NULL
+            self.assertEqual(r["sale_freq"], 3.0)
+            self.assertIsNone(r["so_total"])                  # "Total" không khớp mẫu SO <năm>
+            self.assertEqual(json.loads(r["extra"]), {"Total": "20", "Cột lạ": "x"})
+        finally:
+            conn.close()
+
+    def test_sao_luu_truoc_khi_nang(self):
+        db.open_db(self.path).close()
+        bak = self._bak()
+        self.assertEqual([b.name for b in bak], ["pp-v3.bak"])
+        k = db.connect(bak[0])
+        try:
+            self.assertEqual(db.get_setting(k, "db_version"), "3")
+            cols = {r[1] for r in k.execute("PRAGMA table_info(products)")}
+            self.assertNotIn("sale_status", cols)
+        finally:
+            k.close()
+
+    def test_khong_ghi_de_ban_sao_luu_cu(self):
+        cu = self.tmp / "pp-v3.bak"
+        cu.write_bytes(b"ban cu")
+        db.open_db(self.path).close()
+        self.assertEqual(cu.read_bytes(), b"ban cu")
+        self.assertEqual(len(self._bak()), 2)
+
+    def test_mo_lan_hai_khong_sao_luu_them(self):
+        db.open_db(self.path).close()
+        db.open_db(self.path).close()
+        self.assertEqual(len(self._bak()), 1)
+
+    def test_db_moi_khong_sao_luu(self):
+        db.open_db(self.tmp / "moi.db").close()
+        self.assertFalse(list(self.tmp.glob("moi*.bak")))
 
 
 if __name__ == "__main__":

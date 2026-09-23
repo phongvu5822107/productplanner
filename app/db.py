@@ -14,6 +14,7 @@ import json
 import re
 import sqlite3
 import sys
+import time
 import unicodedata
 from pathlib import Path
 
@@ -24,7 +25,7 @@ DATA_DIR = ROOT / "data"
 DB_PATH = DATA_DIR / "productplanner.db"
 LOG_PATH = DATA_DIR / "clone.log"
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 def normalize_model(value):
@@ -334,8 +335,12 @@ def _dien_cot_tu_extra(conn, keys):
     header (ví dụ khác hoa/thường hoặc khác khoảng trắng) thì nhãn xử lý sau
     trong vòng lặp `list(d)` ghi đè giá trị của nhãn trước — extra vốn là một
     dict Python nên đây là hành vi "cái ghi sau thắng" tự nhiên của dict.
+
+    So tên bằng `C.best_match` — cùng hàm clone dùng, nên tên cũ (`Tổng`) và
+    mẫu (`SO <năm>`) cũng nhận. Ép theo kiểu của từng cột: `sale_status` là
+    chữ, ép về num thì mọi trạng thái thành NULL.
     """
-    theo_ten = {C.norm_header(C.CORE_BY_KEY[k].label): k for k in keys}
+    cot = [C.CORE_BY_KEY[k] for k in keys]
     rows = conn.execute("SELECT sku_id, extra FROM products WHERE extra IS NOT NULL").fetchall()
     for r in rows:
         try:
@@ -346,9 +351,9 @@ def _dien_cot_tu_extra(conn, keys):
             continue
         gan = {}
         for nhan in list(d):
-            key = theo_ten.get(C.norm_header(nhan))
-            if key:
-                gan[key] = C.coerce(d.pop(nhan), "num")
+            col = C.best_match(cot, nhan)
+            if col:
+                gan[col.key] = C.coerce(d.pop(nhan), col.kind)
         if not gan:
             continue
         sets = ", ".join(f'"{k}" = ?' for k in gan)
@@ -388,6 +393,32 @@ def _vacuum_an_toan(conn):
         print(f"Cảnh báo: VACUUM gặp lỗi, bỏ qua ({exc}).", file=sys.stderr)
 
 
+def _sao_luu(conn, phien_ban):
+    """Chép DB ra `<tên>-v<phiên bản cũ>.bak` trước khi nâng cấp.
+
+    Không bao giờ ghi đè bản sao lưu đã có — nó có thể là bản duy nhất còn
+    trước một lần nâng cấp khác. DB trong bộ nhớ thì không có gì để chép.
+    Dùng Connection.backup chứ không copy file: DB đang ở chế độ WAL, copy
+    riêng file .db có thể thiếu những trang còn nằm trong -wal.
+    """
+    duong = conn.execute("PRAGMA database_list").fetchone()[2]
+    if not duong:
+        return None
+    goc = Path(duong)
+    dich = goc.with_name(f"{goc.stem}-v{phien_ban}.bak")
+    n = 1
+    while dich.exists():
+        dich = goc.with_name(
+            f"{goc.stem}-v{phien_ban}-{time.strftime('%Y%m%d-%H%M%S')}-{n}.bak")
+        n += 1
+    dst = sqlite3.connect(dich)
+    try:
+        conn.backup(dst)
+    finally:
+        dst.close()
+    return dich
+
+
 def migrate(conn):
     """Nâng cấp DB bản cũ. Một chiều: xoá cell_changes, thêm cột lõi còn thiếu,
     điền từ extra, ghi db_version. Trả về True nếu có làm gì.
@@ -420,6 +451,9 @@ def migrate(conn):
     v2→v3: thêm ba cột tồn kho (đi qua `thieu`, điền từ extra như mọi cột
     lõi mới), bảng stock_changes, cột sync_runs.stock_changed. Không xoá gì
     nên không VACUUM.
+
+    v3→v4: thêm 20 cột (đi qua `thieu`, điền từ extra theo kiểu cột). Mọi
+    lần nâng phiên bản đều sao lưu trước, xem `_sao_luu`.
     """
     phien_ban_raw = get_setting(conn, "db_version")
     try:
@@ -439,6 +473,9 @@ def migrate(conn):
     chua_dung_ban = phien_ban < SCHEMA_VERSION
     if not (co_cu or thieu or thieu_stock_changed or thieu_bang_stock or chua_dung_ban):
         return False
+
+    if chua_dung_ban:
+        _sao_luu(conn, phien_ban)
 
     conn.execute("BEGIN")
     try:
