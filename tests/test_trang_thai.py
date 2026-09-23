@@ -67,5 +67,33 @@ class TrangThaiCase(unittest.TestCase):
         self.assertEqual(f, {"TỒN CHẾT": 2, "DƯ": 2, "NGỦ": 1})
 
 
+    def test_bieu_do_chi_dem_ton_duong_sap_theo_gia_tri(self):
+        self.assertEqual(overview.statuses(self.conn), [
+            {"status": "DƯ", "total": 1, "stock_value": 4000},
+            {"status": "TỒN CHẾT", "total": 2, "stock_value": 1500},
+            {"status": None, "total": 1, "stock_value": 50},
+        ])
+
+    def test_tong_bieu_do_bang_tile_tong_gia_tri(self):
+        tong = sum(r["stock_value"] for r in overview.statuses(self.conn))
+        self.assertEqual(tong, stock.summary(self.conn)["value_total"])
+
+    def test_so_sku_moi_dong_bang_so_dong_khi_bam(self):
+        """Bấm một dòng mở Tồn kho với locCua() — hai con số phải bằng nhau."""
+        for r in overview.statuses(self.conn):
+            f = ({"missing": "sale_status", "stock": "pos"} if r["status"] is None
+                 else {"status": r["status"], "stock": "pos"})
+            self.assertEqual(self.n(f), r["total"], r["status"])
+
+    def test_build_co_statuses(self):
+        self.assertIn("statuses", overview.build(self.conn))
+
+    def test_chua_clone_thi_rong(self):
+        c = db.open_db(":memory:")
+        try:
+            self.assertEqual(overview.statuses(c), [])
+        finally:
+            c.close()
+
 if __name__ == "__main__":
     unittest.main()

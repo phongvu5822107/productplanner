@@ -53,6 +53,29 @@ def brands(conn):
     """)
 
 
+def statuses(conn):
+    """SKU CÒN TỒN (tổng tồn > 0) theo cột Trạng thái của Excel, kèm tiền vốn.
+
+    Chỉ đếm SKU có tồn dương vì biểu đồ trả lời "tiền trong kho đang nằm ở
+    trạng thái nào" — SKU tồn 0 không giữ đồng nào. Cùng tập với bộ lọc
+    `stock: 'pos'`, nên bấm một dòng sang Tồn kho ra đúng số SKU trên dòng.
+
+    Trạng thái trống gom thành `None` ("Chưa có trạng thái"). `stock_value`
+    cùng công thức với `brands()` và `stock.summary()`: tổng các dòng ở đây
+    bằng đúng tile Tổng giá trị tồn kho.
+    """
+    return _rows(conn, """
+        SELECT NULLIF(TRIM(sale_status), '')                       AS status,
+               COUNT(*)                                            AS total,
+               CAST(SUM(ROUND(COALESCE(price_nk_vnd, 0) * stock_total))
+                    AS INTEGER)                                    AS stock_value
+        FROM products
+        WHERE is_present = 1 AND stock_total > 0
+        GROUP BY 1
+        ORDER BY stock_value DESC, total DESC, status
+    """)
+
+
 # ---------------------------------------------------------------------------
 # Lần chạy
 # ---------------------------------------------------------------------------
@@ -182,4 +205,5 @@ def build(conn):
         "missing_price": missing_price_summary(conn),
         "duplicates": {"count": dup["count"], "run_id": dup["run_id"]},
         "stock": stock.summary(conn),
+        "statuses": statuses(conn),
     }
