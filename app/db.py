@@ -11,6 +11,7 @@ Sáu bảng:
   settings      đường dẫn Excel, giờ chạy, tham số đọc từ dòng 2
 """
 import json
+import os
 import re
 import sqlite3
 import sys
@@ -25,7 +26,7 @@ DATA_DIR = ROOT / "data"
 DB_PATH = DATA_DIR / "productplanner.db"
 LOG_PATH = DATA_DIR / "clone.log"
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 
 def normalize_model(value):
@@ -429,12 +430,27 @@ def _sao_luu(conn, phien_ban):
         dich = goc.with_name(
             f"{goc.stem}-v{phien_ban}-{time.strftime('%Y%m%d-%H%M%S')}-{n}.bak")
         n += 1
-    dst = sqlite3.connect(dich)
+    # Ghi ra file tạm rồi mới đổi tên: hỏng giữa chừng (đầy đĩa, phần mềm
+    # diệt virus khoá file) thì không để lại một bản dở mang đúng cái tên mà
+    # README bảo người dùng chép đè lên để khôi phục.
+    tam = dich.with_name(dich.name + ".tmp")
     try:
-        conn.backup(dst)
-    finally:
-        dst.close()
+        dst = sqlite3.connect(tam)
+        try:
+            _chep(conn, dst)
+        finally:
+            dst.close()
+        os.replace(tam, dich)
+    except BaseException:
+        tam.unlink(missing_ok=True)
+        raise
     return dich
+
+
+def _chep(src, dst):
+    """Connection.backup — tách riêng để test giả lập được lỗi giữa chừng
+    (kiểu sqlite3.Connection là bất biến, không vá thẳng được)."""
+    src.backup(dst)
 
 
 def migrate(conn):
@@ -470,8 +486,9 @@ def migrate(conn):
     lõi mới), bảng stock_changes, cột sync_runs.stock_changed. Không xoá gì
     nên không VACUUM.
 
-    v3→v4: thêm 20 cột (đi qua `thieu`, điền từ extra theo kiểu cột). Mọi
-    lần nâng phiên bản đều sao lưu trước, xem `_sao_luu`.
+    v3→v4: thêm 20 cột (đi qua `thieu`, điền từ extra theo kiểu cột).
+    v4→v5: thêm cột Quy cách thùng (`carton_qty`). Mọi lần nâng phiên bản đều
+    sao lưu trước, xem `_sao_luu`.
     """
     phien_ban_raw = get_setting(conn, "db_version")
     try:

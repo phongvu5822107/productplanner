@@ -20,7 +20,7 @@ export const meta: Meta = {
     { key: 'stock_mn', label: 'Miền Nam', full_label: 'Miền Nam', kind: 'num' },
     { key: 'stock_total', label: 'Tổng', full_label: 'Tổng', kind: 'num' },
     { key: 'sale_status', label: 'Trạng thái', full_label: 'Trạng thái', kind: 'text' },
-    { key: 'pack_qty', label: 'Quy cách đóng gói', full_label: 'Quy cách đóng gói', kind: 'int' },
+    { key: 'pack_qty', label: 'Quy cách hộp (pcs/box)', full_label: 'Quy cách hộp (pcs/box)', kind: 'int' },
   ],
   groups: [
     { title: 'Định danh', keys: ['brand', 'category', 'series', 'product_name', 'model'] },

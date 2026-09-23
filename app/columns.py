@@ -1,7 +1,7 @@
 """Ánh xạ header của sheet Master Data sang tên kỹ thuật ổn định.
 
 Đây là file quan trọng nhất của tool. Excel là cơ sở dữ liệu chính và nó sẽ
-còn đổi — từ 29 cột (đầu 2026) lên 55 (tháng 8/2026) rồi 75 (tháng 9/2026). Thiết kế ở đây cho
+còn đổi — từ 29 cột (đầu 2026) lên 55 (tháng 8/2026) rồi 76 (tháng 9/2026). Thiết kế ở đây cho
 phép Excel thêm cột tự do mà tool không vỡ, đồng thời giữ một tập tên kỹ thuật
 đứng yên để các tính năng sau này (tồn kho, vận chuyển, báo giá) bám vào.
 
@@ -133,15 +133,18 @@ _CORE = [
     ("box_l_cm",           "Chiều dài hộp (cm)",              "num",  None),
     ("box_w_cm",           "Chiều rộng hộp (cm)",             "num",  None),
     ("box_h_cm",           "Chiều cao hộp (cm)",              "num",  None),
-    ("pack_qty",           "Quy cách đóng gói (pcs)",         "int",  None),
-    ("weight_carton_kg",   "Trọng lượng kiện hàng (kg)",      "num",  None),
-    ("carton_l_cm",        "Chiều dài kiện hàng (cm)",        "num",  None),
-    ("carton_w_cm",        "Chiều rộng kiện hàng (cm)",       "num",  None),
-    ("carton_h_cm",        "Chiều cao kiện hàng (cm)",        "num",  None),
+    # Tên theo Excel 23/9 chiều ("thùng", "pcs/box"); tên cũ ("kiện hàng",
+    # "Quy cách đóng gói") vẫn nhận, xem ALIASES.
+    ("pack_qty",           "Quy cách hộp (pcs/box)",          "int",  None),
+    ("weight_carton_kg",   "Trọng lượng thùng (kg)",          "num",  None),
+    ("carton_l_cm",        "Chiều dài thùng (cm)",            "num",  None),
+    ("carton_w_cm",        "Chiều rộng thùng (cm)",           "num",  None),
+    ("carton_h_cm",        "Chiều cao thùng (cm)",            "num",  None),
+    ("carton_qty",         "Quy cách thùng (pcs/carton)",     "int",  None),
 
     # Tài liệu
     ("catalogue",          "Catalogue",                       "text", None),
-    ("image",              "Hình ảnh",                        "text", None),
+    ("image",              "Image",                           "text", None),
 
     # Giá — Excel đã tính sẵn, tool không tính lại
     ("fob_usd",            "FOB",                             "num",  None),
@@ -218,7 +221,15 @@ _CORE = [
 
 # Tên cũ vẫn nhận, và mẫu cho cột đổi tên theo năm. So trên tiêu đề đã
 # norm_header. Thứ tự ưu tiên: nhãn chính → tên cũ → mẫu (xem header_rank).
-ALIASES = {"stock_total": ["Tổng"]}
+ALIASES = {
+    "stock_total": ["Tổng"],
+    "pack_qty": ["Quy cách đóng gói (pcs)"],
+    "weight_carton_kg": ["Trọng lượng kiện hàng (kg)"],
+    "carton_l_cm": ["Chiều dài kiện hàng (cm)"],
+    "carton_w_cm": ["Chiều rộng kiện hàng (cm)"],
+    "carton_h_cm": ["Chiều cao kiện hàng (cm)"],
+    "image": ["Hình ảnh"],
+}
 PATTERNS = {"so_total": r"^so \d{4}\b"}
 
 
@@ -311,7 +322,8 @@ GROUPS = [
     ("Định danh", ["brand", "category", "series", "product_name", "model"]),
     ("Mô tả", ["description", "specs", "note"]),
     ("Đóng gói", ["weight_box_kg", "box_l_cm", "box_w_cm", "box_h_cm", "pack_qty",
-                  "weight_carton_kg", "carton_l_cm", "carton_w_cm", "carton_h_cm"]),
+                  "weight_carton_kg", "carton_l_cm", "carton_w_cm", "carton_h_cm",
+                  "carton_qty"]),
     ("Tài liệu", ["catalogue", "image"]),
     ("Giá nhập", ["fob_usd", "pct_import", "pct_ship", "pct_sales_staff",
                   "pct_marketing", "pct_other",

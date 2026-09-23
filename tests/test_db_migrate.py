@@ -19,11 +19,13 @@ from tests.helpers import make_workbook, sku  # noqa: E402
 COT_MOI = ["pct_ship", "pct_sales_staff", "pct_marketing", "pct_other", "list_factor"]
 # 20 cột của bản v4. DB v1/v2/v3 thật không có chúng, nên DDL giả lập cũng không.
 COT_V4 = [k for k in C.CORE_KEYS if k.startswith(("cost_", "so_", "sale_"))]
+# Cột của bản v5.
+COT_V5 = ["carton_qty"]
 
 
 def _ddl_products_v1():
     cols = ",\n  ".join(f'"{c.key}" {db._SQL_TYPE[c.kind]}'
-                        for c in C.CORE if c.key != "model" and c.key not in COT_MOI + COT_V4)
+                        for c in C.CORE if c.key != "model" and c.key not in COT_MOI + COT_V4 + COT_V5)
     return f"""
 CREATE TABLE products (
   sku_id INTEGER PRIMARY KEY AUTOINCREMENT, model_norm TEXT NOT NULL UNIQUE,
@@ -320,7 +322,7 @@ class TestNangCapV2LenV3(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.path = self.tmp / "v2.db"
         conn = db.connect(self.path)
-        conn.executescript(_ddl_v2(C.STOCK_KEYS + COT_V4))
+        conn.executescript(_ddl_v2(C.STOCK_KEYS + COT_V4 + COT_V5))
         extra = {"Miền bắc": "5", "Miền Nam": "0", "Tổng": "5", "Cột lạ": "9"}
         conn.execute(
             "INSERT INTO products(model_norm, model, brand, extra, is_present, created_at, updated_at) "
@@ -421,7 +423,7 @@ class TestNangCapV2LenV3(unittest.TestCase):
 
 def _ddl_v3():
     """DB v3: đủ tồn kho và stock_changes, thiếu 20 cột v4."""
-    return _ddl_v2(COT_V4).replace("('db_version', '2')", "('db_version', '3')")
+    return _ddl_v2(COT_V4 + COT_V5).replace("('db_version', '2')", "('db_version', '3')")
 
 
 EXTRA_V3 = {"Chi phí Marketing": "34174.4", "SO T4": "17", "Total": "20",
@@ -456,7 +458,7 @@ class TestNangCapV3LenV4(unittest.TestCase):
     def test_dien_theo_kieu_cot(self):
         conn = db.open_db(self.path)
         try:
-            self.assertEqual(db.get_setting(conn, "db_version"), "4")
+            self.assertEqual(db.get_setting(conn, "db_version"), str(db.SCHEMA_VERSION))
             r = conn.execute("SELECT * FROM products").fetchone()
             self.assertEqual(r["cost_marketing_vnd"], 34174.4)
             self.assertEqual(r["so_m04"], 17.0)
@@ -509,6 +511,46 @@ class TestNangCapV3LenV4(unittest.TestCase):
     def test_db_moi_khong_sao_luu(self):
         db.open_db(self.tmp / "moi.db").close()
         self.assertFalse(list(self.tmp.glob("moi*.bak")))
+
+
+
+class TestNangCapV4LenV5(unittest.TestCase):
+    """DB v4 lên v5: thêm cột Quy cách thùng, sao lưu -v4.bak trước."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.path = self.tmp / "pp.db"
+        conn = db.connect(self.path)
+        conn.executescript(_ddl_v2(COT_V5).replace("('db_version', '2')", "('db_version', '4')"))
+        conn.execute("ALTER TABLE sync_runs ADD COLUMN stock_changed INTEGER NOT NULL DEFAULT 0")
+        for stmt in db._DDL_STOCK:
+            conn.execute(stmt)
+        conn.execute(
+            "INSERT INTO products(model_norm, model, brand, pack_qty, is_present, created_at, updated_at) "
+            "VALUES('ABC-100','ABC-100','Tengen',6,1,'t','t')")
+        conn.commit()
+        conn.close()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_them_cot_giu_du_lieu_va_sao_luu(self):
+        conn = db.open_db(self.path)
+        try:
+            self.assertEqual(db.get_setting(conn, "db_version"), "5")
+            r = conn.execute("SELECT pack_qty, carton_qty FROM products").fetchone()
+            self.assertEqual((r["pack_qty"], r["carton_qty"]), (6, None))
+        finally:
+            conn.close()
+        self.assertEqual([b.name for b in self.tmp.glob("*.bak")], ["pp-v4.bak"])
+
+    def test_sao_luu_hong_giua_chung_khong_de_lai_file_do(self):
+        """Bản sao dở mang đúng tên README chỉ để khôi phục là cái bẫy."""
+        with mock.patch.object(db, "_chep",
+                               side_effect=db.sqlite3.OperationalError("disk full")):
+            with self.assertRaises(db.sqlite3.OperationalError):
+                db.open_db(self.path)
+        self.assertEqual(list(self.tmp.glob("*.bak*")), [])
 
 
 if __name__ == "__main__":

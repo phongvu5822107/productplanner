@@ -72,12 +72,55 @@ class TestAnhXa(unittest.TestCase):
         keys = [k for _, ks in C.GROUPS for k in ks]
         self.assertEqual(sorted(keys), sorted(C.CORE_KEYS))
         self.assertEqual(len(C.GROUPS), 11)
-        self.assertEqual(len(C.CORE), 75)
+        self.assertEqual(len(C.CORE), 76)
 
     def test_khong_cot_moi_nao_bat_buoc_hay_bi_theo_doi(self):
         for key in MOI.values():
             self.assertNotIn(key, C.REQUIRED_KEYS)
             self.assertNotIn(key, C.TRACKED_KEYS)
+
+
+# Khối Đóng gói / Tài liệu của Master_Data sau lần sửa 23/9 chiều (cột M–T),
+# kèm khoá lõi phải nhận. Tên cũ vẫn phải nhận — xem test ngay dưới.
+DONG_GOI_MOI = {
+    "Quy cách hộp (pcs/box)": "pack_qty",
+    "Trọng lượng thùng (kg)": "weight_carton_kg",
+    "Chiều dài thùng (cm)": "carton_l_cm",
+    "Chiều rộng thùng (cm)": "carton_w_cm",
+    "Chiều cao thùng (cm)": "carton_h_cm",
+    "Quy cách thùng (pcs/carton)": "carton_qty",
+    "Catalogue": "catalogue",
+    "Image": "image",
+}
+DONG_GOI_CU = {
+    "Quy cách đóng gói (pcs)": "pack_qty",
+    "Trọng lượng kiện hàng (kg)": "weight_carton_kg",
+    "Chiều dài kiện hàng (cm)": "carton_l_cm",
+    "Chiều rộng kiện hàng (cm)": "carton_w_cm",
+    "Chiều cao kiện hàng (cm)": "carton_h_cm",
+    "Hình ảnh": "image",
+}
+
+
+class TestDongGoiDoiTen(unittest.TestCase):
+    def test_ten_moi_deu_thanh_cot_loi(self):
+        hm = C.map_headers(hang(*DONG_GOI_MOI))
+        for text, key in DONG_GOI_MOI.items():
+            self.assertIn(key, hm.resolved, text)
+            self.assertEqual(hm.headers[hm.resolved[key]], text)
+        self.assertEqual(hm.extra, [])
+
+    def test_ten_cu_van_nhan(self):
+        hm = C.map_headers(hang(*DONG_GOI_CU))
+        for text, key in DONG_GOI_CU.items():
+            self.assertEqual(hm.headers.get(hm.resolved.get(key)), text, text)
+        self.assertEqual(hm.extra, [])
+
+    def test_quy_cach_thung_la_so_nguyen_nhom_dong_goi(self):
+        self.assertEqual(C.CORE_BY_KEY["carton_qty"].kind, "int")
+        dong_goi = dict(C.GROUPS)["Đóng gói"]
+        self.assertEqual(dong_goi[-1], "carton_qty")
+        self.assertEqual(len(C.CORE), 76)
 
 
 class TestCloneVaXuat(unittest.TestCase):
