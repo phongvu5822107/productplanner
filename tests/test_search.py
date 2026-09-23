@@ -86,5 +86,65 @@ class SearchCase(unittest.TestCase):
         self.assertIsNotNone(search.get_by_model(self.conn, " tgm1ne-160l "))
 
 
+
+class TestDauCauTrongTuKhoa(unittest.TestCase):
+    """Dấu câu trong từ khoá phải TÁCH token, không được hàn hai từ vào nhau.
+
+    FTS5 dùng tokenizer `unicode61`: nó cắt chuỗi ở MỌI ký tự không phải chữ
+    hay số. Mã thật `TGM1N-1250M/3300 1000A(small volumn)` vào index thành sáu
+    token rời: tgm1n · 1250m · 3300 · 1000a · small · volumn.
+
+    Bộ dựng truy vấn phải cắt ở đúng những chỗ ấy. Xoá dấu câu đi thì
+    `1000A(small` thành `1000Asmall` — một token không tồn tại ở đâu cả, và
+    người dùng copy nguyên tên mã từ catalogue ra không tìm thấy gì.
+    """
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.xlsx = self.tmp / "master.xlsx"
+        self.conn = db.open_db(":memory:")
+        make_workbook(self.xlsx, [
+            sku("TGM1N-1250M/3300 1000A(small volumn)", brand="Tengen"),
+            sku("BH(SDH)-0.66 100 1000/5 Class 0.5", brand="Tengen"),
+            sku("MV820G1-2S0.4B", brand="Megmeet"),
+        ])
+        clone.run(self.conn, str(self.xlsx), trigger="test")
+
+    def tearDown(self):
+        self.conn.close()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def tim(self, q):
+        return sorted(i["model"] for i in search.search(self.conn, query=q)["items"])
+
+    def test_dan_nguyen_ma_co_ngoac_khong_cach(self):
+        self.assertEqual(self.tim("TGM1N-1250M/3300 1000A(small volumn)"),
+                         ["TGM1N-1250M/3300 1000A(small volumn)"])
+
+    def test_co_hay_khong_co_dau_cach_truoc_ngoac_deu_ra_nhu_nhau(self):
+        """Một dấu cách thừa hay thiếu không được đổi kết quả."""
+        self.assertEqual(self.tim("1000A(small volumn)"),
+                         self.tim("1000A (small volumn)"))
+        self.assertEqual(len(self.tim("1000A(small volumn)")), 1)
+
+    def test_ma_nhieu_dau_cau_lien_tiep(self):
+        self.assertEqual(self.tim("BH(SDH)-0.66"),
+                         ["BH(SDH)-0.66 100 1000/5 Class 0.5"])
+
+    def test_fts_query_khong_han_hai_tu_vao_nhau(self):
+        """Kiểm thẳng bộ dựng truy vấn: `1000Asmall` là dấu hiệu của lỗi cũ."""
+        expr = search._fts_query("1000A(small volumn)")
+        self.assertNotIn("1000Asmall", expr)
+
+    def test_dau_cau_van_tach_du_nam_giua_hai_chu_so(self):
+        self.assertEqual(self.tim("1000/5"), ["BH(SDH)-0.66 100 1000/5 Class 0.5"])
+
+    def test_tu_khoa_toan_dau_cau_khong_lam_vo_truy_van(self):
+        """`search()` phải trả về kết quả, không ném lỗi cú pháp FTS."""
+        for q in ("((", "---", "/ . -"):
+            with self.subTest(tu_khoa=q):
+                self.assertIsInstance(search.search(self.conn, query=q)["total"], int)
+
+
 if __name__ == "__main__":
     unittest.main()

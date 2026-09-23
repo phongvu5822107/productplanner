@@ -232,6 +232,16 @@ nhất, và nó đếm số **dòng Excel** bị bỏ qua.
 
 Danh sách gọn: mã, tên, Giá List. Bấm một dòng mở card chi tiết.
 
+**Dấu câu trong từ khoá là dấu cách.** Tìm `1000A(small volumn)` và
+`1000A (small volumn)` ra cùng một kết quả; `BH(SDH)-0.66` cũng vậy. Copy
+nguyên tên mã từ catalogue dán vào ô tìm kiếm là ra.
+
+Lý do phải nói ra: index dùng tokenizer cắt chuỗi ở mọi ký tự không phải chữ
+hay số, nên `TGM1N-1250M/3300 1000A(small volumn)` nằm trong đó thành sáu
+mảnh rời. Ô tìm kiếm cắt ở đúng những chỗ ấy. Bản trước XOÁ dấu ngoặc thay vì
+cắt, làm `1000A(small` dính thành `1000Asmall` — một từ không tồn tại ở đâu
+cả, nên dán nguyên mã vào là không ra gì trong khi thêm một dấu cách lại ra.
+
 Sắp xếp là một ô chọn trong hàng lọc ngay đầu khung, không phải bấm tiêu đề
 cột — kết quả giờ là danh sách chứ không còn bảng. **Ô trống luôn xuống cuối ở cả hai chiều:** sắp
 FOB tăng dần là thấy ngay SKU rẻ nhất, 124 dòng chưa có giá nằm ở đuôi.
@@ -770,7 +780,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**426 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**432 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -792,7 +802,7 @@ python -m unittest discover -s tests
 | `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
 | `test_xuat_file.py` | 38 | Kiểu ô, trống vs `N/A`, chống ghi đè, cột dựng theo lựa chọn |
 | `test_api.py` | 15 | Định tuyến JSON, và quét mã nguồn bảo vệ file `.xlsx` |
-| `test_search.py` | 11 | Tìm kiếm, lọc, ký tự đặc biệt, SKU đã rời bị loại |
+| `test_search.py` | 17 | Tìm kiếm, lọc, dấu câu tách token, SKU đã rời bị loại |
 | `test_phuc_vu_build.py` | 14 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
 | `test_server.py` | 14 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ |
 | `test_ui_settings.py` | 29 | Khoá ui.*, kiểm tra hợp lệ, cột xuất file, đọc/ghi |
@@ -887,7 +897,7 @@ productplanner/
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
 │   └── superpowers/specs/ ← tài liệu thiết kế
-└── tests/                 ← 426 test Python
+└── tests/                 ← 432 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build

@@ -22,14 +22,31 @@ _CHUNK = 400
 def _fts_query(text):
     """Chuyển chuỗi người dùng gõ thành truy vấn FTS5 an toàn.
 
-    Mọi token thành tiền tố (`abc*`) để gõ tới đâu lọc tới đó. Ký tự đặc biệt
-    của FTS5 bị loại bỏ thay vì escape — người dùng không gõ cú pháp FTS.
+    Mỗi từ người dùng gõ thành một CỤM có ngoặc kép, kết bằng `*` để gõ tới
+    đâu lọc tới đó. Ký tự đặc biệt của FTS5 không được escape mà thành dấu
+    cách — người dùng không gõ cú pháp FTS, và một cụm trong ngoặc kép vẫn
+    được FTS5 tách token rồi đòi chúng đứng LIỀN NHAU, nên nghĩa không đổi.
+
+    **Ký tự lạ thành DẤU CÁCH, không bị xoá.** Đây là chỗ đã sai một lần.
+    Index dùng tokenizer `unicode61`: nó cắt ở MỌI ký tự không phải chữ hay
+    số, nên `TGM1N-1250M/3300 1000A(small volumn)` nằm trong index thành sáu
+    token rời — tgm1n · 1250m · 3300 · 1000a · small · volumn.
+
+    Bản cũ giữ lại `-_/.` và XOÁ mọi ký tự khác. Hai dấu đầu vô hại vì FTS5
+    tự cắt chúng trong cụm; nhưng dấu ngoặc bị xoá làm `1000A(small` dính
+    thành `1000Asmall`, một token không tồn tại ở đâu cả. Hệ quả: copy nguyên
+    tên mã từ catalogue dán vào là không ra gì, trong khi thêm một dấu cách
+    trước dấu ngoặc lại ra — khác biệt không ai đoán được.
+
+    Luật đúng chỉ có một: cắt ở ĐÚNG những chỗ tokenizer cắt.
     """
     tokens = []
     for raw in text.split():
-        clean = "".join(ch for ch in raw if ch.isalnum() or ch in "-_/.")
-        if clean:
-            tokens.append(f'"{clean}"*')
+        chu = "".join(ch if ch.isalnum() else " " for ch in raw)
+        # Nhiều dấu câu liên tiếp cho nhiều dấu cách; split/join dọn lại.
+        cum = " ".join(chu.split())
+        if cum:
+            tokens.append(f'"{cum}"*')
     return " AND ".join(tokens)
 
 
