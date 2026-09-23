@@ -28,18 +28,7 @@
   background: var(--raise); border: 1px solid var(--line);
   font-family: inherit;
   transition: background .18s var(--ease), border-color .18s var(--ease);
-  box-shadow:
-    0 calc(7px * var(--lift)) calc(20px * var(--lift))
-      rgb(45 20 45 / calc(.20 * var(--lift))),
-    0 calc(1px * var(--lift)) calc(3px * var(--lift))
-      rgb(45 20 45 / calc(.14 * var(--lift)));
-}
-[data-theme='dark'] .btile {
-  box-shadow:
-    0 calc(7px * var(--lift)) calc(22px * var(--lift))
-      rgb(0 0 0 / calc(.58 * var(--lift))),
-    0 calc(1px * var(--lift)) calc(3px * var(--lift))
-      rgb(0 0 0 / calc(.42 * var(--lift)));
+  box-shadow: var(--float-shadow);   /* tokens.css — cùng bộ với dòng Kết quả/Tồn kho */
 }
 
 .btile__k {

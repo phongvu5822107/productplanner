@@ -334,6 +334,26 @@ class TestTrongXoay(unittest.TestCase):
             self.assertNotIn("max-width", block,
                              "ô bento có max-width cố định — lại khoá số ô")
 
+    def test_dong_ket_qua_va_ton_kho_thanh_card_khi_panel_trong_suot(self):
+        """Kéo Trong suốt về 0: card Lịch sử/Tổng quan còn nền đục, còn dòng
+        Kết quả và Tồn kho thì chỉ còn chữ trôi trên ảnh — vì chúng không có
+        nền riêng. Chúng phải hiện nền + viền + bóng THEO --lift: đục 100% thì
+        y như cũ (danh sách gọn), trong suốt thì mỗi dòng là một card."""
+        tok = re.sub(r"/\*.*?\*/", "", read(SRC / "styles" / "tokens.css"), flags=re.S)
+        for t in ("--float-bg", "--float-line", "--float-shadow"):
+            self.assertRegex(tok, t + r"\s*:[^;]*var\(--lift\)", f"{t} không đi theo --lift")
+        lst = re.sub(r"/\*.*?\*/", "", read(SRC / "components" / "list.css"), flags=re.S)
+        stk = re.sub(r"/\*.*?\*/", "", read(SRC / "features" / "stock" / "stock.css"), flags=re.S)
+        for css, sel in ((lst, r"\.lrow"), (lst, r"\.lst__more"), (lst, r"\.lst__hd"),
+                         (lst, r"\.lst__tick"), (stk, r"\.stk td"), (stk, r"\.stk th")):
+            khoi = re.search(sel + r"\s*\{([^}]*)\}", css)
+            self.assertIsNotNone(khoi, sel)
+            self.assertIn("var(--float-bg)", khoi.group(1), f"{sel} chưa có nền nổi")
+        self.assertRegex(lst, r"\.lrow\s*\{[^}]*var\(--float-shadow\)", "dòng Kết quả chưa có bóng nổi")
+        self.assertRegex(stk, r"\.stk__row\s*\{[^}]*var\(--float-shadow\)", "dòng Tồn kho chưa có bóng nổi")
+        self.assertRegex(stk, r"\.stk\s*\{[^}]*border-collapse:\s*separate",
+                         "bảng collapse thì dòng không tách thành card được")
+
     def test_icon_trang_thai_phat_sang_theo_mau_cua_no(self):
         """Icon biểu đồ Trạng thái có quầng sáng CÙNG màu với trạng thái
         (`var(--sc)`), không phải một màu sáng chung — quầng sáng là để nhấn

@@ -30,6 +30,17 @@
      --lift bằng 0, mọi bóng nổi triệt tiêu và giao diện y như khi chưa có
      tính năng này. */
   --lift: calc(1 - var(--panel-op));
+  /* Bộ "card nổi" dẫn xuất từ --lift, dùng chung cho mọi thứ phải còn đọc
+     được khi panel đã tan: ô bento, dòng Kết quả, dòng Tồn kho. Đục 100% thì
+     cả ba bằng 0 — trong suốt và không bóng, danh sách y như cũ. Trong suốt
+     hết thì nền đục, viền rõ, bóng nổi: mỗi dòng thành một card lơ lửng.
+     `--raise`/`--line` đọc ở CÙNG thẻ <html> với [data-theme], nên bản tối
+     tự lấy màu tối; chỉ bóng phải khai báo lại ở dưới. */
+  --float-bg:   color-mix(in srgb, var(--raise) calc(var(--lift) * 100%), transparent);
+  --float-line: color-mix(in srgb, var(--line) calc(var(--lift) * 100%), transparent);
+  --float-shadow:
+    0 calc(7px * var(--lift)) calc(20px * var(--lift)) rgb(45 20 45 / calc(.20 * var(--lift))),
+    0 calc(1px * var(--lift)) calc(3px * var(--lift)) rgb(45 20 45 / calc(.14 * var(--lift)));
 
   /* Bán kính làm mờ nền. Thanh "Làm mờ" trong SizeDial ghi đè lên <html>.
      Mặc định 0: nền hiện nguyên vẹn, ai muốn mờ thì tự kéo. Bản đầu đặt 16px
@@ -146,6 +157,9 @@
   --panel-a: rgb(24 19 39 / var(--panel-op));
   --panel-b: rgb(16 13 27 / var(--panel-op));
   --glass: rgba(23, 19, 37, .78);
+  --float-shadow:
+    0 calc(7px * var(--lift)) calc(22px * var(--lift)) rgb(0 0 0 / calc(.58 * var(--lift))),
+    0 calc(1px * var(--lift)) calc(3px * var(--lift)) rgb(0 0 0 / calc(.42 * var(--lift)));
   --raise: #1e1930;
   --raise-2: #2a2242;
 

@@ -9,14 +9,35 @@
 }
 .stk__q:focus { outline: none; border-color: var(--sakura); }
 
-.stk { width: 100%; border-collapse: collapse; font-size: 12px; }
-.stk th { text-align: left; font-weight: 500; color: var(--tx-3); padding: 4px 6px; border-bottom: 1px solid var(--line); }
+/* `separate` chứ không `collapse`: panel tan (--lift → 1) thì mỗi dòng tách
+   thành một card đục có bóng như card Lịch sử — khe giữa dòng, nền và bo góc
+   nằm trên từng ô, bóng nằm trên <tr>. Đục 100% thì khe bằng 0, nền trong
+   suốt, chỉ còn vạch kẻ dưới mỗi dòng: y như bảng cũ. Xem tokens.css. */
+.stk {
+  width: 100%; font-size: 12px;
+  border-collapse: separate; border-spacing: 0 calc(5px * var(--lift));
+}
+.stk th {
+  text-align: left; font-weight: 500; color: var(--tx-3); padding: 4px 6px;
+  border-bottom: 1px solid var(--line); background: var(--float-bg);
+}
+.stk th:first-child, .stk td:first-child {
+  border-radius: calc(8px * var(--lift)) 0 0 calc(8px * var(--lift));
+}
+.stk th:last-child, .stk td:last-child {
+  border-radius: 0 calc(8px * var(--lift)) calc(8px * var(--lift)) 0;
+}
 .stk th.n, .stk td.n { text-align: right; }
 .stk__sort { all: unset; cursor: pointer; color: inherit; }
 .stk__sort.is-on { color: var(--tx); }
-.stk__row { cursor: pointer; }
-.stk__row:hover, .stk__row:focus-visible { background: var(--raise-2); outline: none; }
-.stk td { padding: 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.stk__row { cursor: pointer; box-shadow: var(--float-shadow); border-radius: calc(8px * var(--lift)); }
+.stk td {
+  padding: 6px; vertical-align: top; background: var(--float-bg);
+  /* Vạch kẻ dòng mờ dần khi dòng thành card — card đã tự có mép. */
+  border-bottom: 1px solid color-mix(in srgb, var(--line) calc(var(--panel-op) * 100%), transparent);
+}
+.stk__row:hover td, .stk__row:focus-visible td { background: var(--raise-2); }
+.stk__row:focus-visible { outline: none; }
 /* Cột Hãng: chấm màu cộng tên. Chấm một mình không đọc được thành chữ và
    không lọt vào ảnh chụp màn hình gửi cho người khác. */
 .stk__b { white-space: nowrap; }

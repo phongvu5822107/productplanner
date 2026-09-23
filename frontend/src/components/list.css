@@ -1,17 +1,22 @@
-.lst { display: flex; flex-direction: column; gap: 2px; }
+/* Panel tan (--lift → 1) thì mỗi dòng thành một card đục có bóng, như card
+   Lịch sử. Khoảng cách giữa dòng nới theo cho bóng có chỗ. Đục 100% thì mọi
+   giá trị --float-* bằng 0: danh sách gọn như cũ. Xem tokens.css. */
+.lst { display: flex; flex-direction: column; gap: calc(2px + 4px * var(--lift)); }
 
 .lst__hd {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 0 9px 7px; margin-bottom: 6px;
+  padding: calc(7px * var(--lift)) 9px 7px; margin-bottom: 6px;
   font-size: 10px; letter-spacing: .09em; text-transform: uppercase;
   color: var(--tx-3); border-bottom: 1px solid var(--line);
+  background: var(--float-bg); border-radius: calc(8px * var(--lift));
 }
 
 .lrow {
   display: grid; grid-template-columns: 1fr auto; gap: 9px; align-items: center;
   width: 100%; padding: 7px 9px;
-  border: 1px solid transparent; border-radius: 8px;
-  background: none; font-family: inherit; text-align: left; cursor: pointer;
+  border: 1px solid var(--float-line); border-radius: 8px;
+  background: var(--float-bg); box-shadow: var(--float-shadow);
+  font-family: inherit; text-align: left; cursor: pointer;
   transition: background .14s var(--ease), border-color .14s var(--ease);
 }
 .lrow:hover { background: var(--raise-2); border-color: var(--line-2); }
@@ -36,7 +41,7 @@
 .lst__more {
   margin-top: 8px; width: 100%; height: 29px;
   border: 1px dashed var(--line-2); border-radius: 8px;
-  background: none; color: var(--tx-3);
+  background: var(--float-bg); color: var(--tx-3);
   font-family: inherit; font-size: 11px; cursor: pointer;
   transition: border-color .16s var(--ease), color .16s var(--ease);
 }
@@ -65,6 +70,15 @@
 /* Ô tick nằm ngoài nút dòng — xem chú thích trong List.tsx. */
 .lrow__wrap { display: flex; align-items: center; gap: 9px; }
 .lrow__wrap .lrow { flex: 1; min-width: 0; }
+/* Có ô tick thì CARD là cả cụm (ô tick + dòng), không phải riêng nút dòng —
+   để ô tick không trôi lơ lửng ngoài card khi panel tan. */
+.lrow__wrap {
+  padding-left: calc(9px * var(--lift)); border-radius: 8px;
+  background: var(--float-bg); border: 1px solid var(--float-line);
+  box-shadow: var(--float-shadow);
+}
+.lrow__wrap .lrow { background: none; border-color: transparent; box-shadow: none; }
+.lrow__wrap .lrow:hover { background: var(--raise-2); border-color: var(--line-2); }
 .lrow__tick {
   flex: none; width: 14px; height: 14px;
   cursor: pointer; accent-color: var(--sakura);
@@ -72,7 +86,8 @@
 
 .lst__tick {
   display: flex; align-items: center; gap: 8px;
-  padding: 7px 2px 8px;
+  padding: 7px calc(2px + 7px * var(--lift)) 8px;
+  background: var(--float-bg); border-radius: calc(8px * var(--lift));
   font-size: 11px; color: var(--tx-3);
 }
 .lst__tick input { width: 14px; height: 14px; cursor: pointer; accent-color: var(--sakura); }

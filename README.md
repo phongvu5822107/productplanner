@@ -688,6 +688,19 @@ có hai con số nào phải nhớ đồng bộ bằng tay.
 **Card giữ nền đục.** Chúng là vật thể lơ lửng, không phải kính — và là thứ duy
 nhất còn bảo đảm đọc được khi nền đã là ảnh chụp.
 
+**Dòng Kết quả, Tra nhiều mã và Tồn kho cũng thành card.** Chúng vốn không có
+nền riêng — chỉ nằm trên nền panel — nên panel tan là chỉ còn chữ trôi trên
+ảnh. Giờ mỗi dòng mang nền, viền và bóng **theo cùng `--lift`**: đục 100% thì
+danh sách gọn y như cũ, kéo thanh xuống thì từng dòng hiện dần thành một card
+đục như card Lịch sử. Hàng tiêu đề cột, dòng "Chọn tất cả" và nút Tải thêm đi
+theo. Ô tick nằm TRONG card của dòng, không trôi ngoài. Bảng Tồn kho chuyển sang
+`border-collapse: separate` để từng dòng tách ra được; vạch kẻ dòng mờ dần khi
+dòng đã có mép card.
+
+Cả ba loại card (ô bento, dòng Kết quả, dòng Tồn kho) dùng chung một bộ token
+`--float-bg` / `--float-line` / `--float-shadow` trong `tokens.css` — không có
+hai bộ bóng phải chỉnh đồng bộ bằng tay.
+
 **Ở mức trong suốt thấp, bảo đảm WCAG không còn hiệu lực.** 15 bài trong
 `test_mau_sac.py` đo chữ trên bốn bề mặt panel; khi panel đã trong suốt thì
 không còn bề mặt nào để đo, chữ nằm thẳng trên ảnh. Chữ trong card vẫn an toàn,
@@ -885,7 +898,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**469 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**470 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -893,7 +906,7 @@ python -m unittest discover -s tests
 
 | File | Số test | Nội dung |
 |---|---|---|
-| `test_giao_dien.py` | 49 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
+| `test_giao_dien.py` | 50 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
 | `test_tong_quan.py` | 27 | Ba nhóm chỉ số, giá trị tồn theo hãng, chỉ đọc |
 | `test_clone.py` | 34 | Phát hiện sự kiện model, tham số dòng 2, vòng đời SKU, chống trôi cấu trúc cột |
 | `test_clone_savepoint.py` | 4 | Clone hỏng giữa chừng: dữ liệu quay về, lần chạy vẫn ghi FAILED kèm lý do thật |
