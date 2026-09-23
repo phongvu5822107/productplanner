@@ -96,21 +96,21 @@ gì trong `Drum.tsx`.
 **Ô tìm kiếm nằm ngoài trống**, cố định trên cùng, dùng được ở mọi vị trí xoay.
 
 **Khung tiêu đề panel xếp hai hàng.** Hàng trên là tiêu đề, số đếm, dòng phụ,
-rồi điều khiển phụ đẩy sát mép phải. Hàng dưới là **đúng năm ô lọc, chia đều
-hết bề ngang** — hãng · nhóm · series · ô trống · sắp xếp, mỗi khung một bộ
-với state riêng.
+rồi điều khiển phụ đẩy sát mép phải. Hàng dưới là **đúng sáu ô lọc, chia đều
+hết bề ngang** — hãng · nhóm · series · trạng thái · ô trống · sắp xếp, mỗi
+khung một bộ với state riêng.
 
 ```
-Kết quả:   Kết quả 179  khớp "TGM1N"          [Xuất 2] [Xoá]
-           [  Hãng  ][  Nhóm  ][ Series ][ Ô trống ][  Sắp  ]
+Kết quả:   Kết quả 179  khớp "TGM1N"                     [Xuất 2] [Xoá]
+           [ Hãng ][ Nhóm ][ Series ][Trạng thái][Ô trống][ Sắp ]
 
-Tồn kho:   Tồn kho 571  571 SKU có hàng…  [Lọc theo model…]
-           [  Hãng  ][  Nhóm  ][ Series ][ Ô trống ][  Sắp  ]
+Tồn kho:   Tồn kho 571  571 SKU có hàng… [Tổng tồn > 0 ✕] [Lọc theo model…]
+           [ Hãng ][ Nhóm ][ Series ][Trạng thái][Ô trống][ Sắp ]
 ```
 
 **Tiêu đề KHÔNG chung lưới với ô lọc.** Bản trước để chung: tiêu đề chiếm hai
-cột nên năm ô lọc bị cắt thành 3 + 2, và ở mọi bề rộng từ 710px trở lên bố cục
-trông lệch. Tách ra thì hàng lọc có trọn năm cột cho đúng năm ô.
+cột nên các ô lọc bị cắt thành hai hàng lệch, và ở mọi bề rộng từ 710px trở
+lên bố cục trông lệch. Tách ra thì hàng lọc có trọn một cột cho mỗi ô.
 
 Ô lọc **không có bề ngang riêng** — lưới cấp cho chúng. Bản flex-wrap trước đó
 để chúng co theo nội dung, nên "Mọi hãng" hẹp còn "Ô trống: bỏ qua" rộng.
@@ -119,18 +119,22 @@ Panel hẹp thì **bớt cột chứ không bóp ô**: dưới 700px còn ba c�
 còn hai. Đo theo bề rộng PANEL chứ không phải cửa sổ, vì panel bung full-bleed
 và panel trong trống 3D rộng khác hẳn nhau.
 
-Ở ba hay hai cột thì năm ô không chia hết, và **ô cuối vẫn đúng một cột** —
-chỗ trống ở cuối hàng dở để nguyên:
+Sáu ô chia hết cho cả ba lẫn hai, nên ở hai breakpoint hẹp không còn hàng dở:
 
 ```
-3 cột:   [  Hãng  ][  Nhóm  ][ Series ]
-         [Ô trống ][  Sắp   ]
+3 cột:   [   Hãng   ][   Nhóm   ][  Series  ]
+         [Trạng thái][ Ô trống  ][   Sắp    ]
 ```
 
-Cho ô cuối kéo tới mép thì lưới kín, nhưng đổi lại là một ô rộng gấp đôi những
-ô kia — hết "chia đều", và mắt đọc ra ngay ô đó to bất thường. Chỗ trống thật
-thà hơn: nó chỉ nói rằng năm không chia hết cho ba. Đặt bộ lọc ở Kết quả không đụng tới Tồn kho và
-ngược lại. Bốn ô lọc giống nhau ở hai khung vì chúng lọc trên cùng bảng
+Luật cũ vẫn giữ cho ngày số ô đổi lần nữa: **ô cuối của một hàng dở vẫn đúng
+một cột**, chỗ trống để nguyên. Cho ô cuối kéo tới mép thì lưới kín, nhưng đổi
+lại là một ô rộng gấp đôi những ô kia — hết "chia đều", và mắt đọc ra ngay ô
+đó to bất thường.
+
+**Ô Trạng thái** lọc theo cột `Trạng thái` của Excel (NGỦ, TỒN CHẾT, DƯ…),
+danh sách lấy từ dữ liệu thật kèm số SKU. Ô "Ô trống" có thêm lựa chọn
+`Ô trống: Trạng thái`. Đặt bộ lọc ở Kết quả không đụng tới Tồn kho và
+ngược lại. Năm ô lọc giống nhau ở hai khung vì chúng lọc trên cùng bảng
 `products` qua cùng một hàm; chỉ ô sắp xếp là khác — Kết quả sắp theo giá,
 Tồn kho sắp theo lượng tồn.
 
@@ -195,6 +199,12 @@ Mở tool lên là ở đây. Một lưới bento, ô to nhỏ theo độ quan t
 ├───────────────────────┴─────┬─────┴───────────┤
 │ 124  Chưa có Giá List       │ 8  Trùng mã     │
 ├─────────────────────────────┴─────────────────┤
+│ TRẠNG THÁI TỒN KHO          570 SKU · 11,92 tỷ│
+│ [▦ DƯ ▦▦▦▦▦▦▦│☠ TỒN CHẾT ▦▦│⌛ CHẬM ▦│▏│]      │
+│ ▦ DƯ        143 SKU  5,40 tỷ  45% ━━━━━━      │
+│ ☠ TỒN CHẾT  287 SKU  3,55 tỷ  30% ━━━━        │
+│ …                                             │
+├───────────────────────────────────────────────┤
 │ ● Clone 10:00 · 2.419 dòng · 15 sự kiện       │
 └───────────────────────────────────────────────┘
 ```
@@ -205,6 +215,37 @@ thứ năm không có góc, nằm thẳng giữa bốn thẻ nghiêng, và khôn
 thì hãng thứ năm xuống hàng dưới, xong.
 
 Hai thẻ cảnh báo bấm ra **lớp nổi**, không xoay trống.
+
+#### Biểu đồ Trạng thái tồn kho
+
+Tiền trong kho đang nằm ở trạng thái nào — theo cột `Trạng thái` của Excel.
+**Thanh trên là tổng hợp** (một thanh 100%, chia theo giá trị tồn), **bảng dưới
+là chi tiết**: mỗi trạng thái một dòng với số SKU, giá trị, % và một thanh ngắn.
+
+- **Chỉ đếm SKU có tổng tồn > 0.** SKU tồn 0 không giữ đồng nào; đếm vào thì
+  NGỦ (1.798 SKU, gần như toàn tồn 0) đè hết phần còn lại.
+- **Sắp theo giá trị tồn giảm dần**, không theo một thứ tự chép cứng: Excel đổi
+  hay thêm trạng thái thì biểu đồ tự theo.
+- Tổng ở góc phải **bằng đúng ô Tổng giá trị tồn kho** — cùng công thức, và SKU
+  tồn 0 thì giá trị cũng 0. Có test canh.
+- **Không phân biệt bằng màu.** Mọi đoạn cùng một tông; trạng thái nhận ra bằng
+  icon và chữ:
+
+  | Trạng thái | Icon | | Trạng thái | Icon |
+  |---|---|---|---|---|
+  | TỒN CHẾT | đầu lâu | | ĐẶT NGAY | giỏ hàng |
+  | DƯ | chồng hàng | | NGỦ | mặt trăng |
+  | CHẬM | đồng hồ cát | | DỰ ÁN | cặp tài liệu |
+  | ỔN | dấu tích | | trạng thái lạ | dấu hỏi |
+  | SẮP HẾT | pin yếu | | chưa có trạng thái | gạch ngang |
+
+  So tên không phân biệt hoa thường và khoảng trắng thừa. Trong thanh tổng hợp,
+  icon chỉ hiện ở đoạn chiếm từ 6% trở lên; bảng chi tiết luôn có icon.
+- **Bấm một dòng (hoặc một đoạn)** thì trống xoay sang **Tồn kho**, xoá từ khoá
+  và mọi bộ lọc cũ ở đó, rồi lọc theo đúng trạng thái đó **và tổng tồn > 0** —
+  số dòng hiện ra bằng số SKU trên dòng vừa bấm. Điều kiện "tồn > 0" không có ô
+  chọn riêng nên hiện thành chip **`Tổng tồn > 0 ✕`** cạnh tiêu đề; bấm là bỏ.
+  Không có bộ lọc nào ẩn mà bạn không thấy.
 
 ### Thiếu Giá List
 
@@ -284,7 +325,7 @@ hỏi tên, không bao giờ ghi đè.
 #### Chọn cột
 
 Bấm **Xuất** chỉ MỞ một bảng chọn, chưa chạy gì. Bảng có **một ô cho mỗi cột**,
-xếp dưới chín tiêu đề nhóm — cùng chín nhóm của card chi tiết:
+xếp dưới mười một tiêu đề nhóm — cùng các nhóm của card chi tiết:
 
 ```
 ĐỊNH DANH 3/5 ─────────────────────────
@@ -292,7 +333,11 @@ xếp dưới chín tiêu đề nhóm — cùng chín nhóm của card chi tiế
 MÔ TẢ 0/3 ─────────────────────────────
  Mô tả  Thông số  Ghi chú
 TỒN KHO 0/3 ───────────────────────────
- Miền bắc  Miền Nam  Tổng
+ Miền bắc  Miền Nam  Tổng tồn kho
+DOANH SỐ 0/13 ─────────────────────────
+ SO T1 … SO T12  SO cả năm
+TÌNH TRẠNG BÁN 0/3 ────────────────────
+ Tần suất  Số tháng bán hàng  Trạng thái
 …
 ```
 
@@ -402,8 +447,9 @@ thay đổi đó không nằm trong bốn loại sự kiện ở trên — xem m
 
 ## Tồn kho
 
-Nguồn: ba cột `Miền bắc`, `Miền Nam`, `Tổng` (BQ–BS) trong `Master_Data`,
-dưới tiêu đề khối `Dữ liệu tồn kho`. Tool đọc giá trị đã tính — Excel điền
+Nguồn: ba cột `Miền Nam`, `Miền Bắc`, `Tổng tồn kho` (BR–BT) trong
+`Master_Data`, dưới tiêu đề khối `Dữ liệu tồn kho`. Tên cũ `Tổng` vẫn được
+nhận. Tool đọc giá trị đã tính — Excel điền
 bằng công thức hay dán số đều được, miễn đã lưu. Sheet `Stockuptodate`
 không được đọc. Thiếu ba cột thì clone vẫn chạy, tồn kho để trống.
 
@@ -666,7 +712,7 @@ Excel đang mở nên khoá file cũng không sao: tool copy ra chỗ tạm rồ
 | Việc bạn làm | Tool phản ứng |
 |---|---|
 | **Thêm cột mới** | Tự nuốt vào phần mở rộng. Không vỡ, vẫn tra cứu được. Cột hiện ở cuối panel chi tiết, mục "Cột ngoài danh sách". |
-| **Đổi tên cột phụ** | Cột cũ coi như mất, cột mới vào phần mở rộng. Có ghi nhận trong màn hình Lịch sử. |
+| **Đổi tên cột phụ** | Cột cũ coi như mất, cột mới vào phần mở rộng. Có ghi nhận trong màn hình Lịch sử. Ngoại lệ: `Tổng tồn kho` còn nhận tên cũ `Tổng`, và `SO <năm>` nhận theo mẫu — xem Cấu trúc dữ liệu. |
 | **Đổi tên cột `Model` hoặc `Hãng`** | **Dừng hẳn, không ghi một ô nào.** Trạng thái "Cần xem lại". |
 | **Xoá bớt dòng** | SKU đó **không bị xoá** khỏi DB, chỉ đánh dấu đã rời khỏi Excel và **biến khỏi mọi tra cứu, danh sách và file xuất**. Đưa lại vào thì tự bật lại. |
 | **Hai dòng cùng mã** | Dòng trên thắng, dòng dưới bị bỏ qua kèm cảnh báo có số dòng. |
@@ -700,7 +746,22 @@ thêm năm cột theo dõi, điền lại từ `extra`, rồi VACUUM thu gọn f
 VACUUM. Lần clone đầu sau nâng cấp báo mọi dòng là "sửa" (`row_hash` đổi vì
 thêm ba khoá vào `CORE_KEYS`), 0 sự kiện, 0 tồn kho — bình thường.
 
-**Đừng chạy bản cũ trên DB đã nâng cấp lên v3.** Bản v2 từ chối mở, báo
+**v3 → v4:** thêm 20 cột (bốn cột chi phí bằng tiền, SO T1–T12, SO cả năm,
+Tần suất, Số tháng bán hàng, Trạng thái), điền từ `extra` theo đúng kiểu của
+từng cột (`Trạng thái` là chữ). Khoá `Total` cũ trong `extra` không khớp mẫu
+`SO <năm>` nên nằm lại đó tới lần clone kế, khi `SO cả năm` được điền từ
+Excel. Lần clone đầu sau nâng cấp báo mọi dòng là "sửa" — `row_hash` giờ tính
+trên 75 cột — 0 sự kiện, 0 tồn kho, bình thường.
+
+**Mọi lần nâng phiên bản đều tự sao lưu trước.** DB được chép (bằng SQLite
+backup, an toàn với WAL) ra `data/productplanner-v3.bak` trước khi đụng tới
+cấu trúc. Đã có file cùng tên thì bản mới mang thêm hậu tố thời gian — không
+bao giờ ghi đè. Khôi phục: đóng tool, chép `.bak` đè lên `productplanner.db`.
+
+**Đừng chạy bản cũ trên DB đã nâng cấp.** Bản v3 từ chối mở DB v4, cùng cách
+bản v2 từ chối DB v3 dưới đây.
+
+**Với DB v3:** Bản v2 từ chối mở, báo
 "DB phiên bản 3 mới hơn bản code này (2) — cập nhật Product Planner": khôi
 phục bản sao lưu hoặc cập nhật lên bản mới. Chỉ bản v1 mới mở được — nó tạo
 lại `cell_changes` và ghi tồn kho ngược vào `extra`; bản v3 mở lại sẽ dọn
@@ -712,16 +773,27 @@ TRƯỚC khi mở bằng bản mới.
 
 ## Cấu trúc dữ liệu
 
-55 cột được ánh xạ sang tên kỹ thuật ổn định, chia chín nhóm: định danh, mô
-tả, đóng gói, tài liệu, giá nhập, giá bán, **tồn kho**, phân quyền Tủ Bảng,
-phân quyền Đại Lý.
+75 cột được ánh xạ sang tên kỹ thuật ổn định, chia mười một nhóm: định danh,
+mô tả, đóng gói, tài liệu, giá nhập (kể cả bốn cột chi phí bán hàng bằng
+tiền), giá bán, **tồn kho**, **doanh số** (SO T1–T12, SO cả năm), **tình trạng
+bán** (Tần suất, Số tháng bán hàng, Trạng thái), phân quyền Tủ Bảng, phân quyền
+Đại Lý.
 
-Nhóm **Tồn kho** là ba cột `stock_mb`/`stock_mn`/`stock_total` (Miền bắc /
-Miền Nam / Tổng) — xem mục Tồn kho ở trên. Thay đổi ở ba cột này đi vào bảng
+Nhóm **Tồn kho** là ba cột `stock_mb`/`stock_mn`/`stock_total` (Miền Bắc /
+Miền Nam / Tổng tồn kho) — xem mục Tồn kho ở trên. Thay đổi ở ba cột này đi vào bảng
 riêng `stock_changes`, không phải `changes`.
 
-Các cột còn lại (`SO T1`…`SO T12`, `Stock bán được MN/MB`…) vào phần mở rộng.
-Vẫn được clone đủ, chỉ là chưa có tên riêng cho tới khi có tính năng cần đến.
+Hiện **không còn cột nào nằm trong phần mở rộng**. Cột Excel thêm sau này vẫn
+vào đó như cũ — clone đủ, tra được, chỉ chưa có tên riêng.
+
+**Tên cũ và mẫu.** Ngoài nhãn chính, một cột lõi có thể nhận thêm tên cũ và một
+mẫu. `stock_total` nhận `Tổng tồn kho` và tên cũ `Tổng`. `so_total` nhận mọi
+tiêu đề bắt đầu bằng `SO <năm>` — `SO 2026 (Updating)`, `SO 2027` — vì tên cột
+này đổi mỗi năm; `SO T1` thì không khớp. Thứ tự ưu tiên: nhãn chính → tên cũ →
+mẫu. Hai cột cùng khớp nhãn hay tên cũ là tiêu đề lặp (cột sau bị bỏ, có báo);
+hai cột cùng khớp MẪU thì không phải lặp — `SO 2025` cạnh `SO 2026` là hai cột
+khác nhau — nên cột sau vào phần mở rộng, không mất. Clone và nâng cấp DB dùng
+chung một hàm so.
 
 Bảy cột trong `TRACKED_KEYS` là những cột được ghi changelog. Ba cột tồn kho
 không nằm trong đó — chúng có bảng lịch sử riêng.
@@ -784,7 +856,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**439 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**462 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -798,7 +870,9 @@ python -m unittest discover -s tests
 | `test_clone_savepoint.py` | 4 | Clone hỏng giữa chừng: dữ liệu quay về, lần chạy vẫn ghi FAILED kèm lý do thật |
 | `test_cot_phan_quyen.py` | 14 | Dò khối phân quyền, nhãn extra duy nhất, bất biến không mất cột |
 | `test_cot_theo_doi.py` | 6 | Bảy cột theo dõi, năm cột lõi mới, coerce |
-| `test_db_migrate.py` | 17 | Nâng cấp v1→v2→v3: xoá cell_changes, điền cột từ extra, thêm cột/bảng tồn kho, VACUUM chỉ ở v1→v2, chạy lại được |
+| `test_db_migrate.py` | 22 | Nâng cấp v1→v2→v3→v4: xoá cell_changes, điền cột từ extra theo kiểu, thêm cột/bảng tồn kho, sao lưu không ghi đè, VACUUM chỉ ở v1→v2, chạy lại được |
+| `test_cot_mo_rong.py` | 9 | 20 cột thành cột lõi, tên cũ `Tổng`, mẫu `SO <năm>`, hai cột cùng khớp mẫu không mất |
+| `test_trang_thai.py` | 9 | Lọc trạng thái và tồn > 0, facets, dữ liệu biểu đồ khớp tile tổng và khớp số dòng khi bấm |
 | `test_ton_kho.py` | 30 | Ba cột tồn kho, sắp xếp theo hãng, bộ lọc dùng chung với Kết quả |
 | `test_stock_api.py` | 21 | Danh sách tồn kho, lịch sử một SKU, tổng hợp, giá trị tồn bằng tiền |
 | `test_tra_nhieu_ma.py` | 20 | Tra danh sách mã, mã không có, mã lặp, giới hạn 500 |
@@ -812,7 +886,7 @@ python -m unittest discover -s tests
 | `test_ui_settings.py` | 30 | Khoá ui.*, kiểm tra hợp lệ, cột xuất file, đọc/ghi |
 | `test_desktop.py` | 54 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main() |
 
-**163 test giao diện** chạy trên DOM giả lập:
+**173 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
