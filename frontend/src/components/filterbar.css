@@ -1,8 +1,16 @@
-/* Hàng lọc: MỘT hàng riêng dưới tiêu đề, năm cột bằng nhau.
+/* Hàng lọc: MỘT hàng riêng dưới tiêu đề, các ô CÙNG MỘT BỀ NGANG.
  *
- *  Ô lọc KHÔNG đặt `max-width`: bề ngang do lưới cấp, không do nội dung. Đó
- *  chính là thứ làm bản flex-wrap lệch — "Mọi hãng" hẹp còn "Ô trống: bỏ qua"
- *  rộng, và hàng cuối bỏ lại một lỗ hổng.
+ *  Ô lọc không đặt `max-width` và không co theo nội dung — bề ngang do lưới
+ *  cấp. Bản flex-wrap trước đó để chúng tự co, nên "Mọi hãng" hẹp còn
+ *  "Ô trống: bỏ qua" rộng gấp đôi.
+ *
+ *  Ô cuối của hàng dở KHÔNG kéo tới mép. Một bản trước làm thế để bịt chỗ
+ *  trống, đổi lại là một ô rộng gấp đôi những ô kia: lưới kín nhưng hết
+ *  "chia đều", và mắt đọc ra ngay ô đó to bất thường. Chỗ trống thật thà
+ *  hơn — nó chỉ nói rằng năm không chia hết cho ba.
+ *
+ *  Ô xếp từ TRÁI sang phải theo thứ tự khai báo, nên hàng hai bắt đầu thẳng
+ *  cột với hàng một.
  *
  *  Panel hẹp thì BỚT CỘT chứ không bóp ô: năm ô ~120px mỗi ô thì "Ô trống:
  *  bỏ qua" chỉ còn ba chữ đầu. Đo bằng container query trên `.panel` chứ
@@ -12,10 +20,6 @@
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
 }
-
-/* Ô CUỐI CỦA HÀNG DỞ KÉO TỚI MÉP. Ở ba hay hai cột thì năm ô để lại một chỗ
-   trống; `auto / -1` cho ô cuối kết thúc ở vạch cuối cùng nên lưới luôn kín. */
-.filters > :last-child { grid-column: auto / -1; }
 
 @container panel (max-width: 700px) {
   .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }

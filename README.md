@@ -116,9 +116,20 @@ trông lệch. Tách ra thì hàng lọc có trọn năm cột cho đúng năm �
 để chúng co theo nội dung, nên "Mọi hãng" hẹp còn "Ô trống: bỏ qua" rộng.
 
 Panel hẹp thì **bớt cột chứ không bóp ô**: dưới 700px còn ba cột, dưới 480px
-còn hai, và ô cuối của hàng dở kéo tới mép nên không để lại lỗ hổng. Đo theo
-bề rộng PANEL chứ không phải cửa sổ, vì panel bung full-bleed và panel trong
-trống 3D rộng khác hẳn nhau. Đặt bộ lọc ở Kết quả không đụng tới Tồn kho và
+còn hai. Đo theo bề rộng PANEL chứ không phải cửa sổ, vì panel bung full-bleed
+và panel trong trống 3D rộng khác hẳn nhau.
+
+Ở ba hay hai cột thì năm ô không chia hết, và **ô cuối vẫn đúng một cột** —
+chỗ trống ở cuối hàng dở để nguyên:
+
+```
+3 cột:   [  Hãng  ][  Nhóm  ][ Series ]
+         [Ô trống ][  Sắp   ]
+```
+
+Cho ô cuối kéo tới mép thì lưới kín, nhưng đổi lại là một ô rộng gấp đôi những
+ô kia — hết "chia đều", và mắt đọc ra ngay ô đó to bất thường. Chỗ trống thật
+thà hơn: nó chỉ nói rằng năm không chia hết cho ba. Đặt bộ lọc ở Kết quả không đụng tới Tồn kho và
 ngược lại. Bốn ô lọc giống nhau ở hai khung vì chúng lọc trên cùng bảng
 `products` qua cùng một hàm; chỉ ô sắp xếp là khác — Kết quả sắp theo giá,
 Tồn kho sắp theo lượng tồn.

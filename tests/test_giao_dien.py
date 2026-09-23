@@ -361,10 +361,12 @@ class TestTrongXoay(unittest.TestCase):
         self.assertNotIn("max-width", khoi_fsel,
                          "ô lọc có max-width cố định — lưới lại lệch")
 
-        # 3. Ô cuối kéo tới vạch cuối. Số ô đổi theo trạng thái (nút Xuất và
-        #    Xoá hiện rồi biến mất), nên không thể chép cứng vị trí nào.
-        self.assertRegex(fbar, r"\.filters\s*>\s*:last-child\s*\{[^}]*grid-column:\s*auto\s*/\s*-1",
-                         "ô cuối không kéo tới mép — hàng dở để lại lỗ hổng")
+        # 3. Ô cuối KHÔNG được kéo dài. Cho nó bịt chỗ trống ở hàng dở thì
+        #    lưới kín nhưng ô đó rộng gấp đôi những ô kia — hết "chia đều",
+        #    và mắt đọc ra ngay. Chỗ trống thật thà hơn một ô to bất thường.
+        self.assertNotRegex(
+            fbar, r"\.filters\s*>\s*:last-child\s*\{[^}]*grid-column",
+            "ô cuối lại kéo dài — các ô không còn bằng nhau")
 
     def test_bung_full_bleed_khong_dung_lai_bien_hinh_hoc(self):
         """Chế độ bung phải độc lập với W/H/P/ANG — bốn thanh kia chỉ chi phối
