@@ -54,11 +54,12 @@ def brands(conn):
 
 
 def statuses(conn):
-    """SKU CÒN TỒN (tổng tồn > 0) theo cột Trạng thái của Excel, kèm tiền vốn.
+    """SKU CÓ Ô TỔNG TỒN KHO (kể cả 0) theo cột Trạng thái của Excel, kèm tiền vốn.
 
-    Chỉ đếm SKU có tồn dương vì biểu đồ trả lời "tiền trong kho đang nằm ở
-    trạng thái nào" — SKU tồn 0 không giữ đồng nào. Cùng tập với bộ lọc
-    `stock: 'pos'`, nên bấm một dòng sang Tồn kho ra đúng số SKU trên dòng.
+    Trống khác 0: ô Tổng trống là "không biết", không đếm; tồn 0 là "đã biết
+    là hết" — vẫn đếm, giá trị 0 (ví dụ ĐẶT NGAY). Cùng tập với bộ lọc
+    `stock: 'has'`, nên bấm một dòng sang Tồn kho ra đúng số SKU trên dòng.
+    Trả về MỌI trạng thái kể cả NGỦ; ẩn trạng thái nào là việc của giao diện.
 
     Trạng thái trống gom thành `None` ("Chưa có trạng thái"). `stock_value`
     cùng công thức với `brands()` và `stock.summary()`: tổng các dòng ở đây
@@ -70,7 +71,7 @@ def statuses(conn):
                CAST(SUM(ROUND(COALESCE(price_nk_vnd, 0) * stock_total))
                     AS INTEGER)                                    AS stock_value
         FROM products
-        WHERE is_present = 1 AND stock_total > 0
+        WHERE is_present = 1 AND stock_total IS NOT NULL
         GROUP BY 1
         ORDER BY stock_value DESC, total DESC, status
     """)

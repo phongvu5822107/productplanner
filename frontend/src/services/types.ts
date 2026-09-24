@@ -94,8 +94,9 @@ export interface SearchFilters {
   status?: string
   missing?: string
   has?: string
-  /** 'pos' = chỉ SKU có tổng tồn > 0. Luôn hiện chip bỏ được — không lọc ẩn. */
-  stock?: 'pos'
+  /** 'has' = chỉ SKU có ô Tổng tồn kho (kể cả 0; trống khác 0). Luôn hiện
+   *  chip bỏ được — không lọc ẩn. */
+  stock?: 'has'
 }
 
 /** Một dòng biểu đồ Trạng thái. status null = "Chưa có trạng thái". */
@@ -232,7 +233,8 @@ export interface Overview {
   missing_price: MissingPrice
   duplicates: { count: number; run_id: number | null }
   stock: { skus: number; total_mb: number; total_mn: number; value_total: number }
-  /** SKU tồn > 0 theo Trạng thái, sắp theo giá trị tồn giảm dần. */
+  /** SKU có ô Tổng tồn kho (kể cả 0) theo Trạng thái, mọi trạng thái kể cả
+   *  NGỦ — giao diện tự ẩn. Sắp theo giá trị tồn giảm dần. */
   statuses: StatusSlice[]
 }
 

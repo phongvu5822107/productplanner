@@ -64,10 +64,10 @@ def _filters(f):
     if f.get("status"):
         where.append("p.sale_status = ?")
         args.append(f["status"])
-    # "Còn tồn" = tổng tồn > 0. Chỉ nhận đúng chuỗi 'pos'; giá trị lạ bị bỏ
-    # qua như mọi khoá lọc không hợp lệ khác.
-    if f.get("stock") == "pos":
-        where.append("p.stock_total > 0")
+    # "Có tổng tồn" = ô Tổng tồn kho CÓ giá trị, kể cả 0 — trống khác 0. Chỉ
+    # nhận đúng chuỗi 'has'; giá trị lạ bị bỏ qua như mọi khoá lọc sai khác.
+    if f.get("stock") == "has":
+        where.append("p.stock_total IS NOT NULL")
 
     # SKU đã rời Excel bị loại khỏi MỌI tra cứu, không tuỳ chọn. Giá của nó là
     # giá cũ; để nó lọt ra kết quả là để nó lọt vào một báo giá gửi đi. Bảng

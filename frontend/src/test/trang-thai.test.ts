@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { iconOf, locCua, phanTram } from '@/features/overview/statusChart'
+import { iconOf, locCua, phanTram, tachAn } from '@/features/overview/statusChart'
 
 describe('icon trạng thái', () => {
   it('theo tên, không phân biệt hoa thường và khoảng trắng', () => {
@@ -39,7 +39,20 @@ describe('phần trăm', () => {
 
 describe('bộ lọc khi bấm', () => {
   it('trạng thái có tên và trạng thái trống', () => {
-    expect(locCua('DƯ')).toEqual({ status: 'DƯ', stock: 'pos' })
-    expect(locCua(null)).toEqual({ missing: 'sale_status', stock: 'pos' })
+    expect(locCua('DƯ')).toEqual({ status: 'DƯ', stock: 'has' })
+    expect(locCua(null)).toEqual({ missing: 'sale_status', stock: 'has' })
+  })
+})
+
+describe('ẩn trạng thái', () => {
+  it('chỉ ẩn NGỦ (không phân biệt hoa thường/khoảng trắng), trả lại số đã ẩn', () => {
+    const { hien, an } = tachAn([
+      { status: 'DƯ', total: 3, stock_value: 10 },
+      { status: ' ngủ ', total: 4, stock_value: 0 },
+      { status: 'ĐẶT NGAY', total: 9, stock_value: 0 },
+      { status: null, total: 1, stock_value: 5 },
+    ])
+    expect(hien.map((r) => r.status)).toEqual(['DƯ', 'ĐẶT NGAY', null])
+    expect(an).toEqual({ total: 4, stock_value: 0 })
   })
 })

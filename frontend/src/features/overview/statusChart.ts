@@ -4,7 +4,7 @@ import {
   ShoppingCart, Skull, Stack,
 } from '@phosphor-icons/react'
 import type { Icon } from '@phosphor-icons/react'
-import type { SearchFilters } from '@/services/types'
+import type { SearchFilters, StatusSlice } from '@/services/types'
 
 /** Tông màu theo NGHĨA, không theo thứ hạng — năm tông, đủ tách nhau với
  *  người mù màu (đã chạy bộ kiểm dataviz cho cả hai bản nền):
@@ -48,9 +48,26 @@ export function phanTram(v: number, tong: number): string {
   return p < 0.5 ? '<1%' : `${Math.round(p)}%`
 }
 
-/** Bộ lọc gửi sang panel Tồn kho — cùng tập SKU với dòng vừa bấm. */
+/** Bộ lọc gửi sang panel Tồn kho — cùng tập SKU với dòng vừa bấm: có ô
+ *  Tổng tồn kho (kể cả 0), đúng trạng thái. */
 export function locCua(status: string | null): SearchFilters {
   return status === null
-    ? { missing: 'sale_status', stock: 'pos' }
-    : { status, stock: 'pos' }
+    ? { missing: 'sale_status', stock: 'has' }
+    : { status, stock: 'has' }
+}
+
+/** Trạng thái không vẽ lên biểu đồ. Backend trả đủ mọi trạng thái; ẩn là
+ *  quyết định trình bày, nên nằm ở đây. NGỦ gần như toàn tồn 0 và đông hơn
+ *  mọi trạng thái khác cộng lại — để nó thì bảng chi tiết bị nó chiếm. */
+export const AN = ['NGỦ']
+
+export function tachAn(rows: StatusSlice[]) {
+  const an = { total: 0, stock_value: 0 }
+  const hien = rows.filter((r) => {
+    if (r.status === null || !AN.includes(chuanTen(r.status))) return true
+    an.total += r.total
+    an.stock_value += r.stock_value
+    return false
+  })
+  return { hien, an }
 }

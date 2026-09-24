@@ -49,7 +49,7 @@
 .stk__m { display: block; }
 .stk__t { font-weight: 600; }
 
-/* Chip bộ lọc không có ô chọn riêng (hiện có: tổng tồn > 0 từ biểu đồ
+/* Chip bộ lọc không có ô chọn riêng (hiện có: có tổng tồn từ biểu đồ
    Trạng thái). Luôn nhìn thấy và bỏ được — không có bộ lọc ẩn. */
 .stk__chip {
   display: inline-flex; align-items: center; gap: 4px; flex: none;

@@ -132,11 +132,11 @@ export function StockPanel({ onOpen, preset, onPresetDone }: {
           <span className="panel__sub">
             {s ? `${count(s.skus)} SKU có hàng · Miền Bắc ${num(s.total_mb)} · Miền Nam ${num(s.total_mn)}` : ''}
           </span>
-          {filters.stock === 'pos' && (
+          {filters.stock === 'has' && (
             <button type="button" className="stk__chip"
                     onClick={() => patch({ stock: undefined })}
-                    aria-label="Bỏ lọc tổng tồn > 0">
-              Tổng tồn &gt; 0 <X size={11} weight="bold" aria-hidden="true" />
+                    aria-label="Bỏ lọc có tổng tồn">
+              Có tổng tồn <X size={11} weight="bold" aria-hidden="true" />
             </button>
           )}
           <input

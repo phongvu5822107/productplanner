@@ -6,13 +6,16 @@
 import { useState } from 'react'
 import { count, money, num } from '@/services/format'
 import type { SearchFilters, StatusSlice } from '@/services/types'
-import { iconOf, locCua, MIN_ICON, NHAN_TRONG, phanTram } from './statusChart'
+import { AN, iconOf, locCua, MIN_ICON, NHAN_TRONG, phanTram, tachAn } from './statusChart'
 
-export function StatusChart({ rows, onPick }: {
+export function StatusChart({ rows: tatCa, onPick }: {
   rows: StatusSlice[]
   onPick: (f: SearchFilters) => void
 }) {
   const [hot, setHot] = useState<number | null>(null)
+  // Tổng và % tính trên các dòng ĐANG HIỆN — trạng thái bị ẩn ghi riêng ở
+  // chú thích dưới, không lặng lẽ biến mất khỏi con số.
+  const { hien: rows, an } = tachAn(tatCa)
   const tong = rows.reduce((s, r) => s + r.stock_value, 0)
   const sku = rows.reduce((s, r) => s + r.total, 0)
   const ten = (r: StatusSlice) => r.status ?? NHAN_TRONG
@@ -30,7 +33,7 @@ export function StatusChart({ rows, onPick }: {
       </div>
 
       {rows.length === 0 ? (
-        <p className="stc__empty">Chưa có SKU nào còn tồn</p>
+        <p className="stc__empty">Chưa có SKU nào có tổng tồn kho</p>
       ) : (
         <>
           <div className="stc__bar" aria-hidden="true">
@@ -84,6 +87,13 @@ export function StatusChart({ rows, onPick }: {
             })}
           </ul>
         </>
+      )}
+
+      {an.total > 0 && (
+        <p className="stc__foot">
+          Ẩn {AN.join(', ')} · {count(an.total)} SKU
+          {an.stock_value > 0 ? ` · ${money(an.stock_value)}` : ''}
+        </p>
       )}
     </div>
   )

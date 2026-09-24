@@ -84,6 +84,9 @@ export const overview: Overview = {
     { status: 'SẮP HẾT', total: 9, stock_value: 90000000 },
     { status: 'ĐẶT NGAY', total: 1, stock_value: 38894786 },
     { status: null, total: 2, stock_value: 0 },
+    // Tồn 0 — vẫn đếm, giá trị 0. NGỦ bị giao diện ẩn.
+    { status: 'NGỦ', total: 4, stock_value: 0 },
+    { status: 'DỰ ÁN', total: 8, stock_value: 0 },
   ],
 }
 

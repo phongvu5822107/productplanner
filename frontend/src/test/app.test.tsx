@@ -1464,7 +1464,11 @@ describe('Biểu đồ Trạng thái tồn kho', () => {
   it('đủ dòng, icon theo trạng thái, tổng khớp tile Tổng giá trị tồn kho', async () => {
     await boot()
     const rows = within(bd()).getAllByRole('button')
-    expect(rows).toHaveLength(7)
+    // 8 dòng: NGỦ bị ẩn, DỰ ÁN (tồn 0) vẫn hiện.
+    expect(rows).toHaveLength(8)
+    expect(within(bd()).queryByRole('button', { name: /^NGỦ/ })).toBeNull()
+    expect(rows[7]).toHaveAccessibleName(/^DỰ ÁN: 8 SKU, 0, 0% /)
+    expect(within(panel(/Tổng quan/)).getByText(/Ẩn NGỦ · 4 SKU/)).toBeInTheDocument()
     expect(rows[0]).toHaveAccessibleName(/^DƯ/)
     expect(rows[1].querySelector('[data-icon]')).toHaveAttribute('data-icon', 'skull')
     expect(rows[5]).toHaveTextContent('<1%')
@@ -1472,10 +1476,10 @@ describe('Biểu đồ Trạng thái tồn kho', () => {
     expect(rows[6].querySelector('[data-icon]')).toHaveAttribute('data-icon', 'minus')
     const tile = document.querySelector('.btile--sum .btile__big')!.textContent!
     expect(document.querySelector('.stc__sum')).toHaveTextContent(tile)
-    expect(document.querySelector('.stc__sum')).toHaveTextContent('573 SKU')
+    expect(document.querySelector('.stc__sum')).toHaveTextContent('581 SKU')
   })
 
-  it('bấm một dòng: sang Tồn kho, bỏ từ khoá cũ, lọc đúng trạng thái + tồn > 0', async () => {
+  it('bấm một dòng: sang Tồn kho, bỏ từ khoá cũ, lọc đúng trạng thái + có tổng tồn', async () => {
     const user = await boot()
     await user.type(screen.getByLabelText('Lọc tồn kho'), 'abc')
     await user.click(within(bd()).getByRole('button', { name: /^TỒN CHẾT/ }))
@@ -1484,27 +1488,27 @@ describe('Biểu đồ Trạng thái tồn kho', () => {
     // Đợi quá DEBOUNCE (250ms): timer gõ dở không được bắn lại "abc".
     await new Promise((r) => setTimeout(r, 400))
     await waitFor(() => {
-      expect(srv.last('stock')?.filters).toEqual({ status: 'TỒN CHẾT', stock: 'pos' })
+      expect(srv.last('stock')?.filters).toEqual({ status: 'TỒN CHẾT', stock: 'has' })
       expect(srv.last('stock')?.q).toBeUndefined()
     })
     expect(fl(/Tồn kho/, 'Lọc theo trạng thái')).toHaveValue('TỒN CHẾT')
   })
 
-  it('chip Tổng tồn > 0 hiện và bỏ được', async () => {
+  it('chip Có tổng tồn hiện và bỏ được', async () => {
     const user = await boot()
     await user.click(within(bd()).getByRole('button', { name: /^TỒN CHẾT/ }))
-    const chip = within(panel(/Tồn kho/)).getByRole('button', { name: /Bỏ lọc tổng tồn > 0/ })
+    const chip = within(panel(/Tồn kho/)).getByRole('button', { name: /Bỏ lọc có tổng tồn/ })
     await user.click(chip)
     await waitFor(() =>
       expect(srv.last('stock')?.filters).toEqual({ status: 'TỒN CHẾT' }))
-    expect(within(panel(/Tồn kho/)).queryByRole('button', { name: /Bỏ lọc tổng tồn/ })).toBeNull()
+    expect(within(panel(/Tồn kho/)).queryByRole('button', { name: /Bỏ lọc có tổng tồn/ })).toBeNull()
   })
 
   it('dòng Chưa có trạng thái lọc theo ô trống', async () => {
     const user = await boot()
     await user.click(within(bd()).getByRole('button', { name: /^Chưa có trạng thái/ }))
     await waitFor(() =>
-      expect(srv.last('stock')?.filters).toEqual({ missing: 'sale_status', stock: 'pos' }))
+      expect(srv.last('stock')?.filters).toEqual({ missing: 'sale_status', stock: 'has' }))
   })
 })
 
@@ -1543,7 +1547,7 @@ describe('Biểu đồ Trạng thái: màu, tên đọc được, và các lỗi
 
   it('StockPanel báo đã áp lệnh để App xoá — dựng lại panel không áp lại lệnh cũ', async () => {
     const done = vi.fn()
-    const lenh = { filters: { status: 'TỒN CHẾT', stock: 'pos' as const }, n: 7 }
+    const lenh = { filters: { status: 'TỒN CHẾT', stock: 'has' as const }, n: 7 }
     render(<AppProvider><StockPanel onOpen={() => {}} preset={lenh} onPresetDone={done} /></AppProvider>)
     await waitFor(() => expect(done).toHaveBeenCalledWith(7))
     expect(done).toHaveBeenCalledTimes(1)

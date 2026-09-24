@@ -104,7 +104,7 @@ khung một bộ với state riêng.
 Kết quả:   Kết quả 179  khớp "TGM1N"                     [Xuất 2] [Xoá]
            [ Hãng ][ Nhóm ][ Series ][Trạng thái][Ô trống][ Sắp ]
 
-Tồn kho:   Tồn kho 571  571 SKU có hàng… [Tổng tồn > 0 ✕] [Lọc theo model…]
+Tồn kho:   Tồn kho 571  571 SKU có hàng… [Có tổng tồn ✕] [Lọc theo model…]
            [ Hãng ][ Nhóm ][ Series ][Trạng thái][Ô trống][ Sắp ]
 ```
 
@@ -199,11 +199,13 @@ Mở tool lên là ở đây. Một lưới bento, ô to nhỏ theo độ quan t
 ├───────────────────────┴─────┬─────┴───────────┤
 │ 124  Chưa có Giá List       │ 8  Trùng mã     │
 ├─────────────────────────────┴─────────────────┤
-│ TRẠNG THÁI TỒN KHO          570 SKU · 11,92 tỷ│
+│ TRẠNG THÁI TỒN KHO          587 SKU · 11,92 tỷ│
 │ [▦ DƯ ▦▦▦▦▦▦▦│☠ TỒN CHẾT ▦▦│⌛ CHẬM ▦│▏│]      │
 │ ▦ DƯ        143 SKU  5,40 tỷ  45% ━━━━━━      │
 │ ☠ TỒN CHẾT  287 SKU  3,55 tỷ  30% ━━━━        │
 │ …                                             │
+│ 🛒 ĐẶT NGAY   9 SKU  0         0% ▏            │
+│ Ẩn NGỦ · 4 SKU                                │
 ├───────────────────────────────────────────────┤
 │ ● Clone 10:00 · 2.419 dòng · 15 sự kiện       │
 └───────────────────────────────────────────────┘
@@ -222,12 +224,17 @@ Tiền trong kho đang nằm ở trạng thái nào — theo cột `Trạng thá
 **Thanh trên là tổng hợp** (một thanh 100%, chia theo giá trị tồn), **bảng dưới
 là chi tiết**: mỗi trạng thái một dòng với số SKU, giá trị, % và một thanh ngắn.
 
-- **Chỉ đếm SKU có tổng tồn > 0.** SKU tồn 0 không giữ đồng nào; đếm vào thì
-  NGỦ (1.798 SKU, gần như toàn tồn 0) đè hết phần còn lại.
+- **Đếm mọi SKU có ô Tổng tồn kho — kể cả 0. Trống khác 0.** Ô Tổng trống là
+  "không biết", không đếm. Tồn 0 là "đã biết là hết", vẫn đếm với giá trị 0 —
+  nên ĐẶT NGAY (hết hàng, cần nhập) hiện trên biểu đồ với 0 đồng.
+- **Chỉ ẩn NGỦ** — gần như toàn tồn 0 và đông hơn mọi trạng thái khác cộng
+  lại. Nó không lặng lẽ biến mất: dưới biểu đồ ghi `Ẩn NGỦ · N SKU` (kèm giá
+  trị nếu có). Dữ liệu từ server vẫn đủ mọi trạng thái; ẩn là quyết định của
+  giao diện (`AN` trong `statusChart.ts`).
 - **Sắp theo giá trị tồn giảm dần**, không theo một thứ tự chép cứng: Excel đổi
   hay thêm trạng thái thì biểu đồ tự theo.
-- Tổng ở góc phải **bằng đúng ô Tổng giá trị tồn kho** — cùng công thức, và SKU
-  tồn 0 thì giá trị cũng 0. Có test canh.
+- Tổng ở góc phải tính trên các dòng đang hiện. Cộng thêm phần NGỦ đã ẩn thì
+  **bằng đúng ô Tổng giá trị tồn kho** — cùng công thức. Có test canh.
 - **Màu theo nghĩa, luôn kèm icon và chữ.** Năm tông, gom theo việc cần làm:
 
   | Trạng thái | Icon | Màu | Nghĩa |
@@ -252,9 +259,10 @@ là chi tiết**: mỗi trạng thái một dòng với số SKU, giá trị, % 
   So tên không phân biệt hoa thường và khoảng trắng thừa. Trong thanh tổng hợp,
   icon chỉ hiện ở đoạn chiếm từ 6% trở lên; bảng chi tiết luôn có icon.
 - **Bấm một dòng (hoặc một đoạn)** thì trống xoay sang **Tồn kho**, xoá từ khoá
-  và mọi bộ lọc cũ ở đó, rồi lọc theo đúng trạng thái đó **và tổng tồn > 0** —
-  số dòng hiện ra bằng số SKU trên dòng vừa bấm. Điều kiện "tồn > 0" không có ô
-  chọn riêng nên hiện thành chip **`Tổng tồn > 0 ✕`** cạnh tiêu đề; bấm là bỏ.
+  và mọi bộ lọc cũ ở đó, rồi lọc theo đúng trạng thái đó **và có ô Tổng tồn
+  kho** (kể cả 0) — số dòng hiện ra bằng số SKU trên dòng vừa bấm. Điều kiện
+  này không có ô chọn riêng nên hiện thành chip **`Có tổng tồn ✕`** cạnh tiêu
+  đề; bấm là bỏ.
   Không có bộ lọc nào ẩn mà bạn không thấy.
 
 ### Thiếu Giá List
@@ -914,7 +922,7 @@ python -m unittest discover -s tests
 | `test_cot_theo_doi.py` | 6 | Bảy cột theo dõi, năm cột lõi mới, coerce |
 | `test_db_migrate.py` | 25 | Nâng cấp v1→v2→v3→v4→v5, bản sao hỏng giữa chừng không để lại file dở: xoá cell_changes, điền cột từ extra theo kiểu, thêm cột/bảng tồn kho, sao lưu không ghi đè, VACUUM chỉ ở v1→v2, chạy lại được |
 | `test_cot_mo_rong.py` | 12 | 20 cột thành cột lõi, khối Đóng gói đổi tên (thùng/hộp/Image) và tên cũ, tên cũ `Tổng`, mẫu `SO <năm>`, hai cột cùng khớp mẫu lấy năm mới nhất và không mất cột kia |
-| `test_trang_thai.py` | 9 | Lọc trạng thái và tồn > 0, facets, dữ liệu biểu đồ khớp tile tổng và khớp số dòng khi bấm |
+| `test_trang_thai.py` | 9 | Lọc trạng thái và có tổng tồn (trống khác 0), facets, dữ liệu biểu đồ khớp tile tổng và khớp số dòng khi bấm |
 | `test_ton_kho.py` | 30 | Ba cột tồn kho, sắp xếp theo hãng, bộ lọc dùng chung với Kết quả |
 | `test_stock_api.py` | 21 | Danh sách tồn kho, lịch sử một SKU, tổng hợp, giá trị tồn bằng tiền |
 | `test_tra_nhieu_ma.py` | 20 | Tra danh sách mã, mã không có, mã lặp, giới hạn 500 |
@@ -928,7 +936,7 @@ python -m unittest discover -s tests
 | `test_ui_settings.py` | 30 | Khoá ui.*, kiểm tra hợp lệ, cột xuất file, đọc/ghi |
 | `test_desktop.py` | 54 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main() |
 
-**178 test giao diện** chạy trên DOM giả lập:
+**179 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
