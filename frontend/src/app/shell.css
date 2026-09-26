@@ -108,3 +108,9 @@
 .btn.is-on {
   border-color: var(--sakura); background: var(--sakura-dim); color: var(--sakura);
 }
+
+/* ── Chế độ hẹp (điện thoại). Cùng điểm ngắt với useNarrow(). ── */
+@media (max-width: 700px) {
+  /* Dưới 16px iPhone tự phóng to trang khi gõ vào ô. */
+  .search input, .search--multi textarea { font-size: 16px; }
+}

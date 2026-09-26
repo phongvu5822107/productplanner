@@ -354,6 +354,21 @@ class TestTrongXoay(unittest.TestCase):
         self.assertRegex(stk, r"\.stk\s*\{[^}]*border-collapse:\s*separate",
                          "bảng collapse thì dòng không tách thành card được")
 
+    def test_dien_thoai_mot_diem_ngat_700_va_viewport_fit(self):
+        """Chế độ hẹp: một điểm ngắt duy nhất 700px, JS và CSS cùng một con số —
+        lệch nhau là có dải bề ngang mà JS nói "phẳng" còn CSS vẽ 3D."""
+        html = read(FE / "index.html")
+        self.assertIn("viewport-fit=cover", html, "thiếu viewport-fit=cover — env(safe-area-*) luôn 0")
+        hook = read(SRC / "services" / "useNarrow.ts")
+        self.assertIn("'(max-width: 700px)'", hook)
+        css = "".join(read(p) for p in SRC.rglob("*.css"))
+        diem = set(re.findall(r"@media\s*\(max-width:\s*(\d+)px\)", css))
+        self.assertIn("700", diem)
+        # Ô nhập chữ 16px trong khối hẹp — dưới 16px iPhone tự phóng to khi gõ.
+        shell = read(SRC / "app" / "shell.css")
+        khoi = shell.split("@media (max-width: 700px)")[1]
+        self.assertRegex(khoi, r"\.search input[^{]*\{[^}]*font-size:\s*16px")
+
     def test_icon_trang_thai_phat_sang_theo_mau_cua_no(self):
         """Icon biểu đồ Trạng thái có quầng sáng CÙNG màu với trạng thái
         (`var(--sc)`), không phải một màu sáng chung — quầng sáng là để nhấn
