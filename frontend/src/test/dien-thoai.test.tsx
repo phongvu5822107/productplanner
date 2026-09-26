@@ -52,6 +52,21 @@ describe('useBackClose', () => {
     expect(back).toHaveBeenCalledTimes(1)
   })
 
+  it('popstate do chính ta lùi (đóng rồi mở lại nhanh) không đóng oan tấm mới', async () => {
+    vi.spyOn(history, 'back').mockImplementation(() => {})
+    const user = userEvent.setup()
+    render(<Tam />)
+    await user.click(screen.getByText('Mở'))
+    await user.click(screen.getByText('Đóng'))
+    await user.click(screen.getByText('Mở'))
+    // popstate của lần lùi ở trên về muộn — không phải người dùng bấm Back.
+    act(() => { window.dispatchEvent(new PopStateEvent('popstate', { state: null })) })
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    // Back thật kế tiếp thì đóng.
+    act(() => { window.dispatchEvent(new PopStateEvent('popstate', { state: null })) })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
   it('tắt (màn rộng) thì không đụng history', async () => {
     const push = vi.spyOn(history, 'pushState')
     const user = userEvent.setup()
