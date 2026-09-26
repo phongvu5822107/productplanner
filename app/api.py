@@ -1,4 +1,9 @@
 """Định tuyến JSON. Mọi endpoint nhận POST, trả dict."""
+import json
+import re
+import shlex
+import subprocess
+
 from . import clone, columns as C, db as D, export, history, overview, search, stock, ui_settings
 
 
@@ -132,6 +137,189 @@ def do_ui_settings_set(conn, p):
         return {"error": str(exc)}
 
 
+# ---------------------------------------------------------------------------
+# Tailscale — công tắc "Truy cập từ xa"
+#
+# Gọi đúng lệnh `tailscale` trong PATH, ẩn cửa sổ, luôn có timeout. KHÔNG tự
+# tìm hay tự mở tailscale.exe: Tailscale chưa mở thì nói cho người dùng biết,
+# việc mở app là của họ. Ba route này không đụng DB — server chạy chúng ngoài
+# khoá (một lệnh có thể mất vài giây) và chặn khi request đi qua chính
+# `tailscale serve` (tắt công tắc từ xa là tự cắt đường vào của mình).
+# ---------------------------------------------------------------------------
+
+#: Cổng được chia sẻ. Phải bằng server.PORT — test canh (không import server ở
+#: đây vì server import api).
+CONG = 8760
+
+LOCAL_ONLY = {"tailscale_status", "tailscale_on", "tailscale_off"}
+
+TS_CHUA_CAI = "Chưa cài Tailscale, hoặc lệnh `tailscale` không có trong PATH."
+TS_CHUA_MO = "Tailscale chưa mở — hãy mở app Tailscale rồi bật lại."
+TS_CHUA_DANG_NHAP = "Tailscale chưa đăng nhập — mở app Tailscale để đăng nhập."
+TS_DANG_NGAT = "Tailscale đang ngắt kết nối."
+TS_QUA_GIO = "Tailscale không phản hồi kịp — mở app Tailscale kiểm tra."
+
+_CHUA_CHAY = re.compile(r"failed to connect to local tailscale|doesn't appear to be running"
+                        r"|is tailscale running", re.I)
+
+
+class _TsLoi(Exception):
+    """Lỗi đã dịch sẵn ra câu cho người dùng."""
+
+
+def _chu(b):
+    if b is None:
+        return ""
+    return b.decode("utf-8", "replace") if isinstance(b, bytes) else str(b)
+
+
+def _ts_run(args, timeout):
+    """Chạy `tailscale <args>`. Trả (mã thoát, stdout, stderr). Ném
+    FileNotFoundError (không có lệnh) hoặc subprocess.TimeoutExpired."""
+    kq = subprocess.run(["tailscale", *args], capture_output=True, timeout=timeout,
+                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    return kq.returncode, _chu(kq.stdout), _chu(kq.stderr)
+
+
+def _goi(args, timeout=10):
+    """_ts_run nhưng dịch lỗi hạ tầng ra _TsLoi. Timeout để người gọi tự xử
+    khi cần đọc output một phần (xem tailscale_on)."""
+    try:
+        code, out, err = _ts_run(list(args), timeout)
+    except FileNotFoundError:
+        raise _TsLoi(TS_CHUA_CAI) from None
+    if code != 0 and _CHUA_CHAY.search(out + err):
+        raise _TsLoi(TS_CHUA_MO)
+    return code, out, err
+
+
+def _co_proxy_toi_cong(node):
+    """Tìm trong JSON của `serve status` một Proxy trỏ tới cổng của tool."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k == "Proxy" and isinstance(v, str) and re.search(rf":{CONG}\b", v):
+                return True
+            if _co_proxy_toi_cong(v):
+                return True
+    elif isinstance(node, list):
+        return any(_co_proxy_toi_cong(v) for v in node)
+    return False
+
+
+def _trang_thai(timeout=5):
+    """(BackendState, url hoặc None, đang chia sẻ cổng?). Ném _TsLoi."""
+    try:
+        code, out, err = _goi(("status", "--json"), timeout)
+    except subprocess.TimeoutExpired:
+        raise _TsLoi(TS_QUA_GIO) from None
+    if code != 0:
+        raise _TsLoi((err or out).strip() or TS_CHUA_MO)
+    try:
+        d = json.loads(out)
+    except ValueError:
+        raise _TsLoi("Tailscale trả về trạng thái không đọc được.") from None
+    state = d.get("BackendState") or ""
+    dns = ((d.get("Self") or {}).get("DNSName") or "").rstrip(".")
+    url = f"https://{dns}" if dns else None
+    chia_se = False
+    if state == "Running":
+        try:
+            c2, o2, _ = _goi(("serve", "status", "--json"), timeout)
+            chia_se = c2 == 0 and _co_proxy_toi_cong(json.loads(o2 or "{}"))
+        except (subprocess.TimeoutExpired, ValueError):
+            chia_se = False
+    return state, url, chia_se
+
+
+def _ly_do(state):
+    if state in ("NeedsLogin", "NeedsMachineAuth"):
+        return TS_CHUA_DANG_NHAP
+    if state == "Stopped":
+        return TS_DANG_NGAT
+    if state == "Running":
+        return None
+    return "Tailscale đang khởi động — đợi vài giây rồi thử lại."
+
+
+def tailscale_status(conn, _p):
+    try:
+        state, url, chia_se = _trang_thai()
+    except _TsLoi as e:
+        return {"on": False, "url": None, "problem": str(e)}
+    on = state == "Running" and chia_se
+    return {"on": on, "url": url if on else None, "problem": None if on else _ly_do(state)}
+
+
+def _up():
+    """`tailscale up`. Tailscale đòi nhắc lại mọi cờ không mặc định (thường là
+    --unattended bật từ app) thì chạy lại ĐÚNG dòng nó gợi ý, một lần."""
+    try:
+        code, out, err = _goi(("up",), 20)
+        if code != 0 and "non-default flags" in out + err:
+            dong = [l.strip() for l in (out + err).splitlines()
+                    if l.strip().startswith("tailscale up")]
+            if dong:
+                code, out, err = _goi(shlex.split(dong[-1])[1:], 20)
+    except subprocess.TimeoutExpired:
+        raise _TsLoi(TS_QUA_GIO) from None
+    if code != 0:
+        raise _TsLoi(f"Tailscale không kết nối được: {(err or out).strip()}")
+
+
+def tailscale_on(conn, _p):
+    try:
+        state, _, _ = _trang_thai()
+        if state in ("NeedsLogin", "NeedsMachineAuth"):
+            # `tailscale up` lúc này TREO chờ đăng nhập — không được gọi.
+            return {"error": TS_CHUA_DANG_NHAP}
+        if state != "Running":
+            _up()
+        try:
+            code, out, err = _goi(("serve", "--bg", str(CONG)), 20)
+        except subprocess.TimeoutExpired as e:
+            # Mạng chưa bật HTTPS: Tailscale in link bật rồi đứng chờ.
+            link = re.search(r"https://login\.tailscale\.com/\S+", _chu(e.output))
+            if link:
+                return {"error": "Mạng Tailscale chưa bật HTTPS cho Serve — mở link này "
+                                 f"để bật rồi bật lại công tắc: {link.group(0)}"}
+            raise _TsLoi(TS_QUA_GIO) from None
+        if code != 0:
+            link = re.search(r"https://login\.tailscale\.com/\S+", out + err)
+            raise _TsLoi(f"Không chia sẻ được cổng {CONG}: "
+                         + (link.group(0) if link else (err or out).strip()))
+        state, url, chia_se = _trang_thai()
+        if state == "Running" and chia_se:
+            return {"on": True, "url": url}
+        return {"error": _ly_do(state) or f"Tailscale chưa chia sẻ được cổng {CONG}."}
+    except _TsLoi as e:
+        return {"error": str(e)}
+
+
+def tailscale_off(conn, _p):
+    try:
+        _goi(("serve", "reset"), 10)
+        code, out, err = _goi(("down",), 10)
+        if code != 0:
+            return {"error": f"Không ngắt được Tailscale: {(err or out).strip()}"}
+        return {"on": False}
+    except subprocess.TimeoutExpired:
+        return {"error": TS_QUA_GIO}
+    except _TsLoi as e:
+        return {"error": str(e)}
+
+
+def tailscale_close():
+    """Cho desktop.py gọi sau khi cửa sổ đóng: đang chia sẻ thì gỡ + ngắt.
+    Đang thoát — mọi lỗi nuốt im, không được làm hỏng hay treo việc thoát."""
+    try:
+        state, _, chia_se = _trang_thai(timeout=5)
+        if state == "Running" and chia_se:
+            _goi(("serve", "reset"), 5)
+            _goi(("down",), 5)
+    except Exception:                                         # noqa: BLE001
+        pass
+
+
 ROUTES = {
     "meta": meta,
     "status": status,
@@ -151,6 +339,9 @@ ROUTES = {
     "open_export": do_open_export,
     "ui_settings": do_ui_settings,
     "ui_settings_set": do_ui_settings_set,
+    "tailscale_status": tailscale_status,
+    "tailscale_on": tailscale_on,
+    "tailscale_off": tailscale_off,
 }
 
 
