@@ -514,6 +514,31 @@ nằm trong `outputs/` trên máy chạy tool; và chạy server không cần m�
 5. Tắt công tắc → link trên điện thoại không vào được nữa.
 6. Bật lại, rồi đóng cửa sổ tool → link cũng không vào được nữa.
 
+### Trên điện thoại
+
+Khung nhìn **≤ 700px** (điện thoại, hoặc cửa sổ máy tính kéo hẹp) chuyển sang
+chế độ phẳng. Một điểm ngắt duy nhất: `useNarrow()` và mọi `@media` cùng dùng
+`(max-width: 700px)` — test Python canh hai bên khớp nhau.
+
+| Máy tính | Điện thoại |
+|---|---|
+| Trống xoay 3D, bung/thu | Luôn phẳng, một khung lấp màn; các khung khác `inert` |
+| Thanh chuyển khung giữa đáy | **Tab đáy** 4 nút chia đều, cao 44px, chừa thanh home iPhone |
+| Header một hàng | Hai hàng: logo + nút · ô tìm kiếm rộng hết màn; Clone chỉ còn icon, công tắc Từ xa bỏ chữ |
+| Sáu ô lọc trong panel | Nút **Lọc · n** (n = bộ lọc đang bật, không tính Sắp) → tấm trượt từ dưới, sáu ô một cột |
+| Bảng Tồn kho 5 cột | Dòng card: Model + hãng bên trái, Bắc · Nam · **Tổng** bên phải; sắp xếp qua ô Sắp |
+| Card chi tiết nổi giữa màn | Tấm trượt từ dưới; bấm Mở rộng thì thành toàn màn |
+| Xuất file, ô tick | **Không có** (tick chỉ phục vụ xuất) |
+| Chỉnh hình học khung | Chỉ còn Trong suốt, Làm mờ, Nền; Mặc định không xoá hình học của máy tính |
+
+**Nút Back** của điện thoại đóng tấm đang mở (card, tấm Lọc, lớp nổi cảnh báo)
+thay vì rời trang; card mở trên lớp nổi thì Back đóng card trước. Ô nhập và ô
+chọn cỡ chữ 16px để iPhone không tự phóng to khi chạm.
+
+Kéo cửa sổ máy tính hẹp rồi nới lại: trạng thái bung/thu cũ giữ nguyên.
+Xoay ngang điện thoại (> 700px) là về giao diện 3D trên màn thấp — chưa tối
+ưu cho tablet.
+
 ---
 
 ## Tồn kho
@@ -959,7 +984,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**507 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**509 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -967,7 +992,7 @@ python -m unittest discover -s tests
 
 | File | Số test | Nội dung |
 |---|---|---|
-| `test_giao_dien.py` | 50 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git |
+| `test_giao_dien.py` | 52 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git, điểm ngắt điện thoại, mọi biến CSS đều được khai báo |
 | `test_tong_quan.py` | 27 | Ba nhóm chỉ số, giá trị tồn theo hãng, chỉ đọc |
 | `test_clone.py` | 34 | Phát hiện sự kiện model, tham số dòng 2, vòng đời SKU, chống trôi cấu trúc cột |
 | `test_clone_savepoint.py` | 4 | Clone hỏng giữa chừng: dữ liệu quay về, lần chạy vẫn ghi FAILED kèm lý do thật |
@@ -990,7 +1015,7 @@ python -m unittest discover -s tests
 | `test_ui_settings.py` | 30 | Khoá ui.*, kiểm tra hợp lệ, cột xuất file, đọc/ghi |
 | `test_desktop.py` | 57 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main(), ngắt Tailscale khi đóng |
 
-**187 test giao diện** chạy trên DOM giả lập:
+**205 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
@@ -1013,6 +1038,7 @@ Ba bộ bắt ba loại lỗi khác nhau. Vài lỗi thật đã bị bắt tron
 | Panel chồng nhau vì góc đặt nhỏ hơn góc panel chiếm | test hình học |
 | DB 37MB lọt vào git, hoặc `web/` quên không commit | Python, đọc `git ls-files` |
 | Excel chèn hai cột làm 16 cột phân quyền rỗng suốt 20 lần clone | test bất biến |
+| Pill "Không đổi" trắng trên trắng, chữ ô trống gần như vô hình, nền lớp nổi cảnh báo trong suốt — CSS trỏ tới biến không tồn tại hoặc dùng màu nền làm màu chữ | Python, quét biến CSS |
 
 ---
 

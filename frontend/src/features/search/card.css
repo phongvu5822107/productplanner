@@ -117,5 +117,6 @@
      chặn ở 46vh vì card nổi giữa màn, ở đây card đã là cả màn. */
   .card.is-open .card__more { flex: 1; min-height: 0; max-height: none; }
   .card__grp { padding-inline: 16px; }
+  .card__exp { flex: none; white-space: nowrap; height: 40px; }
 }
 @media (max-width: 700px) and (prefers-reduced-motion: reduce) { .card { animation: none; } }
