@@ -243,3 +243,31 @@
    đẩy sát mép phải — hai nút bên Kết quả, ô lọc chữ bên Tồn kho. */
 .panel__top { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .panel__top .panel__sub { margin-right: auto; }
+
+/* -------------------------------------------------------------------------
+   Chế độ hẹp (điện thoại) — cùng điểm ngắt với useNarrow().
+   -------------------------------------------------------------------------
+   Drum.tsx đã ép `is-blown` nên trống phẳng; ở đây chỉ còn việc chặn mọi
+   thứ 3D tràn ra ngoài (trước đây trang rộng 2.549px) và biến thanh điều
+   hướng thành tab đáy chia đều, cao 44px, chừa thanh home iPhone. */
+@media (max-width: 700px) {
+  .drum__stage { perspective: none; overflow: hidden; padding: 0 8px; }
+  .drum__rig.is-blown .panel__bd { padding-inline: 12px; }
+
+  .drum__foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  }
+  .drum__foot > :first-child { display: none; }
+  .drum__nav { flex-wrap: nowrap; gap: 4px; min-width: 0; }
+  .dnav {
+    flex: 1 1 0; min-width: 0;
+    flex-direction: column; justify-content: center; gap: 1px;
+    height: 44px; padding: 0 4px;
+    border-radius: 12px;
+    font-size: 12px; line-height: 1.15;
+  }
+  .dnav b { font-size: 10px; }
+  .dial__btn { width: 44px; height: 44px; border-radius: 12px; }
+}

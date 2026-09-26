@@ -6,9 +6,11 @@ import { App } from '@/app/App'
 import { AppProvider } from '@/app/store'
 import { StockPanel } from '@/features/stock/StockPanel'
 import { reloadBgMode } from '@/components/Backdrop'
-import { save, seedSettings } from '@/services/storage'
+import { load, save, seedSettings } from '@/services/storage'
 import { installServer, type FakeServer } from './server'
 import { Drum, type Face as DrumFace } from '@/cockpit/Drum'
+import { act } from '@testing-library/react'
+import { setNarrow } from './narrow'
 
 let srv: FakeServer
 beforeEach(() => { srv = installServer() })
@@ -1649,5 +1651,76 @@ describe('Công tắc Tailscale: lần dò cũ về muộn', () => {
     await new Promise((r) => setTimeout(r, 600))
     expect(sw()).toHaveAttribute('aria-checked', 'false')
     expect(screen.getByRole('button', { name: /Copy link truy cập từ xa/ })).toBeDisabled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+
+describe('Điện thoại: chế độ phẳng (≤ 700px)', () => {
+  it('trống phẳng ngay khi mở: mặt trước lấp kín, các mặt khác inert', async () => {
+    setNarrow(true)
+    await boot()
+    expect(blown()).toBe(true)
+    expect(faceOf(/Tổng quan/)).not.toHaveAttribute('inert')
+    for (const t of [/Kết quả/, /Lịch sử clone/, /Tồn kho/]) {
+      expect(faceOf(t)).toHaveAttribute('inert')
+    }
+  })
+
+  it('bấm tab khác thì đổi khung; bấm tab đang mở thì không làm gì', async () => {
+    setNarrow(true)
+    const user = await boot()
+    await user.click(nav(/^Tổng quan$/))
+    expect(blown()).toBe(true)
+    expect(nav(/^Tổng quan$/)).not.toHaveAttribute('aria-expanded')
+
+    await user.click(nav(/^Lịch sử/))
+    expect(nav(/^Lịch sử/)).toHaveAttribute('aria-current', 'true')
+    expect(faceOf(/Lịch sử clone/)).not.toHaveAttribute('inert')
+    expect(faceOf(/Tổng quan/)).toHaveAttribute('inert')
+  })
+
+  it('không có chỉnh hình học 3D — chỉ còn Trong suốt, Làm mờ, Nền', async () => {
+    setNarrow(true)
+    const user = await boot()
+    expect(screen.queryByRole('button', { name: 'Chỉnh hình học khung' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Chỉnh nền và độ trong' }))
+    const pop = screen.getByRole('group', { name: 'Nền và độ trong' })
+    for (const t of ['Rộng', 'Cao', 'Khoảng cách', 'Góc']) {
+      expect(within(pop).queryByText(t)).toBeNull()
+    }
+    expect(within(pop).getByLabelText(/^Trong suốt/)).toBeInTheDocument()
+    expect(within(pop).getByLabelText(/^Làm mờ/)).toBeInTheDocument()
+    expect(within(pop).getByRole('button', { name: /Đổi nền sang/ })).toBeInTheDocument()
+  })
+
+  it('Mặc định trên điện thoại không xoá hình học 3D đã lưu của máy tính', async () => {
+    seedSettings({ 'ui.drum': { W: 700, H: 500, P: 1600, ANG: 30 }, 'ui.panelOp': 40 })
+    setNarrow(true)
+    const user = await boot()
+    await user.click(screen.getByRole('button', { name: 'Chỉnh nền và độ trong' }))
+    await user.click(screen.getByRole('button', { name: 'Mặc định' }))
+    expect(load('drum', null)).toEqual({ W: 700, H: 500, P: 1600, ANG: 30 })
+    expect(load('panelOp', null)).toBeNull()
+    expect(document.documentElement.style.getPropertyValue('--panel-op')).toBe('')
+  })
+
+  it('kéo hẹp rồi nới lại: trạng thái bung/thu của máy tính giữ nguyên', async () => {
+    // Drum gắn listener matchMedia trong effect của lần render sau khi dữ
+    // liệu về (ngoài act) — nên chờ bằng waitFor, không khẳng định ngay.
+    const user = await boot()
+    expect(blown()).toBe(false)
+    act(() => setNarrow(true))
+    await waitFor(() => expect(blown()).toBe(true))
+    act(() => setNarrow(false))
+    await waitFor(() => expect(blown()).toBe(false))
+
+    await user.click(nav(/^Tổng quan$/))
+    expect(blown()).toBe(true)
+    act(() => setNarrow(true))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Chỉnh nền và độ trong' })).toBeInTheDocument())
+    act(() => setNarrow(false))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Chỉnh hình học khung' })).toBeInTheDocument())
+    expect(blown()).toBe(true)
   })
 })

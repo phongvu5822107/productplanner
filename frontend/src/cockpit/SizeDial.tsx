@@ -71,7 +71,14 @@ function clearCss(): void {
   for (const n of ['--W', '--H', '--P', '--ANG']) el.removeProperty(n)
 }
 
-export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
+/** `flat`: màn hẹp, trống đã phẳng — bốn thanh hình học 3D vô nghĩa nên ẩn,
+ *  chỉ giữ Trong suốt, Làm mờ, Nền. Hình học đã lưu vẫn được áp (vô hại khi
+ *  phẳng) và nút Mặc định KHÔNG xoá nó: đó là cấu hình của máy tính, setting
+ *  lưu phía server dùng chung mọi thiết bị. */
+export function SizeDial({ onSizing, flat = false }: {
+  onSizing: (on: boolean) => void
+  flat?: boolean
+}) {
   const [open, setOpen] = useState(false)
   const [geo, setGeo] = useState<Partial<Geo> | null>(() => load<Partial<Geo> | null>(KEY, null))
   const [op, setOp] = useState<number | null>(() => load<number | null>(OP_KEY, null))
@@ -140,11 +147,11 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
   const commitBlur = useCallback((next: number) => { setBlur(next); save(BLUR_KEY, next) }, [])
 
   const reset = useCallback(() => {
-    setGeo(null); setOp(null); setBlur(null)
-    save(KEY, null); save(OP_KEY, null); save(BLUR_KEY, null)
+    setOp(null); setBlur(null)
+    save(OP_KEY, null); save(BLUR_KEY, null)
+    if (!flat) { setGeo(null); save(KEY, null); clearCss() }
     flushSettings()
-    clearCss()
-  }, [])
+  }, [flat])
 
   // Đổi W thì kéo P và ANG về vùng hợp lệ của W mới — `fit` lo việc đó, nên
   // chỉ cần gửi W mới vào là đủ.
@@ -161,20 +168,22 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
   const def = defaults(live.W)
   // Chỉ chạm mỗi thanh Trong suốt cũng là đã rời mặc định — nếu không, nút
   // Mặc định nằm im và không có cách nào lấy lại nền đục.
-  const isDefault = !geo && op === null && blur === null
+  const isDefault = (flat || !geo) && op === null && blur === null
+  const ten = flat ? 'Nền và độ trong' : 'Hình học khung'
 
   return (
     <div className="dial" ref={box}>
       {open && (
-        <div className="dial__pop" role="group" aria-label="Hình học khung">
+        <div className="dial__pop" role="group" aria-label={ten}>
           <div className="dial__hd">
-            <span>Hình học khung</span>
+            <span>{ten}</span>
             <button type="button" className="dial__x" onClick={() => setOpen(false)}
                     aria-label="Đóng">
               <X size={11} weight="bold" />
             </button>
           </div>
 
+          {!flat && <>
           <Row id="w" label="Rộng" unit="px"
                min={wLo} max={wHi} step={10} value={live.W} onChange={setW}
                onSizing={onSizing} onRelease={flushSettings} />
@@ -192,6 +201,7 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
               thanh này thì không liên quan gì tới hình học. Xếp chung một khối
               là mời người dùng đi tìm mối liên hệ không tồn tại. */}
           <div className="dial__sep" />
+          </>}
           <Row id="op" label="Trong suốt" unit="%"
                min={OP_MIN} max={100} step={5} value={op ?? 100} onChange={commitOp}
                onSizing={onSizing} onRelease={flushSettings} />
@@ -221,7 +231,7 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
 
           <div className="dial__ft">
             <span className="dial__hint">
-              {isDefault ? 'Đang dùng mặc định' : `Mặc định: ${def.P}px · ${def.ANG}°`}
+              {isDefault ? 'Đang dùng mặc định' : flat ? 'Mặc định: đục, không mờ' : `Mặc định: ${def.P}px · ${def.ANG}°`}
             </span>
             <button type="button" className="dial__reset" onClick={reset} disabled={isDefault}>
               Mặc định
@@ -234,8 +244,8 @@ export function SizeDial({ onSizing }: { onSizing: (on: boolean) => void }) {
         type="button" className={`dial__btn ${open ? 'is-on' : ''}`}
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label="Chỉnh hình học khung"
-        title="Chỉnh hình học khung"
+        aria-label={flat ? 'Chỉnh nền và độ trong' : 'Chỉnh hình học khung'}
+        title={flat ? 'Chỉnh nền và độ trong' : 'Chỉnh hình học khung'}
       >
         <Sliders size={15} />
       </button>

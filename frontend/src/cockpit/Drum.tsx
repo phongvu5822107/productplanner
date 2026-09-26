@@ -26,6 +26,7 @@
  *  khác và không có gì báo. Một id thì hoặc tìm thấy, hoặc không.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useNarrow } from '@/services/useNarrow'
 import { SizeDial } from './SizeDial'
 import './drum.css'
 
@@ -72,6 +73,11 @@ export function Drum({ faces, at, onSpin }: Props) {
   // ra ở đúng chỗ mặt cũ vừa rời đi.
   const [blown, setBlown] = useState(false)
 
+  // Màn hẹp (điện thoại): luôn phẳng. KHÔNG ghi vào `blown` — kéo cửa sổ hẹp
+  // rồi nới lại thì trạng thái bung/thu của máy tính còn nguyên như trước.
+  const narrow = useNarrow()
+  const flat = blown || narrow
+
   // `at` không khớp mặt nào thì về mặt đầu. Xảy ra thật khi danh sách mặt đổi
   // lúc chạy; render rỗng thì người dùng thấy một trống trắng và không có
   // đường nào thoát ra.
@@ -110,19 +116,21 @@ export function Drum({ faces, at, onSpin }: Props) {
 
   // Nút trong thanh điều hướng mang ba nghĩa, phân biệt bằng khung đang mở:
   // khung khác thì xoay tới, khung đang mở thì bung ra, đang bung thì thu về.
+  // Màn hẹp thì đã phẳng sẵn, không có gì để bung/thu: bấm khung đang mở
+  // không làm gì.
   const onNav = useCallback((i: number) => {
     if (i !== cur) { goTo(i); return }
-    setBlown((v) => !v)
-  }, [cur, goTo])
+    if (!narrow) setBlown((v) => !v)
+  }, [cur, goTo, narrow])
 
   return (
-    <div className="drum">
+    <div className={`drum ${narrow ? 'is-narrow' : ''}`}>
       <div
         className="drum__stage"
         ref={rig}
         style={{ ['--spin' as string]: `calc(${cur} * var(--ANG))` }}
       >
-        <div className={`drum__rig ${sizing ? 'is-sizing' : ''} ${blown ? 'is-blown' : ''}`}>
+        <div className={`drum__rig ${sizing ? 'is-sizing' : ''} ${flat ? 'is-blown' : ''}`}>
           {faces.map((f, i) => {
             const dist = Math.abs(i - cur)
             return (
@@ -141,7 +149,7 @@ export function Drum({ faces, at, onSpin }: Props) {
                 // khỏi cả chuột lẫn trình đọc màn hình cùng một lúc — dùng
                 // `pointer-events` không thôi thì Tab vẫn lọt vào một panel
                 // không ai nhìn thấy.
-                inert={blown && dist !== 0}
+                inert={flat && dist !== 0}
                 onClick={(e) => onFaceClick(i, e)}
               >
                 {f.node}
@@ -162,10 +170,10 @@ export function Drum({ faces, at, onSpin }: Props) {
               key={f.id}
               type="button"
               className={`dnav ${i === cur ? 'is-on' : ''} ${
-                i === cur && blown ? 'is-blown' : ''}`}
+                i === cur && blown && !narrow ? 'is-blown' : ''}`}
               onClick={() => onNav(i)}
               aria-current={i === cur ? 'true' : undefined}
-              aria-expanded={i === cur ? blown : undefined}
+              aria-expanded={i === cur && !narrow ? blown : undefined}
             >
               {f.label}
               {f.count !== undefined && (
@@ -174,7 +182,7 @@ export function Drum({ faces, at, onSpin }: Props) {
             </button>
           ))}
         </nav>
-        <SizeDial onSizing={setSizing} />
+        <SizeDial onSizing={setSizing} flat={narrow} />
       </div>
     </div>
   )
