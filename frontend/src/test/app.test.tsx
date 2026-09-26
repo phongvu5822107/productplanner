@@ -1771,3 +1771,54 @@ describe('Điện thoại: tấm Lọc', () => {
     expect(within(panel(/Kết quả/)).queryByRole('button', { name: /^Lọc/ })).toBeNull()
   })
 })
+
+describe('Điện thoại: không Xuất, không tick; Back đóng card', () => {
+  it('Kết quả: có dòng nhưng không có nút Xuất, không có ô tick', async () => {
+    setNarrow(true)
+    const user = await boot()
+    await user.type(screen.getByLabelText('Tra cứu'), 'MV520')
+    const p = panel(/Kết quả/)
+    await within(p).findByText('MV520G1-4T0.75B')
+    expect(within(p).queryByRole('button', { name: /^Xuất/ })).toBeNull()
+    expect(within(p).queryAllByRole('checkbox')).toHaveLength(0)
+    // Nút Xoá vẫn còn.
+    expect(within(p).getByRole('button', { name: /^Xoá$/ })).toBeInTheDocument()
+  })
+
+  it('Tra nhiều mã: không có nút Xuất, không có ô tick', async () => {
+    setNarrow(true)
+    const user = await boot()
+    await user.click(screen.getByRole('button', { name: /Tra nhiều mã cùng lúc/ }))
+    await user.type(screen.getByLabelText('Danh sách mã cần tra'), 'MV520G1-4T0.75B')
+    await user.click(screen.getByRole('button', { name: /^Tra 1$/ }))
+    const p = panel(/Tra nhiều mã/)
+    await within(p).findByText('MV520G1-4T0.75B')
+    expect(within(p).queryByRole('button', { name: /^Xuất/ })).toBeNull()
+    expect(within(p).queryAllByRole('checkbox')).toHaveLength(0)
+  })
+
+  it('nút Back đóng card chi tiết', async () => {
+    setNarrow(true)
+    const user = await boot()
+    await user.type(screen.getByLabelText('Tra cứu'), 'MV520G1-4T')
+    await user.click(await within(panel(/Kết quả/)).findByText('MV520G1-4T0.75B'))
+    await screen.findByLabelText(/Chi tiết/)
+    act(() => { window.dispatchEvent(new PopStateEvent('popstate', { state: null })) })
+    expect(screen.queryByLabelText(/Chi tiết/)).toBeNull()
+  })
+
+  it('card mở trên lớp nổi: Back đóng card trước, lớp nổi ở lại', async () => {
+    setNarrow(true)
+    const user = await boot()
+    const box = await moIssue(user, /Chưa có Giá List/)
+    await user.click(await within(box).findByText('BA9S-XG220'))
+    await screen.findByLabelText(/Chi tiết/)
+    const sheetMark = (history.state as { ppSheet?: number }).ppSheet
+    // Back thật: trình duyệt về mục của lớp nổi, popstate mang state của mục đó.
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: { ppSheet: (sheetMark ?? 0) - 1 } }))
+    })
+    expect(screen.queryByLabelText(/Chi tiết/)).toBeNull()
+    expect(screen.getByRole('dialog', { name: 'Thiếu Giá List' })).toBeInTheDocument()
+  })
+})

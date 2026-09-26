@@ -94,3 +94,28 @@
 .card__exp:hover { background: color-mix(in srgb, var(--sakura) 18%, transparent); }
 .card__exp svg { transition: transform .3s var(--ease); }
 .card.is-open .card__exp svg { transform: rotate(180deg); }
+
+/* ── Màn hẹp: card là tấm trượt từ dưới lên. Thu gọn thì chỉ cao vừa phần
+   đầu (không để nửa màn trống); mở chi tiết thì thành toàn màn. ── */
+@media (max-width: 700px) {
+  .scrim { padding: 0; place-items: end stretch; }
+  .card {
+    width: 100%; max-height: 100dvh;
+    border: 0; border-top: 1px solid var(--line-3); border-radius: 18px 18px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: card-up .26s var(--ease);
+  }
+  .card.is-open { height: 100dvh; border-top: 0; border-radius: 0; }
+  @keyframes card-up { from { transform: translateY(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .card__x {
+    top: max(10px, env(safe-area-inset-top)); right: 10px;
+    width: 40px; height: 40px; border-radius: 12px;
+  }
+  .card__hd { padding: max(16px, env(safe-area-inset-top)) 60px 14px 16px; }
+  .card__m { overflow-wrap: anywhere; }
+  /* Phần chi tiết chiếm trọn phần còn lại và tự cuộn — trên máy tính nó bị
+     chặn ở 46vh vì card nổi giữa màn, ở đây card đã là cả màn. */
+  .card.is-open .card__more { flex: 1; min-height: 0; max-height: none; }
+  .card__grp { padding-inline: 16px; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) { .card { animation: none; } }

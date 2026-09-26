@@ -36,3 +36,14 @@
   background: var(--raise); border: 1px solid var(--line);
 }
 .isheet__x:hover { color: var(--tx); border-color: var(--line-2); }
+
+/* Màn hẹp: lớp nổi cảnh báo cũng thành tấm toàn màn như card. */
+@media (max-width: 700px) {
+  .isheet {
+    width: 100%; height: 100dvh; max-height: none;
+    border: 0; border-radius: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .isheet__x { top: max(10px, env(safe-area-inset-top)); right: 10px; width: 40px; height: 40px; border-radius: 12px; }
+  .isheet .panel__hd { padding-right: 60px; }
+}

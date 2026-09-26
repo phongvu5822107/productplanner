@@ -4,6 +4,7 @@ import { Empty, ListHead, Note, Row, TickAll } from '@/components/List'
 import { brandVar } from '@/services/brands'
 import { count, num } from '@/services/format'
 import type { LookupResult } from '@/services/types'
+import { useNarrow } from '@/services/useNarrow'
 import type { useTick } from './useTick'
 import './lookup.css'
 
@@ -22,6 +23,8 @@ interface Props {
 export function LookupPanel({
   codes, result, loading, error, onRun, onOpen, onClear, onExport, tick,
 }: Props) {
+  // Điện thoại không xuất file — và tick chỉ phục vụ xuất, nên cũng bỏ.
+  const narrow = useNarrow()
   return (
     <section className="panel">
       <div className="panel__hd">
@@ -34,7 +37,7 @@ export function LookupPanel({
         <span className="panel__sub">
           {result ? `trên ${count(result.asked)} mã đã hỏi` : `${count(codes.length)} mã đang chờ`}
         </span>
-        {result && result.items.length + result.missing.length > 0 && (
+        {result && result.items.length + result.missing.length > 0 && !narrow && (
           <button type="button" className="panel__clear" onClick={onExport}
                   title="Xuất ra file Excel trong outputs/">
             <DownloadSimple size={13} aria-hidden="true" />
@@ -89,12 +92,12 @@ export function LookupPanel({
               <>
                 {/* Chỉ dòng tìm thấy mới tick được: dòng không tìm thấy không
                     có sku_id để gửi lên endpoint xuất. */}
-                <TickAll
+                {!narrow && <TickAll
                   total={result.items.length}
                   picked={tick.count}
                   onAll={() => tick.setAll(result.items.map((h) => h.product.sku_id))}
                   onClear={tick.clear}
-                />
+                />}
                 <ListHead left="Mã" right="Giá List" />
                 {/* Duyệt `rows` — MỌI mã theo đúng thứ tự đã dán, kể cả mã
                     không tìm thấy. Panel này là bản xem trước của file sắp
@@ -120,7 +123,7 @@ export function LookupPanel({
                         value={price ? num(price) : 'chưa có giá'}
                         tone={price ? 'plain' : 'warn'}
                         ticked={tick.picked.has(p.sku_id)}
-                        onTick={() => tick.toggle(p.sku_id)}
+                        onTick={narrow ? undefined : () => tick.toggle(p.sku_id)}
                         onClick={() => onOpen(p.sku_id)}
                       />
                     )

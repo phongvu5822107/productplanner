@@ -59,3 +59,44 @@
   transition: background .15s var(--ease);
 }
 .stk__chip:hover { background: color-mix(in srgb, var(--tx-3) 10%, transparent); }
+
+/* ── Màn hẹp: bảng thành dòng card, GIỮ nguyên markup <table>. ──
+   Trái: Model đậm, hãng ở dưới. Phải: Bắc · Nam · Tổng, mỗi số có nhãn nhỏ
+   phía trên (hàng tiêu đề cột bị ẩn — sắp xếp qua ô Sắp trong tấm Lọc).
+   Ô lọc chữ xuống hàng riêng, rộng hết. */
+@media (max-width: 700px) {
+  .panel__top:has(.stk__q) { flex-wrap: wrap; }
+  .stk__q { order: 10; flex: 1 0 100%; height: 44px; font-size: 16px; }
+  .stk__chip { height: 30px; padding: 0 10px; }
+
+  .stk, .stk tbody { display: block; }
+  .stk thead { display: none; }
+  .stk tr.stk__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "m mb mn t" "b mb mn t";
+    column-gap: 12px; align-items: center;
+    min-height: 44px; padding: 8px 10px;
+    margin-bottom: calc(6px * var(--lift));
+    background: var(--float-bg);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) calc(var(--panel-op) * 100%), transparent);
+    border-radius: calc(10px * var(--lift));
+  }
+  .stk tr.stk__row td {
+    padding: 0; background: none; border: 0; border-radius: 0;
+  }
+  .stk__row:hover, .stk__row:focus-visible { background: var(--raise-2); }
+  .stk td:nth-child(1) { grid-area: b; }
+  .stk td:nth-child(2) { grid-area: m; min-width: 0; }
+  .stk td:nth-child(3) { grid-area: mb; }
+  .stk td:nth-child(4) { grid-area: mn; }
+  .stk td:nth-child(5) { grid-area: t; }
+  .stk__m { font-weight: 600; font-size: 13.5px; overflow-wrap: anywhere; }
+  .stk td.n { font-size: 13px; text-align: right; }
+  .stk td.n::before {
+    display: block; font-family: var(--ui); font-size: 10px; color: var(--tx-3);
+  }
+  .stk td:nth-child(3)::before { content: 'Bắc'; }
+  .stk td:nth-child(4)::before { content: 'Nam'; }
+  .stk td:nth-child(5)::before { content: 'Tổng'; }
+}

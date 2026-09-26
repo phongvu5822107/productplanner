@@ -15,6 +15,8 @@ import { Empty, ListHead, LoadMore, Note, Row } from '@/components/List'
 import { brandVar } from '@/services/brands'
 import { count, pct, when } from '@/services/format'
 import type { Duplicates, MissingItem } from '@/services/types'
+import { useBackClose } from '@/services/useBackClose'
+import { useNarrow } from '@/services/useNarrow'
 import './issues.css'
 
 export type IssueKind = 'price' | 'dup'
@@ -36,6 +38,7 @@ export function IssueSheet({ kind, onOpen, onClose, escLocked = false }: {
   escLocked?: boolean
 }) {
   const { overview, dataVersion } = useApp()
+  const narrow = useNarrow()
   const [items, setItems] = useState<MissingItem[]>([])
   const [total, setTotal] = useState(0)
   const [dup, setDup] = useState<Duplicates | null>(null)
@@ -75,6 +78,10 @@ export function IssueSheet({ kind, onOpen, onClose, escLocked = false }: {
     document.addEventListener('keydown', onKey, true)
     return () => document.removeEventListener('keydown', onKey, true)
   }, [onClose, escLocked])
+
+  // Điện thoại: nút Back đóng lớp nổi. Card mở đè lên thì Back đóng card
+  // trước (mục history của card nằm trên), lần Back sau mới tới lớp này.
+  useBackClose(true, onClose, narrow)
 
   const onScrim = useCallback((e: React.MouseEvent) => {
     if (e.target === e.currentTarget) onClose()

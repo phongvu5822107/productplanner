@@ -13,6 +13,8 @@ import { brandVar } from '@/services/brands'
 import { cellText, num, when } from '@/services/format'
 import { changeLabel, changeTone } from '@/services/runStatus'
 import type { Change, Meta, Product, StockChange } from '@/services/types'
+import { useBackClose } from '@/services/useBackClose'
+import { useNarrow } from '@/services/useNarrow'
 import './card.css'
 
 const HIDDEN_IN_HEAD = new Set(['brand', 'series', 'model', 'product_name', 'list_price'])
@@ -38,6 +40,8 @@ export function ProductCard({ meta, skuId, onClose }: {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
+  // Điện thoại: nút Back đóng card thay vì rời trang.
+  useBackClose(true, onClose, useNarrow())
 
   useEffect(() => {
     let alive = true

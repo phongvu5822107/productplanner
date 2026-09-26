@@ -2,6 +2,7 @@ import { Broom, DownloadSimple } from '@phosphor-icons/react'
 import { ErrorState, Spinner } from '@/components/Bits'
 import { Empty, ListHead, LoadMore, Row, TickAll } from '@/components/List'
 import { FilterBar, SEARCH_SORT } from '@/components/FilterBar'
+import { useNarrow } from '@/services/useNarrow'
 import { brandVar } from '@/services/brands'
 import { count, num } from '@/services/format'
 import type { Product, SearchFilters, SortDir } from '@/services/types'
@@ -31,6 +32,8 @@ export function ResultsPanel({
   query, active, items, total, loading, more, error, onMore, onOpen, onClear, onExport, tick,
   filters, onPatch, order, direction, onSort,
 }: Props) {
+  // Điện thoại không xuất file — và tick chỉ phục vụ xuất, nên cũng bỏ.
+  const narrow = useNarrow()
   return (
     <section className="panel">
       <div className="panel__hd">
@@ -44,7 +47,7 @@ export function ResultsPanel({
           {/* Xoá cả từ khoá lẫn bộ lọc, không chỉ xoá danh sách đang hiện. Xoá
               mỗi danh sách mà để bộ lọc nguyên thì lần gõ sau vẫn bị nó thu
               hẹp, và người dùng không hiểu vì sao kết quả thiếu. */}
-          {items.length > 0 && (
+          {items.length > 0 && !narrow && (
             <button type="button" className="panel__clear" onClick={onExport}
                     title="Xuất ra file Excel trong outputs/">
               <DownloadSimple size={13} aria-hidden="true" />
@@ -84,12 +87,12 @@ export function ResultsPanel({
 
         {!error && items.length > 0 && (
           <>
-            <TickAll
+            {!narrow && <TickAll
               total={items.length}
               picked={tick.count}
               onAll={() => tick.setAll(items.map((p) => p.sku_id))}
               onClear={tick.clear}
-            />
+            />}
             <ListHead left="Mã" right="Giá List" />
             <div className="lst">
               {items.map((p) => {
@@ -103,7 +106,7 @@ export function ResultsPanel({
                     value={price ? num(price) : 'chưa có giá'}
                     tone={price ? 'plain' : 'warn'}
                     ticked={tick.picked.has(p.sku_id)}
-                    onTick={() => tick.toggle(p.sku_id)}
+                    onTick={narrow ? undefined : () => tick.toggle(p.sku_id)}
                     onClick={() => onOpen(p.sku_id)}
                   />
                 )
