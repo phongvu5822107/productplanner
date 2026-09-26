@@ -100,15 +100,17 @@ export function IssueSheet({ kind, onOpen, onClose, escLocked = false }: {
 
         <section className="panel">
           <div className="panel__hd">
-            <h2 className="panel__t">{TITLE[kind]}</h2>
-            <span className={`panel__n panel__n--${kind === 'price' ? 'warn' : 'err'}`}>
-              {count(total)}
-            </span>
-            <span className="panel__sub">
-              {kind === 'price'
-                ? (overview ? pct(total, overview.totals.total) + ' danh mục' : '')
-                : (dup?.started_at ? when(dup.started_at) : 'lần clone gần nhất')}
-            </span>
+            <div className="panel__top">
+              <h2 className="panel__t">{TITLE[kind]}</h2>
+              <span className={`panel__n panel__n--${kind === 'price' ? 'warn' : 'err'}`}>
+                {count(total)}
+              </span>
+              <span className="panel__sub">
+                {kind === 'price'
+                  ? (overview ? pct(total, overview.totals.total) + ' danh mục' : '')
+                  : (dup?.started_at ? when(dup.started_at) : 'lần clone gần nhất')}
+              </span>
+            </div>
           </div>
 
           <div className="panel__bd">

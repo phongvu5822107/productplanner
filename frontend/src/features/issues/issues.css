@@ -10,7 +10,8 @@
   max-height: min(70vh, 640px);
   display: flex; flex-direction: column; overflow: hidden;
   border-radius: 14px;
-  background: var(--surface); border: 1px solid var(--line-2);
+  --panel-op: 1;
+  background: linear-gradient(168deg, var(--panel-a), var(--panel-b)); border: 1px solid var(--line-2);
   box-shadow: 0 18px 50px rgb(45 20 45 / .28), 0 2px 6px rgb(45 20 45 / .18);
   animation: isheet-in .2s var(--ease);
 }

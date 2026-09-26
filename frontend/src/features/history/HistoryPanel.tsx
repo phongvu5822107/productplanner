@@ -35,8 +35,10 @@ export function HistoryPanel() {
   return (
     <section className="panel">
       <div className="panel__hd">
-        <h2 className="panel__t">Lịch sử clone</h2>
-        <span className="panel__n">{count(runs.length)}</span>
+        <div className="panel__top">
+          <h2 className="panel__t">Lịch sử clone</h2>
+          <span className="panel__n">{count(runs.length)}</span>
+        </div>
       </div>
 
       <div className="panel__bd">

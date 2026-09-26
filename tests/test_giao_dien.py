@@ -369,6 +369,23 @@ class TestTrongXoay(unittest.TestCase):
         khoi = shell.split("@media (max-width: 700px)")[1]
         self.assertRegex(khoi, r"\.search input[^{]*\{[^}]*font-size:\s*16px")
 
+    def test_moi_bien_css_dung_toi_deu_duoc_khai_bao(self):
+        """`var(--x)` trỏ vào biến không tồn tại thì trình duyệt lặng lẽ bỏ cả
+        khai báo: pill "Không đổi" mất nền (`--surface-hi`), nền lớp nổi cảnh
+        báo trong suốt (`--surface`), toast mất viền và bóng. Biến gán inline từ TSX (--bc, --slot, --ac, --spin, --sc)
+        được liệt kê rõ."""
+        inline = {"--bc", "--slot", "--ac", "--spin", "--sc"}
+        css = {p: read(p) for p in SRC.rglob("*.css")}
+        khai = set()
+        for s in css.values():
+            khai |= set(re.findall(r"(--[\w-]+)\s*:", s))
+        for p in SRC.rglob("*.tsx"):
+            khai |= set(re.findall(r"'(--[\w-]+)'", read(p)))
+        thieu = sorted({f"{v} ({p.name})" for p, s in css.items()
+                        for v in re.findall(r"var\((--[\w-]+)", s)
+                        if v not in khai and v not in inline})
+        self.assertEqual(thieu, [])
+
     def test_icon_trang_thai_phat_sang_theo_mau_cua_no(self):
         """Icon biểu đồ Trạng thái có quầng sáng CÙNG màu với trạng thái
         (`var(--sc)`), không phải một màu sáng chung — quầng sáng là để nhấn

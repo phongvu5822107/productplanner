@@ -28,31 +28,33 @@ export function LookupPanel({
   return (
     <section className="panel">
       <div className="panel__hd">
-        <h2 className="panel__t">Tra nhiều mã</h2>
-        {result && (
-          <span className="panel__n">
-            {count(result.items.length + result.missing.length)}
+        <div className="panel__top">
+          <h2 className="panel__t">Tra nhiều mã</h2>
+          {result && (
+            <span className="panel__n">
+              {count(result.items.length + result.missing.length)}
+            </span>
+          )}
+          <span className="panel__sub">
+            {result ? `trên ${count(result.asked)} mã đã hỏi` : `${count(codes.length)} mã đang chờ`}
           </span>
-        )}
-        <span className="panel__sub">
-          {result ? `trên ${count(result.asked)} mã đã hỏi` : `${count(codes.length)} mã đang chờ`}
-        </span>
-        {result && result.items.length + result.missing.length > 0 && !narrow && (
-          <button type="button" className="panel__clear" onClick={onExport}
-                  title="Xuất ra file Excel trong outputs/">
-            <DownloadSimple size={13} aria-hidden="true" />
-            Xuất {tick.count > 0
-              ? count(tick.count)
-              : count(result.items.length + result.missing.length)}
-          </button>
-        )}
-        {(result || codes.length > 0) && (
-          <button type="button" className="panel__clear" onClick={onClear}
-                  title="Xoá danh sách và kết quả">
-            <Broom size={13} aria-hidden="true" />
-            Xoá
-          </button>
-        )}
+          {result && result.items.length + result.missing.length > 0 && !narrow && (
+            <button type="button" className="panel__clear" onClick={onExport}
+                    title="Xuất ra file Excel trong outputs/">
+              <DownloadSimple size={13} aria-hidden="true" />
+              Xuất {tick.count > 0
+                ? count(tick.count)
+                : count(result.items.length + result.missing.length)}
+            </button>
+          )}
+          {(result || codes.length > 0) && (
+            <button type="button" className="panel__clear" onClick={onClear}
+                    title="Xoá danh sách và kết quả">
+              <Broom size={13} aria-hidden="true" />
+              Xoá
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="panel__bd">
