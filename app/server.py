@@ -1,6 +1,7 @@
 """HTTP server chạy trên localhost. Không framework.
 
-Một Lock bao quanh mọi lời gọi API vì SQLite không chịu được ghi đồng thời.
+Một Lock bao quanh mọi lời gọi API vì SQLite không chịu được ghi đồng thời —
+trừ ba route Tailscale (api.LOCAL_ONLY), không đụng DB.
 Chỉ bind 127.0.0.1 — không mở ra mạng.
 
 Cổng CỐ ĐỊNH 8760. Bản trước dò cổng trống từ 8760 trở lên; khi server cũ còn
@@ -209,6 +210,16 @@ class Handler(BaseHTTPRequestHandler):
 
         if name in LIFECYCLE:
             result, code = LIFECYCLE[name](payload), 200
+        elif name in api.LOCAL_ONLY:
+            # Công tắc Tailscale: chỉ người ngồi tại máy. `tailscale serve` gắn
+            # header danh tính / X-Forwarded-For vào mọi request nó chuyển tiếp,
+            # nên thấy chúng là biết request đến từ xa — tắt công tắc từ xa là
+            # tự cắt đường vào của mình. Chạy NGOÀI _LOCK: không đụng DB, và một
+            # lệnh Tailscale vài giây không được làm treo tra cứu.
+            if self.headers.get("Tailscale-User-Login") or self.headers.get("X-Forwarded-For"):
+                result, code = {"error": "Chỉ dùng được trên máy chạy tool."}, 403
+            else:
+                result, code = api.handle(None, name, payload)
         else:
             with _LOCK:
                 result, code = api.handle(_CONN, name, payload)

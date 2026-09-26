@@ -8,13 +8,14 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app import clone, db, server  # noqa: E402
+from app import api, clone, db, server  # noqa: E402
 from tests.helpers import make_workbook, sku  # noqa: E402
 
 PORT = 8791
@@ -113,6 +114,55 @@ class TestServer(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as ctx:
             urllib.request.urlopen(req, timeout=5)
         self.assertEqual(ctx.exception.code, 400)
+
+
+class TestTailscaleChiTaiMay(unittest.TestCase):
+    """Ba route Tailscale: chặn khi request đi qua `tailscale serve`, và chạy
+    NGOÀI khoá DB — một lệnh Tailscale vài giây không được làm treo tra cứu."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.port = 8796
+        self.httpd = server.build(port=self.port, db_path=self.tmp / "t.db")
+        threading.Thread(target=server.run, args=(self.httpd,), daemon=True).start()
+        self.base = f"http://127.0.0.1:{self.port}"
+        self.gia = mock.patch.object(
+            api, "tailscale_status", lambda c, p: {"on": False, "url": None, "problem": None})
+        self.gia.start()
+        # ROUTES giữ tham chiếu hàm cũ — vá luôn trong bảng.
+        self.gia2 = mock.patch.dict(api.ROUTES, {"tailscale_status": api.tailscale_status})
+        self.gia2.start()
+
+    def tearDown(self):
+        self.gia2.stop()
+        self.gia.stop()
+        server.stop(self.httpd)
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def post(self, name, headers=None):
+        h = {"Content-Type": "application/json", **(headers or {})}
+        req = urllib.request.Request(f"{self.base}/api/{name}", data=b"{}", headers=h)
+        return urllib.request.urlopen(req, timeout=5)
+
+    def test_tai_may_thi_chay(self):
+        r = self.post("tailscale_status")
+        self.assertEqual(json.loads(r.read())["on"], False)
+
+    def test_qua_tailscale_serve_thi_403(self):
+        for h in ({"Tailscale-User-Login": "phong@example.com"},
+                  {"X-Forwarded-For": "100.64.0.2"}):
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                self.post("tailscale_status", h)
+            self.assertEqual(ctx.exception.code, 403, h)
+
+    def test_route_thuong_qua_serve_van_chay(self):
+        r = self.post("meta", {"Tailscale-User-Login": "phong@example.com"})
+        self.assertEqual(r.status, 200)
+
+    def test_khong_cho_khoa_db(self):
+        with server._LOCK:
+            r = self.post("tailscale_status")
+            self.assertEqual(r.status, 200)
 
 
 class TestVongDoi(unittest.TestCase):
