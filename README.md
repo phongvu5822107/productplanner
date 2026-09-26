@@ -336,7 +336,7 @@ khoá mà clone dùng.
 
 ### Xuất ra file
 
-Nút **Xuất** ở khung Kết quả, cả hai chế độ. Ghi `.xlsx` vào `outputs/`, tên
+Nút **Xuất** ở khung Kết quả, cả hai chế độ (không có trên điện thoại). Ghi `.xlsx` vào `outputs/`, tên
 `ketqua-260904.xlsx` — xuất lần thứ hai trong ngày thì thành `-2`, `-3`. Không
 hỏi tên, không bao giờ ghi đè.
 
@@ -501,8 +501,9 @@ trên máy này, nó cũng ngắt theo. Phần chia sẻ thì gỡ **đúng** ha
 tool đặt, không `serve reset` — chia sẻ khác bạn tự đặt (cổng khác, Funnel)
 không bị xoá.
 
-Chưa có (để sau): tải file xuất về điện thoại — bấm Xuất từ xa thì file vẫn
-nằm trong `outputs/` trên máy chạy tool; và chạy server không cần mở cửa sổ.
+Chưa có (để sau): tải file xuất về điện thoại — giao diện điện thoại không có
+nút Xuất (xem **Trên điện thoại**); máy tính khác mở qua link thì bấm Xuất file
+vẫn nằm trong `outputs/` trên máy chạy tool. Và chạy server không cần mở cửa sổ.
 
 ### Thử lần đầu
 
@@ -514,30 +515,66 @@ nằm trong `outputs/` trên máy chạy tool; và chạy server không cần m�
 5. Tắt công tắc → link trên điện thoại không vào được nữa.
 6. Bật lại, rồi đóng cửa sổ tool → link cũng không vào được nữa.
 
-### Trên điện thoại
+---
 
-Khung nhìn **≤ 700px** (điện thoại, hoặc cửa sổ máy tính kéo hẹp) chuyển sang
-chế độ phẳng. Một điểm ngắt duy nhất: `useNarrow()` và mọi `@media` cùng dùng
-`(max-width: 700px)` — test Python canh hai bên khớp nhau.
+## Trên điện thoại
+
+Mở link Tailscale (mục trên) bằng trình duyệt điện thoại là dùng được **mọi
+việc như trên máy tính, trừ Xuất file**. Không có app riêng, không scale cả
+giao diện: bố cục tự sắp xếp lại, chữ và nút giữ cỡ thật.
+
+**Khi nào chuyển:** khung nhìn **≤ 700px** — điện thoại, hoặc cửa sổ máy tính
+kéo hẹp. Đo theo bề ngang, không dò loại máy. Một điểm ngắt duy nhất:
+`useNarrow()` và mọi `@media` cùng dùng `(max-width: 700px)`; test Python canh
+hai bên khớp nhau (lệch là có dải bề ngang JS nói "phẳng" còn CSS vẽ 3D).
 
 | Máy tính | Điện thoại |
 |---|---|
-| Trống xoay 3D, bung/thu | Luôn phẳng, một khung lấp màn; các khung khác `inert` |
+| Trống xoay 3D, bung/thu | Luôn phẳng, một khung lấp màn; các khung khác `inert`. Bấm tab đang mở không làm gì |
 | Thanh chuyển khung giữa đáy | **Tab đáy** 4 nút chia đều, cao 44px, chừa thanh home iPhone |
-| Header một hàng | Hai hàng: logo + nút · ô tìm kiếm rộng hết màn; Clone chỉ còn icon, công tắc Từ xa bỏ chữ |
-| Sáu ô lọc trong panel | Nút **Lọc · n** (n = bộ lọc đang bật, không tính Sắp) → tấm trượt từ dưới, sáu ô một cột |
-| Bảng Tồn kho 5 cột | Dòng card: Model + hãng bên trái, Bắc · Nam · **Tổng** bên phải; sắp xếp qua ô Sắp |
-| Card chi tiết nổi giữa màn | Tấm trượt từ dưới; bấm Mở rộng thì thành toàn màn |
-| Xuất file, ô tick | **Không có** (tick chỉ phục vụ xuất) |
-| Chỉnh hình học khung | Chỉ còn Trong suốt, Làm mờ, Nền; Mặc định không xoá hình học của máy tính |
+| Header một hàng | Hai hàng: logo + nút · ô tìm kiếm rộng hết màn. Clone chỉ còn icon, công tắc Từ xa bỏ chữ (tên vẫn trong `aria-label`) |
+| Sáu ô lọc trong panel | Nút **Lọc · n** (n = bộ lọc đang bật, không tính Sắp) → tấm trượt từ dưới, sáu ô một cột, nút Xong |
+| Bảng Tồn kho 5 cột | Dòng card: Model + hãng bên trái, Bắc · Nam · **Tổng** bên phải. Ô lọc chữ xuống hàng riêng; sắp xếp qua ô Sắp trong tấm Lọc |
+| Card chi tiết nổi giữa màn | Tấm trượt từ dưới, cao vừa phần đầu; bấm **Mở rộng** thì thành toàn màn. Nút đóng 40px |
+| Lớp nổi Thiếu Giá List / Trùng mã | Toàn màn |
+| Xuất file, ô tick, Chọn tất cả | **Không có** — tick chỉ phục vụ xuất. Nút Xoá giữ nguyên |
+| Chỉnh hình học khung | Chỉ còn **Trong suốt, Làm mờ, Nền** (4 thanh 3D vô nghĩa khi phẳng). Mặc định trên điện thoại không xoá hình học 3D của máy tính |
+| Thông báo góc phải dưới | Rộng hết màn, nằm trên tab đáy |
 
-**Nút Back** của điện thoại đóng tấm đang mở (card, tấm Lọc, lớp nổi cảnh báo)
-thay vì rời trang; card mở trên lớp nổi thì Back đóng card trước. Ô nhập và ô
-chọn cỡ chữ 16px để iPhone không tự phóng to khi chạm.
+Setting lưu phía server nên **dùng chung** giữa máy tính và điện thoại: nền
+sáng/tối, độ trong, làm mờ, nền video/tĩnh chỉnh ở đâu cũng áp cho cả hai.
 
-Kéo cửa sổ máy tính hẹp rồi nới lại: trạng thái bung/thu cũ giữ nguyên.
-Xoay ngang điện thoại (> 700px) là về giao diện 3D trên màn thấp — chưa tối
-ưu cho tablet.
+**Nút Back của điện thoại** đóng tấm đang mở (card, tấm Lọc, lớp nổi cảnh báo)
+thay vì rời trang. Mỗi tấm mở đẩy một mục vào lịch sử trình duyệt
+(`useBackClose`); đóng bằng nút thì tự lùi đúng mục đó, nên lịch sử không phình
+dần. Card mở trên lớp nổi: Back lần một đóng card, lần hai đóng lớp nổi.
+Forward không đóng oan tấm bên dưới. Đóng xong focus trở về nút đã mở tấm.
+
+**Chạm và chữ:** nút, tab và dòng ≥ 44px. Ô nhập và ô chọn cỡ 16px — dưới mức
+đó iPhone tự phóng to trang khi chạm vào. `viewport-fit=cover` cộng
+`env(safe-area-*)` chừa tai thỏ, góc bo và thanh home, kể cả khi xoay ngang.
+Chiều cao dùng `dvh` nên bàn phím ảo không đẩy khung ra ngoài màn.
+
+**Kéo cửa sổ máy tính** hẹp rồi nới lại: trạng thái bung/thu cũ giữ nguyên —
+chế độ phẳng không ghi đè nó.
+
+### Kiểm tra trên máy thật
+
+1. Bật **Từ xa**, mở link trên điện thoại.
+2. Đi qua bốn tab; gõ tìm, mở **Lọc**, chọn một hãng → nút thành "Lọc · 1".
+3. Mở một dòng → card trượt lên; bấm **Mở rộng**; bấm **Back** của điện
+   thoại → card đóng, vẫn ở trong app.
+4. Tổng quan → Thiếu Giá List → mở một mã → Back hai lần.
+5. Tồn kho: dòng card đọc được Bắc · Nam · Tổng, tên dài không đẩy số ra ngoài.
+6. Chạm ô tìm kiếm: trang không tự phóng to; bàn phím ảo không che ô.
+
+### Chưa có (để sau)
+
+- Tải file xuất về điện thoại.
+- Tablet / điện thoại xoay ngang rộng hơn 700px: về giao diện 3D như máy
+  tính, chưa co giãn riêng cho màn thấp.
+- Tấm Lọc chưa bẫy focus: dùng bàn phím, Tab có thể đi xuống trang phía sau.
+- Cử chỉ vuốt để đổi khung.
 
 ---
 
@@ -617,7 +654,8 @@ chất của một thiết lập trợ năng.
 ## Chỉnh hình học khung
 
 Nút ở **cuối trang**, bên phải thanh điều hướng bốn khung. Bấm bung lên sáu
-thanh trượt và một công tắc:
+thanh trượt và một công tắc (trên điện thoại chỉ còn Trong suốt, Làm mờ, Nền —
+xem **Trên điện thoại**):
 
 | Thanh | Đổi gì |
 |---|---|
@@ -772,7 +810,11 @@ Không có mức trung gian nào lộ ra một cái bóng cứng trên nền cò
 có hai con số nào phải nhớ đồng bộ bằng tay.
 
 **Card giữ nền đục.** Chúng là vật thể lơ lửng, không phải kính — và là thứ duy
-nhất còn bảo đảm đọc được khi nền đã là ảnh chụp.
+nhất còn bảo đảm đọc được khi nền đã là ảnh chụp. Cùng luật cho popover chỉnh,
+tấm Lọc và lớp nổi cảnh báo. Cách làm: `tokens.css` khai báo **lại chính**
+`--panel-a/--panel-b` (không có alpha) cho các mặt này. Ghim `--panel-op: 1`
+trên phần tử con là KHÔNG đủ — `--panel-a` đã được tính xong ở `<html>` rồi mới
+kế thừa xuống; bản trước làm thế và card vẫn trong 30% khi kéo thanh về 30%.
 
 **Dòng Kết quả, Tra nhiều mã và Tồn kho cũng thành card.** Chúng vốn không có
 nền riêng — chỉ nằm trên nền panel — nên panel tan là chỉ còn chữ trôi trên
@@ -1097,9 +1139,9 @@ productplanner/
 │       ├── cockpit/       ← trống xoay, CSS 3D thuần
 │       ├── components/    ← danh sách, toast, nền, error boundary
 │       ├── features/      ← overview · issues · search · history · stock
-│       ├── services/      ← api · storage · format · màu hãng
+│       ├── services/      ← api · storage · format · màu hãng · useNarrow · useBackClose
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 163 test Vitest
+│       └── test/          ← 208 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← cơ sở dữ liệu và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
