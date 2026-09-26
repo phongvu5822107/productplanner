@@ -38,15 +38,20 @@ export function TailscaleSwitch() {
   // Ref để lần dò (chạy từ interval / sự kiện) đọc giá trị mới nhất.
   const onRef = useRef(false)
   const busyRef = useRef(false)
+  // Thế hệ: mỗi lần dò và mỗi lần bấm tăng nó. Câu trả lời của lần dò nào
+  // không còn là mới nhất thì bỏ — nếu không, một lần dò bắt đầu TRƯỚC khi bấm
+  // tắt (focus bắn lúc mousedown) về sau sẽ bật công tắc trở lại.
+  const theHe = useRef(0)
   const dongRef = useRef<HTMLButtonElement>(null)
 
   const dat = (s: TailscaleState) => { onRef.current = s.on; setSt(s) }
 
   const kiem = useCallback(async () => {
     if (busyRef.current) return
+    const my = ++theHe.current
     try {
       const s = await api.tailscaleStatus()
-      if (busyRef.current) return
+      if (busyRef.current || my !== theHe.current) return
       // Đang bật mà rơi xuống (tắt ở khay, thoát app Tailscale…) thì báo. Đang
       // tắt thì không bao giờ báo: mở tool mà Tailscale chưa chạy không phải lỗi.
       if (onRef.current && !s.on) {
@@ -54,7 +59,7 @@ export function TailscaleSwitch() {
       }
       dat(s)
     } catch (e) {
-      if (e instanceof ApiError && e.status === 403) setHien(false)
+      if (my === theHe.current && e instanceof ApiError && e.status === 403) setHien(false)
     }
   }, [])
 
@@ -77,6 +82,7 @@ export function TailscaleSwitch() {
   const bam = async () => {
     if (busyRef.current) return
     busyRef.current = true
+    ++theHe.current
     setBusy(true)
     const batLen = !st.on
     try {

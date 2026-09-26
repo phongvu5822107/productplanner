@@ -472,8 +472,8 @@ sổ được focus — nên tắt Tailscale ở khay thì công tắc cũng t�
 | Thao tác | Tool chạy ngầm (không hiện cửa sổ đen) | Kết quả |
 |---|---|---|
 | Bật | `tailscale status` → (đang ngắt) `tailscale up` → `tailscale serve --bg 8760` | Công tắc xanh, nút copy sáng |
-| Tắt | `tailscale serve reset` → `tailscale down` | Nút copy mờ, không bấm được |
-| Đóng cửa sổ | như Tắt, nếu đang chia sẻ | Không ai vào được nữa |
+| Tắt | `tailscale serve --https=443 off` → `tailscale down` | Nút copy mờ, không bấm được |
+| Đóng cửa sổ | như Tắt, nếu đang chia sẻ — làm cả trước lẫn sau khi tắt server | Không ai vào được nữa |
 
 Nút **copy** cạnh công tắc chép link dạng `https://<tên-máy>.<mạng>.ts.net`.
 Mở link đó trên điện thoại/máy khác **đã bật Tailscale cùng tài khoản**.
@@ -488,14 +488,18 @@ Tool **không tự tìm hay tự mở** Tailscale: mở app Tailscale là việc
 `tailscale up` báo phải nhắc lại các cờ đã đặt trong app (ví dụ Run unattended)
 thì tool chạy lại đúng dòng lệnh Tailscale gợi ý, một lần.
 
-**Chỉ trên máy chạy tool.** Mở tool qua link từ xa thì không có công tắc:
-`tailscale serve` gắn danh tính người dùng vào mọi request nó chuyển tiếp, và
-server từ chối ba lệnh Tailscale khi thấy nó (HTTP 403). Tắt công tắc từ điện
-thoại là tự cắt đường vào của mình. Ba lệnh này chạy ngoài khoá DB, nên một
+**Chỉ trên máy chạy tool.** Mở tool qua link từ xa thì không có công tắc —
+tắt công tắc từ điện thoại là tự cắt đường vào của mình. Server từ chối ba lệnh
+Tailscale (HTTP 403) nếu request KHÔNG đi thẳng từ cửa sổ app: Host không phải
+`127.0.0.1`/`localhost`, có header mà `tailscale serve` gắn (danh tính,
+`X-Forwarded-*`), không phải JSON, hoặc Origin là một trang web lạ. Hai lớp cuối
+chặn một trang web bất kỳ đang mở trong trình duyệt thường tự bật chia sẻ. Ba lệnh này chạy ngoài khoá DB, nên một
 lệnh Tailscale vài giây không làm treo tra cứu.
 
 **Tắt là ngắt hẳn** (`tailscale down`): nếu bạn dùng Tailscale cho việc khác
-trên máy này, nó cũng ngắt theo.
+trên máy này, nó cũng ngắt theo. Phần chia sẻ thì gỡ **đúng** handler HTTPS 443
+tool đặt, không `serve reset` — chia sẻ khác bạn tự đặt (cổng khác, Funnel)
+không bị xoá.
 
 Chưa có (để sau): tải file xuất về điện thoại — bấm Xuất từ xa thì file vẫn
 nằm trong `outputs/` trên máy chạy tool; và chạy server không cần mở cửa sổ.
@@ -955,7 +959,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**500 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**507 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -981,12 +985,12 @@ python -m unittest discover -s tests
 | `test_api.py` | 15 | Định tuyến JSON, và quét mã nguồn bảo vệ file `.xlsx` |
 | `test_search.py` | 17 | Tìm kiếm, lọc, dấu câu tách token, SKU đã rời bị loại |
 | `test_phuc_vu_build.py` | 14 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
-| `test_server.py` | 18 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ, lệnh Tailscale chỉ tại máy |
-| `test_tailscale.py` | 23 | Công tắc Tailscale: mọi lý do lỗi, chạy lại cờ gợi ý, link bật HTTPS, tắt, ngắt khi đóng |
+| `test_server.py` | 22 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ, lệnh Tailscale chỉ tại máy |
+| `test_tailscale.py` | 26 | Công tắc Tailscale: mọi lý do lỗi, chạy lại cờ gợi ý, link bật HTTPS, tắt, ngắt khi đóng |
 | `test_ui_settings.py` | 30 | Khoá ui.*, kiểm tra hợp lệ, cột xuất file, đọc/ghi |
 | `test_desktop.py` | 57 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main(), ngắt Tailscale khi đóng |
 
-**186 test giao diện** chạy trên DOM giả lập:
+**187 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test

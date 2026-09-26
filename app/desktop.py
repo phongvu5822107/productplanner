@@ -419,4 +419,10 @@ def main(debug=False, *, port=server.PORT, db_path=None,
     except Exception:                                         # noqa: BLE001
         pass
     server.stop(httpd)
+    # Lần hai: một lệnh bật đang chạy dở lúc đóng có thể đã kịp chia sẻ —
+    # server.stop() chờ nó xong, giờ gỡ nốt.
+    try:
+        tailscale_close()
+    except Exception:                                         # noqa: BLE001
+        pass
     return 0

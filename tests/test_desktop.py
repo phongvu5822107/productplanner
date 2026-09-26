@@ -560,7 +560,8 @@ class TestMain(unittest.TestCase):
             thu_tu.append("stop"); that(h)
         with self.mock.patch.object(desktop.server, "stop", stop):
             self.assertEqual(self._main(tailscale_close=lambda: thu_tu.append("ts")), 0)
-        self.assertEqual(thu_tu, ["ts", "stop"])
+        # Lần hai sau stop(): lệnh bật đang chạy dở có thể đã kịp chia sẻ.
+        self.assertEqual(thu_tu, ["ts", "stop", "ts"])
 
     def test_ngat_tailscale_hong_van_thoat_binh_thuong(self):
         def hong():

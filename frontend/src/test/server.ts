@@ -174,11 +174,14 @@ export function installServer(): FakeServer {
     calls.push({ name, payload })
     const fail = failures.get(name)
     if (fail) return new Response(JSON.stringify({ error: fail.message }), { status: fail.status })
-    const cham = slows.find((s) => s.name === name && s.when(payload))
-    if (cham) await new Promise((r) => setTimeout(r, cham.ms))
     const fn = H[name]
     if (!fn) return new Response(JSON.stringify({ error: 'không có' }), { status: 404 })
-    return new Response(JSON.stringify(fn(payload)), { status: 200 })
+    // Tính kết quả TRƯỚC rồi mới trễ: đúng như ngoài đời — server đã trả lời,
+    // chỉ là câu trả lời về muộn, và có thể đã cũ khi tới nơi.
+    const body = JSON.stringify(fn(payload))
+    const cham = slows.find((s) => s.name === name && s.when(payload))
+    if (cham) await new Promise((r) => setTimeout(r, cham.ms))
+    return new Response(body, { status: 200 })
   }))
 
   return {

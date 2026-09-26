@@ -194,6 +194,32 @@ class Handler(BaseHTTPRequestHandler):
             body = _nhung_setting(body.decode("utf-8")).encode("utf-8")
         self._send(200, body, ctype, cache)
 
+    def _tai_may(self):
+        """Request đến từ chính cửa sổ app trên máy này?
+
+        Bốn lớp, lớp nào hỏng cũng chặn:
+        - Host phải là 127.0.0.1/localhost:<cổng> — `tailscale serve` giữ Host
+          ts.net của người gọi;
+        - không có header mà `tailscale serve` gắn (danh tính, X-Forwarded-*);
+        - Content-Type JSON — POST "simple" (text/plain, không preflight) từ một
+          trang web lạ trong trình duyệt thường không qua được;
+        - Origin (nếu có) phải là localhost/127.0.0.1 — Vite dev ở :5173 vẫn qua.
+        """
+        from urllib.parse import urlsplit
+        h = self.headers
+        port = self.server.server_address[1]
+        if (h.get("Host") or "").lower() not in (f"127.0.0.1:{port}", f"localhost:{port}"):
+            return False
+        if any(h.get(k) for k in ("Tailscale-User-Login", "X-Forwarded-For",
+                                  "X-Forwarded-Host", "X-Forwarded-Proto")):
+            return False
+        if not (h.get("Content-Type") or "").lower().startswith("application/json"):
+            return False
+        origin = h.get("Origin")
+        if origin and urlsplit(origin).hostname not in ("127.0.0.1", "localhost"):
+            return False
+        return True
+
     def do_POST(self):
         if not self.path.startswith("/api/"):
             self._send(404, b'{"error":"khong co"}')
@@ -216,7 +242,7 @@ class Handler(BaseHTTPRequestHandler):
             # nên thấy chúng là biết request đến từ xa — tắt công tắc từ xa là
             # tự cắt đường vào của mình. Chạy NGOÀI _LOCK: không đụng DB, và một
             # lệnh Tailscale vài giây không được làm treo tra cứu.
-            if self.headers.get("Tailscale-User-Login") or self.headers.get("X-Forwarded-For"):
+            if not self._tai_may():
                 result, code = {"error": "Chỉ dùng được trên máy chạy tool."}, 403
             else:
                 result, code = api.handle(None, name, payload)

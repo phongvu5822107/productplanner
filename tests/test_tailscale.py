@@ -55,7 +55,8 @@ SERVE_ST = ("serve", "status", "--json")
 SERVE_BG = ("serve", "--bg", "8760")
 UP = ("up",)
 DOWN = ("down",)
-RESET = ("serve", "reset")
+SERVE_OFF_CMD = ("serve", "--https=443", "off")
+RESET = SERVE_OFF_CMD
 KHONG_CHAY = (1, "", "failed to connect to local tailscaled; it doesn't appear to be running")
 
 
@@ -99,6 +100,9 @@ class TestTrangThai(unittest.TestCase):
 
 
 class TestBat(unittest.TestCase):
+    def setUp(self):
+        api._DANG_DONG.clear()
+
     def chay(self, bang):
         g = Gia(bang)
         with mock.patch.object(api, "_ts_run", g):
@@ -162,16 +166,47 @@ class TestBat(unittest.TestCase):
 
 
 class TestTatVaDong(unittest.TestCase):
-    def test_tat_go_chia_se_roi_ngat(self):
-        g = Gia({RESET: (0, "", ""), DOWN: (0, "", "")})
+    def setUp(self):
+        api._DANG_DONG.clear()
+        self.addCleanup(api._DANG_DONG.clear)
+
+    def test_tat_go_dung_handler_cua_tool_roi_ngat(self):
+        """Gỡ đúng `--https=443 off` — KHÔNG `serve reset`, vì reset xoá cả
+        mọi chia sẻ khác (cổng khác, Funnel) người dùng tự đặt."""
+        g = Gia({STATUS: (0, st("Running"), ""), SERVE_ST: (0, SERVE_ON, ""),
+                 RESET: (0, "", ""), DOWN: (0, "", "")})
         with mock.patch.object(api, "_ts_run", g):
             self.assertEqual(api.tailscale_off(None, {}), {"on": False})
-        self.assertEqual(g.goi, [RESET, DOWN])
+        self.assertEqual(g.goi[-2:], [RESET, DOWN])
+        self.assertNotIn(("serve", "reset"), g.goi)
+
+    def test_tat_khi_khong_chia_se_thi_chi_ngat(self):
+        g = Gia({STATUS: (0, st("Running"), ""), SERVE_ST: (0, SERVE_OFF, ""), DOWN: (0, "", "")})
+        with mock.patch.object(api, "_ts_run", g):
+            self.assertEqual(api.tailscale_off(None, {}), {"on": False})
+        self.assertNotIn(RESET, g.goi)
+
+    def test_go_chia_se_hong_thi_bao_loi_khong_ngat(self):
+        g = Gia({STATUS: (0, st("Running"), ""), SERVE_ST: (0, SERVE_ON, ""),
+                 RESET: (1, "", "permission denied")})
+        with mock.patch.object(api, "_ts_run", g):
+            self.assertIn("permission denied", api.tailscale_off(None, {})["error"])
+        self.assertNotIn(DOWN, g.goi)
 
     def test_tat_khi_tailscale_chua_mo_bao_loi(self):
-        g = Gia({RESET: KHONG_CHAY, DOWN: KHONG_CHAY})
+        g = Gia({STATUS: KHONG_CHAY})
         with mock.patch.object(api, "_ts_run", g):
             self.assertIn("Tailscale chưa mở", api.tailscale_off(None, {})["error"])
+
+    def test_dang_dong_thi_bat_bi_huy(self):
+        """Đóng cửa sổ giữa lúc đang bật: lệnh bật đang chạy phải dừng trước
+        khi chia sẻ, không để lại cổng mở trỏ vào server đã tắt."""
+        api._DANG_DONG.set()
+        g = Gia({STATUS: (0, st("Stopped"), "")})
+        with mock.patch.object(api, "_ts_run", g):
+            self.assertIn("error", api.tailscale_on(None, {}))
+        self.assertNotIn(UP, g.goi)
+        self.assertNotIn(SERVE_BG, g.goi)
 
     def test_dong_cua_so_chi_ngat_khi_dang_chia_se(self):
         g = Gia({STATUS: (0, st("Running"), ""), SERVE_ST: (0, SERVE_OFF, "")})

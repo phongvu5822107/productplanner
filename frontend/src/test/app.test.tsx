@@ -1634,3 +1634,20 @@ describe('Công tắc Tailscale', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 })
+
+describe('Công tắc Tailscale: lần dò cũ về muộn', () => {
+  it('bấm tắt trong lúc một lần dò đang bay thì câu trả lời cũ không bật lại công tắc', async () => {
+    srv.tailscale.on = true
+    const user = await boot()
+    const sw = () => screen.getByRole('switch', { name: /Truy cập từ xa/ })
+    await waitFor(() => expect(sw()).toHaveAttribute('aria-checked', 'true'))
+    // Lần dò này chụp trạng thái "đang bật" rồi về trễ 400ms.
+    srv.slow('tailscale_status', 400)
+    fireEvent(window, new Event('focus'))
+    await user.click(sw())
+    await waitFor(() => expect(sw()).toHaveAttribute('aria-checked', 'false'))
+    await new Promise((r) => setTimeout(r, 600))
+    expect(sw()).toHaveAttribute('aria-checked', 'false')
+    expect(screen.getByRole('button', { name: /Copy link truy cập từ xa/ })).toBeDisabled()
+  })
+})

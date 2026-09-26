@@ -3,6 +3,7 @@ import json
 import re
 import shlex
 import subprocess
+import threading
 
 from . import clone, columns as C, db as D, export, history, overview, search, stock, ui_settings
 
@@ -153,6 +154,13 @@ CONG = 8760
 
 LOCAL_ONLY = {"tailscale_status", "tailscale_on", "tailscale_off"}
 
+#: Gỡ ĐÚNG handler tool đặt (`serve --bg` mặc định lên HTTPS 443) — không
+#: `serve reset`, vì reset xoá cả mọi chia sẻ khác người dùng tự đặt.
+_GO_CHIA_SE = ("serve", "--https=443", "off")
+
+#: Cửa sổ đang đóng: lệnh bật đang chạy dở phải dừng trước khi chia sẻ.
+_DANG_DONG = threading.Event()
+
 TS_CHUA_CAI = "Chưa cài Tailscale, hoặc lệnh `tailscale` không có trong PATH."
 TS_CHUA_MO = "Tailscale chưa mở — hãy mở app Tailscale rồi bật lại."
 TS_CHUA_DANG_NHAP = "Tailscale chưa đăng nhập — mở app Tailscale để đăng nhập."
@@ -268,12 +276,16 @@ def _up():
 
 def tailscale_on(conn, _p):
     try:
+        if _DANG_DONG.is_set():
+            return {"error": "Product Planner đang đóng."}
         state, _, _ = _trang_thai()
         if state in ("NeedsLogin", "NeedsMachineAuth"):
             # `tailscale up` lúc này TREO chờ đăng nhập — không được gọi.
             return {"error": TS_CHUA_DANG_NHAP}
         if state != "Running":
             _up()
+        if _DANG_DONG.is_set():
+            return {"error": "Product Planner đang đóng."}
         try:
             code, out, err = _goi(("serve", "--bg", str(CONG)), 20)
         except subprocess.TimeoutExpired as e:
@@ -297,7 +309,13 @@ def tailscale_on(conn, _p):
 
 def tailscale_off(conn, _p):
     try:
-        _goi(("serve", "reset"), 10)
+        _, _, chia_se = _trang_thai()
+        if chia_se:
+            code, out, err = _goi(_GO_CHIA_SE, 10)
+            if code != 0:
+                # Gỡ hỏng mà vẫn ngắt thì lần sau bật Tailscale ở khay, tool tự
+                # bị chia sẻ lại mà không ai bấm công tắc.
+                return {"error": f"Không gỡ được chia sẻ: {(err or out).strip()}"}
         code, out, err = _goi(("down",), 10)
         if code != 0:
             return {"error": f"Không ngắt được Tailscale: {(err or out).strip()}"}
@@ -310,11 +328,15 @@ def tailscale_off(conn, _p):
 
 def tailscale_close():
     """Cho desktop.py gọi sau khi cửa sổ đóng: đang chia sẻ thì gỡ + ngắt.
-    Đang thoát — mọi lỗi nuốt im, không được làm hỏng hay treo việc thoát."""
+    Đang thoát — mọi lỗi nuốt im, không được làm hỏng hay treo việc thoát.
+    Bật cờ _DANG_DONG để một lệnh bật đang chạy dở dừng trước khi chia sẻ;
+    desktop.py gọi hàm này cả trước lẫn sau server.stop() để bắt nốt trường
+    hợp lệnh đó đã kịp chia sẻ."""
+    _DANG_DONG.set()
     try:
         state, _, chia_se = _trang_thai(timeout=5)
         if state == "Running" and chia_se:
-            _goi(("serve", "reset"), 5)
+            _goi(_GO_CHIA_SE, 5)
             _goi(("down",), 5)
     except Exception:                                         # noqa: BLE001
         pass

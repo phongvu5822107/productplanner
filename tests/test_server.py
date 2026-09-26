@@ -130,7 +130,9 @@ class TestTailscaleChiTaiMay(unittest.TestCase):
             api, "tailscale_status", lambda c, p: {"on": False, "url": None, "problem": None})
         self.gia.start()
         # ROUTES giữ tham chiếu hàm cũ — vá luôn trong bảng.
-        self.gia2 = mock.patch.dict(api.ROUTES, {"tailscale_status": api.tailscale_status})
+        ok = lambda c, p: {"on": False}  # noqa: E731
+        self.gia2 = mock.patch.dict(api.ROUTES, {"tailscale_status": api.tailscale_status,
+                                                 "tailscale_on": ok, "tailscale_off": ok})
         self.gia2.start()
 
     def tearDown(self):
@@ -154,6 +156,35 @@ class TestTailscaleChiTaiMay(unittest.TestCase):
             with self.assertRaises(urllib.error.HTTPError) as ctx:
                 self.post("tailscale_status", h)
             self.assertEqual(ctx.exception.code, 403, h)
+
+    def test_ca_ba_route_deu_chan(self):
+        for r in ("tailscale_status", "tailscale_on", "tailscale_off"):
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                self.post(r, {"X-Forwarded-For": "100.64.0.2"})
+            self.assertEqual(ctx.exception.code, 403, r)
+
+    def test_host_la_hoac_forwarded_host_thi_403(self):
+        """`tailscale serve` giữ Host ts.net và gắn X-Forwarded-Host — chặn cả
+        khi bản Tailscale cũ không gắn header danh tính hay XFF."""
+        for h in ({"Host": "may-nha.tail1234.ts.net"},
+                  {"X-Forwarded-Host": "may-nha.tail1234.ts.net"}):
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                self.post("tailscale_on", h)
+            self.assertEqual(ctx.exception.code, 403, h)
+
+    def test_trang_web_la_khong_bat_duoc_tu_xa(self):
+        """CSRF: một trang web bất kỳ trong trình duyệt thường gửi POST
+        "simple" (text/plain, không preflight) tới 127.0.0.1 để bật chia sẻ."""
+        for h in ({"Origin": "https://trang-la.example"},
+                  {"Content-Type": "text/plain"}):
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                self.post("tailscale_on", h)
+            self.assertEqual(ctx.exception.code, 403, h)
+
+    def test_cua_so_app_van_bat_duoc(self):
+        for origin in (f"http://127.0.0.1:{self.port}", "http://localhost:5173"):
+            r = self.post("tailscale_on", {"Origin": origin})
+            self.assertEqual(r.status, 200, origin)
 
     def test_route_thuong_qua_serve_van_chay(self):
         r = self.post("meta", {"Tailscale-User-Login": "phong@example.com"})
