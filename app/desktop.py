@@ -9,7 +9,7 @@ Vòng đời:
     server.build() ──OSError──▶ probe lần nữa (hai lần mở cùng lúc)
         │
         ▼
-    tạo cửa sổ ──▶ webview.start() ──(đóng)──▶ ghi ui.window ──▶ server.stop() ──▶ thoát 0
+    tạo cửa sổ ──▶ webview.start() ──(đóng)──▶ ghi ui.window ──▶ ngắt Tailscale ──▶ server.stop() ──▶ thoát 0
 
 `closing` chạy trên luồng giao diện WinForms nên chỉ CHỤP hình học cửa sổ
 vào bộ nhớ: không lấy _LOCK, không chạm DB — một request đang giữ Lock sẽ
@@ -30,7 +30,7 @@ import threading
 import urllib.error
 import urllib.request
 
-from . import server, ui_settings
+from . import api, server, ui_settings
 
 DEFAULT_SIZE = (1600, 900)
 _HINH = ("x", "y", "width", "height")
@@ -363,7 +363,8 @@ def _open_window(url, geometry, debug):
 
 
 def main(debug=False, *, port=server.PORT, db_path=None,
-         open_window=_open_window, notify=notify, import_webview=_import_webview):
+         open_window=_open_window, notify=notify, import_webview=_import_webview,
+         tailscale_close=api.tailscale_close):
     """Mã thoát: 0 = xong hoặc đã chuyển sang cửa sổ đang mở; 2 = không mở được."""
     title = "Product Planner"
 
@@ -411,5 +412,11 @@ def main(debug=False, *, port=server.PORT, db_path=None,
         server.stop(httpd)
         return 2
 
+    # Đóng cửa sổ là ngắt truy cập từ xa (công tắc Tailscale). Làm TRƯỚC khi
+    # tắt server, và không bao giờ để nó làm hỏng việc thoát.
+    try:
+        tailscale_close()
+    except Exception:                                         # noqa: BLE001
+        pass
     server.stop(httpd)
     return 0

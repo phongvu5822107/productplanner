@@ -546,9 +546,33 @@ class TestMain(unittest.TestCase):
         opts = dict(port=self.port, db_path=self.tmp / "t.db",
                     open_window=lambda url, geo, debug: self.calls.append(("open", url, geo, debug)),
                     notify=lambda t, x: (self.calls.append(("notify", t)), setattr(self, "text", x)),
-                    import_webview=lambda: True)
+                    import_webview=lambda: True,
+                    tailscale_close=lambda: self.calls.append(("ts_close",)))
         opts.update(over)
         return desktop.main(**opts)
+
+    def test_dong_cua_so_thi_ngat_tailscale_truoc_khi_tat_server(self):
+        """Đóng cửa sổ là ngắt truy cập từ xa. Ngắt TRƯỚC khi tắt server: tắt
+        server trước thì trong khoảnh khắc đó link vẫn mở mà trỏ vào hư không."""
+        thu_tu = []
+        that = desktop.server.stop
+        def stop(h):
+            thu_tu.append("stop"); that(h)
+        with self.mock.patch.object(desktop.server, "stop", stop):
+            self.assertEqual(self._main(tailscale_close=lambda: thu_tu.append("ts")), 0)
+        self.assertEqual(thu_tu, ["ts", "stop"])
+
+    def test_ngat_tailscale_hong_van_thoat_binh_thuong(self):
+        def hong():
+            raise RuntimeError("tailscale boom")
+        self.assertEqual(self._main(tailscale_close=hong), 0)
+        self.assertEqual(desktop.probe(self.port, timeout=0.5), "free")
+
+    def test_mac_dinh_dung_ham_cua_api(self):
+        import inspect
+        from app import api
+        self.assertIs(inspect.signature(desktop.main).parameters["tailscale_close"].default,
+                      api.tailscale_close)
 
     def test_cong_trong_thi_mo_cua_so_va_tat_server_khi_dong(self):
         code = self._main()
