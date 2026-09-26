@@ -52,7 +52,7 @@
 .tsw__pt { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--err); }
 .tsw__pd { margin: 0 0 14px; font-size: 12.5px; line-height: 1.55; color: var(--tx-2);
   overflow-wrap: anywhere; }
-.tsw__pb { margin-left: auto; display: flex; }
+.tsw__pb { margin-left: auto; display: block; }
 
 @media (prefers-reduced-motion: reduce) {
   .tsw__track, .tsw__knob, .tsw__copy { transition: none; }

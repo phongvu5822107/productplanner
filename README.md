@@ -463,6 +463,55 @@ thay đổi đó không nằm trong bốn loại sự kiện ở trên — xem m
 
 ---
 
+## Truy cập từ xa (Tailscale)
+
+Công tắc **Từ xa** trên thanh trên cùng, cạnh nút đổi nền. Nó vừa là nút, vừa
+là đèn báo: trạng thái lấy từ Tailscale thật — dò mỗi 15 giây và mỗi lần cửa
+sổ được focus — nên tắt Tailscale ở khay thì công tắc cũng tắt theo.
+
+| Thao tác | Tool chạy ngầm (không hiện cửa sổ đen) | Kết quả |
+|---|---|---|
+| Bật | `tailscale status` → (đang ngắt) `tailscale up` → `tailscale serve --bg 8760` | Công tắc xanh, nút copy sáng |
+| Tắt | `tailscale serve reset` → `tailscale down` | Nút copy mờ, không bấm được |
+| Đóng cửa sổ | như Tắt, nếu đang chia sẻ | Không ai vào được nữa |
+
+Nút **copy** cạnh công tắc chép link dạng `https://<tên-máy>.<mạng>.ts.net`.
+Mở link đó trên điện thoại/máy khác **đã bật Tailscale cùng tài khoản**.
+
+**Popup "Tailscale không kết nối"** hiện khi bật mà không kết nối được, kèm lý
+do: Tailscale chưa mở, chưa đăng nhập, chưa cài (hoặc `tailscale` không có
+trong PATH), mạng chưa bật HTTPS cho Serve (kèm link bật). Nó cũng hiện khi
+công tắc **đang bật** mà lần dò thấy đã rơi xuống. Công tắc đang tắt thì không
+bao giờ popup — mở tool khi Tailscale chưa chạy không phải lỗi.
+
+Tool **không tự tìm hay tự mở** Tailscale: mở app Tailscale là việc của bạn.
+`tailscale up` báo phải nhắc lại các cờ đã đặt trong app (ví dụ Run unattended)
+thì tool chạy lại đúng dòng lệnh Tailscale gợi ý, một lần.
+
+**Chỉ trên máy chạy tool.** Mở tool qua link từ xa thì không có công tắc:
+`tailscale serve` gắn danh tính người dùng vào mọi request nó chuyển tiếp, và
+server từ chối ba lệnh Tailscale khi thấy nó (HTTP 403). Tắt công tắc từ điện
+thoại là tự cắt đường vào của mình. Ba lệnh này chạy ngoài khoá DB, nên một
+lệnh Tailscale vài giây không làm treo tra cứu.
+
+**Tắt là ngắt hẳn** (`tailscale down`): nếu bạn dùng Tailscale cho việc khác
+trên máy này, nó cũng ngắt theo.
+
+Chưa có (để sau): tải file xuất về điện thoại — bấm Xuất từ xa thì file vẫn
+nằm trong `outputs/` trên máy chạy tool; và chạy server không cần mở cửa sổ.
+
+### Thử lần đầu
+
+1. Máy chạy tool: mở app Tailscale, đăng nhập.
+2. Trang quản trị Tailscale → **DNS**: MagicDNS bật, bấm **Enable HTTPS**.
+3. Mở Product Planner → bật **Từ xa**. Popup thì làm theo lý do trong đó.
+4. Bấm copy, gửi link sang điện thoại (đã cài Tailscale, cùng tài khoản), mở
+   bằng trình duyệt — thử cả khi tắt wifi, dùng 5G.
+5. Tắt công tắc → link trên điện thoại không vào được nữa.
+6. Bật lại, rồi đóng cửa sổ tool → link cũng không vào được nữa.
+
+---
+
 ## Tồn kho
 
 Nguồn: ba cột `Miền Nam`, `Miền Bắc`, `Tổng tồn kho` (BR–BT) trong
@@ -906,7 +955,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**470 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**500 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -932,11 +981,12 @@ python -m unittest discover -s tests
 | `test_api.py` | 15 | Định tuyến JSON, và quét mã nguồn bảo vệ file `.xlsx` |
 | `test_search.py` | 17 | Tìm kiếm, lọc, dấu câu tách token, SKU đã rời bị loại |
 | `test_phuc_vu_build.py` | 14 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
-| `test_server.py` | 14 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ |
+| `test_server.py` | 18 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ, lệnh Tailscale chỉ tại máy |
+| `test_tailscale.py` | 23 | Công tắc Tailscale: mọi lý do lỗi, chạy lại cờ gợi ý, link bật HTTPS, tắt, ngắt khi đóng |
 | `test_ui_settings.py` | 30 | Khoá ui.*, kiểm tra hợp lệ, cột xuất file, đọc/ghi |
-| `test_desktop.py` | 54 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main() |
+| `test_desktop.py` | 57 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main(), ngắt Tailscale khi đóng |
 
-**179 test giao diện** chạy trên DOM giả lập:
+**186 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
