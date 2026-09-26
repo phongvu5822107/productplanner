@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
+import { StrictMode, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { useNarrow } from '@/services/useNarrow'
 import { useBackClose } from '@/services/useBackClose'
@@ -32,6 +32,27 @@ function Tam({ enabled = true }: { enabled?: boolean }) {
   )
 }
 
+const pop = (ppSheet?: number) => act(() => {
+  window.dispatchEvent(new PopStateEvent('popstate', { state: ppSheet ? { ppSheet } : null }))
+})
+const dau = () => (history.state as { ppSheet?: number } | null)?.ppSheet
+
+function Hai() {
+  const [a, setA] = useState(false)
+  const [b, setB] = useState(false)
+  useBackClose(a, () => setA(false))
+  useBackClose(b, () => setB(false))
+  return (
+    <>
+      <button onClick={() => setA(true)}>Mở A</button>
+      <button onClick={() => setB(true)}>Mở B</button>
+      <button onClick={() => { setA(false); setB(false) }}>Đóng cả hai</button>
+      {a && <div role="dialog" aria-label="A" />}
+      {b && <div role="dialog" aria-label="B" />}
+    </>
+  )
+}
+
 describe('useBackClose', () => {
   it('nút Back (popstate) đóng tấm thay vì rời trang', async () => {
     const user = userEvent.setup()
@@ -39,32 +60,68 @@ describe('useBackClose', () => {
     const truoc = history.length
     await user.click(screen.getByText('Mở'))
     expect(history.length).toBe(truoc + 1)
-    act(() => { window.dispatchEvent(new PopStateEvent('popstate', { state: null })) })
+    pop()
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('đóng bằng nút thì tự lùi mục history đã đẩy', async () => {
-    const back = vi.spyOn(history, 'back').mockImplementation(() => {})
+  it('đóng bằng nút thì tự lùi đúng một mục', async () => {
+    const go = vi.spyOn(history, 'go').mockImplementation(() => {})
     const user = userEvent.setup()
     render(<Tam />)
     await user.click(screen.getByText('Mở'))
     await user.click(screen.getByText('Đóng'))
-    expect(back).toHaveBeenCalledTimes(1)
+    expect(go).toHaveBeenCalledTimes(1)
+    expect(go).toHaveBeenCalledWith(-1)
   })
 
-  it('popstate do chính ta lùi (đóng rồi mở lại nhanh) không đóng oan tấm mới', async () => {
-    vi.spyOn(history, 'back').mockImplementation(() => {})
+  it('popstate do chính ta lùi (đóng rồi mở lại) không đóng oan tấm mới', async () => {
+    vi.spyOn(history, 'go').mockImplementation(() => {})
     const user = userEvent.setup()
     render(<Tam />)
     await user.click(screen.getByText('Mở'))
     await user.click(screen.getByText('Đóng'))
     await user.click(screen.getByText('Mở'))
-    // popstate của lần lùi ở trên về muộn — không phải người dùng bấm Back.
-    act(() => { window.dispatchEvent(new PopStateEvent('popstate', { state: null })) })
+    pop()                     // popstate của lần lùi ở trên về muộn
     expect(screen.getByRole('dialog')).toBeInTheDocument()
-    // Back thật kế tiếp thì đóng.
-    act(() => { window.dispatchEvent(new PopStateEvent('popstate', { state: null })) })
+    pop()                     // Back thật kế tiếp thì đóng
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('StrictMode (effect chạy đôi): dùng lại mục, không lùi, không mục mồ côi', async () => {
+    const go = vi.spyOn(history, 'go').mockImplementation(() => {})
+    const user = userEvent.setup()
+    render(<StrictMode><Tam /></StrictMode>)
+    const truoc = history.length
+    await user.click(screen.getByText('Mở'))
+    expect(history.length).toBe(truoc + 1)
+    expect(go).not.toHaveBeenCalled()
+    pop()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('hai tấm chồng: Back đóng tấm trên; Forward không đóng oan tấm dưới', async () => {
+    const user = userEvent.setup()
+    render(<Hai />)
+    await user.click(screen.getByText('Mở A'))
+    const a = dau()
+    await user.click(screen.getByText('Mở B'))
+    const b = dau()
+    pop(a)                    // Back: về mục của A
+    expect(screen.queryByRole('dialog', { name: 'B' })).toBeNull()
+    expect(screen.getByRole('dialog', { name: 'A' })).toBeInTheDocument()
+    pop(b)                    // Forward: về mục (mồ côi) của B
+    expect(screen.getByRole('dialog', { name: 'A' })).toBeInTheDocument()
+  })
+
+  it('hai tấm đóng trong cùng một lần: gom thành MỘT history.go(-2)', async () => {
+    const go = vi.spyOn(history, 'go').mockImplementation(() => {})
+    const user = userEvent.setup()
+    render(<Hai />)
+    await user.click(screen.getByText('Mở A'))
+    await user.click(screen.getByText('Mở B'))
+    await user.click(screen.getByText('Đóng cả hai'))
+    expect(go).toHaveBeenCalledTimes(1)
+    expect(go).toHaveBeenCalledWith(-2)
   })
 
   it('tắt (màn rộng) thì không đụng history', async () => {

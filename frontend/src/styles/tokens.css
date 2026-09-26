@@ -207,6 +207,20 @@
   --veil-2: rgba(7, 5, 12, .62);
 }
 
+/* Mặt ĐỤC bất kể thanh Trong suốt: card, popover chỉnh, tấm Lọc, lớp nổi.
+   Đặt `--panel-op: 1` ngay trên phần tử KHÔNG đủ: --panel-a/b đã được tính
+   (thay var) ở <html> rồi mới kế thừa xuống, nên con không đổi được giá trị
+   đó. Phải khai báo lại chính --panel-a/b ở đây. Cùng số với hai bảng trên —
+   test_giao_dien canh cho khỏi trôi. */
+:is(.card, .dial__pop, .fsheet, .isheet) {
+  --panel-a: rgb(244 241 248);
+  --panel-b: rgb(238 234 244);
+}
+[data-theme='dark'] :is(.card, .dial__pop, .fsheet, .isheet) {
+  --panel-a: rgb(24 19 39);
+  --panel-b: rgb(16 13 27);
+}
+
 @media (max-width: 1400px) { :root { --W: 630px; --P: 1550px; } }
 @media (max-width: 1180px) { :root { --W: 540px; --P: 1350px; } }
 @media (max-height: 820px)  { :root { --H: 480px; } }

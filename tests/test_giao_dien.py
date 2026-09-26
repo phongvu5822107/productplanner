@@ -204,8 +204,12 @@ class TestTrongXoay(unittest.TestCase):
         """
         tokens = read(SRC / "styles" / "tokens.css")
         self.assertIn("--panel-op:", tokens, "thiếu mặc định --panel-op")
+        # Chỉ hai bảng màu gốc; khối "mặt đục" (card, popover…) cố ý bỏ qua
+        # --panel-op — xem test_mat_duc_that_su_duc_va_cung_mau_panel.
+        bang = "".join(tokens[tokens.index(k):tokens.index("}", tokens.index(k))]
+                       for k in (":root {", "[data-theme='dark'] {"))
         for var in ("--panel-a:", "--panel-b:"):
-            for line in tokens.splitlines():
+            for line in bang.splitlines():
                 if line.strip().startswith(var):
                     self.assertIn("var(--panel-op)", line,
                                   f"{var} không đi qua --panel-op")
@@ -216,6 +220,28 @@ class TestTrongXoay(unittest.TestCase):
         css = read(SRC / "cockpit" / "sizedial.css")
         block = css[css.index(".dial__pop {"):css.index("}", css.index(".dial__pop {"))]
         self.assertIn("--panel-op: 1", block)
+
+    def test_mat_duc_that_su_duc_va_cung_mau_panel(self):
+        """Card/popover/tấm Lọc/lớp nổi phải đục ở mọi mức Trong suốt. Biến
+        --panel-a/b được thay var ở <html> rồi mới kế thừa, nên ghim
+        `--panel-op: 1` trên phần tử con không có tác dụng (đo thật: card vẫn
+        alpha .3). tokens.css khai báo lại --panel-a/b cho các mặt này — số
+        phải trùng với bảng màu của từng bản nền và không đi qua --panel-op."""
+        t = re.sub(r"/\*.*?\*/", "", read(SRC / "styles" / "tokens.css"), flags=re.S)
+
+        def rgb(block, name):
+            m = re.search(name + r":\s*rgb\(\s*(\d+\s+\d+\s+\d+)", block)
+            self.assertIsNotNone(m, name)
+            return m.group(1).split()
+
+        for goc, duc in ((":root {", ":is(.card, .dial__pop, .fsheet, .isheet) {"),
+                         ("[data-theme='dark'] {",
+                          "[data-theme='dark'] :is(.card, .dial__pop, .fsheet, .isheet) {")):
+            g = t[t.index(goc):t.index("}", t.index(goc))]
+            d = t[t.index(duc):t.index("}", t.index(duc))]
+            self.assertNotIn("--panel-op", d)
+            for name in ("--panel-a", "--panel-b"):
+                self.assertEqual(rgb(d, name), rgb(g, name), f"{duc} {name}")
 
     def test_asset_nen_nam_trong_git_va_khong_phinh(self):
         """Trần dung lượng cho hai file nền.

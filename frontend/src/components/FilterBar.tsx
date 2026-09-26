@@ -51,8 +51,16 @@ export function FilterBar(props: Props) {
   const [open, setOpen] = useState(false)
   const btn = useRef<HTMLButtonElement>(null)
   const sheet = useRef<HTMLDivElement>(null)
-  const close = () => { setOpen(false); btn.current?.focus() }
-  useBackClose(open, () => setOpen(false), narrow)
+  const close = () => setOpen(false)
+  useBackClose(open, close, narrow)
+
+  // Đóng bằng cách nào cũng vậy (Xong, chạm nền, Esc, Back): trả focus về nút
+  // Lọc — không để focus rơi về <body>.
+  const daMo = useRef(false)
+  useEffect(() => {
+    if (open) { daMo.current = true; return }
+    if (daMo.current) { daMo.current = false; btn.current?.focus() }
+  }, [open])
 
   // Nới cửa sổ qua 700px khi tấm đang mở: tấm biến mất, hàng lọc hiện lại.
   useEffect(() => { if (!narrow) setOpen(false) }, [narrow])

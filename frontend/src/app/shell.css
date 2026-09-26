@@ -109,6 +109,14 @@
   border-color: var(--sakura); background: var(--sakura-dim); color: var(--sakura);
 }
 
+/* viewport-fit=cover (index.html) cho phép vẽ tràn dưới tai thỏ ở MỌI bề
+   ngang — iPhone xoay ngang rộng hơn 700px nên vẫn là bố cục máy tính. Chừa
+   hai mép ở đây; trên máy tính env() = 0, đệm y như cũ. */
+.top {
+  padding-left: max(22px, env(safe-area-inset-left));
+  padding-right: max(22px, env(safe-area-inset-right));
+}
+
 /* ── Chế độ hẹp (điện thoại). Cùng điểm ngắt với useNarrow(). ── */
 @media (max-width: 700px) {
   /* Hai hàng: logo + nút ở hàng 1, ô tìm kiếm rộng hết màn ở hàng 2 (order).
@@ -127,8 +135,8 @@
   .top .btn { height: 44px; }
   .top .btn--sq { width: 44px; }
   /* Clone chỉ còn icon; tên nút nằm trong aria-label. */
-  .btn--clone { width: 44px; padding: 0; }
-  .btn--clone .btn__t { display: none; }
+  .top .btn--clone { width: 44px; padding: 0; }
+  .top .btn--clone .btn__t { display: none; }
 
   /* Dưới 16px iPhone tự phóng to trang khi gõ vào ô. */
   .search input, .search--multi textarea { font-size: 16px; }

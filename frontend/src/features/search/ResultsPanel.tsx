@@ -105,7 +105,7 @@ export function ResultsPanel({
                     sub={(p.product_name as string) || (p.series as string)}
                     value={price ? num(price) : 'chưa có giá'}
                     tone={price ? 'plain' : 'warn'}
-                    ticked={tick.picked.has(p.sku_id)}
+                    ticked={!narrow && tick.picked.has(p.sku_id)}
                     onTick={narrow ? undefined : () => tick.toggle(p.sku_id)}
                     onClick={() => onOpen(p.sku_id)}
                   />

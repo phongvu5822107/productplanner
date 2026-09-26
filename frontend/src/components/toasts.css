@@ -1,5 +1,6 @@
 .toasts {
-  position: fixed; right: 18px; bottom: 18px; z-index: 400;
+  position: fixed; z-index: 400;
+  right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom));
   display: flex; flex-direction: column; gap: 9px;
   max-width: min(400px, calc(100vw - 36px)); pointer-events: none;
 }

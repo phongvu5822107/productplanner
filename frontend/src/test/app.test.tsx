@@ -1762,6 +1762,8 @@ describe('Điện thoại: tấm Lọc', () => {
     expect(screen.getByRole('dialog', { name: 'Bộ lọc' })).toBeInTheDocument()
     act(() => { window.dispatchEvent(new PopStateEvent('popstate', { state: null })) })
     expect(screen.queryByRole('dialog', { name: 'Bộ lọc' })).toBeNull()
+    // Focus về lại nút Lọc, không rơi về <body>.
+    expect(within(panel(/Tồn kho/)).getByRole('button', { name: /^Lọc/ })).toHaveFocus()
   })
 
   it('màn rộng vẫn là hàng sáu ô trong panel, không có nút Lọc', async () => {

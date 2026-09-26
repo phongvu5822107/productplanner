@@ -244,6 +244,14 @@
 .panel__top { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .panel__top .panel__sub { margin-right: auto; }
 
+/* Chừa thanh home / góc bo khi viewport-fit=cover (xem shell.css). Trên máy
+   tính env() = 0 nên đệm y như khối gốc. */
+.drum__foot {
+  padding-left: max(14px, env(safe-area-inset-left));
+  padding-right: max(14px, env(safe-area-inset-right));
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
 /* -------------------------------------------------------------------------
    Chế độ hẹp (điện thoại) — cùng điểm ngắt với useNarrow().
    -------------------------------------------------------------------------
