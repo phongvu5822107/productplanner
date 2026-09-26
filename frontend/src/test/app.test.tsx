@@ -1724,3 +1724,50 @@ describe('Điện thoại: chế độ phẳng (≤ 700px)', () => {
     expect(blown()).toBe(true)
   })
 })
+
+describe('Điện thoại: tấm Lọc', () => {
+  it('panel chỉ còn nút "Lọc"; mở ra tấm có đủ sáu ô, một cột', async () => {
+    setNarrow(true)
+    const user = await boot()
+    await user.click(nav(/^Kết quả/))
+    const p = panel(/Kết quả/)
+    expect(within(p).queryByLabelText('Lọc theo hãng')).toBeNull()
+    await user.click(within(p).getByRole('button', { name: /^Lọc$/ }))
+    const tam = screen.getByRole('dialog', { name: 'Bộ lọc' })
+    expect(within(tam).getAllByRole('combobox')).toHaveLength(6)
+  })
+
+  it('đếm n bộ lọc đang bật (không tính Sắp) và lọc thật sự gửi lên API', async () => {
+    setNarrow(true)
+    const user = await boot()
+    await user.click(nav(/^Kết quả/))
+    await user.click(within(panel(/Kết quả/)).getByRole('button', { name: /^Lọc/ }))
+    const tam = screen.getByRole('dialog', { name: 'Bộ lọc' })
+    await user.selectOptions(within(tam).getByLabelText('Lọc theo hãng'), 'Tengen')
+    await user.selectOptions(within(tam).getByLabelText('Sắp xếp'), 'model|desc')
+    await user.click(within(tam).getByRole('button', { name: 'Xong' }))
+    expect(screen.queryByRole('dialog', { name: 'Bộ lọc' })).toBeNull()
+    expect(within(panel(/Kết quả/)).getByRole('button', { name: 'Lọc · 1' })).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Tra cứu'), 'MV')
+    await waitFor(() =>
+      expect((srv.last('search')?.filters as Record<string, string>).brand).toBe('Tengen'))
+  })
+
+  it('nút Back của điện thoại đóng tấm Lọc', async () => {
+    setNarrow(true)
+    const user = await boot()
+    await user.click(nav(/^Tồn kho/))
+    await user.click(within(panel(/Tồn kho/)).getByRole('button', { name: /^Lọc/ }))
+    expect(screen.getByRole('dialog', { name: 'Bộ lọc' })).toBeInTheDocument()
+    act(() => { window.dispatchEvent(new PopStateEvent('popstate', { state: null })) })
+    expect(screen.queryByRole('dialog', { name: 'Bộ lọc' })).toBeNull()
+  })
+
+  it('màn rộng vẫn là hàng sáu ô trong panel, không có nút Lọc', async () => {
+    const user = await boot()
+    await user.click(nav(/^Kết quả/))
+    expect(fl(/Kết quả/, 'Lọc theo hãng')).toBeInTheDocument()
+    expect(within(panel(/Kết quả/)).queryByRole('button', { name: /^Lọc/ })).toBeNull()
+  })
+})

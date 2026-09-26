@@ -9,7 +9,12 @@
  *  Kết quả sắp theo giá, Tồn kho sắp theo lượng tồn — nên khoá sắp xếp là
  *  tham số, không phải hằng số trong file này.
  */
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { Funnel } from '@phosphor-icons/react'
 import { useApp } from '@/app/store'
+import { useBackClose } from '@/services/useBackClose'
+import { useNarrow } from '@/services/useNarrow'
 import type { SearchFilters, SortDir } from '@/services/types'
 import './filterbar.css'
 
@@ -20,6 +25,11 @@ export const MISSING_KEYS =
 
 /** Khoá sắp xếp của khung Kết quả. */
 export const SEARCH_SORT = ['model', 'list_price', 'fob_usd', 'price_dealer', 'brand']
+
+/** Bộ lọc đang bật (không tính Sắp — sắp xếp không thu hẹp kết quả). */
+export function activeCount(f: SearchFilters): number {
+  return [f.brand, f.category, f.series, f.status, f.missing].filter(Boolean).length
+}
 
 export interface SortOpt { key: string; label: string }
 
@@ -34,7 +44,56 @@ interface Props {
   sortKeys: (string | SortOpt)[]
 }
 
-export function FilterBar({
+/** Màn hẹp: sáu ô chiếm ~¼ màn điện thoại, nên gom sau nút "Lọc · n" và mở
+ *  thành tấm trượt từ dưới lên. Cùng một bộ ô (`Fields`), chỉ khác vỏ. */
+export function FilterBar(props: Props) {
+  const narrow = useNarrow()
+  const [open, setOpen] = useState(false)
+  const btn = useRef<HTMLButtonElement>(null)
+  const sheet = useRef<HTMLDivElement>(null)
+  const close = () => { setOpen(false); btn.current?.focus() }
+  useBackClose(open, () => setOpen(false), narrow)
+
+  // Nới cửa sổ qua 700px khi tấm đang mở: tấm biến mất, hàng lọc hiện lại.
+  useEffect(() => { if (!narrow) setOpen(false) }, [narrow])
+  useEffect(() => {
+    if (!open) return
+    sheet.current?.focus()
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') { e.stopPropagation(); setOpen(false) }
+    }
+    document.addEventListener('keydown', onKey, true)
+    return () => document.removeEventListener('keydown', onKey, true)
+  }, [open])
+
+  if (!narrow) return <div className="filters"><Fields {...props} /></div>
+  const n = activeCount(props.filters)
+  return (
+    <>
+      <button ref={btn} type="button" className={`fbtn ${n ? 'is-on' : ''}`}
+              onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}>
+        <Funnel size={14} aria-hidden="true" />
+        {n ? `Lọc · ${n}` : 'Lọc'}
+      </button>
+      {open && createPortal(
+        <div className="fsheet__scrim" role="presentation"
+             onClick={(e) => { if (e.target === e.currentTarget) close() }}>
+          <div ref={sheet} className="fsheet" role="dialog" aria-modal="true"
+               aria-label="Bộ lọc" tabIndex={-1}>
+            <div className="fsheet__hd">
+              <span>Bộ lọc{n ? ` · ${n}` : ''}</span>
+              <button type="button" className="fsheet__ok" onClick={close}>Xong</button>
+            </div>
+            <div className="filters filters--sheet"><Fields {...props} /></div>
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
+  )
+}
+
+function Fields({
   filters, onPatch, order, direction, onSort, sortKeys,
 }: Props) {
   const { meta, facets } = useApp()
@@ -44,7 +103,7 @@ export function FilterBar({
     typeof k === 'string' ? { key: k, label: label(k) } : k)
 
   return (
-    <div className="filters">
+    <>
       <select className="fsel" aria-label="Lọc theo hãng"
               value={filters.brand ?? ''} onChange={(e) => onPatch({ brand: e.target.value })}>
         <option value="">Mọi hãng</option>
@@ -94,6 +153,6 @@ export function FilterBar({
           <option key={`${o.key}|desc`} value={`${o.key}|desc`}>Sắp: {o.label} giảm</option>,
         ])}
       </select>
-    </div>
+    </>
   )
 }
