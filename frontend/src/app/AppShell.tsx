@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import {
   ArrowsClockwise, ListBullets, MagnifyingGlass, Moon, Sun, X,
 } from '@phosphor-icons/react'
+import { TailscaleSwitch } from '@/components/TailscaleSwitch'
 import { useApp } from './store'
 import './shell.css'
 
@@ -106,6 +107,8 @@ export function AppShell({
           >
             {multi ? <MagnifyingGlass size={15} /> : <ListBullets size={15} />}
           </button>
+
+          <TailscaleSwitch />
 
           <button
             type="button" className="btn btn--sq"

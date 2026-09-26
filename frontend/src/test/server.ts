@@ -12,7 +12,9 @@ export interface FakeServer {
   calls: { name: string; payload: Record<string, unknown> }[]
   last: (name: string) => Record<string, unknown> | undefined
   names: () => string[]
-  fail: (name: string, message: string) => void
+  fail: (name: string, message: string, status?: number) => void
+  /** Trạng thái Tailscale giả: `on` hiện tại và link. */
+  tailscale: { on: boolean; url: string; problem: string | null }
   setProducts: (list: Product[]) => void
   cloneResult: (status: string, extra?: Record<string, unknown>) => void
   setUiSettings: (v: Record<string, unknown>) => void
@@ -27,7 +29,8 @@ export interface FakeServer {
 
 export function installServer(): FakeServer {
   const calls: FakeServer['calls'] = []
-  const failures = new Map<string, string>()
+  const failures = new Map<string, { message: string; status: number }>()
+  const tailscale = { on: false, url: 'https://may-nha.tail1234.ts.net', problem: null as string | null }
   let items = [...fx.products]
   let clone: Record<string, unknown> = { status: 'OK', run_id: 5 }
   let ui: Record<string, unknown> = {}
@@ -158,6 +161,10 @@ export function installServer(): FakeServer {
     },
     open_export: () => ({ ok: true }),
     ui_settings: () => ({ values: ui }),
+    tailscale_status: () => ({ on: tailscale.on, url: tailscale.on ? tailscale.url : null,
+                               problem: tailscale.on ? null : tailscale.problem }),
+    tailscale_on: () => { tailscale.on = true; return { on: true, url: tailscale.url } },
+    tailscale_off: () => { tailscale.on = false; return { on: false } },
     ui_settings_set: (p) => ({ values: (p.values as Record<string, unknown>) ?? {} }),
   }
 
@@ -166,7 +173,7 @@ export function installServer(): FakeServer {
     const payload = init?.body ? JSON.parse(String(init.body)) : {}
     calls.push({ name, payload })
     const fail = failures.get(name)
-    if (fail) return new Response(JSON.stringify({ error: fail }), { status: 500 })
+    if (fail) return new Response(JSON.stringify({ error: fail.message }), { status: fail.status })
     const cham = slows.find((s) => s.name === name && s.when(payload))
     if (cham) await new Promise((r) => setTimeout(r, cham.ms))
     const fn = H[name]
@@ -178,7 +185,8 @@ export function installServer(): FakeServer {
     calls,
     last: (n) => [...calls].reverse().find((c) => c.name === n)?.payload,
     names: () => calls.map((c) => c.name),
-    fail: (n, m) => failures.set(n, m),
+    fail: (n, m, status = 500) => { failures.set(n, { message: m, status }) },
+    tailscale,
     setProducts: (l) => { items = [...l] },
     cloneResult: (s, extra) => { clone = { status: s, ...extra } },
     setUiSettings: (v) => { ui = { ...v } },

@@ -1553,3 +1553,84 @@ describe('Biểu đồ Trạng thái: màu, tên đọc được, và các lỗi
     expect(done).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('Công tắc Tailscale', () => {
+  const sw = () => screen.getByRole('switch', { name: /Truy cập từ xa/ })
+  const copy = () => screen.getByRole('button', { name: /Copy link truy cập từ xa/ })
+
+  function clipboard() {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    return writeText
+  }
+
+  it('mặc định tắt, nút copy mờ không bấm được', async () => {
+    await boot()
+    expect(await screen.findByRole('switch', { name: /Truy cập từ xa/ }))
+      .toHaveAttribute('aria-checked', 'false')
+    expect(copy()).toBeDisabled()
+  })
+
+  it('bật: gọi tailscale_on, công tắc bật, copy ra đúng link', async () => {
+    const user = await boot()
+    // Sau boot: userEvent.setup() tự gắn clipboard giả của nó lên navigator.
+    const writeText = clipboard()
+    await user.click(await screen.findByRole('switch', { name: /Truy cập từ xa/ }))
+    await waitFor(() => expect(sw()).toHaveAttribute('aria-checked', 'true'))
+    expect(srv.names()).toContain('tailscale_on')
+    expect(copy()).toBeEnabled()
+    await user.click(copy())
+    expect(writeText).toHaveBeenCalledWith('https://may-nha.tail1234.ts.net')
+    expect(await screen.findByText('Đã copy link')).toBeInTheDocument()
+  })
+
+  it('bật lỗi: popup "Tailscale không kết nối" kèm lý do, công tắc về tắt', async () => {
+    srv.fail('tailscale_on', 'Tailscale chưa mở — hãy mở app Tailscale rồi bật lại.', 400)
+    const user = await boot()
+    await user.click(await screen.findByRole('switch', { name: /Truy cập từ xa/ }))
+    const pop = await screen.findByRole('alertdialog', { name: 'Tailscale không kết nối' })
+    expect(within(pop).getByText(/Tailscale chưa mở/)).toBeInTheDocument()
+    expect(sw()).toHaveAttribute('aria-checked', 'false')
+    expect(copy()).toBeDisabled()
+    await user.click(within(pop).getByRole('button', { name: 'Đóng' }))
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+
+  it('tắt: gọi tailscale_off, nút copy mờ lại', async () => {
+    srv.tailscale.on = true
+    const user = await boot()
+    await waitFor(() => expect(sw()).toHaveAttribute('aria-checked', 'true'))
+    await user.click(sw())
+    await waitFor(() => expect(sw()).toHaveAttribute('aria-checked', 'false'))
+    expect(srv.names()).toContain('tailscale_off')
+    expect(copy()).toBeDisabled()
+  })
+
+  it('xem từ xa (403) thì không có công tắc', async () => {
+    srv.fail('tailscale_status', 'Chỉ dùng được trên máy chạy tool.', 403)
+    await boot()
+    await waitFor(() => expect(srv.names()).toContain('tailscale_status'))
+    await waitFor(() => expect(screen.queryByRole('switch', { name: /Truy cập từ xa/ })).toBeNull())
+  })
+
+  it('đang bật mà lần dò thấy đã rơi xuống thì tắt công tắc và popup', async () => {
+    srv.tailscale.on = true
+    await boot()
+    await waitFor(() => expect(sw()).toHaveAttribute('aria-checked', 'true'))
+    srv.tailscale.on = false
+    srv.tailscale.problem = 'Tailscale chưa mở — hãy mở app Tailscale rồi bật lại.'
+    fireEvent(window, new Event('focus'))
+    const pop = await screen.findByRole('alertdialog', { name: 'Tailscale không kết nối' })
+    expect(within(pop).getByText(/Tailscale chưa mở/)).toBeInTheDocument()
+    expect(sw()).toHaveAttribute('aria-checked', 'false')
+  })
+
+  it('đang tắt thì lần dò không bao giờ popup, kể cả Tailscale chưa mở', async () => {
+    srv.tailscale.problem = 'Tailscale chưa mở — hãy mở app Tailscale rồi bật lại.'
+    await boot()
+    await waitFor(() => expect(srv.names()).toContain('tailscale_status'))
+    fireEvent(window, new Event('focus'))
+    await new Promise((r) => setTimeout(r, 100))
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+})

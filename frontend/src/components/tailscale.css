@@ -1,0 +1,59 @@
+/* Công tắc "Truy cập từ xa". Cùng chiều cao 36px với các nút trên thanh. */
+.tsw {
+  flex: none; display: inline-flex; align-items: center; gap: 2px;
+  height: 36px; padding: 0 3px 0 4px;
+  border: 1px solid var(--line-2); border-radius: var(--r);
+  background: var(--glass);
+}
+.tsw__sw {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 28px; padding: 0 8px 0 6px; border: 0; border-radius: 7px;
+  background: none; color: var(--tx-2); font: inherit; font-size: 12px;
+  cursor: pointer; white-space: nowrap;
+}
+.tsw__sw:hover:not(:disabled) { background: var(--raise-2); }
+.tsw__sw:disabled { cursor: progress; }
+.tsw__sw:focus-visible, .tsw__copy:focus-visible { outline: 2px solid var(--sakura); outline-offset: 1px; }
+.tsw__track {
+  position: relative; width: 30px; height: 17px; border-radius: 9px;
+  background: var(--line-3); transition: background .18s var(--ease);
+}
+.tsw__knob {
+  position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%;
+  background: var(--raise); box-shadow: 0 1px 2px rgb(0 0 0 / .25);
+  transition: transform .18s var(--ease);
+}
+.tsw.is-on .tsw__track { background: var(--ok); }
+.tsw.is-on .tsw__knob { transform: translateX(13px); }
+.tsw.is-on .tsw__lbl { color: var(--tx); }
+.tsw.is-busy .tsw__track { opacity: .6; }
+
+/* Nút copy: TỐI và không bấm được khi công tắc tắt, SÁNG khi bật. */
+.tsw__copy {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border: 0; border-radius: 7px;
+  background: none; color: var(--tx-3); opacity: .35; cursor: not-allowed;
+  transition: opacity .18s var(--ease), color .18s var(--ease), background .18s var(--ease);
+}
+.tsw.is-on .tsw__copy:not(:disabled) { opacity: 1; color: var(--ok); cursor: pointer; }
+.tsw.is-on .tsw__copy:not(:disabled):hover { background: var(--raise-2); }
+
+/* Popup lỗi. */
+.tsw__scrim {
+  position: fixed; inset: 0; z-index: 60;
+  display: grid; place-items: center; padding: 16px;
+  background: rgb(25 20 32 / .32);
+}
+[data-theme='dark'] .tsw__scrim { background: rgb(7 5 12 / .58); }
+.tsw__pop {
+  width: min(420px, 100%); padding: 18px 18px 14px; border-radius: var(--r-lg);
+  background: var(--raise); border: 1px solid var(--line-2); box-shadow: var(--shadow);
+}
+.tsw__pt { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--err); }
+.tsw__pd { margin: 0 0 14px; font-size: 12.5px; line-height: 1.55; color: var(--tx-2);
+  overflow-wrap: anywhere; }
+.tsw__pb { margin-left: auto; display: flex; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tsw__track, .tsw__knob, .tsw__copy { transition: none; }
+}

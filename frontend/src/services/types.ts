@@ -259,3 +259,7 @@ export type Theme = 'dark' | 'light'
 
 /** Setting giao diện lưu phía server, khoá `ui.*`. Giá trị do storage.ts hiểu. */
 export type UiSettings = Record<string, unknown>
+
+/** Công tắc "Truy cập từ xa". on = Tailscale đang chạy VÀ đang chia sẻ cổng
+ *  của tool; url chỉ có khi on. problem = vì sao đang tắt, nếu biết. */
+export interface TailscaleState { on: boolean; url: string | null; problem?: string | null }

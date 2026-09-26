@@ -7,7 +7,7 @@
 import type {
   CloneResult, Duplicates, ExportResult, Facets, Meta, MissingPage, Overview, Product,
   LookupResult, RunDetail, Run, SearchFilters, SearchResult, SortDir, Status, Change, UiSettings,
-  StockList, StockOrder, StockChange,
+  StockList, StockOrder, StockChange, TailscaleState,
 } from './types'
 
 export class ApiError extends Error {
@@ -90,4 +90,9 @@ export const api = {
   uiSettings: () => post<{ values: UiSettings }>('ui_settings'),
   uiSettingsSet: (values: UiSettings) =>
     post<{ values: UiSettings }>('ui_settings_set', { values }),
+
+  // Chỉ dùng được trên máy chạy tool: xem từ xa thì server trả 403.
+  tailscaleStatus: () => post<TailscaleState>('tailscale_status'),
+  tailscaleOn: () => post<TailscaleState>('tailscale_on'),
+  tailscaleOff: () => post<TailscaleState>('tailscale_off'),
 }
