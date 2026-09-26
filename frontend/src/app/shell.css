@@ -111,6 +111,25 @@
 
 /* ── Chế độ hẹp (điện thoại). Cùng điểm ngắt với useNarrow(). ── */
 @media (max-width: 700px) {
+  /* Hai hàng: logo + nút ở hàng 1, ô tìm kiếm rộng hết màn ở hàng 2 (order).
+     Chừa tai thỏ/góc bo khi xoay ngang (viewport-fit=cover trong index.html). */
+  .top {
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+             8px max(10px, env(safe-area-inset-left));
+  }
+  .top__row { flex-wrap: wrap; gap: 8px; }
+  .mark { margin-right: auto; }
+  .search, .search--multi { order: 10; flex: 1 0 100%; }
+  .search:not(.search--multi) { height: 44px; }
+  .search kbd { display: none; }
+  .search__x { width: 32px; height: 32px; }
+  .search__go { height: 30px; }
+  .top .btn { height: 44px; }
+  .top .btn--sq { width: 44px; }
+  /* Clone chỉ còn icon; tên nút nằm trong aria-label. */
+  .btn--clone { width: 44px; padding: 0; }
+  .btn--clone .btn__t { display: none; }
+
   /* Dưới 16px iPhone tự phóng to trang khi gõ vào ô. */
   .search input, .search--multi textarea { font-size: 16px; }
 }

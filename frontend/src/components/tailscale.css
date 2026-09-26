@@ -57,3 +57,12 @@
 @media (prefers-reduced-motion: reduce) {
   .tsw__track, .tsw__knob, .tsw__copy { transition: none; }
 }
+
+/* Màn hẹp: bỏ chữ "Từ xa" (tên nằm ở aria-label của công tắc), cao 44px như
+   các nút khác trên thanh. Xem từ xa thì công tắc tự ẩn (403) như cũ. */
+@media (max-width: 700px) {
+  .tsw { height: 44px; }
+  .tsw__lbl { display: none; }
+  .tsw__sw { height: 36px; padding: 0 6px; }
+  .tsw__copy { width: 36px; height: 36px; }
+}

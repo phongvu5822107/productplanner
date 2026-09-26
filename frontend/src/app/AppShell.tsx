@@ -119,10 +119,11 @@ export function AppShell({
             {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
           </button>
 
-          <button type="button" className="btn btn--go" onClick={() => void cloneNow()}
-                  disabled={cloning}>
+          {/* aria-label giữ tên nút khi màn hẹp chỉ còn icon (chữ bị ẩn bằng CSS). */}
+          <button type="button" className="btn btn--go btn--clone" onClick={() => void cloneNow()}
+                  disabled={cloning} aria-label={cloning ? 'Đang clone…' : 'Clone ngay'}>
             <ArrowsClockwise size={14} weight="bold" className={cloning ? 'spin' : ''} />
-            {cloning ? 'Đang clone…' : 'Clone ngay'}
+            <span className="btn__t">{cloning ? 'Đang clone…' : 'Clone ngay'}</span>
           </button>
         </div>
 
