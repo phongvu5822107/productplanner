@@ -598,6 +598,16 @@ class TestCuaSoRieng(unittest.TestCase):
         req = read(ROOT / "requirements.txt")
         self.assertIn("openpyxl", req)
         self.assertRegex(req, r"pywebview>=6\.2")
+        self.assertIn("pystray", req)
+        self.assertIn("Pillow", req)
+
+    def test_chi_tray_import_pystray_va_pil(self):
+        # Import ở đầu module làm hỏng mọi test khi máy chưa cài hai gói này;
+        # tray.py import bên trong hàm, nơi khác không được import.
+        bad = [p.name for p in (ROOT / "app").glob("*.py")
+               if p.name != "tray.py"
+               and re.search(r"^\s*(import|from)\s+(pystray|PIL)\b", read(p), re.M)]
+        self.assertEqual(bad, [])
 
     def test_hai_diem_vao_cung_goi_desktop_main(self):
         for name in ("ProductPlanner.pyw", "chay.py"):

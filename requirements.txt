@@ -1,2 +1,4 @@
 openpyxl
 pywebview>=6.2
+pystray
+Pillow
