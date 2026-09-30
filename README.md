@@ -1145,7 +1145,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**539 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, và quét mã nguồn:
+**540 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -1175,7 +1175,7 @@ python -m unittest discover -s tests
 | `test_tailscale.py` | 26 | Công tắc Tailscale: mọi lý do lỗi, chạy lại cờ gợi ý, link bật HTTPS, tắt, ngắt khi đóng |
 | `test_ui_settings.py` | 30 | Khoá ui.*, kiểm tra hợp lệ, cột xuất file, đọc/ghi |
 | `test_desktop.py` | 74 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main(), ngắt Tailscale khi thoát, thu về khay (bấm X ẩn, Thoát hẳn, tắt máy, khay chết, không khay thì đóng như cũ, khay chỉ dựng sau khi cửa sổ hiện, bấm Mở ngay sau X không bị ẩn lại) |
-| `test_tray.py` | 11 | Icon khay bằng pystray giả: menu hai mục, callback, `stop()` không bị đọc thành khay chết, lỗi/quá hạn/thiếu pystray thì không có khay, icon 64×64 |
+| `test_tray.py` | 12 | Icon khay bằng pystray giả: menu hai mục, callback chạy ngoài luồng pystray (chống deadlock khi bấm Mở), `stop()` không bị đọc thành khay chết, lỗi/quá hạn/thiếu pystray thì không có khay, icon 64×64 |
 
 **208 test giao diện** chạy trên DOM giả lập:
 
@@ -1269,7 +1269,7 @@ productplanner/
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
 │   └── superpowers/       ← specs/ (thiết kế) · plans/ (kế hoạch triển khai)
-└── tests/                 ← 539 test Python
+└── tests/                 ← 540 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build

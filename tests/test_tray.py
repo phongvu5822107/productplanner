@@ -90,6 +90,12 @@ class TestTray(unittest.TestCase):
             self.addCleanup(t.stop)
         return t, gia, goi
 
+    @staticmethod
+    def _cho(dieu_kien, giay=1.0):
+        han = time.monotonic() + giay
+        while not dieu_kien() and time.monotonic() < han:
+            time.sleep(0.01)
+
     def test_menu_hai_muc_mo_la_mac_dinh(self):
         _, gia, _ = self._tao()
         icon = gia.icons[0]
@@ -104,9 +110,41 @@ class TestTray(unittest.TestCase):
         icon = gia.icons[0]
         mo, thoat = icon.menu.items
         mo.action(icon, mo)
+        self._cho(lambda: goi.mo == 1)
         self.assertEqual((goi.mo, goi.thoat), (1, 0))
         thoat.action(icon, thoat)
+        self._cho(lambda: goi.thoat == 1)
         self.assertEqual((goi.mo, goi.thoat), (1, 1))
+
+    def test_callback_khong_chay_tren_luong_cua_pystray(self):
+        """Luồng pystray là luồng bơm thông điệp của cửa sổ ẩn (top-level) giữ
+        icon. Callback chạy trên đó mà gọi vào cửa sổ app (show/destroy là
+        Invoke sang luồng WinForms) thì deadlock: Show/Activate gửi đồng bộ
+        WM_ACTIVATEAPP tới MỌI cửa sổ top-level của tiến trình, kể cả cửa sổ
+        của pystray đang đứng chờ Invoke. Action phải trả về ngay."""
+        cho = threading.Event()
+        luong = []
+
+        def mo():
+            luong.append(threading.get_ident())
+            cho.wait(2)
+
+        gia = _gia()
+        t = tray.create(mo, lambda: cho.wait(2), lambda: None,
+                        pystray=gia, image=object(), timeout=2)
+        self.addCleanup(t.stop)
+        self.addCleanup(cho.set)
+        icon = gia.icons[0]
+        for item in icon.menu.items:
+            bat = time.monotonic()
+            item.action(icon, item)     # như pystray: gọi trên luồng bơm thông điệp
+            self.assertLess(time.monotonic() - bat, 0.5, item.text)
+        cho.set()
+        han = time.monotonic() + 1
+        while not luong and time.monotonic() < han:
+            time.sleep(0.01)
+        self.assertEqual(len(luong), 1)
+        self.assertNotEqual(luong[0], threading.get_ident())
 
     def test_icon_hien_sau_setup(self):
         _, gia, _ = self._tao()
