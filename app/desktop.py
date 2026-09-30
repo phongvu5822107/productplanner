@@ -344,6 +344,22 @@ def dang_tat_may():
         return False
 
 
+def _tren_luong_giao_dien(window, fn):
+    """Chạy `fn()` trên luồng giao diện WinForms (form.Invoke), chờ nó xong.
+
+    pywebview 6.2.1 gán `on_top` (Form.TopMost) ngay trên luồng gọi, không
+    Invoke (issue #1823). Gọi từ luồng khác đúng lúc luồng giao diện đang kích
+    hoạt lại một WebView2 vừa ẩn là hai luồng chờ nhau mãi: cửa sổ Not
+    Responding khi mở lại từ khay. Chưa có form (test, cửa sổ chưa dựng) hoặc
+    đã ở luồng giao diện thì chạy thẳng."""
+    form = getattr(window, "native", None)
+    if form is None or not getattr(form, "InvokeRequired", False):
+        return fn()
+    from System import Func, Type   # pythonnet — pywebview đã nạp sẵn
+    form.Invoke(Func[Type](fn))
+    return None
+
+
 def nen_an(co_khay, dang_thoat, tat_may):
     """Bấm X thì ẩn (True) hay đóng thật (False)? Chỉ ẩn khi CÓ khay và đó
     không phải đường thoát thật."""
@@ -414,8 +430,12 @@ def _open_window(url, geometry, debug, make_tray=tray.create, tat_may=dang_tat_m
     def focus():
         nonlocal an
         an = False
-        # Chỉ restore khi đang thu nhỏ: restore() đưa về Normal, tức là bỏ
-        # phóng to. Không đọc được trạng thái thì cũng không restore.
+        _tren_luong_giao_dien(window, dua_len_truoc)
+
+    def dua_len_truoc():
+        # Chạy trên luồng giao diện (xem _tren_luong_giao_dien). Chỉ restore
+        # khi đang thu nhỏ: restore() đưa về Normal, tức là bỏ phóng to. Không
+        # đọc được trạng thái thì cũng không restore.
         if window_state(window) == "Minimized":
             window.restore()
         window.show()

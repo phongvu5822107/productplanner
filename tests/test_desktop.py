@@ -581,6 +581,43 @@ class TestMoCuaSo(unittest.TestCase):
         self._mo(trong_start)
         return self.window.goi
 
+    def test_focus_chay_tron_tren_luong_giao_dien(self):
+        """pywebview 6.2.1 (issue #1823): `on_top` gán Form.TopMost ngay trên
+        luồng gọi, không Invoke. Gọi từ luồng khác lúc luồng giao diện đang
+        kích hoạt lại WebView2 vừa ẩn là deadlock — cửa sổ Not Responding khi
+        mở lại từ khay. Cả chuỗi restore/show/on_top phải chạy bên trong
+        form.Invoke."""
+        class _FormInvoke(_Form):
+            InvokeRequired = True
+
+            def __init__(self, goi):
+                super().__init__("Normal")
+                self.goi, self.trong_invoke = goi, False
+
+            def Invoke(self, uy_thac):
+                self.goi.append("invoke")
+                self.trong_invoke = True
+                try:
+                    uy_thac()
+                finally:
+                    self.trong_invoke = False
+
+        he_thong = types.SimpleNamespace(
+            Func={object: lambda fn: fn}, Type=object)   # Func[Type](fn) → fn
+
+        def trong_start(w):
+            w.native = _FormInvoke(w.goi)
+            ghi = []
+            w.__class__ = type("_CoGhi", (w.__class__,), {
+                "on_top": property(lambda s: False,
+                                   lambda s, v: ghi.append(s.native.trong_invoke))})
+            server._FOCUS_HOOK()
+            self.ghi_nhan["on_top_trong_invoke"] = ghi
+        with self.mock.patch.dict(sys.modules, {"System": he_thong}):
+            self._mo(trong_start)
+        self.assertEqual(self.window.goi, ["invoke", "show"])
+        self.assertEqual(self.ghi_nhan["on_top_trong_invoke"], [True, True])
+
     def test_focus_khi_phong_to_khong_restore(self):
         self.assertEqual(self._focus_khi("Maximized"), ["show", ("on_top", True), ("on_top", False)])
 
