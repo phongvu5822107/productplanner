@@ -10,11 +10,93 @@ Chạy hoàn toàn trên máy bạn. Không cần internet, không gửi dữ li
 
 ---
 
+## Sơ đồ nhanh
+
+### Luồng dữ liệu
+
+```
+ Product Master Database.xlsx  (sheet Master_Data — CHỈ ĐỌC)
+            │  copy ra file tạm, openpyxl read_only
+            ▼
+ clone.run() ─┬─ so sha256 với lần OK trước → trùng thì SKIPPED
+              ├─ columns.map_headers()  dò tiêu đề → 76 cột lõi + phần mở rộng
+              ├─ thiếu Model/Hãng → NEEDS_REVIEW, không ghi gì
+              └─ ghi trong savepoint ───────────────┐
+                                                    ▼
+ data/productplanner.db  (SQLite, SCHEMA_VERSION = 5, tự nâng cấp lúc mở)
+   products + products_fts  danh mục; sku_id bất biến; is_present = còn trong Excel
+   sync_runs                mỗi lần clone (OK / SKIPPED / NEEDS_REVIEW / FAILED)
+   run_warnings             cảnh báo từng lần (trùng mã, model trống…)
+   changes                  thêm/xoá model, 7 cột TRACKED_KEYS, tham số dòng 2
+   stock_changes            3 cột tồn kho, một dòng đủ ba cặp cũ→mới
+   schema_log               tiêu đề cột từng lần → phát hiện đổi cấu trúc
+   settings                 đường dẫn Excel, ui.*, cột xuất đã chọn
+            │
+            ▼  search · overview · stock · history · export  (chỉ đọc DB)
+ api.ROUTES ◀── POST /api/<tên> ──  server.py (127.0.0.1:8760, một Lock cho DB)
+                                           │ phục vụ web/ (bản build)
+                                           ▼
+                 frontend/src/services/api.ts ──▶ React: trống 4 khung, lớp nổi, card
+                                           │
+                                           └─ Xuất → export.build() → outputs/ketqua-YYMMDD.xlsx
+```
+
+Hai đường vào clone, cùng một hàm `clone.run()`: nút **Clone ngay**
+(`api.clone_now`) và `scripts/clone_daily.py` (ghi thêm `data/clone.log`).
+
+### Sơ đồ module
+
+```
+ProductPlanner.pyw / chay.py
+  └─▶ app/desktop.py        cửa sổ pywebview, một app duy nhất, lưu hình học cửa sổ
+        ├─▶ app/tray.py     icon khay (pystray): Mở · Thoát hẳn
+        └─▶ app/server.py   HTTP localhost, phục vụ web/, Lock quanh API
+              └─▶ app/api.py  bảng ROUTES → module nghiệp vụ; ba lệnh Tailscale
+                    ├─ clone.py        Excel → DB: sự kiện, tồn kho, savepoint
+                    │    └─ columns.py ánh xạ cột (CORE, GROUPS, TRACKED_KEYS, STOCK_KEYS)
+                    ├─ search.py       FTS5, lọc, sắp xếp, tra nhiều mã, facets
+                    ├─ overview.py     Tổng quan, Thiếu Giá List, Trùng mã, trạng thái tồn
+                    ├─ stock.py        danh sách tồn kho, lịch sử tồn một SKU
+                    ├─ history.py      lịch sử clone, lịch sử một SKU
+                    ├─ export.py       dựng .xlsx vào outputs/, mở Explorer
+                    ├─ ui_settings.py  setting ui.* và kiểm tra hợp lệ
+                    └─ db.py           schema, migrate + sao lưu .bak, normalize_model
+
+frontend/src/
+  main.tsx → app/App.tsx → app/AppShell.tsx   thanh trên, ô tìm kiếm, phím tắt
+    app/store.tsx        state dùng chung: nền, meta, facets, overview, clone, toast
+    cockpit/             Drum (trống xoay 3D) · SizeDial (chỉnh hình học) · geometry.ts
+    features/overview    bento, biểu đồ Trạng thái tồn kho
+    features/search      Kết quả, Tra nhiều mã, card chi tiết, hộp Xuất
+    features/stock       khung Tồn kho
+    features/history     khung Lịch sử
+    features/issues      lớp nổi Thiếu Giá List / Trùng mã
+    components/          List, FilterBar, Backdrop, Toasts, TailscaleSwitch, Boundary
+    services/            api · types · format · brands · storage · runStatus · useNarrow · useBackClose
+    styles/              tokens.css (hai nền, hình học) · global · fonts
+```
+
+### Muốn sửa gì thì mở đâu
+
+| Việc | File |
+|---|---|
+| Thêm/đổi tên cột Excel, cột theo dõi, nhóm cột | `app/columns.py` (+ bước migrate trong `app/db.py` nếu thêm cột lõi) |
+| Đổi cách clone, sự kiện, tồn kho | `app/clone.py` |
+| Thêm endpoint | hàm trong `app/api.py` + một dòng `ROUTES` + hàm gọi trong `frontend/src/services/api.ts` |
+| Đổi cấu trúc DB | `app/db.py`: tăng `SCHEMA_VERSION`, thêm bước migrate (tự sao lưu `.bak`) |
+| Giao diện một khung | `frontend/src/features/<khung>/`, rồi `npm run build` ra `web/` |
+| Màu, hình học mặc định | `frontend/src/styles/tokens.css` |
+
+---
+
 ## Cài một lần
 
 ```
 pip install -r requirements.txt
 ```
+
+Đã cài từ trước thì chạy lại đúng lệnh này: có hai gói mới, `pystray` và
+`Pillow`, cho icon ở khay hệ thống.
 
 Cần WebView2 Runtime — Windows 10/11 có sẵn; thiếu thì app hiện link tải.
 
@@ -26,10 +108,21 @@ Muốn có lối tắt trên Desktop: chuột phải `ProductPlanner.pyw` → **
 ## Dùng hằng ngày
 
 Double-click **ProductPlanner.pyw**. App mở trong cửa sổ riêng, không dùng
-Chrome hay Edge. **Đóng cửa sổ là tắt hẳn** — không còn server chạy ngầm.
+Chrome hay Edge.
 
-Đang mở mà double-click lần nữa thì cửa sổ đang mở được đưa lên trước, không
-có cửa sổ thứ hai.
+**Bấm X là thu về khay hệ thống, không phải tắt.** Server và Tailscale chạy
+tiếp, giao diện giữ nguyên (từ khoá, bộ lọc, khung đang mở) — điện thoại vẫn
+vào được qua link Tailscale. Bấm icon ở khay, hoặc double-click
+`ProductPlanner.pyw` lần nữa, để mở lại đúng chỗ đang dừng. **Muốn tắt thật:
+chuột phải icon → Thoát hẳn.** Windows tắt máy hay đăng xuất thì app tắt theo,
+không chặn.
+
+Thiếu `pystray`/`Pillow`, hoặc icon không lên được, thì không có khay và bấm X
+là tắt hẳn như trước: app không bao giờ ẩn mà không có icon để mở lại. Cửa sổ
+ẩn vẫn giữ WebView2 trong RAM (khoảng 150–300MB) — đổi lại là mở lên y nguyên.
+
+Đang mở (kể cả đang ở khay) mà double-click lần nữa thì cửa sổ đang có được
+đưa lên trước, không có cửa sổ thứ hai.
 
 Nếu cần xem lỗi, chạy bản có console: `python chay.py` — cùng cửa sổ đó, thêm
 console và DevTools (F12).
@@ -54,6 +147,25 @@ không ai clone.**
 
 Nguồn sự thật về mọi lần chạy — bấm nút lẫn chạy script, thành công lẫn thất
 bại — là bảng `sync_runs`. Xem ở khung **Lịch sử**.
+
+### Khay hệ thống — thử lần đầu
+
+Phần này không test tự động được (cần cửa sổ WinForms thật). Sau `pip install -r
+requirements.txt`, chạy `python chay.py` rồi thử lần lượt:
+
+1. Bấm **X** → cửa sổ biến mất, icon hiện ở khay, `http://127.0.0.1:8760` vẫn
+   trả trang, điện thoại vẫn vào được link Tailscale.
+2. Bấm icon (hoặc chuột phải → **Mở Product Planner**) → cửa sổ hiện lại y
+   nguyên: cùng từ khoá, bộ lọc, khung đang mở, cùng vị trí và kích thước.
+3. Ẩn lại, double-click `ProductPlanner.pyw` → cửa sổ cũ hiện lên, không có
+   cửa sổ thứ hai.
+4. Chuột phải icon → **Thoát hẳn** → icon mất, link Tailscale chết.
+5. Để app ở khay rồi tắt máy → Windows không báo "đang ngăn tắt máy".
+6. Khởi động lại Explorer khi app ở khay → icon quay lại.
+
+Bước 1 mà app tắt hẳn (icon biến mất theo) dù đã có icon: việc huỷ đóng phụ
+thuộc bản pywebview đang cài (cần ≥ 6.2). Ghi lại kết quả `pip show pywebview`
+trước khi sửa.
 
 ---
 
@@ -473,7 +585,11 @@ sổ được focus — nên tắt Tailscale ở khay thì công tắc cũng t�
 |---|---|---|
 | Bật | `tailscale status` → (đang ngắt) `tailscale up` → `tailscale serve --bg 8760` | Công tắc xanh, nút copy sáng |
 | Tắt | `tailscale serve --https=443 off` → `tailscale down` | Nút copy mờ, không bấm được |
-| Đóng cửa sổ | như Tắt, nếu đang chia sẻ — làm cả trước lẫn sau khi tắt server | Không ai vào được nữa |
+| Thoát hẳn (khay) / tắt máy | như Tắt, nếu đang chia sẻ — làm cả trước lẫn sau khi tắt server | Không ai vào được nữa |
+
+**Đóng cửa sổ không còn ngắt Tailscale**: bấm X chỉ thu app về khay, server và
+chia sẻ chạy tiếp nên điện thoại vẫn vào được. Muốn ngắt thì tắt công tắc, hoặc
+**Thoát hẳn** từ icon ở khay.
 
 Nút **copy** cạnh công tắc chép link dạng `https://<tên-máy>.<mạng>.ts.net`.
 Mở link đó trên điện thoại/máy khác **đã bật Tailscale cùng tài khoản**.
@@ -513,7 +629,7 @@ vẫn nằm trong `outputs/` trên máy chạy tool. Và chạy server không c�
 4. Bấm copy, gửi link sang điện thoại (đã cài Tailscale, cùng tài khoản), mở
    bằng trình duyệt — thử cả khi tắt wifi, dùng 5G.
 5. Tắt công tắc → link trên điện thoại không vào được nữa.
-6. Bật lại, rồi đóng cửa sổ tool → link cũng không vào được nữa.
+6. Bật lại, rồi **Thoát hẳn** từ khay → link cũng không vào được nữa.
 
 ---
 
@@ -580,8 +696,9 @@ chế độ phẳng không ghi đè nó.
 
 ## Tồn kho
 
-Nguồn: ba cột `Miền Nam`, `Miền Bắc`, `Tổng tồn kho` (BR–BT) trong
-`Master_Data`, dưới tiêu đề khối `Dữ liệu tồn kho`. Tên cũ `Tổng` vẫn được
+Nguồn: ba cột `Miền Nam`, `Miền Bắc`, `Tổng tồn kho` trong `Master_Data`,
+dưới tiêu đề khối `Dữ liệu tồn kho`. Vị trí cột được dò theo tiêu đề, không
+theo chữ cột — Excel chèn cột phía trước cũng không sao. Tên cũ `Tổng` vẫn được
 nhận. Tool đọc giá trị đã tính — Excel điền
 bằng công thức hay dán số đều được, miễn đã lưu. Sheet `Stockuptodate`
 không được đọc. Thiếu ba cột thì clone vẫn chạy, tồn kho để trống.
@@ -633,7 +750,7 @@ lượng tồn, sai lệch tiền không nhìn ra được bằng mắt.
 | `/` | Nhảy vào ô tìm kiếm |
 | `←` `→` | Xoay trống |
 | `Ctrl` `Enter` | Tra danh sách mã (trong chế độ nhiều mã) |
-| `Esc` | Đóng card |
+| `Esc` | Đóng lớp đang mở: card, lớp nổi cảnh báo, tấm Lọc, hộp Xuất, bảng chỉnh, popup Tailscale |
 
 Nút mặt trời/mặt trăng đổi giữa hai bản nền: **Washi** (giấy ngà, mặc định) và
 **Sumi** (mực đen ngả tím). Lựa chọn được nhớ lại cho lần mở sau.
@@ -786,7 +903,7 @@ phình lên và không ai biết cho tới lúc clone về máy khác. Một bà
 không mang theo track tiếng.
 
 **Video không được cache.** `server.py` chỉ cache vĩnh viễn `assets/` và
-`fonts/`; `bg/` nhận `no-store`, nên mỗi lần F5 là đọc lại 336KB từ đĩa. Không
+`fonts/`; `bg/` nhận `no-store`, nên mỗi lần F5 là đọc lại 576KB từ đĩa. Không
 đáng kể ở localhost, và đổi lại là thay file lúc nào cũng thấy ngay.
 
 ---
@@ -879,7 +996,8 @@ và sẽ coi toàn bộ danh mục là mới toanh. Dừng lại và hỏi là h
 |---|---|
 | Cơ sở dữ liệu | `data/productplanner.db` |
 | Nhật ký khi clone bằng script | `data/clone.log` |
-| Dữ liệu bản cũ (v1) | `data/productplanner.old.db` |
+| Bản sao lưu trước mỗi lần nâng cấp DB | `data/productplanner-v<phiên bản cũ>.bak` |
+| File đã xuất | `outputs/ketqua-YYMMDD.xlsx` |
 
 **Sao lưu:** copy `data/productplanner.db` đi chỗ khác. **Khôi phục:** chép trở lại.
 
@@ -1007,11 +1125,12 @@ khác: mọi setting biến mất. Đó là lý do duy nhất khiến setting "t
 
 **Setting giao diện nằm trong `data/productplanner.db`**, bảng `settings`,
 khoá `ui.*`: nền sáng/tối, bốn thanh hình học, trong suốt, làm mờ, nền
-động/tĩnh, và kích thước · vị trí · trạng thái phóng to của cửa sổ. Không còn
-gì trong trình duyệt. Sao lưu DB là sao lưu luôn setting.
+động/tĩnh, và kích thước · vị trí · trạng thái phóng to của cửa sổ (`ui.window`,
+lưu mỗi lần ẩn về khay và lúc thoát). Không còn gì trong trình duyệt. Sao lưu DB
+là sao lưu luôn setting.
 
 Thanh trượt gửi giá trị **ngay khi thả chuột**; lúc đang kéo thì gom 250ms một
-lần. Đóng cửa sổ ngay sau khi thả vẫn không mất gì — server chờ request đang
+lần. Thoát hẳn ngay sau khi thả vẫn không mất gì — server chờ request đang
 dở xong rồi mới tắt.
 
 Setting cũ lưu trong Chrome/Edge **không mang sang được**: cửa sổ mới dùng
@@ -1026,7 +1145,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**510 test Python** — logic clone, tra cứu, API, cửa sổ/setting, và quét mã nguồn:
+**537 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -1034,7 +1153,7 @@ python -m unittest discover -s tests
 
 | File | Số test | Nội dung |
 |---|---|---|
-| `test_giao_dien.py` | 53 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git, điểm ngắt điện thoại, mọi biến CSS đều được khai báo |
+| `test_giao_dien.py` | 54 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git, điểm ngắt điện thoại, mọi biến CSS đều được khai báo, `pystray`/`PIL` chỉ import trong `tray.py` |
 | `test_tong_quan.py` | 27 | Ba nhóm chỉ số, giá trị tồn theo hãng, chỉ đọc |
 | `test_clone.py` | 34 | Phát hiện sự kiện model, tham số dòng 2, vòng đời SKU, chống trôi cấu trúc cột |
 | `test_clone_savepoint.py` | 4 | Clone hỏng giữa chừng: dữ liệu quay về, lần chạy vẫn ghi FAILED kèm lý do thật |
@@ -1055,7 +1174,8 @@ python -m unittest discover -s tests
 | `test_server.py` | 22 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ, lệnh Tailscale chỉ tại máy |
 | `test_tailscale.py` | 26 | Công tắc Tailscale: mọi lý do lỗi, chạy lại cờ gợi ý, link bật HTTPS, tắt, ngắt khi đóng |
 | `test_ui_settings.py` | 30 | Khoá ui.*, kiểm tra hợp lệ, cột xuất file, đọc/ghi |
-| `test_desktop.py` | 57 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main(), ngắt Tailscale khi đóng |
+| `test_desktop.py` | 72 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main(), ngắt Tailscale khi thoát, thu về khay (bấm X ẩn, Thoát hẳn, tắt máy, khay chết, không khay thì đóng như cũ) |
+| `test_tray.py` | 11 | Icon khay bằng pystray giả: menu hai mục, callback, `stop()` không bị đọc thành khay chết, lỗi/quá hạn/thiếu pystray thì không có khay, icon 64×64 |
 
 **208 test giao diện** chạy trên DOM giả lập:
 
@@ -1063,7 +1183,7 @@ python -m unittest discover -s tests
 cd frontend && npm install && npm test
 ```
 
-Trong đó **27 test hình học trống xoay** đọc thẳng `tokens.css` và kiểm bất
+Trong đó **28 test hình học trống xoay** (`hinh-hoc.test.ts`) đọc thẳng `tokens.css` và kiểm bất
 đẳng thức `ANG > 2·atan(Ws / 2P)` ở mọi breakpoint. Đây là loại lỗi không test
 hành vi nào bắt được: panel vẫn render, vẫn bấm được, vẫn 60fps — chỉ là chúng
 đè lên nhau. Bản đầu sai đúng 2,1 độ và hai panel chồng nhau 40px.
@@ -1087,11 +1207,11 @@ Ba bộ bắt ba loại lỗi khác nhau. Vài lỗi thật đã bị bắt tron
 
 ## Cần gì để chạy
 
-**Để dùng tool:** Python 3.10 trở lên, cộng `openpyxl` và `pywebview` (`pip
-install -r requirements.txt`), và WebView2 Runtime. **Không cần cài Node** —
+**Để dùng tool:** Python 3.10 trở lên, cộng `openpyxl`, `pywebview`, `pystray`
+và `Pillow` (`pip install -r requirements.txt`), và WebView2 Runtime. **Không cần cài Node** —
 giao diện đã được build sẵn trong `web/`.
 
-Hai bộ phông chữ nằm trong `web/fonts/` (108KB) và được nhúng thẳng, không gọi
+Hai bộ phông chữ nằm trong `web/fonts/` (~140KB) và được nhúng thẳng, không gọi
 mạng. **Copy thư mục đi nơi khác thì phải mang theo cả `web/fonts/`**, thiếu nó
 giao diện rơi về phông hệ thống và dấu tiếng Việt hiển thị kém ở cỡ chữ nhỏ.
 
@@ -1113,10 +1233,10 @@ npm run dev       # cổng 5199, cần tool Python chạy song song để có AP
 
 ```
 productplanner/
-├── .gitignore             ← bỏ data/, node_modules, __pycache__
+├── .gitignore             ← bỏ data/, outputs/, node_modules, __pycache__
 ├── ProductPlanner.pyw     ← double-click để chạy
 ├── chay.py                ← bản có console, dùng khi cần xem lỗi
-├── requirements.txt       ← openpyxl, pywebview
+├── requirements.txt       ← openpyxl, pywebview, pystray, Pillow
 ├── app/
 │   ├── columns.py         ← ánh xạ cột Excel, file quan trọng nhất
 │   ├── clone.py           ← đọc Excel, so sánh, ghi
@@ -1126,9 +1246,10 @@ productplanner/
 │   ├── overview.py        ← ba nhóm chỉ số, chỉ đọc
 │   ├── stock.py           ← danh sách tồn kho, lịch sử một SKU
 │   ├── export.py          ← dựng bảng và ghi .xlsx vào outputs/
-│   ├── api.py             ← 18 endpoint JSON (+ 2 endpoint vòng đời ở server.py)
+│   ├── api.py             ← bảng ROUTES: 21 endpoint JSON (+ 2 endpoint vòng đời ở server.py)
 │   ├── ui_settings.py     ← setting ui.*
-│   ├── desktop.py         ← điểm vào: cửa sổ, một app
+│   ├── desktop.py         ← điểm vào: cửa sổ, một app, thu về khay
+│   ├── tray.py            ← icon khay hệ thống (pystray)
 │   └── server.py          ← HTTP server localhost
 ├── scripts/
 │   └── clone_daily.py     ← clone từ dòng lệnh, không cần mở app
@@ -1139,7 +1260,7 @@ productplanner/
 │       ├── cockpit/       ← trống xoay, CSS 3D thuần
 │       ├── components/    ← danh sách, toast, nền, error boundary
 │       ├── features/      ← overview · issues · search · history · stock
-│       ├── services/      ← api · storage · format · màu hãng · useNarrow · useBackClose
+│       ├── services/      ← api · types · storage · format · brands (màu hãng) · runStatus · useNarrow · useBackClose
 │       ├── styles/        ← tokens (hai nền) · global · fonts
 │       └── test/          ← 208 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
@@ -1147,8 +1268,8 @@ productplanner/
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
 │   ├── mockup/            ← mockup duyệt thẩm mỹ
-│   └── superpowers/specs/ ← tài liệu thiết kế
-└── tests/                 ← 432 test Python
+│   └── superpowers/       ← specs/ (thiết kế) · plans/ (kế hoạch triển khai)
+└── tests/                 ← 537 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build
