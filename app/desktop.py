@@ -1,4 +1,5 @@
-"""Điểm vào của app: cửa sổ riêng, một app duy nhất, tắt server khi đóng.
+"""Điểm vào của app: cửa sổ riêng, một app duy nhất; đóng cửa sổ thu về khay,
+chỉ "Thoát hẳn" từ khay mới tắt server.
 
 Vòng đời:
 
@@ -9,11 +10,27 @@ Vòng đời:
     server.build() ──OSError──▶ probe lần nữa (hai lần mở cùng lúc)
         │
         ▼
-    tạo cửa sổ ──▶ webview.start() ──(đóng)──▶ ghi ui.window ──▶ ngắt Tailscale ──▶ server.stop() ──▶ thoát 0
+    tạo cửa sổ ──▶ webview.start(func=bat_khay) ──▶ khay lên: icon + menu
+        │
+        ├─ bấm X ──▶ closing ─┬─ có khay, chưa Thoát hẳn, không tắt máy ──▶ ẨN
+        │                     │    (server + Tailscale chạy tiếp; icon/.pyw mở lại qua focus())
+        │                     └─ không khay / khay chết / Thoát hẳn / Windows tắt máy ──▶ đóng thật
+        └─ khay ▸ Thoát hẳn ──▶ dang_thoat ──▶ destroy() ──▶ closing ──▶ đóng thật
+        ▼
+    webview.start() trả về ──▶ khay.stop() ──▶ ghi ui.window ──▶ ngắt Tailscale ──▶ server.stop() ──▶ thoát 0
 
-`closing` chạy trên luồng giao diện WinForms nên chỉ CHỤP hình học cửa sổ
-vào bộ nhớ: không lấy _LOCK, không chạm DB — một request đang giữ Lock sẽ
-làm đơ cửa sổ đúng lúc đóng. Ghi DB xảy ra sau khi webview.start() trả về.
+Nguyên tắc an toàn: không bao giờ có cửa sổ ẩn mà không có icon khay — đó là
+một tiến trình ma, không mở lại được, không tắt được. Nên chỉ ẩn khi `khay`
+đã lên và còn sống; thiếu pystray/Pillow, icon chưa lên, hay khay chết giữa
+chừng thì bấm X là tắt hẳn như bản trước.
+
+`closing` chạy ĐỒNG BỘ trên luồng giao diện WinForms (pywebview giữ
+`should_lock`) nên chỉ CHỤP hình học cửa sổ vào bộ nhớ: không lấy _LOCK,
+không chạm DB — một request đang giữ Lock sẽ làm đơ cửa sổ đúng lúc đóng.
+Với cùng lý do, khi ẩn thì `hide()` và ghi ui.window đều đi qua `_nen()` (luồng
+daemon): gọi hide() ngay giữa một FormClosing đang bị huỷ là rủi ro không cần
+thiết — sang luồng phụ thì nó chạy sau khi handler đã trả về — còn ghi phải chờ
+_LOCK. Khi đóng thật, ghi DB xảy ra sau khi webview.start() trả về.
 Phần setting đang chờ của giao diện cũng KHÔNG được hỏi ngược ở đây:
 evaluate_js đứng chờ kết quả cần chính luồng giao diện — kẹt. Frontend đã
 gửi ngay khi thả chuột, server.stop() chờ request dở xong; thế là đủ.
@@ -30,7 +47,7 @@ import threading
 import urllib.error
 import urllib.request
 
-from . import api, server, ui_settings
+from . import api, server, tray, ui_settings
 
 DEFAULT_SIZE = (1600, 900)
 _HINH = ("x", "y", "width", "height")
@@ -302,6 +319,35 @@ def _ghi_ui_window(snap):
 
 
 # ---------------------------------------------------------------------------
+# Thu về khay
+# ---------------------------------------------------------------------------
+
+def _nen(fn, *args):
+    """Chạy `fn(*args)` trên một luồng daemon mới. Dùng cho mọi việc mà handler
+    `closing` (luồng giao diện) không được tự làm: hide() và ghi DB."""
+    threading.Thread(target=fn, args=args, daemon=True).start()
+
+
+def dang_tat_may():
+    """Windows đang tắt máy/đăng xuất? Khi đó `closing` phải cho đóng — chặn
+    lại là làm Windows hiện "chương trình đang ngăn tắt máy". Nơi khác, hoặc
+    không hỏi được thì False."""
+    if sys.platform != "win32":
+        return False
+    try:
+        import ctypes
+        return bool(ctypes.windll.user32.GetSystemMetrics(0x2000))   # SM_SHUTTINGDOWN
+    except Exception:                                         # noqa: BLE001
+        return False
+
+
+def nen_an(co_khay, dang_thoat, tat_may):
+    """Bấm X thì ẩn (True) hay đóng thật (False)? Chỉ ẩn khi CÓ khay và đó
+    không phải đường thoát thật."""
+    return bool(co_khay and not dang_thoat and not tat_may)
+
+
+# ---------------------------------------------------------------------------
 # Điểm vào
 # ---------------------------------------------------------------------------
 
@@ -320,9 +366,13 @@ def _doc_ui_window():
         return None
 
 
-def _open_window(url, geometry, debug):
+def _open_window(url, geometry, debug, make_tray=tray.create, tat_may=dang_tat_may):
     """Tạo cửa sổ và chặn tới khi nó đóng, rồi ghi ui.window. Chỉ hàm này
-    chạm pywebview."""
+    chạm pywebview.
+
+    Khay được dựng SAU khi vòng lặp giao diện chạy (`webview.start(func=...)`):
+    trước đó không được chạm cửa sổ. `make_tray` nhận `on_open=`, `on_quit=`,
+    `on_lost=` và trả Tray hoặc None; `tat_may` cho test thay."""
     import webview
 
     screens = webview.screens
@@ -341,9 +391,26 @@ def _open_window(url, geometry, debug):
     window.events.maximized += tracker.on_maximized
     window.events.restored += tracker.on_restored
     chup = []
-    window.events.closing += lambda *_: on_closing(tracker, chup.append, window)
+    an = False           # cửa sổ đang ẩn về khay
+    dang_thoat = False   # đã chọn Thoát hẳn: mọi lần `closing` sau đó là đóng thật
+    khay = None          # Tray | None — chỉ có sau khi giao diện chạy
+    khay_chet = False    # on_lost đã bắn (kể cả trước khi `khay` kịp được gán)
+
+    def closing(*_):
+        nonlocal an
+        if not an:   # đang ẩn thì dùng bản đã chụp lúc ẩn, không đọc lại
+            on_closing(tracker, chup.append, window)
+        if nen_an(khay is not None and not khay_chet, dang_thoat, tat_may()):
+            an = True
+            _nen(_ghi_ui_window, chup[-1] if chup else None)
+            _nen(window.hide)
+            return False
+        return None
+    window.events.closing += closing
 
     def focus():
+        nonlocal an
+        an = False
         # Chỉ restore khi đang thu nhỏ: restore() đưa về Normal, tức là bỏ
         # phóng to. Không đọc được trạng thái thì cũng không restore.
         if window_state(window) == "Minimized":
@@ -355,10 +422,39 @@ def _open_window(url, geometry, debug):
         window.on_top = False
     server.set_focus_hook(focus)
 
+    def on_quit():
+        nonlocal dang_thoat
+        if dang_thoat:   # bấm lần hai lúc chuỗi tắt còn đang chạy
+            return
+        dang_thoat = True
+        try:
+            window.destroy()
+        except Exception as exc:                              # noqa: BLE001
+            dang_thoat = False   # chưa đóng được: để bấm lại, đừng kẹt ở khay
+            print(f"Không thoát được: {exc}", file=sys.stderr)
+
+    def on_lost():
+        nonlocal khay, khay_chet
+        khay_chet = True
+        khay = None
+        try:
+            focus()
+        except Exception as exc:                              # noqa: BLE001
+            print(f"Không hiện được cửa sổ: {exc}", file=sys.stderr)
+
+    def bat_khay():
+        nonlocal khay
+        try:
+            khay = make_tray(on_open=focus, on_quit=on_quit, on_lost=on_lost)
+        except Exception as exc:                              # noqa: BLE001
+            print(f"Không có icon khay: {exc}", file=sys.stderr)
+
     try:
-        webview.start(debug=debug)
+        webview.start(func=bat_khay, debug=debug)
     finally:
         server.set_focus_hook(None)
+        if khay is not None:
+            khay.stop()
     _ghi_ui_window(chup[-1] if chup else None)
 
 

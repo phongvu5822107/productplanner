@@ -3,6 +3,8 @@
 Không import pywebview. Cửa sổ và màn hình là object giả — phần logic cần
 kiểm được ở mọi máy, kể cả máy không có WebView2.
 """
+import contextlib
+import io
 import json
 import socket
 import sys
@@ -428,14 +430,43 @@ class _CuaSoWebview(_CuaSoChuaHien):
             "resized", "moved", "maximized", "restored", "closing")})
         self.native = None
         self.goi = []
+        self.huy_luc_destroy = None
+        self.luong_hide = None
 
     def restore(self):
         self.goi.append("restore")
+
+    def hide(self):
+        self.luong_hide = threading.get_ident()
+        self.goi.append("hide")
+
+    def destroy(self):
+        # Như pywebview: destroy() làm bắn `closing`; kết quả (True = bị huỷ)
+        # được giữ lại để test biết cửa sổ có đóng thật không.
+        self.goi.append("destroy")
+        self.huy_luc_destroy = self.events.closing.set()
 
     def show(self):
         self.goi.append("show")
 
     on_top = property(lambda self: False, lambda self, v: self.goi.append(("on_top", v)))
+
+
+class _KhayGia:
+    """Vừa là `make_tray` (`tao`) vừa là Tray trả về (`stop`). `tao` lưu các
+    callback và ghi lại cửa sổ đã hiện chưa lúc nó được gọi."""
+
+    def __init__(self, test):
+        self.test = test
+        self.cb, self.dung, self.hien_luc_tao = None, False, None
+
+    def tao(self, **cb):
+        self.cb = cb
+        self.hien_luc_tao = self.test.window.hien
+        return self
+
+    def stop(self):
+        self.dung = True
 
 
 class TestMoCuaSo(unittest.TestCase):
@@ -462,15 +493,23 @@ class TestMoCuaSo(unittest.TestCase):
             self.window = _CuaSoWebview(**kw)
             return self.window
 
-        def start(**_):
+        def start(func=None, **_):
             self.window.hien = True
+            if func:
+                func()
             trong_start(self.window)
         return types.SimpleNamespace(screens=[_Man(0, 0, 1920, 1080)],
                                      create_window=create_window, start=start)
 
-    def _mo(self, trong_start):
-        with self.mock.patch.dict(sys.modules, {"webview": self._webview(trong_start)}):
-            desktop._open_window("http://127.0.0.1:1/", None, False)
+    def _mo(self, trong_start, make_tray=None, tat_may=lambda: False, dong_bo=True):
+        """`make_tray=None` là không có khay. `dong_bo` chạy `_nen` ngay trên
+        luồng gọi để test tất định; False thì để luồng daemon thật."""
+        khay = make_tray if make_tray is not None else (lambda **kw: None)
+        nen = (self.mock.patch.object(desktop, "_nen", lambda fn, *a: fn(*a))
+               if dong_bo else contextlib.nullcontext())
+        with self.mock.patch.dict(sys.modules, {"webview": self._webview(trong_start)}), nen:
+            desktop._open_window("http://127.0.0.1:1/", None, False,
+                                 make_tray=khay, tat_may=tat_may)
 
     def _ui_window(self):
         return server.run_locked(lambda c: ui_settings.read_all(c).get("ui.window"))
@@ -528,6 +567,184 @@ class TestMoCuaSo(unittest.TestCase):
 
     def test_focus_khong_biet_trang_thai_khong_restore(self):
         self.assertEqual(self._focus_khi(None), ["show", ("on_top", True), ("on_top", False)])
+
+    # --- thu về khay -------------------------------------------------------
+
+    def test_bam_x_co_khay_thi_huy_dong_an_va_ghi_ui_window(self):
+        khay = _KhayGia(self)
+
+        def trong_start(w):
+            self.ghi_nhan["huy"] = w.events.closing.set()
+            self.ghi_nhan["db_luc_an"] = self._ui_window()
+        self._mo(trong_start, make_tray=khay.tao)
+        self.assertIs(self.ghi_nhan["huy"], True)
+        self.assertIn("hide", self.window.goi)
+        self.assertEqual(self.ghi_nhan["db_luc_an"], _win(x=160, y=90, width=1600, height=900))
+
+    def test_bam_x_khi_lock_bi_giu_khong_do(self):
+        """`closing` chạy trên luồng giao diện. Request đang giữ _LOCK không được
+        làm đơ nó: cả ẩn cửa sổ lẫn ghi ui.window đều đi qua luồng phụ."""
+        khay = _KhayGia(self)
+
+        def cho(dieu_kien, giay=2.0):
+            han = time.monotonic() + giay
+            while time.monotonic() < han and not dieu_kien():
+                time.sleep(0.01)
+            return dieu_kien()
+
+        def trong_start(w):
+            with server._LOCK:
+                ket = []
+                luong = threading.Thread(
+                    target=lambda: ket.append(w.events.closing.set()), daemon=True)
+                luong.start()
+                luong.join(2)
+                self.ghi_nhan["xong_khi_lock_bi_giu"] = not luong.is_alive()
+                self.ghi_nhan["huy"] = ket[0] if ket else None
+                self.ghi_nhan["an_khi_lock_bi_giu"] = cho(lambda: "hide" in w.goi)
+                self.ghi_nhan["hide_ngoai_handler"] = w.luong_hide != luong.ident
+            self.ghi_nhan["ghi_sau_khi_nha"] = cho(lambda: self._ui_window() is not None)
+        self._mo(trong_start, make_tray=khay.tao, dong_bo=False)
+        self.assertTrue(self.ghi_nhan["xong_khi_lock_bi_giu"])
+        self.assertIs(self.ghi_nhan["huy"], True)
+        self.assertTrue(self.ghi_nhan["an_khi_lock_bi_giu"])
+        self.assertTrue(self.ghi_nhan["hide_ngoai_handler"])   # hide() không chạy trong handler
+        self.assertTrue(self.ghi_nhan["ghi_sau_khi_nha"])
+
+    def test_thoat_han_khi_dang_an_thi_dong_va_go_icon(self):
+        khay = _KhayGia(self)
+
+        def trong_start(w):
+            w.events.closing.set()          # bấm X → ẩn
+            khay.cb["on_quit"]()            # Thoát hẳn từ khay
+        with self.mock.patch.object(desktop, "on_closing", wraps=desktop.on_closing) as chup:
+            self._mo(trong_start, make_tray=khay.tao)
+        self.assertIn("destroy", self.window.goi)
+        self.assertIs(self.window.huy_luc_destroy, False)
+        self.assertEqual(chup.call_count, 1)    # cửa sổ ẩn: không đọc lại hình học
+        self.assertTrue(khay.dung)
+
+    def test_thoat_han_hai_lan_chi_destroy_mot_lan(self):
+        khay = _KhayGia(self)
+
+        def trong_start(w):
+            khay.cb["on_quit"]()
+            khay.cb["on_quit"]()
+        self._mo(trong_start, make_tray=khay.tao)
+        self.assertEqual(self.window.goi.count("destroy"), 1)
+
+    def test_thoat_han_loi_thi_cho_bam_lai(self):
+        """destroy() ném lỗi thì cửa sổ chưa đóng: cờ Thoát hẳn không được kẹt,
+        nếu không app ở khay không còn cách nào tắt."""
+        khay = _KhayGia(self)
+
+        def trong_start(w):
+            lan = []
+
+            def destroy():
+                lan.append(1)
+                if len(lan) == 1:
+                    raise RuntimeError("destroy hỏng")
+                w.goi.append("destroy")
+            w.destroy = destroy
+            khay.cb["on_quit"]()
+            khay.cb["on_quit"]()
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            self._mo(trong_start, make_tray=khay.tao)
+        self.assertIn("destroy hỏng", err.getvalue())
+        self.assertEqual(self.window.goi.count("destroy"), 1)
+
+    def test_tat_may_thi_dong_that(self):
+        khay = _KhayGia(self)
+
+        def trong_start(w):
+            self.ghi_nhan["huy"] = w.events.closing.set()
+        self._mo(trong_start, make_tray=khay.tao, tat_may=lambda: True)
+        self.assertIs(self.ghi_nhan["huy"], False)
+        self.assertNotIn("hide", self.window.goi)
+
+    def test_khong_co_khay_thi_dong_nhu_cu(self):
+        """Khay chưa lên (hoặc không có): bấm X phải đóng thật. Cửa sổ ẩn mà
+        không có icon là tiến trình ma."""
+        def trong_start(w):
+            self.ghi_nhan["huy"] = w.events.closing.set()
+        self._mo(trong_start)
+        self.assertIs(self.ghi_nhan["huy"], False)
+        self.assertNotIn("hide", self.window.goi)
+
+    def test_khay_chet_thi_hien_cua_so_va_dong_la_tat(self):
+        khay = _KhayGia(self)
+
+        def trong_start(w):
+            khay.cb["on_lost"]()
+            self.ghi_nhan["goi"] = list(w.goi)
+            self.ghi_nhan["huy"] = w.events.closing.set()
+        self._mo(trong_start, make_tray=khay.tao)
+        self.assertIn("show", self.ghi_nhan["goi"])
+        self.assertIs(self.ghi_nhan["huy"], False)
+        self.assertNotIn("hide", self.window.goi)
+
+    def test_khay_chet_ngay_luc_dung_thi_khong_an(self):
+        """on_lost có thể đến trước khi make_tray kịp trả Tray về: Tray chết
+        được gán vào SAU đó không được làm cửa sổ ẩn."""
+        khay = _KhayGia(self)
+
+        def tao_roi_chet(**cb):
+            cb["on_lost"]()
+            return khay
+
+        def trong_start(w):
+            self.ghi_nhan["huy"] = w.events.closing.set()
+        self._mo(trong_start, make_tray=tao_roi_chet)
+        self.assertIs(self.ghi_nhan["huy"], False)
+        self.assertNotIn("hide", self.window.goi)
+        self.assertIn("show", self.window.goi)
+
+    def test_mo_tu_khay_thi_hien_va_lan_sau_chup_lai_hinh_hoc(self):
+        khay = _KhayGia(self)
+
+        def trong_start(w):
+            w.events.closing.set()
+            khay.cb["on_open"]()
+            w.events.closing.set()
+        with self.mock.patch.object(desktop, "on_closing", wraps=desktop.on_closing) as chup:
+            self._mo(trong_start, make_tray=khay.tao)
+        goi = self.window.goi
+        self.assertGreater(goi.index("show"), goi.index("hide"))
+        self.assertEqual(goi.count("hide"), 2)
+        self.assertEqual(chup.call_count, 2)    # hiện lại rồi thì hình học đọc lại
+
+    def test_khay_tao_sau_khi_giao_dien_chay(self):
+        khay = _KhayGia(self)
+        self._mo(lambda w: None, make_tray=khay.tao)
+        self.assertIs(khay.hien_luc_tao, True)
+
+    def test_ket_thuc_start_thi_go_khay(self):
+        khay = _KhayGia(self)
+        self._mo(lambda w: w.events.closing.set(), make_tray=khay.tao)
+        self.assertTrue(khay.dung)
+
+    def test_nen_an_bang_chan_tri(self):
+        self.assertIs(desktop.nen_an(True, False, False), True)
+        self.assertIs(desktop.nen_an(False, False, False), False)   # không khay
+        self.assertIs(desktop.nen_an(True, True, False), False)     # Thoát hẳn
+        self.assertIs(desktop.nen_an(True, False, True), False)     # tắt máy
+
+    def test_dang_tat_may_la_bool_va_false_luc_binh_thuong(self):
+        self.assertIs(desktop.dang_tat_may(), False)
+
+    def test_nen_chay_tren_luong_daemon_khac(self):
+        xong, ket = threading.Event(), {}
+
+        def viec(x):
+            luong = threading.current_thread()
+            ket.update(ident=luong.ident, daemon=luong.daemon, x=x)
+            xong.set()
+        desktop._nen(viec, 7)
+        self.assertTrue(xong.wait(2))
+        self.assertNotEqual(ket["ident"], threading.get_ident())
+        self.assertTrue(ket["daemon"])
+        self.assertEqual(ket["x"], 7)
 
 
 class TestMain(unittest.TestCase):
