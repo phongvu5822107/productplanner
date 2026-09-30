@@ -413,13 +413,18 @@ class _SuKien:
 
     def __init__(self):
         self.items = []
+        self._da = threading.Event()
 
     def __iadd__(self, fn):
         self.items.append(fn)
         return self
 
     def set(self, *args):
+        self._da.set()
         return any(fn(*args) is False for fn in self.items)
+
+    def wait(self, timeout=None):
+        return self._da.wait(timeout)
 
 
 class _CuaSoWebview(_CuaSoChuaHien):
@@ -427,7 +432,7 @@ class _CuaSoWebview(_CuaSoChuaHien):
         super().__init__(kw["x"], kw["y"], kw["width"], kw["height"])
         self.tao = kw
         self.events = types.SimpleNamespace(**{k: _SuKien() for k in (
-            "resized", "moved", "maximized", "restored", "closing")})
+            "resized", "moved", "maximized", "restored", "closing", "shown")})
         self.native = None
         self.goi = []
         self.huy_luc_destroy = None
@@ -488,26 +493,44 @@ class TestMoCuaSo(unittest.TestCase):
         self.window = None
         self.ghi_nhan = {}
 
-    def _webview(self, trong_start):
+    def _webview(self, trong_start, hien=True):
         def create_window(title, url, **kw):
             self.window = _CuaSoWebview(**kw)
             return self.window
 
         def start(func=None, **_):
-            self.window.hien = True
+            # Đúng thứ tự của pywebview thật (webview/__init__.py): `func` chạy
+            # trên một luồng khởi động TRƯỚC guilib.create_window — song song
+            # với việc dựng cửa sổ, không phải sau khi cửa sổ đã hiện.
+            luong = None
             if func:
-                func()
+                luong = threading.Thread(target=func, daemon=True)
+                luong.start()
+                luong.join(0.1)   # func không chờ `shown` thì đã chạy xong ở đây
+            if hien:
+                self.window.hien = True
+                self.window.events.shown.set()
+            if luong:
+                luong.join(2)
             trong_start(self.window)
         return types.SimpleNamespace(screens=[_Man(0, 0, 1920, 1080)],
                                      create_window=create_window, start=start)
 
-    def _mo(self, trong_start, make_tray=None, tat_may=lambda: False, dong_bo=True):
+    def _mo(self, trong_start, make_tray=None, tat_may=lambda: False, dong_bo=True,
+            nen=None, hien=True):
         """`make_tray=None` là không có khay. `dong_bo` chạy `_nen` ngay trên
-        luồng gọi để test tất định; False thì để luồng daemon thật."""
+        luồng gọi để test tất định; False thì để luồng daemon thật. `nen` thay
+        hẳn `_nen` (test tự quyết lúc nào việc nền chạy). `hien=False`: cửa sổ
+        không bao giờ bắn `shown`."""
         khay = make_tray if make_tray is not None else (lambda **kw: None)
-        nen = (self.mock.patch.object(desktop, "_nen", lambda fn, *a: fn(*a))
-               if dong_bo else contextlib.nullcontext())
-        with self.mock.patch.dict(sys.modules, {"webview": self._webview(trong_start)}), nen:
+        if nen is not None:
+            nen = self.mock.patch.object(desktop, "_nen", nen)
+        elif dong_bo:
+            nen = self.mock.patch.object(desktop, "_nen", lambda fn, *a: fn(*a))
+        else:
+            nen = contextlib.nullcontext()
+        webview = self._webview(trong_start, hien)
+        with self.mock.patch.dict(sys.modules, {"webview": webview}), nen:
             desktop._open_window("http://127.0.0.1:1/", None, False,
                                  make_tray=khay, tat_may=tat_may)
 
@@ -718,6 +741,37 @@ class TestMoCuaSo(unittest.TestCase):
         khay = _KhayGia(self)
         self._mo(lambda w: None, make_tray=khay.tao)
         self.assertIs(khay.hien_luc_tao, True)
+
+    def test_cua_so_khong_hien_thi_khong_tao_khay(self):
+        """`shown` không đến (cửa sổ dựng hỏng): không có khay, bấm X là đóng."""
+        khay = _KhayGia(self)
+
+        def trong_start(w):
+            self.ghi_nhan["huy"] = w.events.closing.set()
+        with self.mock.patch.object(desktop, "CHO_HIEN", 0.1), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            self._mo(trong_start, make_tray=khay.tao, hien=False)
+        self.assertIn("Cửa sổ chưa hiện", err.getvalue())
+        self.assertIsNone(khay.cb)
+        self.assertIs(self.ghi_nhan["huy"], False)
+        self.assertNotIn("hide", self.window.goi)
+
+    def test_mo_ngay_sau_bam_x_thi_khong_an_lai(self):
+        """hide() chạy ở luồng phụ. Bấm Mở lọt vào trước khi nó chạy thì việc
+        ẩn đã lỗi thời: cửa sổ phải còn hiện."""
+        khay = _KhayGia(self)
+        hang_doi = []
+
+        def trong_start(w):
+            w.events.closing.set()           # bấm X: ẩn được xếp hàng, chưa chạy
+            khay.cb["on_open"]()             # bấm Mở ngay
+            for fn, a in hang_doi:           # giờ việc nền mới chạy
+                fn(*a)
+        self._mo(trong_start, make_tray=khay.tao,
+                 nen=lambda fn, *a: hang_doi.append((fn, a)))
+        goi = self.window.goi
+        self.assertIn("show", goi)
+        self.assertNotIn("hide", goi)
 
     def test_ket_thuc_start_thi_go_khay(self):
         khay = _KhayGia(self)

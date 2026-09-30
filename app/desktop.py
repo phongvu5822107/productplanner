@@ -10,7 +10,7 @@ Vòng đời:
     server.build() ──OSError──▶ probe lần nữa (hai lần mở cùng lúc)
         │
         ▼
-    tạo cửa sổ ──▶ webview.start(func=bat_khay) ──▶ khay lên: icon + menu
+    tạo cửa sổ ──▶ webview.start(func=bat_khay) ──▶ chờ `shown` ──▶ khay lên: icon + menu
         │
         ├─ bấm X ──▶ closing ─┬─ có khay, chưa Thoát hẳn, không tắt máy ──▶ ẨN
         │                     │    (server + Tailscale chạy tiếp; icon/.pyw mở lại qua focus())
@@ -50,6 +50,9 @@ import urllib.request
 from . import api, server, tray, ui_settings
 
 DEFAULT_SIZE = (1600, 900)
+#: Giây chờ cửa sổ bắn `shown` trước khi dựng khay. `webview.start(func=...)`
+#: chạy `func` song song với việc dựng cửa sổ, không phải sau đó.
+CHO_HIEN = 15
 _HINH = ("x", "y", "width", "height")
 MIN_OVERLAP = 100
 
@@ -370,8 +373,8 @@ def _open_window(url, geometry, debug, make_tray=tray.create, tat_may=dang_tat_m
     """Tạo cửa sổ và chặn tới khi nó đóng, rồi ghi ui.window. Chỉ hàm này
     chạm pywebview.
 
-    Khay được dựng SAU khi vòng lặp giao diện chạy (`webview.start(func=...)`):
-    trước đó không được chạm cửa sổ. `make_tray` nhận `on_open=`, `on_quit=`,
+    Khay được dựng sau khi cửa sổ bắn `shown`: `webview.start(func=...)` chạy
+    `func` song song với việc dựng cửa sổ, nên `bat_khay` tự chờ. `make_tray` nhận `on_open=`, `on_quit=`,
     `on_lost=` và trả Tray hoặc None; `tat_may` cho test thay."""
     import webview
 
@@ -403,7 +406,7 @@ def _open_window(url, geometry, debug, make_tray=tray.create, tat_may=dang_tat_m
         if nen_an(khay is not None and not khay_chet, dang_thoat, tat_may()):
             an = True
             _nen(_ghi_ui_window, chup[-1] if chup else None)
-            _nen(window.hide)
+            _nen(an_neu_con_an)
             return False
         return None
     window.events.closing += closing
@@ -442,8 +445,21 @@ def _open_window(url, geometry, debug, make_tray=tray.create, tat_may=dang_tat_m
         except Exception as exc:                              # noqa: BLE001
             print(f"Không hiện được cửa sổ: {exc}", file=sys.stderr)
 
+    def an_neu_con_an():
+        # Bấm Mở (hoặc double-click .pyw) có thể lọt vào giữa lúc bấm X và lúc
+        # luồng phụ này chạy: khi đó việc ẩn đã lỗi thời.
+        if an:
+            window.hide()
+
     def bat_khay():
         nonlocal khay
+        # pywebview chạy hàm này trên một luồng khởi động TRƯỚC khi dựng cửa sổ
+        # (webview/__init__.py). Icon lên sớm thì bấm Mở/Thoát hẳn sẽ gọi
+        # show()/destroy() vào cửa sổ chưa có. Cửa sổ không bao giờ hiện thì
+        # không có khay — bấm X là tắt, như bản trước.
+        if not window.events.shown.wait(CHO_HIEN):
+            print("Cửa sổ chưa hiện, không dựng icon khay", file=sys.stderr)
+            return
         try:
             khay = make_tray(on_open=focus, on_quit=on_quit, on_lost=on_lost)
         except Exception as exc:                              # noqa: BLE001
