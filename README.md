@@ -163,9 +163,20 @@ requirements.txt`, chạy `python chay.py` rồi thử lần lượt:
 5. Để app ở khay rồi tắt máy → Windows không báo "đang ngăn tắt máy".
 6. Khởi động lại Explorer khi app ở khay → icon quay lại.
 
+**Hiện trạng:** đã kiểm đạt cả 6 bước ngày 30/09/2026 trên Windows, Python
+3.14, pywebview 6.2.1.
+
 Bước 1 mà app tắt hẳn (icon biến mất theo) dù đã có icon: việc huỷ đóng phụ
 thuộc bản pywebview đang cài (cần ≥ 6.2). Ghi lại kết quả `pip show pywebview`
 trước khi sửa.
+
+**Lưu ý pywebview 6.2.1:** `window.on_top` gán `TopMost` ngay trên luồng gọi,
+không chuyển về luồng giao diện ([pywebview#1823](https://github.com/r0x0r/pywebview/issues/1823)).
+Gọi nó từ luồng khác lúc cửa sổ vừa hiện lại là treo (Not Responding). Mọi
+thao tác lên cửa sổ từ ngoài luồng giao diện phải đi qua
+`desktop._tren_luong_giao_dien`; callback của khay luôn chạy trên luồng riêng.
+Nâng pywebview thì đọc lại `winforms.py` của bản mới và chạy lại checklist trên.
+Chi tiết ba lỗi đã gặp khi làm tính năng này: `docs/bugs/2026-09-30-thu-ve-khay.md`.
 
 ---
 
@@ -1267,7 +1278,7 @@ productplanner/
 ├── data/                  ← cơ sở dữ liệu và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
-│   ├── mockup/            ← mockup duyệt thẩm mỹ
+│   ├── bugs/              ← lỗi đã gặp: nguyên nhân gốc, cách sửa, bài học
 │   └── superpowers/       ← specs/ (thiết kế) · plans/ (kế hoạch triển khai)
 └── tests/                 ← 541 test Python
 ```
