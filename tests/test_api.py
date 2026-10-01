@@ -1,13 +1,16 @@
 """Kiểm thử tầng API và bảo vệ file gốc."""
 import shutil
+import sqlite3
 import sys
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app import api, clone, db  # noqa: E402
+from app import api, clone, db, todo  # noqa: E402
 from tests.helpers import make_workbook, sku  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -111,6 +114,159 @@ class TestApi(unittest.TestCase):
         res, code = api.handle(self.conn, "product", {"sku_id": gone_id})
         self.assertEqual(code, 400)
         self.assertIn("Không tìm thấy", res["error"])
+
+
+class TestApiViec(unittest.TestCase):
+    """Chín route todo_* và khoá `todo` của overview, chạy qua api.handle như HTTP thật."""
+
+    # Cố tình xa đồng hồ thật: route nào quên dùng _hom_nay() sẽ tính nhóm sai.
+    HOM_NAY = date(2031, 3, 15)
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.conn = db.open_db(self.tmp / "t.db", same_thread=False)
+        self.addCleanup(self.conn.close)
+        self.assertTrue(todo.attach(self.conn, self.tmp / "todo.db")["ok"])
+        patcher = mock.patch.object(api, "_hom_nay", lambda: self.HOM_NAY)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def call(self, name, payload=None, code=200):
+        res, got = api.handle(self.conn, name, payload if payload is not None else {})
+        self.assertEqual(got, code, res)
+        return res
+
+    def tao(self, **data):
+        return self.call("todo_save", {"task": data})["task"]
+
+    def test_chin_route_deu_co_trong_bang(self):
+        for name in ("todo_list", "todo_get", "todo_save", "todo_delete", "todo_log_add",
+                     "todo_log_edit", "todo_log_delete", "todo_for_sku", "todo_summary"):
+            self.assertIn(name, api.ROUTES)
+
+    def test_vong_doi_mot_viec_qua_api(self):
+        t = self.tao(title="Chụp ảnh ATS", due_date="2031-03-14")
+        self.assertEqual((t["group"], t["days"]), ("overdue", 1))   # `today` do api truyền vào
+        res = self.call("todo_get", {"id": t["id"]})
+        self.assertEqual(set(res), {"task", "logs"})
+        self.assertEqual((res["task"]["group"], res["task"]["days"]), ("overdue", 1))
+        self.assertEqual(res["logs"], [])
+        log = self.call("todo_log_add", {"task_id": t["id"], "text": "Đã gọi hãng"})
+        self.assertEqual(set(log), {"log", "task"})
+        self.assertEqual(log["task"]["log_count"], 1)
+        self.assertEqual(log["task"]["group"], "overdue")
+        sua = self.call("todo_log_edit", {"id": log["log"]["id"], "text": "Đã gọi hãng lần 2"})
+        self.assertEqual(sua["log"]["text"], "Đã gọi hãng lần 2")
+        self.assertTrue(sua["log"]["edited_at"])
+        self.assertEqual(sua["task"]["group"], "overdue")
+        xoa = self.call("todo_log_delete", {"id": log["log"]["id"]})
+        self.assertEqual(xoa["task"]["log_count"], 0)
+        self.assertEqual(xoa["task"]["group"], "overdue")
+        self.assertEqual(self.call("todo_delete", {"id": t["id"]}), {"ok": True})
+        self.call("todo_get", {"id": t["id"]}, code=400)
+
+    def test_list_loc_va_tong(self):
+        a = self.tao(title="Alpha đàm phán", due_date="2031-03-01", priority="high")
+        self.tao(title="Beta")
+        self.tao(title="Gamma xong", status="done")
+        res = self.call("todo_list", {"status": "open", "order": "default"})
+        self.assertEqual(set(res), {"items", "total", "summary"})
+        self.assertEqual([x["title"] for x in res["items"]], ["Alpha đàm phán", "Beta"])
+        self.assertEqual(res["items"][0]["group"], "overdue")
+        self.assertEqual(self.call("todo_list", {"status": "all"})["total"], 3)
+        self.assertEqual(self.call("todo_list", {"status": "done"})["total"], 1)
+        self.assertEqual([x["id"] for x in self.call("todo_list", {"q": "dam phan"})["items"]], [a["id"]])
+        self.assertEqual(self.call("todo_list", {"group": "need"})["total"], 1)
+        # Bộ lọc rỗng/None từ client không được thành lỗi.
+        self.assertEqual(self.call("todo_list", {"priority": None, "group": "", "q": ""})["total"], 2)
+        self.assertEqual(self.call("todo_list")["total"], 2)
+
+    def test_list_loc_sai_tra_400(self):
+        self.call("todo_list", {"status": "xong"}, code=400)
+        self.call("todo_list", {"order": "ngẫu nhiên"}, code=400)
+
+    def test_save_ten_rong_tra_400(self):
+        res = self.call("todo_save", {"task": {"title": "  "}}, code=400)
+        self.assertIn("Tên", res["error"])
+
+    def test_save_thieu_task_tra_400(self):
+        self.call("todo_save", {}, code=400)
+
+    def test_save_xung_dot_tra_400_kem_ban_hien_tai(self):
+        t = self.tao(title="Bản đầu")
+        moi = self.call("todo_save", {"task": {"id": t["id"], "updated_at": t["updated_at"],
+                                               "title": "Bản hai"}})["task"]
+        res = self.call("todo_save", {"task": {"id": t["id"], "updated_at": t["updated_at"],
+                                                "title": "Bản ba"}}, code=400)
+        self.assertEqual(res["error"], "Việc vừa được sửa ở nơi khác")
+        self.assertEqual(res["task"]["title"], "Bản hai")
+        self.assertEqual(res["task"]["updated_at"], moi["updated_at"])
+
+    def test_log_rong_va_thieu_id_tra_400(self):
+        t = self.tao(title="A")
+        self.call("todo_log_add", {"task_id": t["id"], "text": "  "}, code=400)
+        thieu = self.call("todo_log_add", {"task_id": t["id"]}, code=400)
+        self.assertIn("Dòng nhật ký", thieu["error"])   # không phải "Thiếu tham số 'text'"
+        self.call("todo_log_add", {"text": "x"}, code=400)
+        self.call("todo_log_edit", {"id": 424242, "text": "x"}, code=400)
+        self.call("todo_log_delete", {"id": 424242}, code=400)
+
+    def test_for_sku_va_summary(self):
+        a = self.conn.execute(
+            "INSERT INTO products(model_norm, model, created_at, updated_at) "
+            "VALUES ('AAA1', 'AAA-1', '2026-01-01T00:00:00', '2026-01-01T00:00:00')").lastrowid
+        self.conn.commit()
+        x = self.tao(title="Có mã", sku_ids=[a], due_date="2031-03-15")
+        self.tao(title="Mã đã xong", sku_ids=[a], status="done")
+        self.tao(title="Không mã")
+        res = self.call("todo_for_sku", {"sku_id": a})
+        self.assertEqual(set(res), {"items"})
+        self.assertEqual([t["id"] for t in res["items"]], [x["id"]])
+        self.assertEqual(res["items"][0]["skus"][0]["model"], "AAA-1")
+        self.assertEqual(res["items"][0]["group"], "due")
+        self.call("todo_for_sku", {}, code=400)
+        tom = self.call("todo_summary")
+        # Việc không ngày có touched_at theo đồng hồ thật, cách "hôm nay" giả 2031 cả năm → stale.
+        self.assertEqual(tom, {"overdue": 0, "due": 1, "soon": 0, "stale": 1, "need": 1, "open": 2})
+
+    def test_chua_attach_thi_moi_route_tra_400_noi_ten_todo_db(self):
+        conn = db.open_db(":memory:")
+        self.addCleanup(conn.close)
+        with mock.patch.object(todo, "_last_path", self.tmp / "todo-loi.db"):
+            for name, payload in (
+                    ("todo_list", {}), ("todo_get", {"id": 1}), ("todo_save", {"task": {"title": "x"}}),
+                    ("todo_delete", {"id": 1}), ("todo_log_add", {"task_id": 1, "text": "x"}),
+                    ("todo_log_edit", {"id": 1, "text": "x"}), ("todo_log_delete", {"id": 1}),
+                    ("todo_for_sku", {"sku_id": 1}), ("todo_summary", {})):
+                with self.subTest(route=name):
+                    res, code = api.handle(conn, name, payload)
+                    self.assertEqual(code, 400, res)
+                    self.assertIn("todo.db", res["error"])
+                    self.assertIn("todo-loi.db", res["error"])
+
+    def test_overview_co_khoa_todo(self):
+        self.tao(title="A", due_date="2031-03-01")
+        self.tao(title="B")
+        res = self.call("overview")
+        self.assertEqual(res["todo"], {"overdue": 1, "due": 0, "soon": 0, "stale": 1, "need": 1, "open": 2})
+        # Phần còn lại của Tổng quan vẫn nguyên.
+        for k in ("totals", "brands", "stock", "statuses", "duplicates"):
+            self.assertIn(k, res)
+
+    def test_overview_todo_none_khi_khong_attach(self):
+        conn = db.open_db(":memory:")
+        self.addCleanup(conn.close)
+        res, code = api.handle(conn, "overview", {})
+        self.assertEqual(code, 200, res)
+        self.assertIsNone(res["todo"])
+        self.assertIn("totals", res)
+
+    def test_overview_khong_vo_khi_tom_tat_viec_loi(self):
+        with mock.patch.object(todo, "summary", side_effect=sqlite3.DatabaseError("hỏng")):
+            res = self.call("overview")
+        self.assertIsNone(res["todo"])
+        self.assertIn("totals", res)
 
 
 class TestDinhTuyenXuat(unittest.TestCase):

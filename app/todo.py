@@ -146,6 +146,11 @@ def attach(conn, path=None, import_from=None):
     return kq
 
 
+def duong_dan():
+    """Đường dẫn todo.db của lần attach gần nhất (hoặc mặc định) — cho thông báo lỗi."""
+    return _last_path or TODO_PATH
+
+
 def available(conn):
     """Có schema `todo` và bảng `todo.tasks` đọc được?"""
     try:

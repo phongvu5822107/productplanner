@@ -2,10 +2,13 @@
 import json
 import re
 import shlex
+import sqlite3
 import subprocess
 import threading
+from datetime import date
 
-from . import clone, columns as C, db as D, export, history, overview, search, stock, ui_settings
+from . import (clone, columns as C, db as D, export, history, overview, search, stock,
+               todo, ui_settings)
 
 
 def meta(conn, _):
@@ -42,8 +45,26 @@ def do_facets(conn, _):
     return search.facets(conn)
 
 
+def _hom_nay():
+    """Một chỗ duy nhất đọc đồng hồ cho khung Việc — test vá hàm này."""
+    return date.today()
+
+
+def _tom_tat_viec(conn):
+    """Số liệu khung Việc cho Tổng quan, hoặc None. Việc hỏng không được làm
+    hỏng cả Tổng quan: todo.db là phần phụ, products mới là phần chính."""
+    if not todo.available(conn):
+        return None
+    try:
+        return todo.summary(conn, _hom_nay())
+    except sqlite3.Error:
+        return None
+
+
 def do_overview(conn, _):
-    return overview.build(conn)
+    ket_qua = overview.build(conn)
+    ket_qua["todo"] = _tom_tat_viec(conn)
+    return ket_qua
 
 
 def do_missing_price(conn, p):
@@ -342,6 +363,67 @@ def tailscale_close():
         pass
 
 
+# --- Khung Việc: mọi route đòi todo.db đang nối (xem todo.attach) ---------------
+
+def _can_todo(fn):
+    def route(conn, p):
+        if not todo.available(conn):
+            return {"error": f"Không mở được todo.db ({todo.duong_dan()})"}
+        return fn(conn, p)
+    route.__name__ = fn.__name__
+    return route
+
+
+_LOC_VIEC = ("status", "priority", "group", "q", "order")
+
+
+@_can_todo
+def do_todo_list(conn, p):
+    # Client gửi null/"" cho bộ lọc đang tắt — bỏ đi để list_tasks dùng mặc định.
+    loc = {k: p[k] for k in _LOC_VIEC if p.get(k) not in (None, "")}
+    return todo.list_tasks(conn, _hom_nay(), **loc)
+
+
+@_can_todo
+def do_todo_get(conn, p):
+    return todo.get_task(conn, p["id"], _hom_nay())
+
+
+@_can_todo
+def do_todo_save(conn, p):
+    return todo.save_task(conn, p["task"], _hom_nay())
+
+
+@_can_todo
+def do_todo_delete(conn, p):
+    return todo.delete_task(conn, p["id"])
+
+
+@_can_todo
+def do_todo_log_add(conn, p):
+    return todo.add_log(conn, p["task_id"], p.get("text"), _hom_nay())
+
+
+@_can_todo
+def do_todo_log_edit(conn, p):
+    return todo.edit_log(conn, p["id"], p.get("text"), _hom_nay())
+
+
+@_can_todo
+def do_todo_log_delete(conn, p):
+    return todo.delete_log(conn, p["id"], _hom_nay())
+
+
+@_can_todo
+def do_todo_for_sku(conn, p):
+    return {"items": todo.tasks_for_sku(conn, p["sku_id"], _hom_nay())}
+
+
+@_can_todo
+def do_todo_summary(conn, _):
+    return todo.summary(conn, _hom_nay())
+
+
 ROUTES = {
     "meta": meta,
     "status": status,
@@ -364,6 +446,15 @@ ROUTES = {
     "tailscale_status": tailscale_status,
     "tailscale_on": tailscale_on,
     "tailscale_off": tailscale_off,
+    "todo_list": do_todo_list,
+    "todo_get": do_todo_get,
+    "todo_save": do_todo_save,
+    "todo_delete": do_todo_delete,
+    "todo_log_add": do_todo_log_add,
+    "todo_log_edit": do_todo_log_edit,
+    "todo_log_delete": do_todo_log_delete,
+    "todo_for_sku": do_todo_for_sku,
+    "todo_summary": do_todo_summary,
 }
 
 

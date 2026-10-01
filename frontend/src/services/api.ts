@@ -8,6 +8,7 @@ import type {
   CloneResult, Duplicates, ExportResult, Facets, Meta, MissingPage, Overview, Product,
   LookupResult, RunDetail, Run, SearchFilters, SearchResult, SortDir, Status, Change, UiSettings,
   StockList, StockOrder, StockChange, TailscaleState,
+  Task, TaskInput, TaskLog, TodoFilters, TodoList, TodoSummary,
 } from './types'
 
 export class ApiError extends Error {
@@ -95,4 +96,18 @@ export const api = {
   tailscaleStatus: () => post<TailscaleState>('tailscale_status'),
   tailscaleOn: () => post<TailscaleState>('tailscale_on'),
   tailscaleOff: () => post<TailscaleState>('tailscale_off'),
+
+  // Khung Việc. Lưu việc kèm `updated_at` đã đọc: lệch thì server từ chối (400,
+  // "Việc vừa được sửa ở nơi khác") thay vì ghi đè im lặng.
+  todoList: (f: TodoFilters) => post<TodoList>('todo_list', f),
+  todoGet: (id: number) => post<{ task: Task; logs: TaskLog[] }>('todo_get', { id }),
+  todoSave: (task: TaskInput) => post<{ task: Task }>('todo_save', { task }),
+  todoDelete: (id: number) => post<{ ok: true }>('todo_delete', { id }),
+  todoLogAdd: (taskId: number, text: string) =>
+    post<{ log: TaskLog; task: Task }>('todo_log_add', { task_id: taskId, text }),
+  todoLogEdit: (id: number, text: string) =>
+    post<{ log: TaskLog; task: Task }>('todo_log_edit', { id, text }),
+  todoLogDelete: (id: number) => post<{ task: Task }>('todo_log_delete', { id }),
+  todoForSku: (skuId: number) => post<{ items: Task[] }>('todo_for_sku', { sku_id: skuId }),
+  todoSummary: () => post<TodoSummary>('todo_summary'),
 }

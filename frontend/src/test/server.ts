@@ -6,7 +6,9 @@
  */
 import { vi } from 'vitest'
 import * as fx from './fixtures'
-import type { Product, SortDir, StockChange, StockItem } from '@/services/types'
+import type {
+  Product, SortDir, StockChange, StockItem, Task, TaskGroup, TaskInput, TaskLog, TodoSummary,
+} from '@/services/types'
 
 export interface FakeServer {
   calls: { name: string; payload: Record<string, unknown> }[]
@@ -22,6 +24,9 @@ export interface FakeServer {
   setStock: (items: StockItem[]) => void
   setStockHistory: (list: StockChange[]) => void
   setDuplicates: (d: typeof fx.duplicates) => void
+  /** Thay kho việc giả (nhóm đã tính sẵn trong từng Task) và, nếu cần, nhật ký theo id việc
+   *  (mới nhất trước). Mặc định: `fx.tasks`, chưa có nhật ký. */
+  setTasks: (list: Task[], logs?: Record<number, TaskLog[]>) => void
   /** Trả lời chậm `ms` cho mọi lời gọi `name` thoả `when` — để dựng cảnh
    *  response cũ về SAU response mới. */
   slow: (name: string, ms: number, when?: (p: Record<string, unknown>) => boolean) => void
@@ -39,6 +44,46 @@ export function installServer(): FakeServer {
   let stockItems = [...fx.stockPage.items]
   let stockHist = [...fx.stockHistory]
   const slows: { name: string; ms: number; when: (p: Record<string, unknown>) => boolean }[] = []
+
+  // --- Kho việc giả: giữ đúng hình dạng Task của server, nhóm không tự tính lại ---
+  let tasks: Task[] = fx.tasks.map((t) => ({ ...t }))
+  let logs = new Map<number, TaskLog[]>()
+  let nextTask = 100
+  let nextLog = 1000
+  let tick = 0
+  /** updated_at / created_at mới, luôn tăng — đủ để test xung đột `updated_at`. */
+  const stamp = () => {
+    tick += 1
+    return `2026-10-08T10:${String(Math.floor(tick / 60)).padStart(2, '0')}:${String(tick % 60).padStart(2, '0')}`
+  }
+  const THU_TU_NHOM: TaskGroup[] = ['overdue', 'due', 'soon', 'stale', 'other', 'done']
+  const UU_TIEN = { high: 0, normal: 1, low: 2 }
+  const khongDau = (x: string) =>
+    x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
+  /** Làm tươi log_count/last_log từ kho nhật ký khi việc có nhật ký trong kho. */
+  const tuoi = (t: Task): Task => {
+    const l = logs.get(t.id)
+    if (!l) return t
+    return { ...t, log_count: l.length,
+             last_log: l[0] ? { text: l[0].text, created_at: l[0].created_at } : null }
+  }
+  const sapMacDinh = (list: Task[]) => [...list].sort((a, b) =>
+    THU_TU_NHOM.indexOf(a.group) - THU_TU_NHOM.indexOf(b.group)
+    || UU_TIEN[a.priority] - UU_TIEN[b.priority]
+    || (a.due_date === null ? 1 : 0) - (b.due_date === null ? 1 : 0)
+    || String(a.due_date ?? '').localeCompare(String(b.due_date ?? ''))
+    || a.created_at.localeCompare(b.created_at) || a.id - b.id)
+  const tomTat = (): TodoSummary => {
+    const dem = { overdue: 0, due: 0, soon: 0, stale: 0 }
+    let mo = 0
+    for (const t of tasks) {
+      if (t.status === 'done') continue
+      mo += 1
+      if (t.group in dem) dem[t.group as keyof typeof dem] += 1
+    }
+    return { ...dem, need: dem.overdue + dem.due, open: mo }
+  }
+  const chuaCo = { error: 'Không tìm thấy việc' }
 
   function sorted(order: string, dir: SortDir) {
     const out = [...items]
@@ -132,6 +177,109 @@ export function installServer(): FakeServer {
       }
       return { asked: uniq.length, rows, items: found, missing, duplicates: dupes, overflow: 0 }
     },
+    todo_list: (p) => {
+      const status = (p.status as string) ?? 'open'
+      const words = khongDau(String(p.q ?? '')).split(/\s+/).filter(Boolean)
+      let list = tasks.filter((t) => {
+        if (status === 'open' ? t.status === 'done' : status !== 'all' && t.status !== status) return false
+        if (p.priority && t.priority !== p.priority) return false
+        if (p.group === 'need' ? t.group !== 'overdue' && t.group !== 'due'
+          : p.group && t.group !== p.group) return false
+        const hay = khongDau(`${t.title} ${t.description ?? ''}`)
+        return words.every((w) => hay.includes(w))
+      })
+      const order = (p.order as string) ?? 'default'
+      if (order === 'due') {
+        list = [...list].sort((a, b) => (a.due_date === null ? 1 : 0) - (b.due_date === null ? 1 : 0)
+          || String(a.due_date ?? '').localeCompare(String(b.due_date ?? '')) || a.id - b.id)
+      } else if (order === 'created') {
+        list = [...list].sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id - a.id)
+      } else if (order === 'touched') {
+        list = [...list].sort((a, b) => b.touched_at.localeCompare(a.touched_at) || b.id - a.id)
+      } else list = sapMacDinh(list)
+      return { items: list.map(tuoi), total: list.length, summary: tomTat() }
+    },
+    todo_get: (p) => {
+      const t = tasks.find((x) => x.id === p.id)
+      return t ? { task: tuoi(t), logs: logs.get(t.id) ?? [] } : chuaCo
+    },
+    todo_save: (p) => {
+      const d = p.task as TaskInput
+      if (d.id === undefined) {
+        const title = String(d.title ?? '').trim()
+        if (!title) return { error: 'Tên việc không được để trống' }
+        const now = stamp()
+        const t: Task = fx.task({
+          id: nextTask++, title, description: d.description ?? null, status: d.status ?? 'todo',
+          priority: d.priority ?? 'normal', due_date: d.due_date ?? null,
+          remind_date: d.remind_date ?? null, created_at: now, updated_at: now, touched_at: now,
+          done_at: d.status === 'done' ? now : null,
+          group: d.status === 'done' ? 'done' : 'other',
+          skus: (d.sku_ids ?? []).map((id) => ({ sku_id: id, model: `MÃ#${id}`, present: true, missing: false })),
+        })
+        tasks.push(t)
+        return { task: t }
+      }
+      const i = tasks.findIndex((x) => x.id === d.id)
+      if (i < 0) return chuaCo
+      if (tasks[i].updated_at !== d.updated_at) {
+        return { error: 'Việc vừa được sửa ở nơi khác', task: tuoi(tasks[i]) }
+      }
+      const { id: _id, updated_at: _u, sku_ids, ...rest } = d
+      const now = stamp()
+      const t: Task = { ...tasks[i], ...rest, updated_at: now, touched_at: now }
+      if (rest.status) {
+        t.done_at = rest.status === 'done' ? now : null
+        if (rest.status === 'done') t.group = 'done'
+        else if (tasks[i].group === 'done') t.group = 'other'
+      }
+      if (sku_ids) {
+        t.skus = sku_ids.map((sid) => tasks[i].skus.find((s) => s.sku_id === sid)
+          ?? { sku_id: sid, model: `MÃ#${sid}`, present: true, missing: false })
+      }
+      tasks[i] = t
+      return { task: tuoi(t) }
+    },
+    todo_delete: (p) => {
+      if (!tasks.some((x) => x.id === p.id)) return chuaCo
+      tasks = tasks.filter((x) => x.id !== p.id)
+      logs.delete(p.id as number)
+      return { ok: true }
+    },
+    todo_log_add: (p) => {
+      const text = String(p.text ?? '').trim()
+      if (!text) return { error: 'Dòng nhật ký không được để trống' }
+      if (!tasks.some((x) => x.id === p.task_id)) return chuaCo
+      const log: TaskLog = { id: nextLog++, task_id: p.task_id as number, text,
+                             created_at: stamp(), edited_at: null }
+      logs.set(log.task_id, [log, ...(logs.get(log.task_id) ?? [])])
+      return { log, task: tuoi(tasks.find((x) => x.id === log.task_id)!) }
+    },
+    todo_log_edit: (p) => {
+      const text = String(p.text ?? '').trim()
+      if (!text) return { error: 'Dòng nhật ký không được để trống' }
+      for (const [tid, list] of logs) {
+        const i = list.findIndex((l) => l.id === p.id)
+        if (i < 0) continue
+        const log = { ...list[i], text, edited_at: stamp() }
+        list[i] = log
+        return { log, task: tuoi(tasks.find((x) => x.id === tid)!) }
+      }
+      return { error: 'Không tìm thấy dòng nhật ký' }
+    },
+    todo_log_delete: (p) => {
+      for (const [tid, list] of logs) {
+        if (!list.some((l) => l.id === p.id)) continue
+        logs.set(tid, list.filter((l) => l.id !== p.id))
+        return { task: tuoi(tasks.find((x) => x.id === tid)!) }
+      }
+      return { error: 'Không tìm thấy dòng nhật ký' }
+    },
+    todo_for_sku: (p) => ({
+      items: sapMacDinh(tasks.filter((t) => t.status !== 'done' && t.skus.some((s) => s.sku_id === p.sku_id)))
+        .map(tuoi),
+    }),
+    todo_summary: () => tomTat(),
     runs: () => ({ items: [fx.run] }),
     run_detail: () => ({
       run: fx.run,
@@ -178,10 +326,13 @@ export function installServer(): FakeServer {
     if (!fn) return new Response(JSON.stringify({ error: 'không có' }), { status: 404 })
     // Tính kết quả TRƯỚC rồi mới trễ: đúng như ngoài đời — server đã trả lời,
     // chỉ là câu trả lời về muộn, và có thể đã cũ khi tới nơi.
-    const body = JSON.stringify(fn(payload))
+    const out = fn(payload)
+    // Như api.handle: {"error": ...} là lỗi người dùng → HTTP 400.
+    const status = (out as { error?: string } | null)?.error ? 400 : 200
+    const body = JSON.stringify(out)
     const cham = slows.find((s) => s.name === name && s.when(payload))
     if (cham) await new Promise((r) => setTimeout(r, cham.ms))
-    return new Response(body, { status: 200 })
+    return new Response(body, { status })
   }))
 
   return {
@@ -198,5 +349,9 @@ export function installServer(): FakeServer {
     slow: (name, ms, when = () => true) => { slows.push({ name, ms, when }) },
     setStockHistory: (l) => { stockHist = [...l] },
     setDuplicates: (d) => { dups = d },
+    setTasks: (list, l = {}) => {
+      tasks = list.map((t) => ({ ...t }))
+      logs = new Map(Object.entries(l).map(([id, rows]) => [Number(id), [...rows]]))
+    },
   }
 }

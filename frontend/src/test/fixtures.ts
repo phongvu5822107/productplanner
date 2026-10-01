@@ -1,5 +1,6 @@
 import type {
   Duplicates, Facets, Meta, MissingPage, Overview, Product, Run, Status, StockChange, StockList,
+  Task, TodoSummary,
 } from '@/services/types'
 
 export const meta: Meta = {
@@ -88,6 +89,7 @@ export const overview: Overview = {
     { status: 'NGỦ', total: 4, stock_value: 0 },
     { status: 'DỰ ÁN', total: 8, stock_value: 0 },
   ],
+  todo: { overdue: 1, due: 1, soon: 1, stale: 1, need: 2, open: 5 },
 }
 
 export const missingPage: MissingPage = {
@@ -146,4 +148,36 @@ export const products: Product[] = [
   product({ sku_id: 3, model: 'TGM1NE-160L/3300 160A', model_norm: 'TGM1NE160L3300160A',
             brand: 'Tengen', series: 'TGM1', category: 'MCCB',
             product_name: 'Aptomat khối chỉnh dòng 160A 3P', list_price: 4186000 }),
+]
+
+// --- Khung Việc: "hôm nay" của fixture là 2026-10-08 -----------------------
+
+export const todoSummary: TodoSummary = { overdue: 1, due: 1, soon: 1, stale: 1, need: 2, open: 5 }
+
+/** Một việc mặc định (nhóm "còn lại", không ngày); ghi đè trường cần dùng. */
+export function task(over: Partial<Task> = {}): Task {
+  return {
+    id: 1, title: 'Việc mẫu', description: null, status: 'todo', priority: 'normal',
+    due_date: null, remind_date: null,
+    created_at: '2026-09-20T09:00:00', updated_at: '2026-09-20T09:00:00',
+    touched_at: '2026-10-07T09:00:00', done_at: null,
+    group: 'other', days: null, reason: null, remind_after_due: false,
+    last_log: null, log_count: 0, skus: [],
+    ...over,
+  }
+}
+
+/** Mỗi nhóm nhắc một việc — nhóm đã tính sẵn, như server trả về. */
+export const tasks: Task[] = [
+  task({ id: 1, title: 'Cập nhật tiến độ đàm phán giá MCCB 4P 1250A', priority: 'high',
+         due_date: '2026-10-06', group: 'overdue', days: 2,
+         last_log: { text: 'Chờ sau ngày 08/10/2026', created_at: '2026-10-01T09:00:00' }, log_count: 1 }),
+  task({ id: 2, title: 'Cập nhật tiến độ cho ATS mẫu mới', remind_date: '2026-10-08',
+         group: 'due', days: 0, reason: 'remind' }),
+  task({ id: 3, title: 'Chụp ảnh thiết bị làm mẫu cho dự án ECOHOME', due_date: '2026-10-11',
+         group: 'soon', days: 3 }),
+  task({ id: 4, title: 'Giúp Aftersale Service làm quick manual', touched_at: '2026-09-17T09:00:00',
+         group: 'stale', days: 21 }),
+  task({ id: 5, title: 'Tìm kiếm phương án thiết chống côn trùng cho biến tần', due_date: '2026-12-01',
+         group: 'other' }),
 ]

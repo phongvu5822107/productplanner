@@ -236,6 +236,8 @@ export interface Overview {
   /** SKU có ô Tổng tồn kho (kể cả 0) theo Trạng thái, mọi trạng thái kể cả
    *  NGỦ — giao diện tự ẩn. Sắp theo giá trị tồn giảm dần. */
   statuses: StatusSlice[]
+  /** Số liệu khung Việc; null khi todo.db không mở được (Tổng quan vẫn chạy). */
+  todo: TodoSummary | null
 }
 
 export interface CloneResult {
@@ -263,3 +265,96 @@ export type UiSettings = Record<string, unknown>
 /** Công tắc "Truy cập từ xa". on = Tailscale đang chạy VÀ đang chia sẻ cổng
  *  của tool; url chỉ có khi on. problem = vì sao đang tắt, nếu biết. */
 export interface TailscaleState { on: boolean; url: string | null; problem?: string | null }
+
+// --- Khung Việc (todo) -----------------------------------------------------
+
+export type TaskStatus = 'todo' | 'doing' | 'done'
+export type TaskPriority = 'high' | 'normal' | 'low'
+/** Nhóm nhắc, theo thứ tự hiện: quá hạn → đến hạn → sắp hạn → lâu không đụng → còn lại → xong. */
+export type TaskGroup = 'overdue' | 'due' | 'soon' | 'stale' | 'other' | 'done'
+
+/** Mã sản phẩm gắn vào việc. `missing`: mã không còn trong DB (model = null);
+ *  `present = false`: mã đã rời Excel nhưng còn trong DB. */
+export interface TaskSku {
+  sku_id: number
+  model: string | null
+  present: boolean
+  missing: boolean
+}
+
+export interface Task {
+  id: number
+  title: string
+  description: string | null
+  status: TaskStatus
+  priority: TaskPriority
+  due_date: string | null
+  remind_date: string | null
+  created_at: string
+  /** Phiên bản để chống ghi đè: gửi lại nguyên văn khi sửa việc. */
+  updated_at: string
+  touched_at: string
+  done_at: string | null
+  group: TaskGroup
+  /** overdue: số ngày trễ · soon: số ngày còn lại · stale: số ngày chưa đụng · due: 0. */
+  days: number | null
+  /** Chỉ ở nhóm due: hạn hôm nay, hay do ngày nhắc lại. */
+  reason: 'due' | 'remind' | null
+  /** Ngày nhắc nằm sau hạn chót (cho phép, card hiện chữ mờ). */
+  remind_after_due: boolean
+  last_log: { text: string; created_at: string } | null
+  log_count: number
+  skus: TaskSku[]
+}
+
+export interface TaskLog {
+  id: number
+  task_id: number
+  text: string
+  created_at: string
+  edited_at: string | null
+}
+
+export interface TodoSummary {
+  overdue: number
+  due: number
+  soon: number
+  stale: number
+  /** Cần xử lý = quá hạn + đến hạn. */
+  need: number
+  /** Số việc chưa xong. */
+  open: number
+}
+
+export type TodoStatusFilter = 'open' | 'todo' | 'doing' | 'done' | 'all'
+export type TodoOrder = 'default' | 'due' | 'created' | 'touched'
+
+export interface TodoFilters {
+  status: TodoStatusFilter
+  priority?: TaskPriority
+  /** `need` = quá hạn + đến hạn. */
+  group?: 'need' | TaskGroup
+  q?: string
+  order: TodoOrder
+}
+
+export interface TodoList {
+  items: Task[]
+  total: number
+  /** Tổng toàn bộ việc chưa xong — không chạy theo bộ lọc. */
+  summary: TodoSummary
+}
+
+/** Việc gửi lên: không `id` là tạo mới; có `id` thì kèm `updated_at`. Khoá vắng = giữ
+ *  nguyên, `null` = xoá giá trị. */
+export interface TaskInput {
+  id?: number
+  updated_at?: string
+  title?: string
+  description?: string | null
+  status?: TaskStatus
+  priority?: TaskPriority
+  due_date?: string | null
+  remind_date?: string | null
+  sku_ids?: number[]
+}
