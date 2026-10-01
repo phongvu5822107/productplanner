@@ -16,6 +16,7 @@ import type {
 import { TEN_NHOM, XUNG_DOT } from './nhan'
 import { TaskCard } from './TaskCard'
 import { TaskForm, type TaskFormValues } from './TaskForm'
+import { TaskSheet } from './TaskSheet'
 import './todo.css'
 
 const DEBOUNCE = 250
@@ -43,11 +44,14 @@ export interface TodoPreset {
   n: number
 }
 
-export function TodoPanel({ preset, onPresetDone, onOpenSku: _onOpenSku }: {
+export function TodoPanel({ preset, onPresetDone, onOpenSku, escLocked = false }: {
   preset?: TodoPreset
   /** Gọi sau khi đã áp `preset`, để App xoá nó (giống StockPanel). */
   onPresetDone?: (n: number) => void
+  /** Bấm chip mã (trong form hoặc card nhật ký) → App mở card SKU. */
   onOpenSku: (sku: number) => void
+  /** Card SKU đang mở đè lên: card nhật ký nhường phím Esc. */
+  escLocked?: boolean
 }) {
   const { pushToast, dataVersion } = useApp()
   const [data, setData] = useState<TodoList | null>(null)
@@ -55,6 +59,7 @@ export function TodoPanel({ preset, onPresetDone, onOpenSku: _onOpenSku }: {
   const [filters, setFilters] = useState<TodoFilters>(MAC_DINH)
   const [text, setText] = useState('')
   const [editingId, setEditingId] = useState<number | null>(null)
+  const [openId, setOpenId] = useState<number | null>(null)
   const [saving, setSaving] = useState(false)
   // Card trống: đổi `blankKey` để dựng lại form rỗng; `focusKey` đưa focus về ô tên.
   const [blankKey, setBlankKey] = useState(0)
@@ -196,7 +201,7 @@ export function TodoPanel({ preset, onPresetDone, onOpenSku: _onOpenSku }: {
           <div className="todo__list">
             <div className="todo__card is-new">
               <TaskForm key={blankKey} label="Việc mới" focusKey={focusKey}
-                        onSave={(v) => void save(v)} saving={saving} />
+                        onSave={(v) => void save(v)} onOpenSku={onOpenSku} saving={saving} />
             </div>
             {error && <ErrorState message={error} onRetry={() => void load()} />}
             {data && items.length === 0 && (
@@ -212,12 +217,16 @@ export function TodoPanel({ preset, onPresetDone, onOpenSku: _onOpenSku }: {
                           onCancel={() => setEditingId(null)}
                           onSave={(v) => void save(v, t)}
                           onDelete={() => void remove(t)}
-                          onOpen={() => { /* card nhật ký: Task 6 */ }} />
+                          onOpen={() => setOpenId(t.id)} onOpenSku={onOpenSku} />
               </div>
             ))}
           </div>
         )}
       </div>
+      {openId !== null && (
+        <TaskSheet taskId={openId} onClose={() => setOpenId(null)} onOpenSku={onOpenSku}
+                   onChanged={() => void load()} escLocked={escLocked} />
+      )}
     </section>
   )
 }

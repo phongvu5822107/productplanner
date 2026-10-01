@@ -4,8 +4,9 @@
  *  nhau đúng ở nút: card trống chỉ có Lưu; sửa có Lưu · Huỷ (Esc = Huỷ).
  */
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import type { Task, TaskPriority, TaskStatus } from '@/services/types'
+import type { Task, TaskPriority, TaskSku, TaskStatus } from '@/services/types'
 import { TEN_TRANG_THAI, TEN_UU_TIEN } from './nhan'
+import { SkuPicker } from './SkuPicker'
 
 export interface TaskFormValues {
   title: string
@@ -14,15 +15,21 @@ export interface TaskFormValues {
   priority: TaskPriority
   due_date: string | null
   remind_date: string | null
+  /** Danh sách mã gắn — luôn gửi đủ (thay toàn bộ). */
+  sku_ids: number[]
 }
 
-export function TaskForm({ initial, label, onSave, onCancel, saving = false, focusKey = 0 }: {
+export function TaskForm({ initial, initialSkus, label, onSave, onCancel, onOpenSku, saving = false, focusKey = 0 }: {
   initial?: Task
+  /** Mã gắn sẵn cho việc mới (card SKU → "Thêm việc cho mã này"). */
+  initialSkus?: TaskSku[]
   /** Tên của form cho trình đọc màn hình (và cho test): "Việc mới" / "Đang sửa việc". */
   label: string
   onSave: (v: TaskFormValues) => void
   /** Có thì form hiện nút Huỷ và nghe phím Esc. */
   onCancel?: () => void
+  /** Bấm chip mã → mở card SKU. */
+  onOpenSku?: (skuId: number) => void
   saving?: boolean
   /** Đổi giá trị này (khác 0) thì focus nhảy vào ô tên. */
   focusKey?: number
@@ -33,6 +40,7 @@ export function TaskForm({ initial, label, onSave, onCancel, saving = false, foc
   const [due, setDue] = useState(initial?.due_date ?? '')
   const [remind, setRemind] = useState(initial?.remind_date ?? '')
   const [desc, setDesc] = useState(initial?.description ?? '')
+  const [skus, setSkus] = useState<TaskSku[]>(initial?.skus ?? initialSkus ?? [])
   const titleRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => { if (focusKey) titleRef.current?.focus() }, [focusKey])
@@ -48,6 +56,7 @@ export function TaskForm({ initial, label, onSave, onCancel, saving = false, foc
       status, priority,
       due_date: due || null,
       remind_date: remind || null,
+      sku_ids: skus.map((x) => x.sku_id),
     })
   }
 
@@ -89,6 +98,7 @@ export function TaskForm({ initial, label, onSave, onCancel, saving = false, foc
       </div>
       <textarea className="todo__in todo__in--desc" rows={2} value={desc} aria-label="Mô tả"
                 onChange={(e) => setDesc(e.target.value)} placeholder="Mô tả (không bắt buộc)" />
+      <SkuPicker value={skus} onChange={setSkus} onOpenSku={onOpenSku} />
       <div className="todo__act">
         {onCancel && (
           <button type="button" className="todo__btn" onClick={onCancel}>Huỷ</button>

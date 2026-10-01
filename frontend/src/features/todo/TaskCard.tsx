@@ -5,7 +5,7 @@ import type { Task } from '@/services/types'
 import { ddmm, nhanNhac, TEN_TRANG_THAI } from './nhan'
 import { TaskForm, type TaskFormValues } from './TaskForm'
 
-export function TaskCard({ task, editing, saving, onEdit, onCancel, onSave, onDelete, onOpen }: {
+export function TaskCard({ task, editing, saving, onEdit, onCancel, onSave, onDelete, onOpen, onOpenSku }: {
   task: Task
   editing: boolean
   saving: boolean
@@ -15,6 +15,8 @@ export function TaskCard({ task, editing, saving, onEdit, onCancel, onSave, onDe
   onDelete: () => void
   /** Bấm thân card (ngoài hai nút ở góc) → mở card nhật ký. */
   onOpen: () => void
+  /** Bấm chip mã trong form sửa → mở card SKU. */
+  onOpenSku: (skuId: number) => void
 }) {
   const [confirming, setConfirming] = useState(false)
 
@@ -23,7 +25,7 @@ export function TaskCard({ task, editing, saving, onEdit, onCancel, onSave, onDe
       <article className="todo__card is-edit">
         {/* `key` theo updated_at: server báo bản mới thì form nạp lại giá trị mới. */}
         <TaskForm key={task.updated_at} initial={task} label="Đang sửa việc" focusKey={1}
-                  onSave={onSave} onCancel={onCancel} saving={saving} />
+                  onSave={onSave} onCancel={onCancel} onOpenSku={onOpenSku} saving={saving} />
       </article>
     )
   }

@@ -17,6 +17,9 @@ export const TEN_UU_TIEN: Record<TaskPriority, string> = {
 /** Thông điệp server khi `updated_at` gửi lên đã cũ (app/todo.py). */
 export const XUNG_DOT = 'Việc vừa được sửa ở nơi khác'
 
+/** Thông điệp server khi việc không còn (đã xoá ở thiết bị khác). */
+export const KHONG_THAY = 'Không tìm thấy việc'
+
 /** `2026-10-08` hoặc `2026-10-08T09:00:00` → `08/10`. */
 export function ddmm(iso: string): string {
   return `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
