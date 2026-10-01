@@ -31,12 +31,15 @@ Chạy hoàn toàn trên máy bạn. Không cần internet, không gửi dữ li
    stock_changes            3 cột tồn kho, một dòng đủ ba cặp cũ→mới
    schema_log               tiêu đề cột từng lần → phát hiện đổi cấu trúc
    settings                 đường dẫn Excel, ui.*, cột xuất đã chọn
+ data/todo.db  (SQLite riêng, ATTACH vào cùng kết nối; KHÔNG dựng lại được từ Excel)
+   tasks · task_logs · task_skus · meta   khung Việc; sku_id nối sang products
             │
             ▼  search · overview · stock · history · export  (chỉ đọc DB)
+               todo  (đọc/ghi data/todo.db)
  api.ROUTES ◀── POST /api/<tên> ──  server.py (127.0.0.1:8760, một Lock cho DB)
                                            │ phục vụ web/ (bản build)
                                            ▼
-                 frontend/src/services/api.ts ──▶ React: trống 4 khung, lớp nổi, card
+                 frontend/src/services/api.ts ──▶ React: trống 5 khung, lớp nổi, card
                                            │
                                            └─ Xuất → export.build() → outputs/ketqua-YYMMDD.xlsx
 ```
@@ -57,6 +60,7 @@ ProductPlanner.pyw / chay.py
                     ├─ search.py       FTS5, lọc, sắp xếp, tra nhiều mã, facets
                     ├─ overview.py     Tổng quan, Thiếu Giá List, Trùng mã, trạng thái tồn
                     ├─ stock.py        danh sách tồn kho, lịch sử tồn một SKU
+                    ├─ todo.py         khung Việc: todo.db, nhóm nhắc, nhật ký, nhập TodoList.txt
                     ├─ history.py      lịch sử clone, lịch sử một SKU
                     ├─ export.py       dựng .xlsx vào outputs/, mở Explorer
                     ├─ ui_settings.py  setting ui.* và kiểm tra hợp lệ
@@ -69,6 +73,7 @@ frontend/src/
     features/overview    bento, biểu đồ Trạng thái tồn kho
     features/search      Kết quả, Tra nhiều mã, card chi tiết, hộp Xuất
     features/stock       khung Tồn kho
+    features/todo        khung Việc: danh sách, card trống, card nhật ký, gắn mã
     features/history     khung Lịch sử
     features/issues      lớp nổi Thiếu Giá List / Trùng mã
     components/          List, FilterBar, Backdrop, Toasts, TailscaleSwitch, Boundary
@@ -85,6 +90,7 @@ frontend/src/
 | Thêm endpoint | hàm trong `app/api.py` + một dòng `ROUTES` + hàm gọi trong `frontend/src/services/api.ts` |
 | Đổi cấu trúc DB | `app/db.py`: tăng `SCHEMA_VERSION`, thêm bước migrate (tự sao lưu `.bak`) |
 | Giao diện một khung | `frontend/src/features/<khung>/`, rồi `npm run build` ra `web/` |
+| Ngưỡng nhắc việc (sắp hạn 3 ngày, lâu không đụng 14 ngày), luật chia nhóm | `app/todo.py`: `SAP_HAN`, `LAU_KHONG_DUNG`, `classify()` |
 | Màu, hình học mặc định | `frontend/src/styles/tokens.css` |
 
 ---
@@ -202,19 +208,24 @@ clone, ghi kết quả vào `data/clone.log` rồi thoát. Chạy từ thư mụ
 
 ---
 
-## Một màn hình, bốn khung
+## Một màn hình, năm khung
 
-Không có điều hướng. Bốn khung nằm trên một vòng cung ôm quanh bạn, như ngồi
+Không có điều hướng. Năm khung nằm trên một vòng cung ôm quanh bạn, như ngồi
 giữa một dàn ba màn hình. Khung nào cũng ở cùng một khoảng cách tới mắt.
 
 ```
-  TỔNG QUAN  ·  Kết quả  ·  Lịch sử  ·  Tồn kho
-                   (4)                    (37)
+  TỔNG QUAN  ·  Kết quả  ·  Lịch sử  ·  Tồn kho  ·  Việc
+                   (4)                    (37)       (2)
 ```
 
-**Số mặt không còn chép cứng trong code.** Vị trí của một mặt là thứ tự của nó
-trong danh sách mặt; thêm khung thứ năm sau này là thêm một phần tử, không sửa
-gì trong `Drum.tsx`.
+**Số mặt không chép cứng trong code.** Vị trí của một mặt là thứ tự của nó
+trong danh sách mặt; khung thứ năm (Việc) được thêm đúng bằng một phần tử,
+không sửa gì trong logic xoay của `Drum.tsx`.
+
+Luật duy nhất phụ thuộc số mặt là **độ mờ của mặt xa**: từ năm mặt trở lên
+(`FADE_FROM = 5`), mặt cách mặt đang mở từ ba nấc (`FAR_DIST = 3`) mờ hẳn — ở
+Tổng quan là Tồn kho và Việc. Dãy bốn mặt thì không mờ mặt nào: mặt xa nhất
+cách đúng ba nấc, mờ nó là mất một khung chứ không phải bớt nhiễu.
 
 **Ô tìm kiếm nằm ngoài trống**, cố định trên cùng, dùng được ở mọi vị trí xoay.
 
@@ -291,7 +302,7 @@ không thành một trò đoán.
 cũ vừa rời đi — kể cả khi trống tự xoay vì bạn bắt đầu gõ tìm kiếm. Nếu bung
 theo từng mặt thì mỗi lần gõ bạn lại rơi về trống 3D và phải bấm thêm một cú.
 
-Lúc bung, ba mặt kia mang `inert`: không nhận chuột, và trình đọc màn hình
+Lúc bung, bốn mặt kia mang `inert`: không nhận chuột, và trình đọc màn hình
 cũng không lạc vào một panel không ai nhìn thấy.
 
 Trống xoay **vẫn là cơ chế chuyển khung** — bung chỉ đổi khuôn, không thay nó.
@@ -300,11 +311,11 @@ khung: panel chứa danh sách cuộn, đổi bề rộng từng frame là reflo
 
 Khung ngoài cùng nằm ngoài khung hình lúc nghỉ. Đó là bản chất của trống xoay:
 các mặt không thể cùng nằm trong một khung hình mà vẫn giữ mặt giữa ở đúng tỉ
-lệ 1:1. Thanh dưới đáy luôn liệt kê đủ bốn khung kèm số đếm nên không có gì bị
+lệ 1:1. Thanh dưới đáy luôn liệt kê đủ năm khung kèm số đếm nên không có gì bị
 giấu.
 
 Đứng ở Tổng quan thì không còn mặt nào bên trái. Đó là hình dạng đúng của một
-dãy bốn mặt, không phải lỗi.
+dãy năm mặt, không phải lỗi.
 
 ### Tổng quan
 
@@ -319,7 +330,10 @@ Mở tool lên là ở đây. Một lưới bento, ô to nhỏ theo độ quan t
 │                       │ ● Shizuma │ ● HaoPhg  │
 │                       │ 247 mã    │ 5 mã      │
 │                       │ 1,82 tỷ   │ —         │
-├───────────────────────┴─────┬─────┴───────────┤
+├───────────────────────┴───────────┴───────────┤
+│ 3  Việc                                       │
+│    1 quá hạn · 2 đến hạn · 5 lâu không đụng   │
+├─────────────────────────────┬─────────────────┤
 │ 124  Chưa có Giá List       │ 8  Trùng mã     │
 ├─────────────────────────────┴─────────────────┤
 │ TRẠNG THÁI TỒN KHO          587 SKU · 11,92 tỷ│
@@ -339,7 +353,13 @@ góc xoay chép cứng vào `nth-child`; hãng thứ năm xuất hiện trong Ex
 thứ năm không có góc, nằm thẳng giữa bốn thẻ nghiêng, và không có gì báo. Lưới
 thì hãng thứ năm xuống hàng dưới, xong.
 
-Hai thẻ cảnh báo bấm ra **lớp nổi**, không xoay trống.
+Hai thẻ cảnh báo (Giá List, Trùng mã) bấm ra **lớp nổi**, không xoay trống.
+
+Ô **Việc** có hàng riêng, số to là **cần xử lý** (quá hạn + đến hạn), dòng dưới
+là ba con số quá hạn · đến hạn · lâu không đụng. Bấm thì trống xoay sang khung
+Việc và đặt lọc Nhắc về **Cần xử lý**; hết việc cần xử lý thì sang **Lâu không
+đụng**; cả hai đều 0 thì mở với bộ lọc mặc định. Ô ẩn khi `todo.db` không mở
+được — Tổng quan không hỏng theo.
 
 #### Biểu đồ Trạng thái tồn kho
 
@@ -557,6 +577,12 @@ cột theo dõi). Ô trống được ẩn, số trường đã ẩn hiện ngay
 
 Ba cách đóng: nút ✕, phím `Esc`, bấm ra nền.
 
+Ngay dưới Giá List (cả khi card đang thu gọn) là khối **Việc liên quan**: các
+việc chưa Xong gắn mã này — bấm một dòng mở card nhật ký ngay trên card SKU
+(`Esc` đóng card nhật ký trước, rồi mới tới card SKU) — và nút **Thêm việc cho
+mã này**: card SKU đóng, trống xoay sang Việc, card trống đã gắn sẵn mã, focus ở
+ô tên. Khối ẩn khi `todo.db` không mở được.
+
 ### Lịch sử clone
 
 Mọi lần chạy, mới nhất trước. Bấm một dòng để xem sự kiện của lần đó. Có bốn
@@ -658,10 +684,11 @@ hai bên khớp nhau (lệch là có dải bề ngang JS nói "phẳng" còn CSS
 | Máy tính | Điện thoại |
 |---|---|
 | Trống xoay 3D, bung/thu | Luôn phẳng, một khung lấp màn; các khung khác `inert`. Bấm tab đang mở không làm gì |
-| Thanh chuyển khung giữa đáy | **Tab đáy** 4 nút chia đều, cao 44px, chừa thanh home iPhone |
+| Thanh chuyển khung giữa đáy | **Tab đáy** 5 nút chia đều, cao 44px, chữ 11px, chừa thanh home iPhone |
 | Header một hàng | Hai hàng: logo + nút · ô tìm kiếm rộng hết màn. Clone chỉ còn icon, công tắc Từ xa bỏ chữ (tên vẫn trong `aria-label`) |
 | Sáu ô lọc trong panel | Nút **Lọc · n** (n = bộ lọc đang bật, không tính Sắp) → tấm trượt từ dưới, sáu ô một cột, nút Xong |
 | Bảng Tồn kho 5 cột | Dòng card: Model + hãng bên trái, Bắc · Nam · **Tổng** bên phải. Ô lọc chữ xuống hàng riêng; sắp xếp qua ô Sắp trong tấm Lọc |
+| Khung Việc | Bốn ô lọc gom sau nút **Lọc · n** (tấm trượt, hai cột); card nhật ký là tấm trượt; ✎ và 🗑 cao 44px |
 | Card chi tiết nổi giữa màn | Tấm trượt từ dưới, cao vừa phần đầu; bấm **Mở rộng** thì thành toàn màn. Nút đóng 40px |
 | Lớp nổi Thiếu Giá List / Trùng mã | Toàn màn |
 | Xuất file, ô tick, Chọn tất cả | **Không có** — tick chỉ phục vụ xuất. Nút Xoá giữ nguyên |
@@ -688,12 +715,15 @@ chế độ phẳng không ghi đè nó.
 ### Kiểm tra trên máy thật
 
 1. Bật **Từ xa**, mở link trên điện thoại.
-2. Đi qua bốn tab; gõ tìm, mở **Lọc**, chọn một hãng → nút thành "Lọc · 1".
+2. Đi qua năm tab (chữ "Tổng quan" không bị cắt ở 360px); gõ tìm, mở **Lọc**, chọn một hãng → nút thành "Lọc · 1".
 3. Mở một dòng → card trượt lên; bấm **Mở rộng**; bấm **Back** của điện
    thoại → card đóng, vẫn ở trong app.
 4. Tổng quan → Thiếu Giá List → mở một mã → Back hai lần.
 5. Tồn kho: dòng card đọc được Bắc · Nam · Tổng, tên dài không đẩy số ra ngoài.
 6. Chạm ô tìm kiếm: trang không tự phóng to; bàn phím ảo không che ô.
+7. Tab **Việc**: thêm một việc có hạn chót ngày mai; bấm thân card → tấm nhật
+   ký trượt lên, ghi một dòng; **Back** đóng tấm, vẫn ở trong app. Mở **Lọc**
+   thấy bốn ô, chọn một → nút thành "Lọc · 1".
 
 ### Chưa có (để sau)
 
@@ -754,6 +784,159 @@ cho vừa ô; rê chuột lên nó để đọc số đầy đủ.
 file mà Excel chưa tính lại thì tiền là con số cũ — và khác với sai lệch số
 lượng tồn, sai lệch tiền không nhìn ra được bằng mắt.
 
+## Việc
+
+Khung thứ năm của trống, thay file `TodoList.txt` cũ. Một việc có tên, mô tả,
+**trạng thái** (Chưa bắt đầu · Đang làm · Xong), **ưu tiên** (Cao · Bình thường
+· Thấp), **hạn chót** và **ngày nhắc lại** (đều là ngày, không giờ, không bắt
+buộc), một **nhật ký tiến độ**, và 0..n mã sản phẩm gắn kèm. Một người dùng,
+không tài khoản, không người phụ trách. Nhắc **chỉ trong app** — không có
+thông báo Windows.
+
+### Việc nào cần xử lý
+
+Tính theo **ngày hôm nay của máy chạy tool**, chỉ cho việc chưa Xong. Một việc
+thuộc **nhóm đầu tiên** khớp:
+
+| Nhóm | Điều kiện | Nhãn trên card |
+|---|---|---|
+| Quá hạn | hạn chót < hôm nay | "Quá hạn N ngày" |
+| Đến hạn | hạn chót = hôm nay, **hoặc** ngày nhắc ≤ hôm nay | "Hạn hôm nay" · "Nhắc hôm nay" · "Nhắc từ dd/mm" |
+| Sắp hạn | hôm nay < hạn chót ≤ hôm nay + 3 | "Còn N ngày" |
+| Lâu không đụng | không có cả hạn chót lẫn ngày nhắc **và** lần đụng cuối cách đây ≥ 14 ngày | "N ngày chưa đụng" |
+| Còn lại | còn lại | "Hạn dd/mm" nếu có |
+
+**Cần xử lý** = Quá hạn + Đến hạn. Đó là số hiện cạnh nút Việc ở thanh đáy
+(0 thì không hiện số) và là số to ở ô Việc của Tổng quan. Hai ngưỡng nằm ở
+`app/todo.py`: `SAP_HAN = 3`, `LAU_KHONG_DUNG = 14`. Ngày nhắc đặt sau hạn
+chót vẫn được; card ghi mờ "Nhắc sau hạn chót".
+
+"Đụng" là mọi thao tác lên một việc: sửa, đổi trạng thái, thêm/sửa/xoá một
+dòng nhật ký, gắn hoặc gỡ mã. Việc đã có hạn chót hoặc ngày nhắc thì không bao
+giờ vào nhóm Lâu không đụng — mốc đó chính là lời nhắc rồi.
+
+Nhãn nhắc luôn bằng chữ, không chỉ màu.
+
+### Danh sách
+
+Tiêu đề `Việc N`, dòng phụ `K cần xử lý`, ô **Lọc việc…** (tìm trong tên và mô
+tả, gõ không dấu vẫn ra). Hàng lọc, bốn ô chia đều như các khung khác:
+
+| Ô | Lựa chọn |
+|---|---|
+| Trạng thái | Chưa xong (mặc định) · Đang làm · Chưa bắt đầu · Xong · Tất cả |
+| Ưu tiên | Mọi mức · Cao · Bình thường · Thấp |
+| Nhắc | Mọi nhóm · Cần xử lý · Quá hạn · Đến hạn · Sắp hạn · Lâu không đụng |
+| Sắp | Mặc định · Hạn chót · Mới tạo · Mới đụng |
+
+Sắp **mặc định** đi theo nhóm (Quá hạn → Đến hạn → Sắp hạn → Lâu không đụng →
+Còn lại, có tiêu đề nhóm), trong nhóm theo ưu tiên, rồi hạn chót (trống xuống
+cuối), rồi ngày tạo. Danh sách nạp lại sau mỗi lần ghi — việc vừa tạo có thể
+rơi ra ngoài bộ lọc đang đặt, toast "Đã lưu" là xác nhận.
+
+### Thêm, sửa, xoá
+
+- **Card trống luôn nằm đầu danh sách** — không có nút "Thêm việc" riêng. Ô
+  tên · ưu tiên · trạng thái · hạn chót · ngày nhắc lại · mô tả · gắn mã.
+  **Lưu** mờ khi tên rỗng; Enter ở ô tên là Lưu. Lưu xong card về rỗng, focus
+  ở ô tên: nhập việc kế tiếp liền.
+- **✎ Sửa** (góc phải dưới card việc) đổi card sang chế độ nhập, giống card
+  trống; **Lưu · Huỷ**, `Esc` = Huỷ. Một lúc chỉ một card ở chế độ sửa.
+- **🗑 Xoá** hỏi ngay trong card: "Xoá hẳn việc này và N dòng nhật ký?" — không
+  dùng hộp thoại trình duyệt. Xoá là xoá thật, kèm cả nhật ký.
+- **Bấm thân card** (ngoài hai icon) mở **card nhật ký**.
+
+**Gắn mã:** gõ vào ô *Gắn mã sản phẩm* để tìm trong danh mục rồi chọn, hoặc dán
+nhiều mã (tách như Tra nhiều mã) — mã tìm thấy được gắn, mã không thấy được
+báo. Mã đã rời Excel vẫn gắn được, chip ghi "đã rời". Bấm chip mở card SKU.
+
+### Card nhật ký
+
+Nổi trên máy tính, tấm trượt trên điện thoại (như card SKU): tên, trạng thái,
+mô tả đầy đủ, chip mã, và **ô "Ghi tiến độ…"** — Enter thêm một dòng có ngày
+giờ, mới nhất ở trên. Mỗi dòng sửa/xoá được tại chỗ, dòng đã sửa có dấu "đã
+sửa dd/mm". Đóng bằng ✕, `Esc`, bấm nền, hoặc Back của điện thoại.
+
+Việc đang ở **Đến hạn vì ngày nhắc** mà vừa ghi một dòng thì dưới ô hiện thêm
+**Nhắc lại: +3 ngày · +7 ngày · Chọn ngày · Bỏ nhắc**. Không chọn thì ngày
+nhắc giữ nguyên và việc vẫn "Đến hạn".
+
+### Nối với các khung khác
+
+- **Thanh đáy / tab điện thoại:** nút Việc kèm số cần xử lý.
+- **Tổng quan:** ô **Việc** (xem mục Tổng quan).
+- **Card SKU:** khối **Việc liên quan** và nút **Thêm việc cho mã này** (xem
+  Card chi tiết).
+- **Làm tươi:** nhãn và số đếm được tính lại khi mở khung Việc, khi cửa sổ được
+  focus, và mỗi 60 phút — để qua nửa đêm khi app nằm ở khay, "Nhắc hôm nay" vẫn
+  tự đổi đúng ngày.
+
+### Nhập từ TodoList.txt
+
+Lần đầu mở `todo.db` mà chưa có việc nào, tool đọc
+`Product Agentic/TodoList.txt` (cạnh thư mục `productplanner`): mỗi dòng
+`-<việc> | Tiến độ: <chữ>` thành một việc Chưa bắt đầu, ưu tiên Bình thường;
+phần tiến độ khác "chưa có" thành dòng nhật ký đầu tiên. Không đoán ngày từ
+chữ. Dòng trống bị bỏ qua; dòng sai mẫu bị bỏ qua và đếm.
+
+Chỉ nhập **một lần** — kể cả khi nhập được 0 việc, và kể cả khi sau đó bạn xoá
+hết việc. **Không sửa, không xoá** file text. Muốn nhập lại thì phải xoá
+`todo.db` (mất luôn mọi việc đã thêm tay). Khi dựng server với một DB tuỳ chọn
+(test), `todo.db` nằm cạnh DB đó và không đọc `TodoList.txt` thật.
+
+### Khi `todo.db` hỏng hoặc không mở được
+
+Khung Việc báo lỗi kèm đường dẫn file; mọi khung khác vẫn chạy. Ô Việc ở Tổng
+quan và khối "Việc liên quan" trong card SKU tự ẩn, số ở thanh đáy không hiện.
+Cổng 8760 đã bị chiếm (đang có một bản chạy) thì bản đến sau thoát trước
+khi đụng `todo.db`, nên không có chuyện hai bản cùng nhập `TodoList.txt`.
+
+### Hai nơi cùng sửa một việc
+
+Máy tính và điện thoại có thể cùng mở một việc. Mỗi lần lưu gửi kèm mốc
+`updated_at` đã đọc; nếu việc đã đổi ở nơi khác thì lần lưu bị từ chối với
+"Việc vừa được sửa ở nơi khác", card nạp lại bản mới và giữ nguyên chế độ sửa —
+không có chuyện ghi đè lặng lẽ. Nhật ký không cần luật này: mỗi dòng là một
+bản ghi riêng.
+
+### Thử tay trên máy thật
+
+**Chưa chạy** — bản này mới được kiểm trên Linux (test tự động, và `todo.attach` với
+`TodoList.txt` thật trên DB tạm: nhập đủ 9 việc, 2 việc có dòng nhật ký đầu,
+lần thứ hai nhập 0, file text không đổi byte nào). Những việc dưới đây
+phải thử trên Windows + điện thoại; ô nào chưa tick là chưa ai thử:
+
+- [ ] Lần mở đầu: khung Việc có đúng **9 việc** từ `TodoList.txt`, file text
+  còn nguyên; đóng mở lại không nhập thêm.
+- [ ] Thêm việc ở card trống (Enter ở ô tên); ✎ sửa rồi Lưu / `Esc`; 🗑 xoá có
+  hỏi lại ngay trong card.
+- [ ] Mở card nhật ký, ghi tiến độ; việc đang "Nhắc hôm nay" thì hiện hàng
+  **Nhắc lại**, bấm +3 ngày → việc rời nhóm Đến hạn.
+- [ ] Gắn một mã (gõ tìm, rồi thử dán nhiều mã); bấm chip mở card SKU. Từ card
+  SKU bấm **Thêm việc cho mã này** → sang Việc, card trống đã gắn mã.
+- [ ] Mở cùng một việc ở máy tính và điện thoại, sửa tên ở cả hai → lần lưu sau
+  báo "Việc vừa được sửa ở nơi khác", card nạp lại bản mới.
+- [ ] Số ở thanh đáy và ô **Việc** ở Tổng quan khớp nhau; bấm ô → sang Việc,
+  lọc **Cần xử lý**.
+- [ ] Đổi ngày hệ thống sang ngày mai (hoặc để app ở khay qua nửa đêm), mở lại:
+  nhãn và số đếm tự cập nhật. **Đặc biệt:** khi cửa sổ khôi phục từ khay, kiểm
+  WebView2 có bắn sự kiện `focus` không — đây là đường làm tươi chính khi app
+  nằm khay.
+- [ ] Điện thoại: 5 tab, chữ không bị cắt ở 360px; Lọc · n; tấm nhật ký + Back.
+- [ ] Bấm **Thêm việc cho mã này** làm trang không nhảy lên đầu hay lệch 3D (đã
+  chặn bằng `focus({ preventScroll: true })`, nhưng chỉ kiểm bằng test).
+
+### Chưa có (để sau)
+
+- Thông báo Windows, việc lặp định kỳ, nhóm/dự án, đính kèm file, xuất danh
+  sách việc ra file, đồng bộ ngược về `TodoList.txt`.
+- Số dòng sai mẫu khi nhập `TodoList.txt` chưa hiện lên giao diện — chỉ tool
+  biết (console của `chay.py`).
+- Bấm "Thêm việc cho mã này" khi card trống đang có nội dung dở thì nội dung dở
+  bị thay bằng card trống gắn mã.
+
+---
+
 ## Phím tắt
 
 | Phím | Việc |
@@ -761,7 +944,7 @@ lượng tồn, sai lệch tiền không nhìn ra được bằng mắt.
 | `/` | Nhảy vào ô tìm kiếm |
 | `←` `→` | Xoay trống |
 | `Ctrl` `Enter` | Tra danh sách mã (trong chế độ nhiều mã) |
-| `Esc` | Đóng lớp đang mở: card, lớp nổi cảnh báo, tấm Lọc, hộp Xuất, bảng chỉnh, popup Tailscale |
+| `Esc` | Đóng lớp đang mở: card, card nhật ký, lớp nổi cảnh báo, tấm Lọc, hộp Xuất, bảng chỉnh, popup Tailscale; hoặc huỷ việc đang sửa |
 
 Nút mặt trời/mặt trăng đổi giữa hai bản nền: **Washi** (giấy ngà, mặc định) và
 **Sumi** (mực đen ngả tím). Lựa chọn được nhớ lại cho lần mở sau.
@@ -781,7 +964,7 @@ chất của một thiết lập trợ năng.
 
 ## Chỉnh hình học khung
 
-Nút ở **cuối trang**, bên phải thanh điều hướng bốn khung. Bấm bung lên sáu
+Nút ở **cuối trang**, bên phải thanh điều hướng năm khung. Bấm bung lên sáu
 thanh trượt và một công tắc (trên điện thoại chỉ còn Trong suốt, Làm mờ, Nền —
 xem **Trên điện thoại**):
 
@@ -1006,14 +1189,28 @@ và sẽ coi toàn bộ danh mục là mới toanh. Dừng lại và hỏi là h
 | Thứ | Chỗ |
 |---|---|
 | Cơ sở dữ liệu | `data/productplanner.db` |
+| Việc và nhật ký (khung Việc) | `data/todo.db` — **không dựng lại được từ Excel** |
 | Nhật ký khi clone bằng script | `data/clone.log` |
 | Bản sao lưu trước mỗi lần nâng cấp DB | `data/productplanner-v<phiên bản cũ>.bak` |
 | File đã xuất | `outputs/ketqua-YYMMDD.xlsx` |
 
 **Sao lưu:** copy `data/productplanner.db` đi chỗ khác. **Khôi phục:** chép trở lại.
 
-Không cần sao lưu gấp — dữ liệu gốc luôn nằm trong file Excel, xoá cả DB đi thì
-lần clone sau dựng lại được toàn bộ. Thứ duy nhất mất là lịch sử thay đổi.
+`productplanner.db` không cần sao lưu gấp — dữ liệu gốc luôn nằm trong file
+Excel, xoá cả DB đi thì lần clone sau dựng lại được toàn bộ. Thứ mất là lịch sử
+thay đổi, và **mã gắn vào việc** (xem dưới).
+
+**`data/todo.db` thì khác: không có nguồn nào dựng lại.** Việc, nhật ký tiến độ
+và mã gắn chỉ nằm ở đó, nên phải sao lưu riêng: đóng tool, copy `todo.db` đi
+chỗ khác (file đơn, không có `-wal`/`-shm`; copy lúc tool đang chạy có thể bắt
+đúng lúc đang ghi). Khôi phục: đóng tool rồi chép đè. `git` bỏ qua cả thư mục
+`data/`. Chưa có bước nâng cấp nào cho `todo.db` (`TODO_SCHEMA_VERSION = 1`).
+
+**Việc nối với model qua `sku_id`**, không có khoá ngoại xuyên file. `sku_id`
+bất biến chừng nào còn dùng cùng một `productplanner.db`; **xoá DB đó rồi
+clone lại thì `sku_id` được cấp lại từ đầu** — mã gắn trong Việc có thể trỏ
+sang model khác, hoặc hiện "mã #id không còn" (gỡ chip đi được). Đây là lý do
+duy nhất khiến "xoá DB cho sạch" không vô hại với khung Việc.
 
 **Nâng cấp DB qua các bản là một chiều.** DB tự nâng cấp lúc mở, tới đúng
 phiên bản code đang chạy (`SCHEMA_VERSION`), không cần thao tác gì thêm.
@@ -1156,7 +1353,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**541 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, và quét mã nguồn:
+**597 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -1179,22 +1376,23 @@ python -m unittest discover -s tests
 | `test_mau_sac.py` | 15 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định |
 | `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
 | `test_xuat_file.py` | 45 | Kiểu ô, trống vs `N/A`, chống ghi đè, cột dựng theo lựa chọn, Model luôn đứng đầu, giữ thứ tự dán |
-| `test_api.py` | 15 | Định tuyến JSON, và quét mã nguồn bảo vệ file `.xlsx` |
+| `test_api.py` | 28 | Định tuyến JSON, quét mã nguồn bảo vệ file `.xlsx`, chín route `todo_*` qua API (vòng đời một việc, lỗi 400, chưa nối `todo.db`), `overview.todo` và tóm tắt việc lỗi không làm hỏng Tổng quan |
 | `test_search.py` | 17 | Tìm kiếm, lọc, dấu câu tách token, SKU đã rời bị loại |
 | `test_phuc_vu_build.py` | 14 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
-| `test_server.py` | 22 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ, lệnh Tailscale chỉ tại máy |
+| `test_server.py` | 26 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ, lệnh Tailscale chỉ tại máy, nối `todo.db` cạnh DB chính (test không đọc `TodoList.txt` thật), nhập `TodoList.txt` đúng một lần ở cấu hình mặc định, `todo.db` hỏng vẫn chạy, cổng bận thì không nối và không nhập |
 | `test_tailscale.py` | 26 | Công tắc Tailscale: mọi lý do lỗi, chạy lại cờ gợi ý, link bật HTTPS, tắt, ngắt khi đóng |
 | `test_ui_settings.py` | 30 | Khoá ui.*, kiểm tra hợp lệ, cột xuất file, đọc/ghi |
 | `test_desktop.py` | 75 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main(), ngắt Tailscale khi thoát, thu về khay (bấm X ẩn, Thoát hẳn, tắt máy, khay chết, không khay thì đóng như cũ, khay chỉ dựng sau khi cửa sổ hiện, bấm Mở ngay sau X không bị ẩn lại, đưa cửa sổ lên chạy trọn trên luồng giao diện) |
+| `test_todo.py` | 39 | `todo.db`: nối lại được, file hỏng không ném; tạo/sửa/xoá việc, kiểm tra tên và ngày, chống ghi đè theo `updated_at`; nhật ký (xoá việc xoá cả nhật ký và mã, `touched_at` khác `updated_at`); `classify` ở các biên; tóm tắt, sắp mặc định, lọc không dấu; gắn/gỡ mã (đã rời Excel, không còn trong DB); nhập `TodoList.txt` thật (BOM/CRLF, dòng sai mẫu, một giao dịch, không nhập lần hai) |
 | `test_tray.py` | 12 | Icon khay bằng pystray giả: menu hai mục, callback chạy ngoài luồng pystray (chống deadlock khi bấm Mở), `stop()` không bị đọc thành khay chết, lỗi/quá hạn/thiếu pystray thì không có khay, icon 64×64 |
 
-**208 test giao diện** chạy trên DOM giả lập:
+**320 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
 ```
 
-Trong đó **28 test hình học trống xoay** (`hinh-hoc.test.ts`) đọc thẳng `tokens.css` và kiểm bất
+Trong đó **30 test hình học trống xoay** (`hinh-hoc.test.ts`) đọc thẳng `tokens.css` và kiểm bất
 đẳng thức `ANG > 2·atan(Ws / 2P)` ở mọi breakpoint. Đây là loại lỗi không test
 hành vi nào bắt được: panel vẫn render, vẫn bấm được, vẫn 60fps — chỉ là chúng
 đè lên nhau. Bản đầu sai đúng 2,1 độ và hai panel chồng nhau 40px.
@@ -1256,8 +1454,9 @@ productplanner/
 │   ├── history.py         ← lịch sử clone, tua ngược changelog
 │   ├── overview.py        ← ba nhóm chỉ số, chỉ đọc
 │   ├── stock.py           ← danh sách tồn kho, lịch sử một SKU
+│   ├── todo.py            ← khung Việc: todo.db, nhóm nhắc, nhật ký, nhập TodoList.txt
 │   ├── export.py          ← dựng bảng và ghi .xlsx vào outputs/
-│   ├── api.py             ← bảng ROUTES: 21 endpoint JSON (+ 2 endpoint vòng đời ở server.py)
+│   ├── api.py             ← bảng ROUTES: 30 endpoint JSON (+ 2 endpoint vòng đời ở server.py)
 │   ├── ui_settings.py     ← setting ui.*
 │   ├── desktop.py         ← điểm vào: cửa sổ, một app, thu về khay
 │   ├── tray.py            ← icon khay hệ thống (pystray)
@@ -1270,17 +1469,17 @@ productplanner/
 │       ├── app/           ← shell, state toàn cục
 │       ├── cockpit/       ← trống xoay, CSS 3D thuần
 │       ├── components/    ← danh sách, toast, nền, error boundary
-│       ├── features/      ← overview · issues · search · history · stock
+│       ├── features/      ← overview · issues · search · history · stock · todo
 │       ├── services/      ← api · types · storage · format · brands (màu hãng) · runStatus · useNarrow · useBackClose
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 208 test Vitest
+│       └── test/          ← 320 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
-├── data/                  ← cơ sở dữ liệu và nhật ký (git bỏ qua)
+├── data/                  ← productplanner.db, todo.db (SAO LƯU RIÊNG) và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
 │   ├── bugs/              ← lỗi đã gặp: nguyên nhân gốc, cách sửa, bài học
 │   └── superpowers/       ← specs/ (thiết kế) · plans/ (kế hoạch triển khai)
-└── tests/                 ← 541 test Python
+└── tests/                 ← 597 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build
