@@ -268,14 +268,19 @@
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
   }
   .drum__foot > :first-child { display: none; }
-  .drum__nav { flex-wrap: nowrap; gap: 4px; min-width: 0; }
+  /* NĂM tab chia đều. Ở 360px mỗi tab chỉ còn ~56px mà "Tổng quan" (nhãn dài nhất)
+     cần ~57px ở cỡ chữ 11px — nên không đệm ngang, không viền (trạng thái "đang mở"
+     đi bằng viền trong `box-shadow`, không chiếm chỗ), khe 3px. Test dien-thoai
+     canh phép tính này theo đúng các số ở đây. */
+  .drum__nav { flex-wrap: nowrap; gap: 3px; min-width: 0; }
   .dnav {
     flex: 1 1 0; min-width: 0;
     flex-direction: column; justify-content: center; gap: 1px;
-    height: 44px; padding: 0 4px;
-    border-radius: 12px;
-    font-size: 12px; line-height: 1.15;
+    height: 44px; padding: 0;
+    border: 0; border-radius: 12px;
+    font-size: 11px; line-height: 1.15;
   }
+  .dnav.is-on { box-shadow: inset 0 0 0 1px var(--sakura); }
   .dnav b { font-size: 10px; }
   .dial__btn { width: 44px; height: 44px; border-radius: 12px; }
 }

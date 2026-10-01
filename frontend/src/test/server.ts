@@ -27,6 +27,9 @@ export interface FakeServer {
   /** Thay kho việc giả (nhóm đã tính sẵn trong từng Task) và, nếu cần, nhật ký theo id việc
    *  (mới nhất trước). Mặc định: `fx.tasks`, chưa có nhật ký. */
   setTasks: (list: Task[], logs?: Record<number, TaskLog[]>) => void
+  /** Ép `overview.todo` (null = todo.db không mở được). Mặc định: tính từ kho việc giả,
+   *  như server tính từ todo.db — nên đổi việc là đổi cả số đếm của Tổng quan. */
+  setOverviewTodo: (t: TodoSummary | null | undefined) => void
   /** Trả lời chậm `ms` cho mọi lời gọi `name` thoả `when` — để dựng cảnh
    *  response cũ về SAU response mới. */
   slow: (name: string, ms: number, when?: (p: Record<string, unknown>) => boolean) => void
@@ -84,6 +87,7 @@ export function installServer(): FakeServer {
     return { ...dem, need: dem.overdue + dem.due, open: mo }
   }
   const chuaCo = { error: 'Không tìm thấy việc' }
+  let todoOverview: TodoSummary | null | undefined
 
   function sorted(order: string, dir: SortDir) {
     const out = [...items]
@@ -105,7 +109,7 @@ export function installServer(): FakeServer {
     meta: () => fx.meta,
     status: () => fx.status,
     facets: () => fx.facets,
-    overview: () => fx.overview,
+    overview: () => ({ ...fx.overview, todo: todoOverview === undefined ? tomTat() : todoOverview }),
     missing_price: (p) => {
       const off = (p.offset as number) ?? 0
       const lim = (p.limit as number) ?? 40
@@ -353,5 +357,6 @@ export function installServer(): FakeServer {
       tasks = list.map((t) => ({ ...t }))
       logs = new Map(Object.entries(l).map(([id, rows]) => [Number(id), [...rows]]))
     },
+    setOverviewTodo: (t) => { todoOverview = t },
   }
 }

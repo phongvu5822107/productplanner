@@ -16,7 +16,8 @@ import { ExportDialog } from '@/features/search/ExportDialog'
 import { useExport } from '@/features/search/useExport'
 import { HistoryPanel } from '@/features/history/HistoryPanel'
 import { StockPanel, type StockPreset } from '@/features/stock/StockPanel'
-import type { SearchFilters } from '@/services/types'
+import { TodoPanel, type TodoPreset } from '@/features/todo/TodoPanel'
+import type { SearchFilters, TaskSku } from '@/services/types'
 import { useSearch } from '@/features/search/useSearch'
 import { useTick } from '@/features/search/useTick'
 
@@ -62,6 +63,23 @@ function Cockpit() {
   }, [])
   const presetDone = useCallback(() => setStockPreset(undefined), [])
 
+  // Lệnh mở khung Việc: ô Tổng quan (đặt nhóm Nhắc) và nút "Thêm việc cho mã này" của
+  // card SKU (card trống gắn sẵn mã). Cùng cơ chế với Tồn kho: `n` tăng mỗi lệnh.
+  const [todoPreset, setTodoPreset] = useState<TodoPreset>()
+  const openTodo = useCallback((group?: 'need' | 'stale') => {
+    setTodoPreset((p) => ({ group, n: (p?.n ?? 0) + 1 }))
+    setAt('todo')
+  }, [])
+  const addTodoFor = useCallback((sku: TaskSku) => {
+    setTodoPreset((p) => ({ skus: [sku], n: (p?.n ?? 0) + 1 }))
+    // Đóng cả lớp nổi cảnh báo nằm dưới card: không thì khung Việc vừa xoay tới vẫn bị
+    // che sau nó, và người dùng thấy như không có gì xảy ra.
+    setIssue(null)
+    setOpenSku(null)
+    setAt('todo')
+  }, [])
+  const todoDone = useCallback(() => setTodoPreset(undefined), [])
+
   // Trống tự xoay theo việc đang làm: bắt đầu tìm thì sang Kết quả, xoá hết
   // thì về Tổng quan. Người dùng không phải coi việc xoay là một bước riêng.
   useEffect(() => {
@@ -90,9 +108,10 @@ function Cockpit() {
     setAt('overview')
   }, [multi, lk, s])
 
+  const need = overview?.todo?.need ?? 0
   const faces: Face[] = [
     { id: 'overview', label: 'Tổng quan',
-      node: <OverviewPanel onOpenIssue={setIssue} onStatus={openStatus} /> },
+      node: <OverviewPanel onOpenIssue={setIssue} onStatus={openStatus} onOpenTodo={openTodo} /> },
     { id: 'results',
       label: multi ? 'Nhiều mã' : 'Kết quả',
       count: multi ? (lk.result?.items.length ?? lk.codes.length) : s.total,
@@ -117,6 +136,11 @@ function Cockpit() {
       node: <HistoryPanel /> },
     { id: 'stock', label: 'Tồn kho', count: overview?.stock?.skus ?? 0,
       node: <StockPanel onOpen={setOpenSku} preset={stockPreset} onPresetDone={presetDone} /> },
+    // Số trên nút là việc CẦN XỬ LÝ (quá hạn + đến hạn); 0 thì không hiện số.
+    { id: 'todo', label: 'Việc', count: need > 0 ? need : undefined,
+      tone: need > 0 ? 'warn' : undefined,
+      node: <TodoPanel onOpenSku={setOpenSku} escLocked={openSku !== null}
+                       preset={todoPreset} onPresetDone={todoDone} active={at === 'todo'} /> },
   ]
 
   // AppShell luôn render, kể cả khi boot hỏng. Một lỗi nạp dữ liệu không được
@@ -159,7 +183,8 @@ function Cockpit() {
                             onClose={() => setIssue(null)} />}
 
       {openSku !== null && meta && (
-        <ProductCard meta={meta} skuId={openSku} onClose={() => setOpenSku(null)} />
+        <ProductCard meta={meta} skuId={openSku} onClose={() => setOpenSku(null)}
+                     onOpenSku={setOpenSku} onAddTodo={addTodoFor} />
       )}
 
       <ExportDialog x={xp} />

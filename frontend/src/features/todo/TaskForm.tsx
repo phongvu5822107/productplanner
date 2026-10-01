@@ -43,7 +43,9 @@ export function TaskForm({ initial, initialSkus, label, onSave, onCancel, onOpen
   const [skus, setSkus] = useState<TaskSku[]>(initial?.skus ?? initialSkus ?? [])
   const titleRef = useRef<HTMLInputElement>(null)
 
-  useEffect(() => { if (focusKey) titleRef.current?.focus() }, [focusKey])
+  // preventScroll: lệnh từ khung khác (card SKU → "Thêm việc cho mã này") focus lúc mặt
+  // Việc còn đang xoay vào — để trình duyệt tự cuộn tới ô nhập là kéo lệch cả trống.
+  useEffect(() => { if (focusKey) titleRef.current?.focus({ preventScroll: true }) }, [focusKey])
 
   const ok = title.trim() !== '' && !saving
 

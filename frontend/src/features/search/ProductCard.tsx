@@ -5,16 +5,19 @@
  *  liệu ở khoảng một phần ba trong số 47 trường, mở hết ra là một trang toàn
  *  chữ "chưa có".
  */
-import { useCallback, useEffect, useState } from 'react'
-import { CaretDown, X } from '@phosphor-icons/react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { CaretDown, Plus, X } from '@phosphor-icons/react'
+import { useApp } from '@/app/store'
 import { api, ApiError } from '@/services/api'
 import { ErrorState, Pill, Spinner } from '@/components/Bits'
 import { brandVar } from '@/services/brands'
 import { cellText, num, when } from '@/services/format'
 import { changeLabel, changeTone } from '@/services/runStatus'
-import type { Change, Meta, Product, StockChange } from '@/services/types'
+import type { Change, Meta, Product, StockChange, Task, TaskSku } from '@/services/types'
 import { useBackClose } from '@/services/useBackClose'
 import { useNarrow } from '@/services/useNarrow'
+import { nhanNhac } from '@/features/todo/nhan'
+import { TaskSheet } from '@/features/todo/TaskSheet'
 import './card.css'
 
 const HIDDEN_IN_HEAD = new Set(['brand', 'series', 'model', 'product_name', 'list_price'])
@@ -31,15 +34,26 @@ function Pair({ label, a, b }: { label: string; a: number | null; b: number | nu
   )
 }
 
-export function ProductCard({ meta, skuId, onClose }: {
+export function ProductCard({ meta, skuId, onClose, onOpenSku, onAddTodo }: {
   meta: Meta; skuId: number; onClose: () => void
+  /** Mở card của một mã khác (chip mã trong card nhật ký). */
+  onOpenSku: (skuId: number) => void
+  /** "Thêm việc cho mã này": App đóng card, xoay sang Việc, card trống gắn sẵn mã. */
+  onAddTodo: (sku: TaskSku) => void
 }) {
+  const { overview } = useApp()
+  // todo.db không mở được thì overview.todo là null: khối việc và nút thêm việc ẩn hẳn.
+  const coViec = !!overview?.todo
   const [product, setProduct] = useState<Product | null>(null)
   const [history, setHistory] = useState<Change[]>([])
   const [stockHist, setStockHist] = useState<StockChange[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
+  const [viec, setViec] = useState<Task[]>([])
+  const [sheetId, setSheetId] = useState<number | null>(null)
+  const seqViec = useRef(0)
+  const skuNay = useRef(skuId)
   // Điện thoại: nút Back đóng card thay vì rời trang.
   useBackClose(true, onClose, useNarrow())
 
@@ -57,14 +71,37 @@ export function ProductCard({ meta, skuId, onClose }: {
     return () => { alive = false }
   }, [skuId])
 
-  // Esc đóng card. Chặn lan lên trên để nó không đồng thời xoá ô tìm kiếm.
+  // Việc chưa xong gắn mã này. Lỗi thì coi như không có: card SKU không được hỏng vì
+  // phần phụ này.
+  // `napViec` bị card nhật ký giữ lại trong closure: ghi một dòng xong mới gọi `onChanged`,
+  // mà lúc đó người dùng có thể đã bấm chip sang mã khác. Hàm cũ phải tự biết mình cũ.
+  const napViec = useCallback(() => {
+    if (skuNay.current !== skuId) return
+    const my = ++seqViec.current
+    const con = () => my === seqViec.current
+    api.todoForSku(skuId)
+      .then((r) => { if (con()) setViec(r.items) })
+      .catch(() => { if (con()) setViec([]) })
+  }, [skuId])
+
   useEffect(() => {
+    skuNay.current = skuId
+    setViec([]); setSheetId(null)
+    if (coViec) napViec()
+    return () => { seqViec.current++ }
+  }, [skuId, coViec, napViec])
+
+  // Esc đóng card. Chặn lan lên trên để nó không đồng thời xoá ô tìm kiếm. Đứng im khi
+  // card nhật ký đang nổi trên nó: hai listener cùng capture trên `document`, nên
+  // stopPropagation của bên kia không chặn được bên này — một cú Esc sẽ đóng cả hai.
+  useEffect(() => {
+    if (sheetId !== null) return
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') { e.stopPropagation(); onClose() }
     }
     document.addEventListener('keydown', onKey, true)
     return () => document.removeEventListener('keydown', onKey, true)
-  }, [onClose])
+  }, [onClose, sheetId])
 
   const onScrim = useCallback((e: React.MouseEvent) => {
     if (e.target === e.currentTarget) onClose()
@@ -125,6 +162,37 @@ export function ProductCard({ meta, skuId, onClose }: {
                 )}
               </div>
             </div>
+
+            {coViec && (
+              <div className="card__todo">
+                {viec.length > 0 && (
+                  <>
+                    <p className="card__gt">Việc liên quan</p>
+                    <ul className="ctodo">
+                      {viec.map((t) => {
+                        const nhan = nhanNhac(t)
+                        return (
+                          <li key={t.id}>
+                            <button type="button" className="ctodo__row" onClick={() => setSheetId(t.id)}>
+                              <span className="ctodo__t">{t.title}</span>
+                              {nhan && <span className={`todo__chip todo__chip--${t.group}`}>{nhan}</span>}
+                            </button>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </>
+                )}
+                <button type="button" className="ctodo__add"
+                        onClick={() => onAddTodo({
+                          sku_id: product.sku_id as number, model: product.model as string,
+                          present: product.is_present !== 0, missing: false,
+                        })}>
+                  <Plus size={12} weight="bold" aria-hidden="true" />
+                  Thêm việc cho mã này
+                </button>
+              </div>
+            )}
 
             <div className="card__more">
               {groups.map((g) => (
@@ -203,6 +271,11 @@ export function ProductCard({ meta, skuId, onClose }: {
           </>
         )}
       </div>
+      {sheetId !== null && (
+        <TaskSheet taskId={sheetId} above onClose={() => setSheetId(null)}
+                   onOpenSku={(id) => { setSheetId(null); onOpenSku(id) }}
+                   onChanged={napViec} />
+      )}
     </div>
   )
 }

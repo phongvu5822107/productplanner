@@ -392,6 +392,31 @@ describe('ràng buộc động của bốn thanh trượt', () => {
   })
 })
 
+describe('trống năm mặt', () => {
+  it('mặt xa nhất (cách bốn nấc) không vòng quá 270° ở mọi góc hợp lệ, nên không ló ra sau lưng', () => {
+    // drum.css ghi: "Trống năm mặt không bao giờ vượt 4×ANG = 240°". Câu đó chỉ
+    // đúng chừng nào góc lớn nhất cho phép còn ≤ 60°; đổi cận trên của
+    // angRange mà quên nó thì mặt Việc hiện ra phía bên kia.
+    for (const c of configs()) {
+      const [, hi] = angRange(c.W, c.P)
+      expect(4 * hi, `${c.label}: 4×${hi}°`).toBeLessThanOrEqual(270)
+    }
+    expect(4 * ANG_DEFAULT).toBeLessThan(180)   // mặc định: mặt xa nhất còn nằm một bên, không sau lưng
+  })
+
+  it('card nhật ký mở từ card SKU nằm TRÊN card SKU; mặc định thì nằm dưới', () => {
+    const z = (css: string, sel: string) => {
+      const m = new RegExp(`${sel.replace(/[.]/g, '\\.')}\\s*\\{[^}]*z-index:\\s*(\\d+)`).exec(css)
+      expect(m, `không thấy z-index của ${sel}`).not.toBeNull()
+      return +m![1]
+    }
+    const card = read('features/search/card.css')
+    const todo = read('features/todo/todo.css')
+    expect(z(todo, '.tsheet__scrim--above')).toBeGreaterThan(z(card, '.scrim'))
+    expect(z(todo, '.tsheet__scrim')).toBeLessThan(z(card, '.scrim'))
+  })
+})
+
 describe('luật hiển thị', () => {
   const drum = DRUM
 

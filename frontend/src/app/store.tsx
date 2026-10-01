@@ -11,7 +11,7 @@ import {
 import { reloadBgMode } from '@/components/Backdrop'
 import { api, ApiError } from '@/services/api'
 import { hasInitialSettings, load, onSettingsSaveError, save, seedSettings } from '@/services/storage'
-import type { Facets, Meta, Overview, Status, Theme } from '@/services/types'
+import type { Facets, Meta, Overview, Status, Theme, TodoSummary } from '@/services/types'
 
 export interface Toast {
   id: number
@@ -42,6 +42,11 @@ interface Ctx {
 
   /** Bộ đếm tăng sau mỗi lần clone; feature nào cần thì nghe để tự nạp lại. */
   dataVersion: number
+
+  /** Khung Việc báo số liệu mới nhất vừa nạp được: nút Việc ở thanh đáy và ô trên
+   *  Tổng quan đọc `overview.todo`, nên số đếm đổi ngay khi danh sách đổi — không
+   *  thêm một lời gọi nào, không đợi lần clone sau. */
+  setTodoSummary: (s: TodoSummary) => void
 }
 
 const AppCtx = createContext<Ctx | null>(null)
@@ -85,6 +90,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setToasts((list) => [...list, { ...t, id }])
     const ms = t.tone === 'err' ? 9000 : 4500
     setTimeout(() => setToasts((list) => list.filter((x) => x.id !== id)), ms)
+  }, [])
+
+  const setTodoSummary = useCallback((s: TodoSummary) => {
+    setOverview((o) => {
+      if (!o) return o
+      const t = o.todo
+      // Số liệu y hệt thì giữ nguyên object: khỏi vẽ lại cả Tổng quan sau mỗi lần nạp.
+      if (t && (Object.keys(s) as (keyof TodoSummary)[]).every((k) => t[k] === s[k])) return o
+      return { ...o, todo: s }
+    })
   }, [])
 
   const dropToast = useCallback((id: number) => {
@@ -179,11 +194,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     booting, bootError, retryBoot,
     cloning, cloneNow,
     toasts, pushToast, dropToast,
-    dataVersion,
+    dataVersion, setTodoSummary,
   }), [
     theme, setTheme, meta, status, facets, overview,
     booting, bootError, retryBoot, cloning, cloneNow,
-    toasts, pushToast, dropToast, dataVersion,
+    toasts, pushToast, dropToast, dataVersion, setTodoSummary,
   ])
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>

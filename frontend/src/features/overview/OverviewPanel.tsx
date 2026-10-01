@@ -12,10 +12,12 @@ import type { SearchFilters } from '@/services/types'
 import { StatusChart } from './StatusChart'
 import './overview.css'
 
-export function OverviewPanel({ onOpenIssue, onStatus }: {
+export function OverviewPanel({ onOpenIssue, onStatus, onOpenTodo }: {
   onOpenIssue: (kind: 'price' | 'dup') => void
   /** Bấm một dòng biểu đồ Trạng thái: mở Tồn kho với bộ lọc này. */
   onStatus: (f: SearchFilters) => void
+  /** Bấm ô Việc: mở khung Việc, lọc nhóm Nhắc đáng nhìn nhất (không nhóm = mặc định). */
+  onOpenTodo: (group?: 'need' | 'stale') => void
 }) {
   const { overview } = useApp()
 
@@ -29,7 +31,7 @@ export function OverviewPanel({ onOpenIssue, onStatus }: {
   }
 
   const { brands, latest_run: run, missing_price: miss,
-          duplicates: dup, stock } = overview
+          duplicates: dup, stock, todo } = overview
   const top = miss.by_brand[0]
 
   return (
@@ -66,6 +68,25 @@ export function OverviewPanel({ onOpenIssue, onStatus }: {
               </p>
             </div>
           ))}
+
+          {/* Ẩn khi todo.db không mở được (overview.todo = null): Tổng quan vẫn chạy. */}
+          {todo && (
+            <button
+              type="button" className="btile btile--alert btile--todo"
+              style={{ ['--ac' as string]: todo.need > 0 ? 'var(--warn)' : 'var(--tx-3)' }}
+              onClick={() => onOpenTodo(todo.need > 0 ? 'need' : todo.stale > 0 ? 'stale' : undefined)}
+            >
+              {/* Số to = quá hạn + đến hạn, đúng bằng hai số đầu ở dòng dưới. */}
+              <span className="btile__n mono">{count(todo.need)}</span>
+              <span className="btile__b">
+                <span className="btile__t">Việc</span>
+                <span className="btile__d">
+                  {count(todo.overdue)} quá hạn · {count(todo.due)} đến hạn ·{' '}
+                  {count(todo.stale)} lâu không đụng
+                </span>
+              </span>
+            </button>
+          )}
 
           <button
             type="button" className="btile btile--alert"

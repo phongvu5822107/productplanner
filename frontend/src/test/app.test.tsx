@@ -37,7 +37,7 @@ async function moIssue(user: ReturnType<typeof userEvent.setup>, card: RegExp) {
 }
 
 describe('Khởi động', () => {
-  it('nạp bốn nguồn dữ liệu và dựng đủ bốn khung', async () => {
+  it('nạp bốn nguồn dữ liệu và dựng đủ năm khung', async () => {
     await boot()
     // `runs` KHÔNG nằm trong nhóm boot. Trước đây nó bị gọi chỉ để đếm số lần
     // chạy cho cái nhãn ở thanh đáy — một round-trip cho một con số mà bản
@@ -46,7 +46,7 @@ describe('Khởi động', () => {
       expect(srv.names()).toContain(n)
     }
     expect(srv.names()).not.toContain('runs')
-    for (const t of [/Tổng quan/, /Kết quả/, /Lịch sử clone/, /Tồn kho/]) {
+    for (const t of [/Tổng quan/, /Kết quả/, /Lịch sử clone/, /Tồn kho/, /^Việc$/]) {
       expect(screen.getByRole('heading', { name: t })).toBeInTheDocument()
     }
     // Hai cảnh báo không còn là mặt trống.
@@ -86,20 +86,35 @@ describe('Xoay trống', () => {
     expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
   })
 
-  it('không xoay ra ngoài dãy bốn mặt', async () => {
+  it('không xoay ra ngoài dãy năm mặt', async () => {
     const user = await boot()
     document.body.focus()
     await user.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}')
     expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
-    await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}')
-    expect(nav(/^Tồn kho/)).toHaveAttribute('aria-current', 'true')
+    await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}')
+    expect(nav(/^Việc/)).toHaveAttribute('aria-current', 'true')
   })
 
-  it('bốn mặt thì không mặt nào bị ẩn, kể cả mặt xa nhất', async () => {
-    // Ngưỡng mờ cũ `dist >= 3` sẽ nuốt mất Tồn kho khi đứng ở Tổng quan.
+  it('năm mặt thì luật mờ bật: đứng ở Tổng quan, Tồn kho (cách 3) và Việc (cách 4) mờ hẳn', async () => {
+    // Trước khi có mặt Việc, ứng dụng chỉ có bốn mặt và luật mờ tắt (FADE_FROM = 5),
+    // nên test này từng khẳng định Tồn kho `data-far = 0`. Với năm mặt, `dist >= FAR_DIST`
+    // mờ hai mặt xa nhất — đúng thiết kế trống (mặt cách ba nấc đã nằm sau lưng người
+    // xem). Ba mặt còn lại vẫn thấy.
     await boot()
-    expect(faceOf(/Tồn kho/)).toHaveAttribute('data-far', '0')
+    expect(faceOf(/Tồn kho/)).toHaveAttribute('data-far', '1')
+    expect(faceOf(/^Việc$/)).toHaveAttribute('data-far', '1')
     expect(faceOf(/Lịch sử clone/)).toHaveAttribute('data-far', '0')
+    expect(faceOf(/Kết quả/)).toHaveAttribute('data-far', '0')
+    expect(faceOf(/Tổng quan/)).toHaveAttribute('data-far', '0')
+  })
+
+  it('xoay tới Việc thì Tồn kho (cách 1) hiện lại, Tổng quan và Kết quả (cách 4, 3) mờ', async () => {
+    const user = await boot()
+    await user.click(nav(/^Việc/))
+    expect(faceOf(/Tồn kho/)).toHaveAttribute('data-far', '0')
+    expect(faceOf(/^Việc$/)).toHaveAttribute('data-far', '0')
+    expect(faceOf(/Tổng quan/)).toHaveAttribute('data-far', '1')
+    expect(faceOf(/Kết quả/)).toHaveAttribute('data-far', '1')
   })
 
   it('mũi tên không cướp phím khi con trỏ ở trong ô tìm kiếm', async () => {
@@ -695,12 +710,12 @@ describe('Bung khung ra full-bleed', () => {
     expect(blown()).toBe(true)
   })
 
-  it('bung xong thì ba mặt kia thành inert, mặt trước thì không', async () => {
+  it('bung xong thì bốn mặt kia thành inert, mặt trước thì không', async () => {
     const user = await boot()
     await user.click(nav(/^Tổng quan$/))
 
     expect(faceOf(/Tổng quan/)).not.toHaveAttribute('inert')
-    for (const t of [/Kết quả/, /Lịch sử clone/, /Tồn kho/]) {
+    for (const t of [/Kết quả/, /Lịch sử clone/, /Tồn kho/, /^Việc$/]) {
       expect(faceOf(t)).toHaveAttribute('inert')
     }
   })
@@ -709,7 +724,7 @@ describe('Bung khung ra full-bleed', () => {
     const user = await boot()
     await user.click(nav(/^Tổng quan$/))
     await user.click(nav(/^Tổng quan$/))
-    for (const t of [/Tổng quan/, /Kết quả/, /Lịch sử clone/]) {
+    for (const t of [/Tổng quan/, /Kết quả/, /Lịch sử clone/, /Tồn kho/, /^Việc$/]) {
       expect(faceOf(t)).not.toHaveAttribute('inert')
     }
   })

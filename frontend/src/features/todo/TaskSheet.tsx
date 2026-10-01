@@ -31,7 +31,7 @@ const gio = (iso: string) => `${ddmm(iso)} ${iso.slice(11, 16)}`
 const loi = (e: unknown) => (e instanceof ApiError ? e.message : String(e))
 const daXoa = (e: unknown) => e instanceof ApiError && e.message === KHONG_THAY
 
-export function TaskSheet({ taskId, onClose, onOpenSku, onChanged, escLocked = false }: {
+export function TaskSheet({ taskId, onClose, onOpenSku, onChanged, escLocked = false, above = false }: {
   taskId: number
   onClose: () => void
   onOpenSku: (skuId: number) => void
@@ -39,6 +39,8 @@ export function TaskSheet({ taskId, onClose, onOpenSku, onChanged, escLocked = f
   onChanged: () => void
   /** Card SKU đang mở đè lên: nhường phím Esc cho nó. */
   escLocked?: boolean
+  /** Mở từ TRONG card SKU: nổi lên trên card đó (mặc định nằm dưới, để card SKU mở từ chip luôn ở trên). */
+  above?: boolean
 }) {
   const { pushToast } = useApp()
   const narrow = useNarrow()
@@ -171,7 +173,7 @@ export function TaskSheet({ taskId, onClose, onOpenSku, onChanged, escLocked = f
 
   const nhan = task ? nhanNhac(task) : null
   return createPortal(
-    <div className="scrim is-on tsheet__scrim" onClick={onScrim} role="presentation">
+    <div className={`scrim is-on tsheet__scrim ${above ? 'tsheet__scrim--above' : ''}`} onClick={onScrim} role="presentation">
       <div className="card tsheet" role="dialog" aria-modal="true" aria-label={task?.title ?? 'Việc'}>
         <button type="button" className="card__x" onClick={onClose} aria-label="Đóng">
           <X size={13} weight="bold" />

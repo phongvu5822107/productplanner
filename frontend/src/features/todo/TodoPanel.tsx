@@ -11,7 +11,7 @@ import { ErrorState, Spinner } from '@/components/Bits'
 import { FilterShell } from '@/components/FilterBar'
 import { Empty } from '@/components/List'
 import type {
-  Task, TaskGroup, TodoFilters, TodoList, TodoOrder, TodoStatusFilter,
+  Task, TaskGroup, TaskSku, TodoFilters, TodoList, TodoOrder, TodoStatusFilter,
 } from '@/services/types'
 import { TEN_NHOM, XUNG_DOT } from './nhan'
 import { TaskCard } from './TaskCard'
@@ -37,14 +37,22 @@ const NHOM_LOC: { key: string; label: string }[] = [
 ]
 const MAC_DINH: TodoFilters = { status: 'open', order: 'default' }
 
-/** Lệnh "mở Việc với bộ lọc này" từ nơi khác (ô Tổng quan, card SKU). `n` tăng
- *  mỗi lần bấm, để bấm lại cùng một chỗ vẫn là một lệnh mới. */
+/** Lệnh "mở Việc ..." từ nơi khác. `n` tăng mỗi lần bấm, để bấm lại cùng một chỗ
+ *  vẫn là một lệnh mới.
+ *
+ *  - `group` (ô Tổng quan): đặt lại bộ lọc, chỉ giữ nhóm Nhắc này.
+ *  - `skus` (card SKU → "Thêm việc cho mã này"): card trống gắn sẵn các mã, focus ô
+ *    tên. KHÔNG đụng bộ lọc — card trống luôn nằm đầu danh sách dù lọc gì. */
 export interface TodoPreset {
   group?: 'need' | 'overdue' | 'due' | 'soon' | 'stale' | 'other'
+  skus?: TaskSku[]
   n: number
 }
 
-export function TodoPanel({ preset, onPresetDone, onOpenSku, escLocked = false }: {
+/** Làm tươi theo đồng hồ: app nằm ở khay qua nửa đêm thì nhãn "Nhắc hôm nay" phải tự đổi. */
+const LAM_TUOI_MS = 60 * 60 * 1000
+
+export function TodoPanel({ preset, onPresetDone, onOpenSku, escLocked = false, active = false }: {
   preset?: TodoPreset
   /** Gọi sau khi đã áp `preset`, để App xoá nó (giống StockPanel). */
   onPresetDone?: (n: number) => void
@@ -52,8 +60,10 @@ export function TodoPanel({ preset, onPresetDone, onOpenSku, escLocked = false }
   onOpenSku: (sku: number) => void
   /** Card SKU đang mở đè lên: card nhật ký nhường phím Esc. */
   escLocked?: boolean
+  /** Khung Việc đang là mặt trước của trống: vừa chuyển sang `true` thì nạp lại. */
+  active?: boolean
 }) {
-  const { pushToast, dataVersion } = useApp()
+  const { pushToast, dataVersion, setTodoSummary } = useApp()
   const [data, setData] = useState<TodoList | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [filters, setFilters] = useState<TodoFilters>(MAC_DINH)
@@ -64,7 +74,12 @@ export function TodoPanel({ preset, onPresetDone, onOpenSku, escLocked = false }
   // Card trống: đổi `blankKey` để dựng lại form rỗng; `focusKey` đưa focus về ô tên.
   const [blankKey, setBlankKey] = useState(0)
   const [focusKey, setFocusKey] = useState(0)
+  // Mã gắn sẵn cho card trống kế tiếp (chỉ một lần: lưu xong là về rỗng).
+  const [skusMoi, setSkusMoi] = useState<TaskSku[]>()
   const timer = useRef<number | null>(null)
+  const bd = useRef<HTMLDivElement>(null)
+  const [tick, setTick] = useState(0)
+  const lamTuoi = useCallback(() => setTick((n) => n + 1), [])
 
   // Chỉ response của lời gọi MỚI NHẤT được ghi (gõ nhanh / đổi lọc liên tiếp).
   const seq = useRef(0)
@@ -75,21 +90,43 @@ export function TodoPanel({ preset, onPresetDone, onOpenSku, escLocked = false }
       if (my !== seq.current) return
       setData(r)
       setError(null)
+      setTodoSummary(r.summary)   // nút Việc ở thanh đáy và ô Tổng quan đọc số này
     } catch (e: unknown) {
       if (my !== seq.current) return
       setError(e instanceof ApiError ? e.message : String(e))
     }
-  }, [filters])
+  }, [filters, setTodoSummary])
 
-  useEffect(() => { void load() }, [load, dataVersion])
+  useEffect(() => { void load() }, [load, dataVersion, tick])
 
-  // Lệnh từ nơi khác THAY toàn bộ lọc, kể cả từ khoá đang gõ dở.
+  // Làm tươi: khi khung được mở, khi cửa sổ lấy lại focus, và mỗi 60 phút.
+  const truoc = useRef(active)
+  useEffect(() => {
+    if (active && !truoc.current) lamTuoi()
+    truoc.current = active
+  }, [active, lamTuoi])
+  useEffect(() => {
+    window.addEventListener('focus', lamTuoi)
+    const id = window.setInterval(lamTuoi, LAM_TUOI_MS)
+    return () => { window.removeEventListener('focus', lamTuoi); window.clearInterval(id) }
+  }, [lamTuoi])
+
+  // Lệnh có `group` THAY toàn bộ lọc, kể cả từ khoá đang gõ dở. Lệnh có `skus` chỉ dựng
+  // lại card trống (đưa danh sách về đầu để thấy nó) và không đụng gì khác.
   useEffect(() => {
     if (!preset) return
-    if (timer.current) window.clearTimeout(timer.current)
-    setText('')
-    setEditingId(null)
-    setFilters(preset.group ? { ...MAC_DINH, group: preset.group } : MAC_DINH)
+    if (preset.skus) {
+      setSkusMoi(preset.skus)
+      setBlankKey((k) => k + 1)
+      setFocusKey((k) => k + 1)
+      if (bd.current) bd.current.scrollTop = 0
+    }
+    if (!preset.skus || preset.group) {
+      if (timer.current) window.clearTimeout(timer.current)
+      setText('')
+      setEditingId(null)
+      setFilters(preset.group ? { ...MAC_DINH, group: preset.group } : MAC_DINH)
+    }
     onPresetDone?.(preset.n)
   }, [preset, onPresetDone])
 
@@ -123,7 +160,7 @@ export function TodoPanel({ preset, onPresetDone, onOpenSku, escLocked = false }
       await api.todoSave(task ? { id: task.id, updated_at: task.updated_at, ...values } : values)
       pushToast({ text: 'Đã lưu', tone: 'ok' })
       if (task) setEditingId(null)
-      else { setBlankKey((k) => k + 1); setFocusKey((k) => k + 1) }
+      else { setBlankKey((k) => k + 1); setFocusKey((k) => k + 1); setSkusMoi(undefined) }
       await load()
     } catch (e: unknown) {
       pushToast({ text: loi(e), tone: 'err' })
@@ -194,13 +231,13 @@ export function TodoPanel({ preset, onPresetDone, onOpenSku, escLocked = false }
         </FilterShell>
       </div>
 
-      <div className="panel__bd">
+      <div className="panel__bd" ref={bd}>
         {!data && !error && <Spinner />}
         {chiTiet && <ErrorState message={error!} onRetry={() => void load()} />}
         {!chiTiet && (
           <div className="todo__list">
             <div className="todo__card is-new">
-              <TaskForm key={blankKey} label="Việc mới" focusKey={focusKey}
+              <TaskForm key={blankKey} label="Việc mới" focusKey={focusKey} initialSkus={skusMoi}
                         onSave={(v) => void save(v)} onOpenSku={onOpenSku} saving={saving} />
             </div>
             {error && <ErrorState message={error} onRetry={() => void load()} />}

@@ -52,6 +52,27 @@
 .card__pv--none { font-size: 14px; letter-spacing: 0; color: var(--warn); font-family: var(--ui); }
 .card__pu { font-size: 11.5px; color: var(--tx-3); }
 
+.card__todo {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  padding: 12px 22px 14px; border-bottom: 1px solid var(--line);
+}
+.card__todo .card__gt { align-self: stretch; margin-bottom: 0; }
+.ctodo { list-style: none; margin: 0; padding: 0; align-self: stretch;
+  max-height: 132px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.ctodo__row {
+  width: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px;
+  padding: 6px 8px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--tx); font: inherit; font-size: 12px; text-align: left; cursor: pointer;
+}
+.ctodo__row:hover { background: var(--raise); }
+.ctodo__t { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.ctodo__add {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px;
+  border: 1px dashed var(--line-3); border-radius: 100px; background: none;
+  color: var(--tx-2); font: inherit; font-size: 11.5px; cursor: pointer;
+}
+.ctodo__add:hover { color: var(--sakura); border-color: var(--sakura); }
+
 .card__more { max-height: 0; overflow: hidden; transition: max-height .36s var(--ease); }
 .card.is-open .card__more { max-height: 46vh; overflow-y: auto; }
 .card__grp { padding: 14px 22px 2px; }
@@ -112,6 +133,9 @@
     width: 40px; height: 40px; border-radius: 12px;
   }
   .card__hd { padding: max(16px, env(safe-area-inset-top)) 60px 14px 16px; }
+  .card__todo { padding: 10px 16px 12px; }
+  .ctodo__row { min-height: 40px; }
+  .ctodo__add { height: 40px; }
   .card__m { overflow-wrap: anywhere; }
   /* Phần chi tiết chiếm trọn phần còn lại và tự cuộn — trên máy tính nó bị
      chặn ở 46vh vì card nổi giữa màn, ở đây card đã là cả màn. */

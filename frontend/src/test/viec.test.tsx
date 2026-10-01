@@ -2,13 +2,14 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { App } from '@/app/App'
 import { AppProvider } from '@/app/store'
 import { ToastRegion } from '@/components/Toasts'
 import { TodoPanel, type TodoPreset } from '@/features/todo/TodoPanel'
 import * as fx from './fixtures'
 import { installServer, type FakeServer } from './server'
 import { setNarrow } from './narrow'
-import type { TaskLog } from '@/services/types'
+import type { TaskGroup, TaskLog, TaskSku } from '@/services/types'
 
 let srv: FakeServer
 beforeEach(() => { srv = installServer() })
@@ -728,5 +729,484 @@ describe('Việc: gắn mã', () => {
     await user.click(await screen.findByRole('button', { name: 'Sửa việc' }))
     await user.click(screen.getByRole('button', { name: /^TGM1NE-160L\/3300 160A$/ }))
     expect(onOpenSku).toHaveBeenCalledWith(3)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Task 7: nối vào trống, Tổng quan, card SKU, làm tươi
+// ---------------------------------------------------------------------------
+
+async function moApp() {
+  const user = userEvent.setup()
+  render(<App />)
+  await screen.findByRole('button', { name: /Clone ngay/i })
+  await screen.findByText(fx.tasks[0].title)       // TodoPanel đã nạp xong lần đầu
+  return user
+}
+const thanhNav = () => within(screen.getByRole('navigation', { name: 'Chuyển khung' }))
+const navViec = () => thanhNav().getByRole('button', { name: /^Việc/ })
+const panelTong = () => screen.getByRole('heading', { name: /^Tổng quan$/ }).closest('.panel') as HTMLElement
+const panelViec = () => screen.getByRole('heading', { name: /^Việc$/ }).closest('.panel') as HTMLElement
+const oViec = () => within(panelTong()).getByRole('button', { name: /lâu không đụng/ })
+const nhom = (group: TaskGroup, n: number, from: number) =>
+  Array.from({ length: n }, (_, i) => fx.task({ id: from + i, title: `${group} số ${i + 1}`, group, days: 1 }))
+/** Chờ một nhịp để response đã bay trên đường (dùng khi cần khẳng định "không có gì xảy ra"). */
+const doiMotNhip = () => act(async () => { await new Promise((r) => setTimeout(r, 40)) })
+
+describe('Việc: mặt thứ năm của trống', () => {
+  it('Việc là nút và là khung thứ năm, sau Tồn kho', async () => {
+    await moApp()
+    const ten = thanhNav().getAllByRole('button').map((b) => b.textContent)
+    expect(ten).toHaveLength(5)
+    expect(ten[3]).toMatch(/^Tồn kho/)
+    expect(ten[4]).toMatch(/^Việc/)
+    expect(panelViec().closest('.face')).toHaveAttribute('data-slot', '4')
+  })
+
+  it('nút Việc mang số việc cần xử lý, màu cảnh báo', async () => {
+    await moApp()
+    expect(within(navViec()).getByText('2')).toHaveClass('dnav__n--warn')
+  })
+
+  it('số đó là need (quá hạn + đến hạn), không phải số việc đang mở', async () => {
+    srv.setTasks([...nhom('overdue', 3, 10), ...nhom('due', 1, 20), ...nhom('other', 4, 30)])
+    await act(async () => { render(<App />) })
+    await screen.findByText('overdue số 1')
+    expect(within(navViec()).getByText('4')).toBeInTheDocument()
+  })
+
+  it('không còn việc cần xử lý thì nút Việc không hiện số (spec: 0 thì không hiện)', async () => {
+    srv.setTasks([fx.task({ id: 1, title: 'Chỉ là việc còn lại' })])
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByRole('button', { name: /Clone ngay/i })
+    await user.click(navViec())
+    await screen.findByText('Chỉ là việc còn lại')
+    expect(navViec().querySelector('b')).toBeNull()
+    expect(navViec()).toHaveTextContent(/^Việc$/)
+  })
+
+  it('bấm nút Việc xoay sang khung Việc', async () => {
+    const user = await moApp()
+    await user.click(navViec())
+    expect(navViec()).toHaveAttribute('aria-current', 'true')
+    expect(thanhNav().getByRole('button', { name: /^Tổng quan/ })).not.toHaveAttribute('aria-current')
+  })
+
+  it('todo.db không mở được (overview.todo null): nút Việc không số, ô Tổng quan ẩn, trống vẫn xoay', async () => {
+    srv.setOverviewTodo(null)
+    srv.fail('todo_list', 'todo.db không mở được')
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByRole('button', { name: /Clone ngay/i })
+    expect(navViec()).toHaveTextContent(/^Việc$/)
+    expect(within(panelTong()).queryByRole('button', { name: /lâu không đụng/ })).toBeNull()
+    await user.click(navViec())
+    expect(navViec()).toHaveAttribute('aria-current', 'true')
+    expect(await within(panelViec()).findByText(/todo\.db không mở được/)).toBeInTheDocument()
+  })
+})
+
+describe('Việc: ô trên Tổng quan', () => {
+  it('ghi quá hạn · đến hạn · lâu không đụng theo số việc thật', async () => {
+    srv.setTasks([...nhom('overdue', 3, 10), ...nhom('due', 2, 20), ...nhom('stale', 4, 30), ...nhom('soon', 1, 40)])
+    await act(async () => { render(<App />) })
+    await screen.findByText('overdue số 1')
+    expect(oViec()).toHaveTextContent('Việc')
+    expect(oViec()).toHaveTextContent('3 quá hạn · 2 đến hạn · 4 lâu không đụng')
+    // Số to = quá hạn + đến hạn (= nút Việc ở thanh đáy), không phải số việc đang mở (10).
+    expect(within(oViec()).getByText('5')).toHaveClass('btile__n')
+  })
+
+  it('bấm ô → xoay sang Việc, đặt "Nhắc: cần xử lý" và chỉ còn việc quá hạn + đến hạn', async () => {
+    const user = await moApp()
+    await user.click(oViec())
+    expect(navViec()).toHaveAttribute('aria-current', 'true')
+    await waitFor(() => expect(within(panelViec()).getByLabelText('Lọc nhóm nhắc')).toHaveValue('need'))
+    await waitFor(() => expect(srv.last('todo_list')).toMatchObject({ status: 'open', group: 'need' }))
+    await waitFor(() => expect(within(panelViec()).queryByText(fx.tasks[3].title)).toBeNull())
+    expect(within(panelViec()).getByText(fx.tasks[0].title)).toBeInTheDocument()
+    expect(within(panelViec()).getByText(fx.tasks[1].title)).toBeInTheDocument()
+  })
+
+  it('chỉ có việc lâu không đụng (không việc cần xử lý) thì đặt "Nhắc: lâu không đụng"', async () => {
+    srv.setTasks([...nhom('stale', 2, 10), ...nhom('other', 1, 20)])
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByText('stale số 1')
+    await user.click(oViec())
+    await waitFor(() => expect(within(panelViec()).getByLabelText('Lọc nhóm nhắc')).toHaveValue('stale'))
+  })
+
+  it('không có việc nào cần nhắc thì mở Việc với bộ lọc mặc định', async () => {
+    srv.setTasks(nhom('other', 2, 10))
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByText('other số 1')
+    await user.click(oViec())
+    expect(navViec()).toHaveAttribute('aria-current', 'true')
+    await waitFor(() => expect(srv.last('todo_list')).toEqual({ status: 'open', order: 'default' }))
+    expect(within(panelViec()).getByLabelText('Lọc nhóm nhắc')).toHaveValue('')
+  })
+
+  it('bấm lại ô lần nữa vẫn là một lệnh mới: bộ lọc đã đổi tay bị đặt lại', async () => {
+    const user = await moApp()
+    await user.click(oViec())
+    await waitFor(() => expect(within(panelViec()).getByLabelText('Lọc nhóm nhắc')).toHaveValue('need'))
+    await user.selectOptions(within(panelViec()).getByLabelText('Lọc nhóm nhắc'), 'soon')
+    await user.click(thanhNav().getByRole('button', { name: /^Tổng quan/ }))
+    await user.click(oViec())
+    await waitFor(() => expect(within(panelViec()).getByLabelText('Lọc nhóm nhắc')).toHaveValue('need'))
+  })
+})
+
+describe('Việc: làm tươi', () => {
+  afterEach(() => { vi.useRealTimers() })
+
+  it('lúc khởi động nạp đúng một lần, kể cả khi mặt Việc chưa mở', async () => {
+    await moApp()
+    await doiMotNhip()
+    expect(srv.names().filter((n) => n === 'todo_list')).toHaveLength(1)
+  })
+
+  it('mở khung Việc nạp lại danh sách; sang khung khác thì không', async () => {
+    const user = await moApp()
+    await user.click(thanhNav().getByRole('button', { name: /^Lịch sử/ }))
+    await doiMotNhip()
+    expect(srv.names().filter((n) => n === 'todo_list')).toHaveLength(1)
+    await user.click(navViec())
+    await waitFor(() => expect(srv.names().filter((n) => n === 'todo_list')).toHaveLength(2))
+    // Bấm lại nút của khung ĐANG mở là bung/thu, không phải "mở": không nạp thêm.
+    await user.click(navViec())
+    await doiMotNhip()
+    expect(srv.names().filter((n) => n === 'todo_list')).toHaveLength(2)
+  })
+
+  it('cửa sổ lấy lại focus: nạp lại, số trên nút Việc và ô Tổng quan theo dữ liệu mới', async () => {
+    await moApp()
+    expect(oViec()).toHaveTextContent('1 quá hạn · 1 đến hạn · 1 lâu không đụng')
+    srv.setTasks([...nhom('overdue', 3, 10), ...nhom('stale', 2, 20)])
+    act(() => { window.dispatchEvent(new Event('focus')) })
+    await waitFor(() => expect(within(navViec()).getByText('3')).toHaveClass('dnav__n--warn'))
+    expect(oViec()).toHaveTextContent('3 quá hạn · 0 đến hạn · 2 lâu không đụng')
+  })
+
+  it('mỗi 60 phút nạp lại — không sớm hơn', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    await moApp()
+    const dem = () => srv.names().filter((n) => n === 'todo_list').length
+    expect(dem()).toBe(1)
+    await act(async () => { await vi.advanceTimersByTimeAsync(59 * 60 * 1000) })
+    expect(dem()).toBe(1)
+    await act(async () => { await vi.advanceTimersByTimeAsync(61 * 1000) })
+    await waitFor(() => expect(dem()).toBe(2))
+    await act(async () => { await vi.advanceTimersByTimeAsync(60 * 60 * 1000) })
+    await waitFor(() => expect(dem()).toBe(3))
+  })
+
+  it('qua nửa đêm: lần nạp 60 phút kéo số đếm mới về', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    await moApp()
+    srv.setTasks([...nhom('overdue', 2, 10), ...nhom('due', 1, 20)])
+    await act(async () => { await vi.advanceTimersByTimeAsync(60 * 60 * 1000) })
+    await waitFor(() => expect(within(navViec()).getByText('3')).toBeInTheDocument())
+  })
+
+  it('xoá việc quá hạn trong danh sách → số trên nút Việc giảm ngay, không đợi lần làm tươi sau', async () => {
+    const user = await moApp()
+    await user.click(navViec())
+    await user.click(within(the(fx.tasks[0].title)).getByRole('button', { name: 'Xoá việc' }))
+    await user.click(within(the(fx.tasks[0].title)).getByRole('button', { name: 'Xoá' }))
+    await waitFor(() => expect(within(navViec()).getByText('1')).toBeInTheDocument())
+    expect(oViec()).toHaveTextContent('0 quá hạn · 1 đến hạn')
+  })
+
+  it('rời khỏi app: mọi bộ nghe focus đã gắn đều được gỡ và đồng hồ 60 phút bị tắt (không để rò)', async () => {
+    const them = vi.spyOn(window, 'addEventListener')
+    const go = vi.spyOn(window, 'removeEventListener')
+    const hen = vi.spyOn(window, 'setInterval')
+    const tat = vi.spyOn(window, 'clearInterval')
+    const { unmount } = render(<App />)
+    await screen.findByText(fx.tasks[0].title)
+    const nghe = them.mock.calls.filter((c) => c[0] === 'focus').map((c) => c[1])
+    expect(nghe.length).toBeGreaterThanOrEqual(2)   // khung Việc + công tắc Tailscale
+    const k = hen.mock.calls.findIndex((c) => c[1] === 60 * 60 * 1000)
+    expect(k, 'không thấy setInterval 60 phút').toBeGreaterThanOrEqual(0)
+    const id = hen.mock.results[k].value
+    unmount()
+    for (const f of nghe) expect(go).toHaveBeenCalledWith('focus', f)   // bộ nghe nào gắn thì gỡ đúng bộ đó
+    expect(tat).toHaveBeenCalledWith(id)
+  })
+})
+
+const maSku1: TaskSku = { sku_id: 1, model: 'MV520G1-4T0.75B', present: true, missing: false }
+const maSku3: TaskSku = { sku_id: 3, model: 'TGM1NE-160L/3300 160A', present: true, missing: false }
+
+describe('Việc: trong card SKU', () => {
+  beforeEach(() => {
+    srv.setTasks([
+      ...fx.tasks,
+      fx.task({ id: 6, title: 'Hỏi hãng về lô MV520', priority: 'high', due_date: '2026-10-12',
+                group: 'soon', days: 4, skus: [maSku1, maSku3] }),
+      fx.task({ id: 7, title: 'Việc cũ đã xong của MV520', status: 'done', group: 'done', skus: [maSku1] }),
+    ])
+  })
+
+  async function moCard(user: ReturnType<typeof userEvent.setup>, query = 'MV520G1-4T', model = 'MV520G1-4T0.75B') {
+    await user.type(screen.getByLabelText('Tra cứu'), query)
+    await user.click(await within(screen.getByRole('heading', { name: /^Kết quả$/ }).closest('.panel') as HTMLElement).findByText(model))
+    return screen.findByRole('dialog', { name: `Chi tiết ${model}` })
+  }
+
+  it('khối "Việc liên quan": việc chưa xong gắn mã này, gọi todo_for_sku đúng mã', async () => {
+    const user = await moApp()
+    const card = await moCard(user)
+    expect(await within(card).findByText('Việc liên quan')).toBeInTheDocument()
+    expect(srv.last('todo_for_sku')).toEqual({ sku_id: 1 })
+    expect(within(card).getByRole('button', { name: /Hỏi hãng về lô MV520/ })).toBeInTheDocument()
+    expect(within(card).getByText('Còn 4 ngày')).toBeInTheDocument()
+    // Việc đã xong không phải việc "liên quan" cần nhìn.
+    expect(within(card).queryByText('Việc cũ đã xong của MV520')).toBeNull()
+  })
+
+  it('mã không có việc nào: ẩn khối, nhưng nút "Thêm việc cho mã này" vẫn còn', async () => {
+    const user = await moApp()
+    const card = await moCard(user, 'MV520G1-2S', 'MV520G1-2S0.4B')
+    await within(card).findByRole('button', { name: 'Thêm việc cho mã này' })
+    await waitFor(() => expect(srv.names()).toContain('todo_for_sku'))
+    await doiMotNhip()
+    expect(within(card).queryByText('Việc liên quan')).toBeNull()
+  })
+
+  it('todo.db không mở được thì card SKU không có khối việc lẫn nút thêm việc', async () => {
+    srv.setOverviewTodo(null)
+    srv.fail('todo_list', 'todo.db không mở được')
+    srv.fail('todo_for_sku', 'todo.db không mở được')
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByRole('button', { name: /Clone ngay/i })
+    const card = await moCard(user)
+    await within(card).findByText('Giá List')
+    await doiMotNhip()
+    expect(within(card).queryByText('Việc liên quan')).toBeNull()
+    expect(within(card).queryByRole('button', { name: 'Thêm việc cho mã này' })).toBeNull()
+  })
+
+  it('bấm một việc → card nhật ký nổi ĐÈ trên card SKU; Esc đóng card nhật ký trước, card SKU sau', async () => {
+    const user = await moApp()
+    const card = await moCard(user)
+    await user.click(await within(card).findByRole('button', { name: /Hỏi hãng về lô MV520/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Hỏi hãng về lô MV520' })
+    expect(sheet.closest('.scrim')).toHaveClass('tsheet__scrim--above')
+    expect(screen.getByRole('dialog', { name: 'Chi tiết MV520G1-4T0.75B' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Hỏi hãng về lô MV520' })).toBeNull())
+    expect(screen.getByRole('dialog', { name: 'Chi tiết MV520G1-4T0.75B' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('ghi tiến độ trong card nhật ký → khối "Việc liên quan" nạp lại', async () => {
+    const user = await moApp()
+    const card = await moCard(user)
+    await user.click(await within(card).findByRole('button', { name: /Hỏi hãng về lô MV520/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Hỏi hãng về lô MV520' })
+    const truoc = srv.names().filter((n) => n === 'todo_for_sku').length
+    await user.type(within(sheet).getByLabelText('Ghi tiến độ'), 'Đã gọi hãng{Enter}')
+    await waitFor(() => expect(srv.names().filter((n) => n === 'todo_for_sku')).toHaveLength(truoc + 1))
+  })
+
+  it('chip mã khác trong card nhật ký → card SKU chuyển sang mã đó, card nhật ký đóng', async () => {
+    const user = await moApp()
+    const card = await moCard(user)
+    await user.click(await within(card).findByRole('button', { name: /Hỏi hãng về lô MV520/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Hỏi hãng về lô MV520' })
+    await user.click(within(sheet).getByRole('button', { name: /^TGM1NE-160L\/3300 160A$/ }))
+    expect(await screen.findByRole('dialog', { name: 'Chi tiết TGM1NE-160L/3300 160A' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Hỏi hãng về lô MV520' })).toBeNull()
+    expect(srv.last('todo_for_sku')).toEqual({ sku_id: 3 })
+  })
+
+  it('chip của CHÍNH mã đang mở: card nhật ký đóng, card SKU ở nguyên đó', async () => {
+    const user = await moApp()
+    const card = await moCard(user)
+    await user.click(await within(card).findByRole('button', { name: /Hỏi hãng về lô MV520/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Hỏi hãng về lô MV520' })
+    await user.click(within(sheet).getByRole('button', { name: /^MV520G1-4T0.75B$/ }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Hỏi hãng về lô MV520' })).toBeNull())
+    expect(screen.getByRole('dialog', { name: 'Chi tiết MV520G1-4T0.75B' })).toBeInTheDocument()
+  })
+
+  it('"Thêm việc cho mã này" → đóng card, xoay sang Việc, card trống gắn sẵn mã, focus ô tên', async () => {
+    const user = await moApp()
+    const card = await moCard(user)
+    await user.click(await within(card).findByRole('button', { name: 'Thêm việc cho mã này' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(navViec()).toHaveAttribute('aria-current', 'true')
+    expect(within(blank()).getByRole('button', { name: /Gỡ MV520G1-4T0.75B/ })).toBeInTheDocument()
+    await waitFor(() => expect(tenMoi()).toHaveFocus())
+    await user.type(tenMoi(), 'Đặt thêm 20 cái{Enter}')
+    await waitFor(() => expect(srv.last('todo_save')!.task).toMatchObject({ title: 'Đặt thêm 20 cái', sku_ids: [1] }))
+    // Lưu xong thì card trống về RỖNG — mã gắn sẵn chỉ dành cho một lần.
+    await waitFor(() => expect(tenMoi()).toHaveValue(''))
+    expect(within(blank()).queryByRole('button', { name: /Gỡ MV520G1-4T0.75B/ })).toBeNull()
+  })
+
+  it('mở card từ lớp nổi cảnh báo rồi "Thêm việc cho mã này": đóng cả lớp nổi, không bỏ lại tấm nào', async () => {
+    const user = await moApp()
+    await user.click(within(panelTong()).getByRole('button', { name: /Chưa có Giá List/ }))
+    const lop = await screen.findByRole('dialog', { name: 'Thiếu Giá List' })
+    await user.click(await within(lop).findByText('SOLARPACK1P7.5KW'))
+    const card = await screen.findByRole('dialog', { name: /^Chi tiết/ })
+    await user.click(await within(card).findByRole('button', { name: 'Thêm việc cho mã này' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(navViec()).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('response cũ của mã trước về muộn (ghi tiến độ rồi bấm chip sang mã khác) không đè khối việc của mã đang mở', async () => {
+    srv.setTasks([
+      ...fx.tasks,
+      fx.task({ id: 6, title: 'Hỏi hãng về lô MV520', due_date: '2026-10-12', group: 'soon', days: 4, skus: [maSku1, maSku3] }),
+      fx.task({ id: 8, title: 'Chỉ của MV520G1', skus: [maSku1] }),
+    ])
+    const user = await moApp()
+    const card = await moCard(user)
+    await user.click(await within(card).findByRole('button', { name: /Hỏi hãng về lô MV520/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Hỏi hãng về lô MV520' })
+    srv.slow('todo_log_add', 300)
+    await user.type(within(sheet).getByLabelText('Ghi tiến độ'), 'Đã gọi{Enter}')
+    await user.click(within(sheet).getByRole('button', { name: /^TGM1NE-160L\/3300 160A$/ }))
+    const card3 = await screen.findByRole('dialog', { name: 'Chi tiết TGM1NE-160L/3300 160A' })
+    await within(card3).findByText('Việc liên quan')
+    // Dòng nhật ký về sau 300ms → card nhật ký (đã đóng) gọi onChanged của MÃ CŨ.
+    await waitFor(() => expect(srv.names()).toContain('todo_log_add'))
+    await act(async () => { await new Promise((r) => setTimeout(r, 600)) })
+    expect(srv.calls.filter((c) => c.name === 'todo_for_sku').map((c) => c.payload.sku_id).slice(-1)).toEqual([3])
+    expect(within(card3).queryByText('Chỉ của MV520G1')).toBeNull()
+    expect(within(card3).getByText(/Hỏi hãng về lô MV520/)).toBeInTheDocument()
+  })
+
+  it('hai lần nạp chồng nhau: response cũ về sau không đè response mới', async () => {
+    const user = await moApp()
+    const card = await moCard(user)
+    await user.click(await within(card).findByRole('button', { name: /Hỏi hãng về lô MV520/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Hỏi hãng về lô MV520' })
+    let n = 0
+    srv.slow('todo_for_sku', 400, () => ++n === 1)          // lần nạp đầu sau khi mở card nhật ký chậm
+    await user.type(within(sheet).getByLabelText('Ghi tiến độ'), 'Dòng một{Enter}')
+    await waitFor(() => expect(n).toBe(1))
+    srv.setTasks([
+      ...fx.tasks,
+      fx.task({ id: 6, title: 'Hỏi hãng về lô MV520', due_date: '2026-10-12', group: 'soon', days: 4, skus: [maSku1, maSku3] }),
+      fx.task({ id: 9, title: 'Việc mới nhất B', skus: [maSku1] }),
+    ])
+    await user.type(within(sheet).getByLabelText('Ghi tiến độ'), 'Dòng hai{Enter}')
+    expect(await within(card).findByText('Việc mới nhất B')).toBeInTheDocument()
+    await act(async () => { await new Promise((r) => setTimeout(r, 600)) })   // response cũ (không có B) về muộn
+    expect(within(card).getByText('Việc mới nhất B')).toBeInTheDocument()
+  })
+
+  it('mã đã rời Excel: chip gắn sẵn ghi "đã rời"', async () => {
+    srv.setProducts([fx.product({ is_present: 0 }), ...fx.products.slice(1)])
+    const user = await moApp()
+    const card = await moCard(user)
+    await user.click(await within(card).findByRole('button', { name: 'Thêm việc cho mã này' }))
+    expect(await within(blank()).findByText(/MV520G1-4T0.75B/)).toHaveTextContent('đã rời')
+  })
+
+  it('chip mã trong form sửa (khung Việc) mở card SKU qua App', async () => {
+    srv.setTasks([fx.task({ id: 9, title: 'Việc có mã', skus: [maSku1] })])
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByText('Việc có mã')
+    await user.click(navViec())
+    await user.click(within(the('Việc có mã')).getByRole('button', { name: 'Sửa việc' }))
+    await user.click(within(screen.getByRole('form', { name: 'Đang sửa việc' })).getByRole('button', { name: /^MV520G1-4T0.75B$/ }))
+    expect(await screen.findByRole('dialog', { name: 'Chi tiết MV520G1-4T0.75B' })).toBeInTheDocument()
+  })
+
+  it('bấm chip trong card nhật ký mở từ KHUNG Việc: card SKU nổi lên, Esc đóng card SKU trước', async () => {
+    srv.setTasks([fx.task({ id: 9, title: 'Việc có mã', skus: [maSku1] })])
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByText('Việc có mã')
+    await user.click(navViec())
+    await user.click(screen.getByText('Việc có mã'))
+    const sheet = await screen.findByRole('dialog', { name: 'Việc có mã' })
+    expect(sheet.closest('.scrim')).not.toHaveClass('tsheet__scrim--above')
+    await user.click(within(sheet).getByRole('button', { name: /^MV520G1-4T0.75B$/ }))
+    await screen.findByRole('dialog', { name: 'Chi tiết MV520G1-4T0.75B' })
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Chi tiết MV520G1-4T0.75B' })).toBeNull())
+    expect(screen.getByRole('dialog', { name: 'Việc có mã' })).toBeInTheDocument()
+  })
+})
+
+describe('Việc: lệnh mở kèm mã (preset.skus)', () => {
+  const dung = (preset?: TodoPreset) =>
+    <AppProvider><TodoPanel onOpenSku={() => {}} preset={preset} /></AppProvider>
+
+  it('card trống gắn sẵn mã và focus ô tên; bộ lọc đang đặt KHÔNG bị đụng', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(dung())
+    await screen.findByText(fx.tasks[0].title)
+    await user.selectOptions(screen.getByLabelText('Lọc ưu tiên việc'), 'high')
+    await user.type(screen.getByLabelText('Lọc việc'), 'dam')
+    rerender(dung({ n: 1, skus: [maSku1] }))
+    expect(await within(blank()).findByRole('button', { name: /Gỡ MV520G1-4T0.75B/ })).toBeInTheDocument()
+    await waitFor(() => expect(tenMoi()).toHaveFocus())
+    expect(screen.getByLabelText('Lọc ưu tiên việc')).toHaveValue('high')
+    expect(screen.getByLabelText('Lọc việc')).toHaveValue('dam')
+  })
+
+  it('focus ô tên không kéo trống cuộn (preventScroll)', async () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+    const { rerender } = render(dung())
+    await screen.findByText(fx.tasks[0].title)
+    focus.mockClear()
+    rerender(dung({ n: 1, skus: [maSku1] }))
+    await waitFor(() => expect(tenMoi()).toHaveFocus())
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true })
+  })
+
+  it('lệnh thứ hai (n tăng) thay mã cũ bằng mã mới; lệnh có mã không đặt lại nhóm Nhắc', async () => {
+    const { rerender } = render(dung())
+    await screen.findByText(fx.tasks[0].title)
+    rerender(dung({ n: 1, skus: [maSku1] }))
+    await within(blank()).findByRole('button', { name: /Gỡ MV520G1-4T0.75B/ })
+    rerender(dung({ n: 2, skus: [maSku3] }))
+    expect(await within(blank()).findByRole('button', { name: /Gỡ TGM1NE-160L\/3300 160A/ })).toBeInTheDocument()
+    expect(within(blank()).queryByRole('button', { name: /Gỡ MV520G1-4T0.75B/ })).toBeNull()
+  })
+
+  it('đưa danh sách về đầu để thấy card trống', async () => {
+    const { rerender, container } = render(dung())
+    await screen.findByText(fx.tasks[0].title)
+    const bd = container.querySelector('.panel__bd') as HTMLElement
+    bd.scrollTop = 150
+    rerender(dung({ n: 1, skus: [maSku1] }))
+    await waitFor(() => expect(bd.scrollTop).toBe(0))
+  })
+
+  it('lệnh vừa có mã vừa có nhóm thì áp cả hai', async () => {
+    const { rerender } = render(dung())
+    await screen.findByText(fx.tasks[0].title)
+    rerender(dung({ n: 1, group: 'stale', skus: [maSku1] }))
+    expect(await within(blank()).findByRole('button', { name: /Gỡ MV520G1-4T0.75B/ })).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByLabelText('Lọc nhóm nhắc')).toHaveValue('stale'))
+  })
+
+  it('mount khi đã là mặt trước (active) vẫn chỉ nạp một lần', async () => {
+    render(<AppProvider><TodoPanel onOpenSku={() => {}} active /></AppProvider>)
+    await screen.findByText(fx.tasks[0].title)
+    await doiMotNhip()
+    expect(srv.names().filter((n) => n === 'todo_list')).toHaveLength(1)
+  })
+
+  it('báo App đã áp lệnh', async () => {
+    const done = vi.fn()
+    render(<AppProvider><TodoPanel onOpenSku={() => {}} preset={{ n: 3, skus: [maSku1] }} onPresetDone={done} /></AppProvider>)
+    await waitFor(() => expect(done).toHaveBeenCalledWith(3))
+    expect(done).toHaveBeenCalledTimes(1)
   })
 })
