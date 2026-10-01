@@ -18,7 +18,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import api, db as D, ui_settings
+from . import api, db as D, todo, ui_settings
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = ROOT / "web"
@@ -262,6 +262,18 @@ def build(port=PORT, db_path=None):
     except OSError:
         conn.close()
         raise
+    # Nối todo.db SAU khi bind thành công: một instance thua cuộc (cổng bận) không
+    # được đụng todo.db/TodoList.txt, nếu không hai instance chạy đua có thể nhập đôi.
+    # Lỗi nối không chặn app — chỉ khung Việc báo lỗi (todo.available() là False).
+    if db_path is None:
+        duong, nguon = todo.TODO_PATH, todo.TODOLIST_PATH
+    else:   # DB tuỳ chọn (test, thử nghiệm): todo.db nằm cạnh, không đọc TodoList.txt thật
+        duong, nguon = Path(db_path).with_name("todo.db"), None
+    kq = todo.attach(conn, duong, import_from=nguon)
+    if not kq["ok"]:
+        print(f"Không mở được todo.db ({duong}): {kq['error']}", file=sys.stderr)
+    elif kq.get("import_error"):
+        print(f"Không nhập được TodoList.txt vào todo.db: {kq['import_error']}", file=sys.stderr)
     # ThreadingHTTPServer đặt daemon_threads=True, và _Threads.append() của
     # socketserver bỏ qua hẳn luồng daemon — nghĩa là block_on_close (mặc định
     # True) không có luồng nào để join, và server_close() trả về ngay dù

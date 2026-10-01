@@ -4,12 +4,16 @@ gắn mã, phân loại nhắc, nhập TodoList.txt.
 Mọi hàm ngày nhận `today` truyền vào nên test tất định; không test nào đọc
 đồng hồ để so ngày.
 """
+import hashlib
 import shutil
+import sqlite3
 import sys
 import tempfile
+import unicodedata
 import unittest
 from datetime import date
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -369,6 +373,149 @@ class TestTongHopVaDanhSach(TodoCase):
         got = todo.tasks_for_sku(self.conn, a, HOM_NAY)
         self.assertEqual([t["id"] for t in got], [x])
         self.assertEqual(todo.tasks_for_sku(self.conn, 424242, HOM_NAY), [])
+
+
+# Đúng 9 dòng của Product Agentic/TodoList.txt người dùng đang giữ.
+TODOLIST_THAT = (
+    "-Chụp ảnh thiết bị làm mẫu cho dự án ECOHOME | Tiến độ: chưa có\n"
+    "-Cập nhật tiến độ cho ATS mẫu mới | Tiến độ: Đang chờ hãng gửi về cùng đơn hàng cuối tháng 11\n"
+    "-Cập nhật tiến độ đàm phán giá MCCB 4P 1250A | Tiến độ: chờ sau ngày 08/10/2026\n"
+    "-Lấy dữ liệu quy cách đóng gói sản phẩm cho các mã đã tồn kho | Tiến độ: chưa có\n"
+    "-Tìm kiếm phương án thiết chống côn trùng cho biến tần | Tiến độ: chưa có\n"
+    "-Tìm kiếm phương án đưa hàng trực tiếp từ hãng về kho MB | Tiến độ: chưa có\n"
+    "-Giúp Aftersale Service làm quick manual | Tiến độ: chưa có\n"
+    "-Tìm kiếm phương án sửa chữa, bảo trì và bảo hành từ xa | Tiến độ: chưa có\n"
+    "-Tìm hiểu phương án điều khiển biến tần bằng HMI qua cổng RS485 "
+    "(tham khảo từ INVT: HMI Wintek + Biến tần INVT) | Tiến độ: chưa có"
+)
+
+
+class TestNhapTodoList(TodoCase):
+    def ghi(self, noi_dung=TODOLIST_THAT, **kw):
+        """Ghi một TodoList.txt giả (utf-8 thuần, LF) và trả đường dẫn."""
+        f = self.tmp / "TodoList.txt"
+        if isinstance(noi_dung, str):
+            noi_dung = noi_dung.encode(kw.get("encoding", "utf-8"))
+        f.write_bytes(noi_dung)
+        return f
+
+    def nhap(self, f):
+        return todo.attach(self.conn, self.todo_path, import_from=f)
+
+    def tat_ca(self):
+        return todo.list_tasks(self.conn, HOM_NAY, status="all")["items"]
+
+    def test_nhap_file_that(self):
+        f = self.ghi()
+        truoc = hashlib.sha256(f.read_bytes()).hexdigest()
+        res = self.nhap(f)
+        self.assertEqual((res["ok"], res["imported"], res["skipped"]), (True, 9, 0))
+        viec = self.tat_ca()
+        self.assertEqual(len(viec), 9)
+        # Thứ tự trong file được giữ (created_at bằng nhau → xếp theo id).
+        self.assertEqual(viec[0]["title"], "Chụp ảnh thiết bị làm mẫu cho dự án ECOHOME")
+        self.assertTrue(viec[-1]["title"].endswith("(tham khảo từ INVT: HMI Wintek + Biến tần INVT)"))
+        for t in viec:
+            self.assertEqual((t["status"], t["priority"], t["due_date"], t["remind_date"]),
+                             ("todo", "normal", None, None))
+        co_log = {t["title"]: todo.get_task(self.conn, t["id"], HOM_NAY)["logs"] for t in viec
+                  if t["log_count"]}
+        self.assertEqual(len(co_log), 2)
+        self.assertEqual(
+            sorted(l["text"] for logs in co_log.values() for l in logs),
+            sorted(["Đang chờ hãng gửi về cùng đơn hàng cuối tháng 11", "chờ sau ngày 08/10/2026"]))
+        # Nhập một chiều: file gốc không bị đụng tới.
+        self.assertEqual(hashlib.sha256(f.read_bytes()).hexdigest(), truoc)
+
+    def test_nhap_file_bom_crlf(self):
+        # Notepad lưu BOM UTF-8 + CRLF: dòng đầu không được hỏng, tên không dính \r.
+        f = self.ghi(TODOLIST_THAT.replace("\n", "\r\n"), encoding="utf-8-sig")
+        self.assertTrue(f.read_bytes().startswith(b"\xef\xbb\xbf"))
+        res = self.nhap(f)
+        self.assertEqual((res["imported"], res["skipped"]), (9, 0))
+        for t in self.tat_ca():
+            self.assertNotIn("\r", t["title"])
+            self.assertNotIn("\ufeff", t["title"])
+        for l in self.conn.execute("SELECT text FROM todo.task_logs"):
+            self.assertNotIn("\r", l[0])
+
+    def test_nhap_file_unicode_phan_ra(self):
+        # macOS/ứng dụng khác có thể lưu tiếng Việt dạng tổ hợp (NFD): "Tiến độ" vẫn phải khớp
+        # và tên việc được lưu dạng dựng sẵn để tìm kiếm/so sánh về sau không lệch.
+        f = self.ghi(unicodedata.normalize("NFD", TODOLIST_THAT))
+        res = self.nhap(f)
+        self.assertEqual((res["imported"], res["skipped"]), (9, 0))
+        self.assertEqual(self.tat_ca()[0]["title"], "Chụp ảnh thiết bị làm mẫu cho dự án ECOHOME")
+
+    def test_dong_sai_mau_bi_bo(self):
+        f = self.ghi("ghi chú lạc\n\n" + TODOLIST_THAT + "\n   \n")
+        res = self.nhap(f)
+        self.assertEqual((res["imported"], res["skipped"]), (9, 1))
+
+    def test_khong_nhap_lan_hai(self):
+        f = self.ghi()
+        self.assertEqual(self.nhap(f)["imported"], 9)
+        with self.conn:
+            self.conn.execute("DELETE FROM todo.tasks")
+        res = self.nhap(f)
+        self.assertEqual((res["ok"], res["imported"], res["skipped"]), (True, 0, 0))
+        self.assertEqual(self.dem("tasks"), 0)
+
+    def test_khong_nhap_khi_da_co_viec(self):
+        self.luu(title="Việc có sẵn")
+        res = self.nhap(self.ghi())
+        self.assertEqual((res["ok"], res["imported"]), (True, 0))
+        self.assertEqual(self.dem("tasks"), 1)
+
+    def test_khong_co_file_khong_loi(self):
+        res = self.nhap(self.tmp / "khong-co.txt")
+        self.assertEqual((res["ok"], res["imported"], res["skipped"]), (True, 0, 0))
+        # Đã thử một lần: file xuất hiện sau đó cũng không bị nhập.
+        self.assertIsNotNone(self.conn.execute(
+            "SELECT 1 FROM todo.meta WHERE key = 'imported_todolist'").fetchone())
+        self.assertEqual(self.nhap(self.ghi())["imported"], 0)
+        self.assertEqual(self.dem("tasks"), 0)
+
+    def test_attach_khong_import_from_thi_khong_dung_file(self):
+        self.ghi()
+        res = todo.attach(self.conn, self.todo_path)
+        self.assertEqual((res["ok"], res["imported"], res["skipped"]), (True, 0, 0))
+        self.assertEqual(self.dem("tasks"), 0)
+        self.assertIsNone(self.conn.execute(
+            "SELECT 1 FROM todo.meta WHERE key = 'imported_todolist'").fetchone())
+
+    def test_file_khong_doc_duoc_khong_danh_dau_da_nhap(self):
+        # Thư mục thay cho file → OSError khác "không có file": không nhập, không ném,
+        # và KHÔNG ghi dấu — sửa lại file xong lần mở sau còn nhập được.
+        (self.tmp / "TodoList.txt").mkdir()
+        res = self.nhap(self.tmp / "TodoList.txt")
+        self.assertEqual((res["ok"], res["imported"]), (True, 0))
+        self.assertTrue(res.get("import_error"))
+        self.assertIsNone(self.conn.execute(
+            "SELECT 1 FROM todo.meta WHERE key = 'imported_todolist'").fetchone())
+
+    def test_nhap_la_mot_giao_dich(self):
+        # Việc thứ hai gây lỗi giữa chừng → không còn nửa vời, và không có dấu "đã nhập".
+        f = self.ghi()
+        goc = todo._chen
+        dem = {"n": 0}
+
+        def hong(conn, patch):
+            dem["n"] += 1
+            if dem["n"] == 2:
+                raise sqlite3.OperationalError("giả lập hỏng")
+            return goc(conn, patch)
+
+        with mock.patch.object(todo, "_chen", hong):
+            res = self.nhap(f)
+        self.assertIs(res["ok"], True)
+        self.assertEqual(res["imported"], 0)
+        self.assertTrue(res.get("import_error"))
+        self.assertEqual(self.dem("tasks"), 0)
+        self.assertIsNone(self.conn.execute(
+            "SELECT 1 FROM todo.meta WHERE key = 'imported_todolist'").fetchone())
+        # Lần sau (hết lỗi) nhập đủ.
+        self.assertEqual(self.nhap(f)["imported"], 9)
 
 
 if __name__ == "__main__":

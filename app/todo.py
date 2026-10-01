@@ -113,7 +113,9 @@ def attach(conn, path=None, import_from=None):
     `{"ok": False, "error": ...}` và gỡ schema `todo` để `available()` là False —
     app vẫn chạy, chỉ khung Việc báo lỗi.
 
-    `import_from`: file TodoList.txt để nhập một lần (xem import_todolist)."""
+    `import_from`: file TodoList.txt để nhập một lần (xem import_todolist). Dict
+    trả về luôn có `imported`/`skipped` (0 khi không thử nhập), và `import_error`
+    khi lần nhập hỏng — todo.db vẫn dùng được, `ok` vẫn True."""
     global _last_path
     path = Path(path) if path else TODO_PATH
     _last_path = path
@@ -138,7 +140,10 @@ def attach(conn, path=None, import_from=None):
         except sqlite3.Error:
             pass
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
-    return {"ok": True}
+    kq = {"ok": True, "imported": 0, "skipped": 0}
+    if import_from is not None:
+        kq.update(_nhap_neu_can(conn, import_from))
+    return kq
 
 
 def available(conn):
@@ -434,22 +439,29 @@ def save_task(conn, data, today):
         return {"error": str(exc)}
 
 
-def _tao(conn, patch, today):
+def _chen(conn, patch):
+    """INSERT một việc mới từ `patch` đã chuẩn hoá; trả `id`. Không commit — người
+    gọi giữ giao dịch (save_task một việc, import_todolist cả file một lần)."""
     if "title" not in patch:
         raise _Loi("Tên việc không được để trống")
     status = patch.get("status", "todo")
     now = _tick()
+    cur = conn.execute(
+        "INSERT INTO todo.tasks(title, description, status, priority, due_date, "
+        "remind_date, created_at, updated_at, touched_at, done_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (patch["title"], patch.get("description"), status,
+         patch.get("priority", "normal"), patch.get("due_date"),
+         patch.get("remind_date"), now, now, now,
+         now if status == "done" else None))
+    task_id = cur.lastrowid
+    _ghi_ma(conn, task_id, patch.get("sku_ids", []))
+    return task_id
+
+
+def _tao(conn, patch, today):
     with conn:
-        cur = conn.execute(
-            "INSERT INTO todo.tasks(title, description, status, priority, due_date, "
-            "remind_date, created_at, updated_at, touched_at, done_at) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (patch["title"], patch.get("description"), status,
-             patch.get("priority", "normal"), patch.get("due_date"),
-             patch.get("remind_date"), now, now, now,
-             now if status == "done" else None))
-        task_id = cur.lastrowid
-        _ghi_ma(conn, task_id, patch.get("sku_ids", []))
+        task_id = _chen(conn, patch)
     return {"task": _task_dict(conn, _row_task(conn, task_id), today)}
 
 
@@ -551,3 +563,77 @@ def delete_log(conn, log_id, today):
         conn.execute("DELETE FROM todo.task_logs WHERE id = ?", (log_id,))
         _cham(conn, row["task_id"])
     return {"task": _task_dict(conn, _row_task(conn, row["task_id"]), today)}
+
+
+# ---------------------------------------------------------------------------
+# Nhập TodoList.txt (một lần)
+# ---------------------------------------------------------------------------
+
+_KHOA_NHAP = "imported_todolist"
+_RE_DONG = re.compile(r"^-\s*(?P<ten>.+?)\s*\|\s*Tiến độ:\s*(?P<td>.*)$")
+
+
+def _doc_todolist(path):
+    """Nội dung file dạng chuỗi, hoặc None khi không có file. Notepad lưu BOM
+    UTF-8 + CRLF: `utf-8-sig` bỏ BOM, `splitlines()` (người gọi) bỏ \\r. Byte hỏng
+    thành U+FFFD thay vì làm hỏng cả lần nhập."""
+    try:
+        raw = Path(path).read_bytes()
+    except FileNotFoundError:
+        return None
+    return unicodedata.normalize("NFC", raw.decode("utf-8-sig", errors="replace"))
+
+
+def import_todolist(conn, path):
+    """Nhập `TodoList.txt` thành việc: mỗi dòng `-<tên> | Tiến độ: <ghi chú>`.
+
+    Ghi chú khác "chưa có" thành dòng nhật ký đầu của việc. Việc mới: todo,
+    normal, không ngày. Dòng trống bị bỏ qua; dòng khác mẫu đếm vào `skipped`.
+    Một giao dịch duy nhất, và `meta.imported_todolist` được ghi ngay trong đó —
+    kể cả khi không có file — nên không bao giờ nhập lần hai. File gốc không bị sửa.
+
+    Trả `{"imported", "skipped"}`; lỗi đọc/ghi → thêm `"import_error"`, không nhập
+    gì và không ghi dấu (lần mở sau thử lại)."""
+    try:
+        text = _doc_todolist(path)
+    except OSError as exc:
+        return {"imported": 0, "skipped": 0, "import_error": f"{type(exc).__name__}: {exc}"}
+    viec, bo = [], 0
+    for dong in (text or "").splitlines():
+        dong = dong.strip()
+        if not dong:
+            continue
+        m = _RE_DONG.match(dong)
+        if m is None:
+            bo += 1
+            continue
+        td = " ".join(m.group("td").split())
+        viec.append((m.group("ten"), None if not td or td.casefold() == "chưa có" else td))
+    try:
+        with conn:
+            for ten, ghi_chu in viec:
+                task_id = _chen(conn, {"title": ten})
+                if ghi_chu:
+                    conn.execute(
+                        "INSERT INTO todo.task_logs(task_id, text, created_at) VALUES (?, ?, ?)",
+                        (task_id, ghi_chu, _now().isoformat(timespec="seconds")))
+            conn.execute(
+                "INSERT INTO todo.meta(key, value) VALUES(?, ?) "
+                "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                (_KHOA_NHAP, _now().isoformat(timespec="seconds")))
+    except sqlite3.Error as exc:
+        return {"imported": 0, "skipped": 0, "import_error": f"{type(exc).__name__}: {exc}"}
+    return {"imported": len(viec), "skipped": bo}
+
+
+def _nhap_neu_can(conn, path):
+    """Chỉ nhập khi todo.db còn trống VÀ chưa từng thử nhập."""
+    try:
+        da_thu = conn.execute(
+            "SELECT 1 FROM todo.meta WHERE key = ?", (_KHOA_NHAP,)).fetchone()
+        co_viec = conn.execute("SELECT 1 FROM todo.tasks LIMIT 1").fetchone()
+    except sqlite3.Error as exc:
+        return {"import_error": f"{type(exc).__name__}: {exc}"}
+    if da_thu or co_viec:
+        return {}
+    return import_todolist(conn, path)

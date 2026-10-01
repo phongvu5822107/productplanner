@@ -1,4 +1,5 @@
 """Kiểm thử tầng HTTP: phục vụ file tĩnh, gọi API qua nhiều luồng, chặn đường dẫn lạ."""
+import io
 import json
 import re
 import shutil
@@ -15,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app import api, clone, db, server  # noqa: E402
+from app import api, clone, db, server, todo  # noqa: E402
 from tests.helpers import make_workbook, sku  # noqa: E402
 
 PORT = 8791
@@ -311,6 +312,72 @@ class TestVongDoi(unittest.TestCase):
                             "stop() phải trả về dưới 3s dù còn kết nối keep-alive rảnh")
         finally:
             sock.close()
+
+
+class TestBuildAttachTodo(unittest.TestCase):
+    """build() nối todo.db cạnh DB chính; không đọc TodoList.txt thật khi test."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.httpd = None
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def tearDown(self):
+        if self.httpd is not None:
+            server.stop(self.httpd)
+
+    def chay(self, httpd):
+        """stop() gọi shutdown() — chỉ trả về khi serve_forever đang chạy, nên phải chạy luồng."""
+        self.httpd = httpd
+        threading.Thread(target=server.run, args=(httpd,), daemon=True).start()
+
+    def test_build_attach_todo_canh_db(self):
+        # db_path có sẵn (test/tuỳ chọn) → KHÔNG nhập TodoList.txt, kể cả khi file thật tồn tại.
+        thu = self.tmp / "TodoList.txt"
+        thu.write_text("-Việc không được nhập | Tiến độ: chưa có\n", encoding="utf-8")
+        with mock.patch.object(todo, "TODOLIST_PATH", thu):
+            self.chay(server.build(port=8797, db_path=self.tmp / "t.db"))
+        self.assertTrue(todo.available(server._CONN))
+        self.assertTrue((self.tmp / "todo.db").exists())
+        self.assertEqual(server._CONN.execute("SELECT COUNT(*) FROM todo.tasks").fetchone()[0], 0)
+
+    def test_build_mac_dinh_nhap_todolist_mot_lan(self):
+        # Không db_path (chạy thật) → todo.db ở TODO_PATH và nhập TodoList.txt đúng một lần.
+        thu = self.tmp / "TodoList.txt"
+        thu.write_text("-Việc một | Tiến độ: chưa có\n-Việc hai | Tiến độ: đã gọi\n", encoding="utf-8")
+        goc = db.open_db
+        with mock.patch.object(todo, "TODOLIST_PATH", thu), \
+                mock.patch.object(todo, "TODO_PATH", self.tmp / "data" / "todo.db"), \
+                mock.patch.object(db, "open_db",
+                                  lambda path=None, same_thread=True: goc(self.tmp / "m.db", same_thread)):
+            self.chay(server.build(port=8797))
+        self.assertEqual(server._CONN.execute("SELECT COUNT(*) FROM todo.tasks").fetchone()[0], 2)
+        self.assertEqual(server._CONN.execute("SELECT COUNT(*) FROM todo.task_logs").fetchone()[0], 1)
+
+    def test_build_attach_hong_van_chay(self):
+        rac = self.tmp / "todo.db"
+        rac.write_bytes(b"khong phai sqlite " * 60)
+        err = io.StringIO()
+        with mock.patch("sys.stderr", err):
+            self.chay(server.build(port=8797, db_path=self.tmp / "t.db"))
+        self.assertFalse(todo.available(server._CONN))
+        self.assertIn("todo.db", err.getvalue())
+        self.assertEqual(server._CONN.execute("SELECT COUNT(*) FROM products").fetchone()[0], 0)
+
+    def test_cong_ban_khong_attach_va_khong_nhap(self):
+        # Cổng bận → OSError; một instance thua cuộc không được đụng todo.db/TodoList.txt
+        # (nếu không hai instance chạy đua có thể nhập đôi).
+        thu = self.tmp / "TodoList.txt"
+        thu.write_text("-Việc | Tiến độ: chưa có\n", encoding="utf-8")
+        chiem = socket.socket()
+        chiem.bind(("127.0.0.1", 0))
+        chiem.listen(1)
+        self.addCleanup(chiem.close)
+        with mock.patch.object(todo, "TODOLIST_PATH", thu), \
+                mock.patch.object(todo, "TODO_PATH", self.tmp / "todo.db"):
+            with self.assertRaises(OSError):
+                server.build(port=chiem.getsockname()[1], db_path=self.tmp / "t.db")
+        self.assertFalse((self.tmp / "todo.db").exists())
 
 
 if __name__ == "__main__":
