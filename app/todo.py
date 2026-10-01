@@ -17,7 +17,8 @@ giờ máy, đến giây — xem `_tick` vì sao chúng luôn tăng ngặt.
 """
 import re
 import sqlite3
-from datetime import datetime, timedelta
+import unicodedata
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from .db import DATA_DIR, ROOT
@@ -236,9 +237,10 @@ def _row_task(conn, task_id):
 
 def _task_dict(conn, row, today):
     t = {k: row[k] for k in _COT_VIEC}
-    # group/days/reason/remind_after_due do classify() điền (Task 2).
-    t["group"], t["days"], t["reason"] = None, None, None
-    t["remind_after_due"] = False
+    t["group"], t["days"], t["reason"] = classify(t, today)
+    # Nhắc nằm sau hạn chót: cho phép, card hiện chữ mờ "sau hạn chót".
+    t["remind_after_due"] = bool(t["remind_date"] and t["due_date"]
+                                 and t["remind_date"] > t["due_date"])
     tid = row["id"]
     t["log_count"] = conn.execute(
         "SELECT COUNT(*) FROM todo.task_logs WHERE task_id = ?", (tid,)).fetchone()[0]
@@ -269,6 +271,144 @@ def get_task(conn, task_id, today):
         "SELECT * FROM todo.task_logs WHERE task_id = ? ORDER BY created_at DESC, id DESC",
         (task_id,)).fetchall()
     return {"task": _task_dict(conn, row, today), "logs": [_log_dict(r) for r in logs]}
+
+
+# ---------------------------------------------------------------------------
+# Phân loại nhắc, tổng hợp, danh sách
+# ---------------------------------------------------------------------------
+
+def _ngay_cua(iso):
+    return date.fromisoformat(iso[:10]) if iso else None
+
+
+def classify(task, today):
+    """(nhóm, số ngày, lý do) của một việc, tính theo `today`.
+
+    Chỉ cho việc chưa `done`; một việc thuộc NHÓM ĐẦU TIÊN khớp:
+      overdue  due_date < hôm nay                        days = số ngày trễ
+      due      due_date = hôm nay, hoặc remind_date ≤ hôm nay    days = 0
+      soon     hôm nay < due_date ≤ hôm nay + SAP_HAN     days = số ngày còn lại
+      stale    không có cả hai mốc và touched_at ≤ hôm nay − LAU_KHONG_DUNG
+                                                           days = số ngày chưa đụng
+      other    còn lại
+    `reason` chỉ có ở nhóm due: "due" (hạn hôm nay) hoặc "remind" (do ngày nhắc)."""
+    if task["status"] == "done":
+        return "done", None, None
+    due, remind = _ngay_cua(task["due_date"]), _ngay_cua(task["remind_date"])
+    if due and due < today:
+        return "overdue", (today - due).days, None
+    if due and due == today:
+        return "due", 0, "due"
+    if remind and remind <= today:
+        return "due", 0, "remind"
+    if due and due <= today + timedelta(days=SAP_HAN):
+        return "soon", (due - today).days, None
+    if not due and not remind:
+        cham = _ngay_cua(task["touched_at"])
+        if cham <= today - timedelta(days=LAU_KHONG_DUNG):
+            return "stale", (today - cham).days, None
+    return "other", None, None
+
+
+def summary(conn, today):
+    """Đếm theo nhóm trên mọi việc chưa xong. `need` = quá hạn + đến hạn."""
+    dem = {"overdue": 0, "due": 0, "soon": 0, "stale": 0}
+    mo = 0
+    for r in conn.execute(
+            "SELECT status, due_date, remind_date, touched_at FROM todo.tasks "
+            "WHERE status != 'done'"):
+        mo += 1
+        nhom = classify(r, today)[0]
+        if nhom in dem:
+            dem[nhom] += 1
+    return {**dem, "need": dem["overdue"] + dem["due"], "open": mo}
+
+
+_LOC_TRANG_THAI = {"open": ("todo", "doing"), "todo": ("todo",),
+                   "doing": ("doing",), "done": ("done",), "all": None}
+_NHOM_LOC = ("overdue", "due", "soon", "stale", "other", "done")
+_THU_TU_NHOM = {n: i for i, n in enumerate(_NHOM_LOC)}
+_THU_TU_UU_TIEN = {"high": 0, "normal": 1, "low": 2}
+
+
+def _khong_dau(s):
+    s = unicodedata.normalize("NFD", str(s or "")).replace("đ", "d").replace("Đ", "D")
+    return "".join(ch for ch in s if unicodedata.category(ch) != "Mn").casefold()
+
+
+def _khoa_mac_dinh(t):
+    """Nhóm → ưu tiên (high trước) → hạn chót (trống cuối) → tạo trước."""
+    return (_THU_TU_NHOM[t["group"]], _THU_TU_UU_TIEN[t["priority"]],
+            t["due_date"] is None, t["due_date"] or "", t["created_at"], t["id"])
+
+
+def _sap_xep(items, order):
+    if order == "due":
+        items.sort(key=lambda t: (t["due_date"] is None, t["due_date"] or "",
+                                  t["created_at"], t["id"]))
+    elif order == "created":
+        items.sort(key=lambda t: (t["created_at"], t["id"]), reverse=True)
+    elif order == "touched":
+        items.sort(key=lambda t: (t["touched_at"], t["id"]), reverse=True)
+    else:
+        items.sort(key=_khoa_mac_dinh)
+
+
+def list_tasks(conn, today, *, status="open", priority=None, group=None, q=None,
+               order="default"):
+    """Danh sách việc đã lọc và sắp, kèm `summary` TOÀN BỘ (không theo bộ lọc —
+    số "cần xử lý" trên tiêu đề không được nhảy theo ô lọc).
+
+    status: open (todo+doing) | todo | doing | done | all
+    group:  need (quá hạn + đến hạn) | overdue | due | soon | stale | other
+    q:      khớp tên hoặc mô tả, không dấu, không phân biệt hoa thường; mọi từ
+            trong q phải xuất hiện.
+    order:  default | due | created (mới trước) | touched (mới trước)"""
+    if status not in _LOC_TRANG_THAI:
+        return {"error": "Bộ lọc trạng thái không hợp lệ"}
+    if priority not in (None, "") and priority not in PRIORITIES:
+        return {"error": "Bộ lọc ưu tiên không hợp lệ"}
+    if group not in (None, "", "need") and group not in _NHOM_LOC:
+        return {"error": "Bộ lọc nhóm nhắc không hợp lệ"}
+    if order not in ("default", "due", "created", "touched"):
+        return {"error": "Cách sắp không hợp lệ"}
+
+    sql, where, params = "SELECT * FROM todo.tasks", [], []
+    cac_trang_thai = _LOC_TRANG_THAI[status]
+    if cac_trang_thai:
+        where.append("status IN (%s)" % ",".join("?" * len(cac_trang_thai)))
+        params += cac_trang_thai
+    if priority:
+        where.append("priority = ?")
+        params.append(priority)
+    if where:
+        sql += " WHERE " + " AND ".join(where)
+    tu = _khong_dau(q).split() if q else []
+
+    items = []
+    for row in conn.execute(sql, params).fetchall():
+        nhom = classify(row, today)[0]
+        if group == "need" and nhom not in ("overdue", "due"):
+            continue
+        if group and group != "need" and nhom != group:
+            continue
+        if tu:
+            co = _khong_dau(f"{row['title']} {row['description'] or ''}")
+            if not all(w in co for w in tu):
+                continue
+        items.append(_task_dict(conn, row, today))
+    _sap_xep(items, order)
+    return {"items": items, "total": len(items), "summary": summary(conn, today)}
+
+
+def tasks_for_sku(conn, sku_id, today):
+    """Việc CHƯA xong gắn mã này, sắp mặc định."""
+    rows = conn.execute(
+        "SELECT t.* FROM todo.tasks t JOIN todo.task_skus ts ON ts.task_id = t.id "
+        "WHERE ts.sku_id = ? AND t.status != 'done'", (sku_id,)).fetchall()
+    items = [_task_dict(conn, r, today) for r in rows]
+    _sap_xep(items, "default")
+    return items
 
 
 # ---------------------------------------------------------------------------

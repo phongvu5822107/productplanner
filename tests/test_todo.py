@@ -52,6 +52,17 @@ class TodoCase(unittest.TestCase):
     def dem(self, bang):
         return self.conn.execute(f"SELECT COUNT(*) FROM todo.{bang}").fetchone()[0]
 
+    def cham(self, task, iso):
+        """Đặt touched_at về một thời điểm cố định — test không được dựa vào đồng hồ máy."""
+        self.conn.execute("UPDATE todo.tasks SET touched_at = ? WHERE id = ?", (iso, task["id"]))
+        self.conn.commit()
+
+    def moi(self, **data):
+        """Tạo việc rồi đặt touched_at = hôm qua: không rơi vào nhóm 'lâu không đụng'."""
+        t = self.luu(**data)
+        self.cham(t, "2026-10-07T09:00:00")
+        return t["id"]
+
 
 class TestAttach(TodoCase):
     def test_attach_tao_bang_va_idempotent(self):
@@ -232,6 +243,132 @@ class TestMa(TodoCase):
         self.conn.commit()
         s = todo.get_task(self.conn, t["id"], HOM_NAY)["task"]["skus"][0]
         self.assertEqual((s["present"], s["missing"]), (False, False))
+
+
+def _viec(**kw):
+    return {"status": "todo", "due_date": None, "remind_date": None,
+            "touched_at": "2026-10-07T09:00:00", **kw}
+
+
+class TestPhanLoai(unittest.TestCase):
+    def test_phan_loai_bien(self):
+        cases = [
+            (_viec(due_date="2026-10-07"), ("overdue", 1, None)),
+            (_viec(due_date="2026-10-08"), ("due", 0, "due")),
+            (_viec(remind_date="2026-10-08"), ("due", 0, "remind")),
+            (_viec(remind_date="2026-10-01"), ("due", 0, "remind")),
+            (_viec(due_date="2026-10-11"), ("soon", 3, None)),
+            (_viec(due_date="2026-10-12"), ("other", None, None)),
+            (_viec(touched_at="2026-09-24T09:00:00"), ("stale", 14, None)),
+            (_viec(touched_at="2026-09-25T09:00:00"), ("other", None, None)),
+            (_viec(due_date="2026-10-07", remind_date="2026-10-08"), ("overdue", 1, None)),
+            (_viec(due_date="2026-10-08", remind_date="2026-10-01"), ("due", 0, "due")),
+            (_viec(due_date="2026-10-11", remind_date="2026-10-01"), ("due", 0, "remind")),   # nhắc thắng "sắp hạn"
+            (_viec(remind_date="2026-10-20", touched_at="2026-09-01T09:00:00"), ("other", None, None)),
+            (_viec(status="done", due_date="2026-10-01"), ("done", None, None)),
+        ]
+        for task, ket_qua in cases:
+            with self.subTest(task=task):
+                self.assertEqual(todo.classify(task, HOM_NAY), ket_qua)
+
+
+class TestTongHopVaDanhSach(TodoCase):
+    def test_remind_sau_han_chot_co_co(self):
+        self.assertTrue(self.luu(title="A", due_date="2026-10-10", remind_date="2026-10-12")["remind_after_due"])
+        self.assertFalse(self.luu(title="B", due_date="2026-10-10", remind_date="2026-10-10")["remind_after_due"])
+        self.assertFalse(self.luu(title="C", remind_date="2026-10-12")["remind_after_due"])
+        self.assertFalse(self.luu(title="D")["remind_after_due"])
+
+    def test_task_dict_co_nhom_nhan(self):
+        t = self.luu(title="A", due_date="2026-10-06")
+        self.assertEqual((t["group"], t["days"], t["reason"]), ("overdue", 2, None))
+
+    def _dung_mot_viec_moi_nhom(self):
+        self.moi(title="quá hạn", due_date="2026-10-01")
+        self.moi(title="đến hạn", due_date="2026-10-08")
+        self.moi(title="sắp hạn", due_date="2026-10-10")
+        stale = self.luu(title="lâu")
+        self.cham(stale, "2026-09-01T09:00:00")
+        self.moi(title="còn lại")
+        self.moi(title="xong", status="done", due_date="2026-10-01")
+
+    def test_summary_dem_dung(self):
+        self._dung_mot_viec_moi_nhom()
+        self.assertEqual(todo.summary(self.conn, HOM_NAY),
+                         {"overdue": 1, "due": 1, "soon": 1, "stale": 1, "need": 2, "open": 5})
+
+    def test_sap_mac_dinh(self):
+        ids = {}
+        ids["A"] = self.moi(title="A", due_date="2026-10-01", priority="low")        # quá hạn, thấp
+        ids["B"] = self.moi(title="B", due_date="2026-10-05", priority="high")       # quá hạn, cao
+        ids["C"] = self.moi(title="C", due_date="2026-10-08")                        # đến hạn
+        ids["D"] = self.moi(title="D", due_date="2026-10-10", priority="high")       # sắp, cao, hạn xa
+        ids["E"] = self.moi(title="E", due_date="2026-10-09", priority="high")       # sắp, cao, hạn gần
+        ids["J"] = self.moi(title="J", due_date="2026-10-09")                        # sắp, thường
+        stale = self.luu(title="I")
+        self.cham(stale, "2026-09-01T09:00:00")
+        ids["I"] = stale["id"]                                                       # lâu không đụng
+        ids["F"] = self.moi(title="F", priority="high")                              # còn lại, cao
+        ids["H"] = self.moi(title="H", due_date="2026-10-30")                        # còn lại, có hạn xa
+        ids["G"] = self.moi(title="G")                                               # còn lại, không hạn
+        ten = [t["title"] for t in todo.list_tasks(self.conn, HOM_NAY)["items"]]
+        self.assertEqual(ten, ["B", "A", "C", "E", "D", "J", "I", "F", "H", "G"])
+
+    def test_sap_theo_hach_chot_moi_tao_moi_dung(self):
+        a = self.moi(title="A", due_date="2026-10-20")
+        b = self.moi(title="B")                         # không hạn → cuối
+        c = self.moi(title="C", due_date="2026-10-15")
+        self.cham({"id": a}, "2026-10-07T12:00:00")
+        self.cham({"id": c}, "2026-10-07T10:00:00")
+        self.conn.execute("UPDATE todo.tasks SET created_at = '2026-10-01T09:00:00' WHERE id = ?", (c,))
+        self.conn.execute("UPDATE todo.tasks SET created_at = '2026-10-03T09:00:00' WHERE id = ?", (a,))
+        self.conn.execute("UPDATE todo.tasks SET created_at = '2026-10-02T09:00:00' WHERE id = ?", (b,))
+        self.conn.commit()
+        ten = lambda order: [t["title"] for t in todo.list_tasks(self.conn, HOM_NAY, order=order)["items"]]
+        self.assertEqual(ten("due"), ["C", "A", "B"])
+        self.assertEqual(ten("created"), ["A", "B", "C"])
+        self.assertEqual(ten("touched"), ["A", "C", "B"])    # 12:00 · 10:00 · 09:00
+
+    def test_loc_trang_thai_nhom_va_q_khong_dau(self):
+        self.moi(title="Cập nhật đàm phán giá MCCB", due_date="2026-10-01")
+        self.moi(title="Chụp ảnh", description="Đàm phán lại với hãng", status="doing")
+        self.moi(title="Làm quick manual", due_date="2026-10-08", priority="high")
+        self.moi(title="Việc đã xong", status="done")
+        ten = lambda **kw: sorted(t["title"] for t in todo.list_tasks(self.conn, HOM_NAY, **kw)["items"])
+        self.assertEqual(len(ten()), 3)                                  # mặc định: chưa xong
+        self.assertEqual(ten(status="done"), ["Việc đã xong"])
+        self.assertEqual(ten(status="doing"), ["Chụp ảnh"])
+        self.assertEqual(ten(status="todo"), ["Cập nhật đàm phán giá MCCB", "Làm quick manual"])
+        self.assertEqual(len(ten(status="all")), 4)
+        self.assertEqual(ten(q="dam phan"), sorted(["Cập nhật đàm phán giá MCCB", "Chụp ảnh"]))   # tên + mô tả
+        self.assertEqual(ten(q="ĐÀM PHÁN mccb"), ["Cập nhật đàm phán giá MCCB"])         # hoa/thường, nhiều từ
+        self.assertEqual(ten(q="khong co"), [])
+        self.assertEqual(ten(group="need"), ["Cập nhật đàm phán giá MCCB", "Làm quick manual"])
+        self.assertEqual(ten(group="overdue"), ["Cập nhật đàm phán giá MCCB"])
+        self.assertEqual(ten(priority="high"), ["Làm quick manual"])
+
+    def test_danh_sach_tra_total_va_summary(self):
+        self.moi(title="Alpha", due_date="2026-10-01")
+        self.moi(title="Beta", due_date="2026-10-02")
+        self.moi(title="Gamma")
+        res = todo.list_tasks(self.conn, HOM_NAY, q="alpha")
+        self.assertEqual((res["total"], len(res["items"])), (1, 1))
+        # Tổng không chạy theo bộ lọc: tiêu đề "K cần xử lý" không được nhảy khi gõ ô lọc.
+        self.assertEqual(res["summary"], todo.summary(self.conn, HOM_NAY))
+        self.assertEqual((res["summary"]["need"], res["summary"]["open"]), (2, 3))
+
+    def test_loc_sai_bi_tu_choi(self):
+        for kw in ({"status": "xong"}, {"priority": "gấp"}, {"group": "abc"}, {"order": "ngẫu nhiên"}):
+            self.assertIn("error", todo.list_tasks(self.conn, HOM_NAY, **kw), kw)
+
+    def test_viec_cua_ma(self):
+        a, b = self.them_ma("AAA-1", "BBB-2")
+        x = self.moi(title="việc chưa xong", sku_ids=[a])
+        self.moi(title="việc đã xong", sku_ids=[a], status="done")
+        self.moi(title="mã khác", sku_ids=[b])
+        got = todo.tasks_for_sku(self.conn, a, HOM_NAY)
+        self.assertEqual([t["id"] for t in got], [x])
+        self.assertEqual(todo.tasks_for_sku(self.conn, 424242, HOM_NAY), [])
 
 
 if __name__ == "__main__":
