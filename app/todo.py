@@ -296,7 +296,8 @@ def classify(task, today):
 
     Chỉ cho việc chưa `done`; một việc thuộc NHÓM ĐẦU TIÊN khớp:
       overdue  due_date < hôm nay                        days = số ngày trễ
-      due      due_date = hôm nay, hoặc remind_date ≤ hôm nay    days = 0
+      due      due_date = hôm nay, hoặc remind_date ≤ hôm nay    days = 0 (hạn hôm nay)
+                                                           hoặc số ngày kể từ ngày nhắc
       soon     hôm nay < due_date ≤ hôm nay + SAP_HAN     days = số ngày còn lại
       stale    không có cả hai mốc và touched_at ≤ hôm nay − LAU_KHONG_DUNG
                                                            days = số ngày chưa đụng
@@ -310,7 +311,7 @@ def classify(task, today):
     if due and due == today:
         return "due", 0, "due"
     if remind and remind <= today:
-        return "due", 0, "remind"
+        return "due", (today - remind).days, "remind"
     if due and due <= today + timedelta(days=SAP_HAN):
         return "soon", (due - today).days, None
     if not due and not remind:

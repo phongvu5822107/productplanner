@@ -9,7 +9,7 @@
  *  Kết quả sắp theo giá, Tồn kho sắp theo lượng tồn — nên khoá sắp xếp là
  *  tham số, không phải hằng số trong file này.
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Funnel } from '@phosphor-icons/react'
 import { useApp } from '@/app/store'
@@ -44,9 +44,24 @@ interface Props {
   sortKeys: (string | SortOpt)[]
 }
 
-/** Màn hẹp: sáu ô chiếm ~¼ màn điện thoại, nên gom sau nút "Lọc · n" và mở
- *  thành tấm trượt từ dưới lên. Cùng một bộ ô (`Fields`), chỉ khác vỏ. */
 export function FilterBar(props: Props) {
+  return (
+    <FilterShell count={activeCount(props.filters)}>
+      <Fields {...props} />
+    </FilterShell>
+  )
+}
+
+/** Vỏ của hàng lọc. Màn hẹp: các ô chiếm ~¼ màn điện thoại, nên gom sau nút
+ *  "Lọc · n" và mở thành tấm trượt từ dưới lên. Cùng một bộ ô, chỉ khác vỏ.
+ *  Khung Việc dùng lại vỏ này với bộ ô của riêng nó (`cols` = số ô, để lưới
+ *  chia đều). */
+export function FilterShell({ count: n, cols, children }: {
+  /** Số bộ lọc đang bật, hiện trên nút "Lọc · n". */
+  count: number
+  cols?: number
+  children: ReactNode
+}) {
   const narrow = useNarrow()
   const [open, setOpen] = useState(false)
   const btn = useRef<HTMLButtonElement>(null)
@@ -74,8 +89,7 @@ export function FilterBar(props: Props) {
     return () => document.removeEventListener('keydown', onKey, true)
   }, [open])
 
-  if (!narrow) return <div className="filters"><Fields {...props} /></div>
-  const n = activeCount(props.filters)
+  if (!narrow) return <div className={cols ? `filters filters--${cols}` : 'filters'}>{children}</div>
   return (
     <>
       <button ref={btn} type="button" className={`fbtn ${n ? 'is-on' : ''}`}
@@ -92,7 +106,7 @@ export function FilterBar(props: Props) {
               <span>Bộ lọc{n ? ` · ${n}` : ''}</span>
               <button type="button" className="fsheet__ok" onClick={close}>Xong</button>
             </div>
-            <div className="filters filters--sheet"><Fields {...props} /></div>
+            <div className="filters filters--sheet">{children}</div>
           </div>
         </div>,
         document.body,

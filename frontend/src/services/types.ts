@@ -296,7 +296,8 @@ export interface Task {
   touched_at: string
   done_at: string | null
   group: TaskGroup
-  /** overdue: số ngày trễ · soon: số ngày còn lại · stale: số ngày chưa đụng · due: 0. */
+  /** overdue: số ngày trễ · soon: số ngày còn lại · stale: số ngày chưa đụng ·
+   *  due: 0 khi hạn hôm nay, hoặc số ngày kể từ ngày nhắc khi reason = 'remind'. */
   days: number | null
   /** Chỉ ở nhóm due: hạn hôm nay, hay do ngày nhắc lại. */
   reason: 'due' | 'remind' | null

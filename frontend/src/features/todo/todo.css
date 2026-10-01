@@ -1,0 +1,100 @@
+/* Khung Việc. Chỉ dùng token có trong styles/tokens.css. */
+
+/* Ô lọc chữ: cùng dáng ô lọc của khung Tồn kho, đứng cuối hàng tiêu đề. */
+.todo__q {
+  flex: 0 1 260px; min-width: 120px; height: 29px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--raise); color: var(--tx); font: inherit;
+}
+.todo__q:focus { outline: none; border-color: var(--sakura); }
+
+.todo__list { display: flex; flex-direction: column; gap: 8px; }
+.todo__item { display: flex; flex-direction: column; gap: 8px; }
+
+.todo__grp {
+  margin: 8px 2px 0; font-size: 11px; font-weight: 600; letter-spacing: .3px;
+  text-transform: uppercase; color: var(--tx-3);
+}
+
+/* Card: cùng token nổi (--float-*) với các card khác — tan theo --lift. */
+.todo__card {
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+  padding: 10px 12px;
+  background: var(--float-bg); border: 1px solid var(--float-line);
+  border-radius: var(--r-lg); box-shadow: var(--float-shadow);
+}
+.todo__card.is-new { border-style: dashed; }
+.todo__card.is-edit { border-color: var(--sakura); }
+
+.todo__body { display: flex; flex-direction: column; gap: 5px; min-width: 0; cursor: pointer; border-radius: 6px; }
+.todo__body:hover .todo__t { color: var(--sakura); }
+.todo__row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+.todo__t { font-size: 13px; font-weight: 500; color: var(--tx); overflow-wrap: anywhere; }
+.todo__meta { gap: 5px; }
+
+.todo__pri i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.todo__pri--high i { background: var(--err); }
+.todo__pri--low i { background: var(--tx-3); opacity: .5; }
+
+.todo__chip {
+  display: inline-flex; align-items: center; height: 19px; padding: 0 8px;
+  font-size: 10.5px; white-space: nowrap; border-radius: 10px;
+  border: 1px solid var(--line); color: var(--tx-2);
+}
+.todo__chip--overdue { color: var(--err); background: var(--err-s); border-color: transparent; font-weight: 600; }
+.todo__chip--due     { color: var(--warn); background: var(--warn-s); border-color: transparent; font-weight: 600; }
+.todo__chip--soon    { color: var(--warn); border-color: currentColor; }
+.todo__chip--stale   { color: var(--tx-3); border-style: dashed; }
+.todo__chip--st-doing { color: var(--ok); background: var(--ok-s); border-color: transparent; }
+.todo__dim { font-size: 10.5px; color: var(--tx-3); }
+.todo__log {
+  margin: 0; font-size: 11.5px; color: var(--tx-3);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* Góc phải dưới: hai nút icon (card việc) hoặc Lưu · Huỷ (form). */
+.todo__act { display: flex; justify-content: flex-end; align-items: center; gap: 4px; }
+.todo__ib {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  border: 1px solid transparent; border-radius: 8px; background: none;
+  color: var(--tx-3); cursor: pointer;
+}
+.todo__ib:hover { color: var(--tx); border-color: var(--line); background: var(--raise-2); }
+.todo__btn {
+  height: 28px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 100px;
+  background: var(--glass); color: var(--tx-2); font: inherit; font-size: 12px; cursor: pointer;
+}
+.todo__btn:hover:not(:disabled) { color: var(--tx); border-color: var(--line-3); }
+.todo__btn--pri { background: var(--sakura-btn); color: var(--sakura-ink); border-color: transparent; font-weight: 700; }
+.todo__btn--danger { color: var(--err); border-color: var(--err); }
+.todo__btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.todo__confirm {
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+  font-size: 12px; color: var(--tx-2);
+}
+.todo__confirm > span { margin-right: auto; }
+
+/* Form (card trống + chế độ sửa). */
+.todo__form { display: flex; flex-direction: column; gap: 8px; }
+.todo__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.todo__fld { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.todo__fld > span { font-size: 10.5px; color: var(--tx-3); }
+.todo__in {
+  width: 100%; min-width: 0; height: 29px; padding: 0 8px;
+  border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--raise); color: var(--tx); font: inherit; font-size: 12.5px;
+}
+.todo__in:focus { outline: none; border-color: var(--sakura); }
+.todo__in--title { height: 32px; font-size: 13.5px; font-weight: 500; }
+.todo__in--desc { height: auto; padding: 6px 8px; resize: vertical; }
+
+@media (max-width: 700px) {
+  .panel__top:has(.todo__q) { flex-wrap: wrap; }
+  .todo__q { order: 10; flex: 1 0 100%; height: 44px; font-size: 16px; }
+  .todo__ib { width: 44px; height: 44px; }
+  .todo__btn { height: 40px; padding: 0 18px; font-size: 13px; }
+  .todo__in { height: 44px; font-size: 16px; }
+  .todo__in--title { height: 44px; }
+  .todo__in--desc { height: auto; }
+}

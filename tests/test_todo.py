@@ -260,14 +260,14 @@ class TestPhanLoai(unittest.TestCase):
             (_viec(due_date="2026-10-07"), ("overdue", 1, None)),
             (_viec(due_date="2026-10-08"), ("due", 0, "due")),
             (_viec(remind_date="2026-10-08"), ("due", 0, "remind")),
-            (_viec(remind_date="2026-10-01"), ("due", 0, "remind")),
+            (_viec(remind_date="2026-10-01"), ("due", 7, "remind")),    # days = số ngày kể từ ngày nhắc
             (_viec(due_date="2026-10-11"), ("soon", 3, None)),
             (_viec(due_date="2026-10-12"), ("other", None, None)),
             (_viec(touched_at="2026-09-24T09:00:00"), ("stale", 14, None)),
             (_viec(touched_at="2026-09-25T09:00:00"), ("other", None, None)),
             (_viec(due_date="2026-10-07", remind_date="2026-10-08"), ("overdue", 1, None)),
             (_viec(due_date="2026-10-08", remind_date="2026-10-01"), ("due", 0, "due")),
-            (_viec(due_date="2026-10-11", remind_date="2026-10-01"), ("due", 0, "remind")),   # nhắc thắng "sắp hạn"
+            (_viec(due_date="2026-10-11", remind_date="2026-10-01"), ("due", 7, "remind")),   # nhắc thắng "sắp hạn"
             (_viec(remind_date="2026-10-20", touched_at="2026-09-01T09:00:00"), ("other", None, None)),
             (_viec(status="done", due_date="2026-10-01"), ("done", None, None)),
         ]
