@@ -318,6 +318,18 @@ describe('Việc: nút trạng thái kiểu nhiệm vụ', () => {
     expect(within(the(T3)).queryByText('HOÀN THÀNH')).toBeNull()
   })
 
+  it('việc đã Xong mang dấu; đang hỏi xoá thì cất dấu để không đè lên Xoá · Huỷ', async () => {
+    srv.setTasks([fx.task({ id: 1, title: 'Đã xong rồi', status: 'done', group: 'done' })])
+    const user = userEvent.setup()
+    render(<AppProvider><TodoPanel onOpenSku={() => {}} /></AppProvider>)
+    await user.selectOptions(await screen.findByLabelText('Lọc trạng thái việc'), 'all')
+    await screen.findByText('Đã xong rồi')
+    expect(within(the('Đã xong rồi')).getByText('HOÀN THÀNH')).toBeInTheDocument()
+    await user.click(within(the('Đã xong rồi')).getByRole('button', { name: 'Xoá việc' }))
+    expect(within(the('Đã xong rồi')).queryByText('HOÀN THÀNH')).toBeNull()
+    expect(within(the('Đã xong rồi')).getByRole('button', { name: 'Xoá' })).toBeInTheDocument()
+  })
+
   it('Reduce motion: không có sóng điện', async () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(((q: string) => ({
       matches: q.includes('prefers-reduced-motion'), media: q, onchange: null,

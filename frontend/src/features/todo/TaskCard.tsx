@@ -2,7 +2,7 @@
  *
  *  Viền, dải trên và huy hiệu mang màu trạng thái: xanh lá = Chưa bắt đầu, tím =
  *  Đang làm, cam = Xong. Đổi trạng thái bằng cột ba nút vuông ở mép phải (chỉ có
- *  icon; tên hiện khi rê chuột và có trong aria-label). Bấm Xong: sóng điện chạy
+ *  icon; tên hiện khi rê chuột và có trong aria-label). Bấm Xong: dòng điện cam lướt
  *  trái → phải, đóng dấu HOÀN THÀNH, card trượt ra; Hoàn tác nằm ở toast.
  *  Sửa / xoá vẫn ở ngay trong card, xoá có xác nhận tại chỗ.
  */
@@ -13,7 +13,7 @@ import { ddmm, nhanNhac, TEN_TRANG_THAI } from './nhan'
 import { TaskForm, type TaskFormValues } from './TaskForm'
 
 /** Nhịp hiệu ứng Xong, tính từ lúc bấm (ms): card bắt đầu trượt ra ở `roi`, rời
- *  danh sách ở `xong`. Sóng điện chạy 0–0,55 s, dấu đóng xuống 0,6–1,05 s (todo.css).
+ *  danh sách ở `xong`. Dòng điện lướt 0–0,7 s, dấu đóng xuống 0,6–1,05 s (todo.css).
  *  Export để test rút ngắn. */
 export const NHIP = { roi: 1500, xong: 1950 }
 
@@ -25,11 +25,6 @@ const NHAY_MS = 700
 const giamChuyenDong = () =>
   typeof window.matchMedia === 'function'
   && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-/** Đường gấp khúc của sóng điện (viewBox 400×44, kéo giãn theo bề rộng card). */
-const SONG = 'M0 22 L18 10 L30 32 L46 6 L58 36 L74 12 L86 30 L102 4 L116 38 L132 10 L146 32 '
-  + 'L162 8 L176 34 L192 12 L206 30 L222 6 L236 36 L252 10 L266 32 L282 8 L296 34 L312 12 '
-  + 'L326 30 L342 6 L356 36 L372 14 L386 28 L400 22'
 
 type Fx = 'todo' | 'doing' | 'done' | 'roi'
 
@@ -163,11 +158,11 @@ export function TaskCard({ task, editing, saving, onEdit, onCancel, onSave, onDe
 
       {song && (
         <div className="qc__song" aria-hidden="true">
-          <svg viewBox="0 0 400 44" preserveAspectRatio="none"><path d={SONG} /></svg>
           <i />
         </div>
       )}
-      {st === 'done' && (
+      {/* Đang hỏi xoá thì cất dấu: trên màn hẹp hàng Xoá · Huỷ xuống dòng và chạm tới chỗ dấu. */}
+      {st === 'done' && !confirming && (
         <span className={`qc__stamp${fx === 'done' || fx === 'roi' ? ' is-new' : ''}`}>HOÀN THÀNH</span>
       )}
     </article>

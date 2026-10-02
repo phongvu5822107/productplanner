@@ -123,6 +123,10 @@
 }
 .qc .todo__t { font-size: 13.5px; font-weight: 600; }
 .qc__act { display: flex; gap: 2px; margin-left: -6px; }
+/* Xác nhận xoá trong card: Xoá · Huỷ đứng ngay cạnh câu hỏi, bên trái — mép phải
+   là chỗ của dấu HOÀN THÀNH và cột nút trạng thái. */
+.qc .todo__confirm { justify-content: flex-start; }
+.qc .todo__confirm > span { margin-right: 0; }
 
 /* Ba nút trạng thái: cột dọc ở mép phải, chỉ có icon; tên hiện khi rê chuột/focus. */
 .qc__tiles { display: flex; flex-direction: column; gap: 5px; flex: none; align-self: center; }
@@ -158,25 +162,19 @@
 }
 .qc__stamp.is-new { animation: qc-dong .45s .6s cubic-bezier(.2, 1.8, .4, 1) both; }
 
-/* Sóng điện cam chạy trái → phải: đường gấp khúc lộ dần từ mép trái + đầu sáng chạy theo. */
+/* Dòng điện Xong: cùng kiểu vệt sáng của Đang làm nhưng màu cam, đậm và rộng hơn,
+   lướt rõ từ mép trái sang mép phải. Lớp phủ rộng bằng card trượt 0 → 140% bề rộng
+   của chính nó; dải sáng nằm ngoài mép trái lúc đầu, ra khỏi mép phải lúc cuối. */
 .qc__song { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.qc__song svg {
-  position: absolute; left: 0; top: 50%; width: 100%; height: 44px; margin-top: -22px;
-  transform-origin: left center;
-  animation: qc-lan .55s cubic-bezier(.4, 0, .2, 1) both, qc-tat .35s .55s ease-out forwards;
-}
-.qc__song path {
-  fill: none; stroke: var(--q-done); stroke-width: 2.5; stroke-linejoin: round;
-  filter: drop-shadow(0 0 4px var(--q-done));
-}
-/* Đầu sáng: lớp phủ rộng bằng card trượt 0 → 100% bề rộng của chính nó, quầng sáng ở mép trái. */
 .qc__song i {
   position: absolute; inset: 0;
-  animation: qc-dau .55s cubic-bezier(.4, 0, .2, 1) both, qc-tat .3s .5s ease-out forwards;
+  animation: qc-dien .7s cubic-bezier(.45, 0, .25, 1) both, qc-tat .25s .65s ease-out forwards;
 }
 .qc__song i::before {
-  content: ""; position: absolute; top: 0; bottom: 0; left: -45px; width: 90px;
-  background: radial-gradient(closest-side, var(--q-glow), transparent);
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: -40%; width: 40%;
+  transform: skewX(-12deg);
+  background: linear-gradient(100deg, transparent 0%, var(--q-glow) 30%, var(--q-sheen) 50%,
+                              var(--q-glow) 70%, transparent 100%);
 }
 
 /* Hiệu ứng đổi trạng thái. */
@@ -201,13 +199,12 @@
   0% { opacity: 0; transform: rotate(-8deg) scale(1.9); }
   100% { opacity: 1; transform: rotate(-8deg) scale(1); }
 }
-@keyframes qc-lan  { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
-@keyframes qc-dau  { 0% { transform: translateX(0); } 100% { transform: translateX(100%); } }
+@keyframes qc-dien { 0% { transform: translateX(0); } 100% { transform: translateX(140%); } }
 @keyframes qc-tat  { to { opacity: 0; } }
 
 /* Tắt chuyển động: đổi màu tức thì, dấu hiện thẳng, không sóng điện, không trượt. */
 @media (prefers-reduced-motion: reduce) {
-  .qc, .qc::after, .qc__badge, .qc__tile, .qc__stamp, .qc__song svg, .qc__song i {
+  .qc, .qc::after, .qc__badge, .qc__tile, .qc__stamp, .qc__song i {
     animation: none !important; transition: none !important;
   }
   .qc__song { display: none; }

@@ -724,7 +724,7 @@ chế độ phẳng không ghi đè nó.
 7. Tab **Việc**: thêm một việc có hạn chót ngày mai; bấm thân card → tấm nhật
    ký trượt lên, ghi một dòng; **Back** đóng tấm, vẫn ở trong app. Mở **Lọc**
    thấy bốn ô, chọn một → nút thành "Lọc · 1". Chạm nút **Xong** (cúp) ở cột
-   phải: sóng điện, dấu HOÀN THÀNH, card rời danh sách; **Hoàn tác** trên toast
+   phải: dòng điện lướt, dấu HOÀN THÀNH, card rời danh sách; **Hoàn tác** trên toast
    đưa nó về.
 
 ### Chưa có (để sau)
@@ -867,11 +867,13 @@ báo lỗi.
 |---|---|
 | Đang làm | card nảy nhẹ, vệt sáng quét chéo, nút nảy |
 | Chưa bắt đầu | card lùi nhẹ sang trái |
-| **Xong** | **sóng điện cam chạy trái → phải** (~0,55 s), rồi **đóng dấu "HOÀN THÀNH"**; ~1,5 s card trượt ra, ~2 s rời danh sách; toast **"Hoàn thành: <tên>"** kèm nút **Hoàn tác** (8 giây) |
+| **Xong** | **dòng điện cam lướt trái → phải** (cùng kiểu vệt sáng của Đang làm, đậm và rõ hơn, ~0,7 s), rồi **đóng dấu "HOÀN THÀNH"**; ~1,5 s card trượt ra, ~2 s rời danh sách; toast **"Hoàn thành: <tên>"** kèm nút **Hoàn tác** (8 giây) |
 
 Trong lúc hiệu ứng Xong chạy, ba nút khoá — không bấm chồng được. **Hoàn tác**
 trả việc về trạng thái trước đó. Việc đã Xong (lọc Xong / Tất cả) luôn mang
-dấu HOÀN THÀNH. Hệ điều hành bật *giảm chuyển động*: không sóng điện, không
+dấu HOÀN THÀNH. **🗑 Xoá** hỏi lại ngay dưới card, nút Xoá (đỏ) · Huỷ đứng
+sát câu hỏi bên trái; lúc đang hỏi, dấu HOÀN THÀNH tạm cất để không đè lên nút.
+Hệ điều hành bật *giảm chuyển động*: không dòng điện, không
 nảy/trượt, dấu hiện thẳng. Nhịp hiệu ứng nằm ở `NHIP` trong
 `features/todo/TaskCard.tsx`; màu ở các token `--q-*` trong `tokens.css` (đủ
 cả Washi và Sumi).
@@ -1424,7 +1426,7 @@ python -m unittest discover -s tests
 | `test_todo.py` | 42 | `todo.db`: nối lại được, file hỏng không ném; tạo/sửa/xoá việc, kiểm tra tên và ngày (chỉ năm 2000–2099), chống ghi đè theo `updated_at`; nhật ký (xoá việc xoá cả nhật ký và mã, `touched_at` khác `updated_at`); `classify` ở các biên; tóm tắt, sắp mặc định, lọc không dấu; gắn/gỡ mã (đã rời Excel, không còn trong DB); nhập `TodoList.txt` thật (BOM/CRLF, dòng sai mẫu, một giao dịch, không nhập lần hai, báo kết quả một lần) |
 | `test_tray.py` | 12 | Icon khay bằng pystray giả: menu hai mục, callback chạy ngoài luồng pystray (chống deadlock khi bấm Mở), `stop()` không bị đọc thành khay chết, lỗi/quá hạn/thiếu pystray thì không có khay, icon 64×64 |
 
-**332 test giao diện** chạy trên DOM giả lập:
+**333 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
@@ -1510,7 +1512,7 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history · stock · todo
 │       ├── services/      ← api · types · storage · format · brands (màu hãng) · runStatus · useNarrow · useBackClose
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 332 test Vitest
+│       └── test/          ← 333 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← productplanner.db, todo.db (SAO LƯU RIÊNG) và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
