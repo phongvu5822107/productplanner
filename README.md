@@ -940,29 +940,31 @@ bản ghi riêng.
 
 ### Thử tay trên máy thật
 
-**Chưa chạy** — bản này mới được kiểm trên Linux (test tự động, và `todo.attach` với
-`TodoList.txt` thật trên DB tạm: nhập đủ 9 việc, 2 việc có dòng nhật ký đầu,
-lần thứ hai nhập 0, file text không đổi byte nào). Những việc dưới đây
-phải thử trên Windows + điện thoại; ô nào chưa tick là chưa ai thử:
+**Hiện trạng:** đã thử trên Windows + điện thoại qua Tailscale ngày
+02/10/2026 — đạt, kể cả card kiểu nhiệm vụ (ba nút trạng thái, Xong + Hoàn tác,
+xoá trong card). Chạy lại danh sách này sau mỗi lần sửa khung Việc:
 
-- [ ] Lần mở đầu: khung Việc có đúng **9 việc** từ `TodoList.txt`, file text
+- [x] Lần mở đầu: khung Việc có đúng **9 việc** từ `TodoList.txt`, file text
   còn nguyên; đóng mở lại không nhập thêm.
-- [ ] Thêm việc ở card trống (Enter ở ô tên); ✎ sửa rồi Lưu / `Esc`; 🗑 xoá có
+- [x] Thêm việc ở card trống (Enter ở ô tên); ✎ sửa rồi Lưu / `Esc`; 🗑 xoá có
   hỏi lại ngay trong card.
-- [ ] Mở card nhật ký, ghi tiến độ; việc đang "Nhắc hôm nay" thì hiện hàng
+- [x] Mở card nhật ký, ghi tiến độ; việc đang "Nhắc hôm nay" thì hiện hàng
   **Nhắc lại**, bấm +3 ngày → việc rời nhóm Đến hạn.
-- [ ] Gắn một mã (gõ tìm, rồi thử dán nhiều mã); bấm chip mở card SKU. Từ card
+- [x] Gắn một mã (gõ tìm, rồi thử dán nhiều mã); bấm chip mở card SKU. Từ card
   SKU bấm **Thêm việc cho mã này** → sang Việc, card trống đã gắn mã.
-- [ ] Mở cùng một việc ở máy tính và điện thoại, sửa tên ở cả hai → lần lưu sau
+- [x] Mở cùng một việc ở máy tính và điện thoại, sửa tên ở cả hai → lần lưu sau
   báo "Việc vừa được sửa ở nơi khác", card nạp lại bản mới.
-- [ ] Số ở thanh đáy và ô **Việc** ở Tổng quan khớp nhau; bấm ô → sang Việc,
+- [x] Số ở thanh đáy và ô **Việc** ở Tổng quan khớp nhau; bấm ô → sang Việc,
   lọc **Cần xử lý**.
-- [ ] Đổi ngày hệ thống sang ngày mai (hoặc để app ở khay qua nửa đêm), mở lại:
+- [x] Đổi ngày hệ thống sang ngày mai (hoặc để app ở khay qua nửa đêm), mở lại:
   nhãn và số đếm tự cập nhật. **Đặc biệt:** khi cửa sổ khôi phục từ khay, kiểm
   WebView2 có bắn sự kiện `focus` không — đây là đường làm tươi chính khi app
   nằm khay.
-- [ ] Điện thoại: 5 tab, chữ không bị cắt ở 360px; Lọc · n; tấm nhật ký + Back.
-- [ ] Bấm **Thêm việc cho mã này** làm trang không nhảy lên đầu hay lệch 3D (đã
+- [x] Điện thoại: 5 tab, chữ không bị cắt ở 360px; Lọc · n; tấm nhật ký + Back.
+- [x] Ba nút trạng thái: rê chuột thấy tên; Đang làm đổi viền tím; **Xong** →
+  vệt sáng cam, dấu HOÀN THÀNH, card rời danh sách; **Hoàn tác** đưa về.
+  🗑 trên việc đã Xong: Xoá · Huỷ không bị dấu đè.
+- [x] Bấm **Thêm việc cho mã này** làm trang không nhảy lên đầu hay lệch 3D (đã
   chặn bằng `focus({ preventScroll: true })`, nhưng chỉ kiểm bằng test).
 
 ### Chưa có (để sau)

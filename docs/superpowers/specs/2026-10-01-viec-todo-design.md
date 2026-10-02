@@ -1,6 +1,7 @@
 # Khung "Việc" (todo list) — Design
 
-Ngày: 2026-10-01 · Trạng thái: đã duyệt từng phần trong chat, chờ duyệt bản viết
+Ngày: 2026-10-01 · Trạng thái: **hoàn tất 2026-10-02** — đã triển khai, người dùng thử tay đạt.
+Card kiểu nhiệm vụ (mục *Card việc*) bổ sung ngày 02/10 sau khi thử tay.
 
 ## Mục tiêu
 
@@ -121,21 +122,37 @@ chế độ sửa với giá trị mới. Nhật ký không cần: mỗi dòng l
 
 ### Card việc (trong danh sách)
 
-- Hiển thị: chấm ưu tiên (high đỏ, low mờ — luôn kèm chữ cho trình đọc màn
-  hình) · tên · nhãn trạng thái · nhãn nhắc (chữ, không chỉ màu) · dòng nhật ký
-  mới nhất in mờ · chip số mã gắn.
-- **Góc phải dưới, trong card: hai icon ✎ Sửa và 🗑 Xoá** (nút thật, có
+- Hiển thị: huy hiệu trạng thái · chấm ưu tiên (high đỏ, low mờ — luôn kèm chữ
+  cho trình đọc màn hình) · tên · nhãn nhắc (chữ, không chỉ màu) · dòng nhật ký
+  mới nhất in mờ · chip số mã gắn. **Không có chữ trạng thái.**
+- **Kiểu nhiệm vụ (battle pass):** viền, dải màu trên cùng và huy hiệu (góc
+  trái) theo trạng thái — xanh lá nhạt Chưa bắt đầu (cờ), tím nhạt Đang làm
+  (tia sét), cam Xong (cúp). Token `--q-*` cho cả Washi và Sumi.
+- **Ba nút trạng thái:** cột dọc ở mép phải, nút vuông chỉ icon (28px, điện
+  thoại 40px); tên hiện khi rê chuột và nằm trong `aria-label`; nút đang chọn
+  tô đặc kèm bậc bóng, `aria-pressed`. Bấm là lưu ngay `{id, updated_at,
+  status}`; card đổi màu liền, lỗi thì quay về trạng thái cũ và báo lỗi. Bấm
+  nút đang chọn: không làm gì.
+- **Hiệu ứng:** Đang làm — card nảy nhẹ + vệt sáng quét chéo; Chưa bắt đầu —
+  lùi nhẹ; **Xong** — vệt sáng cam lướt rõ trái → phải (~0,7 s), đóng dấu
+  **HOÀN THÀNH**, ~1,5 s card trượt ra, ~2 s rời danh sách, toast "Hoàn thành:
+  <tên>" có **Hoàn tác** (8 giây, gửi `updated_at` mới). Trong lúc hiệu ứng
+  Xong chạy, ba nút khoá. *Giảm chuyển động*: không vệt sáng, không nảy/trượt.
+  Việc đã Xong luôn mang dấu HOÀN THÀNH.
+- **Dưới dòng nhật ký, bên trái: hai icon ✎ Sửa và 🗑 Xoá** (nút thật, có
   `aria-label`).
 - **✎** → card đổi sang **chế độ nhập** (bố cục y như card trống, bên dưới) với
   **Lưu · Huỷ**; Esc = Huỷ. Một lúc chỉ một card ở chế độ sửa.
 - **🗑** → xác nhận ngay trong card: "Xoá hẳn việc này và N dòng nhật ký?
-  **Xoá** · Huỷ". Không dùng hộp thoại trình duyệt.
-- **Bấm thân card** (ngoài hai icon) → mở **card nhật ký** (dưới).
+  **Xoá** · Huỷ", hai nút sát câu hỏi bên trái; lúc đang hỏi, dấu HOÀN THÀNH
+  tạm cất. Không dùng hộp thoại trình duyệt.
+- **Bấm thân card** (ngoài các nút) → mở **card nhật ký** (dưới).
 
 ### Card trống — thêm việc
 
 - Luôn nằm **đầu danh sách**, bố cục như card việc ở chế độ nhập: ô tên · ưu
-  tiên · trạng thái · hạn chót · ngày nhắc lại · mô tả · gắn mã. Khác duy nhất:
+  tiên · hạn chót · ngày nhắc lại · mô tả · gắn mã. **Không có ô Trạng thái**:
+  việc mới luôn Chưa bắt đầu; form sửa cũng không có. Khác duy nhất:
   nút **Lưu** ở góc phải dưới (không có ✎ 🗑).
 - Lưu mờ khi tên rỗng. Enter ở ô tên = Lưu. Lưu xong card trống về rỗng, focus
   ô tên — nhập việc kế tiếp liền.
@@ -159,6 +176,8 @@ Card nổi (máy tính) / tấm trượt (điện thoại), như card SKU:
 - Việc đang ở nhóm `due` do `remind_date` mà vừa ghi một dòng → hiện ngay dưới
   ô: **Nhắc lại: +3 ngày · +7 ngày · Chọn ngày · Bỏ nhắc**. Không chọn thì
   ngày nhắc giữ nguyên (vẫn "Đến hạn").
+  **Chọn ngày** mở ô ngày kèm nút **Đặt** — chỉ lưu khi bấm Đặt (gõ dở không
+  lưu); server chỉ nhận năm 2000–2099.
 - Đóng: ✕, Esc, bấm nền, Back trên điện thoại (`useBackClose`).
 
 ### Nối vào phần còn lại

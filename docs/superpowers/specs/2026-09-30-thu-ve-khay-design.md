@@ -1,6 +1,6 @@
 # Thu về khay hệ thống — Design
 
-Ngày: 2026-09-30 · Trạng thái: đã duyệt từng phần trong chat, chờ duyệt bản viết
+Ngày: 2026-09-30 · Trạng thái: **hoàn tất 2026-09-30** — đã triển khai, merge vào `main`, thử tay đạt 6/6 (lỗi treo khi mở lại: `docs/bugs/2026-09-30-thu-ve-khay.md`).
 
 ## Mục tiêu
 
