@@ -1,6 +1,6 @@
 # Changelog mới cho Master_Data
 
-Ngày 16/09/2026. Trạng thái: đã duyệt thiết kế trong hội thoại, chờ duyệt tài liệu.
+Ngày 16/09/2026. Trạng thái: **hoàn tất** — đã triển khai (`ca32e81`, `ede7197`, `6f2bf07`, `8e7cb3c`); DB hiện ở `SCHEMA_VERSION = 5`.
 
 ---
 

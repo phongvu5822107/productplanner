@@ -1,6 +1,6 @@
 # 20 cột mở rộng thành cột chính + biểu đồ Trạng thái tồn kho — Design
 
-Ngày: 2026-09-23 · Trạng thái: chờ duyệt
+Ngày: 2026-09-23 · Trạng thái: **hoàn tất** — đã triển khai (`44920d4` → `7ababd4`), chỉnh thêm sau đó ở `fb2241d`, `89ee69a`, `18acdc0`.
 
 ## Mục tiêu
 
