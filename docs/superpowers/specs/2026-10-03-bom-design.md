@@ -295,6 +295,8 @@ thái Claude, chấm toàn bộ?, các con số, điểm, nhận xét của Clau
 
 ## An toàn
 
+- **Danh mục, giá, tồn và BOM của khách không lên git.** `.gitignore` chặn mọi file database ở mọi thư mục; test trong repo chỉ dùng danh mục mockup.
+
 - Lệnh `bom_*` chỉ nhận yêu cầu từ máy tính: từ chối nếu có header do
   `tailscale serve` thêm (`Tailscale-User-Login`, `X-Forwarded-For`…). Lý do:
   qua Tailscale yêu cầu vẫn tới `127.0.0.1`; ẩn tab không phải là chặn.
@@ -306,7 +308,7 @@ thái Claude, chấm toàn bộ?, các con số, điểm, nhận xét của Clau
 
 | Lớp | Nội dung |
 |---|---|
-| Python — khớp mã | Bộ chấm 2 BOM thật: Chint 23/23 theo đáp án người dùng; `testbaogia` lấy kết quả hiện tại làm mốc (thay khi có đáp án). Test riêng từng luật, từng loại bài học, thứ tự áp |
+| Python — khớp mã | Trong repo: **danh mục mockup** (mã, giá, tồn bịa) cho từng luật, từng loại bài học, thứ tự áp. Ngoài repo (`data/bom_mau/`, bị ignore, test tự bỏ qua khi thiếu): 2 BOM thật trên danh mục thật — Chint 23/23 theo đáp án người dùng; `testbaogia` theo mốc hiện tại |
 | Python — đọc | Excel có/không tiêu đề, CSV, dán chữ có tab / không tab, dòng trống, SL "1,478" |
 | Python — Claude | `claude` giả (script Python) mô phỏng: JSON đúng; sai khuôn; mã không tồn tại; stt lạ; quá giờ; chưa cài; chưa đăng nhập; huỷ giữa chừng. Không gọi Claude thật |
 | Python — khác | `mcp_tra.py` theo giao thức (initialize/list/call, chỉ-đọc); vòng đời bài học; chặn header Tailscale; Excel đúng cột/công thức; schema `bom.db` |

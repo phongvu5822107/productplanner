@@ -4,6 +4,18 @@
 # thứ đó bằng cách copy data/productplanner.db, không phải bằng git.
 data/
 
+# ─── Mọi file database, ở BẤT KỲ đâu trong repo ────────────
+# Không chỉ data/: test, script thử, bản sao lưu đều có thể sinh .db ngoài
+# data/. Danh mục, giá, tồn kho không bao giờ lên git — test dùng danh mục
+# mockup (tests/fixtures/bom/danh_muc_mau.json, mã và giá bịa).
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+*.bak
+
 # ─── Kết quả xuất ra ───────────────────────────────────────
 # File .xlsx sinh ra từ nút Xuất. Tái tạo được bất cứ lúc nào bằng
 # cách tra lại và bấm Xuất; commit chúng là làm repo phình bằng
