@@ -207,6 +207,7 @@ class KetQua:
     ghi_chu: list = field(default_factory=list)
     phuong_an: list = field(default_factory=list)
     nguon: str = "script"
+    ly_do: str = ""
 
 
 def _dai(p):
