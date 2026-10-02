@@ -7,6 +7,7 @@ Ranh giới đó là có chủ đích. Endpoint bọc quanh nó chỉ còn việ
 nên phần logic dễ sai nhất — kiểu ô, phân biệt trống với N/A, chống ghi đè —
 kiểm thử được mà không cần dựng server.
 """
+import os
 import re
 import subprocess
 import sys
@@ -132,7 +133,7 @@ def _tim_theo_models(conn, models):
     return [(r["product"], r["input"]) for r in kq["rows"]]
 
 
-def _ten_trong(hom_nay):
+def _ten_trong(hom_nay, goc=None):
     """Tên file chưa bị dùng, tạo bằng cờ 'x' nên nguyên tử.
 
     Server là ThreadingHTTPServer. Hai request cùng lúc mà cùng đọc "chưa có
@@ -141,7 +142,7 @@ def _ten_trong(hom_nay):
     đó do hệ điều hành làm trong MỘT bước.
     """
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    goc = f"ketqua-{hom_nay:%y%m%d}"
+    goc = goc or f"ketqua-{hom_nay:%y%m%d}"
     for i in range(1, _MAX_TRUNG + 1):
         ten = f"{goc}.xlsx" if i == 1 else f"{goc}-{i}.xlsx"
         try:
@@ -231,7 +232,7 @@ def build(conn, *, sku_ids=None, query=None, filters=None,
 #:
 #: Mẫu này KHÔNG chứa "/", "\", ".." hay dấu hai chấm — nên mọi phép vượt thư
 #: mục chết ngay ở bước so khớp, trước khi có bất kỳ thao tác đường dẫn nào.
-TEN_HOP_LE = re.compile(r"^ketqua-\d{6}(-\d{1,3})?\.xlsx$")
+TEN_HOP_LE = re.compile(r"^(ketqua-\d{6}|BOM_[A-Za-z0-9-]{1,40}_\d{6})(-\d{1,3})?\.xlsx$")
 
 
 def _lenh_explorer(duong_dan):
@@ -257,6 +258,27 @@ def _lenh_explorer(duong_dan):
     return f'explorer /select,"{duong_dan}"'
 
 
+def _duong_dan_hop_le(ten):
+    """Ba lớp chặn chung cho mọi lệnh mở file trong outputs/ (xem open_in_explorer)."""
+    if not isinstance(ten, str) or not TEN_HOP_LE.match(ten):
+        raise ValueError(f"Tên file không hợp lệ: {ten!r}")
+    duong_dan = (OUT_DIR / ten).resolve()
+    goc = OUT_DIR.resolve()
+    if goc not in duong_dan.parents:
+        raise ValueError(f"Đường dẫn nằm ngoài outputs/: {ten!r}")
+    if not duong_dan.is_file():
+        raise FileNotFoundError(f"Không còn file {ten}")
+    return duong_dan
+
+
+def open_file(ten):
+    """Mở file trong outputs/ bằng ứng dụng mặc định (Excel). Cùng ba lớp chặn."""
+    duong_dan = _duong_dan_hop_le(ten)
+    if sys.platform != "win32":
+        raise RuntimeError(f"Chỉ mở được file trên Windows. File nằm tại {duong_dan}")
+    os.startfile(str(duong_dan))   # noqa: S606 — tên đã qua ba lớp chặn
+
+
 def open_in_explorer(ten):
     """Mở Explorer và highlight sẵn file.
 
@@ -269,15 +291,7 @@ def open_in_explorer(ten):
     Lớp 3 là thừa nếu lớp 2 đúng. Nó ở đó chính vì lớp 2 có thể bị nới ra một
     ngày nào đó mà người sửa không nghĩ tới hệ quả.
     """
-    if not isinstance(ten, str) or not TEN_HOP_LE.match(ten):
-        raise ValueError(f"Tên file không hợp lệ: {ten!r}")
-
-    duong_dan = (OUT_DIR / ten).resolve()
-    goc = OUT_DIR.resolve()
-    if goc not in duong_dan.parents:
-        raise ValueError(f"Đường dẫn nằm ngoài outputs/: {ten!r}")
-    if not duong_dan.is_file():
-        raise FileNotFoundError(f"Không còn file {ten}")
+    duong_dan = _duong_dan_hop_le(ten)
 
     if sys.platform != "win32":
         raise RuntimeError(
