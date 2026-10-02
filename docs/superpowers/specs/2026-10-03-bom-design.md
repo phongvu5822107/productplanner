@@ -1,6 +1,6 @@
 # Khung "BOM" — bốc BOM tự động, Claude chấm, tự học — Design
 
-Ngày: 2026-10-03 · Trạng thái: đã duyệt từng phần trong chat, chờ duyệt bản viết
+Ngày: 2026-10-03 · Trạng thái: đã duyệt; đã triển khai trên nhánh `bom` — chờ thử tay trên Windows và kết quả `scripts/thu_claude_bom.py`
 
 ## Mục tiêu
 

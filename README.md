@@ -4,7 +4,10 @@ Clone sheet `Master_Data` của `Product Master Database.xlsx` sang cơ sở d�
 SQLite, ghi lại model thêm/xoá và thay đổi ở các cột quan trọng, và cho tra cứu
 nhanh toàn bộ danh mục.
 
-Chạy hoàn toàn trên máy bạn. Không cần internet, không gửi dữ liệu đi đâu.
+Chạy hoàn toàn trên máy bạn. Không cần internet, không gửi dữ liệu đi đâu —
+**trừ khung BOM khi bạn bấm Bốc BOM**: dòng BOM, ứng viên (mã, thông số, tồn,
+giá List) và ảnh/PDF được gửi lên Claude bằng gói Claude đăng nhập trên máy
+(xem mục [BOM](#bom)).
 
 **File Excel là cơ sở dữ liệu chính. Tool chỉ đọc, không bao giờ ghi vào nó.**
 
@@ -33,15 +36,18 @@ Chạy hoàn toàn trên máy bạn. Không cần internet, không gửi dữ li
    settings                 đường dẫn Excel, ui.*, cột xuất đã chọn
  data/todo.db  (SQLite riêng, ATTACH vào cùng kết nối; KHÔNG dựng lại được từ Excel)
    tasks · task_logs · task_skus · meta   khung Việc; sku_id nối sang products
+ data/bom.db   (SQLite riêng, ATTACH như todo.db; KHÔNG dựng lại được)
+   runs · lines · lessons · meta          khung BOM: lần chạy, dòng, bài học
             │
             ▼  search · overview · stock · history · export  (chỉ đọc DB)
-               todo  (đọc/ghi data/todo.db)
+               todo  (đọc/ghi data/todo.db) · bom (đọc/ghi data/bom.db, gọi `claude -p`)
  api.ROUTES ◀── POST /api/<tên> ──  server.py (127.0.0.1:8760, một Lock cho DB)
                                            │ phục vụ web/ (bản build)
                                            ▼
-                 frontend/src/services/api.ts ──▶ React: trống 5 khung, lớp nổi, card
+                 frontend/src/services/api.ts ──▶ React: trống 6 khung (BOM chỉ trên máy tính), lớp nổi, card
                                            │
-                                           └─ Xuất → export.build() → outputs/ketqua-YYMMDD.xlsx
+                                           ├─ Xuất → export.build() → outputs/ketqua-YYMMDD.xlsx
+                                           └─ Bốc BOM → app/bom → outputs/BOM_<tên>_YYMMDD.xlsx
 ```
 
 Hai đường vào clone, cùng một hàm `clone.run()`: nút **Clone ngay**
@@ -61,6 +67,17 @@ ProductPlanner.pyw / chay.py
                     ├─ overview.py     Tổng quan, Thiếu Giá List, Trùng mã, trạng thái tồn
                     ├─ stock.py        danh sách tồn kho, lịch sử tồn một SKU
                     ├─ todo.py         khung Việc: todo.db, nhóm nhắc, nhật ký, nhập TodoList.txt
+                    ├─ bom/            khung BOM (chỉ tại máy):
+                    │    ├─ chay.py    điều phối một lần chạy nền: đọc → khớp → chấm → ghi, huỷ
+                    │    ├─ doc.py     đọc Excel/CSV/chữ dán, nhận dòng nhóm, JSON từ Claude
+                    │    ├─ khop.py    luật khớp mã + bài học → chac / kiem / khong
+                    │    ├─ ung_vien.py  ứng viên gửi kèm từng dòng
+                    │    ├─ cham.py    chia lô 60 dòng, kiểm kết quả Claude, điểm
+                    │    ├─ claude.py  gọi `claude -p` ẩn: cờ khoá chặt, hết giờ, giết cả cây tiến trình
+                    │    ├─ mcp_tra.py công cụ tra cứu chỉ-đọc cho Claude (tim_ma, xem_ma, bai_hoc)
+                    │    ├─ khuon.py · loi_dan/   khuôn JSON + lời dặn hệ thống
+                    │    ├─ kho.py     bom.db: lần chạy, dòng, bài học (chờ duyệt / nạp sẵn)
+                    │    └─ xuat.py    Excel hai sheet BOM + Tóm tắt
                     ├─ history.py      lịch sử clone, lịch sử một SKU
                     ├─ export.py       dựng .xlsx vào outputs/, mở Explorer
                     ├─ ui_settings.py  setting ui.* và kiểm tra hợp lệ
@@ -74,6 +91,7 @@ frontend/src/
     features/search      Kết quả, Tra nhiều mã, card chi tiết, hộp Xuất
     features/stock       khung Tồn kho
     features/todo        khung Việc: danh sách, card trống, card nhật ký, gắn mã
+    features/bom         khung BOM: đầu vào, tiến độ, kết quả, bài học, lịch sử
     features/history     khung Lịch sử
     features/issues      lớp nổi Thiếu Giá List / Trùng mã
     components/          List, FilterBar, Backdrop, Toasts, TailscaleSwitch, Boundary
@@ -92,6 +110,9 @@ frontend/src/
 | Giao diện một khung | `frontend/src/features/<khung>/`, rồi `npm run build` ra `web/` |
 | Ngưỡng nhắc việc (sắp hạn 3 ngày, lâu không đụng 14 ngày), luật chia nhóm | `app/todo.py`: `SAP_HAN`, `LAU_KHONG_DUNG`, `classify()` |
 | Màu, hình học mặc định | `frontend/src/styles/tokens.css` |
+| Luật khớp mã BOM (loại thiết bị, chọn dòng cắt, phụ kiện) | `app/bom/khop.py`; luật-dữ-liệu (đồng nghĩa, mặc định, giải mã) là bài học nạp sẵn trong `app/bom/kho.py` |
+| Lời dặn / khuôn JSON gửi Claude | `app/bom/loi_dan/*.md`, `app/bom/khuon.py` |
+| Model / effort Claude nhận | `app/bom/claude.py`: `MODELS`, `EFFORT_HOP_LE` |
 
 ---
 
@@ -208,19 +229,23 @@ clone, ghi kết quả vào `data/clone.log` rồi thoát. Chạy từ thư mụ
 
 ---
 
-## Một màn hình, năm khung
+## Một màn hình, sáu khung
 
-Không có điều hướng. Năm khung nằm trên một vòng cung ôm quanh bạn, như ngồi
+Không có điều hướng. Sáu khung nằm trên một vòng cung ôm quanh bạn, như ngồi
 giữa một dàn ba màn hình. Khung nào cũng ở cùng một khoảng cách tới mắt.
 
 ```
-  TỔNG QUAN  ·  Kết quả  ·  Lịch sử  ·  Tồn kho  ·  Việc
+  TỔNG QUAN  ·  Kết quả  ·  Lịch sử  ·  Tồn kho  ·  Việc  ·  BOM
                    (4)                    (37)       (2)
 ```
 
+**BOM chỉ có trên máy tính.** Màn hẹp (≤ 700px — điện thoại qua Tailscale,
+hoặc cửa sổ kéo hẹp) không có khung này: trống còn năm mặt, tab đáy năm nút.
+Đang ở BOM mà cửa sổ hẹp lại thì trống về Tổng quan.
+
 **Số mặt không chép cứng trong code.** Vị trí của một mặt là thứ tự của nó
-trong danh sách mặt; khung thứ năm (Việc) được thêm đúng bằng một phần tử,
-không sửa gì trong logic xoay của `Drum.tsx`.
+trong danh sách mặt; khung thứ năm (Việc) và thứ sáu (BOM) được thêm đúng bằng
+một phần tử, không sửa gì trong logic xoay của `Drum.tsx`.
 
 Luật duy nhất phụ thuộc số mặt là **độ mờ của mặt xa**: từ năm mặt trở lên
 (`FADE_FROM = 5`), mặt cách mặt đang mở từ ba nấc (`FAR_DIST = 3`) mờ hẳn — ở
@@ -302,7 +327,7 @@ không thành một trò đoán.
 cũ vừa rời đi — kể cả khi trống tự xoay vì bạn bắt đầu gõ tìm kiếm. Nếu bung
 theo từng mặt thì mỗi lần gõ bạn lại rơi về trống 3D và phải bấm thêm một cú.
 
-Lúc bung, bốn mặt kia mang `inert`: không nhận chuột, và trình đọc màn hình
+Lúc bung, các mặt kia mang `inert`: không nhận chuột, và trình đọc màn hình
 cũng không lạc vào một panel không ai nhìn thấy.
 
 Trống xoay **vẫn là cơ chế chuyển khung** — bung chỉ đổi khuôn, không thay nó.
@@ -311,11 +336,11 @@ khung: panel chứa danh sách cuộn, đổi bề rộng từng frame là reflo
 
 Khung ngoài cùng nằm ngoài khung hình lúc nghỉ. Đó là bản chất của trống xoay:
 các mặt không thể cùng nằm trong một khung hình mà vẫn giữ mặt giữa ở đúng tỉ
-lệ 1:1. Thanh dưới đáy luôn liệt kê đủ năm khung kèm số đếm nên không có gì bị
+lệ 1:1. Thanh dưới đáy luôn liệt kê đủ các khung kèm số đếm nên không có gì bị
 giấu.
 
 Đứng ở Tổng quan thì không còn mặt nào bên trái. Đó là hình dạng đúng của một
-dãy năm mặt, không phải lỗi.
+dãy mặt, không phải lỗi.
 
 ### Tổng quan
 
@@ -684,7 +709,7 @@ hai bên khớp nhau (lệch là có dải bề ngang JS nói "phẳng" còn CSS
 | Máy tính | Điện thoại |
 |---|---|
 | Trống xoay 3D, bung/thu | Luôn phẳng, một khung lấp màn; các khung khác `inert`. Bấm tab đang mở không làm gì |
-| Thanh chuyển khung giữa đáy | **Tab đáy** 5 nút chia đều, cao 44px, chữ 11px, chừa thanh home iPhone |
+| Thanh chuyển khung giữa đáy (6 khung) | **Tab đáy** 5 nút chia đều (không có BOM), cao 44px, chữ 11px, chừa thanh home iPhone |
 | Header một hàng | Hai hàng: logo + nút · ô tìm kiếm rộng hết màn. Clone chỉ còn icon, công tắc Từ xa bỏ chữ (tên vẫn trong `aria-label`) |
 | Sáu ô lọc trong panel | Nút **Lọc · n** (n = bộ lọc đang bật, không tính Sắp) → tấm trượt từ dưới, sáu ô một cột, nút Xong |
 | Bảng Tồn kho 5 cột | Dòng card: Model + hãng bên trái, Bắc · Nam · **Tổng** bên phải. Ô lọc chữ xuống hàng riêng; sắp xếp qua ô Sắp trong tấm Lọc |
@@ -978,6 +1003,112 @@ xoá trong card). Chạy lại danh sách này sau mỗi lần sửa khung Việ
 
 ---
 
+## BOM
+
+Khung thứ sáu, **chỉ trên máy tính**. Nhận BOM (danh sách thiết bị) của khách,
+bốc mã Tengen tương ứng từ danh mục, ra file Excel có giá và tồn kho trong
+`outputs/`. Script làm phần chính bằng luật; **Claude** (Claude Code CLI, chạy
+ẩn bằng gói Claude của bạn) chấm lại những dòng script chưa chắc. Những gì
+Claude học được thành **bài học chờ bạn duyệt** — duyệt càng nhiều, lần sau
+script tự chắc càng nhiều dòng và càng ít phải gọi Claude.
+
+### Một lần chạy
+
+```
+1. Đầu vào ─┬─ Excel (.xlsx/.xlsm) · CSV · dán chữ ──────────────► dòng
+            └─ ảnh (.png/.jpg/.webp) · PDF ─► Claude đọc ra bảng ─► dòng (+ cảnh báo đọc)
+2. Khớp mã từng dòng: luật trong code + bài học đã duyệt → chac / kiem / khong
+3. Gửi Claude các dòng chưa chắc (hoặc tất cả nếu tick "Chấm toàn bộ"), lô 60 dòng
+     └─ không có dòng nào → bỏ qua
+4. Claude giữ / đổi mã / báo không có mã, thêm dòng thiếu (ví dụ cuộn cắt đi kèm MCCB),
+   đề xuất bài học. Server kiểm từng câu trả lời: mã phải CÓ THẬT trong danh mục.
+5. Ghi bom.db + Excel → khung hiện tên file, Mở file · Mở thư mục
+```
+
+- **Mức chắc:** `chac` (khớp đủ thông số, một mã duy nhất), `kiem` (phải đoán
+  một thông số, có mã ngang nhau, hoặc Claude đổi sang loại khác), `khong`
+  (không có mã phù hợp). Excel tô màu theo mức.
+- **Claude lỗi ở bước chấm** (hết hạn mức, mạng, quá giờ) → vẫn có Excel từ kết
+  quả script, ghi rõ trạng thái Claude. **Ảnh/PDF mà không có Claude** → báo lỗi,
+  không ghi file.
+- **Huỷ** dừng cả cây tiến trình Claude, lần chạy thành `cancelled`, không ghi
+  file. **Thoát hẳn** app từ khay khi đang chạy cũng huỷ như vậy; lần chạy dở
+  lúc app tắt đột ngột được đánh `failed` ở lần mở sau.
+- Một lúc chỉ một lần chạy. File > 20 MB bị từ chối trước khi gửi.
+- **Model / Effort** chọn ngay trên khung (mặc định Sonnet / Vừa), lưu như mọi
+  setting khác. Effort cao hơn = chậm và tốn hạn mức hơn.
+
+### Dữ liệu gửi lên Claude
+
+Dòng BOM (tên, mã gốc, hãng, SL), **ứng viên** của từng dòng cần chấm (model,
+thông số, tồn, giá List — tối đa 20 mã/dòng), bản BOM rút gọn làm ngữ cảnh, và
+file ảnh/PDF. Claude được tra thêm danh mục qua bộ công cụ **chỉ đọc**
+(`app/bom/mcp_tra.py`: `tim_ma`, `xem_ma`, `bai_hoc`). Lệnh gọi khoá chặt:
+không đọc setting/hook/plugin của Claude Code trên máy (`--restricted`), chỉ có
+công cụ Read + bộ tra cứu, không bao giờ chờ duyệt quyền, kết quả ép theo khuôn
+JSON. Route `bom_*` chỉ nhận request từ chính máy chạy tool — qua Tailscale
+(điện thoại) bị chặn 403.
+
+### Bài học
+
+| Loại | Khoá → giá trị | Ví dụ |
+|---|---|---|
+| Ghi nhớ | mã/tên gốc → một mã Tengen | `NXM-250S/3300 160A` → mã MCCB 160A tương ứng |
+| Đồng nghĩa | cụm từ → loại thiết bị | `APTOMAT KHỐI` → MCCB |
+| Mặc định | `loại.thông số` → giá trị | `Contactor.tiep` → `1NO+1NC` |
+| Giải mã | regex trên mã gốc → thông số | `^SHT-?M3` → khung 250 |
+
+- **Mọi bài Claude đề xuất đều chờ duyệt** (khung **Bài học chờ duyệt**: Duyệt ·
+  Bỏ). Bài chưa duyệt không đổi kết quả nào. Đề xuất lặp lại → tăng số lần,
+  thêm dòng làm bằng chứng. Bài đã Bỏ thì Claude không đề xuất lại được.
+- Trùng khoá mà khác giá trị với bài đã duyệt → hiện **"Sửa bài cũ"** (cũ → mới);
+  duyệt thì bài cũ tự tắt.
+- **Bài học đã duyệt**: lọc theo loại, **Tắt/Bật** từng bài. Các luật-dữ-liệu
+  sẵn có (đồng nghĩa, mặc định, giải mã mã Chint) nạp sẵn ở trạng thái đã duyệt
+  lúc tạo `bom.db` — tắt được như mọi bài.
+- Bài học chỉ áp từ lần chạy **sau** khi duyệt.
+
+### Excel
+
+`outputs/BOM_<tên đầu vào>_YYMMDD.xlsx` (dán chữ → `BOM_dan-chu_…`; trùng tên
+thì thêm `-2`, `-3` như nút Xuất). Sheet **BOM**: dòng gốc · mã Tengen · nguồn
+(Script / Bài học / Claude sửa / Claude thêm) · trạng thái · ghi chú · mã script
+ban đầu (khi Claude đổi) · tồn MB/MN/tổng · thiếu · giá List · giá đại lý ·
+thành tiền (công thức) · phương án khác; dòng Claude thêm nằm ngay sau dòng nó
+bổ sung, STT dạng `7a`; dòng tổng tiền cuối. Sheet **Tóm tắt**: đầu vào, thời
+điểm, thời gian, model + effort, trạng thái Claude, các con số, điểm, nhận xét,
+chi phí ước tính.
+
+**Điểm** chỉ có ở lần **Chấm toàn bộ**: % dòng script chọn mà Claude giữ
+nguyên. Lần thường hiện "`n_chac`/`n_dong` dòng script tự chắc". Khung giữ
+**Lịch sử BOM** 10 lần gần nhất.
+
+### Cài Claude Code (một lần)
+
+1. Cài Claude Code ≥ 2.1.259 theo hướng dẫn chính thức (trên Windows bản cài
+   đặt đặt `claude.exe` ở `%USERPROFILE%\.local\bin`; tool tự tìm ở đó nếu
+   `claude` không có trong PATH).
+2. Mở terminal, chạy `claude auth login`, đăng nhập bằng tài khoản Claude của bạn.
+   **Không dùng API key.**
+3. Mở khung BOM → **Kiểm tra**: "Claude sẵn sàng · <phiên bản>" là xong.
+   Báo "chưa đăng nhập" / "cũ" thì làm theo dòng hướng dẫn hiện ngay dưới.
+
+Không có Claude vẫn bốc được BOM từ Excel/CSV/chữ dán — chỉ thiếu bước chấm.
+
+`scripts/thu_claude_bom.py` thử bộ cờ `claude -p` trên máy thật (3 model × 5
+effort, hoặc `--nhanh` một lần) và ghi kết quả vào `outputs/`.
+
+### Thử tay trên máy thật
+
+- [ ] Kiểm tra Claude (đã đăng nhập / chưa đăng nhập).
+- [ ] BOM Chint dạng Excel; dán chữ vài dòng.
+- [ ] Ảnh chụp BOM Chint; một PDF.
+- [ ] Huỷ giữa lúc Claude chấm → không có file mới, Lịch sử ghi Huỷ.
+- [ ] Thoát hẳn từ khay khi đang chạy rồi mở lại → lần chạy thành Lỗi ("App tắt giữa chừng").
+- [ ] Duyệt một bài học rồi chạy lại cùng BOM → dòng đó thành `chac`, không gửi Claude.
+
+---
+
 ## Phím tắt
 
 | Phím | Việc |
@@ -1005,7 +1136,7 @@ chất của một thiết lập trợ năng.
 
 ## Chỉnh hình học khung
 
-Nút ở **cuối trang**, bên phải thanh điều hướng năm khung. Bấm bung lên sáu
+Nút ở **cuối trang**, bên phải thanh điều hướng các khung. Bấm bung lên sáu
 thanh trượt và một công tắc (trên điện thoại chỉ còn Trong suốt, Làm mờ, Nền —
 xem **Trên điện thoại**):
 
@@ -1231,9 +1362,10 @@ và sẽ coi toàn bộ danh mục là mới toanh. Dừng lại và hỏi là h
 |---|---|
 | Cơ sở dữ liệu | `data/productplanner.db` |
 | Việc và nhật ký (khung Việc) | `data/todo.db` — **không dựng lại được từ Excel** |
+| Lần bốc BOM, dòng, bài học (khung BOM) | `data/bom.db` — **không dựng lại được** |
 | Nhật ký khi clone bằng script | `data/clone.log` |
 | Bản sao lưu trước mỗi lần nâng cấp DB | `data/productplanner-v<phiên bản cũ>.bak` |
-| File đã xuất | `outputs/ketqua-YYMMDD.xlsx` |
+| File đã xuất | `outputs/ketqua-YYMMDD.xlsx`, `outputs/BOM_<tên>_YYMMDD.xlsx` |
 
 **Sao lưu:** copy `data/productplanner.db` đi chỗ khác. **Khôi phục:** chép trở lại.
 
@@ -1247,6 +1379,15 @@ icon khay → Thoát hẳn; bấm X chỉ thu về khay, server vẫn giữ file
 `todo.db` đi chỗ khác (file đơn, không có `-wal`/`-shm`; copy lúc tool đang chạy
 có thể bắt đúng lúc đang ghi). Khôi phục: thoát hẳn tool rồi chép đè. `git` bỏ qua cả thư mục
 `data/`. Chưa có bước nâng cấp nào cho `todo.db` (`TODO_SCHEMA_VERSION = 1`).
+
+**`data/bom.db` cũng vậy:** bài học bạn đã duyệt và lịch sử bốc BOM chỉ nằm ở
+đó. Sao lưu cùng cách với `todo.db` (thoát hẳn tool rồi copy). Xoá nó thì lần
+mở sau tạo lại với bài học nạp sẵn — mất mọi bài đã duyệt. Bài học ghi nhớ trỏ
+tới `sku_id`, nên cùng rủi ro "xoá `productplanner.db` rồi clone lại" như khung
+Việc. `BOM_SCHEMA_VERSION = 1`. **Mọi file database (`*.db`, `*.sqlite*`, `*.bak`)
+đều bị `.gitignore` chặn ở mọi thư mục** — danh mục, giá, tồn và BOM của khách
+không bao giờ lên git; test khung BOM dùng danh mục mockup
+(`tests/fixtures/bom/danh_muc_mau.json`, mã bịa).
 
 **Việc nối với model qua `sku_id`**, không có khoá ngoại xuyên file. `sku_id`
 bất biến chừng nào còn dùng cùng một `productplanner.db`; **xoá DB đó rồi
@@ -1395,7 +1536,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**598 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, và quét mã nguồn:
+**712 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, khung BOM, và quét mã nguồn (test BOM trên dữ liệu thật ngoài git tự bỏ qua khi máy không có dữ liệu đó):
 
 ```
 python -m unittest discover -s tests
@@ -1423,12 +1564,21 @@ python -m unittest discover -s tests
 | `test_phuc_vu_build.py` | 14 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
 | `test_server.py` | 26 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ, lệnh Tailscale chỉ tại máy, nối `todo.db` cạnh DB chính (test không đọc `TodoList.txt` thật), nhập `TodoList.txt` đúng một lần ở cấu hình mặc định, `todo.db` hỏng vẫn chạy, cổng bận thì không nối và không nhập |
 | `test_tailscale.py` | 26 | Công tắc Tailscale: mọi lý do lỗi, chạy lại cờ gợi ý, link bật HTTPS, tắt, ngắt khi đóng |
-| `test_ui_settings.py` | 30 | Khoá ui.*, kiểm tra hợp lệ, cột xuất file, đọc/ghi |
-| `test_desktop.py` | 75 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main(), ngắt Tailscale khi thoát, thu về khay (bấm X ẩn, Thoát hẳn, tắt máy, khay chết, không khay thì đóng như cũ, khay chỉ dựng sau khi cửa sổ hiện, bấm Mở ngay sau X không bị ẩn lại, đưa cửa sổ lên chạy trọn trên luồng giao diện) |
+| `test_ui_settings.py` | 31 | Khoá ui.*, kiểm tra hợp lệ (cả model/effort của BOM), cột xuất file, đọc/ghi |
+| `test_desktop.py` | 77 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main(), huỷ lần bốc BOM rồi ngắt Tailscale khi thoát, thu về khay (bấm X ẩn, Thoát hẳn, tắt máy, khay chết, không khay thì đóng như cũ, khay chỉ dựng sau khi cửa sổ hiện, bấm Mở ngay sau X không bị ẩn lại, đưa cửa sổ lên chạy trọn trên luồng giao diện) |
 | `test_todo.py` | 42 | `todo.db`: nối lại được, file hỏng không ném; tạo/sửa/xoá việc, kiểm tra tên và ngày (chỉ năm 2000–2099), chống ghi đè theo `updated_at`; nhật ký (xoá việc xoá cả nhật ký và mã, `touched_at` khác `updated_at`); `classify` ở các biên; tóm tắt, sắp mặc định, lọc không dấu; gắn/gỡ mã (đã rời Excel, không còn trong DB); nhập `TodoList.txt` thật (BOM/CRLF, dòng sai mẫu, một giao dịch, không nhập lần hai, báo kết quả một lần) |
 | `test_tray.py` | 12 | Icon khay bằng pystray giả: menu hai mục, callback chạy ngoài luồng pystray (chống deadlock khi bấm Mở), `stop()` không bị đọc thành khay chết, lỗi/quá hạn/thiếu pystray thì không có khay, icon 64×64 |
+| `test_bom_kho.py` | 12 | `bom.db`: nối, bài học nạp sẵn, vòng đời đề xuất → chờ duyệt / tăng số lần / sửa bài cũ / bị bỏ, bật-tắt, lần chạy dở thành `failed` khi mở lại |
+| `test_bom_doc.py` | 10 | Đọc Excel/CSV/chữ dán: dò cột theo chữ không dấu, SL "1,478" / "10 cái", dòng nhóm, JSON từ Claude |
+| `test_bom_khop.py` | 20 | Khớp mã trên danh mục mockup: loại, cực, dòng, kA, MCCB chỉnh dòng, ngang nhau → `kiem`, mặc định, giải mã, ghi nhớ, phụ kiện (cuộn cắt theo MCCB dòng trên, CT, tụ, đèn báo, SPD, đồng hồ) |
+| `test_bom_mcp.py` | 8 | Bộ công cụ tra cứu MCP chỉ-đọc qua stdio thật: `tim_ma`, `xem_ma`, `bai_hoc`, không ghi được DB |
+| `test_bom_cham.py` | 14 | Chọn dòng gửi, lời nhắn kèm ứng viên, kiểm câu trả lời (mã không có bị bỏ, đổi loại → `kiem`, dòng không chấm), chia lô 60, lô lỗi, Huỷ ném tiếp, điểm |
+| `test_bom_claude.py` | 13 | `claude -p` giả: bộ cờ, dữ liệu qua stdin, kiểm phiên bản/đăng nhập, sai khuôn, hết giờ, Huỷ giết cả cây tiến trình, dịch lỗi |
+| `test_bom_xuat.py` | 8 | Excel hai sheet, công thức thành tiền/tổng, dòng Claude thêm `3a`, tên file hợp lệ, không ghi đè |
+| `test_bom_api.py` | 22 | Một lần chạy đủ bước qua API: không cần Claude, có chấm, chấm toàn bộ có điểm, Claude lỗi vẫn ghi Excel, ảnh không có Claude báo lỗi, Huỷ không ghi file, đang chạy thì từ chối, kiểm đầu vào, route bài học/lịch sử, chặn qua Tailscale |
+| `test_bom_that.py` | 4 | Dữ liệu thật ngoài git (`data/bom_mau/`): BOM Chint 23/23, mốc testbaogia — tự bỏ qua khi thiếu |
 
-**333 test giao diện** chạy trên DOM giả lập:
+**355 test giao diện** chạy trên DOM giả lập (trong đó 22 test khung BOM, `bom.test.tsx`):
 
 ```
 cd frontend && npm install && npm test
@@ -1462,6 +1612,9 @@ Ba bộ bắt ba loại lỗi khác nhau. Vài lỗi thật đã bị bắt tron
 và `Pillow` (`pip install -r requirements.txt`), và WebView2 Runtime. **Không cần cài Node** —
 giao diện đã được build sẵn trong `web/`.
 
+**Để dùng khung BOM với Claude** (không bắt buộc): Claude Code ≥ 2.1.259 đã
+đăng nhập bằng `claude auth login` — xem [Cài Claude Code](#cài-claude-code-một-lần).
+
 Hai bộ phông chữ nằm trong `web/fonts/` (~140KB) và được nhúng thẳng, không gọi
 mạng. **Copy thư mục đi nơi khác thì phải mang theo cả `web/fonts/`**, thiếu nó
 giao diện rơi về phông hệ thống và dấu tiếng Việt hiển thị kém ở cỡ chữ nhỏ.
@@ -1484,7 +1637,7 @@ npm run dev       # cổng 5199, cần tool Python chạy song song để có AP
 
 ```
 productplanner/
-├── .gitignore             ← bỏ data/, outputs/, node_modules, __pycache__
+├── .gitignore             ← bỏ data/, outputs/, mọi file database, node_modules, __pycache__
 ├── ProductPlanner.pyw     ← double-click để chạy
 ├── chay.py                ← bản có console, dùng khi cần xem lỗi
 ├── requirements.txt       ← openpyxl, pywebview, pystray, Pillow
@@ -1497,31 +1650,33 @@ productplanner/
 │   ├── overview.py        ← ba nhóm chỉ số, chỉ đọc
 │   ├── stock.py           ← danh sách tồn kho, lịch sử một SKU
 │   ├── todo.py            ← khung Việc: todo.db, nhóm nhắc, nhật ký, nhập TodoList.txt
+│   ├── bom/               ← khung BOM: khớp mã, gọi Claude, bài học, Excel (xem Sơ đồ module)
 │   ├── export.py          ← dựng bảng và ghi .xlsx vào outputs/
-│   ├── api.py             ← bảng ROUTES: 30 endpoint JSON (+ 2 endpoint vòng đời ở server.py)
+│   ├── api.py             ← bảng ROUTES: 39 endpoint JSON (+ 2 endpoint vòng đời ở server.py)
 │   ├── ui_settings.py     ← setting ui.*
 │   ├── desktop.py         ← điểm vào: cửa sổ, một app, thu về khay
 │   ├── tray.py            ← icon khay hệ thống (pystray)
 │   └── server.py          ← HTTP server localhost
 ├── scripts/
-│   └── clone_daily.py     ← clone từ dòng lệnh, không cần mở app
+│   ├── clone_daily.py     ← clone từ dòng lệnh, không cần mở app
+│   └── thu_claude_bom.py  ← thử bộ cờ `claude -p` của khung BOM trên máy thật
 ├── frontend/              ← NGUỒN React, cần Node để build
 │   ├── public/bg/         ← video và ảnh nền, build copy sang web/bg/
 │   └── src/
 │       ├── app/           ← shell, state toàn cục
 │       ├── cockpit/       ← trống xoay, CSS 3D thuần
 │       ├── components/    ← danh sách, toast, nền, error boundary
-│       ├── features/      ← overview · issues · search · history · stock · todo
+│       ├── features/      ← overview · issues · search · history · stock · todo · bom
 │       ├── services/      ← api · types · storage · format · brands (màu hãng) · runStatus · useNarrow · useBackClose
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 333 test Vitest
+│       └── test/          ← 355 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
-├── data/                  ← productplanner.db, todo.db (SAO LƯU RIÊNG) và nhật ký (git bỏ qua)
+├── data/                  ← productplanner.db, todo.db + bom.db (SAO LƯU RIÊNG) và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
 │   ├── bugs/              ← lỗi đã gặp: nguyên nhân gốc, cách sửa, bài học
 │   └── superpowers/       ← specs/ (thiết kế) · plans/ (kế hoạch triển khai)
-└── tests/                 ← 598 test Python
+└── tests/                 ← 712 test Python (BOM: danh mục mockup trong fixtures/bom/)
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build
