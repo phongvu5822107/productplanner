@@ -2,16 +2,18 @@
  *
  *  Một bố cục cho cả hai, để người dùng không phải học hai kiểu nhập. Khác
  *  nhau đúng ở nút: card trống chỉ có Lưu; sửa có Lưu · Huỷ (Esc = Huỷ).
+ *
+ *  Không có ô Trạng thái: việc mới luôn là Chưa bắt đầu (server mặc định), đổi
+ *  trạng thái bằng ba nút vuông trên card.
  */
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import type { Task, TaskPriority, TaskSku, TaskStatus } from '@/services/types'
-import { TEN_TRANG_THAI, TEN_UU_TIEN } from './nhan'
+import type { Task, TaskPriority, TaskSku } from '@/services/types'
+import { TEN_UU_TIEN } from './nhan'
 import { SkuPicker } from './SkuPicker'
 
 export interface TaskFormValues {
   title: string
   description: string | null
-  status: TaskStatus
   priority: TaskPriority
   due_date: string | null
   remind_date: string | null
@@ -36,7 +38,6 @@ export function TaskForm({ initial, initialSkus, label, onSave, onCancel, onOpen
 }) {
   const [title, setTitle] = useState(initial?.title ?? '')
   const [priority, setPriority] = useState<TaskPriority>(initial?.priority ?? 'normal')
-  const [status, setStatus] = useState<TaskStatus>(initial?.status ?? 'todo')
   const [due, setDue] = useState(initial?.due_date ?? '')
   const [remind, setRemind] = useState(initial?.remind_date ?? '')
   const [desc, setDesc] = useState(initial?.description ?? '')
@@ -55,7 +56,7 @@ export function TaskForm({ initial, initialSkus, label, onSave, onCancel, onOpen
     onSave({
       title: title.trim(),
       description: desc.trim() || null,
-      status, priority,
+      priority,
       due_date: due || null,
       remind_date: remind || null,
       sku_ids: skus.map((x) => x.sku_id),
@@ -77,14 +78,6 @@ export function TaskForm({ initial, initialSkus, label, onSave, onCancel, onOpen
                   onChange={(e) => setPriority(e.target.value as TaskPriority)}>
             {(['high', 'normal', 'low'] as const).map((p) =>
               <option key={p} value={p}>{TEN_UU_TIEN[p]}</option>)}
-          </select>
-        </label>
-        <label className="todo__fld">
-          <span>Trạng thái</span>
-          <select className="todo__in" value={status} aria-label="Trạng thái"
-                  onChange={(e) => setStatus(e.target.value as TaskStatus)}>
-            {(['todo', 'doing', 'done'] as const).map((s) =>
-              <option key={s} value={s}>{TEN_TRANG_THAI[s]}</option>)}
           </select>
         </label>
         <label className="todo__fld">

@@ -17,6 +17,12 @@ export function ToastRegion() {
             {/* Chi tiết kỹ thuật ở đây thôi, không nhồi vào dòng chính */}
             {t.detail && <p className="toast__detail">{t.detail}</p>}
           </div>
+          {t.action && (
+            <button type="button" className="toast__act"
+                    onClick={() => { dropToast(t.id); t.action!.run() }}>
+              {t.action.label}
+            </button>
+          )}
           <button
             type="button" className="toast__x"
             onClick={() => dropToast(t.id)} aria-label="Đóng thông báo"

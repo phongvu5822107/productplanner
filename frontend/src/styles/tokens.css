@@ -78,6 +78,14 @@
   --ok-s:   rgba(12, 111, 66, .10);
   --warn-s: rgba(138, 87, 0, .10);
   --err-s:  rgba(188, 39, 51, .10);
+  /* Card Việc kiểu nhiệm vụ: viền/huy hiệu/nút theo trạng thái. Ba bộ màu:
+     viền (--q-*), nền nhạt (-s), chữ/icon trên nền nhạt (-ink). */
+  --q-todo:  #3fae6e; --q-todo-s:  #e7f6ed; --q-todo-ink:  #155c33;
+  --q-doing: #9b78e0; --q-doing-s: #f1ebfc; --q-doing-ink: #55309f;
+  --q-done:  #ee8a3c; --q-done-s:  #fdeedf; --q-done-ink:  #94470b;
+  --q-glow:  rgba(238, 138, 60, .55);   /* đầu sóng điện */
+  --q-sheen: rgba(255, 255, 255, .75);  /* vệt sáng quét khi đổi sang Đang làm */
+  --q-stamp: rgba(253, 238, 223, .94);  /* nền dấu HOÀN THÀNH: đặc đủ để đè chữ */
   /* Tông trạng thái tồn kho (biểu đồ Trạng thái). Riêng với --ok/--warn/
      --err vì đây là màu TÔ VẠCH, không phải màu chữ: đã chỉnh để bốn tông
      tách nhau với cả ba dạng mù màu trên nền sáng (bộ kiểm dataviz, mọi cặp). */
@@ -183,6 +191,12 @@
   --ok-s:   rgba(67, 217, 154, .12);
   --warn-s: rgba(240, 178, 63, .12);
   --err-s:  rgba(255, 95, 109, .12);
+  --q-todo:  #5fd18f; --q-todo-s:  rgba(95, 209, 143, .14);  --q-todo-ink:  #8fe6b2;
+  --q-doing: #b99bff; --q-doing-s: rgba(185, 155, 255, .16); --q-doing-ink: #d3c1ff;
+  --q-done:  #ffa45c; --q-done-s:  rgba(255, 164, 92, .15);  --q-done-ink:  #ffc38f;
+  --q-glow:  rgba(255, 164, 92, .5);
+  --q-sheen: rgba(255, 255, 255, .18);
+  --q-stamp: rgba(52, 36, 30, .94);
   --st-ok:    #2aa39a;
   --st-warn:  #c4861c;
   --st-crit:  #d9434f;

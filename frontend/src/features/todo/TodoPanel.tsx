@@ -11,10 +11,10 @@ import { ErrorState, Spinner } from '@/components/Bits'
 import { FilterShell } from '@/components/FilterBar'
 import { Empty } from '@/components/List'
 import type {
-  Task, TaskGroup, TaskSku, TodoFilters, TodoList, TodoOrder, TodoStatusFilter,
+  Task, TaskGroup, TaskSku, TaskStatus, TodoFilters, TodoList, TodoOrder, TodoStatusFilter,
 } from '@/services/types'
 import { TEN_NHOM, XUNG_DOT } from './nhan'
-import { TaskCard } from './TaskCard'
+import { NHIP, TaskCard } from './TaskCard'
 import { TaskForm, type TaskFormValues } from './TaskForm'
 import { TaskSheet } from './TaskSheet'
 import './todo.css'
@@ -189,6 +189,46 @@ export function TodoPanel({ preset, onPresetDone, onOpenSku, escLocked = false, 
     }
   }
 
+  /** Đổi trạng thái từ ba nút trên card: chỉ gửi {id, updated_at, status}.
+   *
+   *  Xong: chờ hiệu ứng trên card chạy hết (NHIP.xong tính từ lúc bấm) rồi mới nạp lại —
+   *  card rời danh sách đúng lúc nó trượt ra — và báo toast có Hoàn tác. */
+  async function doiTrangThai(task: Task, status: TaskStatus): Promise<boolean> {
+    const t0 = Date.now()
+    let moi: Task
+    try {
+      moi = (await api.todoSave({ id: task.id, updated_at: task.updated_at, status })).task
+    } catch (e: unknown) {
+      pushToast({ text: loi(e), tone: 'err' })
+      // Bản trên card đã cũ: nạp lại để lần bấm sau gửi đúng updated_at.
+      if (e instanceof ApiError && e.message === XUNG_DOT) await load()
+      return false
+    }
+    if (status === 'done') {
+      const con = NHIP.xong - (Date.now() - t0)
+      if (con > 0) await new Promise((r) => window.setTimeout(r, con))
+      const truoc = task.status
+      pushToast({
+        text: `Hoàn thành: ${task.title}`, tone: 'ok',
+        action: { label: 'Hoàn tác', run: () => void hoanTac(moi, truoc) },
+      })
+    }
+    await load()
+    return true
+  }
+
+  /** Trả việc vừa Xong về trạng thái cũ. Dùng updated_at của lần lưu Xong — bản cũ sẽ
+   *  bị coi là xung đột. */
+  async function hoanTac(t: Task, ve: TaskStatus) {
+    try {
+      await api.todoSave({ id: t.id, updated_at: t.updated_at, status: ve })
+      pushToast({ text: 'Đã hoàn tác', tone: 'info' })
+    } catch (e: unknown) {
+      pushToast({ text: loi(e), tone: 'err' })
+    }
+    await load()
+  }
+
   async function remove(task: Task) {
     try {
       await api.todoDelete(task.id)
@@ -263,7 +303,8 @@ export function TodoPanel({ preset, onPresetDone, onOpenSku, escLocked = false, 
                           onCancel={() => setEditingId(null)}
                           onSave={(v) => void save(v, t)}
                           onDelete={() => void remove(t)}
-                          onOpen={() => setOpenId(t.id)} onOpenSku={onOpenSku} />
+                          onOpen={() => setOpenId(t.id)} onOpenSku={onOpenSku}
+                          onStatus={(s) => doiTrangThai(t, s)} />
               </div>
             ))}
           </div>

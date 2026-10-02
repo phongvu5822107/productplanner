@@ -6,6 +6,7 @@ import { App } from '@/app/App'
 import { AppProvider } from '@/app/store'
 import { ToastRegion } from '@/components/Toasts'
 import { TodoPanel, type TodoPreset } from '@/features/todo/TodoPanel'
+import { NHIP } from '@/features/todo/TaskCard'
 import * as fx from './fixtures'
 import { installServer, type FakeServer } from './server'
 import { setNarrow } from './narrow'
@@ -115,9 +116,11 @@ describe('Việc: card trống', () => {
     await user.type(tenMoi(), 'Gọi hãng ATS{Enter}')
     await waitFor(() => expect(srv.last('todo_save')).toBeDefined())
     expect(srv.last('todo_save')).toEqual({ task: expect.objectContaining({
-      title: 'Gọi hãng ATS', priority: 'normal', status: 'todo', due_date: null, remind_date: null,
+      title: 'Gọi hãng ATS', priority: 'normal', due_date: null, remind_date: null,
     }) })
     expect(srv.last('todo_save')!.task).not.toHaveProperty('id')
+    // Việc mới luôn "Chưa bắt đầu": form không còn ô Trạng thái, server tự đặt mặc định.
+    expect(srv.last('todo_save')!.task).not.toHaveProperty('status')
     await waitFor(() => expect(tenMoi().value).toBe(''))
     await waitFor(() => expect(tenMoi()).toHaveFocus())
     expect(await screen.findByText('Đã lưu')).toBeInTheDocument()
@@ -131,20 +134,27 @@ describe('Việc: card trống', () => {
     expect(srv.last('todo_save')!.task).toMatchObject({ title: 'Gọi hãng ATS' })
   })
 
-  it('bấm nút Lưu cũng lưu, gửi đủ ưu tiên, trạng thái, hạn, nhắc và mô tả', async () => {
+  it('bấm nút Lưu cũng lưu, gửi đủ ưu tiên, hạn, nhắc và mô tả', async () => {
     const user = await mo()
     await user.type(tenMoi(), 'Việc đủ trường')
     await user.selectOptions(within(blank()).getByLabelText('Ưu tiên'), 'high')
-    await user.selectOptions(within(blank()).getByLabelText('Trạng thái'), 'doing')
     await user.type(within(blank()).getByLabelText('Hạn chót'), '2026-10-20')
     await user.type(within(blank()).getByLabelText('Ngày nhắc lại'), '2026-10-15')
     await user.type(within(blank()).getByLabelText('Mô tả'), 'Ghi chú dài')
     await user.click(luuMoi())
     await waitFor(() => expect(srv.last('todo_save')).toBeDefined())
     expect(srv.last('todo_save')!.task).toEqual({
-      title: 'Việc đủ trường', priority: 'high', status: 'doing',
+      title: 'Việc đủ trường', priority: 'high',
       due_date: '2026-10-20', remind_date: '2026-10-15', description: 'Ghi chú dài', sku_ids: [],
     })
+  })
+
+  it('card trống và form sửa không còn ô Trạng thái', async () => {
+    const user = await mo()
+    expect(within(blank()).queryByRole('combobox', { name: 'Trạng thái' })).toBeNull()
+    await user.click(within(the(fx.tasks[0].title)).getByRole('button', { name: 'Sửa việc' }))
+    const sua = screen.getByRole('form', { name: 'Đang sửa việc' })
+    expect(within(sua).queryByRole('combobox', { name: 'Trạng thái' })).toBeNull()
   })
 
   it('card trống không có Huỷ, ✎ hay 🗑', async () => {
@@ -199,8 +209,10 @@ describe('Việc: sửa trong card', () => {
     await waitFor(() => expect(srv.last('todo_save')).toBeDefined())
     expect(srv.last('todo_save')!.task).toMatchObject({
       id: t.id, updated_at: t.updated_at, title: 'Chụp ảnh ECOHOME đợt 2',
-      due_date: '2026-10-11', status: 'todo',
+      due_date: '2026-10-11',
     })
+    // Form sửa không gửi trạng thái: đổi trạng thái chỉ bằng ba nút trên card.
+    expect(srv.last('todo_save')!.task).not.toHaveProperty('status')
     await waitFor(() => expect(screen.queryByRole('form', { name: 'Đang sửa việc' })).toBeNull())
     expect(await screen.findByText('Chụp ảnh ECOHOME đợt 2')).toBeInTheDocument()
   })
@@ -230,6 +242,92 @@ describe('Việc: sửa trong card', () => {
     // Bấm Lưu lần nữa với bản mới thì thành công.
     await user.click(within(screen.getByRole('form', { name: 'Đang sửa việc' })).getByRole('button', { name: 'Lưu' }))
     await waitFor(() => expect(screen.queryByRole('form', { name: 'Đang sửa việc' })).toBeNull())
+  })
+})
+
+describe('Việc: nút trạng thái kiểu nhiệm vụ', () => {
+  // Nhịp hiệu ứng thật (~2 giây) rút ngắn cho test; thứ tự các bước giữ nguyên.
+  const goc = { ...NHIP }
+  beforeEach(() => { NHIP.roi = 30; NHIP.xong = 60 })
+  afterEach(() => { Object.assign(NHIP, goc); vi.restoreAllMocks() })
+
+  const nhomNut = (title: string) => within(the(title)).getByRole('group', { name: 'Trạng thái' })
+  const nut = (title: string, ten: string) => within(nhomNut(title)).getByRole('button', { name: ten })
+  const T3 = fx.tasks[2].title   // việc 3: Chưa bắt đầu
+
+  it('card không còn chữ trạng thái: ba nút chỉ icon, có tên, nút đang chọn aria-pressed', async () => {
+    srv.setTasks([fx.task({ id: 1, title: 'Đang làm dở', status: 'doing', group: 'other' })])
+    render(<AppProvider><TodoPanel onOpenSku={() => {}} /></AppProvider>)
+    await screen.findByText('Đang làm dở')
+    const cac = within(nhomNut('Đang làm dở')).getAllByRole('button')
+    expect(cac.map((b) => b.getAttribute('aria-label'))).toEqual(['Chưa bắt đầu', 'Đang làm', 'Xong'])
+    expect(cac.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false'])
+    for (const b of cac) expect(b).toHaveTextContent('')          // chỉ có icon
+    expect(the('Đang làm dở')).toHaveAttribute('data-status', 'doing')
+    expect(within(the('Đang làm dở')).queryByText('Đang làm')).toBeNull()
+  })
+
+  it('bấm Đang làm: gửi đúng {id, updated_at, status}, card đổi sang Đang làm', async () => {
+    const user = await mo()
+    await user.click(nut(T3, 'Đang làm'))
+    await waitFor(() => expect(srv.last('todo_save')).toEqual({
+      task: { id: 3, updated_at: fx.tasks[2].updated_at, status: 'doing' } }))
+    await waitFor(() => expect(the(T3)).toHaveAttribute('data-status', 'doing'))
+    expect(nut(T3, 'Đang làm')).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('bấm nút đang chọn thì không gọi gì', async () => {
+    const user = await mo()
+    await user.click(nut(T3, 'Chưa bắt đầu'))
+    await doiMotNhip()
+    expect(srv.names()).not.toContain('todo_save')
+  })
+
+  it('bấm Xong: sóng điện + dấu HOÀN THÀNH, card rời danh sách, toast Hoàn tác trả trạng thái cũ', async () => {
+    const user = await mo()
+    await user.click(nut(T3, 'Xong'))
+    expect(within(the(T3)).getByText('HOÀN THÀNH')).toBeInTheDocument()
+    expect(the(T3).querySelector('.qc__song')).not.toBeNull()
+    await waitFor(() => expect(srv.last('todo_save')!.task).toMatchObject({ id: 3, status: 'done' }))
+    await waitFor(() => expect(screen.queryByText(T3)).toBeNull())
+    expect(await screen.findByText(`Hoàn thành: ${T3}`)).toBeInTheDocument()
+    const moi = srv.last('todo_save')!.task as { id: number }
+    expect(moi.id).toBe(3)
+    await user.click(screen.getByRole('button', { name: 'Hoàn tác' }))
+    await waitFor(() => expect(srv.last('todo_save')!.task).toMatchObject({ id: 3, status: 'todo' }))
+    // Hoàn tác gửi updated_at MỚI (của lần lưu Xong), không phải bản cũ — không thì xung đột.
+    expect(srv.last('todo_save')!.task).not.toMatchObject({ updated_at: fx.tasks[2].updated_at })
+    expect(await screen.findByText(T3)).toBeInTheDocument()
+  })
+
+  it('đang chạy hiệu ứng Xong thì ba nút khoá: không bấm chồng lên được', async () => {
+    NHIP.roi = 400; NHIP.xong = 600
+    const user = await mo()
+    await user.click(nut(T3, 'Xong'))
+    await waitFor(() => expect(srv.names().filter((n) => n === 'todo_save')).toHaveLength(1))
+    expect(nut(T3, 'Đang làm')).toBeDisabled()
+  })
+
+  it('lưu lỗi: card về trạng thái cũ, không dấu, báo lỗi', async () => {
+    srv.fail('todo_save', 'Mất kết nối tới tool')
+    const user = await mo()
+    await user.click(nut(T3, 'Xong'))
+    expect(await screen.findByText('Mất kết nối tới tool')).toBeInTheDocument()
+    await waitFor(() => expect(nut(T3, 'Chưa bắt đầu')).toHaveAttribute('aria-pressed', 'true'))
+    expect(the(T3)).toHaveAttribute('data-status', 'todo')
+    expect(within(the(T3)).queryByText('HOÀN THÀNH')).toBeNull()
+  })
+
+  it('Reduce motion: không có sóng điện', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(((q: string) => ({
+      matches: q.includes('prefers-reduced-motion'), media: q, onchange: null,
+      addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {},
+      dispatchEvent() { return false },
+    })) as unknown as typeof window.matchMedia)
+    const user = await mo()
+    await user.click(nut(T3, 'Xong'))
+    expect(the(T3).querySelector('.qc__song')).toBeNull()
+    await waitFor(() => expect(screen.queryByText(T3)).toBeNull())
   })
 })
 

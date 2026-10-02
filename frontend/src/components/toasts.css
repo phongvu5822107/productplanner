@@ -38,6 +38,13 @@
   color: var(--tx-3); background: none; border: 0; cursor: pointer;
 }
 .toast__x:hover { color: var(--tx); background: var(--raise-2); }
+/* Nút hành động (Hoàn tác): viền màu nhấn, nằm trước nút đóng. */
+.toast__act {
+  flex: none; align-self: center; height: 26px; padding: 0 12px; border-radius: 7px;
+  border: 1px solid var(--sakura); background: none; color: var(--sakura);
+  font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.toast__act:hover { background: var(--raise-2); }
 
 /* Màn hẹp: toast nằm trên tab đáy (44px + đệm + thanh home), rộng hết màn. */
 @media (max-width: 700px) {
@@ -45,4 +52,5 @@
     left: 8px; right: 8px; max-width: none;
     bottom: calc(68px + env(safe-area-inset-bottom));
   }
+  .toast__act { height: 36px; padding: 0 14px; }
 }

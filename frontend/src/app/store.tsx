@@ -18,6 +18,8 @@ export interface Toast {
   text: string
   tone: 'ok' | 'warn' | 'err' | 'info'
   detail?: string
+  /** Nút hành động trong toast (vd. Hoàn tác). Bấm xong toast tự đóng. */
+  action?: { label: string; run: () => void }
 }
 
 interface Ctx {
@@ -88,7 +90,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const pushToast = useCallback((t: Omit<Toast, 'id'>) => {
     const id = ++toastId.current
     setToasts((list) => [...list, { ...t, id }])
-    const ms = t.tone === 'err' ? 9000 : 4500
+    // Có nút hành động thì để lâu hơn: người dùng cần kịp đọc và bấm.
+    const ms = t.tone === 'err' ? 9000 : t.action ? 8000 : 4500
     setTimeout(() => setToasts((list) => list.filter((x) => x.id !== id)), ms)
   }, [])
 

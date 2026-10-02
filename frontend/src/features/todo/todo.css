@@ -45,7 +45,9 @@
 .todo__chip--due     { color: var(--warn); background: var(--warn-s); border-color: transparent; font-weight: 600; }
 .todo__chip--soon    { color: var(--warn); border-color: currentColor; }
 .todo__chip--stale   { color: var(--tx-3); border-style: dashed; }
-.todo__chip--st-doing { color: var(--ok); background: var(--ok-s); border-color: transparent; }
+.todo__chip--st-todo  { color: var(--q-todo-ink); background: var(--q-todo-s); border-color: transparent; }
+.todo__chip--st-doing { color: var(--q-doing-ink); background: var(--q-doing-s); border-color: transparent; }
+.todo__chip--st-done  { color: var(--q-done-ink); background: var(--q-done-s); border-color: transparent; }
 .todo__dim { font-size: 10.5px; color: var(--tx-3); }
 .todo__log {
   margin: 0; font-size: 11.5px; color: var(--tx-3);
@@ -89,10 +91,134 @@
 .todo__in--title { height: 32px; font-size: 13.5px; font-weight: 500; }
 .todo__in--desc { height: auto; padding: 6px 8px; resize: vertical; }
 
+/* ---------------------------------------------------------------------------
+   Card việc kiểu nhiệm vụ (battle pass). --qc viền · --qs nền nhạt · --qi chữ.
+   Hàng: huy hiệu | nội dung (+ ✎ 🗑) | cột ba nút trạng thái ở mép phải.
+   --------------------------------------------------------------------------- */
+.qc {
+  position: relative; overflow: hidden; gap: 0; padding: 12px 12px 10px 12px;
+  border: 1.5px solid var(--qc);
+  transition: border-color .35s var(--ease);
+}
+.qc--todo  { --qc: var(--q-todo);  --qs: var(--q-todo-s);  --qi: var(--q-todo-ink); }
+.qc--doing { --qc: var(--q-doing); --qs: var(--q-doing-s); --qi: var(--q-doing-ink); }
+.qc--done  { --qc: var(--q-done);  --qs: var(--q-done-s);  --qi: var(--q-done-ink); }
+/* Dải màu mảnh phía trên — "thẻ nhiệm vụ". */
+.qc::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
+  background: var(--qc); opacity: .9; pointer-events: none;
+}
+/* Vệt sáng quét chéo khi sang Đang làm. */
+.qc::after {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 40%;
+  pointer-events: none; opacity: 0; transform: translateX(-120%) skewX(-12deg);
+  background: linear-gradient(100deg, transparent, var(--q-sheen), transparent);
+}
+.qc__row { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.qc__main { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.qc__badge {
+  display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px;
+  border-radius: 8px; border: 1.5px solid var(--qc); background: var(--qs); color: var(--qi);
+  transition: background-color .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease);
+}
+.qc .todo__t { font-size: 13.5px; font-weight: 600; }
+.qc__act { display: flex; gap: 2px; margin-left: -6px; }
+
+/* Ba nút trạng thái: cột dọc ở mép phải, chỉ có icon; tên hiện khi rê chuột/focus. */
+.qc__tiles { display: flex; flex-direction: column; gap: 5px; flex: none; align-self: center; }
+.qc__tile {
+  position: relative; display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  border-radius: 8px; border: 1.5px solid var(--line); background: var(--raise-2); color: var(--tx-3);
+  cursor: pointer;
+  transition: transform .15s var(--ease), background-color .2s var(--ease), color .2s var(--ease),
+              border-color .2s var(--ease);
+}
+.qc__tile--todo  { --tc: var(--q-todo);  --ts: var(--q-todo-s);  --ti: var(--q-todo-ink); }
+.qc__tile--doing { --tc: var(--q-doing); --ts: var(--q-doing-s); --ti: var(--q-doing-ink); }
+.qc__tile--done  { --tc: var(--q-done);  --ts: var(--q-done-s);  --ti: var(--q-done-ink); }
+.qc__tile:hover:not(:disabled) { transform: translateX(-2px); border-color: var(--tc); color: var(--ti); }
+.qc__tile:focus-visible { outline: 2px solid var(--sakura); outline-offset: 2px; }
+.qc__tile.on { background: var(--ts); color: var(--ti); border-color: var(--tc); box-shadow: 2px 2px 0 var(--tc); }
+.qc__tile:disabled { cursor: default; }
+.qc__tile::after {
+  content: attr(data-tip); position: absolute; right: calc(100% + 8px); top: 50%;
+  transform: translateY(-50%); padding: 4px 8px; border-radius: 6px;
+  background: var(--tx); color: var(--raise); font-size: 11px; font-weight: 500; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity .12s var(--ease);
+}
+.qc__tile:hover::after, .qc__tile:focus-visible::after { opacity: 1; }
+@media (hover: none) { .qc__tile::after { display: none; } }
+
+/* Dấu HOÀN THÀNH: việc đã Xong luôn mang dấu; vừa bấm thì đóng xuống SAU sóng điện. */
+.qc__stamp {
+  position: absolute; right: 52px; top: 50%; margin-top: -14px; padding: 3px 10px;
+  border: 2.5px solid var(--q-done); border-radius: 6px; background: var(--q-stamp);
+  color: var(--q-done-ink); font-size: 13px; font-weight: 800; letter-spacing: 2px;
+  transform: rotate(-8deg); pointer-events: none;
+}
+.qc__stamp.is-new { animation: qc-dong .45s .6s cubic-bezier(.2, 1.8, .4, 1) both; }
+
+/* Sóng điện cam chạy trái → phải: đường gấp khúc lộ dần từ mép trái + đầu sáng chạy theo. */
+.qc__song { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.qc__song svg {
+  position: absolute; left: 0; top: 50%; width: 100%; height: 44px; margin-top: -22px;
+  transform-origin: left center;
+  animation: qc-lan .55s cubic-bezier(.4, 0, .2, 1) both, qc-tat .35s .55s ease-out forwards;
+}
+.qc__song path {
+  fill: none; stroke: var(--q-done); stroke-width: 2.5; stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px var(--q-done));
+}
+/* Đầu sáng: lớp phủ rộng bằng card trượt 0 → 100% bề rộng của chính nó, quầng sáng ở mép trái. */
+.qc__song i {
+  position: absolute; inset: 0;
+  animation: qc-dau .55s cubic-bezier(.4, 0, .2, 1) both, qc-tat .3s .5s ease-out forwards;
+}
+.qc__song i::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -45px; width: 90px;
+  background: radial-gradient(closest-side, var(--q-glow), transparent);
+}
+
+/* Hiệu ứng đổi trạng thái. */
+.qc.fx-doing { animation: qc-nay .5s cubic-bezier(.3, 1.6, .5, 1); }
+.qc.fx-doing::after { animation: qc-quet .7s ease-out; }
+.qc.fx-todo { animation: qc-lui .35s var(--ease); }
+.qc.fx-done { animation: qc-nhan .6s cubic-bezier(.3, 1.7, .5, 1); }
+.qc.fx-roi { animation: qc-roi .45s ease-in forwards; }
+.qc__tile.pop { animation: qc-pop .45s cubic-bezier(.2, 1.9, .4, 1); }
+
+@keyframes qc-nay  { 0% { transform: scale(1); } 40% { transform: scale(1.018); } 100% { transform: scale(1); } }
+@keyframes qc-nhan { 0% { transform: scale(1); } 35% { transform: scale(1.03); } 100% { transform: scale(1); } }
+@keyframes qc-lui  { 0% { transform: translateX(0); } 50% { transform: translateX(-3px); } 100% { transform: translateX(0); } }
+@keyframes qc-quet {
+  0% { opacity: 0; transform: translateX(-120%) skewX(-12deg); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(320%) skewX(-12deg); }
+}
+@keyframes qc-roi  { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 0; transform: translateX(60px); } }
+@keyframes qc-pop  { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes qc-dong {
+  0% { opacity: 0; transform: rotate(-8deg) scale(1.9); }
+  100% { opacity: 1; transform: rotate(-8deg) scale(1); }
+}
+@keyframes qc-lan  { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+@keyframes qc-dau  { 0% { transform: translateX(0); } 100% { transform: translateX(100%); } }
+@keyframes qc-tat  { to { opacity: 0; } }
+
+/* Tắt chuyển động: đổi màu tức thì, dấu hiện thẳng, không sóng điện, không trượt. */
+@media (prefers-reduced-motion: reduce) {
+  .qc, .qc::after, .qc__badge, .qc__tile, .qc__stamp, .qc__song svg, .qc__song i {
+    animation: none !important; transition: none !important;
+  }
+  .qc__song { display: none; }
+}
+
 @media (max-width: 700px) {
   .panel__top:has(.todo__q) { flex-wrap: wrap; }
   .todo__q { order: 10; flex: 1 0 100%; height: 44px; font-size: 16px; }
   .todo__ib { width: 44px; height: 44px; }
+  .qc__tile { width: 40px; height: 40px; }
+  .qc__stamp { right: 64px; }
   .todo__btn { height: 40px; padding: 0 18px; font-size: 13px; }
   .todo__in { height: 44px; font-size: 16px; }
   .todo__in--title { height: 44px; }

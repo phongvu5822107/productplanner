@@ -688,7 +688,7 @@ hai bên khớp nhau (lệch là có dải bề ngang JS nói "phẳng" còn CSS
 | Header một hàng | Hai hàng: logo + nút · ô tìm kiếm rộng hết màn. Clone chỉ còn icon, công tắc Từ xa bỏ chữ (tên vẫn trong `aria-label`) |
 | Sáu ô lọc trong panel | Nút **Lọc · n** (n = bộ lọc đang bật, không tính Sắp) → tấm trượt từ dưới, sáu ô một cột, nút Xong |
 | Bảng Tồn kho 5 cột | Dòng card: Model + hãng bên trái, Bắc · Nam · **Tổng** bên phải. Ô lọc chữ xuống hàng riêng; sắp xếp qua ô Sắp trong tấm Lọc |
-| Khung Việc | Bốn ô lọc gom sau nút **Lọc · n** (tấm trượt, hai cột); card nhật ký là tấm trượt; ✎ và 🗑 cao 44px |
+| Khung Việc | Bốn ô lọc gom sau nút **Lọc · n** (tấm trượt, hai cột); card nhật ký là tấm trượt; ✎ và 🗑 cao 44px; ba nút trạng thái 40px, không tooltip |
 | Card chi tiết nổi giữa màn | Tấm trượt từ dưới, cao vừa phần đầu; bấm **Mở rộng** thì thành toàn màn. Nút đóng 40px |
 | Lớp nổi Thiếu Giá List / Trùng mã | Toàn màn |
 | Xuất file, ô tick, Chọn tất cả | **Không có** — tick chỉ phục vụ xuất. Nút Xoá giữ nguyên |
@@ -723,7 +723,9 @@ chế độ phẳng không ghi đè nó.
 6. Chạm ô tìm kiếm: trang không tự phóng to; bàn phím ảo không che ô.
 7. Tab **Việc**: thêm một việc có hạn chót ngày mai; bấm thân card → tấm nhật
    ký trượt lên, ghi một dòng; **Back** đóng tấm, vẫn ở trong app. Mở **Lọc**
-   thấy bốn ô, chọn một → nút thành "Lọc · 1".
+   thấy bốn ô, chọn một → nút thành "Lọc · 1". Chạm nút **Xong** (cúp) ở cột
+   phải: sóng điện, dấu HOÀN THÀNH, card rời danh sách; **Hoàn tác** trên toast
+   đưa nó về.
 
 ### Chưa có (để sau)
 
@@ -837,14 +839,42 @@ rơi ra ngoài bộ lọc đang đặt, toast "Đã lưu" là xác nhận.
 ### Thêm, sửa, xoá
 
 - **Card trống luôn nằm đầu danh sách** — không có nút "Thêm việc" riêng. Ô
-  tên · ưu tiên · trạng thái · hạn chót · ngày nhắc lại · mô tả · gắn mã.
-  **Lưu** mờ khi tên rỗng; Enter ở ô tên là Lưu. Lưu xong card về rỗng, focus
+  tên · ưu tiên · hạn chót · ngày nhắc lại · mô tả · gắn mã. **Không có ô
+  Trạng thái**: việc mới luôn là *Chưa bắt đầu*. **Lưu** mờ khi tên rỗng; Enter ở ô tên là Lưu. Lưu xong card về rỗng, focus
   ở ô tên: nhập việc kế tiếp liền.
-- **✎ Sửa** (góc phải dưới card việc) đổi card sang chế độ nhập, giống card
-  trống; **Lưu · Huỷ**, `Esc` = Huỷ. Một lúc chỉ một card ở chế độ sửa.
+- **✎ Sửa** (dưới dòng nhật ký của card) đổi card sang chế độ nhập, giống card
+  trống; **Lưu · Huỷ**, `Esc` = Huỷ. Một lúc chỉ một card ở chế độ sửa. Form
+  sửa cũng không có Trạng thái — đổi trạng thái chỉ bằng ba nút trên card.
 - **🗑 Xoá** hỏi ngay trong card: "Xoá hẳn việc này và N dòng nhật ký?" — không
   dùng hộp thoại trình duyệt. Xoá là xoá thật, kèm cả nhật ký.
-- **Bấm thân card** (ngoài hai icon) mở **card nhật ký**.
+- **Bấm thân card** (ngoài các nút) mở **card nhật ký**.
+
+### Card việc kiểu nhiệm vụ
+
+Mỗi card trông như một nhiệm vụ trong battle pass: **viền, dải màu trên cùng
+và huy hiệu** (góc trái) mang màu trạng thái — **xanh lá nhạt** Chưa bắt đầu
+(cờ), **tím nhạt** Đang làm (tia sét), **cam** Xong (cúp). Card không còn chữ
+trạng thái.
+
+Đổi trạng thái bằng **cột ba nút vuông ở mép phải** card, xếp dọc
+Chưa bắt đầu → Đang làm → Xong. Nút chỉ có icon; **tên hiện khi rê chuột** (và
+nằm trong `aria-label`, trình đọc màn hình đọc được). Nút đang chọn tô đặc kèm
+bậc bóng. Bấm nút đang chọn không làm gì. Bấm là lưu ngay, chỉ gửi
+`{id, updated_at, status}`; card đổi màu liền, lưu lỗi thì quay về như cũ và
+báo lỗi.
+
+| Bấm | Hiệu ứng |
+|---|---|
+| Đang làm | card nảy nhẹ, vệt sáng quét chéo, nút nảy |
+| Chưa bắt đầu | card lùi nhẹ sang trái |
+| **Xong** | **sóng điện cam chạy trái → phải** (~0,55 s), rồi **đóng dấu "HOÀN THÀNH"**; ~1,5 s card trượt ra, ~2 s rời danh sách; toast **"Hoàn thành: <tên>"** kèm nút **Hoàn tác** (8 giây) |
+
+Trong lúc hiệu ứng Xong chạy, ba nút khoá — không bấm chồng được. **Hoàn tác**
+trả việc về trạng thái trước đó. Việc đã Xong (lọc Xong / Tất cả) luôn mang
+dấu HOÀN THÀNH. Hệ điều hành bật *giảm chuyển động*: không sóng điện, không
+nảy/trượt, dấu hiện thẳng. Nhịp hiệu ứng nằm ở `NHIP` trong
+`features/todo/TaskCard.tsx`; màu ở các token `--q-*` trong `tokens.css` (đủ
+cả Washi và Sumi).
 
 **Gắn mã:** gõ vào ô *Gắn mã sản phẩm* để tìm trong danh mục rồi chọn, hoặc dán
 nhiều mã (tách như Tra nhiều mã) — mã tìm thấy được gắn, mã không thấy được
@@ -1394,7 +1424,7 @@ python -m unittest discover -s tests
 | `test_todo.py` | 42 | `todo.db`: nối lại được, file hỏng không ném; tạo/sửa/xoá việc, kiểm tra tên và ngày (chỉ năm 2000–2099), chống ghi đè theo `updated_at`; nhật ký (xoá việc xoá cả nhật ký và mã, `touched_at` khác `updated_at`); `classify` ở các biên; tóm tắt, sắp mặc định, lọc không dấu; gắn/gỡ mã (đã rời Excel, không còn trong DB); nhập `TodoList.txt` thật (BOM/CRLF, dòng sai mẫu, một giao dịch, không nhập lần hai, báo kết quả một lần) |
 | `test_tray.py` | 12 | Icon khay bằng pystray giả: menu hai mục, callback chạy ngoài luồng pystray (chống deadlock khi bấm Mở), `stop()` không bị đọc thành khay chết, lỗi/quá hạn/thiếu pystray thì không có khay, icon 64×64 |
 
-**324 test giao diện** chạy trên DOM giả lập:
+**332 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
@@ -1480,7 +1510,7 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history · stock · todo
 │       ├── services/      ← api · types · storage · format · brands (màu hãng) · runStatus · useNarrow · useBackClose
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 324 test Vitest
+│       └── test/          ← 332 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← productplanner.db, todo.db (SAO LƯU RIÊNG) và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
