@@ -95,6 +95,49 @@ class TestThietBiDongCat(KhopCase):
         self.assertEqual((k.sku_id, k.trang_thai, k.muc), (None, "Nhóm", "chac"))
 
 
+class TestThietBiPhu(KhopCase):
+    def test_den_bao_pha_bo_3_mau(self):
+        (k,) = self.chay("Đèn báo pha")
+        mau = {self.dm.theo_id(i).s["Màu"] for i in [k.sku_id] + k.phuong_an}
+        self.assertEqual(mau, {"đỏ", "vàng", "xanh dương"})
+        self.assertIn("SL ×3", " ".join(k.ghi_chu))
+        self.assertEqual(k.muc, "kiem")
+
+    def test_den_bao_co_mau(self):
+        (k,) = self.chay("Đèn báo xanh lá 220VAC")
+        self.assertEqual(self.model(k), "MD-22 AC220V Green")
+
+    def test_chuyen_mach_7_vi_tri(self):
+        (k,) = self.chay("Chuyển mạch Volt 7 vị trí")
+        self.assertIn("YH3/3", self.model(k))
+
+    def test_cong_to_khong_co(self):
+        (k,) = self.chay("Công tơ 3P vô công + hữu công")
+        self.assertIsNone(k.sku_id)
+        self.assertIn("danh mục không có công tơ", " ".join(k.ghi_chu))
+
+    def test_bien_dong_theo_ty_so(self):
+        (k,) = self.chay("Biến dòng hạ thế 500/5A - đo đếm tổn thất")
+        self.assertIn("500/5", self.model(k))
+        self.assertIn("cỡ lỗ", " ".join(k.ghi_chu))
+        self.assertEqual(k.muc, "kiem")
+
+    def test_tu_bu_va_bo_dieu_khien(self):
+        a, b = self.chay("Tụ bù khô 3P 25kVAr 440V", "Bộ điều khiển tụ bù 6 cấp 380~415VAC")
+        self.assertEqual((self.model(a), a.muc), ("MQ-0.44-25-3", "chac"))
+        self.assertEqual(self.model(b), "MKC-6 380V")          # ưu tiên 380V dù hết tồn
+
+    def test_chong_set_mac_dinh_3P_N(self):
+        (k,) = self.chay("Chống sét van hạ thế")
+        self.assertEqual(self.model(k), "MU-C40 385V 3P+N")
+        self.assertIn("số cực không ghi → 3P+N", " ".join(k.ghi_chu))
+
+    def test_dong_ho(self):
+        a, b = self.chay("Đồng hồ Ampe 0-250A", "Đồng hồ Volt 0-500VAC")
+        self.assertEqual((self.model(a), self.model(b)), ("MA-A", "MA-V"))
+        self.assertIn("thang đo", " ".join(a.ghi_chu))
+
+
 class TestBaiHoc(KhopCase):
     def test_ghi_nho_dong_thang_moi_luat(self):
         x = next(p for p in self.dm.ds if p.model == "MK1E-250M 3P 250A [100-250]")

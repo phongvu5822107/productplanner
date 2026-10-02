@@ -62,6 +62,14 @@ class TestKhopThat(unittest.TestCase):
                if (self.dm.theo_id(k.sku_id).model if k.sku_id else None) != d]
         self.assertEqual(sai, [])
 
+    def test_testbaogia_bang_moc(self):
+        can("data/bom_mau/testbaogia.xlsx", "data/bom_mau/testbaogia_moc.json")
+        import json
+        moc = json.loads((MAU / "testbaogia_moc.json").read_text(encoding="utf-8"))
+        kq = khop.khop_bom(doc.doc_bang(MAU / "testbaogia.xlsx"), self.dm, self.bh)
+        ra = [self.dm.theo_id(k.sku_id).model if k.sku_id else None for k in kq]
+        self.assertEqual([(i + 1, a, b) for i, (a, b) in enumerate(zip(ra, moc)) if a != b], [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -187,6 +187,7 @@ def tach(ten, ma, bh):
             r[k] = f(x.group(1))
     if r.get("loai") == "RCBO/RCCB":                 # "chống giật": có dòng cắt mới là RCBO
         r["loai"] = "RCBO" if "ka" in r else "RCCB"
+    r["_t"] = t
     r["_gia_dinh"] = []
     for khoa, v in bh.mac_dinh.items():
         loai, _, ts = khoa.partition(".")
@@ -295,8 +296,60 @@ def _cuon_cat(r, dm, sl, tren):
     return ("Khớp – cần kiểm" if len(chon) == 1 else f"Cần chọn ({len(chon)} khung)"), chon, ghi
 
 
+def _xep(ds, sl):
+    return sorted(ds, key=lambda p: (p.ton < sl, p.gia or _VO_CUC))
+
+
 def _phu(r, dm, sl):
-    return "Không có mã", [], ["chưa có luật cho loại này"]
+    """Thiết bị phụ trong tủ: lọc theo một hai thông số chính, còn lại xếp tồn → giá.
+    Ghi chú = giả định (khung BOM gửi Claude những dòng có ghi chú)."""
+    loai, ghi, t = r["loai"], [], r.get("_t", "")
+    ten = lambda p: p.ten.lower()                                         # noqa: E731
+    if loai == "Công tơ":
+        return "Không có mã", [], ["danh mục không có công tơ"]
+    if loai == "CT":
+        ds = [p for p in dm.ds if p.loai == "CT" and p.s.get("Tỷ số", "").startswith(f"{r.get('ty_so')}/5")]
+        ghi.append("cỡ lỗ CT không ghi → chọn theo tồn/giá; kiểm cỡ thanh cái/cáp")
+    elif loai == "Capacitor":
+        ds = [p for p in dm.ds if p.loai == "Capacitor" and so(p.s.get("Dung lượng")) == r.get("kvar")
+              and (not r.get("v") or so(p.s.get("Điện áp")) == r["v"])]
+    elif loai == "Controller":
+        ds = [p for p in dm.ds if p.loai == "Controller" and so(p.s.get("Số cấp")) == r.get("cap")]
+        ds = sorted(ds, key=lambda p: ("380" not in p.s.get("Điện áp", ""), p.ton < sl, p.gia or _VO_CUC))
+        return ("Khớp" if ds else "Không có mã"), ds, ghi
+    elif loai == "Indicator":
+        ds = [p for p in dm.ds if p.loai == "Indicator" and p.s.get("Điện áp", "").startswith("220VAC")]
+        mau = [m for m in ("đỏ", "vàng", "xanh lá", "xanh dương", "trắng") if m.upper() in t]
+        if mau:
+            ds = [p for p in ds if p.s.get("Màu") in mau]
+        elif re.search(r"\bPHA\b", t):   # đèn báo pha: mỗi pha một màu
+            ds = [_xep([p for p in ds if p.s.get("Màu") == m], sl)[0] for m in ("đỏ", "vàng", "xanh dương")
+                  if any(p.s.get("Màu") == m for p in ds)]
+            return "Cần kiểm (bộ 3 màu)", ds, ["đèn báo pha = 3 đèn đỏ/vàng/xanh → SL ×3"]
+        else:
+            ghi.append("màu không ghi → chọn theo tồn/giá")
+    elif loai == "SPD":
+        ds = [p for p in dm.ds if p.loai == "SPD" and "VDC" not in p.s.get("Uc", "")
+              and (not r.get("cuc") or p.cuc == r["cuc"])]
+        if r.get("ka"):
+            ds = [p for p in ds if (so(p.s.get("Imax")) or 0) >= r["ka"]]
+        else:
+            ghi.append("Imax không ghi → nhỏ nhất")
+        ds.sort(key=lambda p: (so(p.s.get("Imax")) or 0, p.ton < sl, p.gia or _VO_CUC))
+        return ("Khớp – cần kiểm" if ds else "Không có mã"), ds, ghi
+    elif loai in ("Ampe kế", "Vôn kế"):
+        ds = [p for p in dm.ds if loai.lower() in ten(p)]
+        ghi.append("thang đo không có trong danh mục → kiểm khi đặt hàng")
+    elif loai == "Chuyển mạch vôn":
+        ds = [p for p in dm.ds if "chuyển mạch vôn" in ten(p)]
+        so_do = {7: "YH3/3", 4: "YH2/2"}.get(r.get("vi_tri"))   # 7 vị trí: 0 + 3 dây–dây + 3 pha–trung tính
+        if so_do:
+            ds = [p for p in ds if so_do in p.model]
+        ghi.append(f"{r.get('vi_tri')} vị trí → sơ đồ {so_do}" if so_do else "số vị trí không rõ")
+    else:
+        return "Không có mã", [], [f"chưa có luật cho loại {loai}"]
+    ds = _xep(ds, sl)
+    return (("Khớp – cần kiểm" if ghi else "Khớp") if ds else "Không có mã"), ds, ghi
 
 
 def khop_bom(dong, dm, bh):
