@@ -7,6 +7,7 @@
 import { vi } from 'vitest'
 import * as fx from './fixtures'
 import type {
+  BomCheck, BomLesson, BomRun, BomStatus,
   Product, SortDir, StockChange, StockItem, Task, TaskGroup, TaskInput, TaskLog, TodoSummary,
 } from '@/services/types'
 
@@ -35,6 +36,8 @@ export interface FakeServer {
   /** Trả lời chậm `ms` cho mọi lời gọi `name` thoả `when` — để dựng cảnh
    *  response cũ về SAU response mới. */
   slow: (name: string, ms: number, when?: (p: Record<string, unknown>) => boolean) => void
+  /** Khung BOM giả: test đổi thẳng các trường. `status` là thứ `bom_status` trả về. */
+  bom: { check: BomCheck; status: BomStatus; lessons: BomLesson[]; history: BomRun[] }
 }
 
 export function installServer(): FakeServer {
@@ -48,6 +51,12 @@ export function installServer(): FakeServer {
   let runChanges: unknown[] | null = null
   let stockItems = [...fx.stockPage.items]
   let stockHist = [...fx.stockHistory]
+  const bom: FakeServer['bom'] = {
+    check: { trang_thai: 'san_sang', phien_ban: '2.1.300', chi_tiet: 'Claude Code 2.1.300' },
+    status: { ...fx.bomRanh },
+    lessons: fx.bomLessons.map((b) => ({ ...b })),
+    history: [fx.bomRun()],
+  }
   const slows: { name: string; ms: number; when: (p: Record<string, unknown>) => boolean }[] = []
 
   // --- Kho việc giả: giữ đúng hình dạng Task của server, nhóm không tự tính lại ---
@@ -323,6 +332,29 @@ export function installServer(): FakeServer {
     tailscale_on: () => { tailscale.on = true; return { on: true, url: tailscale.url } },
     tailscale_off: () => { tailscale.on = false; return { on: false } },
     ui_settings_set: (p) => ({ values: (p.values as Record<string, unknown>) ?? {} }),
+    bom_check: () => bom.check,
+    bom_start: () => ({ run_id: 8 }),
+    bom_status: () => bom.status,
+    bom_cancel: () => {
+      const ok = ['doc', 'khop', 'cham', 'ghi'].includes(bom.status.buoc)
+      if (ok) bom.status = { ...bom.status, buoc: 'huy', chi_tiet: 'Đã huỷ' }
+      return { ok }
+    },
+    bom_lessons: (p) => ({ items: bom.lessons.filter((b) => !p.status || b.status === p.status) }),
+    bom_lesson_decide: (p) => {
+      const b = bom.lessons.find((x) => x.id === p.id)
+      if (!b || b.status !== 'cho_duyet') return { error: 'Bài học không còn chờ duyệt' }
+      b.status = p.duyet ? 'da_duyet' : 'da_bo'
+      return { ...b }
+    },
+    bom_lesson_toggle: (p) => {
+      const b = bom.lessons.find((x) => x.id === p.id)
+      if (!b || !['da_duyet', 'tat'].includes(b.status)) return { error: 'Chỉ bật/tắt được bài học đã duyệt' }
+      b.status = p.bat ? 'da_duyet' : 'tat'
+      return { ...b }
+    },
+    bom_history: () => ({ items: bom.history }),
+    bom_open: () => ({ ok: true }),
   }
 
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
@@ -345,6 +377,7 @@ export function installServer(): FakeServer {
   }))
 
   return {
+    bom,
     calls,
     last: (n) => [...calls].reverse().find((c) => c.name === n)?.payload,
     names: () => calls.map((c) => c.name),

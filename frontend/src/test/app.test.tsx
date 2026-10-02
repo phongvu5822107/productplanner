@@ -24,7 +24,9 @@ async function boot() {
 
 const panel = (name: RegExp) =>
   screen.getByRole('heading', { name }).closest('.panel') as HTMLElement
-const nav = (name: RegExp) => screen.getByRole('button', { name })
+/** Nút trên thanh điều hướng của trống — tìm TRONG thanh, vì khung BOM cũng có nút "Lịch sử BOM". */
+const nav = (name: RegExp) =>
+  within(screen.getByRole('navigation', { name: 'Chuyển khung' })).getByRole('button', { name })
 
 /** Hàng lọc giờ nằm TRONG panel, và có hai cái (Kết quả và Tồn kho). Mọi
  *  truy vấn tới nó phải nói rõ panel nào, nếu không là nhập nhằng. */
@@ -86,13 +88,13 @@ describe('Xoay trống', () => {
     expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
   })
 
-  it('không xoay ra ngoài dãy năm mặt', async () => {
+  it('không xoay ra ngoài dãy sáu mặt (máy tính có thêm BOM)', async () => {
     const user = await boot()
     document.body.focus()
     await user.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}')
     expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
-    await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}')
-    expect(nav(/^Việc/)).toHaveAttribute('aria-current', 'true')
+    await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}')
+    expect(nav(/^BOM$/)).toHaveAttribute('aria-current', 'true')
   })
 
   it('năm mặt thì luật mờ bật: đứng ở Tổng quan, Tồn kho (cách 3) và Việc (cách 4) mờ hẳn', async () => {

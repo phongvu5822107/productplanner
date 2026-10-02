@@ -1,6 +1,7 @@
 import type {
   Duplicates, Facets, Meta, MissingPage, Overview, Product, Run, Status, StockChange, StockList,
   Task, TodoSummary,
+  BomLesson, BomRun, BomStatus,
 } from '@/services/types'
 
 export const meta: Meta = {
@@ -181,3 +182,38 @@ export const tasks: Task[] = [
   task({ id: 5, title: 'Tìm kiếm phương án thiết chống côn trùng cho biến tần', due_date: '2026-12-01',
          group: 'other' }),
 ]
+
+// --- Khung BOM ---------------------------------------------------------------
+
+export function bomLesson(over: Partial<BomLesson> = {}): BomLesson {
+  return {
+    id: 1, kind: 'ghi_nho', khoa: 'MCCB 3P 175A 30kA', gia_tri: 9006, status: 'cho_duyet',
+    nguon: 'claude', so_lan: 1, ly_do: 'Khách hay ghi 175A', bang_chung: [{ run_id: 7, stt: 2 }],
+    thay_cho: null, created_at: '2026-10-03 09:00:00', decided_at: null, ten_ma: 'MK1-250L 3P 200A',
+    ...over,
+  }
+}
+
+export const bomLessons: BomLesson[] = [
+  bomLesson(),
+  bomLesson({ id: 2, kind: 'mac_dinh', khoa: 'Contactor.v', gia_tri: 380, ten_ma: undefined,
+              thay_cho: 11, cu: { gia_tri: 220, ten_ma: null }, ly_do: 'Tủ này dùng cuộn 380V' }),
+  bomLesson({ id: 11, kind: 'mac_dinh', khoa: 'Contactor.v', gia_tri: 220, status: 'da_duyet',
+              nguon: 'co_san', ten_ma: undefined, ly_do: null, bang_chung: [] }),
+  bomLesson({ id: 12, kind: 'dong_nghia', khoa: 'APTOMAT KHỐI', gia_tri: 'MCCB', status: 'da_duyet',
+              nguon: 'co_san', ten_ma: undefined, ly_do: null, bang_chung: [] }),
+  bomLesson({ id: 13, kind: 'dong_nghia', khoa: 'CB TÉP', gia_tri: 'MCB', status: 'tat',
+              nguon: 'co_san', ten_ma: undefined, ly_do: null, bang_chung: [] }),
+]
+
+export function bomRun(over: Partial<BomRun> = {}): BomRun {
+  return {
+    id: 7, created_at: '2026-10-03 09:00:00', finished_at: '2026-10-03 09:01:30', kind: 'excel',
+    input_name: 'Báo giá A.xlsx', status: 'done', cham_toan_bo: 0, model: 'sonnet', effort: 'medium',
+    claude_status: 'da_cham', n_dong: 40, n_chac: 31, n_gui: 9, n_sua: 3, n_them: 2, diem: null,
+    nhan_xet: 'Ổn', out_file: 'BOM_bao-gia-a_261003.xlsx', cost_usd: 0.12, error: null,
+    ...over,
+  }
+}
+
+export const bomRanh: BomStatus = { run_id: null, buoc: 'ranh', chi_tiet: '', giay: 0, ket_qua: null, loi: null }

@@ -17,6 +17,8 @@ import { useExport } from '@/features/search/useExport'
 import { HistoryPanel } from '@/features/history/HistoryPanel'
 import { StockPanel, type StockPreset } from '@/features/stock/StockPanel'
 import { TodoPanel, type TodoPreset } from '@/features/todo/TodoPanel'
+import { BomPanel } from '@/features/bom/BomPanel'
+import { useNarrow } from '@/services/useNarrow'
 import type { SearchFilters, TaskSku } from '@/services/types'
 import { useSearch } from '@/features/search/useSearch'
 import { useTick } from '@/features/search/useTick'
@@ -53,6 +55,11 @@ function Cockpit() {
   const wasActive = useRef(false)
 
   const spin = useCallback((id: FaceId) => setAt(id), [])
+
+  // Khung BOM chỉ có trên máy tính (gọi Claude bằng gói của chủ máy, đọc file
+  // trên máy). Đang ở BOM mà cửa sổ hẹp lại thì về mặt đầu.
+  const narrow = useNarrow()
+  useEffect(() => { if (narrow && at === 'bom') setAt('overview') }, [narrow, at])
 
   // Bấm một dòng biểu đồ Trạng thái: xoay sang Tồn kho và giao cho nó bộ
   // lọc. `n` tăng để bấm lại đúng dòng cũ vẫn là một lệnh mới.
@@ -141,6 +148,7 @@ function Cockpit() {
       tone: need > 0 ? 'warn' : undefined,
       node: <TodoPanel onOpenSku={setOpenSku} escLocked={openSku !== null}
                        preset={todoPreset} onPresetDone={todoDone} active={at === 'todo'} /> },
+    ...(narrow ? [] : [{ id: 'bom', label: 'BOM', node: <BomPanel active={at === 'bom'} /> }]),
   ]
 
   // AppShell luôn render, kể cả khi boot hỏng. Một lỗi nạp dữ liệu không được

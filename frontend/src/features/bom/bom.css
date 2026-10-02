@@ -1,0 +1,115 @@
+/* Khung BOM. Chỉ dùng token có trong styles/tokens.css. */
+
+.bom__bd { display: flex; flex-direction: column; gap: 12px; }
+.bom__claude { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+
+.bom__row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.bom__dim { font-size: 11px; color: var(--tx-3); }
+.bom__warn {
+  margin: 0; padding: 8px 10px; font-size: 12px; border-radius: var(--r);
+  color: var(--warn); background: var(--warn-s);
+}
+.bom__loi {
+  margin: 0; padding: 8px 10px; font-size: 12px; border-radius: var(--r);
+  color: var(--err); background: var(--err-s); overflow-wrap: anywhere;
+}
+
+/* --- Đầu vào ------------------------------------------------------------ */
+.bom__in { display: flex; flex-direction: column; gap: 8px; }
+.bom__drop {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  min-height: 64px; padding: 12px 14px;
+  border: 1.5px dashed var(--line-2); border-radius: var(--r-lg);
+  background: var(--float-bg);
+  transition: border-color .15s var(--ease), background .15s var(--ease);
+}
+.bom__drop.is-over { border-color: var(--sakura); background: var(--sakura-dim); }
+.bom__drop.has-file { border-style: solid; }
+.bom__hint { font-size: 12.5px; color: var(--tx-2); }
+.bom__or { display: inline-flex; gap: 6px; }
+.bom__file {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.bom__chip {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+  padding: 3px 4px 3px 10px; border-radius: 12px;
+  background: var(--sakura-dim); color: var(--tx);
+}
+.bom__chip b { font-size: 12px; font-weight: 500; overflow-wrap: anywhere; }
+.bom__x {
+  width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--tx-2); cursor: pointer; line-height: 1;
+}
+.bom__x:hover { background: var(--raise); color: var(--err); }
+.bom__chu {
+  width: 100%; resize: vertical; padding: 8px 10px; font-size: 12px;
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--raise); color: var(--tx);
+}
+.bom__chu:focus { outline: none; border-color: var(--sakura); }
+
+.bom__opt { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.bom__ck { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer; }
+.bom__sel { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--tx-2); }
+.bom__sel select {
+  height: 29px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--raise); color: var(--tx);
+}
+.bom__go { margin-left: auto; }
+.bom__fine { margin: 0; font-size: 10.5px; color: var(--tx-3); }
+
+/* --- Tiến độ / kết quả ---------------------------------------------------- */
+.bom__run {
+  display: flex; flex-direction: column; gap: 8px; padding: 10px 12px;
+  background: var(--float-bg); border: 1px solid var(--float-line);
+  border-radius: var(--r-lg); box-shadow: var(--float-shadow);
+}
+.bom__steps { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; flex-wrap: wrap; }
+.bom__steps li {
+  position: relative; overflow: hidden;
+  padding: 3px 10px; font-size: 11.5px; border-radius: 10px;
+  border: 1px solid var(--line); color: var(--tx-3);
+}
+.bom__steps li.is-done { color: var(--ok); background: var(--ok-s); border-color: transparent; }
+.bom__steps li.is-now { color: var(--sakura); border-color: var(--sakura); font-weight: 600; }
+/* Vệt sáng chạy qua bước đang làm — tắt khi người dùng xin giảm chuyển động. */
+.bom__steps li.is-now::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, var(--sakura-dim), transparent);
+  transform: translateX(-100%); animation: bom-quet 1.6s var(--ease) infinite;
+}
+@keyframes bom-quet { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .bom__steps li.is-now::after { animation: none; display: none; }
+  .bom__drop { transition: none; }
+}
+.bom__now { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+.bom__now .btn { margin-left: auto; }
+.bom__out { font-size: 12.5px; overflow-wrap: anywhere; }
+.bom__so { display: flex; gap: 6px 14px; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--tx-2); }
+.bom__diem { color: var(--sakura); font-weight: 600; }
+.bom__cl { margin: 0; font-size: 12.5px; color: var(--tx); }
+.bom__nx { margin: 0; font-size: 12px; color: var(--tx-2); white-space: pre-wrap; }
+
+/* --- Bài học / lịch sử ---------------------------------------------------- */
+.bom__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.bom__side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.bom__tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.bom__box { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.bom__h { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .3px; text-transform: uppercase; color: var(--tx-3); }
+.bom__les {
+  display: flex; flex-direction: column; gap: 5px; padding: 9px 11px;
+  background: var(--float-bg); border: 1px solid var(--float-line); border-radius: var(--r-lg);
+}
+.bom__les.is-off .bom__val { color: var(--tx-3); text-decoration: line-through; }
+.bom__val { margin: 0; font-size: 12px; color: var(--tx); overflow-wrap: anywhere; }
+.bom__ly { margin: 0; font-size: 11.5px; color: var(--tx-2); }
+.bom__act { justify-content: flex-end; }
+.bom__tog { margin-left: auto; height: 26px; }
+.bom__his { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.bom__hr {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0;
+  padding: 6px 8px; font-size: 12px; border-bottom: 1px solid var(--line);
+}
+.bom__in-name { flex: 1 1 120px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bom__open { height: 26px; }

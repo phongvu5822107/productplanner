@@ -899,9 +899,11 @@ describe('Việc: mặt thứ năm của trống', () => {
   it('Việc là nút và là khung thứ năm, sau Tồn kho', async () => {
     await moApp()
     const ten = thanhNav().getAllByRole('button').map((b) => b.textContent)
-    expect(ten).toHaveLength(5)
+    // Máy tính: sáu mặt — BOM đứng sau Việc (màn hẹp vẫn năm, xem bom.test).
+    expect(ten).toHaveLength(6)
     expect(ten[3]).toMatch(/^Tồn kho/)
     expect(ten[4]).toMatch(/^Việc/)
+    expect(ten[5]).toBe('BOM')
     expect(panelViec().closest('.face')).toHaveAttribute('data-slot', '4')
   })
 
