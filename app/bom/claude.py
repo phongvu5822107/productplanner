@@ -156,16 +156,23 @@ def chay(prompt, *, thu_muc, khuon, loi_dan, mcp_cmd, model, effort, timeout, hu
     except OSError:
         pass
     han = time.monotonic() + timeout
-    while p.poll() is None:
-        if huy.is_set():
-            _giet(p)
-            raise ClaudeLoi("huy", "Đã huỷ")
-        if time.monotonic() > han:
-            _giet(p)
-            raise ClaudeLoi("het_gio", f"Claude chạy quá {timeout:g} giây")
-        time.sleep(0.2)
-    for t in luong:
-        t.join(5)
+    try:
+        while p.poll() is None:
+            if huy.is_set():
+                _giet(p)
+                raise ClaudeLoi("huy", "Đã huỷ")
+            if time.monotonic() > han:
+                _giet(p)
+                raise ClaudeLoi("het_gio", f"Claude chạy quá {timeout:g} giây")
+            time.sleep(0.2)
+    finally:
+        for t in luong:
+            t.join(5)
+        for f in (p.stdout, p.stderr):
+            try:
+                f.close()
+            except OSError:
+                pass
     out, err = ra["out"].decode("utf-8", "replace"), ra["err"].decode("utf-8", "replace")
     try:
         j = json.loads(out)

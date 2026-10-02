@@ -877,6 +877,24 @@ class TestMain(unittest.TestCase):
         self.assertEqual(self._main(tailscale_close=hong), 0)
         self.assertEqual(desktop.probe(self.port, timeout=0.5), "free")
 
+    def test_thoat_thi_dung_lan_boc_bom_truoc_khi_tat_server(self):
+        """Thoát hẳn khi đang bốc BOM: huỷ cả cây tiến trình Claude, rồi mới tắt server."""
+        thu_tu = []
+        that = desktop.server.stop
+        def stop(h):
+            thu_tu.append("stop"); that(h)
+        def hong():
+            thu_tu.append("bom"); raise RuntimeError("bom boom")
+        with self.mock.patch.object(desktop.server, "stop", stop):
+            self.assertEqual(self._main(bom_dung=hong), 0)
+        self.assertEqual(thu_tu[:2], ["bom", "stop"])
+
+    def test_mac_dinh_dung_lan_boc_bom_cua_chay(self):
+        import inspect
+        from app.bom import chay
+        self.assertIs(inspect.signature(desktop.main).parameters["bom_dung"].default,
+                      chay.dung_khi_thoat)
+
     def test_mac_dinh_dung_ham_cua_api(self):
         import inspect
         from app import api

@@ -1,7 +1,7 @@
 """HTTP server chạy trên localhost. Không framework.
 
 Một Lock bao quanh mọi lời gọi API vì SQLite không chịu được ghi đồng thời —
-trừ ba route Tailscale (api.LOCAL_ONLY), không đụng DB.
+trừ các route api.LOCAL_ONLY (Tailscale, bom_check), không đụng DB.
 Chỉ bind 127.0.0.1 — không mở ra mạng.
 
 Cổng CỐ ĐỊNH 8760. Bản trước dò cổng trống từ 8760 trở lên; khi server cũ còn
@@ -19,6 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import api, db as D, todo, ui_settings
+from .bom import kho as bom_kho
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = ROOT / "web"
@@ -246,6 +247,14 @@ class Handler(BaseHTTPRequestHandler):
                 result, code = {"error": "Chỉ dùng được trên máy chạy tool."}, 403
             else:
                 result, code = api.handle(None, name, payload)
+        elif name in api.LOCAL_DB:
+            # Khung BOM: dữ liệu khách + gọi Claude bằng gói của chủ máy — chỉ
+            # người ngồi tại máy. Có đụng DB nên chạy dưới _LOCK như route thường.
+            if not self._tai_may():
+                result, code = {"error": "Chỉ dùng được trên máy chạy tool."}, 403
+            else:
+                with _LOCK:
+                    result, code = api.handle(_CONN, name, payload)
         else:
             with _LOCK:
                 result, code = api.handle(_CONN, name, payload)
@@ -274,6 +283,11 @@ def build(port=PORT, db_path=None):
         print(f"Không mở được todo.db ({duong}): {kq['error']}", file=sys.stderr)
     elif kq.get("import_error"):
         print(f"Không nhập được TodoList.txt vào todo.db: {kq['import_error']}", file=sys.stderr)
+    # bom.db (khung BOM): cùng cách — lỗi chỉ in ra, khung BOM tự báo.
+    duong_bom = bom_kho.BOM_PATH if db_path is None else Path(db_path).with_name("bom.db")
+    kq = bom_kho.attach(conn, duong_bom)
+    if not kq.get("ok"):
+        print(f"Không mở được bom.db ({duong_bom}): {kq['error']}", file=sys.stderr)
     # ThreadingHTTPServer đặt daemon_threads=True, và _Threads.append() của
     # socketserver bỏ qua hẳn luồng daemon — nghĩa là block_on_close (mặc định
     # True) không có luồng nào để join, và server_close() trả về ngay dù

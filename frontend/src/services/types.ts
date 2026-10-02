@@ -361,3 +361,92 @@ export interface TaskInput {
   remind_date?: string | null
   sku_ids?: number[]
 }
+
+// --- Khung BOM (chỉ trên máy tính) -------------------------------------------
+
+export type BomModel = 'haiku' | 'sonnet' | 'opus'
+export type BomEffort = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
+
+export interface BomCheck {
+  trang_thai: 'san_sang' | 'chua_cai' | 'ban_cu' | 'chua_dang_nhap'
+  phien_ban: string | null
+  chi_tiet: string
+}
+
+export interface BomStartInput {
+  ten_file?: string
+  du_lieu_b64?: string
+  chu?: string
+  cham_toan_bo: boolean
+  model: BomModel
+  effort: BomEffort
+}
+
+/** `claude_status`: da_cham · bo_qua · khong_co_claude · "loi: <câu>". */
+export interface BomKetQua {
+  out_file: string
+  n_dong: number
+  n_chac: number
+  n_gui: number
+  n_sua: number
+  n_them: number
+  diem: number | null
+  nhan_xet: string
+  claude_status: string
+}
+
+export type BomBuoc = 'ranh' | 'doc' | 'khop' | 'cham' | 'ghi' | 'xong' | 'loi' | 'huy'
+
+export interface BomStatus {
+  run_id: number | null
+  buoc: BomBuoc
+  chi_tiet: string
+  giay: number
+  ket_qua: BomKetQua | null
+  loi: string | null
+}
+
+export type BomLessonKind = 'ghi_nho' | 'dong_nghia' | 'mac_dinh' | 'giai_ma'
+export type BomLessonStatus = 'cho_duyet' | 'da_duyet' | 'da_bo' | 'tat'
+
+export interface BomLesson {
+  id: number
+  kind: BomLessonKind
+  khoa: string
+  gia_tri: unknown
+  status: BomLessonStatus
+  nguon: 'co_san' | 'claude'
+  so_lan: number
+  ly_do: string | null
+  bang_chung: { run_id: number; stt: number }[]
+  thay_cho: number | null
+  created_at: string
+  decided_at: string | null
+  /** Bài ghi_nho: model của mã được nhớ. */
+  ten_ma?: string | null
+  /** "Sửa bài cũ": giá trị của bài đang thay. */
+  cu?: { gia_tri: unknown; ten_ma: string | null }
+}
+
+export interface BomRun {
+  id: number
+  created_at: string
+  finished_at: string | null
+  kind: 'excel' | 'csv' | 'text' | 'image' | 'pdf'
+  input_name: string | null
+  status: 'running' | 'done' | 'failed' | 'cancelled'
+  cham_toan_bo: number
+  model: string | null
+  effort: string | null
+  claude_status: string | null
+  n_dong: number | null
+  n_chac: number | null
+  n_gui: number | null
+  n_sua: number | null
+  n_them: number | null
+  diem: number | null
+  nhan_xet: string | null
+  out_file: string | null
+  cost_usd: number | null
+  error: string | null
+}

@@ -14,6 +14,13 @@ class TestKiemTraHopLe(unittest.TestCase):
         with self.assertRaises(ValueError):
             U.validate("ui.theme", "blue")
 
+    def test_ui_settings_bom(self):
+        self.assertEqual(U.validate("ui.bomModel", "opus"), "opus")
+        self.assertEqual(U.validate("ui.bomEffort", "xhigh"), "xhigh")
+        for k, bad in (("ui.bomModel", "gpt"), ("ui.bomEffort", "ultra")):
+            with self.subTest(k=k), self.assertRaises(ValueError):
+                U.validate(k, bad)
+
     def test_bg_mode_chi_nhan_hai_gia_tri(self):
         self.assertEqual(U.validate("ui.bgMode", "image"), "image")
         with self.assertRaises(ValueError):

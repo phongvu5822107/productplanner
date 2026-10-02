@@ -1,4 +1,6 @@
 """Định tuyến JSON. Mọi endpoint nhận POST, trả dict."""
+import base64
+import binascii
 import json
 import re
 import shlex
@@ -6,9 +8,11 @@ import sqlite3
 import subprocess
 import threading
 from datetime import date
+from pathlib import Path
 
 from . import (clone, columns as C, db as D, export, history, overview, search, stock,
                todo, ui_settings)
+from .bom import chay as bom_chay, claude as bom_claude, kho as bom_kho
 
 
 def meta(conn, _):
@@ -173,7 +177,11 @@ def do_ui_settings_set(conn, p):
 #: đây vì server import api).
 CONG = 8760
 
-LOCAL_ONLY = {"tailscale_status", "tailscale_on", "tailscale_off"}
+LOCAL_ONLY = {"tailscale_status", "tailscale_on", "tailscale_off", "bom_check"}
+
+#: Route chỉ-máy-tính CÓ đụng DB: server chặn như LOCAL_ONLY rồi chạy dưới _LOCK.
+LOCAL_DB = {"bom_start", "bom_status", "bom_cancel", "bom_lessons", "bom_lesson_decide",
+            "bom_lesson_toggle", "bom_history", "bom_open"}
 
 #: Gỡ ĐÚNG handler tool đặt (`serve --bg` mặc định lên HTTPS 443) — không
 #: `serve reset`, vì reset xoá cả mọi chia sẻ khác người dùng tự đặt.
@@ -428,6 +436,105 @@ def do_todo_summary(conn, _):
     return todo.summary(conn, _hom_nay())
 
 
+# --- Khung BOM: chỉ dùng trên máy chạy tool (server chặn qua _tai_may) ---------
+
+def _can_bom(fn):
+    def route(conn, p):
+        if not bom_kho.available(conn):
+            return {"error": f"Không mở được bom.db ({bom_kho.duong_dan()})"}
+        return fn(conn, p)
+    route.__name__ = fn.__name__
+    return route
+
+
+def do_bom_check(conn, _p):
+    return bom_claude.kiem_tra()
+
+
+@_can_bom
+def do_bom_start(conn, p):
+    duong = {r[1]: r[2] for r in conn.execute("PRAGMA database_list")}
+    du_lieu = None
+    if p.get("du_lieu_b64") is not None:
+        try:
+            du_lieu = base64.b64decode(p["du_lieu_b64"], validate=True)
+        except (binascii.Error, ValueError, TypeError):
+            return {"error": "Dữ liệu file hỏng"}
+    try:
+        run_id = bom_chay.bat_dau(
+            db_path=Path(duong["main"]), bom_path=Path(duong["bom"]), ten_file=p.get("ten_file"),
+            du_lieu=du_lieu, chu=p.get("chu"), cham_toan_bo=bool(p.get("cham_toan_bo")),
+            model=p.get("model", "sonnet"), effort=p.get("effort", "medium"))
+    except bom_chay.DangChay:
+        return {"error": "Đang bốc BOM khác — chờ xong hoặc bấm Huỷ."}
+    except ValueError as exc:
+        return {"error": str(exc)}
+    return {"run_id": run_id}
+
+
+def do_bom_status(conn, _p):
+    return bom_chay.trang_thai()
+
+
+def do_bom_cancel(conn, _p):
+    return {"ok": bom_chay.huy()}
+
+
+def _ten_ma(conn, sku):
+    if not isinstance(sku, int):
+        return None
+    r = conn.execute("SELECT model FROM products WHERE sku_id=?", (sku,)).fetchone()
+    return r[0] if r else None
+
+
+def _bai_day_du(conn, b):
+    """Thêm tên mã (bài ghi_nho) và bài cũ (khi là "sửa bài cũ") để khung hiện cũ → mới."""
+    if b["kind"] == "ghi_nho":
+        b["ten_ma"] = _ten_ma(conn, b["gia_tri"])
+    if b.get("thay_cho"):
+        cu = conn.execute("SELECT kind, gia_tri FROM bom.lessons WHERE id=?", (b["thay_cho"],)).fetchone()
+        if cu:
+            gt = json.loads(cu[1])
+            b["cu"] = {"gia_tri": gt, "ten_ma": _ten_ma(conn, gt) if cu[0] == "ghi_nho" else None}
+    return b
+
+
+@_can_bom
+def do_bom_lessons(conn, p):
+    return {"items": [_bai_day_du(conn, b) for b in bom_kho.danh_sach(conn, p.get("status"))]}
+
+
+@_can_bom
+def do_bom_lesson_decide(conn, p):
+    b = bom_kho.quyet(conn, p["id"], bool(p["duyet"]))
+    return b if "error" in b else _bai_day_du(conn, b)
+
+
+@_can_bom
+def do_bom_lesson_toggle(conn, p):
+    b = bom_kho.bat_tat(conn, p["id"], bool(p["bat"]))
+    return b if "error" in b else _bai_day_du(conn, b)
+
+
+@_can_bom
+def do_bom_history(conn, _p):
+    return {"items": bom_kho.lich_su(conn, 10)}
+
+
+def do_bom_open(conn, p):
+    kieu = p.get("kieu", "file")
+    try:
+        if kieu == "file":
+            export.open_file(p.get("file"))
+        elif kieu == "thu_muc":
+            export.open_in_explorer(p.get("file"))
+        else:
+            return {"error": f"Kiểu mở lạ: {kieu!r}"}
+    except (ValueError, RuntimeError) as exc:
+        return {"error": str(exc)}
+    return {"ok": True}
+
+
 ROUTES = {
     "meta": meta,
     "status": status,
@@ -459,6 +566,15 @@ ROUTES = {
     "todo_log_delete": do_todo_log_delete,
     "todo_for_sku": do_todo_for_sku,
     "todo_summary": do_todo_summary,
+    "bom_check": do_bom_check,
+    "bom_start": do_bom_start,
+    "bom_status": do_bom_status,
+    "bom_cancel": do_bom_cancel,
+    "bom_lessons": do_bom_lessons,
+    "bom_lesson_decide": do_bom_lesson_decide,
+    "bom_lesson_toggle": do_bom_lesson_toggle,
+    "bom_history": do_bom_history,
+    "bom_open": do_bom_open,
 }
 
 

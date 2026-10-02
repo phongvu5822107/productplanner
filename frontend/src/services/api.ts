@@ -9,6 +9,7 @@ import type {
   LookupResult, RunDetail, Run, SearchFilters, SearchResult, SortDir, Status, Change, UiSettings,
   StockList, StockOrder, StockChange, TailscaleState,
   Task, TaskInput, TaskLog, TodoFilters, TodoList, TodoSummary,
+  BomCheck, BomLesson, BomLessonStatus, BomRun, BomStartInput, BomStatus,
 } from './types'
 
 export class ApiError extends Error {
@@ -110,4 +111,17 @@ export const api = {
   todoLogDelete: (id: number) => post<{ task: Task }>('todo_log_delete', { id }),
   todoForSku: (skuId: number) => post<{ items: Task[] }>('todo_for_sku', { sku_id: skuId }),
   todoSummary: () => post<TodoSummary>('todo_summary'),
+
+  // Khung BOM — chỉ trên máy chạy tool (server trả 403 khi xem từ xa).
+  bomCheck: () => post<BomCheck>('bom_check'),
+  bomStart: (p: BomStartInput) => post<{ run_id: number }>('bom_start', p),
+  bomStatus: () => post<BomStatus>('bom_status'),
+  bomCancel: () => post<{ ok: boolean }>('bom_cancel'),
+  bomLessons: (status?: BomLessonStatus) =>
+    post<{ items: BomLesson[] }>('bom_lessons', status ? { status } : {}),
+  bomLessonDecide: (id: number, duyet: boolean) => post<BomLesson>('bom_lesson_decide', { id, duyet }),
+  bomLessonToggle: (id: number, bat: boolean) => post<BomLesson>('bom_lesson_toggle', { id, bat }),
+  bomHistory: () => post<{ items: BomRun[] }>('bom_history'),
+  bomOpen: (file: string, kieu: 'file' | 'thu_muc' = 'file') =>
+    post<{ ok: true }>('bom_open', { file, kieu }),
 }

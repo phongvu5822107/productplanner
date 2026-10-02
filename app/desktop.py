@@ -17,7 +17,7 @@ Vòng đời:
         │                     └─ không khay / khay chết / Thoát hẳn / Windows tắt máy ──▶ đóng thật
         └─ khay ▸ Thoát hẳn ──▶ dang_thoat ──▶ destroy() ──▶ closing ──▶ đóng thật
         ▼
-    webview.start() trả về ──▶ khay.stop() ──▶ ghi ui.window ──▶ ngắt Tailscale ──▶ server.stop() ──▶ thoát 0
+    webview.start() trả về ──▶ khay.stop() ──▶ ghi ui.window ──▶ huỷ lần bốc BOM ──▶ ngắt Tailscale ──▶ server.stop() ──▶ thoát 0
 
 Nguyên tắc an toàn: không bao giờ có cửa sổ ẩn mà không có icon khay — đó là
 một tiến trình ma, không mở lại được, không tắt được. Nên chỉ ẩn khi `khay`
@@ -48,6 +48,7 @@ import urllib.error
 import urllib.request
 
 from . import api, server, tray, ui_settings
+from .bom import chay as bom_chay
 
 DEFAULT_SIZE = (1600, 900)
 #: Giây chờ cửa sổ bắn `shown` trước khi dựng khay. `webview.start(func=...)`
@@ -496,7 +497,7 @@ def _open_window(url, geometry, debug, make_tray=tray.create, tat_may=dang_tat_m
 
 def main(debug=False, *, port=server.PORT, db_path=None,
          open_window=_open_window, notify=notify, import_webview=_import_webview,
-         tailscale_close=api.tailscale_close):
+         tailscale_close=api.tailscale_close, bom_dung=bom_chay.dung_khi_thoat):
     """Mã thoát: 0 = xong hoặc đã chuyển sang cửa sổ đang mở; 2 = không mở được."""
     title = "Product Planner"
 
@@ -544,6 +545,12 @@ def main(debug=False, *, port=server.PORT, db_path=None,
         server.stop(httpd)
         return 2
 
+    # Đang bốc BOM: huỷ (giết cả cây tiến trình Claude) — không để `claude -p`
+    # chạy mồ côi sau khi app đã thoát. Lỗi ở đây không được chặn việc thoát.
+    try:
+        bom_dung()
+    except Exception:                                         # noqa: BLE001
+        pass
     # Đóng cửa sổ là ngắt truy cập từ xa (công tắc Tailscale). Làm TRƯỚC khi
     # tắt server, và không bao giờ để nó làm hỏng việc thoát.
     try:

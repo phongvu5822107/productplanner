@@ -235,8 +235,10 @@ class TestHopDong(unittest.TestCase):
         self.assertEqual(api.CONG, server.PORT)
 
     def test_ba_route_chi_dung_tai_may(self):
-        self.assertEqual(api.LOCAL_ONLY, {"tailscale_status", "tailscale_on", "tailscale_off"})
-        for r in api.LOCAL_ONLY:
+        # Ngoài ba route Tailscale chỉ có bom_check (khung BOM, không đụng DB).
+        self.assertEqual(api.LOCAL_ONLY, {"tailscale_status", "tailscale_on", "tailscale_off", "bom_check"})
+        self.assertFalse(api.LOCAL_ONLY & api.LOCAL_DB)
+        for r in api.LOCAL_ONLY | api.LOCAL_DB:
             self.assertIn(r, api.ROUTES)
 
     def test_chay_lenh_an_cua_so_va_co_timeout(self):
