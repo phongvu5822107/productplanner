@@ -43,7 +43,7 @@
 **Interfaces:**
 - Produces: `C.header_rank(col, text) -> int | None` (0 nhãn chính, 1 alias, 2 mẫu); `C.best_match(cols, text) -> Column | None`; 20 khoá mới trong `C.CORE_BY_KEY`; `C.GROUPS` 11 nhóm.
 
-- [ ] **Step 1: Test đỏ** — `tests/test_cot_mo_rong.py`:
+- [x] **Step 1: Test đỏ** — `tests/test_cot_mo_rong.py`:
 
 ```python
 """20 cột từng nằm trong extra giờ là cột lõi; tiêu đề đổi tên vẫn nhận."""
@@ -155,9 +155,9 @@ if __name__ == "__main__":
     unittest.main()
 ```
 
-- [ ] **Step 2: Chạy, xác nhận đỏ** — `python3 -m unittest tests.test_cot_mo_rong -v` → FAIL (`stock_total`/`so_total` chưa có, `len(C.CORE) == 55`).
+- [x] **Step 2: Chạy, xác nhận đỏ** — `python3 -m unittest tests.test_cot_mo_rong -v` → FAIL (`stock_total`/`so_total` chưa có, `len(C.CORE) == 55`).
 
-- [ ] **Step 3: Thêm cột vào `_CORE`** — ngay sau dòng `("pct_other", …)`:
+- [x] **Step 3: Thêm cột vào `_CORE`** — ngay sau dòng `("pct_other", …)`:
 
 ```python
     # Bốn cột chi phí bán hàng bằng tiền — Excel tính từ bốn cột % ngay trên.
@@ -191,7 +191,7 @@ Khối tồn kho đổi chú thích và nhãn `stock_total`, rồi thêm hai kh�
 
 Đổi câu docstring đầu file "từ 29 cột (đầu 2026) lên 55 cột (tháng 8/2026)" thành "từ 29 cột (đầu 2026) lên 55 (tháng 8/2026) rồi 75 (tháng 9/2026)" và chú thích "# 36 cột lõi" thành "# Cột lõi".
 
-- [ ] **Step 4: Alias, mẫu và hàm so** — ngay trước `class Column`:
+- [x] **Step 4: Alias, mẫu và hàm so** — ngay trước `class Column`:
 
 ```python
 # Tên cũ vẫn nhận, và mẫu cho cột đổi tên theo năm. So trên tiêu đề đã
@@ -236,7 +236,7 @@ def best_match(cols, text):
     return tot[1] if tot else None
 ```
 
-- [ ] **Step 5: `GROUPS`** — nhóm Giá nhập thêm bốn cột sau `pct_other`; thêm hai nhóm sau Tồn kho:
+- [x] **Step 5: `GROUPS`** — nhóm Giá nhập thêm bốn cột sau `pct_other`; thêm hai nhóm sau Tồn kho:
 
 ```python
     ("Giá nhập", ["fob_usd", "pct_import", "pct_ship", "pct_sales_staff",
@@ -250,7 +250,7 @@ def best_match(cols, text):
     ("Tình trạng bán", ["sale_freq", "sale_months", "sale_status"]),
 ```
 
-- [ ] **Step 6: Vòng 2 của `map_headers`** — thay khối từ `# Vòng 2 — so khớp theo TÊN.` tới hết `dup_indexes = …` bằng:
+- [x] **Step 6: Vòng 2 của `map_headers`** — thay khối từ `# Vòng 2 — so khớp theo TÊN.` tới hết `dup_indexes = …` bằng:
 
 ```python
     # Vòng 2 — so theo TÊN: nhãn chính, rồi tên cũ, rồi mẫu. Trong cùng một
@@ -282,11 +282,11 @@ def best_match(cols, text):
 
 (`dup_indexes` đã được định nghĩa ở trên, xoá dòng `dup_indexes = {i for i, _ in duplicates}` cũ.)
 
-- [ ] **Step 7: Sửa test cũ theo nhãn mới** — `tests/test_ton_kho.py:24` → `"Tổng tồn kho"`; `tests/test_xuat_file.py:320` → `["Model", "Tổng tồn kho"]`, `:328` → `["Model", "Hãng", "Tổng tồn kho"]`.
+- [x] **Step 7: Sửa test cũ theo nhãn mới** — `tests/test_ton_kho.py:24` → `"Tổng tồn kho"`; `tests/test_xuat_file.py:320` → `["Model", "Tổng tồn kho"]`, `:328` → `["Model", "Hãng", "Tổng tồn kho"]`.
 
-- [ ] **Step 8: Chạy** — `python3 -m unittest tests.test_cot_mo_rong tests.test_ton_kho tests.test_xuat_file tests.test_cot_phan_quyen tests.test_clone -v` → PASS.
+- [x] **Step 8: Chạy** — `python3 -m unittest tests.test_cot_mo_rong tests.test_ton_kho tests.test_xuat_file tests.test_cot_phan_quyen tests.test_clone -v` → PASS.
 
-- [ ] **Step 9: Commit** — `sh "$HOME/g" add app/columns.py tests && sh "$HOME/g" commit -m "20 cột mở rộng thành cột lõi; nhận Tổng tồn kho và SO <năm>"` (kèm footer attribution), dọn khoá `.git`.
+- [x] **Step 9: Commit** — `sh "$HOME/g" add app/columns.py tests && sh "$HOME/g" commit -m "20 cột mở rộng thành cột lõi; nhận Tổng tồn kho và SO <năm>"` (kèm footer attribution), dọn khoá `.git`.
 
 ---
 
@@ -300,7 +300,7 @@ def best_match(cols, text):
 - Consumes: `C.best_match`, 20 khoá mới (Task 1).
 - Produces: DB v4; `db._sao_luu(conn, phien_ban) -> Path | None`.
 
-- [ ] **Step 1: Sửa fixture cũ** trong `tests/test_db_migrate.py`:
+- [x] **Step 1: Sửa fixture cũ** trong `tests/test_db_migrate.py`:
   - Dưới `COT_MOI` thêm `COT_V4 = [k for k in C.CORE_KEYS if k.startswith(("cost_", "so_", "sale_"))]`.
   - `_ddl_products_v1`: điều kiện `c.key not in COT_MOI` → `c.key not in COT_MOI + COT_V4`.
   - Mọi lời gọi `_ddl_v2(C.STOCK_KEYS)` → `_ddl_v2(C.STOCK_KEYS + COT_V4)`.
@@ -309,7 +309,7 @@ def best_match(cols, text):
   - `test_tu_choi_v4` → đổi tên `test_tu_choi_ban_moi_hon`, ghi `str(db.SCHEMA_VERSION + 1)`.
   - `tests/test_ton_kho.py:56-57` → `"4"` và `4`.
 
-- [ ] **Step 2: Test đỏ cho v3→v4** — thêm vào cuối `tests/test_db_migrate.py` (trước `if __name__`):
+- [x] **Step 2: Test đỏ cho v3→v4** — thêm vào cuối `tests/test_db_migrate.py` (trước `if __name__`):
 
 ```python
 def _ddl_v3():
@@ -386,9 +386,9 @@ class TestNangCapV3LenV4(unittest.TestCase):
         self.assertFalse(list(self.tmp.glob("moi*.bak")))
 ```
 
-- [ ] **Step 3: Chạy, xác nhận đỏ** — `python3 -m unittest tests.test_db_migrate -v` → các test v3→v4 FAIL (db_version "3", không có `.bak`).
+- [x] **Step 3: Chạy, xác nhận đỏ** — `python3 -m unittest tests.test_db_migrate -v` → các test v3→v4 FAIL (db_version "3", không có `.bak`).
 
-- [ ] **Step 4: Cài đặt** trong `app/db.py`:
+- [x] **Step 4: Cài đặt** trong `app/db.py`:
   - `SCHEMA_VERSION = 4`; thêm `import time` nếu chưa có.
   - `_dien_cot_tu_extra`: thay `theo_ten = {…}` và vòng `for nhan in list(d)` bằng:
 
@@ -440,9 +440,9 @@ def _sao_luu(conn, phien_ban):
 
   - Thêm vào docstring `migrate`: "v3→v4: thêm 20 cột (đi qua `thieu`, điền từ extra theo kiểu cột). Mọi lần nâng phiên bản đều sao lưu trước, xem `_sao_luu`."
 
-- [ ] **Step 5: Chạy** — `python3 -m unittest discover -s tests` → PASS toàn bộ.
+- [x] **Step 5: Chạy** — `python3 -m unittest discover -s tests` → PASS toàn bộ.
 
-- [ ] **Step 6: Kiểm trên bản sao DB thật** (không commit gì từ bước này):
+- [x] **Step 6: Kiểm trên bản sao DB thật** (không commit gì từ bước này):
 
 ```bash
 cp "$HOME/mnt/Product Agentic/productplanner/data/productplanner.db" "$HOME/pp-v3.db"
@@ -462,7 +462,7 @@ PY
 
 Kỳ vọng: `4 True`; ~2.392 dòng có `sale_status`; clone `OK`, ghi chú không có "thiếu"; 591 SKU có `stock_total`; 0 dòng còn `extra`.
 
-- [ ] **Step 7: Commit** — `"DB v4: 20 cột mới điền từ extra theo kiểu, sao lưu trước khi nâng"`.
+- [x] **Step 7: Commit** — `"DB v4: 20 cột mới điền từ extra theo kiểu, sao lưu trước khi nâng"`.
 
 ---
 
@@ -475,7 +475,7 @@ Kỳ vọng: `4 True`; ~2.392 dòng có `sale_status`; clone `OK`, ghi chú khô
 **Interfaces:**
 - Produces: bộ lọc `{"status": str}`, `{"stock": "pos"}`; `facets()["sale_status"]`.
 
-- [ ] **Step 1: Test đỏ** — `tests/test_trang_thai.py`:
+- [x] **Step 1: Test đỏ** — `tests/test_trang_thai.py`:
 
 ```python
 """Trạng thái tồn kho: lọc, facets, và dữ liệu biểu đồ Tổng quan."""
@@ -546,9 +546,9 @@ if __name__ == "__main__":
     unittest.main()
 ```
 
-- [ ] **Step 2: Chạy, xác nhận đỏ** — `python3 -m unittest tests.test_trang_thai -v` → FAIL (`KeyError: 'sale_status'`, lọc chưa có tác dụng).
+- [x] **Step 2: Chạy, xác nhận đỏ** — `python3 -m unittest tests.test_trang_thai -v` → FAIL (`KeyError: 'sale_status'`, lọc chưa có tác dụng).
 
-- [ ] **Step 3: Cài đặt** — trong `_filters`, sau khối `series`:
+- [x] **Step 3: Cài đặt** — trong `_filters`, sau khối `series`:
 
 ```python
     if f.get("status"):
@@ -562,9 +562,9 @@ if __name__ == "__main__":
 
   và `facets()` trả thêm `"sale_status": distinct("sale_status")`.
 
-- [ ] **Step 4: Chạy** — `python3 -m unittest tests.test_trang_thai tests.test_search tests.test_ton_kho -v` → PASS.
+- [x] **Step 4: Chạy** — `python3 -m unittest tests.test_trang_thai tests.test_search tests.test_ton_kho -v` → PASS.
 
-- [ ] **Step 5: Commit** — `"Lọc theo trạng thái và tồn > 0, facets trạng thái"`.
+- [x] **Step 5: Commit** — `"Lọc theo trạng thái và tồn > 0, facets trạng thái"`.
 
 ---
 
@@ -577,7 +577,7 @@ if __name__ == "__main__":
 **Interfaces:**
 - Produces: `overview.statuses(conn) -> list[{"status": str|None, "total": int, "stock_value": int}]`; `build()["statuses"]`.
 
-- [ ] **Step 1: Test đỏ** — thêm vào `TrangThaiCase`:
+- [x] **Step 1: Test đỏ** — thêm vào `TrangThaiCase`:
 
 ```python
     def test_bieu_do_chi_dem_ton_duong_sap_theo_gia_tri(self):
@@ -602,9 +602,9 @@ if __name__ == "__main__":
             c.close()
 ```
 
-- [ ] **Step 2: Chạy, xác nhận đỏ** — `AttributeError: statuses`.
+- [x] **Step 2: Chạy, xác nhận đỏ** — `AttributeError: statuses`.
 
-- [ ] **Step 3: Cài đặt** — sau `brands()`:
+- [x] **Step 3: Cài đặt** — sau `brands()`:
 
 ```python
 def statuses(conn):
@@ -632,9 +632,9 @@ def statuses(conn):
 
   và trong `build()` thêm `"statuses": statuses(conn),`.
 
-- [ ] **Step 4: Chạy** — `python3 -m unittest tests.test_trang_thai tests.test_tong_quan -v` → PASS.
+- [x] **Step 4: Chạy** — `python3 -m unittest tests.test_trang_thai tests.test_tong_quan -v` → PASS.
 
-- [ ] **Step 5: Commit** — `"Tổng quan: dữ liệu biểu đồ trạng thái tồn kho"`.
+- [x] **Step 5: Commit** — `"Tổng quan: dữ liệu biểu đồ trạng thái tồn kho"`.
 
 ---
 
@@ -656,7 +656,7 @@ def statuses(conn):
   // Overview thêm: statuses: StatusSlice[]
   ```
 
-- [ ] **Step 1: Kiểu** — trong `types.ts`:
+- [x] **Step 1: Kiểu** — trong `types.ts`:
 
 ```ts
 export interface Facets { brand: Facet[]; category: Facet[]; series: Facet[]; sale_status: Facet[] }
@@ -679,7 +679,7 @@ export interface StatusSlice { status: string | null; total: number; stock_value
 
   và `Overview` thêm `statuses: StatusSlice[]`.
 
-- [ ] **Step 2: Fixture** — trong `fixtures.ts`:
+- [x] **Step 2: Fixture** — trong `fixtures.ts`:
   - `meta.columns` thêm `{ key: 'sale_status', label: 'Trạng thái', full_label: 'Trạng thái', kind: 'text' }`.
   - `facets` thêm `sale_status: [{ value: 'NGỦ', count: 1798 }, { value: 'TỒN CHẾT', count: 287 }]`.
   - `overview` thêm (tổng đúng bằng `stock.value_total` = 12 038 894 786):
@@ -696,7 +696,7 @@ export interface StatusSlice { status: string | null; total: number; stock_value
   ],
 ```
 
-- [ ] **Step 3: Test đỏ** — thêm vào `app.test.tsx`, trong `describe` của hàng lọc (hoặc một `describe('Ô lọc Trạng thái')` mới):
+- [x] **Step 3: Test đỏ** — thêm vào `app.test.tsx`, trong `describe` của hàng lọc (hoặc một `describe('Ô lọc Trạng thái')` mới):
 
 ```tsx
 describe('Ô lọc Trạng thái', () => {
@@ -721,7 +721,7 @@ describe('Ô lọc Trạng thái', () => {
 
   Chạy (trong `$HOME/ppf`, sau khi chép `src`): `npx vitest run -t "Ô lọc Trạng thái"` → FAIL (không tìm thấy nhãn).
 
-- [ ] **Step 4: Cài đặt `FilterBar`** — `MISSING_KEYS` thêm `'sale_status'`; thêm ô ngay sau ô series:
+- [x] **Step 4: Cài đặt `FilterBar`** — `MISSING_KEYS` thêm `'sale_status'`; thêm ô ngay sau ô series:
 
 ```tsx
       <select className="fsel" aria-label="Lọc theo trạng thái"
@@ -735,11 +735,11 @@ describe('Ô lọc Trạng thái', () => {
 
   Sửa chú thích đầu file "Bốn ô lọc" → "Năm ô lọc". `filterbar.css`: `repeat(5, minmax(0, 1fr))` → `repeat(6, minmax(0, 1fr))` và thêm chú thích: "Sáu ô: chia hết cho 3 và 2, nên ở hai breakpoint hẹp không còn hàng dở."
 
-- [ ] **Step 5: Sửa test nguồn** — `tests/test_giao_dien.py` trong `test_luoi_hang_tieu_de_khong_de_lai_lo_hong`: regex `repeat\(5,` → `repeat\(6,`, thông điệp "năm cột" → "sáu cột".
+- [x] **Step 5: Sửa test nguồn** — `tests/test_giao_dien.py` trong `test_luoi_hang_tieu_de_khong_de_lai_lo_hong`: regex `repeat\(5,` → `repeat\(6,`, thông điệp "năm cột" → "sáu cột".
 
-- [ ] **Step 6: Chạy** — `npx tsc -b --pretty false && npx vitest run` (trong `$HOME/ppf`) và `python3 -m unittest tests.test_giao_dien` → PASS. Test cũ nào đếm số ô lọc thì sửa con số cho khớp 6.
+- [x] **Step 6: Chạy** — `npx tsc -b --pretty false && npx vitest run` (trong `$HOME/ppf`) và `python3 -m unittest tests.test_giao_dien` → PASS. Test cũ nào đếm số ô lọc thì sửa con số cho khớp 6.
 
-- [ ] **Step 7: Commit** — mọi sửa làm trong `frontend/src` của repo, chép sang `$HOME/ppf` chỉ để chạy test; commit `"Thanh lọc thêm ô Trạng thái, lưới sáu cột"`.
+- [x] **Step 7: Commit** — mọi sửa làm trong `frontend/src` của repo, chép sang `$HOME/ppf` chỉ để chạy test; commit `"Thanh lọc thêm ô Trạng thái, lưới sáu cột"`.
 
 ---
 
@@ -761,7 +761,7 @@ describe('Ô lọc Trạng thái', () => {
   export function StatusChart(p: { rows: StatusSlice[]; onPick: (f: SearchFilters) => void }): JSX.Element
   ```
 
-- [ ] **Step 1: Test đỏ (hàm thuần)** — `frontend/src/test/trang-thai.test.ts`:
+- [x] **Step 1: Test đỏ (hàm thuần)** — `frontend/src/test/trang-thai.test.ts`:
 
 ```ts
 import { describe, expect, it } from 'vitest'
@@ -798,7 +798,7 @@ describe('bộ lọc khi bấm', () => {
 
   `npx vitest run src/test/trang-thai.test.ts` → FAIL (module không tồn tại).
 
-- [ ] **Step 2: `statusChart.ts`**
+- [x] **Step 2: `statusChart.ts`**
 
 ```ts
 /** Phần logic thuần của biểu đồ Trạng thái — tách khỏi JSX để test trực tiếp. */
@@ -853,7 +853,7 @@ export function locCua(status: string | null): SearchFilters {
 }
 ```
 
-- [ ] **Step 3: `StatusChart.tsx`**
+- [x] **Step 3: `StatusChart.tsx`**
 
 ```tsx
 /** Biểu đồ Trạng thái tồn kho: một thanh 100% (tổng hợp) + bảng dòng (chi tiết).
@@ -943,7 +943,7 @@ export function StatusChart({ rows, onPick }: {
 }
 ```
 
-- [ ] **Step 4: CSS** — cuối `overview.css` (trước media query hẹp), dùng token mực/ viền đang có của file (đọc đầu file để dùng đúng tên biến; ví dụ `--ink-2`, `--line`):
+- [x] **Step 4: CSS** — cuối `overview.css` (trước media query hẹp), dùng token mực/ viền đang có của file (đọc đầu file để dùng đúng tên biến; ví dụ `--ink-2`, `--line`):
 
 ```css
 /* Biểu đồ Trạng thái: rộng hết hàng. Một tông cho mọi đoạn — trạng thái
@@ -978,9 +978,9 @@ export function StatusChart({ rows, onPick }: {
 
   Trong media query hẹp đã có: `.stc__row { grid-template-columns: 18px minmax(0, 1fr) 64px 64px 36px; } .stc__mini { display: none; }`.
 
-- [ ] **Step 5: Chạy** — `npx tsc -b --pretty false && npx vitest run src/test/trang-thai.test.ts` → PASS.
+- [x] **Step 5: Chạy** — `npx tsc -b --pretty false && npx vitest run src/test/trang-thai.test.ts` → PASS.
 
-- [ ] **Step 6: Commit** — `"Component biểu đồ Trạng thái tồn kho (icon, không màu)"`.
+- [x] **Step 6: Commit** — `"Component biểu đồ Trạng thái tồn kho (icon, không màu)"`.
 
 ---
 
@@ -996,7 +996,7 @@ export function StatusChart({ rows, onPick }: {
 - Consumes: `StatusChart`, `locCua` (Task 6); `SearchFilters.stock` (Task 5).
 - Produces: `export interface StockPreset { filters: SearchFilters; n: number }` (trong `StockPanel.tsx`).
 
-- [ ] **Step 1: Test đỏ** — thêm vào `app.test.tsx`:
+- [x] **Step 1: Test đỏ** — thêm vào `app.test.tsx`:
 
 ```tsx
 describe('Biểu đồ Trạng thái tồn kho', () => {
@@ -1052,7 +1052,7 @@ describe('Biểu đồ Trạng thái tồn kho', () => {
 
   Ghi chú: fixture `facets.sale_status` phải có `TỒN CHẾT` (đã có từ Task 5) để ô chọn hiện đúng giá trị. Chạy → FAIL (không có list "Trạng thái tồn kho").
 
-- [ ] **Step 2: `OverviewPanel`** — thêm prop và render ngay trước `btile--strip`:
+- [x] **Step 2: `OverviewPanel`** — thêm prop và render ngay trước `btile--strip`:
 
 ```tsx
 export function OverviewPanel({ onOpenIssue, onStatus }: {
@@ -1067,7 +1067,7 @@ export function OverviewPanel({ onOpenIssue, onStatus }: {
 
   (import `StatusChart` từ `./StatusChart`, `SearchFilters` từ `@/services/types`.)
 
-- [ ] **Step 3: `StockPanel`** — thêm:
+- [x] **Step 3: `StockPanel`** — thêm:
 
 ```tsx
 import { X } from '@phosphor-icons/react'
@@ -1119,7 +1119,7 @@ export function StockPanel({ onOpen, preset }: {
 .stk__chip:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
 ```
 
-- [ ] **Step 4: `App.tsx`**:
+- [x] **Step 4: `App.tsx`**:
 
 ```tsx
 import { StockPanel, type StockPreset } from '@/features/stock/StockPanel'
@@ -1136,9 +1136,9 @@ import type { SearchFilters } from '@/services/types'
       node: <StockPanel onOpen={setOpenSku} preset={stockPreset} /> },
 ```
 
-- [ ] **Step 5: Chạy** — `npx tsc -b --pretty false && npx vitest run` → PASS toàn bộ.
+- [x] **Step 5: Chạy** — `npx tsc -b --pretty false && npx vitest run` → PASS toàn bộ.
 
-- [ ] **Step 6: Commit** — `"Tổng quan: biểu đồ Trạng thái, bấm sang Tồn kho đã lọc"`.
+- [x] **Step 6: Commit** — `"Tổng quan: biểu đồ Trạng thái, bấm sang Tồn kho đã lọc"`.
 
 ---
 
@@ -1148,7 +1148,7 @@ import type { SearchFilters } from '@/services/types'
 - Modify: `README.md`
 - Modify: `web/index.html`, `web/assets/*` (build)
 
-- [ ] **Step 1: README** — sửa đúng các chỗ sau (grep trước khi sửa):
+- [x] **Step 1: README** — sửa đúng các chỗ sau (grep trước khi sửa):
   - Mục Tồn kho (`Nguồn: ba cột …`): → "Nguồn: ba cột `Miền Nam`, `Miền Bắc`, `Tổng tồn kho` (BR–BT) … Tên cũ `Tổng` vẫn được nhận." Nhãn `Tổng` trong câu Empty/khung giữ nguyên nếu là chữ trên giao diện.
   - Thêm đoạn con **Biểu đồ Trạng thái tồn kho** vào mục Tổng quan: dữ liệu (chỉ tồn > 0, sắp theo giá trị, khớp tile tổng), icon thay màu (bảng tám icon + dấu hỏi + gạch ngang), bấm → Tồn kho, xoá từ khoá/bộ lọc cũ, chip `Tổng tồn > 0`.
   - Mục thanh lọc: năm → sáu ô, thêm ô Trạng thái; sơ đồ 3 cột/2 cột vẽ lại cho 6 ô (không còn hàng dở).
@@ -1157,9 +1157,9 @@ import type { SearchFilters } from '@/services/types'
   - Mục Xuất file: sơ đồ bảng chọn nhắc "chín nhóm" → "mười một nhóm".
   - Bảng số test: cập nhật theo `python3 -m unittest discover -s tests` từng file và tổng Vitest.
 
-- [ ] **Step 2: Toàn bộ test** — `python3 -m unittest discover -s tests`, `npx tsc -b --pretty false`, `npx vitest run` → PASS. Kiểm `diff -rq frontend/src "$HOME/ppf/src"` rỗng.
+- [x] **Step 2: Toàn bộ test** — `python3 -m unittest discover -s tests`, `npx tsc -b --pretty false`, `npx vitest run` → PASS. Kiểm `diff -rq frontend/src "$HOME/ppf/src"` rỗng.
 
-- [ ] **Step 3: Kiểm dữ liệu thật trên bản sao** — lặp lại Task 2 Step 6 trên bản sao mới, rồi:
+- [x] **Step 3: Kiểm dữ liệu thật trên bản sao** — lặp lại Task 2 Step 6 trên bản sao mới, rồi:
 
 ```python
 from app import overview, stock
@@ -1170,9 +1170,9 @@ print(stock.list_stock(conn, filters={"status": "TỒN CHẾT", "stock": "pos"})
 
   Kỳ vọng: 5 dòng (DƯ, TỒN CHẾT, CHẬM, ỔN, SẮP HẾT), tổng 570 SKU ≈ 11,92 tỷ, hai tổng bằng nhau, lọc TỒN CHẾT ra 287. Bản sao và `.bak` của nó chuyển vào `to_delete/` sau khi kiểm.
 
-- [ ] **Step 4: Build** — `cd "$HOME/ppf" && rm -rf "$HOME/web" && npm run build`; chép `index.html` + asset mới vào `web/`, asset cũ `mv -n` vào `to_delete/productplanner-web-asset-cu/`; `md5sum` hai bên khớp.
+- [x] **Step 4: Build** — `cd "$HOME/ppf" && rm -rf "$HOME/web" && npm run build`; chép `index.html` + asset mới vào `web/`, asset cũ `mv -n` vào `to_delete/productplanner-web-asset-cu/`; `md5sum` hai bên khớp.
 
-- [ ] **Step 5: Commit** — `"README + build: 75 cột, DB v4, biểu đồ Trạng thái"`; dọn khoá `.git`.
+- [x] **Step 5: Commit** — `"README + build: 75 cột, DB v4, biểu đồ Trạng thái"`; dọn khoá `.git`.
 
 ---
 
