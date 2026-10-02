@@ -78,6 +78,11 @@ def _so_luong(v):
 _DAU_NHOM = re.compile(r"^(TU|PHAN|HANG MUC|NHOM|KHU|TANG|PHONG)\b|^([IVX]+|[A-Z])[.)]\s")
 
 
+def dau_nhom(ten):
+    """Mở đầu như tiêu đề nhóm (Tủ/Phần/Hạng mục/…/số La Mã) — khác "chỉ viết hoa"."""
+    return bool(_DAU_NHOM.search(_phang(ten)))
+
+
 def _la_nhom(ten, ma, sl):
     """Tiêu đề nhóm giữa BOM ("TỦ ĐIỆN MSB", "II. TỦ PHÂN PHỐI").
 
@@ -91,7 +96,8 @@ def _la_nhom(ten, ma, sl):
     return (bool(chu) and all(c.isupper() for c in chu)) or bool(_DAU_NHOM.search(_phang(ten)))
 
 
-def _tim_cot(rows):
+def _tieu_de(rows):
+    """Hàng tiêu đề trong 15 hàng đầu → ({cột: chỉ số}, hàng dữ liệu đầu), hoặc None."""
     for i, r in enumerate(rows[:15]):
         m = {}
         for j, v in enumerate(r):
@@ -104,6 +110,13 @@ def _tim_cot(rows):
                     break
         if "ten" in m and len(m) >= 2:
             return m, i + 1
+    return None
+
+
+def _tim_cot(rows):
+    td = _tieu_de(rows)
+    if td:
+        return td
     dem = {}
     for r in rows:
         for j, v in enumerate(r):
@@ -144,24 +157,43 @@ def doc_bang(path):
     return _tu_hang(rows)
 
 
+#: Đơn vị tính hay gặp (đã bỏ dấu, viết hoa) — ô dán chỉ chứa một từ này là ĐVT.
+_DVT = {"CAI", "BO", "CHIEC", "M", "MET", "CUON", "HOP", "PCS", "PC", "SET", "EA", "CAY", "TAM",
+        "THANH", "CON", "QUA", "DAY", "TU", "UNIT", "UNITS"}
+_STT = re.compile(r"\d{1,4}([.,]\d{1,3})?|[IVXivx]{1,5}|[A-Za-z]")
+
+
 def doc_chu(text):
+    """Chữ dán (thường copy từ Excel: cột cách nhau bằng tab).
+
+    Có hàng tiêu đề → đọc theo tiêu đề như file. Không có → ô đầu là STT thì bỏ;
+    ô chỉ là đơn vị tính → ĐVT; ô số cuối → SL; còn lại theo thứ tự tên · mã · hãng.
+    """
+    rows = [[c.strip() for c in d.split("\t")] for d in (text or "").splitlines() if d.strip()]
+    if any(len(r) > 1 for r in rows) and _tieu_de(rows):
+        return _tu_hang(rows)
     out = []
-    for dong in (text or "").splitlines():
-        if not dong.strip():
-            continue
-        o = [c.strip() for c in dong.split("\t")]
-        ten = _chu(o[0])
+    for o in rows:
+        if len(o) > 1 and _STT.fullmatch(o[0]):
+            o = o[1:]
+        dvt = ""
+        for i in range(1, len(o)):
+            if _phang(o[i]) in _DVT:
+                dvt = o.pop(i)
+                break
+        sl = None
+        for i in range(len(o) - 1, 0, -1):
+            if re.fullmatch(r"[\d.,]+(\s*\S+)?", o[i] or ""):
+                sl = _so_luong(o[i])
+                if sl is not None:
+                    o.pop(i)
+                    break
+        ten = _chu(o[0]) if o else ""
         if not ten:
             continue
-        sl = None
-        if len(o) > 1:
-            for c in reversed(o[1:]):
-                sl = _so_luong(c) if re.fullmatch(r"[\d.,]+(\s*\S+)?", c or "") else None
-                if sl is not None:
-                    break
-        ma = _chu(o[1]) if len(o) > 2 else ""
-        hang = _chu(o[2]) if len(o) > 3 else ""
-        out.append(DongVao(stt=len(out) + 1, ten=ten, ma=ma, hang=hang, sl=sl or 1,
+        ma = _chu(o[1]) if len(o) > 1 else ""
+        hang = _chu(o[2]) if len(o) > 2 else ""
+        out.append(DongVao(stt=len(out) + 1, ten=ten, ma=ma, hang=hang, dvt=dvt, sl=sl or 1,
                            co_sl=sl is not None, nhom=_la_nhom(ten, ma, sl)))
     return out
 

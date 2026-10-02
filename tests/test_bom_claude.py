@@ -87,7 +87,7 @@ class TestChay(ClaudeCase):
             self.assertIn(co, a)
         for co, gt in (("--tools", "Read"), ("--permission-mode", "dontAsk"), ("--permission-prompts", "none"),
                        ("--model", "sonnet"), ("--effort", "medium"), ("--output-format", "json"),
-                       ("--allowedTools", "Read,mcp__pp__*")):
+                       ("--allowedTools", "Read(./**),mcp__pp__*")):
             self.assertEqual(a[a.index(co) + 1], gt, co)
         self.assertNotIn("--bare", a)
         self.assertNotIn("dữ liệu dài", " ".join(a))           # dữ liệu đi stdin, không lên dòng lệnh

@@ -256,12 +256,37 @@ def lich_su(conn, n=10):
     return [dict(r) for r in conn.execute("SELECT * FROM bom.runs ORDER BY id DESC LIMIT ?", (n,))]
 
 
+def _luong_tu_long(rx):
+    """Có nhóm bị lặp mà bên trong cũng có phép lặp — `(\\w+)+`, `(a*)*`: dạng gây
+    quay lui hàm mũ (ReDoS) làm treo luồng bốc BOM."""
+    mo, i = [], 0
+    while i < len(rx):
+        c = rx[i]
+        if c == "\\":
+            i += 2
+            continue
+        if c == "[":
+            j = rx.find("]", i + 2)
+            i = j + 1 if j > 0 else len(rx)
+            continue
+        if c == "(":
+            mo.append(i)
+        elif c == ")" and mo:
+            s = mo.pop()
+            if i + 1 < len(rx) and rx[i + 1] in "+*{":
+                if re.search(r"[+*{]", re.sub(r"\\.", "", rx[s + 1:i])):
+                    return True
+        i += 1
+    return False
+
+
 def kiem_regex(khoa):
-    """Regex của bài `giai_ma` dùng được không: biên dịch được, ≤ 200 ký tự."""
+    """Regex của bài `giai_ma` dùng được không: biên dịch được, ≤ 200 ký tự, không
+    lặp lồng lặp (chạy trên ≤ 60 ký tự đầu của mã gốc)."""
     if not isinstance(khoa, str) or len(khoa) > 200:
         return False
     try:
         re.compile(khoa)
     except re.error:
         return False
-    return True
+    return not _luong_tu_long(khoa)

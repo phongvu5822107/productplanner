@@ -12,6 +12,7 @@ import json
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from . import doc
 
 # Loại thiết bị đóng cắt khớp theo cực/In/kA; thiết bị phụ ở `_phu`.
 DONG_CAT = {"MCCB", "MCB", "RCBO", "RCCB", "ELCB", "ACB", "Contactor"}
@@ -126,13 +127,37 @@ class BaiHoc:
         return bh
 
 
+#: Kiểu giá trị hợp lệ của từng thông số trong bài học (`mac_dinh`, `giai_ma`).
+_KIEU_TS = {"a": "so", "ka": "so", "ma": "so", "v": "so", "kvar": "so", "khung": "so", "ty_so": "so",
+            "cap": "so", "vi_tri": "so", "cuc": "chu", "tiep": "chu", "cong": "chu", "loai": "chu",
+            "khung_hang": "ds_so"}
+
+
+def gia_tri_hop_le(ts, v):
+    """Giá trị `v` dùng được cho thông số `ts` không — bài học sai kiểu bị loại từ lúc đề xuất."""
+    k = _KIEU_TS.get(ts)
+    la_so = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool) and x > 0   # noqa: E731
+    if k == "so":
+        return la_so(v)
+    if k == "chu":
+        return isinstance(v, str) and v.strip() != ""
+    if k == "ds_so":
+        vs = v if isinstance(v, list) else [v]
+        return bool(vs) and all(la_so(x) for x in vs)
+    return False
+
+
 def _giai(v, m):
-    """Giá trị bài `giai_ma`: "$1" = nhóm bắt 1 (số → int); khung_hang luôn là list."""
+    """Giá trị bài `giai_ma`: "$1" = nhóm bắt 1 (số → int); khung_hang luôn là list.
+    "$x", "$9" khi regex không có nhóm đó → bỏ qua thông số, không ném."""
     out = {}
     for k, x in (v or {}).items():
         if isinstance(x, str) and x.startswith("$"):
-            g = m.group(int(x[1:])) if m.re.groups >= int(x[1:]) else None
+            n = int(x[1:]) if x[1:].isdigit() else 0
+            g = m.group(n) if 1 <= n <= m.re.groups else None
             x = int(g) if g and g.isdigit() else g
+            if x is None:
+                continue
         if k == "khung_hang" and x is not None and not isinstance(x, list):
             x = [x]
         out[k] = x
@@ -148,14 +173,15 @@ def tach(ten, ma, bh):
             r["loai"] = loai
             break
     for rx, v in bh.giai_ma:
-        m = rx.search(chuan(ma)[:200])
+        m = rx.search(chuan(ma)[:60])
         if m:
             for k, x in _giai(v, m).items():
                 if k == "loai" and "loai" in r:
                     continue
                 r.setdefault(k, x)
     m = (re.search(r"\b([1-4])P(\s*\+\s*N)?\b", d) or re.search(r"\b([1-4])P(\s*\+\s*N)?\b", t)
-         or re.search(r"\b([1-4])\s*CỰC\b()", d))
+         or re.search(r"\b([1-4])\s*(?:CỰC|PHA|POLES?)\b()", d)
+         or re.search(r"\b([1-4])\s*(?:CỰC|PHA|POLES?)\b()", t))
     if m:
         r["cuc"] = m.group(1) + "P" + ("+N" if m.group(2) else "")
     for src in (d, t):
@@ -189,10 +215,12 @@ def tach(ten, ma, bh):
         r["loai"] = "RCBO" if "ka" in r else "RCCB"
     r["_t"] = t
     r["_gia_dinh"] = []
+    r["_md"] = set()
     for khoa, v in bh.mac_dinh.items():
         loai, _, ts = khoa.partition(".")
         if r.get("loai") == loai and ts and ts not in r:
             r[ts] = v
+            r["_md"].add(ts)
             r["_gia_dinh"].append(f"{_TEN_TS.get(ts, ts)} không ghi → {v if ts != 'v' else f'AC{v:g}V'}"
                                   if isinstance(v, (int, float)) else f"{_TEN_TS.get(ts, ts)} không ghi → {v}")
     return r
@@ -228,7 +256,11 @@ def _dong_cat(r, dm, sl):
         if r.get("v"):
             ung = [p for p in ung if not p.v or p.v == r["v"]]
         if r.get("tiep"):
-            ung = [p for p in ung if p.tiep == r["tiep"]] or ung
+            co = [p for p in ung if p.tiep == r["tiep"]]
+            if ung and not co:
+                ghi.append(f"không có tiếp điểm phụ {r['tiep']} → lấy loại khác")
+                gd = True
+            ung = co or ung
     elif r.get("a"):
         dung = [p for p in ung if p.a == r["a"]]
         if loai in ("MCCB", "ELCB"):
@@ -353,45 +385,81 @@ def _phu(r, dm, sl):
     return (("Khớp – cần kiểm" if ghi else "Khớp") if ds else "Không có mã"), ds, ghi
 
 
+def _lech(r, p):
+    """Thông số dòng BOM ghi (không tính giá trị mặc định) mà mã `p` không đáp ứng."""
+    md, out = r.get("_md", set()), []
+    if r.get("a") and "a" not in md and p.a and p.a != r["a"]:
+        dai = _dai(p)
+        if not (dai and dai[0] <= r["a"] <= dai[1]):
+            out.append(f"{r['a']:g}A")
+    if r.get("cuc") and "cuc" not in md and p.cuc and p.cuc != r["cuc"]:
+        out.append(r["cuc"])
+    if r.get("ka") and "ka" not in md and p.ka and p.ka < r["ka"]:
+        out.append(f"{r['ka']:g}kA")
+    return out
+
+
+def _khop_dong(d, dm, bh, tren):
+    """→ (KetQua, MCCB dòng trên mới)."""
+    if d.nhom and not doc.dau_nhom(d.ten) and tach(d.ten, d.ma, bh).get("loai"):
+        d.nhom = False          # viết hoa, không SL nhưng là thiết bị ("ĐÈN BÁO PHA")
+    if d.nhom:
+        return KetQua(stt=d.stt, trang_thai="Nhóm", muc="chac"), tren
+    r = tach(d.ten, d.ma, bh)
+    r["_ma_goc"] = d.ma
+    nho = bh.ghi_nho.get(chuan(d.ma) if d.ma else chuan(d.ten))
+    p_nho = dm.theo_id(nho) if nho else None
+    if p_nho:
+        # Bài nhớ theo MÃ gốc không biết dòng định mức ghi ở cột tên: lệch thì để kiểm.
+        lech = _lech(r, p_nho) if d.ma else []
+        ghi = ["theo bài học ghi nhớ"]
+        if lech:
+            ghi.append(f"bài học ghi nhớ theo mã gốc trỏ {p_nho.model}, nhưng dòng ghi {', '.join(lech)}")
+        k = KetQua(stt=d.stt, sku_id=nho, trang_thai="Khớp – bài học", muc="kiem" if lech else "chac",
+                   ghi_chu=ghi, nguon="bai_hoc")
+        if r.get("loai") == "MCCB":
+            tren = {"khung": p_nho.khung, "khung_hang": r.get("khung_hang")}
+        return k, tren
+    loai, sl = r.get("loai"), d.sl
+    if loai is None:
+        return KetQua(stt=d.stt, trang_thai="Không nhận ra loại", muc="khong"), tren
+    if loai == "Shunt trip":
+        tt, ung, ghi = _cuon_cat(r, dm, sl, tren)
+        gd = True
+    elif loai in PHU:
+        tt, ung, ghi = _phu(r, dm, sl)
+        gd = bool(ghi)
+    elif loai in DONG_CAT:
+        tt, ung, ghi, gd = _dong_cat(r, dm, sl)
+        if loai != "Contactor":
+            # Thiếu số cực / dòng định mức là chọn theo giá — không bao giờ "chắc".
+            for ts, ten_ts in (("cuc", "số cực"), ("a", "dòng định mức")):
+                if not r.get(ts):
+                    ghi.append(f"{ten_ts} không ghi")
+                    gd = True
+    else:
+        tt, ung, ghi, gd = "Không có mã", [], [f"chưa có luật cho loại {loai}"], True
+    ghi = r["_gia_dinh"] + ghi
+    gd = gd or bool(r["_gia_dinh"])
+    b = ung[0] if ung else None
+    if loai == "MCCB":
+        tren = {"khung": b.khung, "khung_hang": r.get("khung_hang")} if b else None
+    muc = "khong" if b is None else ("kiem" if gd else "chac")
+    return KetQua(stt=d.stt, sku_id=b.sku_id if b else None, trang_thai=tt, muc=muc,
+                  ghi_chu=ghi, phuong_an=[p.sku_id for p in ung[1:3]]), tren
+
+
 def khop_bom(dong, dm, bh):
-    """Khớp cả BOM theo thứ tự (cuộn cắt cần biết MCCB ở dòng trên)."""
+    """Khớp cả BOM theo thứ tự (cuộn cắt cần biết MCCB ở dòng trên). Một dòng lỗi
+    (bài học hỏng đã lỡ duyệt) chỉ làm hỏng dòng đó, không làm hỏng cả lần chạy."""
     kq, tren = [], None
     for d in dong:
-        if d.nhom:
-            kq.append(KetQua(stt=d.stt, trang_thai="Nhóm", muc="chac"))
-            continue
-        r = tach(d.ten, d.ma, bh)
-        r["_ma_goc"] = d.ma
-        nho = bh.ghi_nho.get(chuan(d.ma) if d.ma else chuan(d.ten))
-        if nho and dm.theo_id(nho):
-            k = KetQua(stt=d.stt, sku_id=nho, trang_thai="Khớp – bài học", muc="chac",
-                       ghi_chu=["theo bài học ghi nhớ"], nguon="bai_hoc")
-            if r.get("loai") == "MCCB":
-                tren = {"khung": dm.theo_id(nho).khung, "khung_hang": r.get("khung_hang")}
-            kq.append(k)
-            continue
-        loai, sl = r.get("loai"), d.sl
-        if loai is None:
-            kq.append(KetQua(stt=d.stt, trang_thai="Không nhận ra loại", muc="khong"))
-            continue
-        if loai == "Shunt trip":
-            tt, ung, ghi = _cuon_cat(r, dm, sl, tren)
-            gd = True
-        elif loai in PHU:
-            tt, ung, ghi = _phu(r, dm, sl)
-            gd = bool(ghi)
-        elif loai in DONG_CAT:
-            tt, ung, ghi, gd = _dong_cat(r, dm, sl)
-        else:
-            tt, ung, ghi, gd = "Không có mã", [], [f"chưa có luật cho loại {loai}"], True
-        ghi = r["_gia_dinh"] + ghi
-        gd = gd or bool(r["_gia_dinh"])
-        b = ung[0] if ung else None
-        if loai == "MCCB":
-            tren = {"khung": b.khung, "khung_hang": r.get("khung_hang")} if b else None
-        muc = "khong" if b is None else ("kiem" if gd else "chac")
-        kq.append(KetQua(stt=d.stt, sku_id=b.sku_id if b else None, trang_thai=tt, muc=muc,
-                         ghi_chu=ghi, phuong_an=[p.sku_id for p in ung[1:3]]))
+        try:
+            k, tren = _khop_dong(d, dm, bh, tren)
+        except Exception as exc:                              # noqa: BLE001
+            k = KetQua(stt=d.stt, trang_thai="Lỗi khi khớp", muc="khong",
+                       ghi_chu=[f"lỗi khi khớp: {type(exc).__name__}: {exc} — kiểm bài học đã duyệt"])
+        kq.append(k)
     return kq
 
 

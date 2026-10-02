@@ -26,8 +26,12 @@ def slug(ten_dau_vao):
     return s[:40].strip("-") or "bom"
 
 
-def _o(ws, r, c, v, **kw):
+def _o(ws, r, c, v, cong_thuc=False, **kw):
+    """Ghi một ô. Chữ mở đầu "=" (của khách, của Claude) giữ là CHỮ — openpyxl sẽ
+    coi nó là công thức, và một công thức lạ đặt cạnh cột giá đại lý là lỗ rò."""
     o = ws.cell(r, c, v)
+    if isinstance(v, str) and v.startswith("=") and not cong_thuc:
+        o.data_type = "s"
     if isinstance(v, (int, float)) and not isinstance(v, bool) and c > 6:
         o.number_format = "#,##0"
     for k, x in kw.items():
@@ -50,7 +54,7 @@ def _hang(ws, r, stt, d, k, sl, dm, script_sku):
            f"=F{r}*R{r}" if p and p.gia is not None else None,
            " / ".join(dm.theo_id(i).model for i in k.phuong_an if dm.theo_id(i)) or None]
     for c, v in enumerate(gia, 1):
-        _o(ws, r, c, v)
+        _o(ws, r, c, v, cong_thuc=c == 20)
     ws.cell(r, 11).fill = PatternFill("solid", fgColor=_MAU_MUC.get(k.muc, "FFFFFF"))
     if k.nguon in ("claude_sua", "claude_them"):
         ws.cell(r, 10).fill = PatternFill("solid", fgColor=_MAU_CLAUDE)
@@ -77,8 +81,8 @@ def ghi(dong, kq, them, kq_script, dm, tom_tat, ten_dau_vao, hom_nay):
         r = 2
         for d, k in zip(dong, kq):
             if d.nhom:
-                ws.cell(r, 1, d.stt)
-                ws.cell(r, 2, d.ten).font = Font(bold=True)
+                _o(ws, r, 1, d.stt)
+                _o(ws, r, 2, d.ten, font=Font(bold=True))
                 r += 1
                 continue
             _hang(ws, r, d.stt, d, k, d.sl, dm, script.get(d.stt))
@@ -88,14 +92,14 @@ def ghi(dong, kq, them, kq_script, dm, tom_tat, ten_dau_vao, hom_nay):
                 r += 1
         r += 1
         ws.cell(r, 2, "Tổng tiền (giá List)").font = Font(bold=True)
-        _o(ws, r, 20, f"=SUM(T2:T{r - 2})", font=Font(bold=True))
+        _o(ws, r, 20, f"=SUM(T2:T{r - 2})", cong_thuc=True, font=Font(bold=True))
         ws.freeze_panes = "C2"
         tt = wb.create_sheet("Tóm tắt")
         tt.column_dimensions["A"].width = 26
         tt.column_dimensions["B"].width = 80
         for i, (a, b) in enumerate(tom_tat.items(), 1):
-            tt.cell(i, 1, a).font = Font(bold=True)
-            tt.cell(i, 2, b).alignment = Alignment(wrap_text=True, vertical="top")
+            _o(tt, i, 1, a, font=Font(bold=True))
+            _o(tt, i, 2, b, alignment=Alignment(wrap_text=True, vertical="top"))
         wb.save(duong_dan)
     except Exception:
         duong_dan.unlink(missing_ok=True)

@@ -1536,7 +1536,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**712 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, khung BOM, và quét mã nguồn (test BOM trên dữ liệu thật ngoài git tự bỏ qua khi máy không có dữ liệu đó):
+**734 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, khung BOM, và quét mã nguồn (test BOM trên dữ liệu thật ngoài git tự bỏ qua khi máy không có dữ liệu đó):
 
 ```
 python -m unittest discover -s tests
@@ -1569,14 +1569,15 @@ python -m unittest discover -s tests
 | `test_todo.py` | 42 | `todo.db`: nối lại được, file hỏng không ném; tạo/sửa/xoá việc, kiểm tra tên và ngày (chỉ năm 2000–2099), chống ghi đè theo `updated_at`; nhật ký (xoá việc xoá cả nhật ký và mã, `touched_at` khác `updated_at`); `classify` ở các biên; tóm tắt, sắp mặc định, lọc không dấu; gắn/gỡ mã (đã rời Excel, không còn trong DB); nhập `TodoList.txt` thật (BOM/CRLF, dòng sai mẫu, một giao dịch, không nhập lần hai, báo kết quả một lần) |
 | `test_tray.py` | 12 | Icon khay bằng pystray giả: menu hai mục, callback chạy ngoài luồng pystray (chống deadlock khi bấm Mở), `stop()` không bị đọc thành khay chết, lỗi/quá hạn/thiếu pystray thì không có khay, icon 64×64 |
 | `test_bom_kho.py` | 12 | `bom.db`: nối, bài học nạp sẵn, vòng đời đề xuất → chờ duyệt / tăng số lần / sửa bài cũ / bị bỏ, bật-tắt, lần chạy dở thành `failed` khi mở lại |
-| `test_bom_doc.py` | 10 | Đọc Excel/CSV/chữ dán: dò cột theo chữ không dấu, SL "1,478" / "10 cái", dòng nhóm, JSON từ Claude |
+| `test_bom_doc.py` | 13 | Đọc Excel/CSV/chữ dán (cột STT, ĐVT, hàng tiêu đề khi dán): dò cột theo chữ không dấu, SL "1,478" / "10 cái", dòng nhóm, JSON từ Claude |
 | `test_bom_khop.py` | 20 | Khớp mã trên danh mục mockup: loại, cực, dòng, kA, MCCB chỉnh dòng, ngang nhau → `kiem`, mặc định, giải mã, ghi nhớ, phụ kiện (cuộn cắt theo MCCB dòng trên, CT, tụ, đèn báo, SPD, đồng hồ) |
 | `test_bom_mcp.py` | 8 | Bộ công cụ tra cứu MCP chỉ-đọc qua stdio thật: `tim_ma`, `xem_ma`, `bai_hoc`, không ghi được DB |
 | `test_bom_cham.py` | 14 | Chọn dòng gửi, lời nhắn kèm ứng viên, kiểm câu trả lời (mã không có bị bỏ, đổi loại → `kiem`, dòng không chấm), chia lô 60, lô lỗi, Huỷ ném tiếp, điểm |
 | `test_bom_claude.py` | 13 | `claude -p` giả: bộ cờ, dữ liệu qua stdin, kiểm phiên bản/đăng nhập, sai khuôn, hết giờ, Huỷ giết cả cây tiến trình, dịch lỗi |
-| `test_bom_xuat.py` | 8 | Excel hai sheet, công thức thành tiền/tổng, dòng Claude thêm `3a`, tên file hợp lệ, không ghi đè |
+| `test_bom_xuat.py` | 9 | Excel hai sheet, công thức thành tiền/tổng, chữ mở đầu "=" giữ là chữ, dòng Claude thêm `3a`, tên file hợp lệ, không ghi đè |
 | `test_bom_api.py` | 22 | Một lần chạy đủ bước qua API: không cần Claude, có chấm, chấm toàn bộ có điểm, Claude lỗi vẫn ghi Excel, ảnh không có Claude báo lỗi, Huỷ không ghi file, đang chạy thì từ chối, kiểm đầu vào, route bài học/lịch sử, chặn qua Tailscale |
 | `test_bom_that.py` | 4 | Dữ liệu thật ngoài git (`data/bom_mau/`): BOM Chint 23/23, mốc testbaogia — tự bỏ qua khi thiếu |
+| `test_bom_review.py` | 18 | Các lỗi bắt được ở lần review cuối: số cực ghi "3 pha"/"4 poles", thiếu cực/dòng/tiếp điểm không được `chac`, thiết bị viết hoa không SL không thành dòng nhóm, bài học sai kiểu hoặc regex lặp lồng bị loại và không làm hỏng cả BOM, ghi nhớ theo mã gốc lệch thông số → `kiem`, Claude đổi loại khi script không có mã, điểm theo đúng spec |
 
 **355 test giao diện** chạy trên DOM giả lập (trong đó 22 test khung BOM, `bom.test.tsx`):
 
@@ -1676,7 +1677,7 @@ productplanner/
 ├── docs/
 │   ├── bugs/              ← lỗi đã gặp: nguyên nhân gốc, cách sửa, bài học
 │   └── superpowers/       ← specs/ (thiết kế) · plans/ (kế hoạch triển khai)
-└── tests/                 ← 712 test Python (BOM: danh mục mockup trong fixtures/bom/)
+└── tests/                 ← 734 test Python (BOM: danh mục mockup trong fixtures/bom/)
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build

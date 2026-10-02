@@ -133,7 +133,7 @@ def chay(prompt, *, thu_muc, khuon, loi_dan, mcp_cmd, model, effort, timeout, hu
         "-p", TIEU_DE, "--output-format", "json", "--json-schema", json.dumps(khuon, ensure_ascii=False),
         "--restricted", "--tools", "Read",
         "--strict-mcp-config", "--mcp-config", str(thu_muc / "mcp.json"),
-        "--allowedTools", "Read,mcp__pp__*",
+        "--allowedTools", "Read(./**),mcp__pp__*",
         "--permission-mode", "dontAsk", "--permission-prompts", "none",
         "--system-prompt-file", str(loi_dan),
         "--model", model, "--effort", effort, "--max-turns", str(MAX_TURNS),

@@ -86,6 +86,23 @@ class TestDocChu(unittest.TestCase):
         self.assertEqual((a.ten, a.ma, a.sl), ("MCCB 3P 160A 35kA", "NXM-250S/3300 160A", 159))
 
 
+    # Review #3: dán từ Excel thường kèm cột STT, ĐVT, hoặc cả hàng tiêu đề.
+    def test_doc_chu_bo_cot_stt_va_nhan_dvt(self):
+        (a,) = doc.doc_chu("1\tMCCB 3P 100A 25kA\tcái\t2")
+        self.assertEqual((a.ten, a.ma, a.dvt, a.sl), ("MCCB 3P 100A 25kA", "", "cái", 2))
+
+    def test_doc_chu_ten_dvt_sl(self):
+        (a,) = doc.doc_chu("MCB 1P 20A 6kA\tCái\t16")
+        self.assertEqual((a.ten, a.ma, a.dvt, a.sl), ("MCB 1P 20A 6kA", "", "Cái", 16))
+
+    def test_doc_chu_co_hang_tieu_de(self):
+        ds = doc.doc_chu("STT\tTên thiết bị\tMã hàng\tĐVT\tSố lượng\n"
+                         "1\tMCCB 3P 160A 35kA\tNXM-250S/3300 160A\tcái\t2\n"
+                         "2\tMCB 1P 20A 6kA\t\tcái\t16")
+        self.assertEqual([(d.ten, d.ma, d.dvt, d.sl) for d in ds],
+                         [("MCCB 3P 160A 35kA", "NXM-250S/3300 160A", "cái", 2),
+                          ("MCB 1P 20A 6kA", "", "cái", 16)])
+
 class TestTuJson(unittest.TestCase):
     def test_tu_json(self):
         a, b = doc.tu_json([{"ten": "MCB 1P 20A", "ma": "", "hang": "", "dvt": "Cái", "sl": 3},

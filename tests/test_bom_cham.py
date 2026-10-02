@@ -63,7 +63,8 @@ class TestApDung(ChamCase):
                                {"stt": 4, "ket_luan": "khong_co", "ly_do": "không bán công tơ"}]})
         k2 = kc.kq[1]
         self.assertEqual((k2.sku_id, k2.nguon, k2.ly_do), (moi, "claude_sua", "khách muốn cố định"))
-        self.assertEqual((kc.giu, kc.tong_cham), (1, 3))
+        # Điểm tính trên dòng script CÓ mã đã gửi (2, 3); dòng 4 (công tơ) không có mã.
+        self.assertEqual((kc.giu, kc.tong_cham), (1, 2))
 
     def test_ma_khong_co_bi_bo(self):
         cu = self.kq[1].sku_id
@@ -81,7 +82,8 @@ class TestApDung(ChamCase):
     def test_dong_khong_tra_loi(self):
         kc = self.ap({"dong": [{"stt": 2, "ket_luan": "giu", "ly_do": "ok"}]})
         self.assertIn("Claude không chấm", kc.kq[2].ghi_chu)
-        self.assertEqual(kc.tong_cham, 1)
+        # Dòng có mã không được trả lời vẫn nằm trong mẫu số (2 và 3) — bỏ qua không làm điểm đẹp lên.
+        self.assertEqual(kc.tong_cham, 2)
 
     def test_stt_la_bi_bo_qua(self):
         kc = self.ap({"dong": [{"stt": 1, "ket_luan": "doi", "sku_id": self.id_("MB1-63 1P C20"), "ly_do": "x"}]})

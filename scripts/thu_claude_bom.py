@@ -97,7 +97,7 @@ def mot_lan(claude, model, effort, restricted=True):
             cmd.append("--restricted")
         cmd += ["--tools", "Read",
                 "--strict-mcp-config", "--mcp-config", str(tmp / "mcp.json"),
-                "--allowedTools", "Read,mcp__pp__*",
+                "--allowedTools", "Read(./**),mcp__pp__*",
                 "--permission-mode", "dontAsk", "--permission-prompts", "none",
                 "--system-prompt-file", str(tmp / "loi_dan.md"),
                 "--model", model, "--effort", effort,
