@@ -70,7 +70,7 @@ _DN = {
     "CHUYỂN MẠCH VOLT": "Chuyển mạch vôn", "CHUYỂN MẠCH VÔN": "Chuyển mạch vôn",
     "CÔNG TƠ": "Công tơ",
 }
-_MD = {"Contactor.tiep": "1NO+1NC", "SPD.cuc": "3P+N", "Shunt trip.v": 220}
+_MD = {"Contactor.tiep": "1NO+1NC", "Contactor.v": 220, "SPD.cuc": "3P+N", "Shunt trip.v": 220}
 _GM = {  # Chint: catalogue NXM (bảng "Frame size code" của SHT), bảng giá NXC 2026
     r"^NXM-?(\d+)": {"loai": "MCCB", "khung_hang": "$1"},
     r"^NXBLE": {"loai": "RCBO"},

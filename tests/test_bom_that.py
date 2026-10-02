@@ -9,7 +9,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from app.bom import doc  # noqa: E402
+from app import db  # noqa: E402
+from app.bom import doc, kho, khop  # noqa: E402
+import csv, shutil, tempfile  # noqa: E402,E401
 
 MAU = ROOT / "data" / "bom_mau"
 
@@ -33,6 +35,32 @@ class TestDocThat(unittest.TestCase):
         ds = doc.doc_bang(MAU / "chint.csv")
         self.assertEqual(len(ds), 23)
         self.assertEqual(ds[19].sl, 1478)
+
+
+class TestKhopThat(unittest.TestCase):
+    """Danh mục thật (đọc chỉ-đọc) + bài học nạp sẵn trong bom.db tạm."""
+
+    def setUp(self):
+        can("data/productplanner.db")
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        src = db.DB_PATH
+        self.conn = db.sqlite3.connect(f"file:{src}?immutable=1", uri=True, check_same_thread=False)
+        self.conn.row_factory = db.sqlite3.Row
+        self.addCleanup(self.conn.close)
+        kho.attach(self.conn, self.tmp / "bom.db")
+        self.dm = khop.DanhMuc.tu_db(self.conn)
+        self.bh = khop.BaiHoc.tu_ds(kho.danh_sach(self.conn, "da_duyet"))
+
+    def test_chint_khop_23_tren_23(self):
+        can("data/bom_mau/chint.csv")
+        with open(MAU / "chint.csv", encoding="utf-8") as f:
+            dap = [r["dap_an"] for r in csv.DictReader(f)]
+        kq = khop.khop_bom(doc.doc_bang(MAU / "chint.csv"), self.dm, self.bh)
+        sai = [(i + 1, self.dm.theo_id(k.sku_id).model if k.sku_id else None, d)
+               for i, (k, d) in enumerate(zip(kq, dap))
+               if (self.dm.theo_id(k.sku_id).model if k.sku_id else None) != d]
+        self.assertEqual(sai, [])
 
 
 if __name__ == "__main__":

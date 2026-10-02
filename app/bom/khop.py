@@ -1,0 +1,346 @@
+"""Bộ khớp mã khung BOM: dòng BOM → mã Tengen, bằng luật + bài học đã duyệt.
+
+Thứ tự cho một dòng (spec mục *Bài học*):
+  1. bài `ghi_nho` trúng mã gốc/tên → xong, mức `chac`;
+  2. `dong_nghia` (loại) + `giai_ma` (thông số từ mã hãng khác) + đọc thông số từ chữ;
+  3. luật trong code (file này);
+  4. `mac_dinh` cho thông số BOM không ghi — mỗi lần áp là một giả định, mức `kiem`.
+
+Chỉ đề xuất mã Tengen còn trong danh mục (`brand='Tengen' AND is_present`).
+"""
+import json
+import re
+import unicodedata
+from dataclasses import dataclass, field
+
+# Loại thiết bị đóng cắt khớp theo cực/In/kA; thiết bị phụ ở `_phu`.
+DONG_CAT = {"MCCB", "MCB", "RCBO", "RCCB", "ELCB", "ACB", "Contactor"}
+PHU = {"Controller", "Capacitor", "CT", "Indicator", "SPD", "Ampe kế", "Vôn kế",
+       "Chuyển mạch vôn", "Công tơ"}
+_TEN_TS = {"tiep": "tiếp điểm phụ", "cuc": "số cực", "v": "điện áp", "ka": "dòng cắt",
+           "imax": "Imax", "cong": "đặc tính cắt", "a": "dòng định mức"}
+_VO_CUC = 9e12
+
+
+def so(s):
+    m = re.search(r"(\d+(?:[.,]\d+)?)", str(s) if s is not None else "")
+    return float(m.group(1).replace(",", ".")) if m else None
+
+
+def chuan(s):
+    """Khoá so khớp: NFC, chữ hoa, gộp khoảng trắng."""
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFC", str(s or ""))).strip().upper()
+
+
+def thong_so(specs):
+    out = {}
+    for kv in (specs or "").split("|"):
+        if ":" in kv:
+            k, v = kv.split(":", 1)
+            out[k.strip()] = v.strip()
+    return out
+
+
+@dataclass
+class SP:
+    sku_id: int
+    model: str
+    ten: str
+    loai: str
+    series: str
+    cuc: str
+    a: float
+    ka: float
+    ma: float
+    cong: str
+    dien: str
+    v: float
+    khung: float
+    tiep: str
+    ton_mb: float
+    ton_mn: float
+    ton: float
+    gia: float
+    gia_dl: float
+    s: dict
+
+
+class DanhMuc:
+    def __init__(self, ds):
+        self.ds = ds
+        self._id = {p.sku_id: p for p in ds}
+
+    @classmethod
+    def tu_db(cls, conn):
+        rows = conn.execute(
+            "SELECT sku_id, model, product_name, category, series, specs, stock_mb, stock_mn, "
+            "stock_total, list_price, price_dealer FROM main.products "
+            "WHERE brand = 'Tengen' AND is_present = 1 ORDER BY sku_id").fetchall()
+        ds = []
+        for r in rows:
+            s = thong_so(r["specs"])
+            ds.append(SP(
+                sku_id=r["sku_id"], model=r["model"], ten=r["product_name"] or r["model"],
+                loai=r["category"] or "", series=r["series"] or "",
+                cuc=s.get("Số cực", "").replace(" ", ""),
+                a=so(s.get("Dòng định mức In") or s.get("Dòng định mức Ie (AC3)")),
+                ka=so(s.get("Icu (400V)") or s.get("Icn") or s.get("Icu") or s.get("Inc")),
+                ma=so(s.get("Dòng rò IΔn") or s.get("Dòng rò")),
+                cong=s.get("Đặc tính cắt"), dien=s.get("Điện", "AC"),
+                v=so(s.get("Điện áp cuộn hút") or s.get("Điện áp")),
+                khung=so(s.get("Khung") or s.get("Frame")),
+                tiep=s.get("Tiếp điểm phụ", "").replace(" ", ""),
+                ton_mb=r["stock_mb"] or 0, ton_mn=r["stock_mn"] or 0, ton=r["stock_total"] or 0,
+                gia=r["list_price"], gia_dl=r["price_dealer"], s=s))
+        return cls(ds)
+
+    def theo_id(self, sku_id):
+        return self._id.get(sku_id)
+
+
+class BaiHoc:
+    """Bài học `da_duyet` đã dựng sẵn để tra nhanh."""
+
+    def __init__(self):
+        self.ghi_nho, self.dong_nghia, self.mac_dinh, self.giai_ma = {}, [], {}, []
+
+    @classmethod
+    def tu_ds(cls, lessons):
+        bh = cls()
+        for b in lessons:
+            if b.get("status", "da_duyet") != "da_duyet":
+                continue
+            k, v = b["kind"], b["gia_tri"]
+            if k == "ghi_nho":
+                bh.ghi_nho[chuan(b["khoa"])] = int(v)
+            elif k == "dong_nghia":
+                bh.dong_nghia.append((chuan(b["khoa"]), v))
+            elif k == "mac_dinh":
+                bh.mac_dinh[b["khoa"]] = v
+            elif k == "giai_ma":
+                try:
+                    bh.giai_ma.append((re.compile(b["khoa"], re.I), v))
+                except re.error:
+                    continue
+        bh.dong_nghia.sort(key=lambda x: -len(x[0]))       # cụm dài thắng: "ĐIỀU KHIỂN TỤ BÙ" > "TỤ BÙ"
+        return bh
+
+
+def _giai(v, m):
+    """Giá trị bài `giai_ma`: "$1" = nhóm bắt 1 (số → int); khung_hang luôn là list."""
+    out = {}
+    for k, x in (v or {}).items():
+        if isinstance(x, str) and x.startswith("$"):
+            g = m.group(int(x[1:])) if m.re.groups >= int(x[1:]) else None
+            x = int(g) if g and g.isdigit() else g
+        if k == "khung_hang" and x is not None and not isinstance(x, list):
+            x = [x]
+        out[k] = x
+    return out
+
+
+def tach(ten, ma, bh):
+    """Thông số của một dòng BOM. Lấy từ cột tên trước, thiếu mới lấy từ mã gốc."""
+    d, t = chuan(ten), chuan(f"{ten} {ma}")
+    r = {}
+    for cum, loai in bh.dong_nghia:
+        if re.search(rf"(?<!\w){re.escape(cum)}(?!\w)", t):
+            r["loai"] = loai
+            break
+    for rx, v in bh.giai_ma:
+        m = rx.search(chuan(ma)[:200])
+        if m:
+            for k, x in _giai(v, m).items():
+                if k == "loai" and "loai" in r:
+                    continue
+                r.setdefault(k, x)
+    m = (re.search(r"\b([1-4])P(\s*\+\s*N)?\b", d) or re.search(r"\b([1-4])P(\s*\+\s*N)?\b", t)
+         or re.search(r"\b([1-4])\s*CỰC\b()", d))
+    if m:
+        r["cuc"] = m.group(1) + "P" + ("+N" if m.group(2) else "")
+    for src in (d, t):
+        x = re.search(r"(\d+(?:[.,]\d+)?)\s*KA\b", src)
+        if x:
+            r["ka"] = so(x.group(1))
+            break
+    x = re.search(r"(?<![\dK.,/])(\d+(?:[.,]\d+)?)\s*A\b", d) or re.search(r"\b[BCD](\d+)A?\b", t)
+    if x:
+        r["a"] = so(x.group(1))
+    x = (re.search(r"(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\s*([BCD])\b", t)
+         or re.search(r"\b([BCD])\d+", t))
+    if x:
+        r["cong"] = x.group(1)
+    x = re.search(r"(\d+)\s*MA\b", t)
+    if x:
+        r["ma"] = so(x.group(1))
+    x = re.search(r"(\d+)\s*V(AC|DC)?\b", t)
+    if x:
+        r["v"] = so(x.group(1))
+    x = re.search(r"(\d)\s*NO\s*\+\s*(\d)\s*NC", t) or re.search(r"\b(\d)\s*(NO|NC)\b", t)
+    if x:
+        r["tiep"] = (f"{x.group(1)}NO+{x.group(2)}NC" if x.group(2).isdigit()
+                     else f"{x.group(1)}{x.group(2)}")
+    for k, rx, f in (("ty_so", r"(\d+)\s*/\s*5\s*A?\b", int), ("kvar", r"(\d+(?:[.,]\d+)?)\s*KVAR", so),
+                     ("cap", r"(\d+)\s*CẤP", int), ("vi_tri", r"(\d+)\s*VỊ TRÍ", int)):
+        x = re.search(rx, t)
+        if x:
+            r[k] = f(x.group(1))
+    if r.get("loai") == "RCBO/RCCB":                 # "chống giật": có dòng cắt mới là RCBO
+        r["loai"] = "RCBO" if "ka" in r else "RCCB"
+    r["_gia_dinh"] = []
+    for khoa, v in bh.mac_dinh.items():
+        loai, _, ts = khoa.partition(".")
+        if r.get("loai") == loai and ts and ts not in r:
+            r[ts] = v
+            r["_gia_dinh"].append(f"{_TEN_TS.get(ts, ts)} không ghi → {v if ts != 'v' else f'AC{v:g}V'}"
+                                  if isinstance(v, (int, float)) else f"{_TEN_TS.get(ts, ts)} không ghi → {v}")
+    return r
+
+
+@dataclass
+class KetQua:
+    stt: int
+    sku_id: int = None
+    trang_thai: str = ""
+    muc: str = "khong"
+    ghi_chu: list = field(default_factory=list)
+    phuong_an: list = field(default_factory=list)
+    nguon: str = "script"
+
+
+def _dai(p):
+    m = re.match(r"([\d.]+)\s*-\s*([\d.]+)", p.s.get("Dải chỉnh", ""))
+    return (float(m.group(1)), float(m.group(2))) if m else None
+
+
+def _dong_cat(r, dm, sl):
+    """→ (trạng thái, ứng viên đã xếp, ghi chú, có giả định?)"""
+    loai, ghi, gd = r["loai"], [], False
+    ung = [p for p in dm.ds if p.loai == loai and p.dien != "DC"]
+    if r.get("cuc"):
+        ung = [p for p in ung if p.cuc == r["cuc"]]
+    du_ka = lambda p: not r.get("ka") or (p.ka and p.ka >= r["ka"])   # noqa: E731
+    if loai == "Contactor":
+        if r.get("a"):
+            ung = [p for p in ung if p.a and p.a >= r["a"]]
+        if r.get("v"):
+            ung = [p for p in ung if not p.v or p.v == r["v"]]
+        if r.get("tiep"):
+            ung = [p for p in ung if p.tiep == r["tiep"]] or ung
+    elif r.get("a"):
+        dung = [p for p in ung if p.a == r["a"]]
+        if loai in ("MCCB", "ELCB"):
+            # kA xét ngay: có In đúng nhưng kA thấp thì vẫn phải sang phương án sau.
+            ung, dung = [p for p in ung if du_ka(p)], [p for p in dung if du_ka(p)]
+            if not dung:
+                dai = [p for p in ung if _dai(p) and _dai(p)[0] <= r["a"] <= _dai(p)[1]]
+                if dai:
+                    dai.sort(key=lambda p: (p.ka or 0, p.ton < sl, p.gia or _VO_CUC))
+                    kat = f" ≥ {r['ka']:g}kA" if r.get("ka") else ""
+                    return (f"Chỉnh dòng {r['a']:g}A", dai,
+                            [f"không có MCCB {r['a']:g}A cố định{kat} → MCCB chỉnh dòng, đặt {r['a']:g}A"], True)
+                lon = sorted({p.a for p in ung if p.a and p.a > r["a"]})
+                if lon:
+                    dung = [p for p in ung if p.a == lon[0]]
+                    ghi.append(f"không có {r['a']:g}A → lấy {lon[0]:g}A")
+                    gd = True
+        ung = dung
+    if r.get("ma"):
+        ung = [p for p in ung if p.ma == r["ma"]]
+    if r.get("cong") and loai in ("MCB", "RCBO"):
+        ung = [p for p in ung if not p.cong or p.cong == r["cong"]]
+    ung = [p for p in ung if du_ka(p)]
+    if not ung:
+        return "Không có mã", [], ghi, gd
+    key = lambda p: ((p.a or 0) if loai == "Contactor" else 0,           # noqa: E731
+                     (p.ka or 0) if r.get("ka") else 0, p.ton < sl, p.gia or _VO_CUC)
+    ung.sort(key=key)
+    b = ung[0]
+    nang = (r.get("ka") and b.ka and b.ka > r["ka"]) or (loai == "Contactor" and r.get("a") and b.a > r["a"])
+    if len(ung) > 1 and key(ung[1]) == key(b):
+        ghi.append(f"nhiều mã ngang nhau: {b.model} / {ung[1].model}")
+        gd = True
+    if gd and ghi and ghi[0].startswith("không có "):
+        return "Gần nhất – cần kiểm", ung, ghi, True
+    return ("Khớp – nâng cấp" if nang else "Khớp"), ung, ghi, gd or bool(nang)
+
+
+def _cuon_cat(r, dm, sl, tren):
+    """Cuộn cắt lắp cho MCCB ở dòng ngay phía trên → khung của mã Tengen đã chọn
+    cho dòng đó. Không có MCCB phía trên thì lấy khung giải mã từ mã hãng."""
+    ghi = []
+    kh_hang = r.get("khung_hang") or []
+    if tren:
+        khung = [tren["khung"]]
+        if kh_hang and tren.get("khung_hang") and not set(tren["khung_hang"]) & set(kh_hang):
+            ghi.append(f"mã {r['_ma_goc']} là khung {'/'.join(f'{k:g}' for k in kh_hang)} theo catalogue Chint, "
+                       f"nhưng dòng trên là MCCB khung {'/'.join(f'{k:g}' for k in tren['khung_hang'])} → theo dòng trên")
+    elif kh_hang:
+        khung = kh_hang
+        ghi.append("không có MCCB phía trên → khung theo mã hãng")
+    else:
+        return "Cần chọn tay", [], ["không biết cuộn cắt lắp cho MCCB nào"]
+    v = r.get("v")
+    cuon = [p for p in dm.ds if "shunt" in p.s.get("Loại", "").lower() and p.khung
+            and "DC" not in p.s.get("Điện áp", "") and (not v or p.v == v)]
+    chon = []
+    for k in khung:   # khung đúng bằng, không có thì khung nhỏ nhất lớn hơn
+        hop = [p for p in cuon if p.khung == k] or \
+            sorted([p for p in cuon if p.khung > k], key=lambda p: p.khung)[:2]
+        hop.sort(key=lambda p: (p.ton < sl, "trái" not in p.s.get("Vị trí lắp", ""), p.gia or _VO_CUC))
+        if hop:
+            chon.append(hop[0])
+    if not chon:
+        return "Không có mã", [], ghi
+    return ("Khớp – cần kiểm" if len(chon) == 1 else f"Cần chọn ({len(chon)} khung)"), chon, ghi
+
+
+def _phu(r, dm, sl):
+    return "Không có mã", [], ["chưa có luật cho loại này"]
+
+
+def khop_bom(dong, dm, bh):
+    """Khớp cả BOM theo thứ tự (cuộn cắt cần biết MCCB ở dòng trên)."""
+    kq, tren = [], None
+    for d in dong:
+        if d.nhom:
+            kq.append(KetQua(stt=d.stt, trang_thai="Nhóm", muc="chac"))
+            continue
+        r = tach(d.ten, d.ma, bh)
+        r["_ma_goc"] = d.ma
+        nho = bh.ghi_nho.get(chuan(d.ma) if d.ma else chuan(d.ten))
+        if nho and dm.theo_id(nho):
+            k = KetQua(stt=d.stt, sku_id=nho, trang_thai="Khớp – bài học", muc="chac",
+                       ghi_chu=["theo bài học ghi nhớ"], nguon="bai_hoc")
+            if r.get("loai") == "MCCB":
+                tren = {"khung": dm.theo_id(nho).khung, "khung_hang": r.get("khung_hang")}
+            kq.append(k)
+            continue
+        loai, sl = r.get("loai"), d.sl
+        if loai is None:
+            kq.append(KetQua(stt=d.stt, trang_thai="Không nhận ra loại", muc="khong"))
+            continue
+        if loai == "Shunt trip":
+            tt, ung, ghi = _cuon_cat(r, dm, sl, tren)
+            gd = True
+        elif loai in PHU:
+            tt, ung, ghi = _phu(r, dm, sl)
+            gd = bool(ghi)
+        elif loai in DONG_CAT:
+            tt, ung, ghi, gd = _dong_cat(r, dm, sl)
+        else:
+            tt, ung, ghi, gd = "Không có mã", [], [f"chưa có luật cho loại {loai}"], True
+        ghi = r["_gia_dinh"] + ghi
+        gd = gd or bool(r["_gia_dinh"])
+        b = ung[0] if ung else None
+        if loai == "MCCB":
+            tren = {"khung": b.khung, "khung_hang": r.get("khung_hang")} if b else None
+        muc = "khong" if b is None else ("kiem" if gd else "chac")
+        kq.append(KetQua(stt=d.stt, sku_id=b.sku_id if b else None, trang_thai=tt, muc=muc,
+                         ghi_chu=ghi, phuong_an=[p.sku_id for p in ung[1:3]]))
+    return kq
+
+
+def mo_ta_bai_hoc(b):
+    """Một dòng chữ cho bài học (giao diện/ghi chú)."""
+    return f"{b['kind']}: {b['khoa']} → {json.dumps(b['gia_tri'], ensure_ascii=False)}"
