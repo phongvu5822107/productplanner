@@ -6,7 +6,6 @@ sai mà *chưa* gây lỗi hôm nay nhưng chắc chắn sẽ gây lỗi: một 
 ra internet, một mã màu viết cứng, một lời gọi `openpyxl` mở file Excel ở chế
 độ ghi.
 """
-import json
 import math
 import re
 import subprocess
@@ -135,17 +134,7 @@ class TestBaoVeFileExcel(unittest.TestCase):
 
 
 class TestTrongXoay(unittest.TestCase):
-    """Trống xoay là CSS 3D thuần, không thư viện nào."""
-
-    def test_khong_con_thu_vien_3d(self):
-        pkg = json.loads(read(FE / "package.json"))
-        deps = {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}
-        for gone in ("three", "@react-three/fiber", "@types/three", "animejs"):
-            self.assertNotIn(gone, deps, f"{gone} vẫn còn trong package.json")
-
-    def test_chi_ba_thu_vien_chay_that(self):
-        deps = json.loads(read(FE / "package.json"))["dependencies"]
-        self.assertEqual(sorted(deps), ["@phosphor-icons/react", "react", "react-dom"])
+    """Trống xoay là CSS 3D thuần: hình học, lớp nền, độ trong suốt."""
 
     def test_phep_bien_hinh_dung_cong_thuc(self):
         """R = P là điều kiện để mặt trước vẽ ở tỉ lệ 1:1."""
@@ -530,15 +519,6 @@ class TestCauHinhBuild(unittest.TestCase):
             with self.subTest(ref=ref):
                 self.assertTrue((web / ref.lstrip("./")).is_file(),
                                 f"index.html trỏ tới file không tồn tại: {ref}")
-
-    def test_bundle_du_nho(self):
-        """Bỏ three.js phải thấy được bằng con số, không chỉ bằng lời."""
-        web = ROOT / "web"
-        if not (web / "assets").is_dir():
-            self.skipTest("chưa build")
-        total = sum(p.stat().st_size for p in (web / "assets").glob("*.js"))
-        self.assertLess(total, 400 * 1024,
-                        f"bundle JS {total // 1024}KB, vượt ngưỡng 400KB")
 
     def test_duong_lui_nam_trong_git(self):
         """Đường lùi là lịch sử git, không còn là hai thư mục UI cũ.

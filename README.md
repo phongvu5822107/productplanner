@@ -1395,7 +1395,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**601 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, và quét mã nguồn:
+**598 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -1403,7 +1403,7 @@ python -m unittest discover -s tests
 
 | File | Số test | Nội dung |
 |---|---|---|
-| `test_giao_dien.py` | 54 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git, điểm ngắt điện thoại, mọi biến CSS đều được khai báo, `pystray`/`PIL` chỉ import trong `tray.py` |
+| `test_giao_dien.py` | 51 | Quét mã nguồn: không gọi mạng, hình học trống xoay, truy cập được, bất biến git, điểm ngắt điện thoại, mọi biến CSS đều được khai báo, `pystray`/`PIL` chỉ import trong `tray.py` |
 | `test_tong_quan.py` | 27 | Ba nhóm chỉ số, giá trị tồn theo hãng, chỉ đọc |
 | `test_clone.py` | 34 | Phát hiện sự kiện model, tham số dòng 2, vòng đời SKU, chống trôi cấu trúc cột |
 | `test_clone_savepoint.py` | 4 | Clone hỏng giữa chừng: dữ liệu quay về, lần chạy vẫn ghi FAILED kèm lý do thật |
@@ -1521,7 +1521,7 @@ productplanner/
 ├── docs/
 │   ├── bugs/              ← lỗi đã gặp: nguyên nhân gốc, cách sửa, bài học
 │   └── superpowers/       ← specs/ (thiết kế) · plans/ (kế hoạch triển khai)
-└── tests/                 ← 601 test Python
+└── tests/                 ← 598 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build
