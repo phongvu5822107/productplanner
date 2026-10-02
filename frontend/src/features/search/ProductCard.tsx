@@ -41,7 +41,7 @@ export function ProductCard({ meta, skuId, onClose, onOpenSku, onAddTodo }: {
   /** "Thêm việc cho mã này": App đóng card, xoay sang Việc, card trống gắn sẵn mã. */
   onAddTodo: (sku: TaskSku) => void
 }) {
-  const { overview } = useApp()
+  const { overview, setTodoSummary } = useApp()
   // todo.db không mở được thì overview.todo là null: khối việc và nút thêm việc ẩn hẳn.
   const coViec = !!overview?.todo
   const [product, setProduct] = useState<Product | null>(null)
@@ -274,7 +274,12 @@ export function ProductCard({ meta, skuId, onClose, onOpenSku, onAddTodo }: {
       {sheetId !== null && (
         <TaskSheet taskId={sheetId} above onClose={() => setSheetId(null)}
                    onOpenSku={(id) => { setSheetId(null); onOpenSku(id) }}
-                   onChanged={napViec} />
+                   onChanged={() => {
+                     napViec()
+                     // Khung Việc nằm sau card này không biết vừa có gì đổi: kéo số
+                     // "cần xử lý" mới về cho thanh đáy và ô Tổng quan ngay.
+                     api.todoSummary().then(setTodoSummary).catch(() => {})
+                   }} />
       )}
     </div>
   )

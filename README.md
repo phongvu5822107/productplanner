@@ -861,6 +861,11 @@ Việc đang ở **Đến hạn vì ngày nhắc** mà vừa ghi một dòng th�
 **Nhắc lại: +3 ngày · +7 ngày · Chọn ngày · Bỏ nhắc**. Không chọn thì ngày
 nhắc giữ nguyên và việc vẫn "Đến hạn".
 
+**Chọn ngày** mở ô ngày kèm nút **Đặt** — chỉ lưu khi bấm Đặt. WebView2
+(Chromium) báo đổi giá trị ngay khi bạn đang gõ dở năm (`0002-10-08`,
+`0020-10-08`…); lưu theo từng lần đổi là lưu đúng ngày sai đó. Server cũng từ
+chối mọi ngày ngoài các năm 2000–2099.
+
 ### Nối với các khung khác
 
 - **Thanh đáy / tab điện thoại:** nút Việc kèm số cần xử lý.
@@ -877,7 +882,9 @@ Lần đầu mở `todo.db` mà chưa có việc nào, tool đọc
 `Product Agentic/TodoList.txt` (cạnh thư mục `productplanner`): mỗi dòng
 `-<việc> | Tiến độ: <chữ>` thành một việc Chưa bắt đầu, ưu tiên Bình thường;
 phần tiến độ khác "chưa có" thành dòng nhật ký đầu tiên. Không đoán ngày từ
-chữ. Dòng trống bị bỏ qua; dòng sai mẫu bị bỏ qua và đếm.
+chữ. Dòng trống bị bỏ qua; dòng sai mẫu bị bỏ qua và đếm. Lần đầu mở khung Việc
+sau khi nhập có thông báo "Đã nhập N việc từ TodoList.txt (bỏ K dòng sai mẫu)" —
+đúng một lần.
 
 Chỉ nhập **một lần** — kể cả khi nhập được 0 việc, và kể cả khi sau đó bạn xoá
 hết việc. **Không sửa, không xoá** file text. Muốn nhập lại thì phải xoá
@@ -1201,9 +1208,10 @@ Excel, xoá cả DB đi thì lần clone sau dựng lại được toàn bộ. T
 thay đổi, và **mã gắn vào việc** (xem dưới).
 
 **`data/todo.db` thì khác: không có nguồn nào dựng lại.** Việc, nhật ký tiến độ
-và mã gắn chỉ nằm ở đó, nên phải sao lưu riêng: đóng tool, copy `todo.db` đi
-chỗ khác (file đơn, không có `-wal`/`-shm`; copy lúc tool đang chạy có thể bắt
-đúng lúc đang ghi). Khôi phục: đóng tool rồi chép đè. `git` bỏ qua cả thư mục
+và mã gắn chỉ nằm ở đó, nên phải sao lưu riêng: **thoát hẳn tool** (chuột phải
+icon khay → Thoát hẳn; bấm X chỉ thu về khay, server vẫn giữ file), rồi copy
+`todo.db` đi chỗ khác (file đơn, không có `-wal`/`-shm`; copy lúc tool đang chạy
+có thể bắt đúng lúc đang ghi). Khôi phục: thoát hẳn tool rồi chép đè. `git` bỏ qua cả thư mục
 `data/`. Chưa có bước nâng cấp nào cho `todo.db` (`TODO_SCHEMA_VERSION = 1`).
 
 **Việc nối với model qua `sku_id`**, không có khoá ngoại xuyên file. `sku_id`
@@ -1238,7 +1246,7 @@ backup, an toàn với WAL) ra `data/productplanner-v<phiên bản cũ>.bak` —
 `-v3.bak`, `-v4.bak` — trước khi đụng tới cấu trúc. Bản sao ghi ra file tạm
 rồi mới đổi tên, nên hỏng giữa chừng (đầy đĩa, bị khoá file) không để lại một
 bản dở mang đúng tên đó. Đã có file cùng tên thì bản mới mang thêm hậu tố thời
-gian — không bao giờ ghi đè. Khôi phục: đóng tool, **xoá `productplanner.db-wal` và
+gian — không bao giờ ghi đè. Khôi phục: thoát hẳn tool (khay → Thoát hẳn), **xoá `productplanner.db-wal` và
 `productplanner.db-shm` nếu có**, rồi chép `.bak` đè lên `productplanner.db`.
 Bỏ sót hai file đó thì SQLite có thể chép lại những trang v4 còn nằm trong
 `-wal` lên bản cũ vừa khôi phục, và file hỏng.
@@ -1353,7 +1361,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**597 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, và quét mã nguồn:
+**601 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, và quét mã nguồn:
 
 ```
 python -m unittest discover -s tests
@@ -1376,17 +1384,17 @@ python -m unittest discover -s tests
 | `test_mau_sac.py` | 15 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định |
 | `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
 | `test_xuat_file.py` | 45 | Kiểu ô, trống vs `N/A`, chống ghi đè, cột dựng theo lựa chọn, Model luôn đứng đầu, giữ thứ tự dán |
-| `test_api.py` | 28 | Định tuyến JSON, quét mã nguồn bảo vệ file `.xlsx`, chín route `todo_*` qua API (vòng đời một việc, lỗi 400, chưa nối `todo.db`), `overview.todo` và tóm tắt việc lỗi không làm hỏng Tổng quan |
+| `test_api.py` | 29 | Định tuyến JSON, quét mã nguồn bảo vệ file `.xlsx`, chín route `todo_*` qua API (vòng đời một việc, lỗi 400, chưa nối `todo.db`, `import_note` trả đúng một lần), `overview.todo` và tóm tắt việc lỗi không làm hỏng Tổng quan |
 | `test_search.py` | 17 | Tìm kiếm, lọc, dấu câu tách token, SKU đã rời bị loại |
 | `test_phuc_vu_build.py` | 14 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
 | `test_server.py` | 26 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ, lệnh Tailscale chỉ tại máy, nối `todo.db` cạnh DB chính (test không đọc `TodoList.txt` thật), nhập `TodoList.txt` đúng một lần ở cấu hình mặc định, `todo.db` hỏng vẫn chạy, cổng bận thì không nối và không nhập |
 | `test_tailscale.py` | 26 | Công tắc Tailscale: mọi lý do lỗi, chạy lại cờ gợi ý, link bật HTTPS, tắt, ngắt khi đóng |
 | `test_ui_settings.py` | 30 | Khoá ui.*, kiểm tra hợp lệ, cột xuất file, đọc/ghi |
 | `test_desktop.py` | 75 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main(), ngắt Tailscale khi thoát, thu về khay (bấm X ẩn, Thoát hẳn, tắt máy, khay chết, không khay thì đóng như cũ, khay chỉ dựng sau khi cửa sổ hiện, bấm Mở ngay sau X không bị ẩn lại, đưa cửa sổ lên chạy trọn trên luồng giao diện) |
-| `test_todo.py` | 39 | `todo.db`: nối lại được, file hỏng không ném; tạo/sửa/xoá việc, kiểm tra tên và ngày, chống ghi đè theo `updated_at`; nhật ký (xoá việc xoá cả nhật ký và mã, `touched_at` khác `updated_at`); `classify` ở các biên; tóm tắt, sắp mặc định, lọc không dấu; gắn/gỡ mã (đã rời Excel, không còn trong DB); nhập `TodoList.txt` thật (BOM/CRLF, dòng sai mẫu, một giao dịch, không nhập lần hai) |
+| `test_todo.py` | 42 | `todo.db`: nối lại được, file hỏng không ném; tạo/sửa/xoá việc, kiểm tra tên và ngày (chỉ năm 2000–2099), chống ghi đè theo `updated_at`; nhật ký (xoá việc xoá cả nhật ký và mã, `touched_at` khác `updated_at`); `classify` ở các biên; tóm tắt, sắp mặc định, lọc không dấu; gắn/gỡ mã (đã rời Excel, không còn trong DB); nhập `TodoList.txt` thật (BOM/CRLF, dòng sai mẫu, một giao dịch, không nhập lần hai, báo kết quả một lần) |
 | `test_tray.py` | 12 | Icon khay bằng pystray giả: menu hai mục, callback chạy ngoài luồng pystray (chống deadlock khi bấm Mở), `stop()` không bị đọc thành khay chết, lỗi/quá hạn/thiếu pystray thì không có khay, icon 64×64 |
 
-**320 test giao diện** chạy trên DOM giả lập:
+**324 test giao diện** chạy trên DOM giả lập:
 
 ```
 cd frontend && npm install && npm test
@@ -1472,14 +1480,14 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history · stock · todo
 │       ├── services/      ← api · types · storage · format · brands (màu hãng) · runStatus · useNarrow · useBackClose
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 320 test Vitest
+│       └── test/          ← 324 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← productplanner.db, todo.db (SAO LƯU RIÊNG) và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
 │   ├── bugs/              ← lỗi đã gặp: nguyên nhân gốc, cách sửa, bài học
 │   └── superpowers/       ← specs/ (thiết kế) · plans/ (kế hoạch triển khai)
-└── tests/                 ← 597 test Python
+└── tests/                 ← 601 test Python
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build

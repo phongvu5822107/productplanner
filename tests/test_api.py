@@ -166,12 +166,19 @@ class TestApiViec(unittest.TestCase):
         self.assertEqual(self.call("todo_delete", {"id": t["id"]}), {"ok": True})
         self.call("todo_get", {"id": t["id"]}, code=400)
 
+    def test_list_bao_ket_qua_nhap_mot_lan(self):
+        f = self.tmp / "TodoList.txt"
+        f.write_text("-A | Tiến độ: chưa có\ndòng lạc\n", encoding="utf-8")
+        self.assertTrue(todo.attach(self.conn, self.tmp / "todo.db", import_from=f)["ok"])
+        self.assertEqual(self.call("todo_list")["import_note"], {"imported": 1, "skipped": 1})
+        self.assertIsNone(self.call("todo_list")["import_note"])
+
     def test_list_loc_va_tong(self):
         a = self.tao(title="Alpha đàm phán", due_date="2031-03-01", priority="high")
         self.tao(title="Beta")
         self.tao(title="Gamma xong", status="done")
         res = self.call("todo_list", {"status": "open", "order": "default"})
-        self.assertEqual(set(res), {"items", "total", "summary"})
+        self.assertEqual(set(res), {"items", "total", "summary", "import_note"})
         self.assertEqual([x["title"] for x in res["items"]], ["Alpha đàm phán", "Beta"])
         self.assertEqual(res["items"][0]["group"], "overdue")
         self.assertEqual(self.call("todo_list", {"status": "all"})["total"], 3)

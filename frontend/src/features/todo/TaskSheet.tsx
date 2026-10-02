@@ -54,6 +54,10 @@ export function TaskSheet({ taskId, onClose, onOpenSku, onChanged, escLocked = f
   const [delId, setDelId] = useState<number | null>(null)
   const [askRemind, setAskRemind] = useState(false)
   const [pickDate, setPickDate] = useState(false)
+  // Ngày đang chọn trong ô "Chọn ngày" — chỉ lưu khi bấm Đặt. Chromium (WebView2) bắn
+  // change với "0002-10-08" khi người dùng còn đang gõ dở năm; lưu ngay theo change là
+  // lưu đúng cái ngày sai đó.
+  const [ngayMoi, setNgayMoi] = useState('')
   const inRef = useRef<HTMLInputElement>(null)
   const seq = useRef(0)
 
@@ -222,12 +226,16 @@ export function TaskSheet({ taskId, onClose, onOpenSku, onChanged, escLocked = f
                   <button type="button" className="todo__btn" disabled={busy}
                           onClick={() => void datNhac(homNayCong(7))}>+7 ngày</button>
                   <button type="button" className="todo__btn" disabled={busy}
-                          onClick={() => setPickDate((v) => !v)}>Chọn ngày</button>
+                          onClick={() => { setPickDate((v) => !v); setNgayMoi('') }}>Chọn ngày</button>
                   <button type="button" className="todo__btn" disabled={busy}
                           onClick={() => void datNhac(null)}>Bỏ nhắc</button>
                   {pickDate && (
-                    <input className="todo__in" type="date" aria-label="Ngày nhắc mới"
-                           onChange={(e) => { if (e.target.value) void datNhac(e.target.value) }} />
+                    <>
+                      <input className="todo__in" type="date" aria-label="Ngày nhắc mới" value={ngayMoi}
+                             onChange={(e) => setNgayMoi(e.target.value)} />
+                      <button type="button" className="todo__btn todo__btn--pri"
+                              disabled={busy || !ngayMoi} onClick={() => void datNhac(ngayMoi)}>Đặt</button>
+                    </>
                   )}
                 </div>
               )}

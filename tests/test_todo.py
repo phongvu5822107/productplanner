@@ -127,6 +127,17 @@ class TestViec(TodoCase):
             self.assertIn("error", res, sai)
         self.assertEqual(self.dem("tasks"), 1)
 
+    def test_nam_ngoai_2000_2099_bi_tu_choi(self):
+        """Chromium (WebView2) bắn change với "0002-10-08" khi đang gõ dở năm. Server
+        là lớp chặn cuối: một ngày năm 0002 không bao giờ là ý người dùng."""
+        for k in ("due_date", "remind_date"):
+            for sai in ("0002-10-08", "1999-12-31", "2100-01-01"):
+                res = todo.save_task(self.conn, {"title": "B", k: sai}, HOM_NAY)
+                self.assertIn("error", res, (k, sai))
+        t = self.luu(title="A", due_date="2000-01-01", remind_date="2099-12-31")
+        self.assertEqual((t["due_date"], t["remind_date"]), ("2000-01-01", "2099-12-31"))
+        self.assertEqual(self.dem("tasks"), 1)
+
     def test_luu_lech_updated_at_bi_tu_choi(self):
         t0 = self.luu(title="A")
         t1 = self.sua(t0, title="B")
@@ -426,6 +437,16 @@ class TestNhapTodoList(TodoCase):
             sorted(["Đang chờ hãng gửi về cùng đơn hàng cuối tháng 11", "chờ sau ngày 08/10/2026"]))
         # Nhập một chiều: file gốc không bị đụng tới.
         self.assertEqual(hashlib.sha256(f.read_bytes()).hexdigest(), truoc)
+
+    def test_bao_ket_qua_nhap_dung_mot_lan(self):
+        """pythonw không có console: kết quả nhập phải tới được giao diện, một lần."""
+        self.nhap(self.ghi(TODOLIST_THAT + "\nghi chú lạc\n"))
+        self.assertEqual(todo.pop_import_note(self.conn), {"imported": 9, "skipped": 1})
+        self.assertIsNone(todo.pop_import_note(self.conn))
+
+    def test_khong_co_file_thi_khong_co_bao(self):
+        self.nhap(self.tmp / "khong-co.txt")
+        self.assertIsNone(todo.pop_import_note(self.conn))
 
     def test_nhap_file_bom_crlf(self):
         # Notepad lưu BOM UTF-8 + CRLF: dòng đầu không được hỏng, tên không dính \r.

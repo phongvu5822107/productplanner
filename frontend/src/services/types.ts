@@ -344,6 +344,8 @@ export interface TodoList {
   total: number
   /** Tổng toàn bộ việc chưa xong — không chạy theo bộ lọc. */
   summary: TodoSummary
+  /** Kết quả nhập TodoList.txt lần đầu — server trả đúng một lần, sau đó null. */
+  import_note?: { imported: number; skipped: number } | null
 }
 
 /** Việc gửi lên: không `id` là tạo mới; có `id` thì kèm `updated_at`. Khoá vắng = giữ

@@ -381,7 +381,11 @@ _LOC_VIEC = ("status", "priority", "group", "q", "order")
 def do_todo_list(conn, p):
     # Client gửi null/"" cho bộ lọc đang tắt — bỏ đi để list_tasks dùng mặc định.
     loc = {k: p[k] for k in _LOC_VIEC if p.get(k) not in (None, "")}
-    return todo.list_tasks(conn, _hom_nay(), **loc)
+    res = todo.list_tasks(conn, _hom_nay(), **loc)
+    if "error" not in res:
+        # Kết quả nhập TodoList.txt lần đầu: giao diện toast đúng một lần.
+        res["import_note"] = todo.pop_import_note(conn)
+    return res
 
 
 @_can_todo

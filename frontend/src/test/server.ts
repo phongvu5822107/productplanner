@@ -30,6 +30,8 @@ export interface FakeServer {
   /** Ép `overview.todo` (null = todo.db không mở được). Mặc định: tính từ kho việc giả,
    *  như server tính từ todo.db — nên đổi việc là đổi cả số đếm của Tổng quan. */
   setOverviewTodo: (t: TodoSummary | null | undefined) => void
+  /** Kết quả nhập TodoList.txt mà `todo_list` trả về ĐÚNG MỘT LẦN (như server). */
+  setImportNote: (n: { imported: number; skipped: number } | null) => void
   /** Trả lời chậm `ms` cho mọi lời gọi `name` thoả `when` — để dựng cảnh
    *  response cũ về SAU response mới. */
   slow: (name: string, ms: number, when?: (p: Record<string, unknown>) => boolean) => void
@@ -88,6 +90,7 @@ export function installServer(): FakeServer {
   }
   const chuaCo = { error: 'Không tìm thấy việc' }
   let todoOverview: TodoSummary | null | undefined
+  let importNote: { imported: number; skipped: number } | null = null
 
   function sorted(order: string, dir: SortDir) {
     const out = [...items]
@@ -201,7 +204,9 @@ export function installServer(): FakeServer {
       } else if (order === 'touched') {
         list = [...list].sort((a, b) => b.touched_at.localeCompare(a.touched_at) || b.id - a.id)
       } else list = sapMacDinh(list)
-      return { items: list.map(tuoi), total: list.length, summary: tomTat() }
+      const note = importNote
+      importNote = null
+      return { items: list.map(tuoi), total: list.length, summary: tomTat(), import_note: note }
     },
     todo_get: (p) => {
       const t = tasks.find((x) => x.id === p.id)
@@ -358,5 +363,6 @@ export function installServer(): FakeServer {
       logs = new Map(Object.entries(l).map(([id, rows]) => [Number(id), [...rows]]))
     },
     setOverviewTodo: (t) => { todoOverview = t },
+    setImportNote: (n) => { importNote = n },
   }
 }

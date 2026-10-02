@@ -167,6 +167,9 @@ def available(conn):
 # ---------------------------------------------------------------------------
 
 _RE_NGAY = re.compile(r"\d{4}-\d{2}-\d{2}")
+#: Năm hợp lệ của mọi mốc ngày. Chromium (WebView2) bắn change với "0002-10-08"
+#: khi người dùng đang gõ dở năm trong ô ngày — server là lớp chặn cuối.
+NAM_TU, NAM_DEN = 2000, 2099
 
 
 def _ngay(value, ten):
@@ -182,6 +185,8 @@ def _ngay(value, ten):
         datetime.strptime(s, "%Y-%m-%d")
     except ValueError:
         raise _Loi(f"{ten} phải có dạng YYYY-MM-DD") from None
+    if not NAM_TU <= int(s[:4]) <= NAM_DEN:
+        raise _Loi(f"{ten} phải nằm trong các năm {NAM_TU}–{NAM_DEN}")
     return s
 
 
@@ -576,6 +581,9 @@ def delete_log(conn, log_id, today):
 # ---------------------------------------------------------------------------
 
 _KHOA_NHAP = "imported_todolist"
+#: Kết quả lần nhập ("nhập|bỏ") chờ giao diện đọc một lần — app chạy bằng pythonw
+#: không có console, nên stderr không tới được người dùng.
+_KHOA_BAO = "import_report"
 _RE_DONG = re.compile(r"^-\s*(?P<ten>.+?)\s*\|\s*Tiến độ:\s*(?P<td>.*)$")
 
 
@@ -627,9 +635,29 @@ def import_todolist(conn, path):
                 "INSERT INTO todo.meta(key, value) VALUES(?, ?) "
                 "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
                 (_KHOA_NHAP, _now().isoformat(timespec="seconds")))
+            if viec or bo:
+                conn.execute(
+                    "INSERT INTO todo.meta(key, value) VALUES(?, ?) "
+                    "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                    (_KHOA_BAO, f"{len(viec)}|{bo}"))
     except sqlite3.Error as exc:
         return {"imported": 0, "skipped": 0, "import_error": f"{type(exc).__name__}: {exc}"}
     return {"imported": len(viec), "skipped": bo}
+
+
+def pop_import_note(conn):
+    """Kết quả lần nhập TodoList.txt `{"imported", "skipped"}` — trả đúng MỘT lần rồi
+    xoá; không có gì để báo thì None."""
+    row = conn.execute("SELECT value FROM todo.meta WHERE key = ?", (_KHOA_BAO,)).fetchone()
+    if row is None:
+        return None
+    with conn:
+        conn.execute("DELETE FROM todo.meta WHERE key = ?", (_KHOA_BAO,))
+    try:
+        nhap, bo = (int(x) for x in str(row[0]).split("|"))
+    except ValueError:
+        return None
+    return {"imported": nhap, "skipped": bo}
 
 
 def _nhap_neu_can(conn, path):

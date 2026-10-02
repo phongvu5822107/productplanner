@@ -1,5 +1,5 @@
 /** Khung Việc: danh sách, card trống, sửa/xoá trong card, lọc. */
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '@/app/App'
@@ -79,6 +79,24 @@ describe('Việc: tiêu đề và nhóm', () => {
   it('dòng nhật ký mới nhất in mờ ngay trên card', async () => {
     await mo()
     expect(within(the(fx.tasks[0].title)).getByText(/Chờ sau ngày 08\/10\/2026/)).toBeInTheDocument()
+  })
+})
+
+describe('Việc: báo kết quả nhập TodoList.txt', () => {
+  it('lần nạp đầu có import_note → toast đúng một lần, kể cả khi danh sách nạp lại', async () => {
+    srv.setImportNote({ imported: 9, skipped: 1 })
+    await mo()
+    expect(await screen.findByText('Đã nhập 9 việc từ TodoList.txt (bỏ 1 dòng sai mẫu)')).toBeInTheDocument()
+    const lan = srv.names().filter((n) => n === 'todo_list').length
+    act(() => { window.dispatchEvent(new Event('focus')) })
+    await waitFor(() => expect(srv.names().filter((n) => n === 'todo_list').length).toBe(lan + 1))
+    expect(screen.getAllByText(/^Đã nhập 9 việc/)).toHaveLength(1)
+  })
+
+  it('không bỏ dòng nào thì không nhắc phần bỏ', async () => {
+    srv.setImportNote({ imported: 9, skipped: 0 })
+    await mo()
+    expect(await screen.findByText('Đã nhập 9 việc từ TodoList.txt')).toBeInTheDocument()
   })
 })
 
@@ -626,11 +644,25 @@ describe('Việc: nhắc lại', () => {
     expect(await screen.findByText('Đã bỏ nhắc')).toBeInTheDocument()
   })
 
-  it('"Chọn ngày" mở ô ngày; chọn xong thì lưu đúng ngày đó', async () => {
+  it('"Chọn ngày" mở ô ngày; chọn xong rồi bấm Đặt thì lưu đúng ngày đó', async () => {
     const { user, sheet } = await moViecNhac()
     await user.click(await within(sheet).findByRole('button', { name: 'Chọn ngày' }))
-    await user.type(within(sheet).getByLabelText('Ngày nhắc mới'), '2026-11-02')
+    const dat = within(sheet).getByRole('button', { name: 'Đặt' })
+    expect(dat).toBeDisabled()
+    fireEvent.change(within(sheet).getByLabelText('Ngày nhắc mới'), { target: { value: '2026-11-02' } })
+    await user.click(dat)
     await waitFor(() => expect(srv.last('todo_save')!.task).toMatchObject({ id: 2, remind_date: '2026-11-02' }))
+  })
+
+  it('gõ dở năm trong ô ngày không lưu gì (Chromium bắn change với "0002-…" khi gõ năm)', async () => {
+    const { user, sheet } = await moViecNhac()
+    await user.click(await within(sheet).findByRole('button', { name: 'Chọn ngày' }))
+    const o = within(sheet).getByLabelText('Ngày nhắc mới')
+    for (const v of ['0002-11-02', '0020-11-02', '0202-11-02', '2026-11-02']) {
+      fireEvent.change(o, { target: { value: v } })
+    }
+    await doiMotNhip()
+    expect(srv.names()).not.toContain('todo_save')
   })
 
   it('không chọn gì thì ngày nhắc giữ nguyên: không có todo_save', async () => {
@@ -1014,6 +1046,24 @@ describe('Việc: trong card SKU', () => {
     const truoc = srv.names().filter((n) => n === 'todo_for_sku').length
     await user.type(within(sheet).getByLabelText('Ghi tiến độ'), 'Đã gọi hãng{Enter}')
     await waitFor(() => expect(srv.names().filter((n) => n === 'todo_for_sku')).toHaveLength(truoc + 1))
+  })
+
+  it('ghi tiến độ trong card nhật ký (mở từ card SKU) → số "cần xử lý" ở thanh đáy cập nhật ngay', async () => {
+    const user = await moApp()
+    const card = await moCard(user)
+    await user.click(await within(card).findByRole('button', { name: /Hỏi hãng về lô MV520/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Hỏi hãng về lô MV520' })
+    // Trong lúc đó server có thêm việc quá hạn (vd. vừa qua nửa đêm): số mới phải tới thanh đáy.
+    const them = Array.from({ length: 6 }, (_, i) =>
+      fx.task({ id: 50 + i, title: `Quá hạn mới ${i}`, group: 'overdue', days: 1 }))
+    srv.setTasks([...fx.tasks,
+      fx.task({ id: 6, title: 'Hỏi hãng về lô MV520', priority: 'high', due_date: '2026-10-12',
+                group: 'soon', days: 4, skus: [maSku1, maSku3] }), ...them])
+    const can = [...fx.tasks, ...them].filter((t) => t.status !== 'done'
+      && (t.group === 'overdue' || t.group === 'due')).length
+    await user.type(within(sheet).getByLabelText('Ghi tiến độ'), 'Đã gọi hãng{Enter}')
+    await waitFor(() => expect(srv.names()).toContain('todo_summary'))
+    await waitFor(() => expect(within(navViec()).getByText(String(can))).toBeInTheDocument())
   })
 
   it('chip mã khác trong card nhật ký → card SKU chuyển sang mã đó, card nhật ký đóng', async () => {
