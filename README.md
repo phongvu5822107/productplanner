@@ -1080,7 +1080,9 @@ JSON. Route `bom_*` chỉ nhận request từ chính máy chạy tool — qua Ta
   gốc, không có thì tên gốc). Lần chạy nhận qua dòng "Lần chạy #id" ở sheet Tóm tắt
   (file cũ: theo tên file). Mã không có trong danh mục được liệt kê ra.
 - **Xoá hẳn** bất kỳ bài nào (kể cả nạp sẵn, kể cả bài đã Bỏ — xoá bài đã Bỏ thì
-  Claude được đề xuất lại). Lọc theo trạng thái: Đã duyệt · Đã bỏ · Tất cả.
+  Claude được đề xuất lại). Tab **Bài học** mặc định thu gọn — chỉ hiện số bài đang
+  dùng / đã tắt / đã bỏ; bấm **Xem toàn bộ** mới mở danh sách và bộ lọc (Đã duyệt ·
+  Đã bỏ · Tất cả, theo loại), **Thu gọn** để ẩn lại.
 
 ### Excel
 
@@ -1594,7 +1596,7 @@ python -m unittest discover -s tests
 | `test_bom_them.py` | 16 | Tắt Claude (không gọi, chặn ảnh/PDF, setting bool), "Lần chạy #id" ở Tóm tắt, bài học nhập tay (duyệt luôn, bài cũ tắt, bật lại bài đã bỏ, từ chối giá trị sai), tìm mã, học từ Excel đã sửa (theo dòng Lần chạy hoặc tên file, mã lạ), xoá lần chạy / tất cả / lần đang chạy, xoá bài học |
 | `test_bom_review.py` | 18 | Các lỗi bắt được ở lần review cuối: số cực ghi "3 pha"/"4 poles", thiếu cực/dòng/tiếp điểm không được `chac`, thiết bị viết hoa không SL không thành dòng nhóm, bài học sai kiểu hoặc regex lặp lồng bị loại và không làm hỏng cả BOM, ghi nhớ theo mã gốc lệch thông số → `kiem`, Claude đổi loại khi script không có mã, điểm theo đúng spec |
 
-**367 test giao diện** chạy trên DOM giả lập (trong đó 34 test khung BOM, `bom.test.tsx`):
+**368 test giao diện** chạy trên DOM giả lập (trong đó 35 test khung BOM, `bom.test.tsx`):
 
 ```
 cd frontend && npm install && npm test
@@ -1685,7 +1687,7 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history · stock · todo · bom
 │       ├── services/      ← api · types · storage · format · brands (màu hãng) · runStatus · useNarrow · useBackClose
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 367 test Vitest
+│       └── test/          ← 368 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← productplanner.db, todo.db + bom.db (SAO LƯU RIÊNG) và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)

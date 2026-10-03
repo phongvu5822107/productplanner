@@ -252,7 +252,8 @@ function ThemBaiHoc({ onSaved, onClose }: { onSaved: () => void; onClose: () => 
 
 const TRANG_THAI: [string, string][] = [['da_duyet', 'Đã duyệt'], ['da_bo', 'Đã bỏ'], ['tat_ca', 'Tất cả']]
 
-/** Bài học không còn chờ duyệt: lọc trạng thái/loại, Tắt/Bật, Xoá hẳn, tự thêm. */
+/** Bài học không còn chờ duyệt: lọc trạng thái/loại, Tắt/Bật, Xoá hẳn, tự thêm.
+ *  Mặc định THU GỌN (chỉ tóm tắt số bài) — danh sách có thể dài, chỉ mở khi cần xem. */
 export function BomBaiHoc({ items, onToggle, onDelete, onSaved }: {
   items: BomLesson[]
   onToggle: (id: number, bat: boolean) => void
@@ -263,10 +264,21 @@ export function BomBaiHoc({ items, onToggle, onDelete, onSaved }: {
   const [tt, setTt] = useState('da_duyet')
   const [hoi, setHoi] = useState<number | null>(null)
   const [them, setThem] = useState(false)
+  const [mo, setMo] = useState(false)
+  const dem = (st: string) => items.filter((b) => b.status === st).length
   const hien = items.filter((b) => (tt === 'tat_ca' || (tt === 'da_bo' ? b.status === 'da_bo'
     : b.status === 'da_duyet' || b.status === 'tat')) && (!loai || b.kind === loai))
   return (
     <section className="bom__box" aria-label="Bài học">
+      <div className="bom__row">
+        <span className="bom__dim">{`${dem('da_duyet')} đang dùng · ${dem('tat')} đã tắt · ${dem('da_bo')} đã bỏ`}</span>
+        <button type="button" className="btn bom__open" aria-expanded={mo} onClick={() => setMo((v) => !v)}>
+          {mo ? 'Thu gọn' : `Xem toàn bộ (${items.length})`}
+        </button>
+        {!them && <button type="button" className="btn bom__tog" onClick={() => setThem(true)}>Thêm bài học</button>}
+      </div>
+      {them && <ThemBaiHoc onSaved={onSaved} onClose={() => setThem(false)} />}
+      {mo && (<>
       <div className="bom__row">
         <label className="bom__sel">
           <span>Trạng thái</span>
@@ -281,9 +293,7 @@ export function BomBaiHoc({ items, onToggle, onDelete, onSaved }: {
             {(Object.keys(LOAI) as BomLessonKind[]).map((k) => <option key={k} value={k}>{LOAI[k]}</option>)}
           </select>
         </label>
-        {!them && <button type="button" className="btn bom__tog" onClick={() => setThem(true)}>Thêm bài học</button>}
       </div>
-      {them && <ThemBaiHoc onSaved={onSaved} onClose={() => setThem(false)} />}
       {hien.length === 0 && <p className="bom__dim">Chưa có bài học nào.</p>}
       {hien.map((b) => {
         const bat = b.status === 'da_duyet'
@@ -317,6 +327,7 @@ export function BomBaiHoc({ items, onToggle, onDelete, onSaved }: {
           </article>
         )
       })}
+      </>)}
     </section>
   )
 }
