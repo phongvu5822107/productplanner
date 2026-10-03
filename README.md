@@ -1116,12 +1116,14 @@ effort, hoặc `--nhanh` một lần) và ghi kết quả vào `outputs/`.
 
 ### Thử tay trên máy thật
 
-- [ ] Kiểm tra Claude (đã đăng nhập / chưa đăng nhập).
-- [ ] BOM Chint dạng Excel; dán chữ vài dòng.
-- [ ] Ảnh chụp BOM Chint; một PDF.
-- [ ] Huỷ giữa lúc Claude chấm → không có file mới, Lịch sử ghi Huỷ.
-- [ ] Thoát hẳn từ khay khi đang chạy rồi mở lại → lần chạy thành Lỗi ("App tắt giữa chừng").
-- [ ] Duyệt một bài học rồi chạy lại cùng BOM → dòng đó thành `chac`, không gửi Claude.
+**Hiện trạng:** đã thử trên Windows ngày 03/10/2026 — đạt.
+
+- [x] Kiểm tra Claude (đã đăng nhập / chưa đăng nhập).
+- [x] BOM Chint dạng Excel; dán chữ vài dòng.
+- [x] Ảnh chụp BOM Chint; một PDF.
+- [x] Huỷ giữa lúc Claude chấm → không có file mới, Lịch sử ghi Huỷ.
+- [x] Thoát hẳn từ khay khi đang chạy rồi mở lại → lần chạy thành Lỗi ("App tắt giữa chừng").
+- [x] Duyệt một bài học rồi chạy lại cùng BOM → dòng đó thành `chac`, không gửi Claude.
 
 ---
 

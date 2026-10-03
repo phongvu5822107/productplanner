@@ -1,6 +1,7 @@
 # Khung "BOM" — bốc BOM tự động, Claude chấm, tự học — Design
 
-Ngày: 2026-10-03 · Trạng thái: đã duyệt; đã triển khai trên nhánh `bom` — chờ thử tay trên Windows và kết quả `scripts/thu_claude_bom.py`
+Ngày: 2026-10-03 · Trạng thái: **hoàn tất 2026-10-03** — đã triển khai, người dùng thử tay đạt.
+Bổ sung ngày 03/10 sau khi thử tay: công tắc có đèn Dùng Claude / Chấm toàn bộ, tự thêm bài học, nạp Excel đã sửa, xoá lịch sử và bài học, tab Bài học mặc định thu gọn (xem README mục BOM).
 
 ## Mục tiêu
 
