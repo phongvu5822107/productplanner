@@ -23,6 +23,9 @@ _ENUM = {
     "ui.bomModel": ("haiku", "sonnet", "opus"),
     "ui.bomEffort": ("low", "medium", "high", "xhigh", "max"),
 }
+#: Công tắc bật/tắt (giá trị phải là bool thật).
+_BOOL = {"ui.bomClaude"}
+
 _RANGE = {
     "ui.panelOp": (0, 100),
     "ui.bgBlur": (0, 30),
@@ -34,7 +37,7 @@ MIN_WINDOW_SIDE = 200
 EXPORT_COLS_KEY = "ui.exportCols"
 
 FRONTEND_KEYS = frozenset(
-    list(_ENUM) + list(_RANGE) + ["ui.drum", EXPORT_COLS_KEY])
+    list(_ENUM) + list(_RANGE) + list(_BOOL) + ["ui.drum", EXPORT_COLS_KEY])
 ALL_KEYS = FRONTEND_KEYS | {WINDOW_KEY}
 
 
@@ -55,6 +58,11 @@ def validate(key, value):
     if key in _ENUM:
         if value not in _ENUM[key]:
             raise ValueError(f"{key} phải là một trong {_ENUM[key]}, nhận {value!r}")
+        return value
+
+    if key in _BOOL:
+        if not isinstance(value, bool):
+            raise ValueError(f"{key} phải là true/false, nhận {value!r}")
         return value
 
     if key in _RANGE:

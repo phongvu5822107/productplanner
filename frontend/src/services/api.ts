@@ -9,7 +9,8 @@ import type {
   LookupResult, RunDetail, Run, SearchFilters, SearchResult, SortDir, Status, Change, UiSettings,
   StockList, StockOrder, StockChange, TailscaleState,
   Task, TaskInput, TaskLog, TodoFilters, TodoList, TodoSummary,
-  BomCheck, BomLesson, BomLessonStatus, BomRun, BomStartInput, BomStatus,
+  BomCheck, BomCode, BomLearn, BomLesson, BomLessonKind, BomLessonStatus, BomRun, BomStartInput,
+  BomStatus,
 } from './types'
 
 export class ApiError extends Error {
@@ -124,4 +125,11 @@ export const api = {
   bomHistory: () => post<{ items: BomRun[] }>('bom_history'),
   bomOpen: (file: string, kieu: 'file' | 'thu_muc' = 'file') =>
     post<{ ok: true }>('bom_open', { file, kieu }),
+  bomHistoryDelete: (id: number | 'tat_ca') =>
+    post<{ ok: true; xoa: number }>('bom_history_delete', id === 'tat_ca' ? { tat_ca: true } : { id }),
+  bomLessonDelete: (id: number) => post<{ ok: true }>('bom_lesson_delete', { id }),
+  bomLessonAdd: (kind: BomLessonKind, khoa: string, gia_tri: unknown) =>
+    post<BomLesson>('bom_lesson_add', { kind, khoa, gia_tri }),
+  bomLearn: (ten_file: string, du_lieu_b64: string) => post<BomLearn>('bom_learn', { ten_file, du_lieu_b64 }),
+  bomCodes: (q: string) => post<{ items: BomCode[] }>('bom_codes', { q }),
 }

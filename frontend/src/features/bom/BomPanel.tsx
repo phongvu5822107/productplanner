@@ -12,7 +12,7 @@ import { load, save } from '@/services/storage'
 import type { BomCheck, BomEffort, BomLesson, BomModel, BomRun as Lan, BomStatus } from '@/services/types'
 import { BomInput, type BomVao } from './BomInput'
 import { BomRun, DANG_CHAY } from './BomRun'
-import { BomApproved, BomPending } from './BomLessons'
+import { BomBaiHoc, BomPending } from './BomLessons'
 import { BomHistory } from './BomHistory'
 import './bom.css'
 
@@ -30,6 +30,7 @@ export function BomPanel({ active }: { active: boolean }) {
   const { pushToast } = useApp()
   const [model, setModel] = useState<BomModel>(() => load<BomModel>('bomModel', 'sonnet'))
   const [effort, setEffort] = useState<BomEffort>(() => load<BomEffort>('bomEffort', 'medium'))
+  const [claude, setClaude] = useState<boolean>(() => load<boolean>('bomClaude', true))
   const [check, setCheck] = useState<BomCheck | null>(null)
   const [dangKiem, setDangKiem] = useState(false)
   const [st, setSt] = useState<BomStatus | null>(null)
@@ -73,11 +74,17 @@ export function BomPanel({ active }: { active: boolean }) {
   useEffect(() => {
     if (!active || daMo.current) return
     daMo.current = true
-    void kiemTra()
+    if (claude) void kiemTra()
     void taiBaiHoc()
     void taiLichSu()
     void hoi()
-  }, [active, kiemTra, taiBaiHoc, taiLichSu, hoi])
+  }, [active, claude, kiemTra, taiBaiHoc, taiLichSu, hoi])
+
+  const doiClaude = useCallback((on: boolean) => {
+    setClaude(on)
+    save('bomClaude', on, { flush: true })
+    if (on && !check) void kiemTra()
+  }, [check, kiemTra])
 
   const chay = st !== null && DANG_CHAY.includes(st.buoc)
   useEffect(() => {
@@ -89,7 +96,7 @@ export function BomPanel({ active }: { active: boolean }) {
   const batDau = useCallback(async (v: BomVao) => {
     setStartErr(null)
     try {
-      await api.bomStart({ ...v, model, effort })
+      await api.bomStart({ ...v, model, effort, dung_claude: claude })
     } catch (e) {
       setStartErr(loiChu(e))
       return
@@ -97,7 +104,7 @@ export function BomPanel({ active }: { active: boolean }) {
     theoDoi.current = true
     setSt({ run_id: null, buoc: 'doc', chi_tiet: 'Đang đọc đầu vào', giay: 0, ket_qua: null, loi: null })
     await hoi()
-  }, [model, effort, hoi])
+  }, [model, effort, claude, hoi])
 
   const huy = useCallback(async () => {
     try { await api.bomCancel() } catch (e) { pushToast({ tone: 'err', text: loiChu(e) }) }
@@ -116,8 +123,23 @@ export function BomPanel({ active }: { active: boolean }) {
     try { thay(await api.bomLessonToggle(id, bat)) } catch (e) { pushToast({ tone: 'err', text: loiChu(e) }) }
   }, [pushToast])
 
+  const xoaBai = useCallback(async (id: number) => {
+    try {
+      await api.bomLessonDelete(id)
+      setLessons((ls) => ls.filter((x) => x.id !== id))
+    } catch (e) { pushToast({ tone: 'err', text: loiChu(e) }) }
+  }, [pushToast])
+
+  const xoaLan = useCallback(async (id: number | 'tat_ca') => {
+    try {
+      await api.bomHistoryDelete(id)
+      setHistory((h) => (id === 'tat_ca' ? [] : h.filter((r) => r.id !== id)))
+      if (id === 'tat_ca' || st?.run_id === id) { theoDoi.current = false; void hoi() }
+    } catch (e) { pushToast({ tone: 'err', text: loiChu(e) }) }
+  }, [pushToast, st, hoi])
+
   const cho = lessons.filter((b) => b.status === 'cho_duyet')
-  const da = lessons.filter((b) => b.status === 'da_duyet' || b.status === 'tat')
+  const da = lessons.filter((b) => b.status !== 'cho_duyet')
 
   return (
     <section className="panel bom">
@@ -125,21 +147,21 @@ export function BomPanel({ active }: { active: boolean }) {
         <div className="panel__top">
           <h2 className="panel__t">BOM</h2>
           <span className="bom__claude">
-            {dangKiem || !check ? <Pill tone="muted">Đang kiểm tra Claude…</Pill> : (
+            {!claude ? <Pill tone="muted">Claude tắt</Pill> : dangKiem || !check ? <Pill tone="muted">Đang kiểm tra Claude…</Pill> : (
               <Pill tone={check.trang_thai === 'san_sang' ? 'ok' : 'warn'}>
                 {NHAN_CLAUDE[check.trang_thai]}{check.phien_ban ? ` · ${check.phien_ban}` : ''}
               </Pill>
             )}
-            <button type="button" className="btn" disabled={dangKiem} onClick={() => void kiemTra()}>Kiểm tra</button>
+            {claude && <button type="button" className="btn" disabled={dangKiem} onClick={() => void kiemTra()}>Kiểm tra</button>}
           </span>
         </div>
       </div>
 
       <div className="panel__bd bom__bd">
-        {check && check.trang_thai !== 'san_sang' && <p className="bom__warn">{check.chi_tiet}</p>}
+        {claude && check && check.trang_thai !== 'san_sang' && <p className="bom__warn">{check.chi_tiet}</p>}
 
         <BomInput
-          busy={chay} model={model} effort={effort}
+          busy={chay} claude={claude} onClaude={doiClaude} model={model} effort={effort}
           onModel={(m) => { setModel(m); save('bomModel', m) }}
           onEffort={(e) => { setEffort(e); save('bomEffort', e) }}
           onStart={(v) => void batDau(v)}
@@ -148,19 +170,20 @@ export function BomPanel({ active }: { active: boolean }) {
         <BomRun st={st} startErr={startErr} onCancel={() => void huy()} onOpen={(f, k) => void mo(f, k)} />
 
         <div className="bom__grid">
-          <BomPending items={cho} onDecide={(id, d) => void quyet(id, d)} />
+          <BomPending items={cho} onDecide={(id, d) => void quyet(id, d)} onLearned={() => void taiBaiHoc()} />
           <div className="bom__side">
             <div className="bom__tabs">
               <button type="button" className={`btn ${ben === 'lich_su' ? 'is-on' : ''}`}
                       aria-pressed={ben === 'lich_su'} onClick={() => setBen('lich_su')}>Lịch sử BOM</button>
               <button type="button" className={`btn ${ben === 'da_duyet' ? 'is-on' : ''}`}
                       aria-pressed={ben === 'da_duyet'} onClick={() => setBen('da_duyet')}>
-                {`Bài học đã duyệt (${da.length})`}
+                {`Bài học (${da.length})`}
               </button>
             </div>
             {ben === 'lich_su'
-              ? <BomHistory items={history} onOpen={(f) => void mo(f, 'file')} />
-              : <BomApproved items={da} onToggle={(id, b) => void batTat(id, b)} />}
+              ? <BomHistory items={history} onOpen={(f) => void mo(f, 'file')} onDelete={(id) => void xoaLan(id)} />
+              : <BomBaiHoc items={da} onToggle={(id, b) => void batTat(id, b)}
+                           onDelete={(id) => void xoaBai(id)} onSaved={() => void taiBaiHoc()} />}
           </div>
         </div>
       </div>

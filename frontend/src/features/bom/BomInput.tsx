@@ -1,10 +1,14 @@
 /** Vùng đầu vào của khung BOM: thả/chọn file hoặc dán chữ, rồi tuỳ chọn và nút Bốc BOM. */
 import { useRef, useState } from 'react'
 import type { BomEffort, BomModel } from '@/services/types'
+import { BomSwitch } from './BomSwitch'
+import { docBase64, TOI_DA } from './docFile'
+
+export { TOI_DA }
 
 /** Đúng danh sách đuôi server nhận (app/bom/doc.py DUOI). */
 const DUOI = ['.xlsx', '.xlsm', '.csv', '.png', '.jpg', '.jpeg', '.webp', '.pdf']
-export const TOI_DA = 20 * 1024 * 1024
+const CAN_CLAUDE = ['.png', '.jpg', '.jpeg', '.webp', '.pdf']
 
 const MODEL: [BomModel, string][] = [['haiku', 'Haiku'], ['sonnet', 'Sonnet'], ['opus', 'Opus']]
 const EFFORT: [BomEffort, string][] = [
@@ -17,18 +21,10 @@ export interface BomVao {
   cham_toan_bo: boolean
 }
 
-/** base64 của file — FileReader có ở mọi trình duyệt và cả jsdom. */
-function docBase64(f: File): Promise<string> {
-  return new Promise((ok, hong) => {
-    const r = new FileReader()
-    r.onload = () => { const s = String(r.result); ok(s.slice(s.indexOf(',') + 1)) }
-    r.onerror = () => hong(r.error)
-    r.readAsDataURL(f)
-  })
-}
-
-export function BomInput({ busy, model, effort, onModel, onEffort, onStart }: {
+export function BomInput({ busy, claude, onClaude, model, effort, onModel, onEffort, onStart }: {
   busy: boolean
+  claude: boolean
+  onClaude: (on: boolean) => void
   model: BomModel
   effort: BomEffort
   onModel: (m: BomModel) => void
@@ -69,12 +65,15 @@ export function BomInput({ busy, model, effort, onModel, onEffort, onStart }: {
   }
 
   const coChu = dan && chu.trim() !== ''
-  const duoc = !busy && !doc && (file !== null || coChu)
+  const duoiFile = file ? file.ten.slice(file.ten.lastIndexOf('.')).toLowerCase() : ''
+  const thieuClaude = !claude && CAN_CLAUDE.includes(duoiFile)
+  const duoc = !busy && !doc && !thieuClaude && (file !== null || coChu)
 
   function bat() {
     if (!duoc) return
-    if (file) onStart({ ten_file: file.ten, du_lieu_b64: file.b64, cham_toan_bo: toanBo })
-    else onStart({ chu, cham_toan_bo: toanBo })
+    const tb = claude && toanBo
+    if (file) onStart({ ten_file: file.ten, du_lieu_b64: file.b64, cham_toan_bo: tb })
+    else onStart({ chu, cham_toan_bo: tb })
   }
 
   return (
@@ -124,29 +123,33 @@ export function BomInput({ busy, model, effort, onModel, onEffort, onStart }: {
       )}
 
       {loi && <p className="bom__loi" role="alert">{loi}</p>}
+      {thieuClaude && <p className="bom__loi" role="alert">Đọc ảnh/PDF cần bật Claude.</p>}
 
       <div className="bom__opt">
-        <label className="bom__ck">
-          <input type="checkbox" checked={toanBo} onChange={(e) => setToanBo(e.target.checked)} />
-          Chấm toàn bộ
-        </label>
-        <label className="bom__sel">
-          <span>Model</span>
-          <select value={model} onChange={(e) => onModel(e.target.value as BomModel)}>
-            {MODEL.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-          </select>
-        </label>
-        <label className="bom__sel">
-          <span>Effort</span>
-          <select value={effort} onChange={(e) => onEffort(e.target.value as BomEffort)}>
-            {EFFORT.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-          </select>
-        </label>
+        <BomSwitch on={claude} label="Dùng Claude" onChange={onClaude} />
+        {claude && (
+          <>
+            <BomSwitch on={toanBo} label="Chấm toàn bộ" onChange={setToanBo} />
+            <label className="bom__sel">
+              <span>Model</span>
+              <select value={model} onChange={(e) => onModel(e.target.value as BomModel)}>
+                {MODEL.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+              </select>
+            </label>
+            <label className="bom__sel">
+              <span>Effort</span>
+              <select value={effort} onChange={(e) => onEffort(e.target.value as BomEffort)}>
+                {EFFORT.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+              </select>
+            </label>
+          </>
+        )}
         <button type="button" className="btn btn--go bom__go" disabled={!duoc} onClick={bat}>Bốc BOM</button>
       </div>
       <p className="bom__fine">
-        Dữ liệu gửi lên Claude: các dòng BOM, ứng viên (mã, thông số, tồn, giá List) và ảnh/PDF.
-        Chạy bằng gói Claude đăng nhập trên máy này.
+        {claude
+          ? 'Dữ liệu gửi lên Claude: các dòng BOM, ứng viên (mã, thông số, tồn, giá List) và ảnh/PDF. Chạy bằng gói Claude đăng nhập trên máy này.'
+          : 'Chỉ chạy script trên máy — không gửi gì cho Claude. Dòng chưa chắc để vàng/đỏ trong Excel.'}
       </p>
     </div>
   )

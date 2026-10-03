@@ -10,6 +10,7 @@ import * as fx from './fixtures'
 import { installServer, type FakeServer } from './server'
 import { setNarrow } from './narrow'
 import type { BomStatus } from '@/services/types'
+import { seedSettings } from '@/services/storage'
 
 let srv: FakeServer
 beforeEach(() => { srv = installServer() })
@@ -66,13 +67,14 @@ describe('BOM: đầu vào', () => {
     await user.click(screen.getByRole('button', { name: 'Bốc BOM' }))
     await waitFor(() => expect(srv.last('bom_start')).toEqual({
       ten_file: 'Báo giá A.xlsx', du_lieu_b64: 'AQID', cham_toan_bo: false, model: 'sonnet', effort: 'medium',
+      dung_claude: true,
     }))
   })
 
-  it('chọn file qua nút; tick Chấm toàn bộ thì gửi cham_toan_bo true', async () => {
+  it('chọn file qua nút; bật công tắc Chấm toàn bộ thì gửi cham_toan_bo true', async () => {
     const { user } = await mo()
     await user.upload(screen.getByLabelText('Chọn file BOM'), excel([255], 'bom.csv'))
-    await user.click(screen.getByRole('checkbox', { name: 'Chấm toàn bộ' }))
+    await user.click(screen.getByRole('switch', { name: 'Chấm toàn bộ' }))
     await user.click(screen.getByRole('button', { name: 'Bốc BOM' }))
     await waitFor(() => expect(srv.last('bom_start')).toMatchObject({ ten_file: 'bom.csv', du_lieu_b64: '/w==',
                                                                           cham_toan_bo: true }))
@@ -83,7 +85,7 @@ describe('BOM: đầu vào', () => {
     await danChu(user)
     await user.click(screen.getByRole('button', { name: 'Bốc BOM' }))
     await waitFor(() => expect(srv.last('bom_start')).toEqual({
-      chu: 'MCB 3P 20A 6kA', cham_toan_bo: false, model: 'sonnet', effort: 'medium',
+      chu: 'MCB 3P 20A 6kA', cham_toan_bo: false, model: 'sonnet', effort: 'medium', dung_claude: true,
     }))
   })
 
@@ -237,8 +239,8 @@ describe('BOM: bài học', () => {
 
   it('đã duyệt: lọc theo loại, Tắt gọi bom_lesson_toggle {bat:false}', async () => {
     const { user } = await mo()
-    await user.click(await screen.findByRole('button', { name: 'Bài học đã duyệt (3)' }))
-    const da = screen.getByRole('region', { name: 'Bài học đã duyệt' })
+    await user.click(await screen.findByRole('button', { name: 'Bài học (3)' }))
+    const da = screen.getByRole('region', { name: 'Bài học' })
     expect(within(da).getAllByRole('article')).toHaveLength(3)
     await user.selectOptions(within(da).getByLabelText('Lọc loại'), 'dong_nghia')
     expect(within(da).getAllByRole('article')).toHaveLength(2)
@@ -274,5 +276,161 @@ describe('BOM: lịch sử', () => {
     await user.click(screen.getByRole('button', { name: 'Bốc BOM' }))
     await screen.findByRole('region', { name: 'Kết quả' })
     await waitFor(() => expect(srv.names().filter((n) => n === 'bom_history').length).toBe(truoc + 1))
+  })
+})
+
+
+describe('BOM: công tắc Dùng Claude', () => {
+  it('tắt Claude: ẩn Chấm toàn bộ + Model + Effort, lưu setting, gửi dung_claude false', async () => {
+    const { user } = await mo()
+    const sw = screen.getByRole('switch', { name: 'Dùng Claude' })
+    expect(sw).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('switch', { name: 'Chấm toàn bộ' })).toBeInTheDocument()
+    await user.click(sw)
+    expect(sw).toHaveAttribute('aria-checked', 'false')
+    expect(screen.queryByRole('switch', { name: 'Chấm toàn bộ' })).toBeNull()
+    expect(screen.queryByLabelText('Model')).toBeNull()
+    expect(screen.queryByLabelText('Effort')).toBeNull()
+    await waitFor(() => {
+      const v = srv.calls.filter((c) => c.name === 'ui_settings_set')
+        .reduce((a, c) => ({ ...a, ...(c.payload.values as object) }), {} as Record<string, unknown>)
+      expect(v['ui.bomClaude']).toBe(false)
+    })
+    await danChu(user)
+    await user.click(screen.getByRole('button', { name: 'Bốc BOM' }))
+    await waitFor(() => expect(srv.last('bom_start')).toMatchObject({ dung_claude: false, cham_toan_bo: false }))
+  })
+
+  it('setting đã tắt Claude thì mở khung không kiểm tra Claude', async () => {
+    seedSettings({ 'ui.bomClaude': false })
+    render(<AppProvider><BomPanel active /></AppProvider>)
+    expect(await screen.findByText('Claude tắt')).toBeInTheDocument()
+    await act(async () => { await new Promise((r) => setTimeout(r, 40)) })
+    expect(srv.names()).not.toContain('bom_check')
+  })
+
+  it('tắt Claude mà chọn ảnh → báo cần bật Claude, không bốc được', async () => {
+    const { user } = await mo()
+    await user.click(screen.getByRole('switch', { name: 'Dùng Claude' }))
+    await user.upload(screen.getByLabelText('Chọn file BOM'), new File([new Uint8Array([1])], 'bom.png', { type: 'image/png' }))
+    expect(await screen.findByText(/cần bật Claude/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Bốc BOM' })).toBeDisabled()
+  })
+
+  it('công tắc có đèn: đèn sáng khi bật', async () => {
+    await mo()
+    const sw = screen.getByRole('switch', { name: 'Dùng Claude' })
+    expect(sw.querySelector('.bsw__lamp')).not.toBeNull()
+    expect(sw).toHaveClass('is-on')
+  })
+})
+
+describe('BOM: xoá', () => {
+  it('xoá một lần chạy: hỏi lại rồi gọi bom_history_delete {id}', async () => {
+    srv.bom.history = [fx.bomRun({ id: 7, input_name: 'A.xlsx' }), fx.bomRun({ id: 6, input_name: 'B.xlsx' })]
+    const { user } = await mo()
+    const ls = await screen.findByRole('region', { name: 'Lịch sử BOM' })
+    const dong = (await within(ls).findByText('A.xlsx')).closest('li') as HTMLElement
+    await user.click(within(dong).getByRole('button', { name: 'Xoá' }))
+    expect(srv.names()).not.toContain('bom_history_delete')
+    await user.click(within(dong).getByRole('button', { name: 'Xác nhận xoá' }))
+    await waitFor(() => expect(srv.last('bom_history_delete')).toEqual({ id: 7 }))
+    await waitFor(() => expect(within(ls).queryByText('A.xlsx')).toBeNull())
+    expect(within(ls).getByText('B.xlsx')).toBeInTheDocument()
+  })
+
+  it('xoá tất cả lịch sử', async () => {
+    const { user } = await mo()
+    const ls = await screen.findByRole('region', { name: 'Lịch sử BOM' })
+    await within(ls).findByText('Báo giá A.xlsx')
+    await user.click(within(ls).getByRole('button', { name: 'Xoá tất cả' }))
+    await user.click(within(ls).getByRole('button', { name: 'Xác nhận xoá tất cả' }))
+    await waitFor(() => expect(srv.last('bom_history_delete')).toEqual({ tat_ca: true }))
+    expect(await within(ls).findByText('Chưa có lần bốc BOM nào.')).toBeInTheDocument()
+  })
+
+  it('xoá hẳn bài học (kể cả nạp sẵn); lọc thấy bài đã Bỏ', async () => {
+    srv.bom.lessons.push(fx.bomLesson({ id: 20, kind: 'dong_nghia', khoa: 'CB LẠ', gia_tri: 'MCB', status: 'da_bo',
+                                        ten_ma: undefined }))
+    const { user } = await mo()
+    await user.click(await screen.findByRole('button', { name: 'Bài học (4)' }))
+    const da = screen.getByRole('region', { name: 'Bài học' })
+    expect(within(da).queryByText('CB LẠ → MCB')).toBeNull()
+    await user.selectOptions(within(da).getByLabelText('Trạng thái'), 'da_bo')
+    expect(within(da).getByText('CB LẠ → MCB')).toBeInTheDocument()
+    await user.selectOptions(within(da).getByLabelText('Trạng thái'), 'da_duyet')
+    const bai = within(da).getByText('APTOMAT KHỐI → MCCB').closest('article') as HTMLElement
+    await user.click(within(bai).getByRole('button', { name: 'Xoá' }))
+    await user.click(within(bai).getByRole('button', { name: 'Xác nhận xoá' }))
+    await waitFor(() => expect(srv.last('bom_lesson_delete')).toEqual({ id: 12 }))
+    await waitFor(() => expect(within(da).queryByText('APTOMAT KHỐI → MCCB')).toBeNull())
+  })
+})
+
+describe('BOM: tự thêm bài học', () => {
+  async function moForm() {
+    const r = await mo()
+    await r.user.click(await screen.findByRole('button', { name: 'Bài học (3)' }))
+    await r.user.click(screen.getByRole('button', { name: 'Thêm bài học' }))
+    return { ...r, form: screen.getByRole('form', { name: 'Thêm bài học' }) }
+  }
+
+  it('ghi nhớ: tìm mã Tengen, chọn, lưu', async () => {
+    const { user, form } = await moForm()
+    await user.type(within(form).getByLabelText('Mã / tên gốc'), 'NXM-250S/3300 200A')
+    await user.type(within(form).getByLabelText('Tìm mã Tengen'), 'MK1-250')
+    await user.click(await within(form).findByRole('button', { name: /MK1-250L 3P 200A/ }))
+    await user.click(within(form).getByRole('button', { name: 'Lưu bài học' }))
+    await waitFor(() => expect(srv.last('bom_lesson_add')).toEqual({
+      kind: 'ghi_nho', khoa: 'NXM-250S/3300 200A', gia_tri: 9006 }))
+    expect(srv.last('bom_codes')).toEqual({ q: 'MK1-250' })
+  })
+
+  it('mặc định: loại + thông số + giá trị số', async () => {
+    const { user, form } = await moForm()
+    await user.selectOptions(within(form).getByLabelText('Loại bài học'), 'mac_dinh')
+    await user.selectOptions(within(form).getByLabelText('Loại thiết bị'), 'Contactor')
+    await user.selectOptions(within(form).getByLabelText('Thông số'), 'v')
+    await user.type(within(form).getByLabelText('Giá trị'), '380')
+    await user.click(within(form).getByRole('button', { name: 'Lưu bài học' }))
+    await waitFor(() => expect(srv.last('bom_lesson_add')).toEqual({
+      kind: 'mac_dinh', khoa: 'Contactor.v', gia_tri: 380 }))
+  })
+
+  it('đồng nghĩa và giải mã', async () => {
+    const { user, form } = await moForm()
+    await user.selectOptions(within(form).getByLabelText('Loại bài học'), 'dong_nghia')
+    await user.type(within(form).getByLabelText('Cụm từ'), 'CB hộp')
+    await user.selectOptions(within(form).getByLabelText('Loại thiết bị'), 'MCCB')
+    await user.click(within(form).getByRole('button', { name: 'Lưu bài học' }))
+    await waitFor(() => expect(srv.last('bom_lesson_add')).toEqual({ kind: 'dong_nghia', khoa: 'CB hộp', gia_tri: 'MCCB' }))
+
+    await user.click(screen.getByRole('button', { name: 'Thêm bài học' }))
+    const f2 = screen.getByRole('form', { name: 'Thêm bài học' })
+    await user.selectOptions(within(f2).getByLabelText('Loại bài học'), 'giai_ma')
+    await user.type(within(f2).getByLabelText('Regex trên mã gốc'), '^ABC-(\\d+)')
+    await user.type(within(f2).getByLabelText('Thông số giải ra'), 'khung=$1{Enter}loai=MCCB{Enter}ka=50')
+    await user.click(within(f2).getByRole('button', { name: 'Lưu bài học' }))
+    await waitFor(() => expect(srv.last('bom_lesson_add')).toEqual({
+      kind: 'giai_ma', khoa: '^ABC-(\\d+)', gia_tri: { khung: '$1', loai: 'MCCB', ka: 50 } }))
+  })
+
+  it('server từ chối → hiện câu lỗi nguyên văn, form còn nguyên', async () => {
+    srv.fail('bom_lesson_add', 'Bài học không hợp lệ: bài mac_dinh giá trị sai kiểu', 400)
+    const { user, form } = await moForm()
+    await user.selectOptions(within(form).getByLabelText('Loại bài học'), 'mac_dinh')
+    await user.type(within(form).getByLabelText('Giá trị'), 'x')
+    await user.click(within(form).getByRole('button', { name: 'Lưu bài học' }))
+    expect(await within(form).findByText('Bài học không hợp lệ: bài mac_dinh giá trị sai kiểu')).toBeInTheDocument()
+  })
+
+  it('nạp Excel đã sửa → bom_learn, báo số bài chờ duyệt và dòng lỗi, tải lại bài học', async () => {
+    const { user } = await mo()
+    const truoc = srv.names().filter((n) => n === 'bom_lessons').length
+    await user.upload(screen.getByLabelText('Chọn Excel đã sửa'), excel([1, 2, 3], 'BOM_a_261003.xlsx'))
+    await waitFor(() => expect(srv.last('bom_learn')).toEqual({ ten_file: 'BOM_a_261003.xlsx', du_lieu_b64: 'AQID' }))
+    expect(await screen.findByText('Đã tạo 2 bài ghi nhớ chờ duyệt từ lần #7.')).toBeInTheDocument()
+    expect(screen.getByText('Dòng 4: không thấy mã XYZ trong danh mục Tengen')).toBeInTheDocument()
+    await waitFor(() => expect(srv.names().filter((n) => n === 'bom_lessons').length).toBe(truoc + 1))
   })
 })

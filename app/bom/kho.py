@@ -171,8 +171,9 @@ def _mot(conn, id_):
     return _dict(r) if r else None
 
 
-def de_xuat(conn, kind, khoa, gia_tri, ly_do, bang_chung):
-    """Claude đề xuất một bài học. Xem vòng đời ở spec mục *Bài học*."""
+def de_xuat(conn, kind, khoa, gia_tri, ly_do, bang_chung, nguon="claude"):
+    """Đề xuất một bài học chờ duyệt (Claude, hoặc "tay" khi học từ Excel đã sửa).
+    Xem vòng đời ở spec mục *Bài học*."""
     if kind not in KINDS:
         raise ValueError(f"Loại bài học lạ: {kind!r}")
     gt = json.dumps(gia_tri, ensure_ascii=False)
@@ -192,8 +193,8 @@ def de_xuat(conn, kind, khoa, gia_tri, ly_do, bang_chung):
     cu = next((r["id"] for r in cung if r["status"] == "da_duyet"), None)
     cur = conn.execute(
         "INSERT INTO bom.lessons(kind, khoa, gia_tri, status, nguon, ly_do, bang_chung, thay_cho, created_at) "
-        "VALUES(?,?,?,'cho_duyet','claude',?,?,?,?)",
-        (kind, khoa, gt, ly_do, json.dumps(list(bang_chung)), cu, _bay_gio()))
+        "VALUES(?,?,?,'cho_duyet',?,?,?,?,?)",
+        (kind, khoa, gt, nguon, ly_do, json.dumps(list(bang_chung)), cu, _bay_gio()))
     conn.commit()
     return {"id": cur.lastrowid, "ket_qua": "sua_bai_cu" if cu else "moi"}
 
@@ -209,6 +210,39 @@ def quyet(conn, id_, duyet):
                      (_bay_gio(), b["thay_cho"]))
     conn.commit()
     return _mot(conn, id_)
+
+
+def them_tay(conn, kind, khoa, gia_tri):
+    """Bài học người dùng tự nhập (đã kiểm hợp lệ ở tầng trên): duyệt luôn. Trùng khoá
+    với bài đang dùng mà khác giá trị → bài cũ tắt. Trùng cả giá trị → bật lại bài đó."""
+    if kind not in KINDS:
+        raise ValueError(f"Loại bài học lạ: {kind!r}")
+    gt, now = json.dumps(gia_tri, ensure_ascii=False), _bay_gio()
+    cung = conn.execute("SELECT * FROM bom.lessons WHERE kind=? AND khoa=? ORDER BY id", (kind, khoa)).fetchall()
+    trung = next((r for r in cung if r["gia_tri"] == gt), None)
+    dang = [r["id"] for r in cung if r["status"] == "da_duyet" and (trung is None or r["id"] != trung["id"])]
+    for i in dang:
+        conn.execute("UPDATE bom.lessons SET status='tat', decided_at=? WHERE id=?", (now, i))
+    if trung is not None:
+        conn.execute("UPDATE bom.lessons SET status='da_duyet', decided_at=? WHERE id=?", (now, trung["id"]))
+        id_ = trung["id"]
+    else:
+        id_ = conn.execute(
+            "INSERT INTO bom.lessons(kind, khoa, gia_tri, status, nguon, ly_do, thay_cho, created_at, decided_at) "
+            "VALUES(?,?,?,'da_duyet','tay','Nhập tay',?,?,?)",
+            (kind, khoa, gt, dang[0] if dang else None, now, now)).lastrowid
+    conn.commit()
+    return _mot(conn, id_)
+
+
+def xoa_bai_hoc(conn, id_):
+    """Xoá hẳn một bài học (mọi trạng thái, kể cả nạp sẵn)."""
+    if not _mot(conn, id_):
+        return {"error": "Không còn bài học này"}
+    conn.execute("UPDATE bom.lessons SET thay_cho=NULL WHERE thay_cho=?", (id_,))
+    conn.execute("DELETE FROM bom.lessons WHERE id=?", (id_,))
+    conn.commit()
+    return {"ok": True}
 
 
 def bat_tat(conn, id_, bat):
@@ -250,6 +284,21 @@ def luu_dong(conn, run_id, dong):
         conn.execute(f"INSERT INTO bom.lines(run_id, {', '.join(d)}) VALUES(?{', ?' * len(d)})",
                      (run_id, *(str(v) if k == "stt" else v for k, v in d.items())))
     conn.commit()
+
+
+def xoa_run(conn, ids=None):
+    """Xoá lần chạy (và dòng của nó). ids=None: xoá tất cả. → số lần đã xoá.
+    File Excel trong outputs/ không đụng tới."""
+    if ids is None:
+        conn.execute("DELETE FROM bom.lines")
+        n = conn.execute("DELETE FROM bom.runs").rowcount
+    else:
+        ids = [int(i) for i in ids]
+        dau = ",".join("?" * len(ids))
+        conn.execute(f"DELETE FROM bom.lines WHERE run_id IN ({dau})", ids)
+        n = conn.execute(f"DELETE FROM bom.runs WHERE id IN ({dau})", ids).rowcount
+    conn.commit()
+    return n
 
 
 def lich_su(conn, n=10):

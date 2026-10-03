@@ -1035,8 +1035,12 @@ script tự chắc càng nhiều dòng và càng ít phải gọi Claude.
   file. **Thoát hẳn** app từ khay khi đang chạy cũng huỷ như vậy; lần chạy dở
   lúc app tắt đột ngột được đánh `failed` ở lần mở sau.
 - Một lúc chỉ một lần chạy. File > 20 MB bị từ chối trước khi gửi.
-- **Model / Effort** chọn ngay trên khung (mặc định Sonnet / Vừa), lưu như mọi
-  setting khác. Effort cao hơn = chậm và tốn hạn mức hơn.
+- **Công tắc có đèn "Dùng Claude"** (lưu như mọi setting). Tắt: chỉ chạy script,
+  không kiểm tra Claude, không gửi gì đi; dòng chưa chắc để vàng/đỏ trong Excel;
+  không bốc được ảnh/PDF. Bật mới hiện công tắc **Chấm toàn bộ** và chọn
+  **Model / Effort** (mặc định Sonnet / Vừa). Effort cao hơn = chậm và tốn hạn mức hơn.
+- **Xoá lịch sử:** từng lần hoặc tất cả, có hỏi lại. Lần đang chạy thì huỷ rồi xoá.
+  File Excel trong `outputs/` giữ nguyên.
 
 ### Dữ liệu gửi lên Claude
 
@@ -1067,6 +1071,16 @@ JSON. Route `bom_*` chỉ nhận request từ chính máy chạy tool — qua Ta
   sẵn có (đồng nghĩa, mặc định, giải mã mã Chint) nạp sẵn ở trạng thái đã duyệt
   lúc tạo `bom.db` — tắt được như mọi bài.
 - Bài học chỉ áp từ lần chạy **sau** khi duyệt.
+- **Tự thêm bài học** (tab **Bài học** → Thêm bài học): chọn loại; Ghi nhớ tìm mã
+  Tengen trong ô tìm; Mặc định chọn loại thiết bị + thông số; Giải mã nhập regex và
+  các dòng `thông số=giá trị` (`$1` là nhóm bắt). Server kiểm như bài Claude đề xuất;
+  lưu là dùng luôn, trùng khoá bài đang dùng thì bài cũ tự tắt.
+- **Nạp Excel đã sửa** (cạnh Bài học chờ duyệt): sửa cột **Mã Tengen** trong file
+  kết quả rồi nạp lại — mỗi dòng đổi mã thành một bài Ghi nhớ chờ duyệt (khoá = mã
+  gốc, không có thì tên gốc). Lần chạy nhận qua dòng "Lần chạy #id" ở sheet Tóm tắt
+  (file cũ: theo tên file). Mã không có trong danh mục được liệt kê ra.
+- **Xoá hẳn** bất kỳ bài nào (kể cả nạp sẵn, kể cả bài đã Bỏ — xoá bài đã Bỏ thì
+  Claude được đề xuất lại). Lọc theo trạng thái: Đã duyệt · Đã bỏ · Tất cả.
 
 ### Excel
 
@@ -1536,7 +1550,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**734 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, khung BOM, và quét mã nguồn (test BOM trên dữ liệu thật ngoài git tự bỏ qua khi máy không có dữ liệu đó):
+**750 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, khung BOM, và quét mã nguồn (test BOM trên dữ liệu thật ngoài git tự bỏ qua khi máy không có dữ liệu đó):
 
 ```
 python -m unittest discover -s tests
@@ -1564,7 +1578,7 @@ python -m unittest discover -s tests
 | `test_phuc_vu_build.py` | 14 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
 | `test_server.py` | 26 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ, lệnh Tailscale chỉ tại máy, nối `todo.db` cạnh DB chính (test không đọc `TodoList.txt` thật), nhập `TodoList.txt` đúng một lần ở cấu hình mặc định, `todo.db` hỏng vẫn chạy, cổng bận thì không nối và không nhập |
 | `test_tailscale.py` | 26 | Công tắc Tailscale: mọi lý do lỗi, chạy lại cờ gợi ý, link bật HTTPS, tắt, ngắt khi đóng |
-| `test_ui_settings.py` | 31 | Khoá ui.*, kiểm tra hợp lệ (cả model/effort của BOM), cột xuất file, đọc/ghi |
+| `test_ui_settings.py` | 31 | Khoá ui.*, kiểm tra hợp lệ (cả model/effort/công tắc Claude của BOM), cột xuất file, đọc/ghi |
 | `test_desktop.py` | 77 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main(), huỷ lần bốc BOM rồi ngắt Tailscale khi thoát, thu về khay (bấm X ẩn, Thoát hẳn, tắt máy, khay chết, không khay thì đóng như cũ, khay chỉ dựng sau khi cửa sổ hiện, bấm Mở ngay sau X không bị ẩn lại, đưa cửa sổ lên chạy trọn trên luồng giao diện) |
 | `test_todo.py` | 42 | `todo.db`: nối lại được, file hỏng không ném; tạo/sửa/xoá việc, kiểm tra tên và ngày (chỉ năm 2000–2099), chống ghi đè theo `updated_at`; nhật ký (xoá việc xoá cả nhật ký và mã, `touched_at` khác `updated_at`); `classify` ở các biên; tóm tắt, sắp mặc định, lọc không dấu; gắn/gỡ mã (đã rời Excel, không còn trong DB); nhập `TodoList.txt` thật (BOM/CRLF, dòng sai mẫu, một giao dịch, không nhập lần hai, báo kết quả một lần) |
 | `test_tray.py` | 12 | Icon khay bằng pystray giả: menu hai mục, callback chạy ngoài luồng pystray (chống deadlock khi bấm Mở), `stop()` không bị đọc thành khay chết, lỗi/quá hạn/thiếu pystray thì không có khay, icon 64×64 |
@@ -1577,9 +1591,10 @@ python -m unittest discover -s tests
 | `test_bom_xuat.py` | 9 | Excel hai sheet, công thức thành tiền/tổng, chữ mở đầu "=" giữ là chữ, dòng Claude thêm `3a`, tên file hợp lệ, không ghi đè |
 | `test_bom_api.py` | 22 | Một lần chạy đủ bước qua API: không cần Claude, có chấm, chấm toàn bộ có điểm, Claude lỗi vẫn ghi Excel, ảnh không có Claude báo lỗi, Huỷ không ghi file, đang chạy thì từ chối, kiểm đầu vào, route bài học/lịch sử, chặn qua Tailscale |
 | `test_bom_that.py` | 4 | Dữ liệu thật ngoài git (`data/bom_mau/`): BOM Chint 23/23, mốc testbaogia — tự bỏ qua khi thiếu |
+| `test_bom_them.py` | 16 | Tắt Claude (không gọi, chặn ảnh/PDF, setting bool), "Lần chạy #id" ở Tóm tắt, bài học nhập tay (duyệt luôn, bài cũ tắt, bật lại bài đã bỏ, từ chối giá trị sai), tìm mã, học từ Excel đã sửa (theo dòng Lần chạy hoặc tên file, mã lạ), xoá lần chạy / tất cả / lần đang chạy, xoá bài học |
 | `test_bom_review.py` | 18 | Các lỗi bắt được ở lần review cuối: số cực ghi "3 pha"/"4 poles", thiếu cực/dòng/tiếp điểm không được `chac`, thiết bị viết hoa không SL không thành dòng nhóm, bài học sai kiểu hoặc regex lặp lồng bị loại và không làm hỏng cả BOM, ghi nhớ theo mã gốc lệch thông số → `kiem`, Claude đổi loại khi script không có mã, điểm theo đúng spec |
 
-**355 test giao diện** chạy trên DOM giả lập (trong đó 22 test khung BOM, `bom.test.tsx`):
+**367 test giao diện** chạy trên DOM giả lập (trong đó 34 test khung BOM, `bom.test.tsx`):
 
 ```
 cd frontend && npm install && npm test
@@ -1653,7 +1668,7 @@ productplanner/
 │   ├── todo.py            ← khung Việc: todo.db, nhóm nhắc, nhật ký, nhập TodoList.txt
 │   ├── bom/               ← khung BOM: khớp mã, gọi Claude, bài học, Excel (xem Sơ đồ module)
 │   ├── export.py          ← dựng bảng và ghi .xlsx vào outputs/
-│   ├── api.py             ← bảng ROUTES: 39 endpoint JSON (+ 2 endpoint vòng đời ở server.py)
+│   ├── api.py             ← bảng ROUTES: 44 endpoint JSON (+ 2 endpoint vòng đời ở server.py)
 │   ├── ui_settings.py     ← setting ui.*
 │   ├── desktop.py         ← điểm vào: cửa sổ, một app, thu về khay
 │   ├── tray.py            ← icon khay hệ thống (pystray)
@@ -1670,14 +1685,14 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history · stock · todo · bom
 │       ├── services/      ← api · types · storage · format · brands (màu hãng) · runStatus · useNarrow · useBackClose
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 355 test Vitest
+│       └── test/          ← 367 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← productplanner.db, todo.db + bom.db (SAO LƯU RIÊNG) và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
 │   ├── bugs/              ← lỗi đã gặp: nguyên nhân gốc, cách sửa, bài học
 │   └── superpowers/       ← specs/ (thiết kế) · plans/ (kế hoạch triển khai)
-└── tests/                 ← 734 test Python (BOM: danh mục mockup trong fixtures/bom/)
+└── tests/                 ← 750 test Python (BOM: danh mục mockup trong fixtures/bom/)
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build

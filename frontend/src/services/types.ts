@@ -380,6 +380,8 @@ export interface BomStartInput {
   cham_toan_bo: boolean
   model: BomModel
   effort: BomEffort
+  /** false: chỉ chạy script, không gọi Claude (không bốc được ảnh/PDF). */
+  dung_claude: boolean
 }
 
 /** `claude_status`: da_cham · bo_qua · khong_co_claude · "loi: <câu>". */
@@ -415,7 +417,7 @@ export interface BomLesson {
   khoa: string
   gia_tri: unknown
   status: BomLessonStatus
-  nguon: 'co_san' | 'claude'
+  nguon: 'co_san' | 'claude' | 'tay'
   so_lan: number
   ly_do: string | null
   bang_chung: { run_id: number; stt: number }[]
@@ -450,3 +452,18 @@ export interface BomRun {
   cost_usd: number | null
   error: string | null
 }
+
+/** Một mã Tengen tìm được (ô "Tìm mã Tengen" của form thêm bài học). */
+export interface BomCode {
+  sku_id: number
+  model: string
+  ten: string | null
+  loai: string | null
+  thong_so: Record<string, string>
+  ton_mb: number | null
+  ton_mn: number | null
+  gia_list: number | null
+}
+
+/** Kết quả nạp Excel đã sửa: số bài ghi nhớ chờ duyệt vừa tạo + dòng không học được. */
+export interface BomLearn { run_id: number; n_de_xuat: number; loi: string[] }

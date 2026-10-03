@@ -355,6 +355,29 @@ export function installServer(): FakeServer {
     },
     bom_history: () => ({ items: bom.history }),
     bom_open: () => ({ ok: true }),
+    bom_history_delete: (p) => {
+      const n = p.tat_ca ? bom.history.length : bom.history.filter((r) => r.id === p.id).length
+      bom.history = p.tat_ca ? [] : bom.history.filter((r) => r.id !== p.id)
+      return { ok: true, xoa: n }
+    },
+    bom_lesson_delete: (p) => {
+      if (!bom.lessons.some((b) => b.id === p.id)) return { error: 'Không còn bài học này' }
+      bom.lessons = bom.lessons.filter((b) => b.id !== p.id)
+      return { ok: true }
+    },
+    bom_lesson_add: (p) => {
+      const b = fx.bomLesson({ id: 900 + bom.lessons.length, kind: p.kind as BomLesson['kind'],
+                               khoa: String(p.khoa), gia_tri: p.gia_tri, status: 'da_duyet', nguon: 'tay',
+                               ly_do: 'Nhập tay', bang_chung: [], ten_ma: undefined })
+      bom.lessons.push(b)
+      return { ...b }
+    },
+    bom_learn: () => ({ run_id: 7, n_de_xuat: 2, loi: ['Dòng 4: không thấy mã XYZ trong danh mục Tengen'] }),
+    bom_codes: (p) => ({ items: String(p.q).startsWith('MK1') ? [
+      { sku_id: 9006, model: 'MK1-250L 3P 200A', ten: 'MCCB 3P 200A', loai: 'MCCB', thong_so: {},
+        ton_mb: 4, ton_mn: 0, gia_list: 3200000 },
+      { sku_id: 9007, model: 'MK1-250L 3P 250A', ten: 'MCCB 3P 250A', loai: 'MCCB', thong_so: {},
+        ton_mb: 0, ton_mn: 2, gia_list: 3600000 }] : [] }),
   }
 
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {

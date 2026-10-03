@@ -12,7 +12,10 @@ from pathlib import Path
 
 from . import (clone, columns as C, db as D, export, history, overview, search, stock,
                todo, ui_settings)
-from .bom import chay as bom_chay, claude as bom_claude, kho as bom_kho
+import tempfile
+
+from .bom import (chay as bom_chay, cham as bom_cham, claude as bom_claude, hoc as bom_hoc,
+                  kho as bom_kho, khop as bom_khop, ung_vien as bom_ung_vien)
 
 
 def meta(conn, _):
@@ -181,7 +184,8 @@ LOCAL_ONLY = {"tailscale_status", "tailscale_on", "tailscale_off", "bom_check"}
 
 #: Route chỉ-máy-tính CÓ đụng DB: server chặn như LOCAL_ONLY rồi chạy dưới _LOCK.
 LOCAL_DB = {"bom_start", "bom_status", "bom_cancel", "bom_lessons", "bom_lesson_decide",
-            "bom_lesson_toggle", "bom_history", "bom_open"}
+            "bom_lesson_toggle", "bom_history", "bom_open", "bom_history_delete", "bom_lesson_delete",
+            "bom_lesson_add", "bom_learn", "bom_codes"}
 
 #: Gỡ ĐÚNG handler tool đặt (`serve --bg` mặc định lên HTTPS 443) — không
 #: `serve reset`, vì reset xoá cả mọi chia sẻ khác người dùng tự đặt.
@@ -464,7 +468,8 @@ def do_bom_start(conn, p):
         run_id = bom_chay.bat_dau(
             db_path=Path(duong["main"]), bom_path=Path(duong["bom"]), ten_file=p.get("ten_file"),
             du_lieu=du_lieu, chu=p.get("chu"), cham_toan_bo=bool(p.get("cham_toan_bo")),
-            model=p.get("model", "sonnet"), effort=p.get("effort", "medium"))
+            model=p.get("model", "sonnet"), effort=p.get("effort", "medium"),
+            dung_claude=bool(p.get("dung_claude", True)))
     except bom_chay.DangChay:
         return {"error": "Đang bốc BOM khác — chờ xong hoặc bấm Huỷ."}
     except ValueError as exc:
@@ -521,6 +526,60 @@ def do_bom_history(conn, _p):
     return {"items": bom_kho.lich_su(conn, 10)}
 
 
+def _b64(p):
+    try:
+        return base64.b64decode(p["du_lieu_b64"], validate=True)
+    except (binascii.Error, ValueError, TypeError):
+        return None
+
+
+@_can_bom
+def do_bom_history_delete(conn, p):
+    ids = None if p.get("tat_ca") else [int(p["id"])]
+    bom_chay.bo_lan(ids)
+    return {"ok": True, "xoa": bom_kho.xoa_run(conn, ids)}
+
+
+@_can_bom
+def do_bom_lesson_delete(conn, p):
+    return bom_kho.xoa_bai_hoc(conn, int(p["id"]))
+
+
+@_can_bom
+def do_bom_lesson_add(conn, p):
+    kind, khoa, gt = p.get("kind"), str(p.get("khoa") or "").strip(), p.get("gia_tri")
+    if kind not in bom_kho.KINDS:
+        return {"error": f"Loại bài học lạ: {kind!r}"}
+    sai = bom_cham.kiem_bai_hoc({"loai": kind, "khoa": khoa, "gia_tri": gt}, bom_khop.DanhMuc.tu_db(conn))
+    if sai:
+        return {"error": f"Bài học không hợp lệ: {sai}"}
+    return _bai_day_du(conn, bom_kho.them_tay(conn, kind, khoa, gt))
+
+
+@_can_bom
+def do_bom_learn(conn, p):
+    du = _b64(p)
+    if not du:
+        return {"error": "Dữ liệu file hỏng"}
+    if len(du) > bom_chay.TOI_DA:
+        return {"error": "File quá 20 MB"}
+    with tempfile.TemporaryDirectory(prefix="pp-bom-hoc-") as d:
+        f = Path(d) / "da_sua.xlsx"
+        f.write_bytes(du)
+        try:
+            return bom_hoc.hoc_tu_file(conn, f, p.get("ten_file"))
+        except ValueError as exc:
+            return {"error": str(exc)}
+
+
+@_can_bom
+def do_bom_codes(conn, p):
+    q = str(p.get("q") or "").strip()
+    if not q:
+        return {"items": []}
+    return {"items": bom_ung_vien.tim_ma(bom_khop.DanhMuc.tu_db(conn), tu_khoa=q, n=10)}
+
+
 def do_bom_open(conn, p):
     kieu = p.get("kieu", "file")
     try:
@@ -575,6 +634,11 @@ ROUTES = {
     "bom_lesson_toggle": do_bom_lesson_toggle,
     "bom_history": do_bom_history,
     "bom_open": do_bom_open,
+    "bom_history_delete": do_bom_history_delete,
+    "bom_lesson_delete": do_bom_lesson_delete,
+    "bom_lesson_add": do_bom_lesson_add,
+    "bom_learn": do_bom_learn,
+    "bom_codes": do_bom_codes,
 }
 
 

@@ -93,6 +93,11 @@ def _cung_loai(loai_dong, loai_dm):
 _LOAI_DM_THEM = {"Shunt trip": "MCCB Accessory"}
 
 
+def kiem_bai_hoc(b, dm):
+    """None nếu bài học ({loai, khoa, gia_tri}) dùng được, ngược lại câu lý do."""
+    return _bai_hoc_hop_le(b, dm)
+
+
 def ap_dung(kq, tra_loi, stt_da_gui, dm, loai_dong=None):
     """`loai_dong`: {stt: loại bộ khớp đọc từ dòng BOM} — để biết Claude có đổi sang
     loại khác không cả khi script không chọn được mã nào."""

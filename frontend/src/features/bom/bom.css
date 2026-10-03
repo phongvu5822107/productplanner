@@ -113,3 +113,50 @@
 }
 .bom__in-name { flex: 1 1 120px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bom__open { height: 26px; }
+
+/* --- Công tắc có đèn ------------------------------------------------------ */
+.bsw {
+  display: inline-flex; align-items: center; gap: 7px; height: 29px; padding: 0 9px 0 7px;
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--raise);
+  color: var(--tx-2); font-size: 12.5px; cursor: pointer; white-space: nowrap;
+}
+.bsw:hover:not(:disabled) { border-color: var(--line-3); }
+.bsw:disabled { opacity: .55; cursor: not-allowed; }
+.bsw__lamp {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--line-3);
+  transition: background .18s var(--ease), box-shadow .18s var(--ease);
+}
+.bsw__track {
+  position: relative; width: 28px; height: 16px; border-radius: 8px;
+  background: var(--line-3); transition: background .18s var(--ease);
+}
+.bsw__knob {
+  position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--raise); box-shadow: 0 1px 2px rgb(0 0 0 / .25);
+  transition: transform .18s var(--ease);
+}
+.bsw.is-on { color: var(--tx); }
+.bsw.is-on .bsw__track { background: var(--ok); }
+.bsw.is-on .bsw__knob { transform: translateX(12px); }
+.bsw.is-on .bsw__lamp {
+  background: var(--ok);
+  box-shadow: 0 0 0 2px var(--ok-s), 0 0 8px var(--ok);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bsw__lamp, .bsw__track, .bsw__knob { transition: none; }
+}
+
+/* --- Xoá, thêm bài học, nạp Excel đã sửa ---------------------------------- */
+.bom__hoi { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 11.5px; color: var(--err); }
+.bom__xoa { height: 26px; color: var(--err); border-color: color-mix(in srgb, var(--err) 40%, transparent); }
+.bom__xoa:hover:not(:disabled) { background: var(--err-s); }
+.bom__nap { display: flex; flex-direction: column; gap: 4px; margin-left: auto; align-items: flex-end; }
+.bom__form { gap: 8px; }
+.bom__fld { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--tx-2); }
+.bom__fld input, .bom__fld textarea {
+  padding: 6px 8px; font-size: 12px; border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--raise); color: var(--tx); resize: vertical;
+}
+.bom__fld input:focus, .bom__fld textarea:focus { outline: none; border-color: var(--sakura); }
+.bom__codes { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; }
+.bom__code { justify-content: space-between; display: flex; gap: 8px; height: auto; padding: 5px 8px; text-align: left; }

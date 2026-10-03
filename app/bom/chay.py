@@ -81,7 +81,7 @@ def _python():
     return sys.executable
 
 
-def bat_dau(*, db_path, bom_path, ten_file, du_lieu, chu, cham_toan_bo, model, effort):
+def bat_dau(*, db_path, bom_path, ten_file, du_lieu, chu, cham_toan_bo, model, effort, dung_claude=True):
     global _luong
     co_file, co_chu = du_lieu is not None, bool((chu or "").strip())
     if not co_file and not co_chu:
@@ -99,12 +99,15 @@ def bat_dau(*, db_path, bom_path, ten_file, du_lieu, chu, cham_toan_bo, model, e
         tho = du_lieu
     else:
         kind, tho = "text", chu.encode("utf-8")
+    if not dung_claude and kind in ("image", "pdf"):
+        raise ValueError("Đọc ảnh/PDF cần bật Claude.")
     if model not in claude.MODELS:
         raise ValueError(f"Model lạ: {model!r}")
     if effort not in claude.EFFORT_HOP_LE[model]:
         raise ValueError(f"Model {model} không nhận effort {effort!r}")
     vao = {"kind": kind, "ten_file": ten_file if co_file else None, "du_lieu": du_lieu, "chu": chu,
-           "cham_toan_bo": bool(cham_toan_bo), "model": model, "effort": effort,
+           "cham_toan_bo": bool(cham_toan_bo) and bool(dung_claude), "model": model, "effort": effort,
+           "dung_claude": bool(dung_claude),
            "db_path": str(db_path), "bom_path": str(bom_path)}
     with _khoa:
         if _luong is not None and _luong.is_alive():
@@ -122,6 +125,21 @@ def bat_dau(*, db_path, bom_path, ten_file, du_lieu, chu, cham_toan_bo, model, e
         _luong = threading.Thread(target=_chay, args=(conn, run_id, vao), daemon=True, name="bom")
         _luong.start()
     return run_id
+
+
+def bo_lan(ids=None):
+    """Trước khi xoá lần chạy `ids` (None = tất cả): đang chạy thì huỷ và chờ luồng
+    dừng hẳn (≤ 10 s); kết quả đang hiện của lần bị xoá cũng quên đi."""
+    t = _luong
+    with _khoa:
+        dinh = ids is None or _tt["run_id"] in ids
+    if dinh and t is not None and t.is_alive():
+        _huy.set()
+        t.join(10)
+    with _khoa:
+        if dinh and not (t is not None and t.is_alive()):
+            _tt.update(run_id=None, buoc="ranh", chi_tiet="", ket_qua=None, loi=None,
+                       _bat_dau=None, _ket_thuc=None)
 
 
 def _kiem_huy():
@@ -214,8 +232,10 @@ def _cac_buoc(conn, run_id, vao, tam):
         k.ghi_chu += [f"Đọc: {c}" for c in canh.get(d.stt, [])]
 
     kq, them, nhan_xet, loi_cham, diem = copy.deepcopy(kq_script), [], "", [], None
-    gui = C.can_cham(kq_script, vao["cham_toan_bo"])
-    if not gui:
+    gui = C.can_cham(kq_script, vao["cham_toan_bo"]) if vao["dung_claude"] else []
+    if not vao["dung_claude"]:
+        cs = "khong_dung"
+    elif not gui:
         cs = "bo_qua"
     else:
         _kiem_huy()
@@ -245,10 +265,11 @@ def _cac_buoc(conn, run_id, vao, tam):
           "n_gui": len(gui), "n_sua": sum(k.nguon == "claude_sua" for k in kq), "n_them": len(them)}
     cost = round(sum(chi_phi), 4) if chi_phi else None
     tom_tat = {
+        "Lần chạy": f"#{run_id}",
         "Đầu vào": vao["ten_file"] or "Dán chữ",
         "Thời điểm": datetime.now().strftime("%d/%m/%Y %H:%M"),
         "Thời gian chạy": f"{time.monotonic() - bat_dau:.0f} giây",
-        "Model + effort": f"{vao['model']} / {vao['effort']}",
+        "Model + effort": f"{vao['model']} / {vao['effort']}" if vao["dung_claude"] else "Không dùng Claude",
         "Trạng thái Claude": cs,
         "Chấm toàn bộ": "Có" if vao["cham_toan_bo"] else "Không",
         "Số dòng": so["n_dong"], "Script tự chắc": so["n_chac"], "Gửi Claude": so["n_gui"],
