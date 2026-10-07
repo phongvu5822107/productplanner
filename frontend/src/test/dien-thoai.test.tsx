@@ -153,7 +153,7 @@ describe('Điện thoại: tab đáy năm khung', () => {
     act(() => setNarrow(true))
     const user = userEvent.setup()
     render(<App />)
-    await screen.findByRole('button', { name: /Clone ngay/i })
+    await screen.findByRole('button', { name: /^Clone$/i })
     const nav = within(screen.getByRole('navigation', { name: NAV }))
     const nut = nav.getAllByRole('button')
     expect(nut.map((b) => b.textContent?.replace(/\d+$/, ''))).toEqual(

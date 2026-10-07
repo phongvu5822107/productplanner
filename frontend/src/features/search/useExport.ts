@@ -65,6 +65,14 @@ export function useExport() {
     })
   }, [])
 
+  /** Nút "Chọn tất cả" cạnh nút Xuất. Đang có cột nào được chọn (ngoài Model)
+   *  thì bấm là BỎ hết các cột đó; chưa chọn cột nào thì bấm là chọn tất cả. */
+  const toggleAll = useCallback((keys: string[]) => {
+    setCols((c) => (c.some((k) => k !== COT_BAT_BUOC)
+      ? [COT_BAT_BUOC]
+      : [COT_BAT_BUOC, ...keys.filter((k) => k !== COT_BAT_BUOC)]))
+  }, [])
+
   const run = useCallback(async (p: ExportInput, chon: string[]) => {
     setState('busy'); setError(null); setOpenError(null)
     try {
@@ -100,6 +108,6 @@ export function useExport() {
     setState('idle'); setResult(null); setError(null); setOpenError(null)
   }, [])
 
-  return { state, result, error, openError, cols, ask, toggle, toggleMany,
+  return { state, result, error, openError, cols, ask, toggle, toggleMany, toggleAll,
            confirm, retry, open, close }
 }

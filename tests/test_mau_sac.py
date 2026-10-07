@@ -152,7 +152,7 @@ class TestTuongPhan(unittest.TestCase):
         self.assertIn("--ink-0: #d5cee0", root, ":root phải mang bảng màu Washi")
 
     def test_chu_tren_nut_chinh_doc_duoc(self):
-        """Nút Clone ngay là nút được bấm nhiều nhất trong app."""
+        """Nút Clone là nút được bấm nhiều nhất trong app."""
         for mode, pal in THEMES:
             with self.subTest(mode=mode):
                 ratio = contrast(pal["--sakura-ink"], pal["--sakura-btn"])

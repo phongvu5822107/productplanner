@@ -7,7 +7,7 @@ interface State { message: string | null }
  *
  *  Đặt quanh từng page và quanh canvas 3D, KHÔNG đặt một cái duy nhất quanh cả
  *  app: một lỗi WebGL không được phép làm biến mất thanh điều hướng và nút
- *  Clone ngay. */
+ *  Clone. */
 export class Boundary extends Component<Props, State> {
   state: State = { message: null }
 

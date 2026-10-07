@@ -152,7 +152,7 @@ function Cockpit() {
   ]
 
   // AppShell luôn render, kể cả khi boot hỏng. Một lỗi nạp dữ liệu không được
-  // phép cuốn theo ô tìm kiếm và nút Clone ngay — đó chính là hai thứ người
+  // phép cuốn theo ô tìm kiếm và nút Clone — đó chính là hai thứ người
   // dùng cần để thoát khỏi tình trạng lỗi.
   return (
     <>

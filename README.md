@@ -50,7 +50,7 @@ giá List) và ảnh/PDF được gửi lên Claude bằng gói Claude đăng nh
                                            └─ Bốc BOM → app/bom → outputs/BOM_<tên>_YYMMDD.xlsx
 ```
 
-Hai đường vào clone, cùng một hàm `clone.run()`: nút **Clone ngay**
+Hai đường vào clone, cùng một hàm `clone.run()`: nút **Clone**
 (`api.clone_now`) và `scripts/clone_daily.py` (ghi thêm `data/clone.log`).
 
 ### Sơ đồ module
@@ -154,7 +154,7 @@ là tắt hẳn như trước: app không bao giờ ẩn mà không có icon đ�
 Nếu cần xem lỗi, chạy bản có console: `python chay.py` — cùng cửa sổ đó, thêm
 console và DevTools (F12).
 
-Clone bằng nút **Clone ngay** ở cuối hàng tiêu đề trên cùng. Nó gọi đúng hàm
+Clone bằng nút **Clone** ở cuối hàng tiêu đề trên cùng. Nó gọi đúng hàm
 mà `clone_daily.py` gọi. **Không có clone tự động** — mọi lần clone đều do
 bạn bấm nút hoặc tự chạy script.
 
@@ -164,7 +164,7 @@ Chỗ dễ nhầm nhất của tool. Đọc kỹ một lần rồi khỏi mất 
 
 | Chạy bằng | Vào bảng `sync_runs` (khung Lịch sử) | Vào `data/clone.log` |
 |---|---|---|
-| Nút **Clone ngay** | có | **không** |
+| Nút **Clone** | có | **không** |
 | `scripts/clone_daily.py` | có | có |
 
 `clone.log` chỉ do `clone_daily.py` ghi — `app/db.py` định nghĩa `LOG_PATH`,
@@ -209,7 +209,7 @@ Chi tiết ba lỗi đã gặp khi làm tính năng này: `docs/bugs/2026-09-30-
 
 ## Clone bằng script
 
-Ngoài nút **Clone ngay**, có một script chạy được từ dòng lệnh:
+Ngoài nút **Clone**, có một script chạy được từ dòng lệnh:
 
 ```
 python scripts/clone_daily.py
@@ -539,6 +539,11 @@ cạnh tiêu đề đếm số cột đang bật trong nhóm đó.
 
 Nút Xuất đếm tổng số cột và luôn bấm được — ít nhất Model đã ở đó, nên không
 còn đường nào ra một file rỗng cột.
+
+**Nút Chọn tất cả** đứng ngay cạnh nút Xuất. Chưa chọn cột nào (chỉ có Model) thì
+bấm là bật mọi cột; đang có cột nào được chọn — đủ hết hay chỉ vài cột — thì nút
+đổi thành **Bỏ chọn tất cả** và bấm là bỏ hết các cột đó (Model vẫn ở lại). "Tất
+cả" là mọi cột trong bảng, không theo ô tìm kiếm.
 
 **Model là cột ĐẦU TIÊN của file**, rồi tới các cột khác theo **thứ tự khai báo
 trong `GROUPS`**, không theo thứ tự bấm: hai lần xuất cùng một bộ cột phải ra
@@ -1598,7 +1603,7 @@ python -m unittest discover -s tests
 | `test_bom_them.py` | 16 | Tắt Claude (không gọi, chặn ảnh/PDF, setting bool), "Lần chạy #id" ở Tóm tắt, bài học nhập tay (duyệt luôn, bài cũ tắt, bật lại bài đã bỏ, từ chối giá trị sai), tìm mã, học từ Excel đã sửa (theo dòng Lần chạy hoặc tên file, mã lạ), xoá lần chạy / tất cả / lần đang chạy, xoá bài học |
 | `test_bom_review.py` | 18 | Các lỗi bắt được ở lần review cuối: số cực ghi "3 pha"/"4 poles", thiếu cực/dòng/tiếp điểm không được `chac`, thiết bị viết hoa không SL không thành dòng nhóm, bài học sai kiểu hoặc regex lặp lồng bị loại và không làm hỏng cả BOM, ghi nhớ theo mã gốc lệch thông số → `kiem`, Claude đổi loại khi script không có mã, điểm theo đúng spec |
 
-**368 test giao diện** chạy trên DOM giả lập (trong đó 35 test khung BOM, `bom.test.tsx`):
+**371 test giao diện** chạy trên DOM giả lập (trong đó 35 test khung BOM, `bom.test.tsx`):
 
 ```
 cd frontend && npm install && npm test
@@ -1616,7 +1621,7 @@ Ba bộ bắt ba loại lỗi khác nhau. Vài lỗi thật đã bị bắt tron
 | `None` trong danh sách mã bị `str()` biến thành chuỗi `"None"` rồi tra như mã thật | Python |
 | `brands.ts` trỏ tới tên token cũ, chấm màu hãng không hiện màu nào | Python, quét nguồn |
 | Panel ở xa bị `aria-hidden`, trình đọc màn hình không tới được | Vitest |
-| Lỗi nạp dữ liệu làm biến mất luôn ô tìm kiếm và nút Clone ngay | Vitest |
+| Lỗi nạp dữ liệu làm biến mất luôn ô tìm kiếm và nút Clone | Vitest |
 | Chữ trắng trên nút chính chỉ đạt 2,9:1 | Python, tính tương phản |
 | Panel chồng nhau vì góc đặt nhỏ hơn góc panel chiếm | test hình học |
 | DB 37MB lọt vào git, hoặc `web/` quên không commit | Python, đọc `git ls-files` |
@@ -1689,7 +1694,7 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history · stock · todo · bom
 │       ├── services/      ← api · types · storage · format · brands (màu hãng) · runStatus · useNarrow · useBackClose
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 368 test Vitest
+│       └── test/          ← 371 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← productplanner.db, todo.db + bom.db (SAO LƯU RIÊNG) và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)

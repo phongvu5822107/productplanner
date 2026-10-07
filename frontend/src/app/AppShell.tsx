@@ -121,9 +121,9 @@ export function AppShell({
 
           {/* aria-label giữ tên nút khi màn hẹp chỉ còn icon (chữ bị ẩn bằng CSS). */}
           <button type="button" className="btn btn--go btn--clone" onClick={() => void cloneNow()}
-                  disabled={cloning} aria-label={cloning ? 'Đang clone…' : 'Clone ngay'}>
+                  disabled={cloning} aria-label={cloning ? 'Đang clone…' : 'Clone'}>
             <ArrowsClockwise size={14} weight="bold" className={cloning ? 'spin' : ''} />
-            <span className="btn__t">{cloning ? 'Đang clone…' : 'Clone ngay'}</span>
+            <span className="btn__t">{cloning ? 'Đang clone…' : 'Clone'}</span>
           </button>
         </div>
 

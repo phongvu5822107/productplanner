@@ -881,7 +881,7 @@ describe('Việc: gắn mã', () => {
 async function moApp() {
   const user = userEvent.setup()
   render(<App />)
-  await screen.findByRole('button', { name: /Clone ngay/i })
+  await screen.findByRole('button', { name: /^Clone$/i })
   await screen.findByText(fx.tasks[0].title)       // TodoPanel đã nạp xong lần đầu
   return user
 }
@@ -923,7 +923,7 @@ describe('Việc: mặt thứ năm của trống', () => {
     srv.setTasks([fx.task({ id: 1, title: 'Chỉ là việc còn lại' })])
     const user = userEvent.setup()
     render(<App />)
-    await screen.findByRole('button', { name: /Clone ngay/i })
+    await screen.findByRole('button', { name: /^Clone$/i })
     await user.click(navViec())
     await screen.findByText('Chỉ là việc còn lại')
     expect(navViec().querySelector('b')).toBeNull()
@@ -942,7 +942,7 @@ describe('Việc: mặt thứ năm của trống', () => {
     srv.fail('todo_list', 'todo.db không mở được')
     const user = userEvent.setup()
     render(<App />)
-    await screen.findByRole('button', { name: /Clone ngay/i })
+    await screen.findByRole('button', { name: /^Clone$/i })
     expect(navViec()).toHaveTextContent(/^Việc$/)
     expect(within(panelTong()).queryByRole('button', { name: /lâu không đụng/ })).toBeNull()
     await user.click(navViec())
@@ -1128,7 +1128,7 @@ describe('Việc: trong card SKU', () => {
     srv.fail('todo_for_sku', 'todo.db không mở được')
     const user = userEvent.setup()
     render(<App />)
-    await screen.findByRole('button', { name: /Clone ngay/i })
+    await screen.findByRole('button', { name: /^Clone$/i })
     const card = await moCard(user)
     await within(card).findByText('Giá List')
     await doiMotNhip()

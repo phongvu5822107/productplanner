@@ -45,7 +45,7 @@ export function HistoryPanel() {
         {loading && <Spinner />}
         {!loading && error && <ErrorState message={error} onRetry={() => void load()} />}
         {!loading && !error && runs.length === 0 && (
-          <Empty>Chưa có lần clone nào.<br />Bấm Clone ngay ở thanh trên.</Empty>
+          <Empty>Chưa có lần clone nào.<br />Bấm Clone ở thanh trên.</Empty>
         )}
 
         {!loading && !error && runs.map((r) => {

@@ -18,7 +18,7 @@ beforeEach(() => { srv = installServer() })
 async function boot() {
   const user = userEvent.setup()
   render(<App />)
-  await screen.findByRole('button', { name: /Clone ngay/i })
+  await screen.findByRole('button', { name: /^Clone$/i })
   return user
 }
 
@@ -61,11 +61,11 @@ describe('Khởi động', () => {
     expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
   })
 
-  it('lỗi boot vẫn giữ được nút Clone ngay', async () => {
+  it('lỗi boot vẫn giữ được nút Clone', async () => {
     srv.fail('meta', 'Cơ sở dữ liệu bị khoá')
     render(<App />)
     expect(await screen.findByRole('alert')).toHaveTextContent('Cơ sở dữ liệu bị khoá')
-    expect(screen.getByRole('button', { name: /Clone ngay/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Clone$/i })).toBeInTheDocument()
   })
 })
 
@@ -341,7 +341,7 @@ describe('Clone', () => {
   it('OK thì báo xong và nạp lại số liệu', async () => {
     const user = await boot()
     srv.calls.length = 0
-    await user.click(screen.getByRole('button', { name: /Clone ngay/i }))
+    await user.click(screen.getByRole('button', { name: /^Clone$/i }))
     expect(await screen.findByText('Clone xong')).toBeInTheDocument()
     await waitFor(() => {
       for (const n of ['status', 'facets', 'overview', 'runs']) {
@@ -353,7 +353,7 @@ describe('Clone', () => {
   it('NEEDS_REVIEW giữ chi tiết trong notice, không nhồi vào dòng chính', async () => {
     srv.cloneResult('NEEDS_REVIEW', { note: 'thiếu cột Model' })
     const user = await boot()
-    await user.click(screen.getByRole('button', { name: /Clone ngay/i }))
+    await user.click(screen.getByRole('button', { name: /^Clone$/i }))
     expect(await screen.findByText(/Cấu trúc cột đã đổi/)).toBeInTheDocument()
     expect(screen.getByText('thiếu cột Model')).toBeInTheDocument()
   })
@@ -361,7 +361,7 @@ describe('Clone', () => {
   it('clone hỏng thì nút vẫn dùng lại được', async () => {
     srv.fail('clone_now', 'Không tìm thấy file')
     const user = await boot()
-    const btn = screen.getByRole('button', { name: /Clone ngay/i })
+    const btn = screen.getByRole('button', { name: /^Clone$/i })
     await user.click(btn)
     expect(await screen.findByRole('alert')).toHaveTextContent('Không chạy được clone')
     await waitFor(() => expect(btn).not.toBeDisabled())
@@ -1042,6 +1042,41 @@ describe('Xuất file', () => {
     expect(within(hop).getByRole('button', { name: /^Xuất 1 cột/ })).toBeEnabled()
   })
 
+  it('nút Clone chỉ ghi "Clone"', async () => {
+    await boot()
+    const b = screen.getByRole('button', { name: 'Clone' })
+    expect(b).toHaveTextContent(/^Clone$/)
+  })
+
+  it('nút Chọn tất cả nằm cạnh nút Xuất: bấm bật hết các cột, bấm lần nữa bỏ hết (Model giữ)', async () => {
+    const user = await boot()
+    const p = await coKetQua(user)
+    await user.click(nutXuat(p))
+    const hop = await screen.findByRole('dialog', { name: 'Xuất file' })
+    const xuatBtn = within(hop).getByRole('button', { name: /^Xuất 1 cột/ })
+    const nut = within(hop).getByRole('button', { name: 'Chọn tất cả' })
+    expect(nut.parentElement).toBe(xuatBtn.parentElement)
+    await user.click(nut)
+    expect(within(hop).getByRole('button', { name: /^Xuất 16 cột/ })).toBeEnabled()
+    expect(nut).toHaveTextContent('Bỏ chọn tất cả')
+    await user.click(nut)
+    expect(within(hop).getByRole('button', { name: /^Xuất 1 cột/ })).toBeEnabled()
+    expect(nut).toHaveTextContent('Chọn tất cả')
+    expect(within(hop).getAllByRole('button', { pressed: true })).toHaveLength(1)
+  })
+
+  it('đã chọn sẵn vài cột thì bấm nút là bỏ chọn các cột đó', async () => {
+    const user = await boot()
+    const p = await coKetQua(user)
+    await user.click(nutXuat(p))
+    const hop = await screen.findByRole('dialog', { name: 'Xuất file' })
+    await user.click(within(hop).getByRole('button', { name: /Tồn kho/ }))
+    expect(within(hop).getByRole('button', { name: /^Xuất 4 cột/ })).toBeEnabled()
+    await user.click(within(hop).getByRole('button', { name: 'Bỏ chọn tất cả' }))
+    expect(within(hop).getByRole('button', { name: /^Xuất 1 cột/ })).toBeEnabled()
+    expect(within(hop).getByRole('button', { name: 'Chọn tất cả' })).toBeInTheDocument()
+  })
+
   it('bấm tiêu đề nhóm bật cả nhóm, số cột đổi theo', async () => {
     const user = await boot()
     const p = await coKetQua(user)
@@ -1183,7 +1218,7 @@ describe('Lưu setting phía server', () => {
     reloadBgMode()
     await boot()
     expect(document.documentElement.dataset.theme).toBe('dark')
-    // `boot()` chỉ chờ nút Clone ngay — nút đó luôn có mặt kể cả khi
+    // `boot()` chỉ chờ nút Clone — nút đó luôn có mặt kể cả khi
     // `booting` còn true, nên SizeDial (nằm trong Drum, chỉ mount sau khi
     // bốn lời gọi boot xong) có thể chưa kịp áp css lúc đọc thẳng. waitFor
     // đợi commit đó, không phải đợi mạng: srv.names() dưới đây xác nhận

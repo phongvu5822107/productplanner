@@ -52,6 +52,15 @@
   transition: color .16s var(--ease), border-color .16s var(--ease);
 }
 .xp__no:hover { color: var(--tx); border-color: var(--line-3); }
+/* Chọn / bỏ chọn tất cả cột — đứng ngay cạnh nút Xuất. */
+.xp__all {
+  height: 30px; padding: 0 14px;
+  border: 1px solid var(--line-2); border-radius: 100px;
+  background: none; color: var(--tx-2);
+  font-family: inherit; font-size: 11.5px; cursor: pointer;
+  transition: color .16s var(--ease), border-color .16s var(--ease);
+}
+.xp__all:hover { color: var(--tx); border-color: var(--line-3); }
 
 .xp__go:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 

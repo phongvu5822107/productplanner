@@ -14,7 +14,7 @@ function khongDau(s: string): string {
 }
 
 export function ExportDialog({ x }: { x: ReturnType<typeof useExport> }) {
-  const { state, result, error, openError, cols, toggle, toggleMany, confirm,
+  const { state, result, error, openError, cols, toggle, toggleMany, toggleAll, confirm,
           retry, open, close } = x
   const { meta } = useApp()
   const [tim, setTim] = useState('')
@@ -49,6 +49,10 @@ export function ExportDialog({ x }: { x: ReturnType<typeof useExport> }) {
       .map((g) => ({ ...g, keys: g.keys.filter((k) => khongDau(nhan(k)).includes(q)) }))
       .filter((g) => g.keys.length > 0)
   }, [tim, meta, nhan])
+
+  /** Mọi cột có trong bảng chọn (không theo ô tìm — "tất cả" là tất cả). */
+  const tatCa = useMemo(() => [...new Set((meta?.groups ?? []).flatMap((g) => g.keys))], [meta])
+  const coChon = cols.some((k) => k !== COT_BAT_BUOC)
 
   if (state === 'idle') return null
 
@@ -128,6 +132,10 @@ export function ExportDialog({ x }: { x: ReturnType<typeof useExport> }) {
             <div className="xp__ft">
               <button type="button" className="xp__go" onClick={confirm}>
                 Xuất {cols.length} cột
+              </button>
+              {/* Đang có cột chọn sẵn thì nút này là "Bỏ chọn tất cả". */}
+              <button type="button" className="xp__all" onClick={() => toggleAll(tatCa)}>
+                {coChon ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
               </button>
               <button type="button" className="xp__no" onClick={close}>Huỷ</button>
             </div>
