@@ -457,7 +457,13 @@ nhất, và nó đếm số **dòng Excel** bị bỏ qua.
 
 ### Kết quả
 
-Danh sách gọn: mã, tên, Giá List. Bấm một dòng mở card chi tiết.
+Danh sách gọn: mã + tên · **thông số** (cột giữa) · Giá List. Bấm một dòng mở card chi tiết.
+
+Cột **Thông số** lấy cột `Thông số` của mã, nối các cặp bằng " · ", bỏ phần
+"Tiêu chuẩn", tối đa hai dòng (rê chuột xem đủ). Màn hẹp (điện thoại) ẩn cột này.
+
+**Số hiển thị theo đúng Master Data:** phẩy ngăn hàng nghìn, chấm cho phần lẻ —
+`3,163,000` · `88.2` (áp cho cả app).
 
 **Dấu câu trong từ khoá là dấu cách.** Tìm `1000A(small volumn)` và
 `1000A (small volumn)` ra cùng một kết quả; `BH(SDH)-0.66` cũng vậy. Copy
@@ -469,8 +475,9 @@ mảnh rời. Ô tìm kiếm cắt ở đúng những chỗ ấy. Bản trước
 cắt, làm `1000A(small` dính thành `1000Asmall` — một từ không tồn tại ở đâu
 cả, nên dán nguyên mã vào là không ra gì trong khi thêm một dấu cách lại ra.
 
-Sắp xếp là một ô chọn trong hàng lọc ngay đầu khung, không phải bấm tiêu đề
-cột — kết quả giờ là danh sách chứ không còn bảng. **Ô trống luôn xuống cuối ở cả hai chiều:** sắp
+Sắp xếp: ô chọn "Sắp" trong hàng lọc, hoặc **bấm tiêu đề Mã / Giá List** trên
+đầu danh sách — lần đầu tăng dần, bấm lại đảo chiều, mũi tên ▲/▼ chỉ cột đang
+sắp. Hai chỗ dùng chung một trạng thái nên luôn khớp nhau. **Ô trống luôn xuống cuối ở cả hai chiều:** sắp
 FOB tăng dần là thấy ngay SKU rẻ nhất, 124 dòng chưa có giá nằm ở đuôi.
 
 ### Tra nhiều mã
@@ -603,7 +610,11 @@ Nổi đè lên tất cả. Mặc định chỉ bốn thứ: hãng · series, m�
 
 Phần còn lại thu gọn sau nút **Mở rộng** ở góc phải phía dưới. Mở ra thì có giá
 nhập, giá bán theo kênh, đóng gói và lịch sử của riêng SKU đó (thêm/xoá, bảy
-cột theo dõi). Ô trống được ẩn, số trường đã ẩn hiện ngay cạnh nút.
+cột theo dõi). Ô trống được ẩn.
+
+**Icon copy** cạnh mọi mục (hãng, series, mã, tên, Giá List và từng trường bên
+dưới): hiện khi rê chuột vào dòng, bấm là chép đúng chữ đang hiện — số giữ dấu
+phẩy ngăn hàng nghìn (`3,163,000`, `88.2`); bấm xong icon đổi thành ✓.
 
 Ba cách đóng: nút ✕, phím `Esc`, bấm ra nền.
 
@@ -1603,7 +1614,7 @@ python -m unittest discover -s tests
 | `test_bom_them.py` | 16 | Tắt Claude (không gọi, chặn ảnh/PDF, setting bool), "Lần chạy #id" ở Tóm tắt, bài học nhập tay (duyệt luôn, bài cũ tắt, bật lại bài đã bỏ, từ chối giá trị sai), tìm mã, học từ Excel đã sửa (theo dòng Lần chạy hoặc tên file, mã lạ), xoá lần chạy / tất cả / lần đang chạy, xoá bài học |
 | `test_bom_review.py` | 18 | Các lỗi bắt được ở lần review cuối: số cực ghi "3 pha"/"4 poles", thiếu cực/dòng/tiếp điểm không được `chac`, thiết bị viết hoa không SL không thành dòng nhóm, bài học sai kiểu hoặc regex lặp lồng bị loại và không làm hỏng cả BOM, ghi nhớ theo mã gốc lệch thông số → `kiem`, Claude đổi loại khi script không có mã, điểm theo đúng spec |
 
-**371 test giao diện** chạy trên DOM giả lập (trong đó 35 test khung BOM, `bom.test.tsx`):
+**381 test giao diện** chạy trên DOM giả lập (trong đó 35 test khung BOM, `bom.test.tsx`):
 
 ```
 cd frontend && npm install && npm test
@@ -1694,7 +1705,7 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history · stock · todo · bom
 │       ├── services/      ← api · types · storage · format · brands (màu hãng) · runStatus · useNarrow · useBackClose
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 371 test Vitest
+│       └── test/          ← 381 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← productplanner.db, todo.db + bom.db (SAO LƯU RIÊNG) và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)

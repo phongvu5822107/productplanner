@@ -12,22 +12,11 @@ import { Copy } from '@phosphor-icons/react'
 import { useApp } from '@/app/store'
 import { api, ApiError } from '@/services/api'
 import type { TailscaleState } from '@/services/types'
+import { ghiClipboard } from '@/services/clipboard'
 import './tailscale.css'
 
 const DO_MS = 15_000
 const TIEU_DE_LOI = 'Tailscale không kết nối'
-
-async function ghiClipboard(text: string) {
-  if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text)
-  // WebView cũ không có Clipboard API: textarea tạm + execCommand.
-  const ta = document.createElement('textarea')
-  ta.value = text
-  document.body.appendChild(ta)
-  ta.select()
-  const ok = document.execCommand('copy')
-  ta.remove()
-  if (!ok) throw new Error('copy bị chặn')
-}
 
 export function TailscaleSwitch() {
   const { pushToast } = useApp()

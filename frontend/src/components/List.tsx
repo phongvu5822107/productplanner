@@ -5,21 +5,53 @@
  *  ba chỗ không trôi mỗi nơi một kiểu.
  */
 import type { ReactNode } from 'react'
+import { count } from '@/services/format'
+import type { SortDir } from '@/services/types'
 import './list.css'
 
-export function ListHead({ left, right }: { left: string; right: string }) {
+/** Sắp nhanh bằng tiêu đề cột: khoá của cột trái / phải và trạng thái sắp hiện tại. */
+export interface HeadSort {
+  left: string
+  right: string
+  order: string
+  direction: SortDir
+  onSort: (order: string, dir: SortDir) => void
+}
+
+function NutSap({ ten, khoa, s }: { ten: string; khoa: string; s: HeadSort }) {
+  const dang = s.order === khoa
   return (
-    <div className="lst__hd">
-      <span>{left}</span>
-      <span>{right}</span>
+    <button type="button" className={`lst__sort ${dang ? 'is-on' : ''}`}
+            data-dir={dang ? s.direction : undefined}
+            title={`Sắp theo ${ten}`}
+            // Bấm cột đang sắp là đảo chiều; cột khác thì bắt đầu tăng dần.
+            onClick={() => s.onSort(khoa, dang && s.direction === 'asc' ? 'desc' : 'asc')}>
+      {ten}{dang && <b aria-hidden="true">{s.direction === 'asc' ? ' ▲' : ' ▼'}</b>}
+    </button>
+  )
+}
+
+export function ListHead({ left, right, mid, sort }: {
+  left: string; right: string
+  /** Nhãn cột giữa (nếu dòng có cột giữa). */
+  mid?: string
+  sort?: HeadSort
+}) {
+  return (
+    <div className={`lst__hd ${mid ? 'has-mid' : ''}`}>
+      {sort ? <NutSap ten={left} khoa={sort.left} s={sort} /> : <span>{left}</span>}
+      {mid && <span>{mid}</span>}
+      {sort ? <NutSap ten={right} khoa={sort.right} s={sort} /> : <span>{right}</span>}
     </div>
   )
 }
 
-export function Row({ color, title, sub, value, tone, missing, ticked, onTick, onClick }: {
+export function Row({ color, title, sub, mid, value, tone, missing, ticked, onTick, onClick }: {
   color?: string
   title: string
   sub?: string | null
+  /** Cột giữa (thông số). `undefined` = dòng không có cột giữa; '' = cột giữa trống. */
+  mid?: string
   value?: ReactNode
   tone?: 'warn' | 'err' | 'plain'
   /** Mã người dùng dán vào nhưng không có trong danh mục. */
@@ -31,7 +63,7 @@ export function Row({ color, title, sub, value, tone, missing, ticked, onTick, o
   const row = (
     <button
       type="button"
-      className={`lrow ${missing ? 'is-missing' : ''}`}
+      className={`lrow ${missing ? 'is-missing' : ''} ${mid !== undefined ? 'has-mid' : ''}`}
       style={color ? { ['--bc' as string]: color } : undefined}
       onClick={onClick}
       // Không có SKU nào để mở, nên không mở gì cả. Để nút bấm được rồi mở
@@ -45,6 +77,7 @@ export function Row({ color, title, sub, value, tone, missing, ticked, onTick, o
         </span>
         {sub ? <span className="lrow__s">{sub}</span> : null}
       </span>
+      {mid !== undefined && <span className="lrow__mid" title={mid || undefined}>{mid}</span>}
       {value !== undefined && (
         <span className={`lrow__v ${tone ? `is-${tone}` : ''}`}>{value}</span>
       )}
@@ -76,7 +109,7 @@ export function TickAll({ total, picked, onAll, onClear }: {
       <span>Chọn tất cả</span>
       {picked > 0 && (
         <>
-          <b>Đã chọn {picked.toLocaleString('vi-VN')}</b>
+          <b>Đã chọn {count(picked)}</b>
           <button type="button" onClick={onClear}>Bỏ chọn</button>
         </>
       )}
@@ -90,7 +123,7 @@ export function LoadMore({ left, busy, onClick }: {
   if (left <= 0) return null
   return (
     <button type="button" className="lst__more" onClick={onClick} disabled={busy}>
-      {busy ? 'Đang tải…' : `Còn ${left.toLocaleString('vi-VN')} dòng nữa`}
+      {busy ? 'Đang tải…' : `Còn ${count(left)} dòng nữa`}
     </button>
   )
 }

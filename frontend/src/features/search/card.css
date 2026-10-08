@@ -100,11 +100,10 @@
 .shist__p.muted { color: var(--tx-3); }
 
 .card__ft {
-  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 12px;
   padding: 11px 18px 11px 22px;
   border-top: 1px solid var(--line); background: var(--raise);
 }
-.card__hint { font-size: 11px; color: var(--tx-3); }
 .card__exp {
   display: inline-flex; align-items: center; gap: 7px; height: 31px; padding: 0 12px;
   border: 1px solid color-mix(in srgb, var(--sakura) 34%, transparent);

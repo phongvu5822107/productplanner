@@ -3,6 +3,7 @@ import {
   ArrowsClockwise, ListBullets, MagnifyingGlass, Moon, Sun, X,
 } from '@phosphor-icons/react'
 import { TailscaleSwitch } from '@/components/TailscaleSwitch'
+import { count } from '@/services/format'
 import { useApp } from './store'
 import './shell.css'
 
@@ -49,7 +50,7 @@ export function AppShell({
           <div className="mark">
             <span className="mark__g" aria-hidden="true">花</span>
             <span className="mark__n">
-              Product Planner <span>/ {status ? status.total.toLocaleString('vi-VN') : '…'} SKU</span>
+              Product Planner <span>/ {status ? count(status.total) : '…'} SKU</span>
             </span>
           </div>
 

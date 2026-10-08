@@ -18,6 +18,7 @@ import { useBackClose } from '@/services/useBackClose'
 import { useNarrow } from '@/services/useNarrow'
 import { nhanNhac } from '@/features/todo/nhan'
 import { TaskSheet } from '@/features/todo/TaskSheet'
+import { CopyBtn } from '@/components/CopyBtn'
 import './card.css'
 
 const HIDDEN_IN_HEAD = new Set(['brand', 'series', 'model', 'product_name', 'list_price'])
@@ -108,21 +109,19 @@ export function ProductCard({ meta, skuId, onClose, onOpenSku, onAddTodo }: {
   }, [onClose])
 
   const byKey = new Map(meta.columns.map((c) => [c.key, c]))
-  let hidden = 0
   const groups = meta.groups.map((g) => {
     const rows = g.keys.flatMap((k) => {
       if (HIDDEN_IN_HEAD.has(k)) return []
       const col = byKey.get(k)
       if (!col || !product) return []
       const text = cellText(product[k], col.kind)
-      if (!text) { hidden++; return [] }
+      if (!text) return []
       return [{ key: k, label: col.label, kind: col.kind, text }]
     })
     return { title: g.title, rows }
   }).filter((g) => g.rows.length > 0)
 
   const price = product?.list_price as number | null | undefined
-  const shown = groups.reduce((n, g) => n + g.rows.length, 0)
 
   return (
     <div className="scrim is-on" onClick={onScrim} role="presentation">
@@ -142,12 +141,17 @@ export function ProductCard({ meta, skuId, onClose, onOpenSku, onAddTodo }: {
                     style={{ ['--bc' as string]: `var(${brandVar(product.brand as string)})` }}>
                 <i aria-hidden="true" />
                 {(product.brand as string) || 'Chưa phân loại'}
+                {product.brand ? <CopyBtn text={product.brand as string} label="Hãng" /> : null}
                 {product.series ? ` · ${product.series as string}` : ''}
+                {product.series ? <CopyBtn text={product.series as string} label="Series" /> : null}
               </span>
 
-              <p className="card__m mono">{product.model}</p>
+              <p className="card__m mono">{product.model}<CopyBtn text={product.model} label="Model" /></p>
               {product.product_name ? (
-                <p className="card__n">{product.product_name as string}</p>
+                <p className="card__n">
+                  {product.product_name as string}
+                  <CopyBtn text={product.product_name as string} label="Tên sản phẩm" />
+                </p>
               ) : null}
 
               <div className="card__price">
@@ -156,6 +160,7 @@ export function ProductCard({ meta, skuId, onClose, onOpenSku, onAddTodo }: {
                   <>
                     <span className="card__pv mono">{num(price)}</span>
                     <span className="card__pu">VNĐ</span>
+                    <CopyBtn text={num(price)} label="Giá List" />
                   </>
                 ) : (
                   <span className="card__pv card__pv--none">chưa có</span>
@@ -202,7 +207,9 @@ export function ProductCard({ meta, skuId, onClose, onOpenSku, onAddTodo }: {
                     {g.rows.map((r) => (
                       <div className="kv" key={r.key}>
                         <dt>{r.label}</dt>
-                        <dd className={r.kind === 'text' ? '' : 'n'}>{r.text}</dd>
+                        <dd className={r.kind === 'text' ? '' : 'n'}>
+                          {r.text}<CopyBtn text={r.text} label={r.label} />
+                        </dd>
                       </div>
                     ))}
                   </dl>
@@ -257,11 +264,6 @@ export function ProductCard({ meta, skuId, onClose, onOpenSku, onAddTodo }: {
             </div>
 
             <div className="card__ft">
-              <span className="card__hint">
-                {open
-                  ? `${shown} trường có dữ liệu · ${hidden} trường trống đã ẩn`
-                  : `Còn ${shown + hidden} trường nữa`}
-              </span>
               <button type="button" className="card__exp" onClick={() => setOpen((o) => !o)}
                       aria-expanded={open}>
                 {open ? 'Thu gọn' : 'Mở rộng'}

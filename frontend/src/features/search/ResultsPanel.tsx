@@ -8,6 +8,14 @@ import { count, num } from '@/services/format'
 import type { Product, SearchFilters, SortDir } from '@/services/types'
 import type { useTick } from './useTick'
 
+/** Thông số gọn cho cột giữa: các cặp "khoá: giá trị" nối bằng " · ", bỏ phần
+ *  Tiêu chuẩn (dài và gần như mã nào cũng giống nhau). */
+export function thongSoGon(specs: unknown): string {
+  if (typeof specs !== 'string' || !specs.trim()) return ''
+  return specs.split('|').map((x) => x.trim())
+    .filter((x) => x && !/^tiêu chuẩn\b/i.test(x)).join(' · ')
+}
+
 interface Props {
   query: string
   active: boolean
@@ -93,7 +101,8 @@ export function ResultsPanel({
               onAll={() => tick.setAll(items.map((p) => p.sku_id))}
               onClear={tick.clear}
             />}
-            <ListHead left="Mã" right="Giá List" />
+            <ListHead left="Mã" right="Giá List" mid={narrow ? undefined : 'Thông số'}
+                      sort={{ left: 'model', right: 'list_price', order, direction, onSort }} />
             <div className="lst">
               {items.map((p) => {
                 const price = p.list_price as number | null
@@ -103,6 +112,7 @@ export function ResultsPanel({
                     color={`var(${brandVar(p.brand as string)})`}
                     title={p.model}
                     sub={(p.product_name as string) || (p.series as string)}
+                    mid={narrow ? undefined : thongSoGon(p.specs)}
                     value={price ? num(price) : 'chưa có giá'}
                     tone={price ? 'plain' : 'warn'}
                     ticked={!narrow && tick.picked.has(p.sku_id)}

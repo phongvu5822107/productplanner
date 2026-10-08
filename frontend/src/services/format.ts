@@ -1,8 +1,9 @@
-/** Định dạng số và thời gian theo vi-VN.
+/** Định dạng số và thời gian.
  *
- *  Dấu phân cách hàng nghìn phải là dấu chấm: 1.598, không phải 1,598. */
-const nf0 = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 })
-const nf2 = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 })
+ *  Số theo đúng quy ước của Master Data: PHẨY ngăn hàng nghìn, CHẤM cho phần
+ *  lẻ — 1,598 · 3,163,000 · 88.2. (Bản trước theo vi-VN nên ngược với Excel.) */
+const nf0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
+const nf2 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 
 export function num(v: unknown): string {
   if (v === null || v === undefined || v === '') return ''

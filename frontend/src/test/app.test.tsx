@@ -234,19 +234,19 @@ describe('Card chi tiết', () => {
     expect(within(card).getByText(/Megmeet · MV520/)).toBeInTheDocument()
     expect(within(card).getByText('MV520G1-4T0.75B')).toBeInTheDocument()
     expect(within(card).getByText('Biến tần 380/480V 3 pha 0.75kW')).toBeInTheDocument()
-    expect(within(card).getByText('3.163.000')).toBeInTheDocument()
+    expect(within(card).getByText('3,163,000')).toBeInTheDocument()
     expect(within(card).getByRole('button', { name: /Mở rộng/ }))
       .toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('mở rộng bằng nút góc dưới phải, kèm số trường đã ẩn', async () => {
+  it('mở rộng bằng nút góc dưới phải; không còn dòng đếm trường', async () => {
     const user = await boot()
     const card = await openCard(user)
     await user.click(within(card).getByRole('button', { name: /Mở rộng/ }))
     expect(within(card).getByRole('button', { name: /Thu gọn/ }))
       .toHaveAttribute('aria-expanded', 'true')
-    expect(within(card).getByText(/trường trống đã ẩn/)).toBeInTheDocument()
-    expect(within(card).getByText('88,2')).toBeInTheDocument()
+    expect(within(card).queryByText(/trường trống đã ẩn|trường có dữ liệu|trường nữa/)).toBeNull()
+    expect(within(card).getByText('88.2')).toBeInTheDocument()
   })
 
   it('mở rộng thì nhóm Giá nhập hiện Hệ số giá list', async () => {
@@ -254,7 +254,7 @@ describe('Card chi tiết', () => {
     const card = await openCard(user)
     await user.click(within(card).getByRole('button', { name: /Mở rộng/ }))
     expect(within(card).getByText('Hệ số giá list')).toBeInTheDocument()
-    expect(within(card).getByText('2,2')).toBeInTheDocument()
+    expect(within(card).getByText('2.2')).toBeInTheDocument()
   })
 
   it('ba đường đóng đều hoạt động', async () => {
@@ -1370,7 +1370,7 @@ describe('Trống xoay không cố định số mặt', () => {
 describe('Bento Tổng quan', () => {
   it('ô tổng hiện giá trị tồn kho rút gọn', async () => {
     await boot()
-    expect(await screen.findByText('12,04 tỷ')).toBeInTheDocument()
+    expect(await screen.findByText('12.04 tỷ')).toBeInTheDocument()
   })
 
   it('hãng không có tồn hiện gạch ngang, không phải 0 tỷ', async () => {
@@ -1382,15 +1382,15 @@ describe('Bento Tổng quan', () => {
 
   it('số đầy đủ nằm trong title để rê chuột đọc được', async () => {
     await boot()
-    const v = await screen.findByText('12,04 tỷ')
-    expect(v.getAttribute('title')).toMatch(/12\.038\.894\.786/)
+    const v = await screen.findByText('12.04 tỷ')
+    expect(v.getAttribute('title')).toMatch(/12,038,894,786/)
   })
 
   it('mỗi hãng hiện cả số model lẫn tiền', async () => {
     await boot()
     const tile = (await screen.findByText('Tengen')).closest('.btile') as HTMLElement
-    expect(tile.textContent).toContain('1.270')
-    expect(tile.textContent).toContain('7,72 tỷ')
+    expect(tile.textContent).toContain('1,270')
+    expect(tile.textContent).toContain('7.72 tỷ')
   })
 })
 
