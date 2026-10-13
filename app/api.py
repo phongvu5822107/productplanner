@@ -107,10 +107,11 @@ def run_detail(conn, p):
 
 
 def clone_now(conn, p):
-    result = clone.run(conn,
-                       source_path=p.get("source_path"),
-                       trigger="manual",
-                       force=bool(p.get("force")))
+    # Luôn clone từ đường dẫn đã lưu. KHÔNG nhận đường dẫn trong payload: route
+    # này mở cho điện thoại qua Tailscale, và một đường dẫn tuỳ ý biến nó thành
+    # công cụ dò file trên máy ("Không tìm thấy file: …" là câu trả lời). Đổi
+    # đường dẫn đi qua set_source — chỉ tại máy.
+    result = clone.run(conn, trigger="manual", force=bool(p.get("force")))
     return {"run": result}
 
 
@@ -180,10 +181,16 @@ def do_ui_settings_set(conn, p):
 #: đây vì server import api).
 CONG = 8760
 
-LOCAL_ONLY = {"tailscale_status", "tailscale_on", "tailscale_off", "bom_check"}
+#: Route chỉ-máy-tính KHÔNG đụng DB: server chặn request qua `tailscale serve`
+#: (403) và chạy ngoài _LOCK. open_export bật Explorer trên máy chủ — người xem
+#: từ xa không thấy cửa sổ đó, chỉ người ngồi tại máy mới cần.
+LOCAL_ONLY = {"tailscale_status", "tailscale_on", "tailscale_off", "bom_check", "open_export"}
 
 #: Route chỉ-máy-tính CÓ đụng DB: server chặn như LOCAL_ONLY rồi chạy dưới _LOCK.
-LOCAL_DB = {"bom_start", "bom_status", "bom_cancel", "bom_lessons", "bom_lesson_decide",
+#: set_source đổi file Excel mà clone đọc; export ghi file vào outputs/ của máy
+#: chủ — điện thoại không lấy được file đó về.
+LOCAL_DB = {"set_source", "export",
+            "bom_start", "bom_status", "bom_cancel", "bom_lessons", "bom_lesson_decide",
             "bom_lesson_toggle", "bom_history", "bom_open", "bom_history_delete", "bom_lesson_delete",
             "bom_lesson_add", "bom_learn", "bom_codes"}
 

@@ -1,8 +1,10 @@
 """HTTP server chạy trên localhost. Không framework.
 
 Một Lock bao quanh mọi lời gọi API vì SQLite không chịu được ghi đồng thời —
-trừ các route api.LOCAL_ONLY (Tailscale, bom_check), không đụng DB.
-Chỉ bind 127.0.0.1 — không mở ra mạng.
+trừ các route api.LOCAL_ONLY (Tailscale, bom_check, open_export), không đụng DB.
+Chỉ bind 127.0.0.1 — không mở ra mạng. Và chỉ trả lời request đến từ chính app
+(xem Handler._tu_app): bind 127.0.0.1 không chặn được một trang web lạ đang mở
+trong trình duyệt trên cùng máy.
 
 Cổng CỐ ĐỊNH 8760. Bản trước dò cổng trống từ 8760 trở lên; khi server cũ còn
 chạy ngầm, server mới lên 8761 và localStorage của trình duyệt — gắn với
@@ -56,6 +58,17 @@ EXTRA_TYPES = {
 }
 
 TEXTUAL = {"application/javascript", "application/json", "image/svg+xml"}
+
+#: Đuôi tên máy mà `tailscale serve` giữ trong Host/Origin khi chuyển tiếp từ
+#: điện thoại. Tên dưới ts.net do Tailscale cấp — trang lạ không trỏ được tên đó
+#: về 127.0.0.1 để làm DNS rebinding.
+DUOI_TAILSCALE = ".ts.net"
+
+KHONG_PHAI_APP = "Chỉ nhận request từ chính Product Planner."
+
+
+def _la_ten_tailscale(ten):
+    return bool(ten) and ten.endswith(DUOI_TAILSCALE)
 
 _LOCK = threading.Lock()
 _CONN = None
@@ -147,7 +160,51 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _host_hop_le(self):
+        """Host là một trong các tên của chính app.
+
+        DNS rebinding: trang lạ cho tên miền của nó trỏ về 127.0.0.1, trình duyệt
+        coi là cùng origin và ĐỌC được mọi câu trả lời — dấu vết duy nhất là Host
+        mang tên lạ. Nhận: 127.0.0.1/localhost đúng cổng (cửa sổ app,
+        desktop.py, Vite dev proxy changeOrigin) và tên *.ts.net (`tailscale
+        serve`, HTTPS nên không có cổng hoặc :443).
+        """
+        host = (self.headers.get("Host") or "").strip().lower()
+        port = self.server.server_address[1]
+        if host in (f"127.0.0.1:{port}", f"localhost:{port}"):
+            return True
+        ten, _, cong = host.partition(":")
+        return _la_ten_tailscale(ten) and cong in ("", "443")
+
+    def _tu_app(self):
+        """POST /api/* đến từ chính app? Áp cho MỌI route, trước khi chạy.
+
+        - Host hợp lệ (_host_hop_le) — chặn DNS rebinding;
+        - Content-Type JSON — POST "simple" (text/plain, form) là thứ trang lạ gửi
+          được mà không qua preflight; JSON cross-origin buộc preflight, và server
+          không trả lời OPTIONS nên trình duyệt chặn luôn — chặn CSRF;
+        - Origin (nếu có) là localhost/127.0.0.1 (cửa sổ app, Vite dev ở cổng
+          khác) hoặc *.ts.net (điện thoại). "null" (iframe sandbox, file://)
+          không qua.
+        """
+        from urllib.parse import urlsplit
+        if not self._host_hop_le():
+            return False
+        if not (self.headers.get("Content-Type") or "").lower().startswith("application/json"):
+            return False
+        origin = self.headers.get("Origin")
+        if origin is None:
+            return True                       # desktop.py, urllib — không phải trình duyệt
+        try:
+            ten = urlsplit(origin).hostname
+        except ValueError:
+            return False
+        return ten in ("127.0.0.1", "localhost") or _la_ten_tailscale(ten)
+
     def do_GET(self):
+        if not self._host_hop_le():
+            self._send(403, KHONG_PHAI_APP.encode("utf-8"), "text/plain; charset=utf-8")
+            return
         path = self.path.split("?", 1)[0]
         if path == "/":
             path = "/index.html"
@@ -229,6 +286,11 @@ class Handler(BaseHTTPRequestHandler):
 
         length = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(length) if length else b"{}"
+        # Đọc hết body TRƯỚC khi từ chối: kết nối keep-alive còn sót body thì
+        # request kế tiếp trên cùng kết nối bị đọc lệch.
+        if not self._tu_app():
+            self._send(403, json.dumps({"error": KHONG_PHAI_APP}, ensure_ascii=False).encode())
+            return
         try:
             payload = json.loads(raw or b"{}")
         except json.JSONDecodeError:
@@ -238,7 +300,7 @@ class Handler(BaseHTTPRequestHandler):
         if name in LIFECYCLE:
             result, code = LIFECYCLE[name](payload), 200
         elif name in api.LOCAL_ONLY:
-            # Công tắc Tailscale: chỉ người ngồi tại máy. `tailscale serve` gắn
+            # Công tắc Tailscale, mở Explorer: chỉ người ngồi tại máy. `tailscale serve` gắn
             # header danh tính / X-Forwarded-For vào mọi request nó chuyển tiếp,
             # nên thấy chúng là biết request đến từ xa — tắt công tắc từ xa là
             # tự cắt đường vào của mình. Chạy NGOÀI _LOCK: không đụng DB, và một
@@ -248,8 +310,9 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 result, code = api.handle(None, name, payload)
         elif name in api.LOCAL_DB:
-            # Khung BOM: dữ liệu khách + gọi Claude bằng gói của chủ máy — chỉ
-            # người ngồi tại máy. Có đụng DB nên chạy dưới _LOCK như route thường.
+            # Khung BOM (dữ liệu khách + gọi Claude bằng gói của chủ máy), đổi
+            # đường dẫn Excel, ghi file xuất ra đĩa máy chủ — chỉ người ngồi tại
+            # máy. Có đụng DB nên chạy dưới _LOCK như route thường.
             if not self._tai_may():
                 result, code = {"error": "Chỉ dùng được trên máy chạy tool."}, 403
             else:

@@ -690,14 +690,34 @@ Tailscale (HTTP 403) nếu request KHÔNG đi thẳng từ cửa sổ app: Host 
 chặn một trang web bất kỳ đang mở trong trình duyệt thường tự bật chia sẻ. Ba lệnh này chạy ngoài khoá DB, nên một
 lệnh Tailscale vài giây không làm treo tra cứu.
 
+**Mọi route chỉ trả lời chính app.** Bind `127.0.0.1` không chặn được một
+trang web lạ đang mở trong trình duyệt trên cùng máy: nó vẫn gửi được POST tới
+`127.0.0.1:8760` (CSRF — xoá việc, đổi đường dẫn Excel), hoặc trỏ tên miền của
+nó về `127.0.0.1` để đọc được câu trả lời (DNS rebinding — cả bảng giá). Nên
+trước khi chạy bất kỳ route nào, server kiểm (HTTP 403 nếu sai):
+
+- **Host** là `127.0.0.1:8760`, `localhost:8760` hoặc tên `*.ts.net` (điện
+  thoại qua `tailscale serve`) — áp cả cho GET trang và file tĩnh;
+- **Content-Type** là `application/json` — POST text/plain hay form (thứ trang
+  lạ gửi được mà không qua preflight) bị từ chối;
+- **Origin**, nếu có, là `localhost`/`127.0.0.1` (cửa sổ app, Vite dev ở cổng
+  khác) hoặc `*.ts.net`.
+
+Cửa sổ app, `desktop.py`, `npm run dev` và điện thoại qua link đều qua được ba
+lớp này. Ngoài ra **đổi đường dẫn Excel (`set_source`), Xuất (`export`) và Mở
+thư mục (`open_export`) chỉ dùng được tại máy**, như ba lệnh Tailscale; nút
+**Clone** từ điện thoại vẫn chạy, nhưng `clone_now` luôn đọc đúng đường dẫn đã
+lưu, không nhận đường dẫn gửi kèm — không ai dùng nó để dò file trên máy được.
+
 **Tắt là ngắt hẳn** (`tailscale down`): nếu bạn dùng Tailscale cho việc khác
 trên máy này, nó cũng ngắt theo. Phần chia sẻ thì gỡ **đúng** handler HTTPS 443
 tool đặt, không `serve reset` — chia sẻ khác bạn tự đặt (cổng khác, Funnel)
 không bị xoá.
 
 Chưa có (để sau): tải file xuất về điện thoại — giao diện điện thoại không có
-nút Xuất (xem **Trên điện thoại**); máy tính khác mở qua link thì bấm Xuất file
-vẫn nằm trong `outputs/` trên máy chạy tool. Và chạy server không cần mở cửa sổ.
+nút Xuất (xem **Trên điện thoại**); máy tính khác mở qua link mà bấm Xuất thì
+server từ chối (HTTP 403) — file xuất chỉ tạo tại máy. Và chạy server không cần
+mở cửa sổ.
 
 ### Thử lần đầu
 
@@ -1570,7 +1590,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**750 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, khung BOM, và quét mã nguồn (test BOM trên dữ liệu thật ngoài git tự bỏ qua khi máy không có dữ liệu đó):
+**759 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, khung BOM, và quét mã nguồn (test BOM trên dữ liệu thật ngoài git tự bỏ qua khi máy không có dữ liệu đó):
 
 ```
 python -m unittest discover -s tests
@@ -1596,7 +1616,7 @@ python -m unittest discover -s tests
 | `test_api.py` | 29 | Định tuyến JSON, quét mã nguồn bảo vệ file `.xlsx`, chín route `todo_*` qua API (vòng đời một việc, lỗi 400, chưa nối `todo.db`, `import_note` trả đúng một lần), `overview.todo` và tóm tắt việc lỗi không làm hỏng Tổng quan |
 | `test_search.py` | 17 | Tìm kiếm, lọc, dấu câu tách token, SKU đã rời bị loại |
 | `test_phuc_vu_build.py` | 14 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
-| `test_server.py` | 26 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ, lệnh Tailscale chỉ tại máy, nối `todo.db` cạnh DB chính (test không đọc `TodoList.txt` thật), nhập `TodoList.txt` đúng một lần ở cấu hình mặc định, `todo.db` hỏng vẫn chạy, cổng bận thì không nối và không nhập |
+| `test_server.py` | 35 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ, lệnh Tailscale chỉ tại máy, chỉ trả lời chính app (Host / Content-Type / Origin — CSRF, DNS rebinding), đổi nguồn / Xuất / Mở thư mục chỉ tại máy, `clone_now` bỏ qua đường dẫn gửi kèm, nối `todo.db` cạnh DB chính (test không đọc `TodoList.txt` thật), nhập `TodoList.txt` đúng một lần ở cấu hình mặc định, `todo.db` hỏng vẫn chạy, cổng bận thì không nối và không nhập |
 | `test_tailscale.py` | 26 | Công tắc Tailscale: mọi lý do lỗi, chạy lại cờ gợi ý, link bật HTTPS, tắt, ngắt khi đóng |
 | `test_ui_settings.py` | 31 | Khoá ui.*, kiểm tra hợp lệ (cả model/effort/công tắc Claude của BOM), cột xuất file, đọc/ghi |
 | `test_desktop.py` | 77 | Dò app đang chạy, hình học cửa sổ, theo dõi phóng to, main(), huỷ lần bốc BOM rồi ngắt Tailscale khi thoát, thu về khay (bấm X ẩn, Thoát hẳn, tắt máy, khay chết, không khay thì đóng như cũ, khay chỉ dựng sau khi cửa sổ hiện, bấm Mở ngay sau X không bị ẩn lại, đưa cửa sổ lên chạy trọn trên luồng giao diện) |

@@ -197,6 +197,125 @@ class TestTailscaleChiTaiMay(unittest.TestCase):
             self.assertEqual(r.status, 200)
 
 
+class TestChiTraLoiChinhApp(unittest.TestCase):
+    """MỌI route, không riêng Tailscale/BOM: server chỉ trả lời request đến từ
+    chính app — cửa sổ trên máy, Vite dev, hoặc điện thoại qua `tailscale serve`.
+
+    Hai kiểu tấn công từ một trang web lạ mở trong trình duyệt trên máy này:
+    - CSRF: POST "simple" (text/plain hoặc form, không preflight) tới
+      127.0.0.1:8760 — không đọc được kết quả nhưng xoá được việc, đổi được
+      đường dẫn Excel;
+    - DNS rebinding: tên miền của trang lạ trỏ về 127.0.0.1, trình duyệt coi là
+      cùng origin và ĐỌC được cả bảng giá. Dấu vết duy nhất: Host là tên lạ.
+    """
+
+    PORT = 8798
+    TS = {"Host": "may-nha.tail1234.ts.net", "Origin": "https://may-nha.tail1234.ts.net",
+          "Tailscale-User-Login": "phong@example.com", "X-Forwarded-For": "100.64.0.2",
+          "X-Forwarded-Host": "may-nha.tail1234.ts.net", "X-Forwarded-Proto": "https"}
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.xlsx = self.tmp / "master.xlsx"
+        make_workbook(self.xlsx, [sku("ABC-100", **{"Giá List": 1000})])
+        self.httpd = server.build(port=self.PORT, db_path=self.tmp / "t.db")
+        threading.Thread(target=server.run, args=(self.httpd,), daemon=True).start()
+        server.run_locked(lambda c: clone.run(c, str(self.xlsx), trigger="test"))
+        self.base = f"http://127.0.0.1:{self.PORT}"
+
+    def tearDown(self):
+        server.stop(self.httpd)
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def goi(self, name, headers=None, payload=None, ct="application/json"):
+        h = {"Content-Type": ct} if ct else {}
+        h.update(headers or {})
+        req = urllib.request.Request(f"{self.base}/api/{name}",
+                                     data=json.dumps(payload or {}).encode(), headers=h)
+        try:
+            with urllib.request.urlopen(req, timeout=5) as r:
+                return r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read() or b"{}")
+
+    def get(self, path, headers=None):
+        req = urllib.request.Request(self.base + path, headers=headers or {})
+        try:
+            with urllib.request.urlopen(req, timeout=5) as r:
+                return r.status
+        except urllib.error.HTTPError as e:
+            return e.code
+
+    # --- Mục 1: CSRF / DNS rebinding -------------------------------------------
+
+    def test_post_khong_phai_json_bi_chan(self):
+        """text/plain và form là hai kiểu POST trang lạ gửi được mà không cần
+        preflight. urllib không ghi Content-Type thì tự gắn kiểu form."""
+        for name in ("meta", "todo_delete", "set_source", "clone_now"):
+            for ct in ("text/plain", None):
+                with self.subTest(route=name, ct=ct):
+                    self.assertEqual(self.goi(name, ct=ct)[0], 403)
+
+    def test_origin_la_bi_chan(self):
+        for o in ("https://trang-la.example", "null", "http://127.0.0.1.trang-la.example",
+                  "https://ts.net.trang-la.example"):
+            with self.subTest(origin=o):
+                self.assertEqual(self.goi("meta", {"Origin": o})[0], 403)
+
+    def test_host_la_bi_chan_ca_post_lan_get(self):
+        """DNS rebinding: request tới đúng 127.0.0.1 nhưng Host là tên của trang lạ."""
+        for host in (f"trang-la.example:{self.PORT}", "trang-la.example",
+                     "ts.net.trang-la.example", f"127.0.0.1:{self.PORT + 1}"):
+            with self.subTest(host=host):
+                self.assertEqual(self.goi("meta", {"Host": host})[0], 403)
+                self.assertEqual(self.get("/", {"Host": host}), 403)
+
+    def test_vong_doi_cung_qua_lop_chan(self):
+        self.assertEqual(self.goi("instance", {"Host": "trang-la.example"})[0], 403)
+        self.assertEqual(self.goi("instance"), (200, {"app": server.APP_SIGNATURE}))
+
+    def test_cua_so_app_va_vite_dev_van_goi_duoc(self):
+        """Cửa sổ app (Origin = chính nó), desktop.py (không Origin), Vite dev
+        (proxy changeOrigin: Host 127.0.0.1, Origin localhost:5199)."""
+        for h in ({}, {"Origin": self.base}, {"Origin": "http://localhost:5199"},
+                  {"Host": f"localhost:{self.PORT}"}):
+            with self.subTest(headers=h):
+                self.assertEqual(self.goi("meta", h)[0], 200)
+        self.assertEqual(self.get("/"), 200)
+        self.assertEqual(self.goi("meta", ct="application/json; charset=utf-8")[0], 200)
+
+    def test_dien_thoai_qua_tailscale_van_tra_cuu_va_dung_viec(self):
+        for name in ("meta", "search", "todo_list", "clone_now"):
+            with self.subTest(route=name):
+                self.assertEqual(self.goi(name, self.TS)[0], 200)
+        self.assertEqual(self.get("/", {"Host": "may-nha.tail1234.ts.net"}), 200)
+
+    # --- Mục 2: từ xa không đụng được máy chủ ------------------------------------
+
+    def test_tu_xa_khong_doi_nguon_khong_xuat_khong_mo_explorer(self):
+        for name in ("set_source", "export", "open_export"):
+            with self.subTest(route=name):
+                code, body = self.goi(name, self.TS, {"source_path": "/etc/hostname",
+                                                      "file": "ketqua-260101.xlsx"})
+                self.assertEqual(code, 403)
+                self.assertIn("máy chạy tool", body["error"])
+
+    def test_tai_may_van_doi_duoc_nguon(self):
+        code, body = self.goi("set_source", payload={"source_path": str(self.xlsx)})
+        self.assertEqual((code, body), (200, {"source_path": str(self.xlsx)}))
+
+    def test_clone_now_bo_qua_source_path_trong_payload(self):
+        """Clone luôn đọc đường dẫn đã lưu — không ai dò file trên máy bằng
+        cách gửi một đường dẫn tuỳ ý (lỗi 'Không tìm thấy file' là câu trả lời)."""
+        khac = str(self.tmp / "khong-co.xlsx")
+        for h in ({}, self.TS):
+            with self.subTest(headers=h):
+                code, body = self.goi("clone_now", h, {"source_path": khac, "force": True})
+                self.assertEqual(code, 200)
+                self.assertEqual(body["run"]["source_path"], str(self.xlsx))
+                self.assertEqual(body["run"]["status"], "OK")
+
+
 class TestVongDoi(unittest.TestCase):
     """instance/focus và build/stop — những thứ desktop.py dựa vào."""
 

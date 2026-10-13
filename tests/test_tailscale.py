@@ -235,8 +235,12 @@ class TestHopDong(unittest.TestCase):
         self.assertEqual(api.CONG, server.PORT)
 
     def test_ba_route_chi_dung_tai_may(self):
-        # Ngoài ba route Tailscale chỉ có bom_check (khung BOM, không đụng DB).
-        self.assertEqual(api.LOCAL_ONLY, {"tailscale_status", "tailscale_on", "tailscale_off", "bom_check"})
+        # Ngoài ba route Tailscale: bom_check (khung BOM) và open_export (mở
+        # Explorer trên máy chủ) — cả hai không đụng DB.
+        self.assertEqual(api.LOCAL_ONLY, {"tailscale_status", "tailscale_on", "tailscale_off",
+                                          "bom_check", "open_export"})
+        # Đổi đường dẫn Excel và ghi file xuất ra đĩa máy chủ: chỉ tại máy.
+        self.assertLessEqual({"set_source", "export"}, api.LOCAL_DB)
         self.assertFalse(api.LOCAL_ONLY & api.LOCAL_DB)
         for r in api.LOCAL_ONLY | api.LOCAL_DB:
             self.assertIn(r, api.ROUTES)
