@@ -77,6 +77,7 @@ ProductPlanner.pyw / chay.py
                     │    ├─ mcp_tra.py công cụ tra cứu chỉ-đọc cho Claude (tim_ma, xem_ma, bai_hoc)
                     │    ├─ khuon.py · loi_dan/   khuôn JSON + lời dặn hệ thống
                     │    ├─ kho.py     bom.db: lần chạy, dòng, bài học (chờ duyệt / nạp sẵn)
+                    │    ├─ hoc.py     học từ Excel kết quả đã sửa tay → bài ghi_nho chờ duyệt
                     │    └─ xuat.py    Excel hai sheet BOM + Tóm tắt
                     ├─ history.py      lịch sử clone, lịch sử một SKU
                     ├─ export.py       dựng .xlsx vào outputs/, mở Explorer
@@ -94,8 +95,8 @@ frontend/src/
     features/bom         khung BOM: đầu vào, tiến độ, kết quả, bài học, lịch sử
     features/history     khung Lịch sử
     features/issues      lớp nổi Thiếu Giá List / Trùng mã
-    components/          List, FilterBar, Backdrop, Toasts, TailscaleSwitch, Boundary
-    services/            api · types · format · brands · storage · runStatus · useNarrow · useBackClose
+    components/          List, FilterBar, Backdrop, Toasts, TailscaleSwitch, Boundary, CopyBtn, Bits (Pill, BrandTag, Spinner)
+    services/            api · types · format · brands · storage · clipboard · runStatus · useNarrow · useBackClose
     styles/              tokens.css (hai nền, hình học) · global · fonts
 ```
 
@@ -155,8 +156,9 @@ Nếu cần xem lỗi, chạy bản có console: `python chay.py` — cùng cử
 console và DevTools (F12).
 
 Clone bằng nút **Clone** ở cuối hàng tiêu đề trên cùng. Nó gọi đúng hàm
-mà `clone_daily.py` gọi. **Không có clone tự động** — mọi lần clone đều do
-bạn bấm nút hoặc tự chạy script.
+mà `clone_daily.py` gọi. **App không tự clone** — clone tự động là việc của
+Task Scheduler chạy `clone_daily.py` (xem [Clone bằng script](#clone-bằng-script)).
+Máy hiện tại đang có lịch đó: 8h, 10h, 12h, 14h, 16h mỗi ngày.
 
 ### Hai đường clone ghi nhật ký ở hai chỗ khác nhau
 
@@ -226,6 +228,12 @@ clone, ghi kết quả vào `data/clone.log` rồi thoát. Chạy từ thư mụ
 | `0` | Clone xong, hoặc file không đổi nên bỏ qua |
 | `1` | Cấu trúc cột đã đổi — không ghi gì, cần xem lại |
 | `2` | Lỗi: không tìm thấy file, chưa cấu hình đường dẫn, hoặc đọc hỏng |
+
+**Chạy tự động bằng Task Scheduler.** Repo không tự tạo lịch; lịch nằm trong
+Windows Task Scheduler (script viết để chạy bằng `pythonw.exe`, không bật cửa sổ). Hiện
+trạng máy này, theo khung Lịch sử: lần chạy nguồn `scheduled` đều đặn lúc 8h,
+10h, 12h, 14h, 16h mỗi ngày từ 27/08/2026. Clone tự động ghi vào cả
+`sync_runs` lẫn `data/clone.log`; file Excel không đổi thì là `SKIPPED`.
 
 ---
 
@@ -734,7 +742,7 @@ mở cửa sổ.
 ## Trên điện thoại
 
 Mở link Tailscale (mục trên) bằng trình duyệt điện thoại là dùng được **mọi
-việc như trên máy tính, trừ Xuất file**. Không có app riêng, không scale cả
+việc như trên máy tính, trừ Xuất file và khung BOM**. Không có app riêng, không scale cả
 giao diện: bố cục tự sắp xếp lại, chữ và nút giữ cỡ thật.
 
 **Khi nào chuyển:** khung nhìn **≤ 700px** — điện thoại, hoặc cửa sổ máy tính
@@ -792,7 +800,9 @@ chế độ phẳng không ghi đè nó.
 
 - Tải file xuất về điện thoại.
 - Tablet / điện thoại xoay ngang rộng hơn 700px: về giao diện 3D như máy
-  tính, chưa co giãn riêng cho màn thấp.
+  tính, chưa co giãn riêng cho màn thấp. Màn đó vẫn hiện nút Xuất và khung BOM,
+  nhưng bấm sẽ nhận "Chỉ dùng được trên máy chạy tool" — server chặn mọi route
+  chỉ-tại-máy khi request đi qua Tailscale.
 - Tấm Lọc chưa bẫy focus: dùng bàn phím, Tab có thể đi xuống trang phía sau.
 - Cử chỉ vuốt để đổi khung.
 
@@ -1421,7 +1431,10 @@ và sẽ coi toàn bộ danh mục là mới toanh. Dừng lại và hỏi là h
 | Bản sao lưu trước mỗi lần nâng cấp DB | `data/productplanner-v<phiên bản cũ>.bak` |
 | File đã xuất | `outputs/ketqua-YYMMDD.xlsx`, `outputs/BOM_<tên>_YYMMDD.xlsx` |
 
-**Sao lưu:** copy `data/productplanner.db` đi chỗ khác. **Khôi phục:** chép trở lại.
+**Sao lưu:** **thoát hẳn tool** (khay → Thoát hẳn) rồi copy `data/productplanner.db`
+đi chỗ khác. DB chạy ở chế độ WAL: lúc tool đang mở, phần ghi gần nhất còn nằm
+trong `productplanner.db-wal`, copy riêng file `.db` là thiếu. Thoát hẳn thì
+SQLite gộp `-wal` vào `.db` và xoá nó. **Khôi phục:** thoát hẳn tool rồi chép trở lại.
 
 `productplanner.db` không cần sao lưu gấp — dữ liệu gốc luôn nằm trong file
 Excel, xoá cả DB đi thì lần clone sau dựng lại được toàn bộ. Thứ mất là lịch sử
@@ -1723,7 +1736,7 @@ productplanner/
 │       ├── cockpit/       ← trống xoay, CSS 3D thuần
 │       ├── components/    ← danh sách, toast, nền, error boundary
 │       ├── features/      ← overview · issues · search · history · stock · todo · bom
-│       ├── services/      ← api · types · storage · format · brands (màu hãng) · runStatus · useNarrow · useBackClose
+│       ├── services/      ← api · types · storage · format · brands (màu hãng) · clipboard · runStatus · useNarrow · useBackClose
 │       ├── styles/        ← tokens (hai nền) · global · fonts
 │       └── test/          ← 381 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
@@ -1732,7 +1745,7 @@ productplanner/
 ├── docs/
 │   ├── bugs/              ← lỗi đã gặp: nguyên nhân gốc, cách sửa, bài học
 │   └── superpowers/       ← specs/ (thiết kế) · plans/ (kế hoạch triển khai)
-└── tests/                 ← 750 test Python (BOM: danh mục mockup trong fixtures/bom/)
+└── tests/                 ← 759 test Python (BOM: danh mục mockup trong fixtures/bom/)
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build
