@@ -1593,7 +1593,10 @@ tách "quy cách đóng gói" thành quy cách hộp và quy cách thùng.
 **v5 → v6:** thêm cột **Hàng đang về** (`incoming_qty`, cột lõi, điền lại từ
 `extra` — người dùng thêm cột này vào Master_Data 19/10) và `reserved_qty` (KD
 giữ hàng, đọc từ sheet `Stockuptodate` mỗi lần clone, không phải cột Excel nên
-không nằm trong `row_hash`). Cho khung Đặt hàng.
+không nằm trong `row_hash`). Cho khung Đặt hàng. Lần clone đầu sau nâng cấp
+báo mọi dòng là "sửa" (`row_hash` giờ có thêm `incoming_qty`), 0 ô đổi, 0 sự
+kiện — bình thường, như các lần nâng trước (thử trên bản sao DB thật 20/10:
+2.534 dòng "sửa", lần clone sau 0).
 
 **Mọi lần nâng phiên bản đều tự sao lưu trước.** DB được chép (bằng SQLite
 backup, an toàn với WAL) ra `data/productplanner-v<phiên bản cũ>.bak` — ví dụ
@@ -1716,7 +1719,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**801 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, khung BOM, khung Đặt hàng, và quét mã nguồn (test BOM trên dữ liệu thật ngoài git tự bỏ qua khi máy không có dữ liệu đó):
+**802 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, khung BOM, khung Đặt hàng, và quét mã nguồn (test BOM trên dữ liệu thật ngoài git tự bỏ qua khi máy không có dữ liệu đó):
 
 ```
 python -m unittest discover -s tests
@@ -1761,11 +1764,11 @@ python -m unittest discover -s tests
 | `test_dat_hang_du_lieu.py` | 5 | Cột Hàng đang về, KD giữ từ `Stockuptodate` (có / thiếu sheet → `NO_STOCK_SHEET`, clone vẫn OK), không sinh "sửa" giả, migrate v5→v6 điền `incoming_qty` từ extra |
 | `test_dat_hang_tinh.py` | 9 | Tách dòng dán (tab, số cuối dòng, `1,478`, SL ≤ 0), tháng bán qua năm, gộp trùng, khớp chuẩn hoá + gợi ý, chọn gợi ý gộp, đèn ở biên, plan cao |
 | `test_dat_hang_kho.py` | 5 | `dat_hang.db`: nối lại không mất dữ liệu, lịch sử mới nhất trước, "đặt lần trước", file hỏng, server nối cạnh DB chính |
-| `test_dat_hang_xuat.py` | 7 | Mẫu sạch (không liên kết ngoài), tên file + `-2`, TRÌNH CHIẾU 3 / 65 / 120 dòng (công thức, tiêu đề tháng, khối phê duyệt, định dạng có điều kiện), TRÌNH KÝ 30 dòng, check_ERP |
+| `test_dat_hang_xuat.py` | 8 | Mẫu sạch (không liên kết ngoài), tên file + `-2`, TRÌNH CHIẾU 3 / 65 / 120 dòng (công thức, tiêu đề tháng, khối phê duyệt, định dạng có điều kiện), TRÌNH KÝ 30 dòng, check_ERP, chữ mở đầu "=" giữ là chữ |
 | `test_dat_hang_api.py` | 15 | Review (đèn, lỗi nhập, tháng plan sai, kho hỏng), Xuất lấy số từ DB dù client gửi số khác, tick dòng Đủ, chặn SL ≤ 0 / không có gì để xuất, lịch sử, setting người đề nghị ≤ 60 ký tự, bốn route 403 qua Tailscale |
 | `test_bom_review.py` | 18 | Các lỗi bắt được ở lần review cuối: số cực ghi "3 pha"/"4 poles", thiếu cực/dòng/tiếp điểm không được `chac`, thiết bị viết hoa không SL không thành dòng nhóm, bài học sai kiểu hoặc regex lặp lồng bị loại và không làm hỏng cả BOM, ghi nhớ theo mã gốc lệch thông số → `kiem`, Claude đổi loại khi script không có mã, điểm theo đúng spec |
 
-**393 test giao diện** chạy trên DOM giả lập (trong đó 35 test khung BOM, `bom.test.tsx`; 12 test khung Đặt hàng, `dat-hang.test.tsx`):
+**394 test giao diện** chạy trên DOM giả lập (trong đó 35 test khung BOM, `bom.test.tsx`; 13 test khung Đặt hàng, `dat-hang.test.tsx`):
 
 ```
 cd frontend && npm install && npm test
@@ -1858,14 +1861,14 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history · stock · todo · bom · dathang
 │       ├── services/      ← api · types · storage · format · brands (màu hãng) · clipboard · runStatus · useNarrow · useBackClose
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 393 test Vitest
+│       └── test/          ← 394 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← productplanner.db, todo.db + bom.db + dat_hang.db (SAO LƯU RIÊNG) và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
 │   ├── bugs/              ← lỗi đã gặp: nguyên nhân gốc, cách sửa, bài học
 │   └── superpowers/       ← specs/ (thiết kế) · plans/ (kế hoạch triển khai)
-└── tests/                 ← 801 test Python (BOM: danh mục mockup trong fixtures/bom/)
+└── tests/                 ← 802 test Python (BOM: danh mục mockup trong fixtures/bom/)
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build

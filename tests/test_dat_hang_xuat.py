@@ -128,6 +128,18 @@ class TestGhi(unittest.TestCase):
         self.assertEqual(_merged_duoi(ws, 37), sorted(_doi(r, 26) for r in _merged_duoi(self.mau_tk, 11)))
         self.assertEqual((ws["E3"].value, ws["I3"].value), ("Ngày đề nghị : 20/10/2026", "Người đề nghị: Phong"))
 
+    def test_chu_mo_dau_dau_bang_giu_la_chu(self):
+        """Lý do / mã người dùng gõ mở đầu "=" mà ghi thành công thức thì Excel
+        báo "sửa chữa file" — hỏng đúng yêu cầu "mở là tính"."""
+        f = X.ghi([_dong(1, ma_nhap="=X1", ly_do="=> dự phòng")], [{"ma": "=MOI", "sl": 2}],
+                  ngay=NGAY, thang_plan=11, thang_ban=[9, 8, 7], nguoi_de_nghi="Phong")
+        tc, tk, erp = self._mo(f["trinh_chieu"]), self._mo(f["trinh_ky"]), self._mo(f["check_erp"])
+        for o, v in ((tc["C9"], "=X1"), (tc["AG9"], "=> dự phòng"), (tk["C7"], "=X1"),
+                     (tk["N7"], "=> dự phòng"), (erp["A2"], "=MOI")):
+            with self.subTest(o=o.coordinate):
+                self.assertEqual((o.data_type, o.value), ("s", v))
+        self.assertEqual(tc["L9"].data_type, "f")
+
     def test_check_erp_va_danh_sach_rong(self):
         f = X.ghi([], [{"ma": "TGD1-32 24-32A", "sl": 30}, {"ma": "MV820G1-4T15(SP2)", "sl": 20}],
                   ngay=NGAY, thang_plan=11, thang_ban=[9, 8, 7], nguoi_de_nghi="")

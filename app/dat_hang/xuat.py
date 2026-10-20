@@ -83,6 +83,15 @@ def _so(v):
     return v
 
 
+def _chu(o, v):
+    """Ghi một giá trị vào ô. Chữ người dùng gõ mở đầu "=" ("=> dự phòng") giữ
+    là CHỮ: openpyxl coi mọi chuỗi "=…" là công thức, và một công thức hỏng làm
+    Excel báo "sửa chữa file" khi mở — như app/bom/xuat.py."""
+    o.value = v
+    if isinstance(v, str) and v.startswith("="):
+        o.data_type = "s"
+
+
 def _dich_vung(rng, delta):
     return re.sub(r"\d+", lambda m: str(int(m.group()) + delta), rng)
 
@@ -169,7 +178,7 @@ def _ghi_phieu(loai, dong, ngay, thang_plan, thang_ban, nguoi):
         }
         for khoa, v in gia_tri.items():
             if khoa in cot and cot[khoa] not in cong_thuc:
-                ws.cell(r, cot[khoa]).value = v
+                _chu(ws.cell(r, cot[khoa]), v)
         for c, v in zip(cot["ban"], d.get("ban") or []):
             ws.cell(r, c).value = _so(v)
 
@@ -189,8 +198,9 @@ def _ghi_check_erp(ma_moi, ngay):
     ws.append(["Mã", "SL"])
     for o in ws[1]:
         o.font = Font(bold=True)
-    for m in ma_moi:
-        ws.append([m["ma"], _so(m["sl"])])
+    for i, m in enumerate(ma_moi, start=2):
+        _chu(ws.cell(i, 1), m["ma"])
+        ws.cell(i, 2).value = _so(m["sl"])
     ws.column_dimensions["A"].width = 42
     ws.column_dimensions["B"].width = 10
     ten = export._ten_trong(ngay, goc=f"check_ERP_{ngay:%y%m%d}")

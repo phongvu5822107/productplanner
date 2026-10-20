@@ -169,6 +169,20 @@ describe('Đặt hàng: xuất', () => {
     expect(srv.names()).not.toContain('dat_hang_xuat')
   })
 
+  it('SL gõ sai ở dòng đã bỏ tick không chặn Xuất và không gửi lên', async () => {
+    const user = await mo()
+    await review(user)
+    const sl = screen.getByLabelText('SL đặt TGB1N-63 2P C63')
+    await user.clear(sl)
+    await user.type(sl, 'abc')
+    await user.click(screen.getByRole('checkbox', { name: 'Đưa TGB1N-63 2P C63 vào phiếu' }))
+    const nut = screen.getByRole('button', { name: /^Xuất/ })
+    expect(nut).toBeEnabled()
+    await user.click(nut)
+    await waitFor(() => expect(srv.last('dat_hang_xuat')).toMatchObject({ sua: { 'sku:1': { tick: false } } }))
+    expect(srv.last('dat_hang_xuat')!.sua).toEqual({ 'sku:1': { tick: false } })
+  })
+
   it('đổi danh sách sau Review thì phải Review lại mới Xuất được', async () => {
     const user = await mo()
     await review(user)

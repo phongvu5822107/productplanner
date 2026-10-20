@@ -141,7 +141,9 @@ export function DatHangPanel({ active }: { active: boolean }) {
       if (!s || x.den === 'moi') continue
       const o: DhSua = {}
       if (s.tick !== undefined) o.tick = s.tick
-      if (s.sl !== undefined) o.sl_dat = docSo(s.sl)
+      // Chỉ gửi SL đọc được. Chữ sai ở dòng ĐÃ tick thì nút Xuất đã khoá; ở
+      // dòng bỏ tick thì SL không đi vào phiếu, gửi lên chỉ làm server từ chối.
+      if (s.sl !== undefined && Number.isFinite(docSo(s.sl))) o.sl_dat = docSo(s.sl)
       if (s.ly_do !== undefined) o.ly_do = s.ly_do
       if (Object.keys(o).length > 0) gui[x.khoa] = o
     }
