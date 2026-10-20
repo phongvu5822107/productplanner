@@ -7,7 +7,8 @@ nhanh toàn bộ danh mục.
 Chạy hoàn toàn trên máy bạn. Không cần internet, không gửi dữ liệu đi đâu —
 **trừ khung BOM khi bạn bấm Bốc BOM**: dòng BOM, ứng viên (mã, thông số, tồn,
 giá List) và ảnh/PDF được gửi lên Claude bằng gói Claude đăng nhập trên máy
-(xem mục [BOM](#bom)).
+(xem mục [BOM](#bom)). Khung [Đặt hàng](#đặt-hàng) chỉ đọc DB và ghi phiếu vào
+`outputs/`, không gửi gì đi.
 
 **File Excel là cơ sở dữ liệu chính. Tool chỉ đọc, không bao giờ ghi vào nó.**
 
@@ -22,11 +23,12 @@ giá List) và ảnh/PDF được gửi lên Claude bằng gói Claude đăng nh
             │  copy ra file tạm, openpyxl read_only
             ▼
  clone.run() ─┬─ so sha256 với lần OK trước → trùng thì SKIPPED
-              ├─ columns.map_headers()  dò tiêu đề → 76 cột lõi + phần mở rộng
+              ├─ columns.map_headers()  dò tiêu đề → 77 cột lõi + phần mở rộng
               ├─ thiếu Model/Hãng → NEEDS_REVIEW, không ghi gì
+              ├─ sheet Stockuptodate → KD giữ hàng (reserved_qty)
               └─ ghi trong savepoint ───────────────┐
                                                     ▼
- data/productplanner.db  (SQLite, SCHEMA_VERSION = 5, tự nâng cấp lúc mở)
+ data/productplanner.db  (SQLite, SCHEMA_VERSION = 6, tự nâng cấp lúc mở)
    products + products_fts  danh mục; sku_id bất biến; is_present = còn trong Excel
    sync_runs                mỗi lần clone (OK / SKIPPED / NEEDS_REVIEW / FAILED)
    run_warnings             cảnh báo từng lần (trùng mã, model trống…)
@@ -38,16 +40,20 @@ giá List) và ảnh/PDF được gửi lên Claude bằng gói Claude đăng nh
    tasks · task_logs · task_skus · meta   khung Việc; sku_id nối sang products
  data/bom.db   (SQLite riêng, ATTACH như todo.db; KHÔNG dựng lại được)
    runs · lines · lessons · meta          khung BOM: lần chạy, dòng, bài học
+ data/dat_hang.db  (SQLite riêng, ATTACH như todo.db; KHÔNG dựng lại được)
+   lan · dong · meta                      khung Đặt hàng: lần xuất, dòng từng lần
             │
             ▼  search · overview · stock · history · export  (chỉ đọc DB)
                todo  (đọc/ghi data/todo.db) · bom (đọc/ghi data/bom.db, gọi `claude -p`)
+               dat_hang  (đọc products, ghi data/dat_hang.db)
  api.ROUTES ◀── POST /api/<tên> ──  server.py (127.0.0.1:8760, một Lock cho DB)
                                            │ phục vụ web/ (bản build)
                                            ▼
-                 frontend/src/services/api.ts ──▶ React: trống 6 khung (BOM chỉ trên máy tính), lớp nổi, card
+                 frontend/src/services/api.ts ──▶ React: trống 7 khung (BOM, Đặt hàng chỉ trên máy tính), lớp nổi, card
                                            │
                                            ├─ Xuất → export.build() → outputs/ketqua-YYMMDD.xlsx
-                                           └─ Bốc BOM → app/bom → outputs/BOM_<tên>_YYMMDD.xlsx
+                                           ├─ Bốc BOM → app/bom → outputs/BOM_<tên>_YYMMDD.xlsx
+                                           └─ Xuất Đặt hàng → app/dat_hang → outputs/DNMH_TrinhChieu / DNMH_TrinhKy / check_ERP_YYMMDD.xlsx
 ```
 
 Hai đường vào clone, cùng một hàm `clone.run()`: nút **Clone**
@@ -79,6 +85,11 @@ ProductPlanner.pyw / chay.py
                     │    ├─ kho.py     bom.db: lần chạy, dòng, bài học (chờ duyệt / nạp sẵn)
                     │    ├─ hoc.py     học từ Excel kết quả đã sửa tay → bài ghi_nho chờ duyệt
                     │    └─ xuat.py    Excel hai sheet BOM + Tóm tắt
+                    ├─ dat_hang/       khung Đặt hàng (chỉ tại máy):
+                    │    ├─ tinh.py    tách dòng dán, gộp trùng, khớp mã + gợi ý, đèn, tháng bán/plan
+                    │    ├─ xuat.py    ghi TRÌNH CHIẾU / TRÌNH KÝ từ mẫu (chèn/xoá dòng, công thức) + check_ERP
+                    │    ├─ kho.py     dat_hang.db: lần xuất, dòng, "đặt lần trước"
+                    │    └─ mau/       hai mẫu phiếu đã làm sạch
                     ├─ history.py      lịch sử clone, lịch sử một SKU
                     ├─ export.py       dựng .xlsx vào outputs/, mở Explorer
                     ├─ ui_settings.py  setting ui.* và kiểm tra hợp lệ
@@ -93,6 +104,7 @@ frontend/src/
     features/stock       khung Tồn kho
     features/todo        khung Việc: danh sách, card trống, card nhật ký, gắn mã
     features/bom         khung BOM: đầu vào, tiến độ, kết quả, bài học, lịch sử
+    features/dathang     khung Đặt hàng: ô dán, bảng review, gợi ý, Xuất, lịch sử
     features/history     khung Lịch sử
     features/issues      lớp nổi Thiếu Giá List / Trùng mã
     components/          List, FilterBar, Backdrop, Toasts, TailscaleSwitch, Boundary, CopyBtn, Bits (Pill, BrandTag, Spinner)
@@ -114,6 +126,8 @@ frontend/src/
 | Luật khớp mã BOM (loại thiết bị, chọn dòng cắt, phụ kiện) | `app/bom/khop.py`; luật-dữ-liệu (đồng nghĩa, mặc định, giải mã) là bài học nạp sẵn trong `app/bom/kho.py` |
 | Lời dặn / khuôn JSON gửi Claude | `app/bom/loi_dan/*.md`, `app/bom/khuon.py` |
 | Model / effort Claude nhận | `app/bom/claude.py`: `MODELS`, `EFFORT_HOP_LE` |
+| Cách tính đèn Đủ / Thiếu, tháng bán, gợi ý mã (Đặt hàng) | `app/dat_hang/tinh.py` |
+| Mẫu phiếu đề nghị mua hàng | thay file trong `app/dat_hang/mau/` bằng `scripts/lam_sach_mau_dat_hang.py`; cột ghi gì: `app/dat_hang/xuat.py` |
 
 ---
 
@@ -237,23 +251,23 @@ trạng máy này, theo khung Lịch sử: lần chạy nguồn `scheduled` đ�
 
 ---
 
-## Một màn hình, sáu khung
+## Một màn hình, bảy khung
 
-Không có điều hướng. Sáu khung nằm trên một vòng cung ôm quanh bạn, như ngồi
+Không có điều hướng. Bảy khung nằm trên một vòng cung ôm quanh bạn, như ngồi
 giữa một dàn ba màn hình. Khung nào cũng ở cùng một khoảng cách tới mắt.
 
 ```
-  TỔNG QUAN  ·  Kết quả  ·  Lịch sử  ·  Tồn kho  ·  Việc  ·  BOM
+  TỔNG QUAN  ·  Kết quả  ·  Lịch sử  ·  Tồn kho  ·  Việc  ·  BOM  ·  Đặt hàng
                    (4)                    (37)       (2)
 ```
 
-**BOM chỉ có trên máy tính.** Màn hẹp (≤ 700px — điện thoại qua Tailscale,
-hoặc cửa sổ kéo hẹp) không có khung này: trống còn năm mặt, tab đáy năm nút.
-Đang ở BOM mà cửa sổ hẹp lại thì trống về Tổng quan.
+**BOM và Đặt hàng chỉ có trên máy tính.** Màn hẹp (≤ 700px — điện thoại qua
+Tailscale, hoặc cửa sổ kéo hẹp) không có hai khung này: trống còn năm mặt, tab
+đáy năm nút. Đang ở một trong hai mà cửa sổ hẹp lại thì trống về Tổng quan.
 
 **Số mặt không chép cứng trong code.** Vị trí của một mặt là thứ tự của nó
-trong danh sách mặt; khung thứ năm (Việc) và thứ sáu (BOM) được thêm đúng bằng
-một phần tử, không sửa gì trong logic xoay của `Drum.tsx`.
+trong danh sách mặt; khung thứ năm (Việc), thứ sáu (BOM) và thứ bảy (Đặt hàng)
+được thêm đúng bằng một phần tử, không sửa gì trong logic xoay của `Drum.tsx`.
 
 Luật duy nhất phụ thuộc số mặt là **độ mờ của mặt xa**: từ năm mặt trở lên
 (`FADE_FROM = 5`), mặt cách mặt đang mở từ ba nấc (`FAR_DIST = 3`) mờ hẳn — ở
@@ -742,7 +756,7 @@ mở cửa sổ.
 ## Trên điện thoại
 
 Mở link Tailscale (mục trên) bằng trình duyệt điện thoại là dùng được **mọi
-việc như trên máy tính, trừ Xuất file và khung BOM**. Không có app riêng, không scale cả
+việc như trên máy tính, trừ Xuất file, khung BOM và khung Đặt hàng**. Không có app riêng, không scale cả
 giao diện: bố cục tự sắp xếp lại, chữ và nút giữ cỡ thật.
 
 **Khi nào chuyển:** khung nhìn **≤ 700px** — điện thoại, hoặc cửa sổ máy tính
@@ -753,7 +767,7 @@ hai bên khớp nhau (lệch là có dải bề ngang JS nói "phẳng" còn CSS
 | Máy tính | Điện thoại |
 |---|---|
 | Trống xoay 3D, bung/thu | Luôn phẳng, một khung lấp màn; các khung khác `inert`. Bấm tab đang mở không làm gì |
-| Thanh chuyển khung giữa đáy (6 khung) | **Tab đáy** 5 nút chia đều (không có BOM), cao 44px, chữ 11px, chừa thanh home iPhone |
+| Thanh chuyển khung giữa đáy (7 khung) | **Tab đáy** 5 nút chia đều (không có BOM, Đặt hàng), cao 44px, chữ 11px, chừa thanh home iPhone |
 | Header một hàng | Hai hàng: logo + nút · ô tìm kiếm rộng hết màn. Clone chỉ còn icon, công tắc Từ xa bỏ chữ (tên vẫn trong `aria-label`) |
 | Sáu ô lọc trong panel | Nút **Lọc · n** (n = bộ lọc đang bật, không tính Sắp) → tấm trượt từ dưới, sáu ô một cột, nút Xong |
 | Bảng Tồn kho 5 cột | Dòng card: Model + hãng bên trái, Bắc · Nam · **Tổng** bên phải. Ô lọc chữ xuống hàng riêng; sắp xếp qua ô Sắp trong tấm Lọc |
@@ -800,7 +814,7 @@ chế độ phẳng không ghi đè nó.
 
 - Tải file xuất về điện thoại.
 - Tablet / điện thoại xoay ngang rộng hơn 700px: về giao diện 3D như máy
-  tính, chưa co giãn riêng cho màn thấp. Màn đó vẫn hiện nút Xuất và khung BOM,
+  tính, chưa co giãn riêng cho màn thấp. Màn đó vẫn hiện nút Xuất, khung BOM và Đặt hàng,
   nhưng bấm sẽ nhận "Chỉ dùng được trên máy chạy tool" — server chặn mọi route
   chỉ-tại-máy khi request đi qua Tailscale.
 - Tấm Lọc chưa bẫy focus: dùng bàn phím, Tab có thể đi xuống trang phía sau.
@@ -1173,6 +1187,92 @@ effort, hoặc `--nhanh` một lần) và ghi kết quả vào `outputs/`.
 
 ---
 
+## Đặt hàng
+
+Khung thứ bảy, **chỉ trên máy tính**. Review đặt hàng theo sale plan: dán mã +
+SL của tháng cần đặt, tool tự điền tồn, bán 3 tháng, hàng đang về, KD giữ hàng,
+bật đèn **Đủ / Thiếu / Mã mới** từng dòng, rồi xuất một lần phiếu đề nghị mua
+hàng **TRÌNH CHIẾU** + **TRÌNH KÝ** (đúng mẫu, giữ công thức — mở ra là tính) và
+file mã chưa có trong Master. Không gửi gì ra ngoài máy. Thiết kế:
+`docs/superpowers/specs/2026-10-20-dat-hang-design.md`.
+
+### Một lần review
+
+1. Dán 2 cột **Mã + SL** copy từ Excel (sale plan đã cộng của các sale), mỗi
+   dòng một mã. Không có tab thì số cuối dòng là SL; `1,478`, `10 cái` đọc như
+   BOM. Dòng không có SL hợp lệ (hoặc SL ≤ 0) bị bỏ và báo ngay trên khung.
+2. Chọn **Plan tháng** (mặc định tháng sau) và **Người đề nghị** (nhớ lần trước).
+3. **Review**. Mã trùng sau chuẩn hoá (hoa/thường, khoảng trắng, dấu) gộp một
+   dòng, cộng plan, ghi "gộp n dòng". Mã không khớp Master là **Mã mới**, kèm
+   tối đa 5 gợi ý (cùng series, rồi độ giống chữ): chọn một gợi ý thì dòng thành
+   mã Master đó — cột Tên hàng trên phiếu vẫn là chữ bạn nhập; **Bỏ chọn** để quay lại.
+
+| Cột | Lấy từ |
+|---|---|
+| Tồn | `Tổng tồn kho` của Master |
+| Đang về | cột **Hàng đang về** của Master_Data (nhận theo tên; thiếu cột → 0 và khung báo) |
+| Giữ | sheet **Stockuptodate** cùng file: cộng "Số lượng đã giữ" theo "Model chuẩn" (thiếu sheet → 0, khung báo) |
+| Bán T9 · T8 · T7 | cột SO tháng của Master — 3 tháng trọn trước tháng review, mới nhất trước (review tháng 1 → T12, T11, T10) |
+
+`Khả dụng = Tồn + Đang về − Giữ` (ô trống tính 0). **Đủ** khi khả dụng ≥ plan;
+**Thiếu** thì SL đặt mặc định = plan − khả dụng, không làm tròn (chưa có MOQ).
+Cờ **plan cao** khi plan > 3 × bình quân bán 3 tháng — chỉ cảnh báo, không đổi
+đèn. **Đặt lần trước** = SL + ngày của lần xuất gần nhất có mã đó trong phiếu:
+tham khảo, **không** cộng vào khả dụng.
+
+Review không lưu gì. Clone xong (nút Clone thanh trên) khung tự review lại cùng
+danh sách, giữ gợi ý đã chọn.
+
+### Xuất
+
+Dòng **Thiếu** có SL > 0 được tick sẵn; dòng **Đủ** hiện nhạt, tick tay được
+(đặt dự phòng). SL đặt và lý do (mặc định `Theo sale plan tháng N`) sửa ngay
+trên bảng. Nút Xuất khoá khi còn dòng tick có SL ≤ 0 / không phải số, khi không
+có gì để xuất, hoặc khi ô dán đã đổi sau lần Review cuối.
+
+Lúc Xuất, **server tính lại mọi con số từ DB** — từ giao diện chỉ nhận tick, SL
+đặt và lý do — nên phiếu không bao giờ mang số cũ của một bảng để lâu.
+
+| File trong `outputs/` | Nội dung |
+|---|---|
+| `DNMH_TrinhChieu_YYMMDD.xlsx` | mẫu TRÌNH CHIẾU, chỉ dòng đã tick, theo thứ tự nhập; công thức của mẫu chép xuống từng dòng; tiêu đề `Bán T9`…, `Dự kiến bán hàng tháng N`; ngày + người đề nghị |
+| `DNMH_TrinhKy_YYMMDD.xlsx` | mẫu TRÌNH KÝ, cùng các dòng |
+| `check_ERP_YYMMDD.xlsx` | chỉ khi có mã mới (kể cả mã đã rời Master): hai cột `Mã` · `SL` (SL plan) |
+
+Trùng tên thì thêm `-2`, `-3` như nút Xuất. Danh sách dài hơn mẫu (TRÌNH KÝ chỉ
+có 4 dòng) thì chèn dòng mang đúng định dạng và công thức của dòng đầu; khối
+phê duyệt / chữ ký / nguyên tắc luôn nằm ngay dưới dòng cuối; định dạng có điều
+kiện cột AD phủ đủ. Danh sách ngắn hơn thì xoá dòng thừa.
+
+Mỗi lần Xuất ghi vào `data/dat_hang.db`; dưới khung là **Lịch sử xuất** 10 lần
+gần nhất, mở lại được từng file.
+
+### Mẫu phiếu
+
+`app/dat_hang/mau/trinh_chieu.xlsx` và `trinh_ky.xlsx` là bản **đã làm sạch**
+của hai file trong `Data/Product Master/Đặt hàng/Mẫu/`: bỏ dữ liệu mẫu, bỏ công thức
+VLOOKUP cột Tên hàng và liên kết ngoài `[1]Bán hàng 2026` (mở không còn hỏi cập
+nhật liên kết). Cột được nhận theo **chữ tiêu đề**, không theo chữ cột. Phòng
+ban đổi mẫu thì chạy lại:
+
+```
+python scripts/lam_sach_mau_dat_hang.py "<mẫu TRINH CHIEU>.xlsx" "<mẫu TRINH KY>.xlsx"
+```
+
+### Thử trên dữ liệu thật
+
+**20/10/2026**, bản sao Master + bản nháp 15/10 (89 dòng, plan tháng 11): 87 mã
+sau gộp (2 cặp trùng), **Đủ 56 · Thiếu 18 · Mã mới 13**; 10 mã chọn ngẫu nhiên
+khớp tính tay từ Master (tồn, đang về, giữ, khả dụng, bán 3 tháng, đèn). Mã mới
+phần lớn do viết khác Master (`…AC220V` thiếu `50/60Hz`, `…25kA`, `…24-32A`) và
+gợi ý đúng đứng đầu. Phiếu TRÌNH KÝ 18 dòng render bằng LibreOffice: khối phê
+duyệt nằm dưới dòng cuối.
+
+Còn phải thử tay trên Windows: mở hai phiếu bằng Excel (không báo sửa chữa
+file, công thức ra số), Mở file / Mở thư mục.
+
+---
+
 ## Phím tắt
 
 | Phím | Việc |
@@ -1427,9 +1527,10 @@ và sẽ coi toàn bộ danh mục là mới toanh. Dừng lại và hỏi là h
 | Cơ sở dữ liệu | `data/productplanner.db` |
 | Việc và nhật ký (khung Việc) | `data/todo.db` — **không dựng lại được từ Excel** |
 | Lần bốc BOM, dòng, bài học (khung BOM) | `data/bom.db` — **không dựng lại được** |
+| Lần xuất phiếu đặt hàng, dòng từng lần (khung Đặt hàng) | `data/dat_hang.db` — **không dựng lại được** |
 | Nhật ký khi clone bằng script | `data/clone.log` |
 | Bản sao lưu trước mỗi lần nâng cấp DB | `data/productplanner-v<phiên bản cũ>.bak` |
-| File đã xuất | `outputs/ketqua-YYMMDD.xlsx`, `outputs/BOM_<tên>_YYMMDD.xlsx` |
+| File đã xuất | `outputs/ketqua-YYMMDD.xlsx`, `outputs/BOM_<tên>_YYMMDD.xlsx`, `outputs/DNMH_TrinhChieu_YYMMDD.xlsx`, `outputs/DNMH_TrinhKy_YYMMDD.xlsx`, `outputs/check_ERP_YYMMDD.xlsx` |
 
 **Sao lưu:** **thoát hẳn tool** (khay → Thoát hẳn) rồi copy `data/productplanner.db`
 đi chỗ khác. DB chạy ở chế độ WAL: lúc tool đang mở, phần ghi gần nhất còn nằm
@@ -1451,7 +1552,13 @@ có thể bắt đúng lúc đang ghi). Khôi phục: thoát hẳn tool rồi ch
 đó. Sao lưu cùng cách với `todo.db` (thoát hẳn tool rồi copy). Xoá nó thì lần
 mở sau tạo lại với bài học nạp sẵn — mất mọi bài đã duyệt. Bài học ghi nhớ trỏ
 tới `sku_id`, nên cùng rủi ro "xoá `productplanner.db` rồi clone lại" như khung
-Việc. `BOM_SCHEMA_VERSION = 1`. **Mọi file database (`*.db`, `*.sqlite*`, `*.bak`)
+Việc. `BOM_SCHEMA_VERSION = 1`.
+
+**`data/dat_hang.db` cũng vậy:** lịch sử các lần xuất phiếu đặt hàng (và cột
+"Đặt lần trước") chỉ nằm ở đó; sao lưu cùng cách. Hỏng hay mất thì khung Đặt
+hàng vẫn Review được, chỉ báo lỗi ở Lịch sử / Xuất. `DH_SCHEMA_VERSION = 1`.
+
+**Mọi file database (`*.db`, `*.sqlite*`, `*.bak`)
 đều bị `.gitignore` chặn ở mọi thư mục** — danh mục, giá, tồn và BOM của khách
 không bao giờ lên git; test khung BOM dùng danh mục mockup
 (`tests/fixtures/bom/danh_muc_mau.json`, mã bịa).
@@ -1483,6 +1590,11 @@ trên 75 cột — 0 sự kiện, 0 tồn kho, bình thường.
 **v4 → v5:** thêm cột **Quy cách thùng** (`carton_qty`) — Excel 23/9 chiều
 tách "quy cách đóng gói" thành quy cách hộp và quy cách thùng.
 
+**v5 → v6:** thêm cột **Hàng đang về** (`incoming_qty`, cột lõi, điền lại từ
+`extra` — người dùng thêm cột này vào Master_Data 19/10) và `reserved_qty` (KD
+giữ hàng, đọc từ sheet `Stockuptodate` mỗi lần clone, không phải cột Excel nên
+không nằm trong `row_hash`). Cho khung Đặt hàng.
+
 **Mọi lần nâng phiên bản đều tự sao lưu trước.** DB được chép (bằng SQLite
 backup, an toàn với WAL) ra `data/productplanner-v<phiên bản cũ>.bak` — ví dụ
 `-v3.bak`, `-v4.bak` — trước khi đụng tới cấu trúc. Bản sao ghi ra file tạm
@@ -1508,14 +1620,15 @@ TRƯỚC khi mở bằng bản mới.
 
 ## Cấu trúc dữ liệu
 
-76 cột được ánh xạ sang tên kỹ thuật ổn định, chia mười một nhóm: định danh,
+77 cột được ánh xạ sang tên kỹ thuật ổn định, chia mười một nhóm: định danh,
 mô tả, đóng gói (hộp và thùng), tài liệu, giá nhập (kể cả bốn cột chi phí bán hàng bằng
 tiền), giá bán, **tồn kho**, **doanh số** (SO T1–T12, SO cả năm), **tình trạng
 bán** (Tần suất, Số tháng bán hàng, Trạng thái), phân quyền Tủ Bảng, phân quyền
 Đại Lý.
 
 Nhóm **Tồn kho** là ba cột `stock_mb`/`stock_mn`/`stock_total` (Miền Bắc /
-Miền Nam / Tổng tồn kho) — xem mục Tồn kho ở trên. Thay đổi ở ba cột này đi vào bảng
+Miền Nam / Tổng tồn kho) — xem mục Tồn kho ở trên — cộng `incoming_qty` (Hàng
+đang về, từ v6; không ghi lịch sử). Thay đổi ở ba cột này đi vào bảng
 riêng `stock_changes`, không phải `changes`.
 
 Hiện **không còn cột nào nằm trong phần mở rộng**. Cột Excel thêm sau này vẫn
@@ -1603,7 +1716,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**759 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, khung BOM, và quét mã nguồn (test BOM trên dữ liệu thật ngoài git tự bỏ qua khi máy không có dữ liệu đó):
+**801 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, khung BOM, khung Đặt hàng, và quét mã nguồn (test BOM trên dữ liệu thật ngoài git tự bỏ qua khi máy không có dữ liệu đó):
 
 ```
 python -m unittest discover -s tests
@@ -1617,7 +1730,7 @@ python -m unittest discover -s tests
 | `test_clone_savepoint.py` | 4 | Clone hỏng giữa chừng: dữ liệu quay về, lần chạy vẫn ghi FAILED kèm lý do thật |
 | `test_cot_phan_quyen.py` | 14 | Dò khối phân quyền, nhãn extra duy nhất, bất biến không mất cột |
 | `test_cot_theo_doi.py` | 6 | Bảy cột theo dõi, năm cột lõi mới, coerce |
-| `test_db_migrate.py` | 25 | Nâng cấp v1→v2→v3→v4→v5, bản sao hỏng giữa chừng không để lại file dở: xoá cell_changes, điền cột từ extra theo kiểu, thêm cột/bảng tồn kho, sao lưu không ghi đè, VACUUM chỉ ở v1→v2, chạy lại được |
+| `test_db_migrate.py` | 25 | Nâng cấp v1→v2→v3→v4→v5→v6, bản sao hỏng giữa chừng không để lại file dở: xoá cell_changes, điền cột từ extra theo kiểu, thêm cột/bảng tồn kho, sao lưu không ghi đè, VACUUM chỉ ở v1→v2, chạy lại được |
 | `test_cot_mo_rong.py` | 12 | 20 cột thành cột lõi, khối Đóng gói đổi tên (thùng/hộp/Image) và tên cũ, tên cũ `Tổng`, mẫu `SO <năm>`, hai cột cùng khớp mẫu lấy năm mới nhất và không mất cột kia |
 | `test_trang_thai.py` | 9 | Lọc trạng thái và có tổng tồn (trống khác 0), facets, dữ liệu biểu đồ khớp tile tổng và khớp số dòng khi bấm |
 | `test_ton_kho.py` | 30 | Ba cột tồn kho, sắp xếp theo hãng, bộ lọc dùng chung với Kết quả |
@@ -1626,7 +1739,7 @@ python -m unittest discover -s tests
 | `test_mau_sac.py` | 15 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định |
 | `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
 | `test_xuat_file.py` | 45 | Kiểu ô, trống vs `N/A`, chống ghi đè, cột dựng theo lựa chọn, Model luôn đứng đầu, giữ thứ tự dán |
-| `test_api.py` | 29 | Định tuyến JSON, quét mã nguồn bảo vệ file `.xlsx`, chín route `todo_*` qua API (vòng đời một việc, lỗi 400, chưa nối `todo.db`, `import_note` trả đúng một lần), `overview.todo` và tóm tắt việc lỗi không làm hỏng Tổng quan |
+| `test_api.py` | 30 | Định tuyến JSON, quét mã nguồn bảo vệ file `.xlsx`, chín route `todo_*` qua API (vòng đời một việc, lỗi 400, chưa nối `todo.db`, `import_note` trả đúng một lần), `overview.todo` và tóm tắt việc lỗi không làm hỏng Tổng quan |
 | `test_search.py` | 17 | Tìm kiếm, lọc, dấu câu tách token, SKU đã rời bị loại |
 | `test_phuc_vu_build.py` | 14 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
 | `test_server.py` | 35 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ, lệnh Tailscale chỉ tại máy, chỉ trả lời chính app (Host / Content-Type / Origin — CSRF, DNS rebinding), đổi nguồn / Xuất / Mở thư mục chỉ tại máy, `clone_now` bỏ qua đường dẫn gửi kèm, nối `todo.db` cạnh DB chính (test không đọc `TodoList.txt` thật), nhập `TodoList.txt` đúng một lần ở cấu hình mặc định, `todo.db` hỏng vẫn chạy, cổng bận thì không nối và không nhập |
@@ -1645,9 +1758,14 @@ python -m unittest discover -s tests
 | `test_bom_api.py` | 22 | Một lần chạy đủ bước qua API: không cần Claude, có chấm, chấm toàn bộ có điểm, Claude lỗi vẫn ghi Excel, ảnh không có Claude báo lỗi, Huỷ không ghi file, đang chạy thì từ chối, kiểm đầu vào, route bài học/lịch sử, chặn qua Tailscale |
 | `test_bom_that.py` | 4 | Dữ liệu thật ngoài git (`data/bom_mau/`): BOM Chint 23/23, mốc testbaogia — tự bỏ qua khi thiếu |
 | `test_bom_them.py` | 16 | Tắt Claude (không gọi, chặn ảnh/PDF, setting bool), "Lần chạy #id" ở Tóm tắt, bài học nhập tay (duyệt luôn, bài cũ tắt, bật lại bài đã bỏ, từ chối giá trị sai), tìm mã, học từ Excel đã sửa (theo dòng Lần chạy hoặc tên file, mã lạ), xoá lần chạy / tất cả / lần đang chạy, xoá bài học |
+| `test_dat_hang_du_lieu.py` | 5 | Cột Hàng đang về, KD giữ từ `Stockuptodate` (có / thiếu sheet → `NO_STOCK_SHEET`, clone vẫn OK), không sinh "sửa" giả, migrate v5→v6 điền `incoming_qty` từ extra |
+| `test_dat_hang_tinh.py` | 9 | Tách dòng dán (tab, số cuối dòng, `1,478`, SL ≤ 0), tháng bán qua năm, gộp trùng, khớp chuẩn hoá + gợi ý, chọn gợi ý gộp, đèn ở biên, plan cao |
+| `test_dat_hang_kho.py` | 5 | `dat_hang.db`: nối lại không mất dữ liệu, lịch sử mới nhất trước, "đặt lần trước", file hỏng, server nối cạnh DB chính |
+| `test_dat_hang_xuat.py` | 7 | Mẫu sạch (không liên kết ngoài), tên file + `-2`, TRÌNH CHIẾU 3 / 65 / 120 dòng (công thức, tiêu đề tháng, khối phê duyệt, định dạng có điều kiện), TRÌNH KÝ 30 dòng, check_ERP |
+| `test_dat_hang_api.py` | 15 | Review (đèn, lỗi nhập, tháng plan sai, kho hỏng), Xuất lấy số từ DB dù client gửi số khác, tick dòng Đủ, chặn SL ≤ 0 / không có gì để xuất, lịch sử, setting người đề nghị ≤ 60 ký tự, bốn route 403 qua Tailscale |
 | `test_bom_review.py` | 18 | Các lỗi bắt được ở lần review cuối: số cực ghi "3 pha"/"4 poles", thiếu cực/dòng/tiếp điểm không được `chac`, thiết bị viết hoa không SL không thành dòng nhóm, bài học sai kiểu hoặc regex lặp lồng bị loại và không làm hỏng cả BOM, ghi nhớ theo mã gốc lệch thông số → `kiem`, Claude đổi loại khi script không có mã, điểm theo đúng spec |
 
-**381 test giao diện** chạy trên DOM giả lập (trong đó 35 test khung BOM, `bom.test.tsx`):
+**393 test giao diện** chạy trên DOM giả lập (trong đó 35 test khung BOM, `bom.test.tsx`; 12 test khung Đặt hàng, `dat-hang.test.tsx`):
 
 ```
 cd frontend && npm install && npm test
@@ -1720,32 +1838,34 @@ productplanner/
 │   ├── stock.py           ← danh sách tồn kho, lịch sử một SKU
 │   ├── todo.py            ← khung Việc: todo.db, nhóm nhắc, nhật ký, nhập TodoList.txt
 │   ├── bom/               ← khung BOM: khớp mã, gọi Claude, bài học, Excel (xem Sơ đồ module)
+│   ├── dat_hang/          ← khung Đặt hàng: review theo sale plan, ghi phiếu từ mẫu (mau/)
 │   ├── export.py          ← dựng bảng và ghi .xlsx vào outputs/
-│   ├── api.py             ← bảng ROUTES: 44 endpoint JSON (+ 2 endpoint vòng đời ở server.py)
+│   ├── api.py             ← bảng ROUTES: 48 endpoint JSON (+ 2 endpoint vòng đời ở server.py)
 │   ├── ui_settings.py     ← setting ui.*
 │   ├── desktop.py         ← điểm vào: cửa sổ, một app, thu về khay
 │   ├── tray.py            ← icon khay hệ thống (pystray)
 │   └── server.py          ← HTTP server localhost
 ├── scripts/
 │   ├── clone_daily.py     ← clone từ dòng lệnh, không cần mở app
-│   └── thu_claude_bom.py  ← thử bộ cờ `claude -p` của khung BOM trên máy thật
+│   ├── thu_claude_bom.py  ← thử bộ cờ `claude -p` của khung BOM trên máy thật
+│   └── lam_sach_mau_dat_hang.py ← làm sạch hai mẫu phiếu đề nghị mua hàng vào app/dat_hang/mau/
 ├── frontend/              ← NGUỒN React, cần Node để build
 │   ├── public/bg/         ← video và ảnh nền, build copy sang web/bg/
 │   └── src/
 │       ├── app/           ← shell, state toàn cục
 │       ├── cockpit/       ← trống xoay, CSS 3D thuần
 │       ├── components/    ← danh sách, toast, nền, error boundary
-│       ├── features/      ← overview · issues · search · history · stock · todo · bom
+│       ├── features/      ← overview · issues · search · history · stock · todo · bom · dathang
 │       ├── services/      ← api · types · storage · format · brands (màu hãng) · clipboard · runStatus · useNarrow · useBackClose
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 381 test Vitest
+│       └── test/          ← 393 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
-├── data/                  ← productplanner.db, todo.db + bom.db (SAO LƯU RIÊNG) và nhật ký (git bỏ qua)
+├── data/                  ← productplanner.db, todo.db + bom.db + dat_hang.db (SAO LƯU RIÊNG) và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
 │   ├── bugs/              ← lỗi đã gặp: nguyên nhân gốc, cách sửa, bài học
 │   └── superpowers/       ← specs/ (thiết kế) · plans/ (kế hoạch triển khai)
-└── tests/                 ← 759 test Python (BOM: danh mục mockup trong fixtures/bom/)
+└── tests/                 ← 801 test Python (BOM: danh mục mockup trong fixtures/bom/)
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build

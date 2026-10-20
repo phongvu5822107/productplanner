@@ -1,6 +1,6 @@
 # Khung "Đặt hàng" — review đặt hàng theo sale plan — Design
 
-Ngày: 2026-10-20 · Trạng thái: **đã duyệt 20/10** (Q1, Q2, Q3, Q5, Q8, Q9, Q13, Q14 người dùng duyệt từng mục; Q8 đặt tên file `check_ERP`). Làm thẳng trên `main`.
+Ngày: 2026-10-20 · Trạng thái: **đã triển khai 20/10** (duyệt 20/10: Q1, Q2, Q3, Q5, Q8, Q9, Q13, Q14 người dùng duyệt từng mục; Q8 đặt tên file `check_ERP`). Làm thẳng trên `main`. Chỗ triển khai khác spec: mục cuối.
 
 ## Mục tiêu
 
@@ -218,3 +218,13 @@ Theo quy ước repo: danh mục/Master **mockup** trong `tests/fixtures`, khôn
 2. Chọn gợi ý cho `TGR1-18 12-18A` → thành `TGR1-18 12-18`, dòng gộp nếu trùng.
 3. Xuất: hai phiếu + file mã mới trong `outputs/`; mở bằng Excel không báo lỗi, công thức ra số, tiêu đề tháng đúng, khối chữ ký nằm dưới.
 4. Mở lại khung: lịch sử có lần vừa xuất; Review lại cùng danh sách → cột "Đặt lần trước" có số.
+
+## Triển khai khác spec ở đâu (20/10)
+
+- Setting người đề nghị là `ui.dhNguoiDeNghi` (Q12 ghi `ui.dat_hang_nguoi_de_nghi`) — theo cách đặt tên camelCase của mọi khoá `ui.*`. Lưu ngay khi gõ, và lưu lại lúc Xuất.
+- Khung không có nút Clone riêng: các mặt trống luôn cùng mount nên hai nút cùng tên "Clone" làm rối trình đọc màn hình; dùng nút Clone của thanh trên, clone xong khung tự review lại.
+- Thứ tự cột bảng: ☑ · STT · Mã nhập → Mã Master · Đèn (+ plan cao) · Plan · Tồn · Đang về · Giữ · Khả dụng · SL đặt · Bán T9/T8/T7 · Đặt lần trước · Lý do · Hãng — để Đèn và SL đặt nằm trong bề rộng mặc định của khung (~750px).
+- Đổi chữ trong ô dán sau Review thì khoá Xuất tới khi Review lại (Xuất gửi đúng chữ đã review).
+- Review vẫn chạy khi `dat_hang.db` hỏng (không có cột "Đặt lần trước"); Lịch sử và Xuất báo lỗi.
+- `check_ERP`: mã mới gộp nhiều dòng thì lấy cách viết của dòng nhập đầu tiên. Lý do mỗi dòng ≤ 200 ký tự; gửi rỗng = để trống trên phiếu.
+- `freeze_panes` của phiếu = ô C ở dòng dữ liệu đầu (mẫu để B62).
