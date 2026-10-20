@@ -1,6 +1,9 @@
 /* Khung Đặt hàng. Chỉ dùng token có trong styles/tokens.css. */
 
 .dh__bd { display: flex; flex-direction: column; gap: 10px; }
+/* Không co con nào: .panel__bd cao cố định và tự cuộn dọc. Để mặc định
+   (flex-shrink 1) thì bảng — khối duy nhất có overflow — bị ép còn một dòng. */
+.dh__bd > * { flex: none; }
 .dh__btn { height: 27px; padding: 0 10px; font-size: 11.5px; }
 .dh__nho { font-size: 11px; color: var(--tx-3); }
 
@@ -43,8 +46,10 @@
 .dh__t .n { text-align: right; }
 /* Dòng Đủ chưa tick: chữ nhạt — không vào phiếu trừ khi người dùng tick. */
 .dh__r.is-mo td { color: var(--tx-3); }
-.dh__ma { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; white-space: normal; min-width: 180px; }
+.dh__ma { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; white-space: normal; min-width: 160px; }
 .dh__mm { color: var(--tx-2); }
+/* Bọc trong span: đặt display:flex thẳng lên <td> làm ô rời khỏi bố cục bảng. */
+.dh__den { display: inline-flex; gap: 4px; align-items: center; }
 .dh__bo {
   height: 22px; padding: 0 8px; border: 1px solid var(--line); border-radius: 100px;
   background: none; color: var(--tx-3); font: inherit; font-size: 11px; cursor: pointer;
@@ -56,7 +61,7 @@
 }
 .dh__so { width: 76px; text-align: right; }
 .dh__so.is-bad { border-color: var(--err); background: var(--err-s); }
-.dh__lydo { width: 200px; font-family: inherit; }
+.dh__lydo { width: 180px; font-family: inherit; }
 
 .dh__act { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .dh__cu { color: var(--warn); }

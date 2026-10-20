@@ -229,17 +229,17 @@ export function DatHangPanel({ active }: { active: boolean }) {
                       <th aria-label="Vào phiếu" />
                       <th className="n">STT</th>
                       <th>Mã nhập → Mã Master</th>
-                      <th>Hãng</th>
+                      <th>Đèn</th>
                       <th className="n">Plan</th>
                       <th className="n">Tồn</th>
                       <th className="n">Đang về</th>
                       <th className="n">Giữ</th>
                       <th className="n">Khả dụng</th>
-                      {kq.thang_ban.map((m) => <th key={m} className="n">{`Bán T${m}`}</th>)}
-                      <th>Đèn</th>
-                      <th>Đặt lần trước</th>
                       <th>SL đặt</th>
+                      {kq.thang_ban.map((m) => <th key={m} className="n">{`Bán T${m}`}</th>)}
+                      <th>Đặt lần trước</th>
                       <th>Lý do</th>
+                      <th>Hãng</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -256,35 +256,36 @@ export function DatHangPanel({ active }: { active: boolean }) {
                             )}
                           </td>
                           <td className="n mono">{x.stt}</td>
-                          <td className="dh__ma">
-                            <span>{x.ma_nhap}</span>
-                            {x.model && x.model !== x.ma_nhap && <span className="dh__mm">→ <b>{x.model}</b></span>}
-                            {x.gop > 1 && <span className="dh__nho">{`gộp ${x.gop} dòng`}</span>}
-                            {x.roi_master && <span className="dh__nho">đã rời Master</span>}
-                            {moi && x.goi_y.length > 0 && (
-                              <select className="dh__goiy" aria-label={`Gợi ý cho ${x.ma_nhap}`} value=""
-                                      onChange={(e) => { if (e.target.value) chonGoiY(x, Number(e.target.value)) }}>
-                                <option value="">Chọn mã Master…</option>
-                                {x.goi_y.map((g) => <option key={g.sku_id} value={g.sku_id}>{g.model}</option>)}
-                              </select>
-                            )}
-                            {daChon && (
-                              <button type="button" className="dh__bo" aria-label={`Bỏ chọn gợi ý cho ${x.ma_nhap}`}
-                                      onClick={() => chonGoiY(x, null)}>Bỏ chọn</button>
-                            )}
+                          <td>
+                            <div className="dh__ma">
+                              <span>{x.ma_nhap}</span>
+                              {x.model && x.model !== x.ma_nhap && <span className="dh__mm">→ <b>{x.model}</b></span>}
+                              {x.gop > 1 && <span className="dh__nho">{`gộp ${x.gop} dòng`}</span>}
+                              {x.roi_master && <span className="dh__nho">đã rời Master</span>}
+                              {moi && x.goi_y.length > 0 && (
+                                <select className="dh__goiy" aria-label={`Gợi ý cho ${x.ma_nhap}`} value=""
+                                        onChange={(e) => { if (e.target.value) chonGoiY(x, Number(e.target.value)) }}>
+                                  <option value="">Chọn mã Master…</option>
+                                  {x.goi_y.map((g) => <option key={g.sku_id} value={g.sku_id}>{g.model}</option>)}
+                                </select>
+                              )}
+                              {daChon && (
+                                <button type="button" className="dh__bo" aria-label={`Bỏ chọn gợi ý cho ${x.ma_nhap}`}
+                                        onClick={() => chonGoiY(x, null)}>Bỏ chọn</button>
+                              )}
+                            </div>
                           </td>
-                          <td>{x.hang ?? ''}</td>
-                          <td className="n mono">
-                            {num(x.plan)}
-                            {x.plan_cao && <> <Pill tone="warn">plan cao</Pill></>}
+                          <td>
+                            <span className="dh__den">
+                              <Pill tone={DEN[x.den].tone}>{DEN[x.den].label}</Pill>
+                              {x.plan_cao && <Pill tone="warn">plan cao</Pill>}
+                            </span>
                           </td>
+                          <td className="n mono">{num(x.plan)}</td>
                           <td className="n mono">{moi ? '' : num(x.ton)}</td>
                           <td className="n mono">{moi ? '' : num(x.dang_ve)}</td>
                           <td className="n mono">{moi ? '' : num(x.giu)}</td>
                           <td className="n mono">{moi ? '' : num(x.kha_dung)}</td>
-                          {x.ban.map((b, i) => <td key={i} className="n mono">{num(b)}</td>)}
-                          <td><Pill tone={DEN[x.den].tone}>{DEN[x.den].label}</Pill></td>
-                          <td className="mono">{lt ? `${num(lt.sl)} · ${ngayNgan(lt.ngay)}` : ''}</td>
                           <td>
                             {moi ? <span className="dh__nho">check_ERP</span> : (
                               <input className={`dh__so mono${tick && !(sl > 0) ? ' is-bad' : ''}`}
@@ -292,12 +293,15 @@ export function DatHangPanel({ active }: { active: boolean }) {
                                      onChange={(e) => doiSua(x.khoa, { sl: e.target.value })} />
                             )}
                           </td>
+                          {x.ban.map((b, i) => <td key={i} className="n mono">{num(b)}</td>)}
+                          <td className="mono">{lt ? `${num(lt.sl)} · ${ngayNgan(lt.ngay)}` : ''}</td>
                           <td>
                             {!moi && (
                               <input className="dh__lydo" aria-label={`Lý do ${x.ma_nhap}`} maxLength={200}
                                      value={lyDo} onChange={(e) => doiSua(x.khoa, { ly_do: e.target.value })} />
                             )}
                           </td>
+                          <td>{x.hang ?? ''}</td>
                         </tr>
                       )
                     })}
