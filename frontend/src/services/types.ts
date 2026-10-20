@@ -467,3 +467,77 @@ export interface BomCode {
 
 /** Kết quả nạp Excel đã sửa: số bài ghi nhớ chờ duyệt vừa tạo + dòng không học được. */
 export interface BomLearn { run_id: number; n_de_xuat: number; loi: string[] }
+
+// --- Khung Đặt hàng (review đặt hàng theo sale plan) -------------------------
+
+/** Đèn của một dòng: đủ hàng để bán theo plan / thiếu / mã chưa có trong Master. */
+export type DhDen = 'du' | 'thieu' | 'moi'
+
+export interface DhGoiY { sku_id: number; model: string }
+
+/** Một dòng review = một mã sau khi gộp dòng trùng. `khoa`: "sku:<id>" hoặc
+ *  "moi:<mã chuẩn hoá>" — khoá gửi lại khi Xuất. `ban`: bán theo `thang_ban`. */
+export interface DhDong {
+  khoa: string
+  stt: number
+  ma_nhap: string
+  stt_nhap: number[]
+  plan: number
+  gop: number
+  roi_master: boolean
+  goi_y: DhGoiY[]
+  sku_id: number | null
+  model: string | null
+  hang: string | null
+  ton: number
+  dang_ve: number
+  giu: number
+  kha_dung: number
+  ban: (number | null)[]
+  bq3: number
+  den: DhDen
+  plan_cao: boolean
+  sl_dat: number
+}
+
+export interface DhReview {
+  thang_ban: number[]
+  thang_plan: number
+  co_dang_ve: boolean
+  co_giu: boolean
+  dem: { du: number; thieu: number; moi: number; gop: number }
+  dong: DhDong[]
+  loi_nhap: string[]
+  cap_nhat_luc: string | null
+  /** sku_id → lần xuất gần nhất có mã đó trong phiếu. */
+  dat_lan_truoc: Record<string, { sl: number; ngay: string }>
+}
+
+/** `chon`: STT dòng nhập → sku_id gợi ý người dùng chọn. */
+export interface DhReviewInput { text: string; thang_plan?: number; chon?: Record<number, number> }
+
+/** Chỉnh sửa của người dùng trên một dòng; server chỉ nhận ba khoá này. */
+export interface DhSua { tick?: boolean; sl_dat?: number; ly_do?: string | null }
+
+export interface DhXuatInput extends DhReviewInput {
+  thang_plan: number
+  sua: Record<string, DhSua>
+  nguoi_de_nghi: string
+}
+
+export interface DhFiles { trinh_chieu: string | null; trinh_ky: string | null; check_erp: string | null }
+
+export interface DhXuat { files: DhFiles; lan_id: number }
+
+export interface DhLan {
+  id: number
+  xuat_luc: string
+  ngay_phieu: string
+  thang_plan: number
+  nguoi_de_nghi: string | null
+  so_dong: number
+  so_du: number
+  so_thieu: number
+  so_moi: number
+  files: DhFiles
+}

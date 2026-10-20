@@ -2,6 +2,7 @@
 import base64
 import binascii
 import json
+import math
 import re
 import shlex
 import sqlite3
@@ -16,6 +17,7 @@ import tempfile
 
 from .bom import (chay as bom_chay, cham as bom_cham, claude as bom_claude, hoc as bom_hoc,
                   kho as bom_kho, khop as bom_khop, ung_vien as bom_ung_vien)
+from .dat_hang import kho as dh_kho, tinh as dh_tinh, xuat as dh_xuat
 
 
 def meta(conn, _):
@@ -188,11 +190,13 @@ LOCAL_ONLY = {"tailscale_status", "tailscale_on", "tailscale_off", "bom_check", 
 
 #: Route chỉ-máy-tính CÓ đụng DB: server chặn như LOCAL_ONLY rồi chạy dưới _LOCK.
 #: set_source đổi file Excel mà clone đọc; export ghi file vào outputs/ của máy
-#: chủ — điện thoại không lấy được file đó về.
+#: chủ — điện thoại không lấy được file đó về. Khung BOM và khung Đặt hàng
+#: (dat_hang_*) chỉ có trên máy tính.
 LOCAL_DB = {"set_source", "export",
             "bom_start", "bom_status", "bom_cancel", "bom_lessons", "bom_lesson_decide",
             "bom_lesson_toggle", "bom_history", "bom_open", "bom_history_delete", "bom_lesson_delete",
-            "bom_lesson_add", "bom_learn", "bom_codes"}
+            "bom_lesson_add", "bom_learn", "bom_codes",
+            "dat_hang_review", "dat_hang_xuat", "dat_hang_lich_su", "dat_hang_mo"}
 
 #: Gỡ ĐÚNG handler tool đặt (`serve --bg` mặc định lên HTTPS 443) — không
 #: `serve reset`, vì reset xoá cả mọi chia sẻ khác người dùng tự đặt.
@@ -601,6 +605,123 @@ def do_bom_open(conn, p):
     return {"ok": True}
 
 
+# --- Khung Đặt hàng: chỉ dùng trên máy chạy tool (server chặn qua _tai_may) -----
+#
+# Client chỉ gửi chữ đã dán + lựa chọn của người dùng (tháng plan, gợi ý đã
+# chọn, SL đặt / lý do / tick). Mọi con số tồn / bán / đang về / giữ do server
+# tính lại từ DB ở cả Review lẫn Xuất — phiếu không bao giờ mang số client gửi.
+
+DH_NGUOI_KEY = "ui.dhNguoiDeNghi"
+_DH_LY_DO_TOI_DA = 200
+
+
+def _can_dh(fn):
+    def route(conn, p):
+        if not dh_kho.available(conn):
+            return {"error": f"Không mở được dat_hang.db ({dh_kho.duong_dan()})"}
+        return fn(conn, p)
+    route.__name__ = fn.__name__
+    return route
+
+
+def _dh_review(conn, p):
+    """(dòng đã tách, kết quả review, lỗi nhập) — hoặc ValueError khi tham số sai."""
+    ngay = _hom_nay()
+    t = p.get("thang_plan")
+    if t is None:
+        t = dh_tinh.thang_plan_mac_dinh(ngay)
+    if isinstance(t, bool) or not isinstance(t, int) or not 1 <= t <= 12:
+        raise ValueError(f"Tháng plan phải là số 1–12, nhận {t!r}")
+    chon = p.get("chon") or {}
+    if not isinstance(chon, dict):
+        raise ValueError("chon phải là dict {stt: sku_id}")
+    dong, loi = dh_tinh.tach_dong(str(p.get("text") or ""))
+    return dong, dh_tinh.review(conn, dong, ngay, t, chon), loi
+
+
+def do_dat_hang_review(conn, p):
+    try:
+        _dong, kq, loi = _dh_review(conn, p)
+    except (ValueError, TypeError) as exc:
+        return {"error": str(exc)}
+    last = history.stats(conn)["last_run"]
+    lan_truoc = (dh_kho.dat_lan_truoc(conn, [x["sku_id"] for x in kq["dong"]])
+                 if dh_kho.available(conn) else {})
+    return {**kq, "loi_nhap": loi, "cap_nhat_luc": last and last["finished_at"],
+            "dat_lan_truoc": lan_truoc}
+
+
+def _dh_ap_sua(x, s, thang_plan):
+    """Áp chỉnh sửa của người dùng lên một dòng review (có trong Master).
+    Chỉ ba khoá được nhận: tick, sl_dat, ly_do — mọi khoá khác bị bỏ qua."""
+    if not isinstance(s, dict):
+        raise ValueError(f"Chỉnh sửa dòng {x['stt']} không hợp lệ")
+    tick = s.get("tick", x["den"] == "thieu" and x["sl_dat"] > 0)
+    if not isinstance(tick, bool):
+        raise ValueError(f"Dòng {x['stt']}: tick phải là true/false")
+    sl = s.get("sl_dat", x["sl_dat"])
+    if isinstance(sl, bool) or not isinstance(sl, (int, float)) or not math.isfinite(sl):
+        raise ValueError(f"Dòng {x['stt']} ({x['ma_nhap']}): SL đặt không hợp lệ: {sl!r}")
+    if isinstance(sl, float) and sl.is_integer():
+        sl = int(sl)
+    ly_do = s.get("ly_do", f"Theo sale plan tháng {thang_plan}")
+    if ly_do is not None:
+        if not isinstance(ly_do, str) or len(ly_do.strip()) > _DH_LY_DO_TOI_DA:
+            raise ValueError(f"Dòng {x['stt']}: lý do phải là chuỗi tối đa {_DH_LY_DO_TOI_DA} ký tự")
+        ly_do = ly_do.strip() or None
+    if tick and sl <= 0:
+        raise ValueError(f"Dòng {x['stt']} ({x['ma_nhap']}) được tick nhưng SL đặt ≤ 0")
+    return {**x, "sl_dat": sl, "ly_do": ly_do, "trong_phieu": tick}
+
+
+@_can_dh
+def do_dat_hang_xuat(conn, p):
+    try:
+        nguoi = ui_settings.validate(DH_NGUOI_KEY, p.get("nguoi_de_nghi") or "")
+        dong, kq, _loi = _dh_review(conn, p)
+        sua = p.get("sua") or {}
+        if not isinstance(sua, dict):
+            raise ValueError("sua phải là dict {khoá dòng: chỉnh sửa}")
+        ma_dau = {d["stt"]: d["ma"] for d in dong}
+        ra, phieu, ma_moi = [], [], []
+        for x in kq["dong"]:
+            if x["den"] == "moi":
+                # Mã chưa có trong Master: không vào phiếu, chỉ vào check_ERP với
+                # SL plan và cách viết của dòng nhập đầu tiên.
+                ma_moi.append({"ma": ma_dau[x["stt_nhap"][0]], "sl": x["plan"]})
+                ra.append({**x, "trong_phieu": False, "ly_do": None})
+                continue
+            y = _dh_ap_sua(x, sua.get(x["khoa"], {}), kq["thang_plan"])
+            ra.append(y)
+            if y["trong_phieu"]:
+                phieu.append(y)
+    except (ValueError, TypeError) as exc:
+        return {"error": str(exc)}
+    if not phieu and not ma_moi:
+        return {"error": "Không có gì để xuất: chưa tick dòng nào và không có mã mới"}
+
+    ngay = _hom_nay()
+    files = dh_xuat.ghi(phieu, ma_moi, ngay=ngay, thang_plan=kq["thang_plan"],
+                        thang_ban=kq["thang_ban"], nguoi_de_nghi=nguoi)
+    dem = kq["dem"]
+    lan_id = dh_kho.luu_lan(conn, {
+        "ngay_phieu": ngay.isoformat(), "thang_plan": kq["thang_plan"], "nguoi_de_nghi": nguoi,
+        "so_dong": len(phieu), "so_du": dem["du"], "so_thieu": dem["thieu"], "so_moi": dem["moi"],
+        "files": files}, ra)
+    ui_settings.apply(conn, {DH_NGUOI_KEY: nguoi})
+    return {"files": files, "lan_id": lan_id}
+
+
+@_can_dh
+def do_dat_hang_lich_su(conn, _p):
+    return {"items": dh_kho.lich_su(conn, 10)}
+
+
+def do_dat_hang_mo(conn, p):
+    # Cùng ba lớp chặn tên file của nút Xuất (export.open_file/open_in_explorer).
+    return do_bom_open(conn, p)
+
+
 ROUTES = {
     "meta": meta,
     "status": status,
@@ -646,6 +767,10 @@ ROUTES = {
     "bom_lesson_add": do_bom_lesson_add,
     "bom_learn": do_bom_learn,
     "bom_codes": do_bom_codes,
+    "dat_hang_review": do_dat_hang_review,
+    "dat_hang_xuat": do_dat_hang_xuat,
+    "dat_hang_lich_su": do_dat_hang_lich_su,
+    "dat_hang_mo": do_dat_hang_mo,
 }
 
 

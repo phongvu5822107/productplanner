@@ -25,6 +25,9 @@ _ENUM = {
 }
 #: Công tắc bật/tắt (giá trị phải là bool thật).
 _BOOL = {"ui.bomClaude"}
+#: Chuỗi ngắn: khoá → số ký tự tối đa (sau khi cắt khoảng trắng hai đầu).
+#: ui.dhNguoiDeNghi đi vào dòng tiêu đề phiếu đề nghị mua hàng (khung Đặt hàng).
+_CHUOI = {"ui.dhNguoiDeNghi": 60}
 
 _RANGE = {
     "ui.panelOp": (0, 100),
@@ -37,7 +40,7 @@ MIN_WINDOW_SIDE = 200
 EXPORT_COLS_KEY = "ui.exportCols"
 
 FRONTEND_KEYS = frozenset(
-    list(_ENUM) + list(_RANGE) + list(_BOOL) + ["ui.drum", EXPORT_COLS_KEY])
+    list(_ENUM) + list(_RANGE) + list(_BOOL) + list(_CHUOI) + ["ui.drum", EXPORT_COLS_KEY])
 ALL_KEYS = FRONTEND_KEYS | {WINDOW_KEY}
 
 
@@ -64,6 +67,11 @@ def validate(key, value):
         if not isinstance(value, bool):
             raise ValueError(f"{key} phải là true/false, nhận {value!r}")
         return value
+
+    if key in _CHUOI:
+        if not isinstance(value, str) or len(value.strip()) > _CHUOI[key]:
+            raise ValueError(f"{key} phải là chuỗi tối đa {_CHUOI[key]} ký tự")
+        return value.strip()
 
     if key in _RANGE:
         lo, hi = _RANGE[key]

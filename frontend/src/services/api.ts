@@ -11,6 +11,7 @@ import type {
   Task, TaskInput, TaskLog, TodoFilters, TodoList, TodoSummary,
   BomCheck, BomCode, BomLearn, BomLesson, BomLessonKind, BomLessonStatus, BomRun, BomStartInput,
   BomStatus,
+  DhLan, DhReview, DhReviewInput, DhXuat, DhXuatInput,
 } from './types'
 
 export class ApiError extends Error {
@@ -132,4 +133,11 @@ export const api = {
     post<BomLesson>('bom_lesson_add', { kind, khoa, gia_tri }),
   bomLearn: (ten_file: string, du_lieu_b64: string) => post<BomLearn>('bom_learn', { ten_file, du_lieu_b64 }),
   bomCodes: (q: string) => post<{ items: BomCode[] }>('bom_codes', { q }),
+
+  // Khung Đặt hàng — chỉ tại máy (server trả 403 khi đi qua Tailscale).
+  datHangReview: (p: DhReviewInput) => post<DhReview>('dat_hang_review', p),
+  datHangXuat: (p: DhXuatInput) => post<DhXuat>('dat_hang_xuat', p),
+  datHangLichSu: () => post<{ items: DhLan[] }>('dat_hang_lich_su'),
+  datHangMo: (file: string, kieu: 'file' | 'thu_muc' = 'file') =>
+    post<{ ok: true }>('dat_hang_mo', { file, kieu }),
 }
