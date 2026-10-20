@@ -68,6 +68,8 @@
 }
 .todo__btn:hover:not(:disabled) { color: var(--tx); border-color: var(--line-3); }
 .todo__btn--pri { background: var(--sakura-btn); color: var(--sakura-ink); border-color: transparent; font-weight: 700; }
+/* Giữ chữ --sakura-ink: luật :hover của .todo__btn đổi chữ sang --tx (2,3:1 trên nền nút). */
+.todo__btn--pri:hover:not(:disabled) { color: var(--sakura-ink); filter: brightness(1.08); }
 .todo__btn--danger { color: var(--err); border-color: var(--err); }
 .todo__btn:disabled { opacity: .45; cursor: not-allowed; }
 

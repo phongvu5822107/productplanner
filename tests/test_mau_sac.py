@@ -176,6 +176,92 @@ class TestTuongPhan(unittest.TestCase):
                 self.assertGreater(r2, r3, f"bản {mode}: tx-2 không đậm hơn tx-3")
 
 
+def _quy_tac(css):
+    """[(selector, {thuộc tính: giá trị}, vị trí, trong_reduced_transparency)] —
+    đủ cho CSS của repo (không lồng quá một tầng @media)."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    vung_rt = [(m.start(), m.end()) for m in re.finditer(
+        r"@media[^{]*prefers-reduced-transparency[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}", css)]
+    ra = []
+    for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
+        sel = " ".join(m.group(1).split())
+        if sel.startswith("@"):
+            continue
+        decl = {}
+        for d in m.group(2).split(";"):
+            if ":" in d:
+                k, v = d.split(":", 1)
+                decl[k.strip()] = " ".join(v.split())
+        rt = any(a <= m.start() < b for a, b in vung_rt)
+        ra.append((sel, decl, m.start(), rt))
+    return ra
+
+
+class TestNutChinh(unittest.TestCase):
+    """Nút chính (nền --sakura-btn, chữ --sakura-ink) phải giữ đúng hai màu đó
+    ở MỌI trạng thái.
+
+    Lớp nút gốc thường có luật :hover đổi nền/chữ (`.btn:hover:not(:disabled)`
+    đặt nền --raise-2), và luật đó nặng hơn `.btn--go` một bậc pseudo-class.
+    Không có luật :hover riêng cho nút chính thì rê chuột lên Clone là chữ
+    trắng trên nền trắng (1,1:1) — render vẫn đúng, test DOM vẫn qua. Tương tự
+    luật nền đặc khi tắt hiệu ứng trong suốt: chọn `.btn` trần là nhuộm luôn
+    nút chính thành nền đặc của kính.
+    """
+
+    def _nut_chinh(self):
+        """{(file, lớp chính): lớp gốc} — lớp gốc là phần trước "--" (`.btn--go` → `.btn`)."""
+        ra = {}
+        for path in CSS_FILES:
+            for sel, decl, _, _ in _quy_tac(path.read_text(encoding="utf-8")):
+                if (re.fullmatch(r"\.[\w-]+--[\w-]+", sel)
+                        and decl.get("background", decl.get("background-color")) == "var(--sakura-btn)"):
+                    ra[(path, sel)] = sel.split("--")[0]
+        return ra
+
+    def test_co_tim_thay_nut_chinh(self):
+        self.assertIn(".btn--go", {s for _, s in self._nut_chinh()})
+        self.assertIn(".todo__btn--pri", {s for _, s in self._nut_chinh()})
+
+    def test_re_chuot_khong_doi_mau_nut_chinh(self):
+        for (path, chinh), goc in self._nut_chinh().items():
+            quy_tac = _quy_tac(path.read_text(encoding="utf-8"))
+            for sel, decl, vt, _ in quy_tac:
+                if not sel.startswith(goc + ":hover"):
+                    continue
+                duoi = sel[len(goc):]
+                doi = {k for k in decl if k in ("background", "background-color", "color")}
+                if not doi:
+                    continue
+                with self.subTest(file=path.name, rule=sel):
+                    rieng = [(d, v) for s, d, v, _ in quy_tac if s == chinh + duoi and v > vt]
+                    self.assertTrue(rieng, f"{sel} đổi {sorted(doi)} mà {chinh + duoi} không đặt lại")
+                    gop = {}
+                    for d, _ in rieng:
+                        gop.update(d)
+                    for k in doi:
+                        mong = "var(--sakura-ink)" if k == "color" else "var(--sakura-btn)"
+                        if k == "background-color" and "background" in gop:
+                            k = "background"
+                        self.assertEqual(gop.get(k), mong, f"{chinh + duoi}: {k}")
+
+    def test_nen_dac_khi_tat_trong_suot_khong_nhuom_nut_chinh(self):
+        goc_cua = {}
+        for (path, chinh), goc in self._nut_chinh().items():
+            goc_cua.setdefault(goc, set()).add(chinh)
+        for path in CSS_FILES:
+            for sel, decl, _, rt in _quy_tac(path.read_text(encoding="utf-8")):
+                if not rt or not ({"background", "background-color"} & set(decl)):
+                    continue
+                for phan in (x.strip() for x in sel.split(",")):
+                    for goc, chinhs in goc_cua.items():
+                        if phan == goc or phan.startswith(goc + ":"):
+                            with self.subTest(file=path.name, sel=phan):
+                                for chinh in chinhs:
+                                    self.assertIn(f":not({chinh})", phan,
+                                                  f"{phan} nhuộm cả {chinh} khi tắt trong suốt")
+
+
 class TestMauMangNghia(unittest.TestCase):
     """Ràng buộc đặt theo từng HỌ, không đặt chéo giữa các họ.
 

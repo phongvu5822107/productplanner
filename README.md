@@ -1719,7 +1719,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**802 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, khung BOM, khung Đặt hàng, và quét mã nguồn (test BOM trên dữ liệu thật ngoài git tự bỏ qua khi máy không có dữ liệu đó):
+**805 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, khung BOM, khung Đặt hàng, và quét mã nguồn (test BOM trên dữ liệu thật ngoài git tự bỏ qua khi máy không có dữ liệu đó):
 
 ```
 python -m unittest discover -s tests
@@ -1739,7 +1739,7 @@ python -m unittest discover -s tests
 | `test_ton_kho.py` | 30 | Ba cột tồn kho, sắp xếp theo hãng, bộ lọc dùng chung với Kết quả |
 | `test_stock_api.py` | 21 | Danh sách tồn kho, lịch sử một SKU, tổng hợp, giá trị tồn bằng tiền |
 | `test_tra_nhieu_ma.py` | 20 | Tra danh sách mã, mã không có, mã lặp, giới hạn 500 |
-| `test_mau_sac.py` | 15 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định |
+| `test_mau_sac.py` | 18 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định, nút chính giữ màu khi rê chuột và khi tắt hiệu ứng trong suốt |
 | `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
 | `test_xuat_file.py` | 45 | Kiểu ô, trống vs `N/A`, chống ghi đè, cột dựng theo lựa chọn, Model luôn đứng đầu, giữ thứ tự dán |
 | `test_api.py` | 30 | Định tuyến JSON, quét mã nguồn bảo vệ file `.xlsx`, chín route `todo_*` qua API (vòng đời một việc, lỗi 400, chưa nối `todo.db`, `import_note` trả đúng một lần), `overview.todo` và tóm tắt việc lỗi không làm hỏng Tổng quan |
@@ -1788,6 +1788,7 @@ Ba bộ bắt ba loại lỗi khác nhau. Vài lỗi thật đã bị bắt tron
 | Panel ở xa bị `aria-hidden`, trình đọc màn hình không tới được | Vitest |
 | Lỗi nạp dữ liệu làm biến mất luôn ô tìm kiếm và nút Clone | Vitest |
 | Chữ trắng trên nút chính chỉ đạt 2,9:1 | Python, tính tương phản |
+| Rê chuột lên nút chính (Clone, Bốc BOM, Xuất…) hoặc tắt hiệu ứng trong suốt của Windows: nền thành sáng/đặc, chữ còn 1,1:1 — luật `.btn:hover` nặng hơn `.btn--go` | đo thật bằng Playwright, rồi test Python đọc luật CSS |
 | Panel chồng nhau vì góc đặt nhỏ hơn góc panel chiếm | test hình học |
 | DB 37MB lọt vào git, hoặc `web/` quên không commit | Python, đọc `git ls-files` |
 | Excel chèn hai cột làm 16 cột phân quyền rỗng suốt 20 lần clone | test bất biến |
@@ -1868,7 +1869,7 @@ productplanner/
 ├── docs/
 │   ├── bugs/              ← lỗi đã gặp: nguyên nhân gốc, cách sửa, bài học
 │   └── superpowers/       ← specs/ (thiết kế) · plans/ (kế hoạch triển khai)
-└── tests/                 ← 802 test Python (BOM: danh mục mockup trong fixtures/bom/)
+└── tests/                 ← 805 test Python (BOM: danh mục mockup trong fixtures/bom/)
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build

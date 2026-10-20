@@ -71,7 +71,11 @@
   background: var(--sakura-btn); border-color: var(--sakura-btn);
   color: var(--sakura-ink); font-weight: 700;
 }
-.btn--go:hover:not(:disabled) { filter: brightness(1.08); border-color: var(--sakura-btn); }
+/* Đặt lại nền: `.btn:hover:not(:disabled)` ở trên nặng hơn `.btn--go` một bậc
+   và đổi nền sang --raise-2 — thiếu dòng này là chữ trắng trên nền trắng. */
+.btn--go:hover:not(:disabled) {
+  background: var(--sakura-btn); filter: brightness(1.08); border-color: var(--sakura-btn);
+}
 
 .spin { animation: spin 900ms linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

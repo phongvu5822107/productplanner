@@ -45,6 +45,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
    không backdrop-filter bị hệ điều hành bỏ qua và còn lại một mảng rgba nửa
    trong suốt nằm trên nội dung. */
 @media (prefers-reduced-transparency: reduce) {
-  .search, .btn, .fsel, .dnav { background-color: var(--ink-2); }
+  /* Trừ nút chính: nền của nó vốn đặc (--sakura-btn); nhuộm --ink-2 là mất chữ. */
+  .search, .btn:not(.btn--go), .fsel, .dnav { background-color: var(--ink-2); }
   .scrim { backdrop-filter: none; background: var(--ink-0); }
 }
