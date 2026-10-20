@@ -31,7 +31,7 @@ class TestCotTonKho(unittest.TestCase):
     def test_nhom_ton_kho_sau_gia_ban(self):
         titles = [t for t, _ in C.GROUPS]
         self.assertEqual(titles.index("Tồn kho"), titles.index("Giá bán") + 1)
-        self.assertEqual(dict(C.GROUPS)["Tồn kho"], C.STOCK_KEYS)
+        self.assertEqual(dict(C.GROUPS)["Tồn kho"], C.STOCK_KEYS + ["incoming_qty"])
 
     def test_map_headers_khong_phan_biet_hoa_thuong(self):
         header_row = [None] * 71          # index 0 = cột A
@@ -54,7 +54,7 @@ class TestSchemaV3(unittest.TestCase):
             cot_p = {r[1] for r in conn.execute("PRAGMA table_info(products)")}
             self.assertTrue(set(C.STOCK_KEYS) <= cot_p)
             self.assertEqual(db.get_setting(conn, "db_version"), str(db.SCHEMA_VERSION))
-            self.assertEqual(db.SCHEMA_VERSION, 5)
+            self.assertEqual(db.SCHEMA_VERSION, 6)
         finally:
             conn.close()
 

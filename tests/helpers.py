@@ -31,14 +31,21 @@ def perm_headers(panel_start, dealer_start):
     return out
 
 
+#: Tiêu đề dòng 1 của sheet Stockuptodate thật (ERP xuất, cùng file Master).
+STOCK_SHEET_HEADERS = ["Sản phẩm", "Storage Warehouse", "Số lượng", "Số lượng đã giữ",
+                       "Số lượng sẵn bán", "Đơn vị tính", None, None, None, "Model", "Model chuẩn"]
+
+
 def make_workbook(path, rows, headers=None, extra_headers=None,
-                  drop_headers=(), params=None, block_titles=None):
+                  drop_headers=(), params=None, block_titles=None, stock_rows=None):
     """Tạo file .xlsx có cấu trúc giống Master Data thật.
 
     rows:          list dict {tên cột Excel: giá trị}
     extra_headers: [(chỉ số cột, tiêu đề)] cột lạ thêm vào
     drop_headers:  tên cột bị bỏ đi, để thử tình huống thiếu cột lõi
     params:        {ô: giá trị} ghi vào dòng 2, ví dụ {"W": 26500}
+    stock_rows:    [(model chuẩn, số lượng đã giữ)] → thêm sheet Stockuptodate
+                   (một dòng mỗi kho, như file thật). None = không có sheet.
     """
     headers = list(headers or BASIC_HEADERS)
     headers = [(i, t) for i, t in headers if t not in drop_headers]
@@ -64,6 +71,17 @@ def make_workbook(path, rows, headers=None, extra_headers=None,
         for label, value in data.items():
             if label in label_to_idx:
                 ws.cell(row=r, column=label_to_idx[label], value=value)
+
+    if stock_rows is not None:
+        st = wb.create_sheet("Stockuptodate")
+        for c, t in enumerate(STOCK_SHEET_HEADERS, start=1):
+            if t:
+                st.cell(row=1, column=c, value=t)
+        for r, (model, giu) in enumerate(stock_rows, start=2):
+            st.cell(row=r, column=1, value=f"[{model}] Thiết bị")
+            st.cell(row=r, column=4, value=giu)
+            st.cell(row=r, column=10, value=model)
+            st.cell(row=r, column=11, value=model)
 
     wb.save(str(path))
     return path

@@ -89,6 +89,48 @@ def read_sheet(path):
 
     Không bao giờ ghi vào file nguồn.
     """
+    return read_workbook(path)[:3]
+
+
+#: Sheet tồn kho ERP xuất, cùng file Master. Chỉ đọc cột "Số lượng đã giữ".
+STOCK_SHEET = "Stockuptodate"
+
+
+def _doc_giu(wb):
+    """{model_norm: tổng "Số lượng đã giữ" mọi kho}, hoặc None khi thiếu sheet/cột.
+
+    Nhận cột theo TIÊU ĐỀ dòng 1, không theo vị trí. Gom theo "Model chuẩn"
+    (công thức Alias_map của Excel), thiếu cột đó thì theo "Model".
+    """
+    if STOCK_SHEET not in wb.sheetnames:
+        return None
+    rows = wb[STOCK_SHEET].iter_rows(values_only=True)
+    try:
+        hdr = [C.norm_header(v) for v in next(rows)]
+    except StopIteration:
+        return None
+    i_giu = hdr.index("số lượng đã giữ") if "số lượng đã giữ" in hdr else None
+    i_ma = (hdr.index("model chuẩn") if "model chuẩn" in hdr
+            else hdr.index("model") if "model" in hdr else None)
+    if i_giu is None or i_ma is None:
+        return None
+    giu = {}
+    for r in rows:
+        ma = r[i_ma] if i_ma < len(r) else None
+        if ma is None or not str(ma).strip():
+            continue
+        n = coerce(r[i_giu] if i_giu < len(r) else None, "num") or 0
+        k = D.normalize_model(ma)
+        giu[k] = giu.get(k, 0) + n
+    return giu
+
+
+def read_workbook(path):
+    """read_sheet + KD giữ hàng: (header_map, dòng, tham số, giu | None).
+
+    Một lần mở file cho cả hai sheet — file Master vài MB, mở hai lần là gấp
+    đôi thời gian clone.
+    """
     wb, tmp = _open_readonly(path)
     try:
         if C.SHEET_NAME not in wb.sheetnames:
@@ -111,7 +153,7 @@ def read_sheet(path):
                 if any(v is not None and str(v).strip() for v in row):
                     data_rows.append((idx, list(row)))
 
-        return C.map_headers(header_row, block_title_row), data_rows, params
+        return C.map_headers(header_row, block_title_row), data_rows, params, _doc_giu(wb)
     finally:
         wb.close()
         if tmp:
@@ -268,7 +310,7 @@ def run(conn, source_path=None, trigger="manual", force=False):
             return _finish_run(conn, run_id, "SKIPPED", note="File không đổi")
 
     try:
-        header_map, data_rows, params = read_sheet(path)
+        header_map, data_rows, params, giu = read_workbook(path)
     except ExcelUnavailable as exc:
         return _finish_run(conn, run_id, "FAILED", error=str(exc))
     except Exception as exc:                                  # noqa: BLE001
@@ -289,6 +331,7 @@ def run(conn, source_path=None, trigger="manual", force=False):
     conn.execute("SAVEPOINT clone_apply")
     try:
         counts = _apply(conn, run_id, header_map, data_rows)
+        _ghi_giu(conn, run_id, giu)
     except Exception as exc:                                  # noqa: BLE001
         conn.execute("ROLLBACK TO SAVEPOINT clone_apply")
         conn.execute("RELEASE SAVEPOINT clone_apply")
@@ -411,6 +454,23 @@ def _apply(conn, run_id, header_map, data_rows):
 
     # Không commit ở đây: commit sẽ đóng savepoint của run(). _finish_run commit.
     return counts
+
+
+def _ghi_giu(conn, run_id, giu):
+    """products.reserved_qty từ sheet Stockuptodate. Không đụng row_hash /
+    updated_at: KD giữ hàng đổi hằng ngày, không phải "sửa" một SKU.
+
+    giu = None (thiếu sheet/cột) → NULL cho mọi SKU + một cảnh báo; lần clone
+    vẫn OK — đây là dữ liệu phụ của khung Đặt hàng, không phải của danh mục.
+    """
+    if giu is None:
+        conn.execute("UPDATE products SET reserved_qty = NULL")
+        _warn(conn, run_id, "NO_STOCK_SHEET", None, None,
+              f"Không đọc được cột \"Số lượng đã giữ\" của sheet {STOCK_SHEET}")
+        return
+    rows = conn.execute("SELECT sku_id, model_norm FROM products").fetchall()
+    conn.executemany("UPDATE products SET reserved_qty = ? WHERE sku_id = ?",
+                     [(giu.get(r["model_norm"], 0), r["sku_id"]) for r in rows])
 
 
 def _typed(current):

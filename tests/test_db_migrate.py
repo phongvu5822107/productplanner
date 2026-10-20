@@ -537,7 +537,7 @@ class TestNangCapV4LenV5(unittest.TestCase):
     def test_them_cot_giu_du_lieu_va_sao_luu(self):
         conn = db.open_db(self.path)
         try:
-            self.assertEqual(db.get_setting(conn, "db_version"), "5")
+            self.assertEqual(db.get_setting(conn, "db_version"), str(db.SCHEMA_VERSION))
             r = conn.execute("SELECT pack_qty, carton_qty FROM products").fetchone()
             self.assertEqual((r["pack_qty"], r["carton_qty"]), (6, None))
         finally:

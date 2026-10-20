@@ -72,7 +72,7 @@ class TestAnhXa(unittest.TestCase):
         keys = [k for _, ks in C.GROUPS for k in ks]
         self.assertEqual(sorted(keys), sorted(C.CORE_KEYS))
         self.assertEqual(len(C.GROUPS), 11)
-        self.assertEqual(len(C.CORE), 76)
+        self.assertEqual(len(C.CORE), 77)   # 76 + Hàng đang về (v6)
 
     def test_khong_cot_moi_nao_bat_buoc_hay_bi_theo_doi(self):
         for key in MOI.values():
@@ -120,7 +120,7 @@ class TestDongGoiDoiTen(unittest.TestCase):
         self.assertEqual(C.CORE_BY_KEY["carton_qty"].kind, "int")
         dong_goi = dict(C.GROUPS)["Đóng gói"]
         self.assertEqual(dong_goi[-1], "carton_qty")
-        self.assertEqual(len(C.CORE), 76)
+        self.assertEqual(len(C.CORE), 77)   # 76 + Hàng đang về (v6)
 
 
 class TestCloneVaXuat(unittest.TestCase):

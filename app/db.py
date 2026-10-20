@@ -26,7 +26,7 @@ DATA_DIR = ROOT / "data"
 DB_PATH = DATA_DIR / "productplanner.db"
 LOG_PATH = DATA_DIR / "clone.log"
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 
 def normalize_model(value):
@@ -94,6 +94,7 @@ CREATE TABLE IF NOT EXISTS products (
   model          TEXT NOT NULL,
   {_product_columns_ddl()},
   extra          TEXT,
+  reserved_qty   REAL,
   row_hash       TEXT,
   excel_row      INTEGER,
   first_seen_run INTEGER,
@@ -487,8 +488,11 @@ def migrate(conn):
     nên không VACUUM.
 
     v3→v4: thêm 20 cột (đi qua `thieu`, điền từ extra theo kiểu cột).
-    v4→v5: thêm cột Quy cách thùng (`carton_qty`). Mọi lần nâng phiên bản đều
-    sao lưu trước, xem `_sao_luu`.
+    v4→v5: thêm cột Quy cách thùng (`carton_qty`).
+    v5→v6: thêm cột lõi `incoming_qty` ("Hàng đang về", điền từ extra như mọi
+    cột lõi mới) và `reserved_qty` (KD giữ hàng, gom từ sheet Stockuptodate lúc
+    clone — không phải cột của Master_Data nên không đi qua `thieu`). Mọi lần
+    nâng phiên bản đều sao lưu trước, xem `_sao_luu`.
     """
     phien_ban_raw = get_setting(conn, "db_version")
     try:
@@ -505,8 +509,10 @@ def migrate(conn):
     thieu = [c.key for c in C.CORE if c.key != "model" and c.key not in hien_co]
     thieu_stock_changed = not _co_cot(conn, "sync_runs", "stock_changed")
     thieu_bang_stock = not _co_bang(conn, "stock_changes")
+    thieu_reserved = not _co_cot(conn, "products", "reserved_qty")
     chua_dung_ban = phien_ban < SCHEMA_VERSION
-    if not (co_cu or thieu or thieu_stock_changed or thieu_bang_stock or chua_dung_ban):
+    if not (co_cu or thieu or thieu_stock_changed or thieu_bang_stock or thieu_reserved
+            or chua_dung_ban):
         return False
 
     if chua_dung_ban:
@@ -520,6 +526,8 @@ def migrate(conn):
             conn.execute(f'ALTER TABLE products ADD COLUMN "{key}" {_SQL_TYPE[C.CORE_BY_KEY[key].kind]}')
         if thieu_stock_changed:
             conn.execute("ALTER TABLE sync_runs ADD COLUMN stock_changed INTEGER NOT NULL DEFAULT 0")
+        if thieu_reserved:
+            conn.execute("ALTER TABLE products ADD COLUMN reserved_qty REAL")
         if thieu_bang_stock:
             # init() đã executescript(SCHEMA) trước migrate() nên bình thường
             # bảng đã có; nhánh này chỉ chạy khi migrate() được gọi trực tiếp.

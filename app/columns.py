@@ -185,6 +185,10 @@ _CORE = [
     ("stock_mb",           "Miền Bắc",                        "num",  None),
     ("stock_mn",           "Miền Nam",                        "num",  None),
     ("stock_total",        "Tổng tồn kho",                    "num",  None),
+    # Hàng đang về (cột người dùng thêm 19/10/2026, Excel tra từ sheet
+    # Incoming_Stock). Nguồn DUY NHẤT của "hàng đang về" cho khung Đặt hàng.
+    # Không ghi lịch sử: không nằm trong TRACKED_KEYS lẫn STOCK_KEYS.
+    ("incoming_qty",       "Hàng đang về",                    "num",  None),
 
     # Doanh số (SO = sell-out) theo tháng và cả năm. Cột cả năm đổi tên mỗi
     # năm ("SO 2026 (Updating)") nên so theo mẫu, xem PATTERNS.
@@ -332,7 +336,7 @@ GROUPS = [
                   "list_factor", "price_nk_usd", "price_nk_vnd", "cost_vnd"]),
     ("Giá bán", ["list_price", "price_retail", "price_oem", "price_dealer",
                  "price_panel", "bonus_quarter", "bonus_year"]),
-    ("Tồn kho", ["stock_mb", "stock_mn", "stock_total"]),
+    ("Tồn kho", ["stock_mb", "stock_mn", "stock_total", "incoming_qty"]),
     ("Doanh số", [f"so_m{i:02d}" for i in range(1, 13)] + ["so_total"]),
     ("Tình trạng bán", ["sale_freq", "sale_months", "sale_status"]),
     ("Phân quyền — Tủ Bảng", ["profit_panel_tbp", "profit_panel_buh",
