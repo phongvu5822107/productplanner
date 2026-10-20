@@ -23,6 +23,12 @@ ALLOWED_READERS = {"clone.py"}
 #: outputs/ — ba bài trong TestBaoVeFileGoc chốt điều kiện đó.
 ALLOWED_WRITERS = {"export.py"}
 
+#: Script làm sạch mẫu phiếu của khung Đặt hàng: mở mẫu của phòng ban (không
+#: read_only — phải sửa trong bộ nhớ rồi lưu bản SẠCH) và chỉ ghi vào
+#: app/dat_hang/mau/. Miễn trừ có điều kiện, chốt bởi
+#: test_lam_sach_mau_chi_ghi_vao_mau_dir.
+MAU_CLEANER = "lam_sach_mau_dat_hang.py"
+
 
 def _load_workbook_calls(text):
     """Trích trọn vẹn từng lời gọi load_workbook, đếm ngoặc để không cắt sớm.
@@ -300,10 +306,12 @@ class TestBaoVeFileGoc(unittest.TestCase):
     def test_chi_mot_module_doc_excel(self):
         readers = {p.name for p in self.modules()
                    if "load_workbook" in p.read_text(encoding="utf-8")}
-        self.assertEqual(readers, ALLOWED_READERS)
+        self.assertEqual(readers - {MAU_CLEANER}, ALLOWED_READERS)
 
     def test_moi_lan_mo_deu_read_only(self):
         for path in self.modules():
+            if path.name == MAU_CLEANER:
+                continue
             for call in _load_workbook_calls(path.read_text(encoding="utf-8")):
                 self.assertIn("read_only=True", call, f"{path.name}: {call}")
 
@@ -316,11 +324,21 @@ class TestBaoVeFileGoc(unittest.TestCase):
         hổng mà là một ngoại lệ có điều kiện.
         """
         for path in self.modules():
-            if path.name in ALLOWED_WRITERS:
+            if path.name in ALLOWED_WRITERS or path.name == MAU_CLEANER:
                 continue
             text = path.read_text(encoding="utf-8")
             self.assertNotIn("wb.save", text, path.name)
             self.assertNotIn("workbook.save", text, path.name)
+
+    def test_lam_sach_mau_chi_ghi_vao_mau_dir(self):
+        """Script làm sạch mẫu ghi đúng MỘT chỗ: app/dat_hang/mau/<tên cố định>.
+        Không đọc settings, không biết file Master ở đâu."""
+        text = (ROOT / "scripts" / MAU_CLEANER).read_text(encoding="utf-8")
+        self.assertEqual(text.count("wb.save("), 1)
+        self.assertIn("wb.save(dich)", text)
+        self.assertIn('dich = MAU_DIR / bc["file"]', text)
+        self.assertNotIn("source_path", text)
+        self.assertNotIn("get_setting", text)
 
     def test_module_ghi_workbook_khong_biet_duong_dan_nguon(self):
         """export.py không thể ghi đè file gốc vì nó không biết file gốc ở đâu.

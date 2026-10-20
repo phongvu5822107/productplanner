@@ -232,7 +232,8 @@ def build(conn, *, sku_ids=None, query=None, filters=None,
 #:
 #: Mẫu này KHÔNG chứa "/", "\", ".." hay dấu hai chấm — nên mọi phép vượt thư
 #: mục chết ngay ở bước so khớp, trước khi có bất kỳ thao tác đường dẫn nào.
-TEN_HOP_LE = re.compile(r"^(ketqua-\d{6}|BOM_[A-Za-z0-9-]{1,40}_\d{6})(-\d{1,3})?\.xlsx$")
+TEN_HOP_LE = re.compile(r"^(ketqua-\d{6}|BOM_[A-Za-z0-9-]{1,40}_\d{6}"
+                        r"|DNMH_TrinhChieu_\d{6}|DNMH_TrinhKy_\d{6}|check_ERP_\d{6})(-\d{1,3})?\.xlsx$")
 
 
 def _lenh_explorer(duong_dan):
