@@ -228,3 +228,4 @@ Theo quy ước repo: danh mục/Master **mockup** trong `tests/fixtures`, khôn
 - Review vẫn chạy khi `dat_hang.db` hỏng (không có cột "Đặt lần trước"); Lịch sử và Xuất báo lỗi.
 - `check_ERP`: mã mới gộp nhiều dòng thì lấy cách viết của dòng nhập đầu tiên. Lý do mỗi dòng ≤ 200 ký tự; gửi rỗng = để trống trên phiếu.
 - `freeze_panes` của phiếu = ô C ở dòng dữ liệu đầu (mẫu để B62).
+- **20/10 chiều, người dùng đổi Q16:** bỏ ô dán nguyên khối, thay bằng bảng hai cột Model · SL (mặc định một dòng hai ô trống; dán một cột vào ô nào thì điền xuống từ dòng đó, tự thêm dòng, luôn chừa một dòng trống cuối; dán 2 cột vào ô Model điền cả SL). Khung vẫn gửi chữ "model\tsl" từng dòng; server lấy ô ĐẦU làm mã — dòng thiếu Model báo "thiếu mã" thay vì đọc số SL thành mã.

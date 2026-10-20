@@ -32,6 +32,18 @@ class TestTachDong(unittest.TestCase):
         self.assertTrue(loi[2].startswith("Dòng 3:"))
 
 
+class TestTachDongBangHaiCot(unittest.TestCase):
+    """Khung nhập là bảng Model · SL: mỗi dòng gửi lên đúng dạng "model\tsl"."""
+
+    def test_thieu_model_bao_thieu_ma_khong_doc_sl_thanh_ma(self):
+        dong, loi = T.tach_dong("\t20\nA\t\n\t\nB\t5")
+        # "\t" một mình là dòng trống: bỏ qua, không tính số thứ tự.
+        self.assertEqual([(d["stt"], d["ma"], d["sl"]) for d in dong], [(3, "B", 5)])
+        self.assertEqual(len(loi), 2)
+        self.assertTrue(loi[0].startswith("Dòng 1: thiếu mã"), loi[0])
+        self.assertTrue(loi[1].startswith("Dòng 2: thiếu số lượng"), loi[1])
+
+
 class TestThang(unittest.TestCase):
     def test_thang_ban_va_plan(self):
         self.assertEqual(T.thang_ban(NGAY), [9, 8, 7])

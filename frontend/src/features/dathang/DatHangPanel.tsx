@@ -1,6 +1,7 @@
 /** Khung Đặt hàng (mặt thứ 7, chỉ trên máy tính): review đặt hàng theo sale plan.
  *
- *  Người dùng dán mã + SL (= sale plan của tháng cần đặt) rồi bấm Review: server
+ *  Người dùng nhập bảng Model · SL (= sale plan của tháng cần đặt, xem NhapMa)
+ *  rồi bấm Review: server
  *  điền tồn / bán 3 tháng / hàng đang về / KD giữ và bật đèn Đủ / Thiếu / Mã mới.
  *  Tick, SL đặt, lý do và gợi ý đã chọn chỉ là trạng thái trong khung. Xuất gửi
  *  lại ĐÚNG chữ đã review cộng những gì người dùng sửa — mọi con số trên phiếu do
@@ -14,6 +15,7 @@ import { api, ApiError } from '@/services/api'
 import { num, when } from '@/services/format'
 import { load, save } from '@/services/storage'
 import type { DhDen, DhDong, DhFiles, DhLan, DhReview, DhSua } from '@/services/types'
+import { donDong, NhapMa, thanhChu, type DongNhap } from './NhapMa'
 import './dathang.css'
 
 const loiChu = (e: unknown) => (e instanceof ApiError ? e.message : String(e))
@@ -46,7 +48,8 @@ function hieuLuc(x: DhDong, s: Sua | undefined, thang: number) {
 
 export function DatHangPanel({ active }: { active: boolean }) {
   const { status, dataVersion, pushToast } = useApp()
-  const [text, setText] = useState('')
+  const [nhap, setNhap] = useState<DongNhap[]>([{ ma: '', sl: '' }])
+  const text = useMemo(() => thanhChu(nhap), [nhap])
   const [thang, setThang] = useState(thangSau)
   const [nguoi, setNguoi] = useState(() => load<string>('dhNguoiDeNghi', ''))
   const [kq, setKq] = useState<DhReview | null>(null)
@@ -102,6 +105,9 @@ export function DatHangPanel({ active }: { active: boolean }) {
 
   const bamReview = () => {
     const doi = daReview === null || daReview.text !== text
+    // Dồn dòng trống ở giữa: số dòng trên bảng nhập = "Dòng n" server báo. Chữ
+    // gửi đi không đổi (thanhChu đã bỏ dòng trống).
+    setNhap(donDong(nhap))
     if (doi) setSua({})
     setXuat({ dang: false, files: null, loi: null })
     void chay(text, doi ? {} : daReview.chon)
@@ -175,9 +181,7 @@ export function DatHangPanel({ active }: { active: boolean }) {
 
       <div className="panel__bd dh__bd">
         <div className="dh__vao">
-          <textarea className="dh__chu" rows={6} aria-label="Danh sách mã + SL" value={text}
-                    placeholder="Dán 2 cột Mã + SL từ Excel (sale plan), mỗi dòng một mã"
-                    onChange={(e) => setText(e.target.value)} />
+          <NhapMa rows={nhap} onChange={setNhap} />
           <div className="dh__opt">
             <span className="dh__sel">
               <span>Plan tháng</span>

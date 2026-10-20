@@ -23,9 +23,11 @@ def _sl(text):
 def tach_dong(text):
     """Danh sách dán → ([{"stt", "ma", "sl"}], [lỗi]).
 
-    Mỗi dòng một mã. Có tab (copy cột từ Excel): ô đầu là mã, ô cuối có số là
-    SL. Không tab: chữ cuối dòng phải là số và là SL. Dòng trống bỏ qua, không
-    tính số thứ tự; dòng thiếu SL hoặc SL ≤ 0 bị bỏ kèm lỗi "Dòng n: …".
+    Mỗi dòng một mã. Có tab (bảng Model · SL của khung gửi "model\tsl", hoặc
+    copy cột từ Excel): ô ĐẦU là mã — trống là thiếu mã, không lấy ô sau thế
+    vào (số SL sẽ thành mã) — ô cuối có số là SL. Không tab: chữ cuối dòng phải
+    là số và là SL. Dòng trống bỏ qua, không tính số thứ tự; dòng thiếu mã,
+    thiếu SL hoặc SL ≤ 0 bị bỏ kèm lỗi "Dòng n: …".
     """
     dong, loi, n = [], [], 0
     for tho in (text or "").splitlines():
@@ -34,12 +36,15 @@ def tach_dong(text):
         n += 1
         if "\t" in tho:
             o = [x.strip() for x in tho.split("\t")]
-            ma = next((x for x in o if x), "")
+            ma = o[0]
             sl = next((_sl(x) for x in reversed(o[1:]) if _sl(x) is not None), None)
         else:
             phan = tho.strip().rsplit(None, 1)
             ma, sl = (phan[0], _sl(phan[1])) if len(phan) == 2 else (phan[0], None)
-        if not ma or sl is None:
+        if not ma:
+            loi.append(f"Dòng {n}: thiếu mã — \"{tho.strip()[:60]}\"")
+            continue
+        if sl is None:
             loi.append(f"Dòng {n}: thiếu số lượng hợp lệ (> 0) — \"{tho.strip()[:60]}\"")
             continue
         dong.append({"stt": n, "ma": re.sub(r"\s+", " ", ma).strip(), "sl": sl})
