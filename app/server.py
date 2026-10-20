@@ -22,6 +22,7 @@ from pathlib import Path
 
 from . import api, db as D, todo, ui_settings
 from .bom import kho as bom_kho
+from .dat_hang import kho as dh_kho
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = ROOT / "web"
@@ -351,6 +352,11 @@ def build(port=PORT, db_path=None):
     kq = bom_kho.attach(conn, duong_bom)
     if not kq.get("ok"):
         print(f"Không mở được bom.db ({duong_bom}): {kq['error']}", file=sys.stderr)
+    # dat_hang.db (khung Đặt hàng): cùng cách.
+    duong_dh = dh_kho.DH_PATH if db_path is None else Path(db_path).with_name("dat_hang.db")
+    kq = dh_kho.attach(conn, duong_dh)
+    if not kq.get("ok"):
+        print(f"Không mở được dat_hang.db ({duong_dh}): {kq['error']}", file=sys.stderr)
     # ThreadingHTTPServer đặt daemon_threads=True, và _Threads.append() của
     # socketserver bỏ qua hẳn luồng daemon — nghĩa là block_on_close (mặc định
     # True) không có luồng nào để join, và server_close() trả về ngay dù
