@@ -88,13 +88,13 @@ describe('Xoay trống', () => {
     expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
   })
 
-  it('không xoay ra ngoài dãy sáu mặt (máy tính có thêm BOM)', async () => {
+  it('không xoay ra ngoài dãy bảy mặt (máy tính có thêm BOM, Đặt hàng)', async () => {
     const user = await boot()
     document.body.focus()
     await user.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}')
     expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
-    await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}')
-    expect(nav(/^BOM$/)).toHaveAttribute('aria-current', 'true')
+    await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}')
+    expect(nav(/^Đặt hàng$/)).toHaveAttribute('aria-current', 'true')
   })
 
   it('năm mặt thì luật mờ bật: đứng ở Tổng quan, Tồn kho (cách 3) và Việc (cách 4) mờ hẳn', async () => {

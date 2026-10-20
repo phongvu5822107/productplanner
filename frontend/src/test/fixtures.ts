@@ -1,7 +1,7 @@
 import type {
   Duplicates, Facets, Meta, MissingPage, Overview, Product, Run, Status, StockChange, StockList,
   Task, TodoSummary,
-  BomLesson, BomRun, BomStatus,
+  BomLesson, BomRun, BomStatus, DhDong, DhLan, DhReview,
 } from '@/services/types'
 
 export const meta: Meta = {
@@ -217,3 +217,51 @@ export function bomRun(over: Partial<BomRun> = {}): BomRun {
 }
 
 export const bomRanh: BomStatus = { run_id: null, buoc: 'ranh', chi_tiet: '', giay: 0, ket_qua: null, loi: null }
+
+// --- Khung Đặt hàng ------------------------------------------------------------
+
+export function dhDong(over: Partial<DhDong> = {}): DhDong {
+  return {
+    khoa: 'sku:1', stt: 1, ma_nhap: 'TGB1N-63 2P C63', stt_nhap: [1], plan: 20, gop: 1, roi_master: false,
+    goi_y: [], sku_id: 1, model: 'TGB1N-63 2P C63', hang: 'Tengen', ton: 10, dang_ve: 5, giu: 3,
+    kha_dung: 12, ban: [4, null, 2], bq3: 3, den: 'thieu', plan_cao: true, sl_dat: 8, ...over,
+  }
+}
+
+/** Ba dòng: một Thiếu, một Đủ, một Mã mới có gợi ý. Chọn gợi ý (`chon` {3: 3})
+ *  thì dòng 3 thành mã Master `TGR1-18 12-18`, Thiếu 20. */
+export function dhReview(chon: Record<string, number> = {}, thangPlan = 11): DhReview {
+  const da = Number(chon['3']) === 3
+  const ba = da
+    ? dhDong({ khoa: 'sku:3', stt: 3, ma_nhap: 'TGR1-18 12-18A', stt_nhap: [3], sku_id: 3,
+               model: 'TGR1-18 12-18', plan: 20, ton: 0, dang_ve: 0, giu: 0, kha_dung: 0,
+               ban: [null, null, null], bq3: 0, plan_cao: false, sl_dat: 20 })
+    : dhDong({ khoa: 'moi:TGR1-1812-18A', stt: 3, ma_nhap: 'TGR1-18 12-18A', stt_nhap: [3], sku_id: null,
+               model: null, hang: null, ton: 0, dang_ve: 0, giu: 0, kha_dung: 0, ban: [null, null, null],
+               bq3: 0, den: 'moi', plan_cao: false, sl_dat: 20,
+               goi_y: [{ sku_id: 3, model: 'TGR1-18 12-18' }] })
+  const dong = [
+    dhDong(),
+    dhDong({ khoa: 'sku:2', stt: 2, ma_nhap: 'SZB0-10', stt_nhap: [2, 4], gop: 2, sku_id: 2, model: 'SZB0-10',
+             plan: 1, ton: 1, dang_ve: 0, giu: 0, kha_dung: 1, ban: [0, 1, 0], bq3: 1, den: 'du',
+             plan_cao: false, sl_dat: 0 }),
+    ba,
+  ]
+  return {
+    thang_ban: [9, 8, 7], thang_plan: thangPlan, co_dang_ve: true, co_giu: true,
+    dem: { du: 1, thieu: da ? 2 : 1, moi: da ? 0 : 1, gop: 1 },
+    dong, loi_nhap: ['Dòng 5: thiếu số lượng hợp lệ (> 0) — "chỉ chữ"'],
+    cap_nhat_luc: '2026-10-20T10:00:00',
+    dat_lan_truoc: { 1: { sl: 5, ngay: '2026-10-15' } },
+  }
+}
+
+export function dhLan(over: Partial<DhLan> = {}): DhLan {
+  return {
+    id: 7, xuat_luc: '2026-10-15T16:20:00', ngay_phieu: '2026-10-15', thang_plan: 11, nguoi_de_nghi: 'Phong',
+    so_dong: 35, so_du: 40, so_thieu: 35, so_moi: 3,
+    files: { trinh_chieu: 'DNMH_TrinhChieu_261015.xlsx', trinh_ky: 'DNMH_TrinhKy_261015.xlsx',
+             check_erp: 'check_ERP_261015.xlsx' },
+    ...over,
+  }
+}

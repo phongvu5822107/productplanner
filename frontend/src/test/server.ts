@@ -7,7 +7,7 @@
 import { vi } from 'vitest'
 import * as fx from './fixtures'
 import type {
-  BomCheck, BomLesson, BomRun, BomStatus,
+  BomCheck, BomLesson, BomRun, BomStatus, DhLan, DhReview,
   Product, SortDir, StockChange, StockItem, Task, TaskGroup, TaskInput, TaskLog, TodoSummary,
 } from '@/services/types'
 
@@ -38,6 +38,8 @@ export interface FakeServer {
   slow: (name: string, ms: number, when?: (p: Record<string, unknown>) => boolean) => void
   /** Khung BOM giả: test đổi thẳng các trường. `status` là thứ `bom_status` trả về. */
   bom: { check: BomCheck; status: BomStatus; lessons: BomLesson[]; history: BomRun[] }
+  /** Khung Đặt hàng giả. `review` dựng kết quả từ payload (mặc định: `fx.dhReview`). */
+  dh: { lichSu: DhLan[]; review: (p: Record<string, unknown>) => DhReview }
 }
 
 export function installServer(): FakeServer {
@@ -57,6 +59,11 @@ export function installServer(): FakeServer {
     lessons: fx.bomLessons.map((b) => ({ ...b })),
     history: [fx.bomRun()],
   }
+  const dh: FakeServer['dh'] = {
+    lichSu: [fx.dhLan()],
+    review: (p) => fx.dhReview((p.chon ?? {}) as Record<string, number>, Number(p.thang_plan ?? 11)),
+  }
+  let nextLan = 50
   const slows: { name: string; ms: number; when: (p: Record<string, unknown>) => boolean }[] = []
 
   // --- Kho việc giả: giữ đúng hình dạng Task của server, nhóm không tự tính lại ---
@@ -378,6 +385,17 @@ export function installServer(): FakeServer {
         ton_mb: 4, ton_mn: 0, gia_list: 3200000 },
       { sku_id: 9007, model: 'MK1-250L 3P 250A', ten: 'MCCB 3P 250A', loai: 'MCCB', thong_so: {},
         ton_mb: 0, ton_mn: 2, gia_list: 3600000 }] : [] }),
+    dat_hang_review: (p) => dh.review(p),
+    dat_hang_xuat: (p) => {
+      nextLan += 1
+      const kq = dh.review(p)
+      const files = { trinh_chieu: 'DNMH_TrinhChieu_261020.xlsx', trinh_ky: 'DNMH_TrinhKy_261020.xlsx',
+                      check_erp: kq.dem.moi > 0 ? 'check_ERP_261020.xlsx' : null }
+      dh.lichSu = [fx.dhLan({ id: nextLan, files, thang_plan: Number(p.thang_plan) }), ...dh.lichSu]
+      return { files, lan_id: nextLan }
+    },
+    dat_hang_lich_su: () => ({ items: dh.lichSu }),
+    dat_hang_mo: () => ({ ok: true }),
   }
 
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
@@ -401,6 +419,7 @@ export function installServer(): FakeServer {
 
   return {
     bom,
+    dh,
     calls,
     last: (n) => [...calls].reverse().find((c) => c.name === n)?.payload,
     names: () => calls.map((c) => c.name),

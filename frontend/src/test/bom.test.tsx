@@ -43,7 +43,7 @@ describe('BOM: chỉ trên máy tính', () => {
     render(<App />)
     const nav = await screen.findByRole('navigation', { name: 'Chuyển khung' })
     const ten = () => within(nav).getAllByRole('button').map((b) => b.textContent?.replace(/\d+$/, ''))
-    expect(ten()).toEqual(['Tổng quan', 'Kết quả', 'Lịch sử', 'Tồn kho', 'Việc', 'BOM'])
+    expect(ten()).toEqual(['Tổng quan', 'Kết quả', 'Lịch sử', 'Tồn kho', 'Việc', 'BOM', 'Đặt hàng'])
     await user.click(within(nav).getByRole('button', { name: 'BOM' }))
     expect(within(nav).getByRole('button', { name: 'BOM' })).toHaveAttribute('aria-current', 'true')
     act(() => setNarrow(true))
