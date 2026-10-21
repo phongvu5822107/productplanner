@@ -9,6 +9,8 @@
   margin: 0; padding: 8px 10px; font-size: 12px; border-radius: var(--r);
   color: var(--warn); background: var(--warn-s);
 }
+/* Khối báo Claude chưa sẵn sàng: chữ + nút Đăng nhập + trạng thái chờ, xuống dòng khi hẹp. */
+.bom__login { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; }
 .bom__loi {
   margin: 0; padding: 8px 10px; font-size: 12px; border-radius: var(--r);
   color: var(--err); background: var(--err-s); overflow-wrap: anywhere;

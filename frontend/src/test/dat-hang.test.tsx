@@ -7,6 +7,7 @@ import { AppProvider } from '@/app/store'
 import { ToastRegion } from '@/components/Toasts'
 import { DatHangPanel } from '@/features/dathang/DatHangPanel'
 import { seedSettings } from '@/services/storage'
+import * as fx from './fixtures'
 import { installServer, type FakeServer } from './server'
 import { setNarrow } from './narrow'
 
@@ -271,6 +272,46 @@ describe('Đặt hàng: xuất', () => {
     await user.type(screen.getByLabelText('Model dòng 6'), 'X')
     expect(screen.getByRole('button', { name: /^Xuất/ })).toBeDisabled()
     expect(screen.getByText(/Danh sách đã đổi/)).toBeInTheDocument()
+  })
+
+  it('xoá một lần xuất (hỏi lại trước), rồi xoá tất cả — gửi đúng id / tat_ca', async () => {
+    srv.dh.lichSu = [fx.dhLan({ id: 8, ngay_phieu: '2026-10-20', so_dong: 12 }), fx.dhLan()]
+    const user = await mo()
+    const ls = screen.getByRole('region', { name: 'Lịch sử đặt hàng' })
+    const lan8 = within(ls).getByText(/20\/10 · plan T11 · 12 dòng/).closest('li')!
+    await user.click(within(lan8).getByRole('button', { name: 'Xoá' }))
+    expect(within(lan8).getByText(/Xoá lần này\? File Excel vẫn giữ/)).toBeInTheDocument()
+    expect(srv.names()).not.toContain('dat_hang_xoa_lan')
+    await user.click(within(lan8).getByRole('button', { name: 'Xác nhận xoá' }))
+    await waitFor(() => expect(srv.last('dat_hang_xoa_lan')).toEqual({ id: 8 }))
+    await waitFor(() => expect(within(ls).queryByText(/12 dòng/)).toBeNull())
+    await user.click(within(ls).getByRole('button', { name: 'Xoá tất cả' }))
+    await user.click(within(ls).getByRole('button', { name: 'Xác nhận xoá tất cả' }))
+    await waitFor(() => expect(srv.last('dat_hang_xoa_lan')).toEqual({ tat_ca: true }))
+    expect(await within(ls).findByText('Chưa xuất lần nào.')).toBeInTheDocument()
+  })
+
+  it('Xoá review: bỏ bảng kết quả và chỉnh sửa, giữ bảng nhập Model · SL', async () => {
+    const user = await mo()
+    await review(user)
+    await user.click(screen.getByRole('button', { name: 'Xoá review' }))
+    expect(screen.queryByRole('table', { name: 'Kết quả review' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Xuất/ })).toBeNull()
+    expect(giaTri('Model')[0]).toBe('TGB1N-63 2P C63')
+    await user.click(screen.getByRole('button', { name: 'Review' }))
+    await screen.findByRole('table', { name: 'Kết quả review' })
+    expect(srv.last('dat_hang_review')).toMatchObject({ chon: {} })
+  })
+
+  it('Xoá kết quả xuất: ẩn hộp file vừa xuất, file và lịch sử giữ nguyên', async () => {
+    const user = await mo()
+    await review(user)
+    await user.click(screen.getByRole('button', { name: /^Xuất/ }))
+    const kq = await screen.findByRole('region', { name: 'Kết quả xuất' })
+    await user.click(within(kq).getByRole('button', { name: 'Xoá kết quả xuất' }))
+    expect(screen.queryByRole('region', { name: 'Kết quả xuất' })).toBeNull()
+    expect(srv.names()).not.toContain('dat_hang_xoa_lan')
+    expect(within(screen.getByRole('region', { name: 'Lịch sử đặt hàng' })).getAllByRole('listitem')).toHaveLength(2)
   })
 
   it('lịch sử: mở file của lần cũ', async () => {

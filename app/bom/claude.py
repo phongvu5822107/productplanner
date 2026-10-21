@@ -87,6 +87,28 @@ def kiem_tra(timeout=20):
     return {"trang_thai": "san_sang", "phien_ban": pb, "chi_tiet": f"Claude Code {pb}"}
 
 
+#: Cửa sổ dòng lệnh MỚI, hiện ra (khác `_co()` vốn ẩn cửa sổ).
+CREATE_NEW_CONSOLE = 0x00000010
+
+
+def mo_dang_nhap():
+    """Nút "Đăng nhập Claude" của khung BOM: mở một cửa sổ dòng lệnh mới chạy
+    `claude auth login` — lệnh này cần terminal thật (in link, mở trình duyệt,
+    chờ người dùng), không chạy ẩn được. `cmd /k` giữ cửa sổ lại sau khi xong
+    để người dùng đọc kết quả. Lệnh cố định, không nhận gì từ request; không
+    chờ tiến trình. Trả {"ok": True} hoặc {"error": …}."""
+    cmd = tim_claude()
+    if not cmd:
+        return {"error": "Không tìm thấy lệnh claude. Cài Claude Code trước rồi đăng nhập."}
+    if not _WIN:
+        return {"error": "Chỉ mở được cửa sổ đăng nhập trên Windows — mở terminal, chạy `claude auth login`."}
+    try:
+        subprocess.Popen(["cmd.exe", "/k", *cmd, "auth", "login"], creationflags=CREATE_NEW_CONSOLE)
+    except OSError as exc:
+        return {"error": f"Không mở được cửa sổ đăng nhập: {exc}"}
+    return {"ok": True}
+
+
 def _giet(p):
     """Dừng cả cây tiến trình (claude + server MCP + mọi thứ nó gọi)."""
     if p.poll() is not None:

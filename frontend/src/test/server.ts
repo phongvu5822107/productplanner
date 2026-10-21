@@ -340,6 +340,7 @@ export function installServer(): FakeServer {
     tailscale_off: () => { tailscale.on = false; return { on: false } },
     ui_settings_set: (p) => ({ values: (p.values as Record<string, unknown>) ?? {} }),
     bom_check: () => bom.check,
+    bom_claude_login: () => ({ ok: true }),
     bom_start: () => ({ run_id: 8 }),
     bom_status: () => bom.status,
     bom_cancel: () => {
@@ -396,6 +397,11 @@ export function installServer(): FakeServer {
     },
     dat_hang_lich_su: () => ({ items: dh.lichSu }),
     dat_hang_mo: () => ({ ok: true }),
+    dat_hang_xoa_lan: (p) => {
+      const truoc = dh.lichSu.length
+      dh.lichSu = p.tat_ca ? [] : dh.lichSu.filter((l) => l.id !== p.id)
+      return { ok: true, xoa: truoc - dh.lichSu.length }
+    },
   }
 
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {

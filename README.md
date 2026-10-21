@@ -1164,10 +1164,14 @@ nguyên. Lần thường hiện "`n_chac`/`n_dong` dòng script tự chắc". Kh
 1. Cài Claude Code ≥ 2.1.259 theo hướng dẫn chính thức (trên Windows bản cài
    đặt đặt `claude.exe` ở `%USERPROFILE%\.local\bin`; tool tự tìm ở đó nếu
    `claude` không có trong PATH).
-2. Mở terminal, chạy `claude auth login`, đăng nhập bằng tài khoản Claude của bạn.
-   **Không dùng API key.**
+2. Mở terminal, chạy `claude auth login` (hoặc bấm **Đăng nhập Claude** ở bước 3),
+   đăng nhập bằng tài khoản Claude của bạn. **Không dùng API key.**
 3. Mở khung BOM → **Kiểm tra**: "Claude sẵn sàng · <phiên bản>" là xong.
-   Báo "chưa đăng nhập" / "cũ" thì làm theo dòng hướng dẫn hiện ngay dưới.
+   Báo "cũ" thì làm theo dòng hướng dẫn hiện ngay dưới. Báo **chưa đăng nhập**
+   thì bấm **Đăng nhập Claude**: tool mở một cửa sổ dòng lệnh mới trên máy chạy
+   `claude auth login` (lệnh cố định, cửa sổ giữ lại để đọc kết quả); đăng nhập
+   trong trình duyệt xong, khung tự Kiểm tra lại mỗi 4 giây (tối đa 3 phút) tới
+   khi "Claude sẵn sàng". Chỉ tại máy — qua Tailscale bị chặn; chỉ chạy trên Windows.
 
 Không có Claude vẫn bốc được BOM từ Excel/CSV/chữ dán — chỉ thiếu bước chấm.
 
@@ -1252,7 +1256,13 @@ phê duyệt / chữ ký / nguyên tắc luôn nằm ngay dưới dòng cuối; 
 kiện cột AD phủ đủ. Danh sách ngắn hơn thì xoá dòng thừa.
 
 Mỗi lần Xuất ghi vào `data/dat_hang.db`; dưới khung là **Lịch sử xuất** 10 lần
-gần nhất, mở lại được từng file.
+gần nhất, mở lại được từng file. **Xoá** (từng lần) / **Xoá tất cả** — hỏi lại
+trước — xoá hẳn lần xuất và mọi dòng của nó khỏi `dat_hang.db`, nên cột "Đặt
+lần trước" cũng mất số của lần đó; file Excel trong `outputs/` giữ nguyên.
+
+Hai nút dọn khung, không đụng DB hay file: **Xoá review** bỏ bảng kết quả review
+cùng mọi chỉnh sửa (tick, SL đặt, lý do, gợi ý đã chọn) — bảng nhập Model · SL
+giữ nguyên, xoá nó là nút **Xoá hết**; **Xoá kết quả xuất** ẩn hộp file vừa xuất.
 
 ### Mẫu phiếu
 
@@ -1725,7 +1735,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**806 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, khung BOM, khung Đặt hàng, và quét mã nguồn (test BOM trên dữ liệu thật ngoài git tự bỏ qua khi máy không có dữ liệu đó):
+**811 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, khung BOM, khung Đặt hàng, và quét mã nguồn (test BOM trên dữ liệu thật ngoài git tự bỏ qua khi máy không có dữ liệu đó):
 
 ```
 python -m unittest discover -s tests
@@ -1762,19 +1772,19 @@ python -m unittest discover -s tests
 | `test_bom_khop.py` | 20 | Khớp mã trên danh mục mockup: loại, cực, dòng, kA, MCCB chỉnh dòng, ngang nhau → `kiem`, mặc định, giải mã, ghi nhớ, phụ kiện (cuộn cắt theo MCCB dòng trên, CT, tụ, đèn báo, SPD, đồng hồ) |
 | `test_bom_mcp.py` | 8 | Bộ công cụ tra cứu MCP chỉ-đọc qua stdio thật: `tim_ma`, `xem_ma`, `bai_hoc`, không ghi được DB |
 | `test_bom_cham.py` | 14 | Chọn dòng gửi, lời nhắn kèm ứng viên, kiểm câu trả lời (mã không có bị bỏ, đổi loại → `kiem`, dòng không chấm), chia lô 60, lô lỗi, Huỷ ném tiếp, điểm |
-| `test_bom_claude.py` | 13 | `claude -p` giả: bộ cờ, dữ liệu qua stdin, kiểm phiên bản/đăng nhập, sai khuôn, hết giờ, Huỷ giết cả cây tiến trình, dịch lỗi |
+| `test_bom_claude.py` | 16 | `claude -p` giả: bộ cờ, dữ liệu qua stdin, kiểm phiên bản/đăng nhập, sai khuôn, hết giờ, Huỷ giết cả cây tiến trình, dịch lỗi; nút Đăng nhập mở cửa sổ mới `cmd /k claude auth login` (lệnh cố định), không có claude / không phải Windows / bị chặn thì báo lỗi |
 | `test_bom_xuat.py` | 9 | Excel hai sheet, công thức thành tiền/tổng, chữ mở đầu "=" giữ là chữ, dòng Claude thêm `3a`, tên file hợp lệ, không ghi đè |
 | `test_bom_api.py` | 22 | Một lần chạy đủ bước qua API: không cần Claude, có chấm, chấm toàn bộ có điểm, Claude lỗi vẫn ghi Excel, ảnh không có Claude báo lỗi, Huỷ không ghi file, đang chạy thì từ chối, kiểm đầu vào, route bài học/lịch sử, chặn qua Tailscale |
 | `test_bom_that.py` | 4 | Dữ liệu thật ngoài git (`data/bom_mau/`): BOM Chint 23/23, mốc testbaogia — tự bỏ qua khi thiếu |
 | `test_bom_them.py` | 16 | Tắt Claude (không gọi, chặn ảnh/PDF, setting bool), "Lần chạy #id" ở Tóm tắt, bài học nhập tay (duyệt luôn, bài cũ tắt, bật lại bài đã bỏ, từ chối giá trị sai), tìm mã, học từ Excel đã sửa (theo dòng Lần chạy hoặc tên file, mã lạ), xoá lần chạy / tất cả / lần đang chạy, xoá bài học |
 | `test_dat_hang_du_lieu.py` | 5 | Cột Hàng đang về, KD giữ từ `Stockuptodate` (có / thiếu sheet → `NO_STOCK_SHEET`, clone vẫn OK), không sinh "sửa" giả, migrate v5→v6 điền `incoming_qty` từ extra |
 | `test_dat_hang_tinh.py` | 10 | Tách dòng dán (tab, số cuối dòng, `1,478`, SL ≤ 0, dòng thiếu Model báo thiếu mã), tháng bán qua năm, gộp trùng, khớp chuẩn hoá + gợi ý, chọn gợi ý gộp, đèn ở biên, plan cao |
-| `test_dat_hang_kho.py` | 5 | `dat_hang.db`: nối lại không mất dữ liệu, lịch sử mới nhất trước, "đặt lần trước", file hỏng, server nối cạnh DB chính |
+| `test_dat_hang_kho.py` | 6 | `dat_hang.db`: nối lại không mất dữ liệu, lịch sử mới nhất trước, "đặt lần trước", xoá lần xuất (cả dòng), file hỏng, server nối cạnh DB chính |
 | `test_dat_hang_xuat.py` | 8 | Mẫu sạch (không liên kết ngoài), tên file + `-2`, TRÌNH CHIẾU 3 / 65 / 120 dòng (công thức, tiêu đề tháng, khối phê duyệt, định dạng có điều kiện), TRÌNH KÝ 30 dòng, check_ERP, chữ mở đầu "=" giữ là chữ |
-| `test_dat_hang_api.py` | 15 | Review (đèn, lỗi nhập, tháng plan sai, kho hỏng), Xuất lấy số từ DB dù client gửi số khác, tick dòng Đủ, chặn SL ≤ 0 / không có gì để xuất, lịch sử, setting người đề nghị ≤ 60 ký tự, bốn route 403 qua Tailscale |
+| `test_dat_hang_api.py` | 16 | Review (đèn, lỗi nhập, tháng plan sai, kho hỏng), Xuất lấy số từ DB dù client gửi số khác, tick dòng Đủ, chặn SL ≤ 0 / không có gì để xuất, lịch sử, xoá lịch sử từng lần / tất cả (file Excel giữ), setting người đề nghị ≤ 60 ký tự, năm route 403 qua Tailscale |
 | `test_bom_review.py` | 18 | Các lỗi bắt được ở lần review cuối: số cực ghi "3 pha"/"4 poles", thiếu cực/dòng/tiếp điểm không được `chac`, thiết bị viết hoa không SL không thành dòng nhóm, bài học sai kiểu hoặc regex lặp lồng bị loại và không làm hỏng cả BOM, ghi nhớ theo mã gốc lệch thông số → `kiem`, Claude đổi loại khi script không có mã, điểm theo đúng spec |
 
-**399 test giao diện** chạy trên DOM giả lập (trong đó 35 test khung BOM, `bom.test.tsx`; 21 test khung Đặt hàng, `dat-hang.test.tsx`):
+**406 test giao diện** chạy trên DOM giả lập (trong đó 39 test khung BOM, `bom.test.tsx`; 24 test khung Đặt hàng, `dat-hang.test.tsx`):
 
 ```
 cd frontend && npm install && npm test
@@ -1850,7 +1860,7 @@ productplanner/
 │   ├── bom/               ← khung BOM: khớp mã, gọi Claude, bài học, Excel (xem Sơ đồ module)
 │   ├── dat_hang/          ← khung Đặt hàng: review theo sale plan, ghi phiếu từ mẫu (mau/)
 │   ├── export.py          ← dựng bảng và ghi .xlsx vào outputs/
-│   ├── api.py             ← bảng ROUTES: 48 endpoint JSON (+ 2 endpoint vòng đời ở server.py)
+│   ├── api.py             ← bảng ROUTES: 50 endpoint JSON (+ 2 endpoint vòng đời ở server.py)
 │   ├── ui_settings.py     ← setting ui.*
 │   ├── desktop.py         ← điểm vào: cửa sổ, một app, thu về khay
 │   ├── tray.py            ← icon khay hệ thống (pystray)
@@ -1868,14 +1878,14 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history · stock · todo · bom · dathang
 │       ├── services/      ← api · types · storage · format · brands (màu hãng) · clipboard · runStatus · useNarrow · useBackClose
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 399 test Vitest
+│       └── test/          ← 406 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← productplanner.db, todo.db + bom.db + dat_hang.db (SAO LƯU RIÊNG) và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
 │   ├── bugs/              ← lỗi đã gặp: nguyên nhân gốc, cách sửa, bài học
 │   └── superpowers/       ← specs/ (thiết kế) · plans/ (kế hoạch triển khai)
-└── tests/                 ← 806 test Python (BOM: danh mục mockup trong fixtures/bom/)
+└── tests/                 ← 811 test Python (BOM: danh mục mockup trong fixtures/bom/)
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build

@@ -62,6 +62,8 @@ export function DatHangPanel({ active }: { active: boolean }) {
     { dang: false, files: null, loi: null })
   const [lichSu, setLichSu] = useState<DhLan[]>([])
   const [lsLoi, setLsLoi] = useState<string | null>(null)
+  /** Đang hỏi lại trước khi xoá lần xuất nào (hoặc tất cả). */
+  const [hoiXoa, setHoiXoa] = useState<number | 'tat_ca' | null>(null)
   const daMo = useRef(false)
   /** Chỉ câu trả lời của lần Review mới nhất được vào bảng. */
   const lan = useRef(0)
@@ -102,6 +104,29 @@ export function DatHangPanel({ active }: { active: boolean }) {
     dv.current = dataVersion
     if (daReview) void chay(daReview.text, daReview.chon)
   }, [dataVersion, daReview, chay])
+
+  /** Bỏ kết quả review và mọi chỉnh sửa trên nó (tick, SL, lý do, gợi ý đã
+   *  chọn). Bảng nhập Model · SL giữ nguyên — xoá nó là nút "Xoá hết". */
+  const xoaReview = () => {
+    lan.current += 1            // câu trả lời của lần Review đang bay (nếu có) bị bỏ
+    setKq(null)
+    setDaReview(null)
+    setSua({})
+    setLoc('tat_ca')
+    setLoi(null)
+    setDang(false)
+  }
+
+  /** Xoá hẳn lần xuất khỏi dat_hang.db (file Excel giữ). Đang có review thì
+   *  review lại để cột "Đặt lần trước" bỏ số của lần vừa xoá. */
+  const xoaLan = async (id: number | 'tat_ca') => {
+    setHoiXoa(null)
+    try {
+      await api.datHangXoaLan(id)
+      setLichSu((h) => (id === 'tat_ca' ? [] : h.filter((l) => l.id !== id)))
+      if (daReview) void chay(daReview.text, daReview.chon)
+    } catch (e) { pushToast({ tone: 'err', text: loiChu(e) }) }
+  }
 
   const bamReview = () => {
     const doi = daReview === null || daReview.text !== text
@@ -219,6 +244,7 @@ export function DatHangPanel({ active }: { active: boolean }) {
                 {`Đủ ${kq.dem.du} · Thiếu ${kq.dem.thieu} · Mã mới ${kq.dem.moi}`
                   + (kq.dem.gop > 0 ? ` · gộp ${kq.dem.gop}` : '')}
               </span>
+              <button type="button" className="btn dh__btn" onClick={xoaReview}>Xoá review</button>
               <span className="dh__loc" role="group" aria-label="Lọc theo đèn">
                 {LOC.map(([k, ten]) => (
                   <button key={k} type="button" className={`btn dh__btn ${loc === k ? 'is-on' : ''}`}
@@ -338,12 +364,28 @@ export function DatHangPanel({ active }: { active: boolean }) {
                 </li>
               ))}
             </ul>
-            <button type="button" className="btn dh__btn" onClick={() => void mo(dauTien, 'thu_muc')}>Mở thư mục</button>
+            <div className="dh__row">
+              <button type="button" className="btn dh__btn" onClick={() => void mo(dauTien, 'thu_muc')}>Mở thư mục</button>
+              <button type="button" className="btn dh__btn" title="Chỉ ẩn khỏi khung — file trong outputs/ và lịch sử vẫn giữ"
+                      onClick={() => setXuat({ dang: false, files: null, loi: null })}>Xoá kết quả xuất</button>
+            </div>
           </section>
         )}
 
         <section className="dh__ls" aria-label="Lịch sử đặt hàng">
-          <h3 className="dh__h">Lịch sử xuất</h3>
+          <div className="dh__row">
+            <h3 className="dh__h">Lịch sử xuất</h3>
+            {lichSu.length > 0 && (hoiXoa === 'tat_ca' ? (
+              <span className="dh__hoi">
+                <span>{`Xoá cả ${lichSu.length} lần khỏi lịch sử? File Excel vẫn giữ.`}</span>
+                <button type="button" className="btn dh__btn dh__xoa" aria-label="Xác nhận xoá tất cả"
+                        onClick={() => void xoaLan('tat_ca')}>Xoá</button>
+                <button type="button" className="btn dh__btn" onClick={() => setHoiXoa(null)}>Không</button>
+              </span>
+            ) : (
+              <button type="button" className="btn dh__btn" onClick={() => setHoiXoa('tat_ca')}>Xoá tất cả</button>
+            ))}
+          </div>
           {lsLoi && <p className="dh__loi">{lsLoi}</p>}
           {!lsLoi && lichSu.length === 0 && <p className="dh__nho">Chưa xuất lần nào.</p>}
           <ul>
@@ -357,6 +399,16 @@ export function DatHangPanel({ active }: { active: boolean }) {
                   <button key={k} type="button" className="btn dh__btn" title={l.files[k]!}
                           onClick={() => void mo(l.files[k]!, 'file')}>{ten}</button>
                 ))}
+                {hoiXoa === l.id ? (
+                  <span className="dh__hoi">
+                    <span>Xoá lần này? File Excel vẫn giữ.</span>
+                    <button type="button" className="btn dh__btn dh__xoa" aria-label="Xác nhận xoá"
+                            onClick={() => void xoaLan(l.id)}>Xoá</button>
+                    <button type="button" className="btn dh__btn" onClick={() => setHoiXoa(null)}>Không</button>
+                  </span>
+                ) : (
+                  <button type="button" className="btn dh__btn" onClick={() => setHoiXoa(l.id)}>Xoá</button>
+                )}
               </li>
             ))}
           </ul>

@@ -17,6 +17,9 @@ import { BomHistory } from './BomHistory'
 import './bom.css'
 
 export const BOM_POLL_MS = 1000
+/** Sau khi mở cửa sổ `claude auth login`: tự Kiểm tra lại mỗi `pollMs` tới khi
+ *  đăng nhập xong, tối đa `toiDaMs`. Đối tượng (không phải hằng) để test chỉnh. */
+export const DANG_NHAP = { pollMs: 4000, toiDaMs: 180_000 }
 const XONG = ['xong', 'loi', 'huy']
 
 const loiChu = (e: unknown) => (e instanceof ApiError ? e.message : String(e))
@@ -33,6 +36,9 @@ export function BomPanel({ active }: { active: boolean }) {
   const [claude, setClaude] = useState<boolean>(() => load<boolean>('bomClaude', true))
   const [check, setCheck] = useState<BomCheck | null>(null)
   const [dangKiem, setDangKiem] = useState(false)
+  /** Đã mở cửa sổ đăng nhập lúc nào (ms) — đang chờ người dùng đăng nhập. */
+  const [choDangNhap, setChoDangNhap] = useState<number | null>(null)
+  const [loiDangNhap, setLoiDangNhap] = useState<string | null>(null)
   const [st, setSt] = useState<BomStatus | null>(null)
   const [startErr, setStartErr] = useState<string | null>(null)
   const [lessons, setLessons] = useState<BomLesson[]>([])
@@ -79,6 +85,32 @@ export function BomPanel({ active }: { active: boolean }) {
     void taiLichSu()
     void hoi()
   }, [active, claude, kiemTra, taiBaiHoc, taiLichSu, hoi])
+
+  const dangNhap = useCallback(async () => {
+    setLoiDangNhap(null)
+    try {
+      await api.bomClaudeLogin()
+      setChoDangNhap(Date.now())
+    } catch (e) { setLoiDangNhap(loiChu(e)) }
+  }, [])
+
+  // Chờ đăng nhập: tự Kiểm tra lại tới khi sẵn sàng hoặc hết giờ. Hết giờ thì
+  // thôi — nút Kiểm tra vẫn bấm tay được.
+  const daSan = check?.trang_thai === 'san_sang'
+  useEffect(() => {
+    if (choDangNhap === null) return
+    if (daSan) { setChoDangNhap(null); return }
+    let dangHoi = false
+    const t = window.setInterval(() => {
+      if (Date.now() - choDangNhap > DANG_NHAP.toiDaMs) { setChoDangNhap(null); return }
+      // Lần trước chưa xong thì bỏ nhịp này: bom_check chạy `claude` hai lần,
+      // có thể mất vài giây — gọi chồng là dồn tiến trình claude trên máy.
+      if (dangHoi) return
+      dangHoi = true
+      void kiemTra().finally(() => { dangHoi = false })
+    }, DANG_NHAP.pollMs)
+    return () => window.clearInterval(t)
+  }, [choDangNhap, daSan, kiemTra])
 
   const doiClaude = useCallback((on: boolean) => {
     setClaude(on)
@@ -158,7 +190,18 @@ export function BomPanel({ active }: { active: boolean }) {
       </div>
 
       <div className="panel__bd bom__bd">
-        {claude && check && check.trang_thai !== 'san_sang' && <p className="bom__warn">{check.chi_tiet}</p>}
+        {claude && check && check.trang_thai !== 'san_sang' && (
+          <div className="bom__warn bom__login">
+            <span>{check.chi_tiet}</span>
+            {check.trang_thai === 'chua_dang_nhap' && (
+              <button type="button" className="btn bom__open" onClick={() => void dangNhap()}>Đăng nhập Claude</button>
+            )}
+            {choDangNhap !== null && (
+              <span className="bom__dim">Đã mở cửa sổ đăng nhập — làm theo hướng dẫn trong đó; khung tự kiểm tra lại.</span>
+            )}
+            {loiDangNhap && <span className="bom__loi">{loiDangNhap}</span>}
+          </div>
+        )}
 
         <BomInput
           busy={chay} claude={claude} onClaude={doiClaude} model={model} effort={effort}

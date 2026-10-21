@@ -57,6 +57,19 @@ class TestKho(unittest.TestCase):
         self.assertEqual(kho.dat_lan_truoc(self.conn, [1, 2, 3]),
                          {1: {"sl": 5, "ngay": "2026-10-15"}, 2: {"sl": 9, "ngay": "2026-10-15"}})
 
+    def test_xoa_lan_xoa_ca_dong_va_dat_lan_truoc(self):
+        kho.attach(self.conn, self.dh)
+        a = kho.luu_lan(self.conn, _meta("2026-10-15"), [_dong(1, 5), _dong(2, 9)])
+        b = kho.luu_lan(self.conn, _meta("2026-10-20"), [_dong(1, 7)])
+        self.assertEqual(kho.xoa_lan(self.conn, [b]), 1)
+        self.assertEqual([x["id"] for x in kho.lich_su(self.conn)], [a])
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM dh.dong WHERE lan_id = ?", (b,)).fetchone()[0], 0)
+        self.assertEqual(kho.dat_lan_truoc(self.conn, [1]), {1: {"sl": 5, "ngay": "2026-10-15"}})
+        self.assertEqual(kho.xoa_lan(self.conn, [b]), 0)
+        self.assertEqual(kho.xoa_lan(self.conn, None), 1)
+        self.assertEqual(kho.lich_su(self.conn), [])
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM dh.dong").fetchone()[0], 0)
+
     def test_file_hong_bao_loi(self):
         self.dh.write_bytes(b"khong phai sqlite" * 100)
         kq = kho.attach(self.conn, self.dh)

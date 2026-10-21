@@ -55,6 +55,41 @@ class ClaudeCase(unittest.TestCase):
                            timeout=timeout, huy=huy or threading.Event())
 
 
+class TestMoDangNhap(unittest.TestCase):
+    """Nút "Đăng nhập Claude": `claude auth login` cần một terminal thật (in
+    link, mở trình duyệt, chờ người dùng) nên mở hẳn một cửa sổ dòng lệnh MỚI
+    trên máy, giữ lại sau khi xong để người dùng đọc kết quả. Lệnh cố định —
+    không nhận gì từ request."""
+
+    def setUp(self):
+        from unittest import mock
+        self.mock = mock
+        for p in (mock.patch.object(claude, "_WIN", True),
+                  mock.patch.object(claude, "tim_claude", lambda: [r"C:\Users\A B\.local\bin\claude.exe"])):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def test_mo_cua_so_moi_chay_auth_login_va_giu_cua_so(self):
+        with self.mock.patch.object(claude.subprocess, "Popen") as popen:
+            self.assertEqual(claude.mo_dang_nhap(), {"ok": True})
+        args, kw = popen.call_args
+        self.assertEqual(args[0], ["cmd.exe", "/k", r"C:\Users\A B\.local\bin\claude.exe", "auth", "login"])
+        self.assertEqual(kw["creationflags"], 0x00000010)      # CREATE_NEW_CONSOLE, không ẩn
+        self.assertFalse(kw.get("shell"))
+
+    def test_khong_co_claude_hoac_khong_phai_windows_thi_bao_loi(self):
+        with self.mock.patch.object(claude.subprocess, "Popen") as popen:
+            with self.mock.patch.object(claude, "tim_claude", lambda: None):
+                self.assertIn("error", claude.mo_dang_nhap())
+            with self.mock.patch.object(claude, "_WIN", False):
+                self.assertIn("claude auth login", claude.mo_dang_nhap()["error"])
+        popen.assert_not_called()
+
+    def test_khong_mo_duoc_cua_so_thi_bao_loi(self):
+        with self.mock.patch.object(claude.subprocess, "Popen", side_effect=OSError("bị chặn")):
+            self.assertIn("bị chặn", claude.mo_dang_nhap()["error"])
+
+
 class TestKiemTra(ClaudeCase):
     def test_kiem_tra_san_sang(self):
         self.kich_ban()

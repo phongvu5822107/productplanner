@@ -195,6 +195,20 @@ class TestXuat(_Nen):
         self.assertEqual(ws["I4"].value, "Người đề nghị: Vũ Phong")
         self.assertEqual(self.xuat(nguoi_de_nghi="x" * 61)[1], 400)
 
+    def test_xoa_lich_su_tung_lan_va_tat_ca_file_van_giu(self):
+        a = self.xuat()[0]
+        b = self.xuat()[0]
+        body, code = self.goi("dat_hang_xoa_lan", id=a["lan_id"])
+        self.assertEqual((code, body), (200, {"ok": True, "xoa": 1}))
+        self.assertEqual([x["id"] for x in self.goi("dat_hang_lich_su")[0]["items"]], [b["lan_id"]])
+        for ten in a["files"].values():
+            self.assertTrue((self.out / ten).exists(), "xoá lịch sử không được xoá file Excel")
+        self.assertEqual(self.goi("dat_hang_xoa_lan", tat_ca=True)[0], {"ok": True, "xoa": 1})
+        self.assertEqual(self.goi("dat_hang_lich_su")[0]["items"], [])
+        for p in ({}, {"id": "abc"}, {"id": True}):
+            with self.subTest(p=p):
+                self.assertEqual(self.goi("dat_hang_xoa_lan", **p)[1], 400)
+
     def test_mo_file_ten_la_bi_chan(self):
         for p in ({"file": "../pp.db"}, {"file": "DNMH_TrinhKy_261020.xlsx", "kieu": "la"}):
             with self.subTest(p=p):
@@ -215,7 +229,7 @@ class TestTuXa(unittest.TestCase):
     PORT = 8793
     TS = {"Host": "may-nha.tail1234.ts.net", "Origin": "https://may-nha.tail1234.ts.net",
           "X-Forwarded-Host": "may-nha.tail1234.ts.net", "X-Forwarded-Proto": "https"}
-    ROUTES = ("dat_hang_review", "dat_hang_xuat", "dat_hang_lich_su", "dat_hang_mo")
+    ROUTES = ("dat_hang_review", "dat_hang_xuat", "dat_hang_lich_su", "dat_hang_mo", "dat_hang_xoa_lan")
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())

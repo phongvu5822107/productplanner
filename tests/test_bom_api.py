@@ -296,7 +296,7 @@ class TestQuaServer(unittest.TestCase):
         self.assertTrue((self.tmp / "bom.db").exists())
 
     def test_tu_tailscale_bi_chan(self):
-        for name in ("bom_status", "bom_lessons", "bom_check", "bom_start"):
+        for name in ("bom_status", "bom_lessons", "bom_check", "bom_start", "bom_claude_login"):
             for h in ({"Tailscale-User-Login": "phong@example.com"}, {"X-Forwarded-For": "100.64.0.2"}):
                 with self.assertRaises(urllib.error.HTTPError, msg=(name, h)) as ctx:
                     self.post(name, h)

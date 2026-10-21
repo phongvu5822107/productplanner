@@ -116,6 +116,7 @@ export const api = {
 
   // Khung BOM — chỉ trên máy chạy tool (server trả 403 khi xem từ xa).
   bomCheck: () => post<BomCheck>('bom_check'),
+  bomClaudeLogin: () => post<{ ok: true }>('bom_claude_login'),
   bomStart: (p: BomStartInput) => post<{ run_id: number }>('bom_start', p),
   bomStatus: () => post<BomStatus>('bom_status'),
   bomCancel: () => post<{ ok: boolean }>('bom_cancel'),
@@ -140,4 +141,6 @@ export const api = {
   datHangLichSu: () => post<{ items: DhLan[] }>('dat_hang_lich_su'),
   datHangMo: (file: string, kieu: 'file' | 'thu_muc' = 'file') =>
     post<{ ok: true }>('dat_hang_mo', { file, kieu }),
+  datHangXoaLan: (id: number | 'tat_ca') =>
+    post<{ ok: true; xoa: number }>('dat_hang_xoa_lan', id === 'tat_ca' ? { tat_ca: true } : { id }),
 }

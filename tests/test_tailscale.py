@@ -238,7 +238,7 @@ class TestHopDong(unittest.TestCase):
         # Ngoài ba route Tailscale: bom_check (khung BOM) và open_export (mở
         # Explorer trên máy chủ) — cả hai không đụng DB.
         self.assertEqual(api.LOCAL_ONLY, {"tailscale_status", "tailscale_on", "tailscale_off",
-                                          "bom_check", "open_export"})
+                                          "bom_check", "bom_claude_login", "open_export"})
         # Đổi đường dẫn Excel và ghi file xuất ra đĩa máy chủ: chỉ tại máy.
         self.assertLessEqual({"set_source", "export"}, api.LOCAL_DB)
         self.assertFalse(api.LOCAL_ONLY & api.LOCAL_DB)

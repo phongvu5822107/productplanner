@@ -102,3 +102,7 @@
 .dh__kq li, .dh__ls li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
 .dh__kq > .btn { align-self: flex-start; }
 .dh__h { margin: 0; font-size: 12px; font-weight: 600; }
+
+/* Hỏi lại trước khi xoá lịch sử xuất (như Lịch sử BOM). */
+.dh__hoi { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; }
+.dh__xoa { color: var(--err); border-color: var(--err); }

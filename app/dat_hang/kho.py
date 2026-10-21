@@ -97,6 +97,20 @@ def luu_lan(conn, meta, dong):
     return lan_id
 
 
+def xoa_lan(conn, ids=None):
+    """Xoá các lần xuất `ids` (None = tất cả) cùng mọi dòng của chúng. Trả số lần đã xoá."""
+    with conn:
+        if ids is None:
+            conn.execute("DELETE FROM dh.dong")
+            return conn.execute("DELETE FROM dh.lan").rowcount
+        ids = [int(i) for i in ids]
+        if not ids:
+            return 0
+        holes = ",".join("?" * len(ids))
+        conn.execute(f"DELETE FROM dh.dong WHERE lan_id IN ({holes})", ids)
+        return conn.execute(f"DELETE FROM dh.lan WHERE id IN ({holes})", ids).rowcount
+
+
 def lich_su(conn, n=10):
     rows = conn.execute("SELECT * FROM dh.lan ORDER BY id DESC LIMIT ?", (n,)).fetchall()
     ra = []

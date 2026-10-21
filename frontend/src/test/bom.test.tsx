@@ -1,11 +1,11 @@
 /** Khung BOM: đầu vào, tiến độ, kết quả, bài học, lịch sử (server giả). */
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { App } from '@/app/App'
 import { AppProvider } from '@/app/store'
 import { ToastRegion } from '@/components/Toasts'
-import { BomPanel } from '@/features/bom/BomPanel'
+import { BomPanel, DANG_NHAP } from '@/features/bom/BomPanel'
 import * as fx from './fixtures'
 import { installServer, type FakeServer } from './server'
 import { setNarrow } from './narrow'
@@ -143,6 +143,69 @@ describe('BOM: Claude', () => {
     srv.bom.check = { trang_thai: 'san_sang', phien_ban: '2.1.300', chi_tiet: 'Claude Code 2.1.300' }
     await user.click(screen.getByRole('button', { name: 'Kiểm tra' }))
     expect(await screen.findByText(/Claude sẵn sàng/)).toBeInTheDocument()
+  })
+})
+
+describe('BOM: đăng nhập Claude', () => {
+  const CHUA = { trang_thai: 'chua_dang_nhap' as const, phien_ban: '2.1.300',
+                 chi_tiet: 'Claude Code chưa đăng nhập. Mở terminal, chạy `claude auth login`.' }
+  const goc = { ...DANG_NHAP }
+  afterEach(() => { Object.assign(DANG_NHAP, goc) })
+
+  it('chưa đăng nhập: nút mở cửa sổ đăng nhập, rồi tự kiểm tra lại tới khi sẵn sàng thì thôi', async () => {
+    DANG_NHAP.pollMs = 30
+    srv.bom.check = CHUA
+    const user = userEvent.setup()
+    render(<AppProvider><BomPanel active /></AppProvider>)
+    await user.click(await screen.findByRole('button', { name: 'Đăng nhập Claude' }))
+    expect(srv.names()).toContain('bom_claude_login')
+    expect(await screen.findByText(/Đã mở cửa sổ đăng nhập/)).toBeInTheDocument()
+    srv.bom.check = { trang_thai: 'san_sang', phien_ban: '2.1.300', chi_tiet: 'Claude Code 2.1.300' }
+    expect(await screen.findByText(/Claude sẵn sàng/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Đăng nhập Claude' })).toBeNull()
+    const n = srv.names().filter((x) => x === 'bom_check').length
+    await act(async () => { await new Promise((r) => setTimeout(r, 150)) })
+    expect(srv.names().filter((x) => x === 'bom_check')).toHaveLength(n)
+  })
+
+  it('lần Kiểm tra trước chưa xong thì vòng chờ không gọi chồng thêm', async () => {
+    // bom_check chạy `claude --version` + `claude auth status`, có thể mất vài
+    // giây. Gọi chồng mỗi nhịp là dồn tiến trình claude trên máy.
+    DANG_NHAP.pollMs = 20
+    srv.bom.check = CHUA
+    const user = userEvent.setup()
+    render(<AppProvider><BomPanel active /></AppProvider>)
+    await user.click(await screen.findByRole('button', { name: 'Đăng nhập Claude' }))
+    srv.slow('bom_check', 300)
+    const n = srv.names().filter((x) => x === 'bom_check').length
+    await act(async () => { await new Promise((r) => setTimeout(r, 200)) })
+    expect(srv.names().filter((x) => x === 'bom_check').length - n).toBeLessThanOrEqual(1)
+  })
+
+  it('quá thời gian chờ thì thôi tự kiểm tra, vẫn bấm Kiểm tra tay được', async () => {
+    Object.assign(DANG_NHAP, { pollMs: 20, toiDaMs: 60 })
+    srv.bom.check = CHUA
+    const user = userEvent.setup()
+    render(<AppProvider><BomPanel active /></AppProvider>)
+    await user.click(await screen.findByRole('button', { name: 'Đăng nhập Claude' }))
+    await act(async () => { await new Promise((r) => setTimeout(r, 200)) })
+    const n = srv.names().filter((x) => x === 'bom_check').length
+    await act(async () => { await new Promise((r) => setTimeout(r, 120)) })
+    expect(srv.names().filter((x) => x === 'bom_check')).toHaveLength(n)
+    expect(screen.getByRole('button', { name: 'Kiểm tra' })).toBeEnabled()
+  })
+
+  it('không mở được cửa sổ thì báo ngay; sẵn sàng thì không có nút đăng nhập', async () => {
+    srv.bom.check = CHUA
+    srv.fail('bom_claude_login', 'Chỉ mở được cửa sổ đăng nhập trên Windows', 400)
+    const user = userEvent.setup()
+    render(<AppProvider><BomPanel active /></AppProvider>)
+    await user.click(await screen.findByRole('button', { name: 'Đăng nhập Claude' }))
+    expect(await screen.findByText('Chỉ mở được cửa sổ đăng nhập trên Windows')).toBeInTheDocument()
+    cleanup()
+    srv.bom.check = { trang_thai: 'san_sang', phien_ban: '2.1.300', chi_tiet: 'Claude Code 2.1.300' }
+    await mo()
+    expect(screen.queryByRole('button', { name: 'Đăng nhập Claude' })).toBeNull()
   })
 })
 

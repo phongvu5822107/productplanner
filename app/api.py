@@ -186,7 +186,8 @@ CONG = 8760
 #: Route chỉ-máy-tính KHÔNG đụng DB: server chặn request qua `tailscale serve`
 #: (403) và chạy ngoài _LOCK. open_export bật Explorer trên máy chủ — người xem
 #: từ xa không thấy cửa sổ đó, chỉ người ngồi tại máy mới cần.
-LOCAL_ONLY = {"tailscale_status", "tailscale_on", "tailscale_off", "bom_check", "open_export"}
+LOCAL_ONLY = {"tailscale_status", "tailscale_on", "tailscale_off", "bom_check", "bom_claude_login",
+              "open_export"}
 
 #: Route chỉ-máy-tính CÓ đụng DB: server chặn như LOCAL_ONLY rồi chạy dưới _LOCK.
 #: set_source đổi file Excel mà clone đọc; export ghi file vào outputs/ của máy
@@ -196,7 +197,7 @@ LOCAL_DB = {"set_source", "export",
             "bom_start", "bom_status", "bom_cancel", "bom_lessons", "bom_lesson_decide",
             "bom_lesson_toggle", "bom_history", "bom_open", "bom_history_delete", "bom_lesson_delete",
             "bom_lesson_add", "bom_learn", "bom_codes",
-            "dat_hang_review", "dat_hang_xuat", "dat_hang_lich_su", "dat_hang_mo"}
+            "dat_hang_review", "dat_hang_xuat", "dat_hang_lich_su", "dat_hang_mo", "dat_hang_xoa_lan"}
 
 #: Gỡ ĐÚNG handler tool đặt (`serve --bg` mặc định lên HTTPS 443) — không
 #: `serve reset`, vì reset xoá cả mọi chia sẻ khác người dùng tự đặt.
@@ -466,6 +467,11 @@ def do_bom_check(conn, _p):
     return bom_claude.kiem_tra()
 
 
+def do_bom_claude_login(conn, _p):
+    # Mở cửa sổ `claude auth login` trên máy chạy tool — chỉ tại máy (LOCAL_ONLY).
+    return bom_claude.mo_dang_nhap()
+
+
 @_can_bom
 def do_bom_start(conn, p):
     duong = {r[1]: r[2] for r in conn.execute("PRAGMA database_list")}
@@ -717,6 +723,21 @@ def do_dat_hang_lich_su(conn, _p):
     return {"items": dh_kho.lich_su(conn, 10)}
 
 
+@_can_dh
+def do_dat_hang_xoa_lan(conn, p):
+    """Xoá hẳn một lần xuất (`id`) hoặc tất cả (`tat_ca`) khỏi dat_hang.db —
+    cả các dòng, nên "Đặt lần trước" cũng không còn số của lần đó. File Excel
+    trong outputs/ giữ nguyên."""
+    if p.get("tat_ca") is True:
+        ids = None
+    else:
+        i = p.get("id")
+        if isinstance(i, bool) or not isinstance(i, int):
+            return {"error": f"id lần xuất không hợp lệ: {i!r}"}
+        ids = [i]
+    return {"ok": True, "xoa": dh_kho.xoa_lan(conn, ids)}
+
+
 def do_dat_hang_mo(conn, p):
     # Cùng ba lớp chặn tên file của nút Xuất (export.open_file/open_in_explorer).
     return do_bom_open(conn, p)
@@ -754,6 +775,7 @@ ROUTES = {
     "todo_for_sku": do_todo_for_sku,
     "todo_summary": do_todo_summary,
     "bom_check": do_bom_check,
+    "bom_claude_login": do_bom_claude_login,
     "bom_start": do_bom_start,
     "bom_status": do_bom_status,
     "bom_cancel": do_bom_cancel,
@@ -771,6 +793,7 @@ ROUTES = {
     "dat_hang_xuat": do_dat_hang_xuat,
     "dat_hang_lich_su": do_dat_hang_lich_su,
     "dat_hang_mo": do_dat_hang_mo,
+    "dat_hang_xoa_lan": do_dat_hang_xoa_lan,
 }
 
 
