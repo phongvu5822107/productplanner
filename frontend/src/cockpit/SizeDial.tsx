@@ -9,8 +9,7 @@
  *  hình hỏng được. Toàn bộ số học nằm trong `geometry.ts`.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { FilmSlate, Image as ImageIcon, Sliders, X } from '@phosphor-icons/react'
-import { useBgMode } from '@/components/Backdrop'
+import { Sliders, X } from '@phosphor-icons/react'
 import { flushSettings, load, save } from '@/services/storage'
 import {
   angRange, defaults, fit, hRange, pRange, wRange, type Geo,
@@ -82,7 +81,6 @@ export function SizeDial({ onSizing, flat = false }: {
   const [open, setOpen] = useState(false)
   const [geo, setGeo] = useState<Partial<Geo> | null>(() => load<Partial<Geo> | null>(KEY, null))
   const [op, setOp] = useState<number | null>(() => load<number | null>(OP_KEY, null))
-  const [bg, setBg] = useBgMode()
   const [blur, setBlur] = useState<number | null>(() => load<number | null>(BLUR_KEY, null))
   const [vp, setVp] = useState(viewport)
   const box = useRef<HTMLDivElement>(null)
@@ -209,25 +207,6 @@ export function SizeDial({ onSizing, flat = false }: {
           <Row id="blur" label="Làm mờ" unit="px"
                min={0} max={30} step={2} value={blur ?? BLUR_DEFAULT}
                onChange={commitBlur} onSizing={onSizing} onRelease={flushSettings} />
-
-          {/* Công tắc nền: vườn hoa chạy hay đứng yên. Không phải nút tắt —
-              tắt hẳn thì panel trong suốt chẳng còn gì để nhìn xuyên qua. */}
-          <div className="dial__row dial__row--sw">
-            <span className="dial__lb">Nền</span>
-            <button
-              type="button" className="dial__sw"
-              onClick={() => setBg(bg === 'video' ? 'image' : 'video')}
-              aria-pressed={bg === 'video'}
-              // KHÔNG dùng chữ "Chuyển sang nền …": nút đổi bản Washi/Sumi ở
-              // thanh trên đã mang đúng cụm đó, và hai nhãn trùng nhau thì
-              // trình đọc màn hình lẫn test đều không phân biệt được.
-              aria-label={bg === 'video' ? 'Đổi nền sang ảnh tĩnh' : 'Đổi nền sang video'}
-            >
-              {bg === 'video'
-                ? <><FilmSlate size={13} weight="fill" /> Động</>
-                : <><ImageIcon size={13} weight="fill" /> Tĩnh</>}
-            </button>
-          </div>
 
           <div className="dial__ft">
             <span className="dial__hint">

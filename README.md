@@ -775,11 +775,11 @@ hai bên khớp nhau (lệch là có dải bề ngang JS nói "phẳng" còn CSS
 | Card chi tiết nổi giữa màn | Tấm trượt từ dưới, cao vừa phần đầu; bấm **Mở rộng** thì thành toàn màn. Nút đóng 40px |
 | Lớp nổi Thiếu Giá List / Trùng mã | Toàn màn |
 | Xuất file, ô tick, Chọn tất cả | **Không có** — tick chỉ phục vụ xuất. Nút Xoá giữ nguyên |
-| Chỉnh hình học khung | Chỉ còn **Trong suốt, Làm mờ, Nền** (4 thanh 3D vô nghĩa khi phẳng). Mặc định trên điện thoại không xoá hình học 3D của máy tính |
+| Chỉnh hình học khung | Chỉ còn **Trong suốt, Làm mờ** (4 thanh 3D vô nghĩa khi phẳng). Mặc định trên điện thoại không xoá hình học 3D của máy tính |
 | Thông báo góc phải dưới | Rộng hết màn, nằm trên tab đáy |
 
 Setting lưu phía server nên **dùng chung** giữa máy tính và điện thoại: nền
-sáng/tối, độ trong, làm mờ, nền video/tĩnh chỉnh ở đâu cũng áp cho cả hai.
+sáng/tối, độ trong, làm mờ chỉnh ở đâu cũng áp cho cả hai.
 
 **Nút Back của điện thoại** đóng tấm đang mở (card, tấm Lọc, lớp nổi cảnh báo)
 thay vì rời trang. Mỗi tấm mở đẩy một mục vào lịch sử trình duyệt
@@ -1319,7 +1319,6 @@ xem **Trên điện thoại**):
 | **Góc** | Độ xoè của hai mặt bên |
 | **Trong suốt** | Độ đục của nền panel, 0–100% |
 | **Làm mờ** | Bán kính blur của nền, 0–30px (mặc định **0** — nền hiện nguyên vẹn) |
-| **Nền** | Công tắc vườn hoa **Động** (video) ⇄ **Tĩnh** (ảnh) |
 
 **Bốn thanh trên chỉ chi phối chế độ 3D.** Khung đã bung ra full-bleed lấy
 kích thước từ cửa sổ, không từ `--W`/`--H`. Kéo thanh Rộng trong lúc đang bung
@@ -1382,10 +1381,13 @@ kia là làm trôi hình học. Bài test `RATIO khớp tokens.css` canh đúng 
 
 ## Nền vườn hoa
 
-Nền là một vườn hoa anh đào, làm mờ mạnh, phủ vignette. Ba lớp:
+Nền là một **ảnh tĩnh** vườn hoa anh đào, làm mờ theo thanh Làm mờ, phủ vignette.
+Nền video (`sakura.mp4` + công tắc Động ⇄ Tĩnh) đã bỏ ngày 21/10/2026: 576 KB
+nạp mỗi lần mở app và giải mã liên tục, chỉ để nhìn qua một lớp mờ. Setting cũ
+`ui.bgMode` còn trong DB thì bị bỏ qua khi đọc. Ba lớp:
 
 ```
-bg__media   video hoặc ảnh · blur(--bg-blur) · nới mép bù blur
+bg__media   ảnh sakura.webp · blur(--bg-blur) · nới mép bù blur
 bg__scrim   chỉ ở Sumi — phủ tối
 bg__vig     vignette
 ```
@@ -1409,38 +1411,35 @@ rỗng. Kéo thanh nào cũng không thấy gì mờ.
 Làm mờ chính lớp nền cho ra đúng cảm giác đó, chạy được ở mọi nơi, và tốn đúng
 một lần lọc trên GPU thay vì một lần cho mỗi panel.
 
-### Hai file, và trần dung lượng
+### Một file, và trần dung lượng
 
 | File | Cỡ | Từ bản gốc |
 |---|---|---|
-| `frontend/public/bg/sakura.mp4` | 576 KB | 1,6 MB — giữ 1280×720, CRF30, bỏ track tiếng |
 | `frontend/public/bg/sakura.webp` | 282 KB | 2,7 MB PNG — 1600 rộng, q82 |
 
-Cả hai giữ **đúng độ phân giải gốc**. Bản đầu hạ video xuống 960×540 vì nghĩ
-"đằng nào cũng blur" — sai: trình duyệt phóng 960 lên kín màn hình rồi mới blur,
-hai lần làm mềm cộng dồn thành một mảng hồng không đọc ra là cái gì. Ảnh đóng
-luôn vai `poster` của video, không cần file thứ ba.
+Ảnh giữ **đúng độ phân giải gốc**. Bản đầu của nền video từng hạ xuống 960×540
+vì nghĩ "đằng nào cũng blur" — sai: trình duyệt phóng 960 lên kín màn hình rồi
+mới blur, hai lần làm mềm cộng dồn thành một mảng hồng không đọc ra là cái gì.
 
 **Bán kính blur là thanh trượt, không phải hằng số.** Con số đúng phụ thuộc ảnh
 nền cụ thể, cỡ màn hình, và người dùng đang kéo panel trong tới đâu — không đoán
 được bằng lời, phải nhìn mới biết. **Mặc định 0**: nền hiện nguyên vẹn, ai muốn
 mờ thì tự kéo.
 
-**`.bg__media` phải khai báo `width`/`height` tường minh.** `<video>` và `<img>`
-là replaced element: với `width: auto` chúng lấy kích thước NỘI TẠI, không giãn
-theo `inset` như một `<div>`. Bản trước chỉ đặt `inset`, nên video 1280×720 vẽ
-đúng 1280px và để hở một dải trống bên phải trên mọi màn rộng hơn thế. Ảnh không
-lộ lỗi vì nó tình cờ rộng 1600px — trùng hợp, không phải phép sửa. Có test canh
-cả hai chiều.
+**`.bg__media` phải khai báo `width`/`height` tường minh.** `<img>` là replaced
+element: với `width: auto` nó lấy kích thước NỘI TẠI, không giãn theo `inset`
+như một `<div>`. Thời còn nền video, bản đầu chỉ đặt `inset` và video 1280×720
+vẽ đúng 1280px, hở một dải trống bên phải trên mọi màn rộng hơn thế; ảnh 1600px
+chỉ tình cờ che lỗi. Có test canh cả hai chiều.
 
-**Có test canh trần dung lượng** — mp4 ≤ 600KB, webp ≤ 300KB, và cả hai phải
-nằm trong `git ls-files`. Đây là loại lỗi im lặng mà repo này đã có tiền lệ với
+**Có test canh trần dung lượng** — webp ≤ 300KB và phải nằm trong `git ls-files`. Đây là loại lỗi im lặng mà repo này đã có tiền lệ với
 `data/`: thả file gốc vào `public/bg/` thì mọi thứ vẫn chạy đúng, chỉ là repo
-phình lên và không ai biết cho tới lúc clone về máy khác. Một bài nữa canh video
-không mang theo track tiếng.
+phình lên và không ai biết cho tới lúc clone về máy khác. Một bài nữa chặn nền
+video quay lại: không file `.mp4` trong `public/bg/` hay `web/bg/`, không thẻ
+`<video>`, không `bgMode` trong mã giao diện.
 
-**Video không được cache.** `server.py` chỉ cache vĩnh viễn `assets/` và
-`fonts/`; `bg/` nhận `no-store`, nên mỗi lần F5 là đọc lại 576KB từ đĩa. Không
+**Ảnh nền không được cache.** `server.py` chỉ cache vĩnh viễn `assets/` và
+`fonts/`; `bg/` nhận `no-store`, nên mỗi lần F5 là đọc lại 282KB từ đĩa. Không
 đáng kể ở localhost, và đổi lại là thay file lúc nào cũng thấy ngay.
 
 ---
@@ -1775,7 +1774,7 @@ python -m unittest discover -s tests
 | `test_dat_hang_api.py` | 15 | Review (đèn, lỗi nhập, tháng plan sai, kho hỏng), Xuất lấy số từ DB dù client gửi số khác, tick dòng Đủ, chặn SL ≤ 0 / không có gì để xuất, lịch sử, setting người đề nghị ≤ 60 ký tự, bốn route 403 qua Tailscale |
 | `test_bom_review.py` | 18 | Các lỗi bắt được ở lần review cuối: số cực ghi "3 pha"/"4 poles", thiếu cực/dòng/tiếp điểm không được `chac`, thiết bị viết hoa không SL không thành dòng nhóm, bài học sai kiểu hoặc regex lặp lồng bị loại và không làm hỏng cả BOM, ghi nhớ theo mã gốc lệch thông số → `kiem`, Claude đổi loại khi script không có mã, điểm theo đúng spec |
 
-**402 test giao diện** chạy trên DOM giả lập (trong đó 35 test khung BOM, `bom.test.tsx`; 21 test khung Đặt hàng, `dat-hang.test.tsx`):
+**399 test giao diện** chạy trên DOM giả lập (trong đó 35 test khung BOM, `bom.test.tsx`; 21 test khung Đặt hàng, `dat-hang.test.tsx`):
 
 ```
 cd frontend && npm install && npm test
@@ -1861,7 +1860,7 @@ productplanner/
 │   ├── thu_claude_bom.py  ← thử bộ cờ `claude -p` của khung BOM trên máy thật
 │   └── lam_sach_mau_dat_hang.py ← làm sạch hai mẫu phiếu đề nghị mua hàng vào app/dat_hang/mau/
 ├── frontend/              ← NGUỒN React, cần Node để build
-│   ├── public/bg/         ← video và ảnh nền, build copy sang web/bg/
+│   ├── public/bg/         ← ảnh nền sakura.webp, build copy sang web/bg/
 │   └── src/
 │       ├── app/           ← shell, state toàn cục
 │       ├── cockpit/       ← trống xoay, CSS 3D thuần
@@ -1869,7 +1868,7 @@ productplanner/
 │       ├── features/      ← overview · issues · search · history · stock · todo · bom · dathang
 │       ├── services/      ← api · types · storage · format · brands (màu hãng) · clipboard · runStatus · useNarrow · useBackClose
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 402 test Vitest
+│       └── test/          ← 399 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← productplanner.db, todo.db + bom.db + dat_hang.db (SAO LƯU RIÊNG) và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)

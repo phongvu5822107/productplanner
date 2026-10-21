@@ -5,7 +5,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '@/app/App'
 import { AppProvider } from '@/app/store'
 import { StockPanel } from '@/features/stock/StockPanel'
-import { reloadBgMode } from '@/components/Backdrop'
 import { load, save, seedSettings } from '@/services/storage'
 import { installServer, type FakeServer } from './server'
 import { Drum, type Face as DrumFace } from '@/cockpit/Drum'
@@ -814,54 +813,20 @@ describe('Thanh trong suốt', () => {
 describe('Nền vườn hoa', () => {
   const media = () => document.querySelector('.bg__media')
 
-  /** Công tắc nằm trong popover chỉnh hình học, phải mở nó ra trước. */
-  async function toggle(user: ReturnType<typeof userEvent.setup>) {
-    if (!document.querySelector('.dial__pop')) {
-      await user.click(screen.getByRole('button', { name: /Chỉnh hình học khung/ }))
-    }
-    return screen.getByRole('button', { name: /Đổi nền sang/i })
-  }
-
-  it('mặc định là video, chạy câm và lặp vô hạn', async () => {
+  it('nền là ảnh tĩnh, không có video — kể cả khi DB còn setting cũ "video"', async () => {
+    seedSettings({ 'ui.bgMode': 'video' })
     await boot()
-    const v = media() as HTMLVideoElement
-    expect(v.tagName).toBe('VIDEO')
-    expect(v).toHaveAttribute('muted')
-    expect(v).toHaveAttribute('loop')
-    expect(v).toHaveAttribute('playsinline')
-    // Poster để khung đầu hiện ngay, không nháy nền trống lúc video nạp.
-    expect(v).toHaveAttribute('poster', expect.stringContaining('sakura.webp'))
-  })
-
-  it('công tắc đổi sang ảnh tĩnh và nhớ lại', async () => {
-    const user = await boot()
-    await user.click(await toggle(user))
     const img = media() as HTMLImageElement
     expect(img.tagName).toBe('IMG')
     expect(img.getAttribute('src')).toContain('sakura.webp')
-    expect(srv.last('ui_settings_set')?.values).toEqual({ 'ui.bgMode': 'image' })
+    expect(document.querySelector('video')).toBeNull()
   })
 
-  it('đổi về video được', async () => {
+  it('không còn công tắc Động / Tĩnh trong bảng chỉnh', async () => {
     const user = await boot()
-    await user.click(await toggle(user))
-    await user.click(await toggle(user))
-    expect(media()?.tagName).toBe('VIDEO')
-  })
-
-  it('reduce-motion ép về ảnh tĩnh dù công tắc đang chọn video', async () => {
-    // Video 4 giây lặp vô hạn là chuyển động liên tục — đúng thứ mà thiết lập
-    // này muốn tắt. Công tắc của người dùng không được phép thắng nó.
-    seedSettings({ 'ui.bgMode': 'video' })
-    vi.spyOn(window, 'matchMedia').mockImplementation(((q: string) => ({
-      matches: q.includes('reduced-motion'), media: q, onchange: null,
-      addListener() {}, removeListener() {},
-      addEventListener() {}, removeEventListener() {},
-      dispatchEvent() { return false },
-    })) as unknown as typeof window.matchMedia)
-
-    await boot()
-    expect(media()?.tagName).toBe('IMG')
+    await user.click(screen.getByRole('button', { name: /Chỉnh hình học khung/ }))
+    expect(screen.queryByRole('button', { name: /Đổi nền sang/ })).toBeNull()
+    expect(screen.getByLabelText(/^Làm mờ/)).toBeInTheDocument()
   })
 
   it('thanh Làm mờ ghi --bg-blur, mặc định không ghi gì', async () => {
@@ -1210,12 +1175,7 @@ describe('Xuất file', () => {
 
 describe('Lưu setting phía server', () => {
   it('có __ppSettings thì áp ngay, không gọi ui_settings', async () => {
-    seedSettings({ 'ui.theme': 'dark', 'ui.panelOp': 40, 'ui.bgBlur': 6, 'ui.bgMode': 'image' })
-    // Bản chạy thật: storage.ts nạp __ppSettings TRƯỚC khi module Backdrop
-    // chạy (Backdrop import storage), nên `mode` cấp module đọc đúng. Trong
-    // test Backdrop đã được import từ trước lần seed này — đọc lại cho khớp
-    // thứ tự thật.
-    reloadBgMode()
+    seedSettings({ 'ui.theme': 'dark', 'ui.panelOp': 40, 'ui.bgBlur': 6 })
     await boot()
     expect(document.documentElement.dataset.theme).toBe('dark')
     // `boot()` chỉ chờ nút Clone — nút đó luôn có mặt kể cả khi
@@ -1227,8 +1187,6 @@ describe('Lưu setting phía server', () => {
       expect(document.documentElement.style.getPropertyValue('--panel-op')).toBe('0.4')
       expect(document.documentElement.style.getPropertyValue('--bg-blur')).toBe('6px')
     })
-    await waitFor(() =>
-      expect(document.querySelector('.bg__media')?.tagName).toBe('IMG'))
     expect(srv.names()).not.toContain('ui_settings')
   })
 
@@ -1240,15 +1198,6 @@ describe('Lưu setting phía server', () => {
     // setThemeState chạy sau `await api.uiSettings()` bên trong effect boot —
     // một vòng mạng nữa so với nhánh có __ppSettings, nên cần chờ commit.
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe('dark'))
-  })
-
-  it('không có __ppSettings (dev) thì nền động/tĩnh cũng được nạp', async () => {
-    seedSettings(null)
-    srv.setUiSettings({ 'ui.bgMode': 'image' })
-    await boot()
-    await waitFor(() =>
-      expect(document.querySelector('.bg__media')?.tagName).toBe('IMG'))
-    expect(srv.names()).not.toContain('ui_settings_set')
   })
 
   it('đang kéo thì gom, 250ms sau gửi một lần', async () => {
@@ -1732,7 +1681,7 @@ describe('Điện thoại: chế độ phẳng (≤ 700px)', () => {
     expect(faceOf(/Tổng quan/)).toHaveAttribute('inert')
   })
 
-  it('không có chỉnh hình học 3D — chỉ còn Trong suốt, Làm mờ, Nền', async () => {
+  it('không có chỉnh hình học 3D — chỉ còn Trong suốt, Làm mờ', async () => {
     setNarrow(true)
     const user = await boot()
     expect(screen.queryByRole('button', { name: 'Chỉnh hình học khung' })).toBeNull()
@@ -1743,7 +1692,7 @@ describe('Điện thoại: chế độ phẳng (≤ 700px)', () => {
     }
     expect(within(pop).getByLabelText(/^Trong suốt/)).toBeInTheDocument()
     expect(within(pop).getByLabelText(/^Làm mờ/)).toBeInTheDocument()
-    expect(within(pop).getByRole('button', { name: /Đổi nền sang/ })).toBeInTheDocument()
+    expect(within(pop).queryByRole('button', { name: /Đổi nền sang/ })).toBeNull()
   })
 
   it('Mặc định trên điện thoại không xoá hình học 3D đã lưu của máy tính', async () => {

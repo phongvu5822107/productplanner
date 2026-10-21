@@ -18,7 +18,6 @@ WINDOW_KEY = "ui.window"
 
 _ENUM = {
     "ui.theme": ("light", "dark"),
-    "ui.bgMode": ("video", "image"),
     # Khung BOM: model + mức effort gửi `claude -p` (khớp app/bom/claude.py).
     "ui.bomModel": ("haiku", "sonnet", "opus"),
     "ui.bomEffort": ("low", "medium", "high", "xhigh", "max"),

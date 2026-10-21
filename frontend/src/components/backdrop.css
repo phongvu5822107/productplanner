@@ -19,11 +19,10 @@
 .bg__media {
   position: absolute;
   /* PHẢI khai báo width/height tường minh.
-     <video> và <img> là replaced element: với `width: auto` chúng lấy KÍCH
-     THƯỚC NỘI TẠI, không giãn theo `inset` như một <div>. Bản trước dùng
-     `inset` không kèm width/height, nên video 1280×720 vẽ đúng 1280px và để
-     hở một dải trống bên phải trên mọi màn rộng hơn thế. Ảnh không lộ lỗi vì
-     nó tình cờ rộng 1600px — một sự trùng hợp, không phải một phép sửa. */
+     <img> là replaced element: với `width: auto` nó lấy KÍCH THƯỚC NỘI TẠI,
+     không giãn theo `inset` như một <div>. Bản còn nền video từng dùng `inset`
+     không kèm width/height, và video 1280×720 vẽ đúng 1280px, hở một dải
+     trống bên phải trên mọi màn rộng hơn thế. Ảnh 1600px chỉ tình cờ che lỗi. */
   top: calc(-1 * var(--bg-bleed));
   left: calc(-1 * var(--bg-bleed));
   width: calc(100% + 2 * var(--bg-bleed));
@@ -32,7 +31,7 @@
   filter: blur(var(--bg-blur)) saturate(1.06);
 }
 
-/* Sumi: video vườn hoa ban ngày dưới nền mực đen sẽ chỏi. Phủ tối kéo nó về
+/* Sumi: ảnh vườn hoa ban ngày dưới nền mực đen sẽ chỏi. Phủ tối kéo nó về
    cùng khoảng sáng với phần còn lại. Washi không cần gì. */
 .bg__scrim { position: absolute; inset: 0; background: transparent; }
 [data-theme='dark'] .bg__scrim { background: rgb(7 5 12 / .58); }
@@ -45,7 +44,3 @@
   background: radial-gradient(ellipse 92% 82% at 50% 46%, transparent 62%, var(--ink-0) 100%);
   opacity: .5;
 }
-
-/* Reduce motion xử lý ở tầng React: component đổi hẳn sang <img>, không phải
-   giấu <video> bằng CSS. Video bị display:none vẫn tải về và vẫn giải mã ở
-   nhiều trình duyệt — tắt nửa vời còn tệ hơn không tắt. */

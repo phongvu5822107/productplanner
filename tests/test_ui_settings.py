@@ -21,10 +21,12 @@ class TestKiemTraHopLe(unittest.TestCase):
             with self.subTest(k=k), self.assertRaises(ValueError):
                 U.validate(k, bad)
 
-    def test_bg_mode_chi_nhan_hai_gia_tri(self):
-        self.assertEqual(U.validate("ui.bgMode", "image"), "image")
+    def test_khong_con_khoa_bg_mode(self):
+        """Nền chỉ còn ảnh tĩnh (21/10): công tắc Động/Tĩnh bị bỏ. Giá trị cũ
+        còn trong DB thì read_all bỏ qua như mọi khoá lạ, không gây lỗi."""
+        self.assertNotIn("ui.bgMode", U.FRONTEND_KEYS)
         with self.assertRaises(ValueError):
-            U.validate("ui.bgMode", "gif")
+            U.validate("ui.bgMode", "image")
 
     def test_panel_op_trong_khoang_0_100(self):
         self.assertEqual(U.validate("ui.panelOp", 55), 55)

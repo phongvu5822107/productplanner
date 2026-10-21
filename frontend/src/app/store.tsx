@@ -8,7 +8,6 @@ import {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
   type ReactNode,
 } from 'react'
-import { reloadBgMode } from '@/components/Backdrop'
 import { api, ApiError } from '@/services/api'
 import { hasInitialSettings, load, onSettingsSaveError, save, seedSettings } from '@/services/storage'
 import type { Facets, Meta, Overview, Status, Theme, TodoSummary } from '@/services/types'
@@ -129,7 +128,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
           const { values } = await api.uiSettings()
           seedSettings(values)
           setThemeState(load<Theme>('theme', 'light'))
-          reloadBgMode()
         } catch {
           seedSettings({})
         }

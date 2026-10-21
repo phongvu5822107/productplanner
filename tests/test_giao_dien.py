@@ -243,7 +243,7 @@ class TestTrongXoay(unittest.TestCase):
         Trần đặt rộng rãi để còn chỗ đổi file, nhưng đủ chặt để chặn bản gốc.
         """
         BG = FE / "public" / "bg"
-        tran = {"sakura.mp4": 600_000, "sakura.webp": 300_000}
+        tran = {"sakura.webp": 300_000}
 
         tracked = subprocess.run(
             ["git", "ls-files", "frontend/public/bg"],
@@ -261,16 +261,20 @@ class TestTrongXoay(unittest.TestCase):
                 self.assertIn(f"frontend/public/bg/{ten}", tracked,
                               f"{ten} chưa được git theo dõi")
 
-    def test_video_nen_khong_mang_theo_tieng(self):
-        """Nền là hình, không phải phim. Track âm thanh chỉ tổ nặng thêm file
-        và chờ một cú `muted` không bao giờ được phép quên."""
-        out = subprocess.run(
-            ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type",
-             "-of", "csv=p=0", str(FE / "public" / "bg" / "sakura.mp4")],
-            capture_output=True, text=True)
-        if out.returncode != 0:
-            self.skipTest("máy này không có ffprobe")
-        self.assertEqual(out.stdout.split(), ["video"], "video nền còn track tiếng")
+    def test_nen_chi_con_anh_tinh(self):
+        """Bỏ nền video (21/10): nền là một ảnh tĩnh, không có công tắc Động/Tĩnh.
+        Video 576KB nạp mỗi lần mở app, giải mã liên tục, mà chỉ để nhìn qua một
+        lớp mờ. Bài này chặn nó quay lại bằng đường tắt — thả lại file mp4 hay
+        một thẻ <video> vào giao diện."""
+        self.assertFalse(list((FE / "public" / "bg").glob("*.mp4")), "còn file video trong public/bg")
+        tracked = subprocess.run(["git", "ls-files", "frontend/public/bg", "web/bg"],
+                                 cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+        self.assertEqual([t for t in tracked if t.endswith(".mp4")], [], "git còn theo dõi video nền")
+        for path in CODE:
+            src = read(path)
+            with self.subTest(file=path.name):
+                self.assertNotIn("<video", src)
+                self.assertNotIn("bgMode", src)
 
     def test_lam_mo_dat_tren_nen_chu_khong_tren_panel(self):
         """`backdrop-filter` trên .panel KHÔNG chạy: `.drum__rig` có
