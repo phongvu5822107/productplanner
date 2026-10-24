@@ -11,7 +11,7 @@ import threading
 from datetime import date
 from pathlib import Path
 
-from . import (clone, columns as C, db as D, export, history, overview, search, stock,
+from . import (clone, columns as C, db as D, export, history, overview, pl, search, stock,
                todo, ui_settings)
 import tempfile
 
@@ -191,13 +191,14 @@ LOCAL_ONLY = {"tailscale_status", "tailscale_on", "tailscale_off", "bom_check", 
 
 #: Route chỉ-máy-tính CÓ đụng DB: server chặn như LOCAL_ONLY rồi chạy dưới _LOCK.
 #: set_source đổi file Excel mà clone đọc; export ghi file vào outputs/ của máy
-#: chủ — điện thoại không lấy được file đó về. Khung BOM và khung Đặt hàng
-#: (dat_hang_*) chỉ có trên máy tính.
+#: chủ — điện thoại không lấy được file đó về. Khung BOM, khung Đặt hàng
+#: (dat_hang_*) và khung P&L (pl_*) chỉ có trên máy tính.
 LOCAL_DB = {"set_source", "export",
             "bom_start", "bom_status", "bom_cancel", "bom_lessons", "bom_lesson_decide",
             "bom_lesson_toggle", "bom_history", "bom_open", "bom_history_delete", "bom_lesson_delete",
             "bom_lesson_add", "bom_learn", "bom_codes",
-            "dat_hang_review", "dat_hang_xuat", "dat_hang_lich_su", "dat_hang_mo", "dat_hang_xoa_lan"}
+            "dat_hang_review", "dat_hang_xuat", "dat_hang_lich_su", "dat_hang_mo", "dat_hang_xoa_lan",
+            "pl_tinh", "pl_xuat", "pl_mo"}
 
 #: Gỡ ĐÚNG handler tool đặt (`serve --bg` mặc định lên HTTPS 443) — không
 #: `serve reset`, vì reset xoá cả mọi chia sẻ khác người dùng tự đặt.
@@ -743,6 +744,55 @@ def do_dat_hang_mo(conn, p):
     return do_bom_open(conn, p)
 
 
+# --- Khung P&L: chỉ dùng trên máy chạy tool (server chặn qua _tai_may) ----------
+#
+# Client chỉ gửi ba ô nhập của từng dòng (ma, sl, gia). Giá vốn, thành tiền,
+# tổng do server tính lại từ DB ở cả Tính lẫn Xuất — file không mang số client gửi.
+
+def _pl_dong(p):
+    """[{ma, sl, gia}] từ payload, chỉ giữ ba khoá — hoặc ValueError khi sai kiểu."""
+    dong = p.get("dong")
+    if not isinstance(dong, list):
+        raise ValueError("dong phải là danh sách [{ma, sl, gia}]")
+    ra = []
+    for i, x in enumerate(dong, start=1):
+        if not isinstance(x, dict):
+            raise ValueError(f"Dòng {i} không hợp lệ")
+        y = {}
+        for k in ("ma", "sl", "gia"):
+            v = x.get(k)
+            if v is not None and (isinstance(v, bool) or not isinstance(v, (str, int, float))
+                                  or (isinstance(v, float) and not math.isfinite(v))):
+                raise ValueError(f"Dòng {i}: {k} phải là chữ hoặc số")
+            y[k] = v
+        ra.append(y)
+    return ra
+
+
+def do_pl_tinh(conn, p):
+    try:
+        dong = _pl_dong(p)
+    except ValueError as exc:
+        return {"error": str(exc)}
+    last = history.stats(conn)["last_run"]
+    return {**pl.tinh(conn, dong), "cap_nhat_luc": last and last["finished_at"]}
+
+
+def do_pl_xuat(conn, p):
+    try:
+        kq = pl.tinh(conn, _pl_dong(p))
+    except ValueError as exc:
+        return {"error": str(exc)}
+    if kq["chua_tinh"] == len(kq["dong"]):
+        return {"error": "Không có dòng nào tính được để xuất"}
+    return {"file": pl.ghi_excel(kq, _hom_nay())}
+
+
+def do_pl_mo(conn, p):
+    # Cùng ba lớp chặn tên file của nút Xuất (export.open_file/open_in_explorer).
+    return do_bom_open(conn, p)
+
+
 ROUTES = {
     "meta": meta,
     "status": status,
@@ -794,6 +844,9 @@ ROUTES = {
     "dat_hang_lich_su": do_dat_hang_lich_su,
     "dat_hang_mo": do_dat_hang_mo,
     "dat_hang_xoa_lan": do_dat_hang_xoa_lan,
+    "pl_tinh": do_pl_tinh,
+    "pl_xuat": do_pl_xuat,
+    "pl_mo": do_pl_mo,
 }
 
 

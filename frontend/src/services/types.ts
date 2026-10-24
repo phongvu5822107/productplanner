@@ -541,3 +541,47 @@ export interface DhLan {
   so_moi: number
   files: DhFiles
 }
+
+// --- Khung P&L (tính lời lãi một báo giá) -------------------------------------
+
+/** Một dòng nhập: ba ô chữ như người dùng gõ / dán. */
+export interface PlDongVao { ma: string; sl: string; gia: string }
+
+/** tinh = vào mọi tổng; các trạng thái khác: ô tiền null, có `ghi_chu`. */
+export type PlTrangThai = 'tinh' | 'loi' | 'khong_master' | 'chua_von' | 'chua_gia'
+
+export interface PlDong {
+  stt: number
+  ma: string
+  model: string | null
+  hang: string | null
+  sl: number | null
+  gia: number | null
+  thanh_tien: number | null
+  gia_von: number | null
+  thanh_tien_von: number | null
+  trang_thai: PlTrangThai
+  ghi_chu: string | null
+  /** Giá đang báo thấp hơn giá vốn. */
+  lo: boolean
+}
+
+/** Profit = ban − von, CHƯA VAT; pct = profit / ban (0 khi ban = 0). */
+export interface PlTong {
+  ban: number
+  von: number
+  vat_ban: number
+  vat_von: number
+  ban_gom_vat: number
+  von_gom_vat: number
+  profit: number
+  pct: number
+}
+
+export interface PlKetQua {
+  dong: PlDong[]
+  tong: PlTong
+  chua_tinh: number
+  vat: number
+  cap_nhat_luc?: string | null
+}

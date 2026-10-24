@@ -11,7 +11,7 @@ import type {
   Task, TaskInput, TaskLog, TodoFilters, TodoList, TodoSummary,
   BomCheck, BomCode, BomLearn, BomLesson, BomLessonKind, BomLessonStatus, BomRun, BomStartInput,
   BomStatus,
-  DhLan, DhReview, DhReviewInput, DhXuat, DhXuatInput,
+  DhLan, DhReview, DhReviewInput, DhXuat, DhXuatInput, PlDongVao, PlKetQua,
 } from './types'
 
 export class ApiError extends Error {
@@ -143,4 +143,10 @@ export const api = {
     post<{ ok: true }>('dat_hang_mo', { file, kieu }),
   datHangXoaLan: (id: number | 'tat_ca') =>
     post<{ ok: true; xoa: number }>('dat_hang_xoa_lan', id === 'tat_ca' ? { tat_ca: true } : { id }),
+
+  // Khung P&L — chỉ tại máy (server trả 403 khi đi qua Tailscale).
+  plTinh: (dong: PlDongVao[]) => post<PlKetQua>('pl_tinh', { dong }),
+  plXuat: (dong: PlDongVao[]) => post<{ file: string }>('pl_xuat', { dong }),
+  plMo: (file: string, kieu: 'file' | 'thu_muc' = 'file') =>
+    post<{ ok: true }>('pl_mo', { file, kieu }),
 }
