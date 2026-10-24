@@ -7,8 +7,8 @@ nhanh toàn bộ danh mục.
 Chạy hoàn toàn trên máy bạn. Không cần internet, không gửi dữ liệu đi đâu —
 **trừ khung BOM khi bạn bấm Bốc BOM**: dòng BOM, ứng viên (mã, thông số, tồn,
 giá List) và ảnh/PDF được gửi lên Claude bằng gói Claude đăng nhập trên máy
-(xem mục [BOM](#bom)). Khung [Đặt hàng](#đặt-hàng) chỉ đọc DB và ghi phiếu vào
-`outputs/`, không gửi gì đi.
+(xem mục [BOM](#bom)). Khung [Đặt hàng](#đặt-hàng) và khung [P&L](#pl) chỉ đọc
+DB và ghi file vào `outputs/`, không gửi gì đi.
 
 **File Excel là cơ sở dữ liệu chính. Tool chỉ đọc, không bao giờ ghi vào nó.**
 
@@ -45,15 +45,16 @@ giá List) và ảnh/PDF được gửi lên Claude bằng gói Claude đăng nh
             │
             ▼  search · overview · stock · history · export  (chỉ đọc DB)
                todo  (đọc/ghi data/todo.db) · bom (đọc/ghi data/bom.db, gọi `claude -p`)
-               dat_hang  (đọc products, ghi data/dat_hang.db)
+               dat_hang  (đọc products, ghi data/dat_hang.db) · pl  (chỉ đọc products, không lưu gì)
  api.ROUTES ◀── POST /api/<tên> ──  server.py (127.0.0.1:8760, một Lock cho DB)
                                            │ phục vụ web/ (bản build)
                                            ▼
-                 frontend/src/services/api.ts ──▶ React: trống 7 khung (BOM, Đặt hàng chỉ trên máy tính), lớp nổi, card
+                 frontend/src/services/api.ts ──▶ React: trống 8 khung (BOM, Đặt hàng, P&L chỉ trên máy tính), lớp nổi, card
                                            │
                                            ├─ Xuất → export.build() → outputs/ketqua-YYMMDD.xlsx
                                            ├─ Bốc BOM → app/bom → outputs/BOM_<tên>_YYMMDD.xlsx
-                                           └─ Xuất Đặt hàng → app/dat_hang → outputs/DNMH_TrinhChieu / DNMH_TrinhKy / check_ERP_YYMMDD.xlsx
+                                           ├─ Xuất Đặt hàng → app/dat_hang → outputs/DNMH_TrinhChieu / DNMH_TrinhKy / check_ERP_YYMMDD.xlsx
+                                           └─ Xuất P&L → app/pl.py → outputs/PL_YYMMDD.xlsx
 ```
 
 Hai đường vào clone, cùng một hàm `clone.run()`: nút **Clone**
@@ -90,6 +91,8 @@ ProductPlanner.pyw / chay.py
                     │    ├─ xuat.py    ghi TRÌNH CHIẾU / TRÌNH KÝ từ mẫu (chèn/xoá dòng, công thức) + check_ERP
                     │    ├─ kho.py     dat_hang.db: lần xuất, dòng, "đặt lần trước"
                     │    └─ mau/       hai mẫu phiếu đã làm sạch
+                    ├─ pl.py           khung P&L (chỉ tại máy): đọc số, khớp mã, giá vốn, tổng/VAT/profit,
+                    │                  ghi PL_YYMMDD.xlsx bằng công thức; không lưu gì
                     ├─ history.py      lịch sử clone, lịch sử một SKU
                     ├─ export.py       dựng .xlsx vào outputs/, mở Explorer
                     ├─ ui_settings.py  setting ui.* và kiểm tra hợp lệ
@@ -105,9 +108,11 @@ frontend/src/
     features/todo        khung Việc: danh sách, card trống, card nhật ký, gắn mã
     features/bom         khung BOM: đầu vào, tiến độ, kết quả, bài học, lịch sử
     features/dathang     khung Đặt hàng: bảng nhập Model · SL, bảng review, gợi ý, Xuất, lịch sử
+    features/pl          khung P&L: bảng nhập Model · SL · Giá, bảng kết quả + tổng, Xuất
     features/history     khung Lịch sử
     features/issues      lớp nổi Thiếu Giá List / Trùng mã
-    components/          List, FilterBar, Backdrop, Toasts, TailscaleSwitch, Boundary, CopyBtn, Bits (Pill, BrandTag, Spinner)
+    components/          List, FilterBar, Backdrop, Toasts, TailscaleSwitch, Boundary, CopyBtn, Bits (Pill, BrandTag, Spinner),
+                         BangNhap (bảng nhập nhiều cột dùng chung của Đặt hàng và P&L)
     services/            api · types · format · brands · storage · clipboard · runStatus · useNarrow · useBackClose
     styles/              tokens.css (hai nền, hình học) · global · fonts
 ```
@@ -128,6 +133,8 @@ frontend/src/
 | Model / effort Claude nhận | `app/bom/claude.py`: `MODELS`, `EFFORT_HOP_LE` |
 | Cách tính đèn Đủ / Thiếu, tháng bán, gợi ý mã (Đặt hàng) | `app/dat_hang/tinh.py` |
 | Mẫu phiếu đề nghị mua hàng | thay file trong `app/dat_hang/mau/` bằng `scripts/lam_sach_mau_dat_hang.py`; cột ghi gì: `app/dat_hang/xuat.py` |
+| Thuế suất VAT, cách tính P&L, bố cục file P&L | `app/pl.py`: `VAT`, `tinh()`, `ghi_excel()` |
+| Bảng nhập dán từ Excel (ghép cột, dòng trống cuối) | `frontend/src/components/BangNhap.tsx` |
 
 ---
 
@@ -251,23 +258,23 @@ trạng máy này, theo khung Lịch sử: lần chạy nguồn `scheduled` đ�
 
 ---
 
-## Một màn hình, bảy khung
+## Một màn hình, tám khung
 
-Không có điều hướng. Bảy khung nằm trên một vòng cung ôm quanh bạn, như ngồi
+Không có điều hướng. Tám khung nằm trên một vòng cung ôm quanh bạn, như ngồi
 giữa một dàn ba màn hình. Khung nào cũng ở cùng một khoảng cách tới mắt.
 
 ```
-  TỔNG QUAN  ·  Kết quả  ·  Lịch sử  ·  Tồn kho  ·  Việc  ·  BOM  ·  Đặt hàng
+  TỔNG QUAN  ·  Kết quả  ·  Lịch sử  ·  Tồn kho  ·  Việc  ·  BOM  ·  Đặt hàng  ·  P&L
                    (4)                    (37)       (2)
 ```
 
-**BOM và Đặt hàng chỉ có trên máy tính.** Màn hẹp (≤ 700px — điện thoại qua
-Tailscale, hoặc cửa sổ kéo hẹp) không có hai khung này: trống còn năm mặt, tab
-đáy năm nút. Đang ở một trong hai mà cửa sổ hẹp lại thì trống về Tổng quan.
+**BOM, Đặt hàng và P&L chỉ có trên máy tính.** Màn hẹp (≤ 700px — điện thoại qua
+Tailscale, hoặc cửa sổ kéo hẹp) không có ba khung này: trống còn năm mặt, tab
+đáy năm nút. Đang ở một trong ba mà cửa sổ hẹp lại thì trống về Tổng quan.
 
 **Số mặt không chép cứng trong code.** Vị trí của một mặt là thứ tự của nó
-trong danh sách mặt; khung thứ năm (Việc), thứ sáu (BOM) và thứ bảy (Đặt hàng)
-được thêm đúng bằng một phần tử, không sửa gì trong logic xoay của `Drum.tsx`.
+trong danh sách mặt; khung thứ năm (Việc), thứ sáu (BOM), thứ bảy (Đặt hàng) và
+thứ tám (P&L) được thêm đúng bằng một phần tử, không sửa gì trong logic xoay của `Drum.tsx`.
 
 Luật duy nhất phụ thuộc số mặt là **độ mờ của mặt xa**: từ năm mặt trở lên
 (`FADE_FROM = 5`), mặt cách mặt đang mở từ ba nấc (`FAR_DIST = 3`) mờ hẳn — ở
@@ -767,7 +774,7 @@ hai bên khớp nhau (lệch là có dải bề ngang JS nói "phẳng" còn CSS
 | Máy tính | Điện thoại |
 |---|---|
 | Trống xoay 3D, bung/thu | Luôn phẳng, một khung lấp màn; các khung khác `inert`. Bấm tab đang mở không làm gì |
-| Thanh chuyển khung giữa đáy (7 khung) | **Tab đáy** 5 nút chia đều (không có BOM, Đặt hàng), cao 44px, chữ 11px, chừa thanh home iPhone |
+| Thanh chuyển khung giữa đáy (8 khung) | **Tab đáy** 5 nút chia đều (không có BOM, Đặt hàng, P&L), cao 44px, chữ 11px, chừa thanh home iPhone |
 | Header một hàng | Hai hàng: logo + nút · ô tìm kiếm rộng hết màn. Clone chỉ còn icon, công tắc Từ xa bỏ chữ (tên vẫn trong `aria-label`) |
 | Sáu ô lọc trong panel | Nút **Lọc · n** (n = bộ lọc đang bật, không tính Sắp) → tấm trượt từ dưới, sáu ô một cột, nút Xong |
 | Bảng Tồn kho 5 cột | Dòng card: Model + hãng bên trái, Bắc · Nam · **Tổng** bên phải. Ô lọc chữ xuống hàng riêng; sắp xếp qua ô Sắp trong tấm Lọc |
@@ -814,7 +821,7 @@ chế độ phẳng không ghi đè nó.
 
 - Tải file xuất về điện thoại.
 - Tablet / điện thoại xoay ngang rộng hơn 700px: về giao diện 3D như máy
-  tính, chưa co giãn riêng cho màn thấp. Màn đó vẫn hiện nút Xuất, khung BOM và Đặt hàng,
+  tính, chưa co giãn riêng cho màn thấp. Màn đó vẫn hiện nút Xuất, khung BOM, Đặt hàng và P&L,
   nhưng bấm sẽ nhận "Chỉ dùng được trên máy chạy tool" — server chặn mọi route
   chỉ-tại-máy khi request đi qua Tailscale.
 - Tấm Lọc chưa bẫy focus: dùng bàn phím, Tab có thể đi xuống trang phía sau.
@@ -1290,6 +1297,92 @@ file, công thức ra số), Mở file / Mở thư mục.
 
 ---
 
+## P&L
+
+Khung thứ tám, **chỉ trên máy tính**. Tính lời lãi một báo giá: dán Model · SL ·
+Giá đang báo, bấm **Tính** là thấy thành tiền, giá vốn, thành tiền vốn, tổng,
+VAT và profit; bấm **Xuất Excel** ra file **bằng công thức** (mở bằng Excel là tự
+tính). **Không lưu gì** — không database, không lịch sử. Không gửi gì ra ngoài
+máy. Thiết kế: `docs/superpowers/specs/2026-10-24-pl-design.md`.
+
+### Một lần tính
+
+1. Dán vào bảng ba cột **Model · SL · Giá báo**. Copy cả ba cột trong Excel rồi
+   dán vào ô Model dòng 1: điền sang phải theo thứ tự (Model → SL → Giá), ô thừa
+   bỏ; dán một cột vào ô SL hay ô Giá thì chỉ đổi cột đó. Bảng luôn chừa một
+   dòng trống cuối; Enter / ↑ ↓ đi trong cột; × xoá dòng; **Xoá hết** về một
+   dòng trống và bỏ luôn kết quả. Số đọc như khung Đặt hàng (`1,478`,
+   `59.500`, `2.957.000` là số nghìn); giá copy từ ô định dạng tiền (`59,500 ₫`,
+   `59.500 đ`, `59500 VND`) đọc được. Ô số không phải số dương tô đỏ ngay.
+2. **Tính**. Mã khớp Master như Đặt hàng (hoa/thường, khoảng trắng, dấu; chỉ SKU
+   đang có). Mã trùng **không gộp**: mỗi dòng nhập là một dòng kết quả, đúng thứ
+   tự. Cột Model là chữ bạn nhập; khớp mã viết khác thì hiện `→ mã Master`.
+
+| Dòng | Hiện | Vào tổng |
+|---|---|---|
+| Có Model khớp, có giá vốn, có giá báo (SL trống → **1**) | Thành tiền = Giá × SL, Giá vốn, Thành tiền vốn = Giá vốn × SL | **có** |
+| Mã không có trong Master | "Không có trong Master" | không |
+| Khớp mà Master chưa có Giá vốn | "Chưa có giá vốn" | không |
+| Có SL, thiếu giá | "Chưa có giá báo" | không |
+| SL / giá không đọc được, ≤ 0 (cả dòng tiêu đề `Model · SL · Giá` lỡ dán vào) | "SL không hợp lệ" / "Giá báo không hợp lệ" | không |
+| Có SL/giá mà thiếu Model | "Thiếu Model" | không |
+
+Chỉ dòng **tính được** vào **mọi** tổng (thành tiền, vốn, VAT, profit) — cộng
+doanh thu mà không cộng vốn tương ứng là profit sai. Dưới bảng ghi "n dòng chưa
+tính". Dòng giá báo thấp hơn giá vốn **tô đỏ** (lỗ).
+
+Cuối bảng: **Tổng (chưa VAT)** → **VAT 8%** → **Tổng gồm VAT**, cho cả cột thành
+tiền và cột vốn; rồi **Profit (chưa VAT)** = Tổng thành tiền − Tổng thành tiền
+vốn, và % profit = Profit / Tổng thành tiền. Profit tính **trước VAT** (VAT thu
+của khách rồi nộp lại, không phải lời).
+
+**Giá vốn** là cột "Giá vốn (VND) (Giá cost + chi phí bán hàng)" của Master =
+giá NK + chi phí vận chuyển, lương sale, marketing, khác. Vì vậy profit ở đây là
+**lời sau chi phí bán hàng**, thấp hơn lãi gộp tính trên giá NK như các file P&L
+làm tay.
+
+Sửa bất kỳ ô nào sau khi Tính: bảng kết quả mờ đi, ghi "Đã sửa — bấm Tính lại",
+**Xuất Excel** khoá tới khi Tính lại — file xuất luôn khớp bảng đang thấy. Clone
+xong (nút Clone thanh trên) thì khung tự tính lại cùng danh sách.
+
+### Xuất
+
+**Xuất Excel** cần ít nhất một dòng tính được. Server **tính lại từ dữ liệu
+nhập** (giá vốn lấy từ DB lúc xuất, không lấy số trên màn hình), ghi
+`outputs/PL_YYMMDD.xlsx` (trùng tên thêm `-2`, `-3`), rồi hiện tên file + **Mở
+file** / **Mở thư mục**.
+
+File một sheet "P&L": tiêu đề, ngày, bảng từ hàng 4.
+
+| Cột | Dòng tính được | Dòng chưa tính |
+|---|---|---|
+| A STT · B Model (chữ bạn nhập) · C SL · D Giá đang báo | số / chữ | như có |
+| E Thành tiền | `=C*D` | trống |
+| F Giá vốn (VND) | **số** từ DB | trống |
+| G Thành tiền vốn | `=C*F` | trống |
+| H Ghi chú | trống | lý do chưa tính |
+
+Khối tổng dưới bảng: `=SUM(E…)` / `=SUM(G…)`; **thuế suất nằm ở một ô riêng**
+(8%), VAT = Tổng × ô đó — đổi sang 10% chỉ sửa một ô; Tổng gồm VAT; Profit
+`=Tổng E − Tổng G`; % profit `=IFERROR(Profit/Tổng E,0)`. Ô tiền của dòng chưa
+tính để trống nên `SUM` tự bỏ qua. Định dạng `#,##0`, `0.0%`; dòng `D < F` tô
+đỏ bằng định dạng có điều kiện; cố định dòng tiêu đề. Chữ mở đầu "=" giữ là chữ.
+
+File có giá vốn — **chỉ dùng nội bộ**, không gửi khách.
+
+### Thử trên dữ liệu thật
+
+**24/10/2026**, trên Master mockup: tính + xuất qua Chromium (nền sáng / tối,
+khung thường + bung), file xuất mở bằng LibreOffice → công thức ra đúng số của
+khung; đổi ô thuế suất 8% → 10% thì VAT đổi theo, profit giữ nguyên.
+
+Còn phải thử tay trên Windows: dán lại 5 mã của `Data/Product Master/Báo giá/P&L
+KhachB-2026.09.15.xlsx` (SL + đơn giá bán) → mọi dòng tính được, tổng thành tiền
+khớp cột E của file KhachB (vốn khác vì KhachB dùng giá NK); mở file xuất bằng Excel
+(không báo sửa chữa file), Mở file / Mở thư mục.
+
+---
+
 ## Phím tắt
 
 | Phím | Việc |
@@ -1546,7 +1639,7 @@ và sẽ coi toàn bộ danh mục là mới toanh. Dừng lại và hỏi là h
 | Lần xuất phiếu đặt hàng, dòng từng lần (khung Đặt hàng) | `data/dat_hang.db` — **không dựng lại được** |
 | Nhật ký khi clone bằng script | `data/clone.log` |
 | Bản sao lưu trước mỗi lần nâng cấp DB | `data/productplanner-v<phiên bản cũ>.bak` |
-| File đã xuất | `outputs/ketqua-YYMMDD.xlsx`, `outputs/BOM_<tên>_YYMMDD.xlsx`, `outputs/DNMH_TrinhChieu_YYMMDD.xlsx`, `outputs/DNMH_TrinhKy_YYMMDD.xlsx`, `outputs/check_ERP_YYMMDD.xlsx` |
+| File đã xuất | `outputs/ketqua-YYMMDD.xlsx`, `outputs/BOM_<tên>_YYMMDD.xlsx`, `outputs/DNMH_TrinhChieu_YYMMDD.xlsx`, `outputs/DNMH_TrinhKy_YYMMDD.xlsx`, `outputs/check_ERP_YYMMDD.xlsx`, `outputs/PL_YYMMDD.xlsx` |
 
 **Sao lưu:** **thoát hẳn tool** (khay → Thoát hẳn) rồi copy `data/productplanner.db`
 đi chỗ khác. DB chạy ở chế độ WAL: lúc tool đang mở, phần ghi gần nhất còn nằm
@@ -1735,7 +1828,7 @@ Muốn chạy giao diện bằng `npm run dev` thì dựng riêng API: `python -
 
 ## Chạy kiểm thử
 
-**811 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, khung BOM, khung Đặt hàng, và quét mã nguồn (test BOM trên dữ liệu thật ngoài git tự bỏ qua khi máy không có dữ liệu đó):
+**835 test Python** — logic clone, tra cứu, API, cửa sổ/khay/setting, khung BOM, khung Đặt hàng, khung P&L, và quét mã nguồn (test BOM trên dữ liệu thật ngoài git tự bỏ qua khi máy không có dữ liệu đó):
 
 ```
 python -m unittest discover -s tests
@@ -1758,7 +1851,7 @@ python -m unittest discover -s tests
 | `test_mau_sac.py` | 18 | Tương phản WCAG AA hai bản nền, ΔE màu hãng, nền sáng mặc định, nút chính giữ màu khi rê chuột và khi tắt hiệu ứng trong suốt |
 | `test_sap_xep.py` | 14 | Sắp xếp có hướng, ô trống xuống cuối, chống injection |
 | `test_xuat_file.py` | 45 | Kiểu ô, trống vs `N/A`, chống ghi đè, cột dựng theo lựa chọn, Model luôn đứng đầu, giữ thứ tự dán |
-| `test_api.py` | 30 | Định tuyến JSON, quét mã nguồn bảo vệ file `.xlsx`, chín route `todo_*` qua API (vòng đời một việc, lỗi 400, chưa nối `todo.db`, `import_note` trả đúng một lần), `overview.todo` và tóm tắt việc lỗi không làm hỏng Tổng quan |
+| `test_api.py` | 30 | Định tuyến JSON, quét mã nguồn bảo vệ file `.xlsx` (chỉ `export.py` và `pl.py` được ghi workbook, `pl.py` chỉ ghi vào `outputs/`), chín route `todo_*` qua API (vòng đời một việc, lỗi 400, chưa nối `todo.db`, `import_note` trả đúng một lần), `overview.todo` và tóm tắt việc lỗi không làm hỏng Tổng quan |
 | `test_search.py` | 17 | Tìm kiếm, lọc, dấu câu tách token, SKU đã rời bị loại |
 | `test_phuc_vu_build.py` | 14 | Kiểu MIME, SPA fallback, hàng rào thư mục, cache |
 | `test_server.py` | 35 | Phục vụ file tĩnh, gọi API đa luồng, chặn đường dẫn lạ, lệnh Tailscale chỉ tại máy, chỉ trả lời chính app (Host / Content-Type / Origin — CSRF, DNS rebinding), đổi nguồn / Xuất / Mở thư mục chỉ tại máy, `clone_now` bỏ qua đường dẫn gửi kèm, nối `todo.db` cạnh DB chính (test không đọc `TodoList.txt` thật), nhập `TodoList.txt` đúng một lần ở cấu hình mặc định, `todo.db` hỏng vẫn chạy, cổng bận thì không nối và không nhập |
@@ -1783,8 +1876,11 @@ python -m unittest discover -s tests
 | `test_dat_hang_xuat.py` | 8 | Mẫu sạch (không liên kết ngoài), tên file + `-2`, TRÌNH CHIẾU 3 / 65 / 120 dòng (công thức, tiêu đề tháng, khối phê duyệt, định dạng có điều kiện), TRÌNH KÝ 30 dòng, check_ERP, chữ mở đầu "=" giữ là chữ |
 | `test_dat_hang_api.py` | 16 | Review (đèn, lỗi nhập, tháng plan sai, kho hỏng), Xuất lấy số từ DB dù client gửi số khác, tick dòng Đủ, chặn SL ≤ 0 / không có gì để xuất, lịch sử, xoá lịch sử từng lần / tất cả (file Excel giữ), setting người đề nghị ≤ 60 ký tự, năm route 403 qua Tailscale |
 | `test_bom_review.py` | 18 | Các lỗi bắt được ở lần review cuối: số cực ghi "3 pha"/"4 poles", thiếu cực/dòng/tiếp điểm không được `chac`, thiết bị viết hoa không SL không thành dòng nhóm, bài học sai kiểu hoặc regex lặp lồng bị loại và không làm hỏng cả BOM, ghi nhớ theo mã gốc lệch thông số → `kiem`, Claude đổi loại khi script không có mã, điểm theo đúng spec |
+| `test_pl.py` | 12 | Tính P&L trên Master mockup: thành tiền / vốn / tổng / VAT / profit / %, SL trống = 1, có SL thiếu giá, mã không có / chưa có giá vốn không vào tổng nào, dòng tiêu đề Excel lỡ dán, giá định dạng tiền (`₫`, `đ`, `VND`), khớp không phân biệt hoa/khoảng trắng, mã trùng giữ hai dòng, số âm / 0, dòng lỗ, thiếu Model, mã đã rời Master |
+| `test_pl_xuat.py` | 5 | `PL_YYMMDD.xlsx`: tên + `-2`, công thức từng cột và khối tổng trỏ đúng ô thuế suất, dòng chưa tính để trống, định dạng có điều kiện, chữ "=" giữ là chữ, lưu lỗi không để file dở, LibreOffice tính ra đúng số |
+| `test_pl_api.py` | 7 | `pl_tinh` / `pl_xuat` / `pl_mo`: tổng, dòng sai kiểu → 400, Xuất lấy giá vốn từ DB dù client gửi số khác, không có dòng tính được → 400, tên file lạ, ba route 403 qua Tailscale |
 
-**406 test giao diện** chạy trên DOM giả lập (trong đó 39 test khung BOM, `bom.test.tsx`; 24 test khung Đặt hàng, `dat-hang.test.tsx`):
+**421 test giao diện** chạy trên DOM giả lập (trong đó 39 test khung BOM, `bom.test.tsx`; 24 test khung Đặt hàng, `dat-hang.test.tsx`; 7 test khung P&L, `pl.test.tsx`; 8 test bảng nhập dùng chung, `bang-nhap.test.tsx`):
 
 ```
 cd frontend && npm install && npm test
@@ -1859,8 +1955,9 @@ productplanner/
 │   ├── todo.py            ← khung Việc: todo.db, nhóm nhắc, nhật ký, nhập TodoList.txt
 │   ├── bom/               ← khung BOM: khớp mã, gọi Claude, bài học, Excel (xem Sơ đồ module)
 │   ├── dat_hang/          ← khung Đặt hàng: review theo sale plan, ghi phiếu từ mẫu (mau/)
+│   ├── pl.py              ← khung P&L: tính lời lãi một báo giá, ghi PL_YYMMDD.xlsx bằng công thức
 │   ├── export.py          ← dựng bảng và ghi .xlsx vào outputs/
-│   ├── api.py             ← bảng ROUTES: 50 endpoint JSON (+ 2 endpoint vòng đời ở server.py)
+│   ├── api.py             ← bảng ROUTES: 53 endpoint JSON (+ 2 endpoint vòng đời ở server.py)
 │   ├── ui_settings.py     ← setting ui.*
 │   ├── desktop.py         ← điểm vào: cửa sổ, một app, thu về khay
 │   ├── tray.py            ← icon khay hệ thống (pystray)
@@ -1874,18 +1971,18 @@ productplanner/
 │   └── src/
 │       ├── app/           ← shell, state toàn cục
 │       ├── cockpit/       ← trống xoay, CSS 3D thuần
-│       ├── components/    ← danh sách, toast, nền, error boundary
-│       ├── features/      ← overview · issues · search · history · stock · todo · bom · dathang
+│       ├── components/    ← danh sách, toast, nền, error boundary, bảng nhập dùng chung
+│       ├── features/      ← overview · issues · search · history · stock · todo · bom · dathang · pl
 │       ├── services/      ← api · types · storage · format · brands (màu hãng) · clipboard · runStatus · useNarrow · useBackClose
 │       ├── styles/        ← tokens (hai nền) · global · fonts
-│       └── test/          ← 406 test Vitest
+│       └── test/          ← 421 test Vitest
 ├── web/                   ← BẢN BUILD, server phục vụ thư mục này
 ├── data/                  ← productplanner.db, todo.db + bom.db + dat_hang.db (SAO LƯU RIÊNG) và nhật ký (git bỏ qua)
 ├── outputs/               ← file .xlsx đã xuất (git bỏ qua)
 ├── docs/
 │   ├── bugs/              ← lỗi đã gặp: nguyên nhân gốc, cách sửa, bài học
 │   └── superpowers/       ← specs/ (thiết kế) · plans/ (kế hoạch triển khai)
-└── tests/                 ← 811 test Python (BOM: danh mục mockup trong fixtures/bom/)
+└── tests/                 ← 835 test Python (BOM: danh mục mockup trong fixtures/bom/)
 ```
 
 Hai thư mục dễ nhầm: **`frontend/`** là nguồn bạn sửa, **`web/`** là bản build
