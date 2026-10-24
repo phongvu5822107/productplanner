@@ -19,9 +19,9 @@ APP_DIR = ROOT / "app"
 # Đúng một module được phép mở file .xlsx, và chỉ ở chế độ chỉ đọc.
 ALLOWED_READERS = {"clone.py"}
 
-#: Module được phép GHI một workbook. Chỉ export.py, và chỉ ra file mới trong
-#: outputs/ — ba bài trong TestBaoVeFileGoc chốt điều kiện đó.
-ALLOWED_WRITERS = {"export.py"}
+#: Module được phép GHI một workbook: export.py và pl.py (khung P&L), chỉ ra
+#: file mới trong outputs/ — ba bài trong TestBaoVeFileGoc chốt điều kiện đó.
+ALLOWED_WRITERS = {"export.py", "pl.py"}
 
 #: Script làm sạch mẫu phiếu của khung Đặt hàng: mở mẫu của phòng ban (không
 #: read_only — phải sửa trong bộ nhớ rồi lưu bản SẠCH) và chỉ ghi vào
@@ -362,6 +362,11 @@ class TestBaoVeFileGoc(unittest.TestCase):
             if "wb.save" in dong:
                 self.assertIn("duong_dan", dong,
                               "wb.save phải ghi vào đường dẫn dựng từ OUT_DIR")
+        # pl.py dựng tên bằng export._ten_trong và ghi thẳng vào export.OUT_DIR.
+        text = (APP_DIR / "pl.py").read_text(encoding="utf-8")
+        luu = [d for d in text.splitlines() if "wb.save" in d]
+        self.assertEqual(len(luu), 1)
+        self.assertIn("wb.save(export.OUT_DIR / ten)", luu[0])
 
 
 if __name__ == "__main__":
