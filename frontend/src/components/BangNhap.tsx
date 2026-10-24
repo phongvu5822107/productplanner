@@ -15,6 +15,9 @@ import './bangnhap.css'
 export interface CotNhap {
   key: string
   nhan: string
+  /** Tên ô cho screen reader (`${aria} dòng n`); mặc định `nhan`. Đặt riêng khi
+   *  hai bảng cùng nằm trên trống có cột trùng tên (Model, SL). */
+  aria?: string
   /** Căn phải, chữ mono, tô đỏ khi không phải số dương. */
   so?: boolean
   /** Chữ mờ trong ô khi bảng còn trống. */
@@ -131,7 +134,7 @@ export function BangNhap({ cots, rows, onChange, nhanBang, ghep, huongDan, onXoa
                 const sai = !!c.so && v.trim() !== '' && !(c.hopLe ?? slHopLe)(v)
                 return (
                   <input key={c.key} className={`bn__o${c.so ? ' bn__o--so mono' : ''}${sai ? ' is-bad' : ''}`}
-                         aria-label={`${c.nhan} dòng ${i + 1}`} aria-invalid={sai || undefined}
+                         aria-label={`${c.aria ?? c.nhan} dòng ${i + 1}`} aria-invalid={sai || undefined}
                          inputMode={c.so ? 'decimal' : undefined} value={v} data-dong={i} data-cot={c.key}
                          placeholder={i === 0 && cuoi ? c.goiY : undefined}
                          onChange={(e) => sua(i, c.key, e.target.value)} onPaste={(e) => dan(e, i, c.key)}

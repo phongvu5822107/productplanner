@@ -7,7 +7,7 @@
 import { vi } from 'vitest'
 import * as fx from './fixtures'
 import type {
-  BomCheck, BomLesson, BomRun, BomStatus, DhLan, DhReview,
+  BomCheck, BomLesson, BomRun, BomStatus, DhLan, DhReview, PlDong, PlDongVao, PlKetQua,
   Product, SortDir, StockChange, StockItem, Task, TaskGroup, TaskInput, TaskLog, TodoSummary,
 } from '@/services/types'
 
@@ -40,6 +40,35 @@ export interface FakeServer {
   bom: { check: BomCheck; status: BomStatus; lessons: BomLesson[]; history: BomRun[] }
   /** Khung Đặt hàng giả. `review` dựng kết quả từ payload (mặc định: `fx.dhReview`). */
   dh: { lichSu: DhLan[]; review: (p: Record<string, unknown>) => DhReview }
+}
+
+/** Master giả của khung P&L: mã chuẩn hoá → (model, giá vốn). */
+const PL_MASTER: Record<string, { model: string; von: number }> = {
+  'TGB1N-632PC63': { model: 'TGB1N-63 2P C63', von: 59600 },
+}
+
+/** Tính P&L giả — đủ để kiểm khung: khớp mã, SL trống = 1, tổng chỉ dòng tính được. */
+function plTinh(p: Record<string, unknown>): PlKetQua {
+  const so = (s: string) => (s.trim() === '' ? null : Number(s.replace(/[.,]/g, '')) || null)
+  const dong: PlDong[] = (p.dong as PlDongVao[]).map((d, i) => {
+    const m = PL_MASTER[d.ma.replace(/\s+/g, '').toUpperCase()]
+    const sl = so(d.sl) ?? 1
+    const gia = so(d.gia)
+    const x: PlDong = { stt: i + 1, ma: d.ma, model: m?.model ?? null, hang: m ? 'Tengen' : null, sl, gia,
+                        thanh_tien: null, gia_von: null, thanh_tien_von: null, trang_thai: 'tinh',
+                        ghi_chu: null, lo: false }
+    if (!m) return { ...x, trang_thai: 'khong_master', ghi_chu: 'Không có trong Master' }
+    if (gia === null) return { ...x, trang_thai: 'chua_gia', ghi_chu: 'Chưa có giá báo' }
+    return { ...x, thanh_tien: gia * sl, gia_von: m.von, thanh_tien_von: m.von * sl, lo: gia < m.von }
+  })
+  const ok = dong.filter((x) => x.trang_thai === 'tinh')
+  const ban = ok.reduce((a, x) => a + x.thanh_tien!, 0)
+  const von = ok.reduce((a, x) => a + x.thanh_tien_von!, 0)
+  return {
+    dong, chua_tinh: dong.length - ok.length, vat: 0.08,
+    tong: { ban, von, vat_ban: ban * 0.08, vat_von: von * 0.08, ban_gom_vat: ban * 1.08,
+            von_gom_vat: von * 1.08, profit: ban - von, pct: ban ? (ban - von) / ban : 0 },
+  }
 }
 
 export function installServer(): FakeServer {
@@ -402,6 +431,10 @@ export function installServer(): FakeServer {
       dh.lichSu = p.tat_ca ? [] : dh.lichSu.filter((l) => l.id !== p.id)
       return { ok: true, xoa: truoc - dh.lichSu.length }
     },
+    pl_tinh: (p) => plTinh(p),
+    pl_xuat: (p) => (plTinh(p).dong.some((x) => x.trang_thai === 'tinh')
+      ? { file: 'PL_261024.xlsx' } : { error: 'Không có dòng nào tính được để xuất' }),
+    pl_mo: () => ({ ok: true }),
   }
 
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {

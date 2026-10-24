@@ -19,6 +19,7 @@ import { StockPanel, type StockPreset } from '@/features/stock/StockPanel'
 import { TodoPanel, type TodoPreset } from '@/features/todo/TodoPanel'
 import { BomPanel } from '@/features/bom/BomPanel'
 import { DatHangPanel } from '@/features/dathang/DatHangPanel'
+import { PlPanel } from '@/features/pl/PlPanel'
 import { useNarrow } from '@/services/useNarrow'
 import type { SearchFilters, TaskSku } from '@/services/types'
 import { useSearch } from '@/features/search/useSearch'
@@ -57,12 +58,12 @@ function Cockpit() {
 
   const spin = useCallback((id: FaceId) => setAt(id), [])
 
-  // Khung BOM và Đặt hàng chỉ có trên máy tính (gọi Claude bằng gói của chủ máy,
-  // ghi file vào outputs/ của máy). Đang ở một trong hai mà cửa sổ hẹp lại thì
-  // về mặt đầu.
+  // Khung BOM, Đặt hàng và P&L chỉ có trên máy tính (gọi Claude bằng gói của chủ
+  // máy, ghi file vào outputs/ của máy). Đang ở một trong ba mà cửa sổ hẹp lại
+  // thì về mặt đầu.
   const narrow = useNarrow()
   useEffect(() => {
-    if (narrow && (at === 'bom' || at === 'dathang')) setAt('overview')
+    if (narrow && (at === 'bom' || at === 'dathang' || at === 'pl')) setAt('overview')
   }, [narrow, at])
 
   // Bấm một dòng biểu đồ Trạng thái: xoay sang Tồn kho và giao cho nó bộ
@@ -155,6 +156,7 @@ function Cockpit() {
     ...(narrow ? [] : [
       { id: 'bom', label: 'BOM', node: <BomPanel active={at === 'bom'} /> },
       { id: 'dathang', label: 'Đặt hàng', node: <DatHangPanel active={at === 'dathang'} /> },
+      { id: 'pl', label: 'P&L', node: <PlPanel active={at === 'pl'} /> },
     ]),
   ]
 

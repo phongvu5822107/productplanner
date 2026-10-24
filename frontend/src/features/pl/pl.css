@@ -1,0 +1,45 @@
+/* Khung P&L. Chỉ dùng token có trong styles/tokens.css. Bảng nhập: components/bangnhap.css. */
+
+.pl__bd { display: flex; flex-direction: column; gap: 10px; }
+/* Không co con nào: .panel__bd cao cố định và tự cuộn dọc (như khung Đặt hàng). */
+.pl__bd > * { flex: none; }
+.pl__vao { display: flex; flex-direction: column; gap: 8px; }
+.pl__row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pl__go { margin-left: auto; }
+.pl__btn { height: 27px; padding: 0 10px; font-size: 11.5px; }
+.pl__nho { font-size: 11px; color: var(--tx-3); }
+
+.pl__loi {
+  margin: 0; padding: 8px 10px; font-size: 12px; border-radius: var(--r); overflow-wrap: anywhere;
+  color: var(--err); background: var(--err-s);
+}
+
+.pl__kq { display: flex; flex-direction: column; gap: 8px; }
+/* Đã sửa ô nhập sau khi Tính: số cũ mờ đi tới khi Tính lại. */
+.pl__kq.is-cu .pl__wrap { opacity: .45; }
+.pl__cu { margin: 0; font-size: 12px; color: var(--warn); }
+
+.pl__wrap { overflow-x: auto; }
+.pl__t { width: 100%; font-size: 12px; border-collapse: collapse; }
+.pl__t thead th {
+  text-align: left; font-weight: 500; color: var(--tx-3); padding: 4px 6px; white-space: nowrap;
+  border-bottom: 1px solid var(--line); background: var(--float-bg);
+}
+.pl__t td { padding: 5px 6px; vertical-align: middle; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.pl__t .n { text-align: right; }
+.pl__t thead th.n { text-align: right; }
+.pl__ma { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; white-space: normal; }
+.pl__mm { color: var(--tx-2); }
+/* Dòng lỗ: giá đang báo thấp hơn giá vốn. */
+.pl__r.is-lo td { color: var(--err); background: var(--err-s); }
+.pl__r.is-chua td { color: var(--tx-3); }
+.pl__gc { font-style: italic; }
+.pl__t tfoot th { text-align: right; font-weight: 600; padding: 5px 6px; white-space: nowrap; }
+.pl__t tfoot td { font-weight: 600; border-bottom: 0; }
+.pl__profit th, .pl__profit td { border-top: 1px solid var(--line); color: var(--tx); }
+
+.pl__file {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; font-size: 12px;
+  background: var(--float-bg); border: 1px solid var(--float-line);
+  border-radius: var(--r-lg); box-shadow: var(--float-shadow);
+}

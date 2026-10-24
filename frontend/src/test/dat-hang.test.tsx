@@ -51,11 +51,11 @@ const giaTri = (cot: 'Model' | 'SL') =>
 const dong = (ma: string) => screen.getByRole('row', { name: new RegExp(ma.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })
 
 describe('Đặt hàng: chỉ trên máy tính', () => {
-  it('mặt "Đặt hàng" đứng sau BOM; màn hẹp thì không có', async () => {
+  it('mặt "Đặt hàng" đứng sau BOM, trước P&L; màn hẹp thì không có', async () => {
     render(<App />)
     const nav = await screen.findByRole('navigation', { name: 'Chuyển khung' })
     const ten = () => within(nav).getAllByRole('button').map((b) => b.textContent?.replace(/\d+$/, ''))
-    expect(ten()).toEqual(['Tổng quan', 'Kết quả', 'Lịch sử', 'Tồn kho', 'Việc', 'BOM', 'Đặt hàng'])
+    expect(ten()).toEqual(['Tổng quan', 'Kết quả', 'Lịch sử', 'Tồn kho', 'Việc', 'BOM', 'Đặt hàng', 'P&L'])
     act(() => setNarrow(true))
     expect(ten()).not.toContain('Đặt hàng')
   })
