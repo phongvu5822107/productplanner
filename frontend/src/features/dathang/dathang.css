@@ -8,35 +8,7 @@
 .dh__nho { font-size: 11px; color: var(--tx-3); }
 
 .dh__vao { display: flex; flex-direction: column; gap: 8px; }
-/* Bảng nhập Model · SL (NhapMa.tsx): cao tối đa ~12 dòng rồi cuộn trong
-   bảng, để bảng kết quả review vẫn nằm ngay bên dưới. */
-.dh__nhap { display: flex; flex-direction: column; gap: 6px; }
-.dh__bang {
-  display: flex; flex-direction: column; max-height: 340px; overflow-y: auto;
-  border: 1px solid var(--line); border-radius: var(--r); background: var(--raise);
-}
-.dh__bh, .dh__bd2 {
-  display: grid; grid-template-columns: 34px minmax(0, 1fr) 120px 30px; align-items: center;
-}
-.dh__bh {
-  position: sticky; top: 0; z-index: 1; padding: 4px 0;
-  font-size: 11px; color: var(--tx-3); background: var(--float-bg); border-bottom: 1px solid var(--line);
-}
-.dh__bh .n, .dh__bd2 .n { text-align: right; padding-right: 8px; }
-.dh__bh span:nth-child(2), .dh__bh span:nth-child(3) { padding-left: 8px; }
-.dh__bd2 + .dh__bd2 { border-top: 1px solid var(--line); }
-.dh__o {
-  height: 26px; min-width: 0; padding: 0 8px; border: 1px solid transparent; border-radius: 4px;
-  background: transparent; color: var(--tx); font-size: 12px; font-family: var(--mono);
-}
-.dh__o:focus { outline: none; border-color: var(--sakura); background: var(--raise-2); }
-.dh__o--sl { text-align: right; }
-.dh__o.is-bad { border-color: var(--err); background: var(--err-s); }
-.dh__x {
-  width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; justify-self: center;
-  background: none; color: var(--tx-3); font: inherit; font-size: 14px; line-height: 1; cursor: pointer;
-}
-.dh__x:hover { color: var(--err); background: var(--err-s); }
+/* Bảng nhập Model · SL: components/BangNhap.tsx + bangnhap.css. */
 .dh__row { display: flex; align-items: center; gap: 10px; }
 .dh__nguoi:focus, .dh__so:focus, .dh__lydo:focus { outline: none; border-color: var(--sakura); }
 .dh__opt { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
