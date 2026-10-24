@@ -102,3 +102,6 @@ STOCK_HEADERS = [(69, "Miền bắc"), (70, "Miền Nam"), (71, "Tổng")]
 # Cột "Giá NK (VND)" cho test giá trị tồn kho. Chỉ số 31 còn trống trong
 # BASIC_HEADERS; `columns.py` dò cột theo TÊN nên chỉ số nào cũng được.
 PRICE_NK_HEADERS = [(31, "Giá NK (VND)")]
+
+# Cột "Giá vốn (VND)" cho khung P&L. Chỉ số 32 còn trống trong BASIC_HEADERS.
+COST_HEADERS = [(32, "Giá vốn (VND) (Giá cost + chi phí bán hàng)")]
