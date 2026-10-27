@@ -81,6 +81,17 @@
   padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--line);
   font-size: 10px; letter-spacing: .13em; text-transform: uppercase; color: var(--tx-3);
 }
+/* Tiêu đề nhóm thu gọn được (Giá nhập): cùng kiểu chữ với .card__gt, cả dòng
+   là nút bấm; mũi tên quay khi mở. */
+.card__gt--btn {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+  padding: 0 0 8px; font-family: inherit; text-align: left; cursor: pointer;
+}
+.card__gt--btn:hover { color: var(--tx); }
+.card__gt--btn[aria-expanded='false'] { margin-bottom: 4px; }
+.card__gt--btn svg { margin-left: auto; transition: transform .2s var(--ease); }
+.card__gt--btn[aria-expanded='true'] svg { transform: rotate(180deg); }
 .kv {
   display: grid; grid-template-columns: minmax(110px, 44%) 1fr; gap: 11px;
   padding: 4px 0; font-size: 12px;

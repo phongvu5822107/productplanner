@@ -101,6 +101,8 @@ describe('Card: copy nhanh từng mục', () => {
   it('mỗi dòng trường có nút copy; số lẻ copy dạng 88.2; bấm xong hiện đã copy', async () => {
     const { user, card, write } = await mo()
     await user.click(within(card).getByRole('button', { name: /Mở rộng/ }))
+    // FOB và Giá vốn nằm trong nhóm Giá nhập — mặc định thu gọn.
+    await user.click(within(card).getByRole('button', { name: /Giá nhập/ }))
     const nut = within(card).getByRole('button', { name: 'Copy FOB' })
     await user.click(nut)
     expect(write).toHaveBeenLastCalledWith('88.2')

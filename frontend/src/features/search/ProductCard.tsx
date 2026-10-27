@@ -4,6 +4,10 @@
  *  lại thu gọn sau mũi tên ở góc phải phía dưới. Lý do: phần lớn SKU chỉ có dữ
  *  liệu ở khoảng một phần ba trong số 47 trường, mở hết ra là một trang toàn
  *  chữ "chưa có".
+ *
+ *  Trong phần mở rộng, nhóm trong `NHOM_THU_GON` (Giá nhập: FOB, chi phí nhập,
+ *  giá NK, các % chi phí, giá vốn — dài và ít khi cần) cũng thu gọn sẵn sau
+ *  tiêu đề bấm được. Mở card khác là thu gọn lại.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CaretDown, Plus, X } from '@phosphor-icons/react'
@@ -22,6 +26,8 @@ import { CopyBtn } from '@/components/CopyBtn'
 import './card.css'
 
 const HIDDEN_IN_HEAD = new Set(['brand', 'series', 'model', 'product_name', 'list_price'])
+/** Nhóm thu gọn sẵn trong phần mở rộng (tên nhóm như app/columns.py GROUPS). */
+const NHOM_THU_GON = new Set(['Giá nhập'])
 
 /** Một cặp cũ→mới trong khối "Lịch sử tồn kho". Cặp không đổi in mờ để mắt
  *  chỉ dừng lại ở những cặp thật sự thay đổi. */
@@ -51,6 +57,8 @@ export function ProductCard({ meta, skuId, onClose, onOpenSku, onAddTodo }: {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
+  /** Nhóm thu-gọn-sẵn mà người dùng đã bấm mở, trong card đang xem. */
+  const [moNhom, setMoNhom] = useState<Set<string>>(() => new Set())
   const [viec, setViec] = useState<Task[]>([])
   const [sheetId, setSheetId] = useState<number | null>(null)
   const seqViec = useRef(0)
@@ -60,7 +68,7 @@ export function ProductCard({ meta, skuId, onClose, onOpenSku, onAddTodo }: {
 
   useEffect(() => {
     let alive = true
-    setLoading(true); setError(null); setOpen(false)
+    setLoading(true); setError(null); setOpen(false); setMoNhom(new Set())
     api.product(skuId)
       .then((r) => {
         if (alive) { setProduct(r.product); setHistory(r.history); setStockHist(r.stock_history ?? []) }
@@ -200,10 +208,24 @@ export function ProductCard({ meta, skuId, onClose, onOpenSku, onAddTodo }: {
             )}
 
             <div className="card__more">
-              {groups.map((g) => (
+              {groups.map((g) => {
+                const thuGon = NHOM_THU_GON.has(g.title)
+                const mo = !thuGon || moNhom.has(g.title)
+                return (
                 <section className="card__grp" key={g.title}>
-                  <p className="card__gt">{g.title}</p>
-                  <dl>
+                  {thuGon ? (
+                    <button type="button" className="card__gt card__gt--btn" aria-expanded={mo}
+                            onClick={() => setMoNhom((s) => {
+                              const n = new Set(s)
+                              if (n.has(g.title)) n.delete(g.title)
+                              else n.add(g.title)
+                              return n
+                            })}>
+                      <span>{g.title}</span>
+                      <CaretDown size={11} weight="bold" aria-hidden="true" />
+                    </button>
+                  ) : <p className="card__gt">{g.title}</p>}
+                  {mo && <dl>
                     {g.rows.map((r) => (
                       <div className="kv" key={r.key}>
                         <dt>{r.label}</dt>
@@ -212,9 +234,10 @@ export function ProductCard({ meta, skuId, onClose, onOpenSku, onAddTodo }: {
                         </dd>
                       </div>
                     ))}
-                  </dl>
+                  </dl>}
                 </section>
-              ))}
+                )
+              })}
 
               <section className={`card__grp ${stockHist.length ? '' : 'card__grp--last'}`}>
                 <p className="card__gt">Lịch sử thay đổi</p>

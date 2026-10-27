@@ -245,15 +245,40 @@ describe('Card chi tiết', () => {
     expect(within(card).getByRole('button', { name: /Thu gọn/ }))
       .toHaveAttribute('aria-expanded', 'true')
     expect(within(card).queryByText(/trường trống đã ẩn|trường có dữ liệu|trường nữa/)).toBeNull()
+    // FOB nằm trong nhóm Giá nhập — mặc định thu gọn.
+    await user.click(within(card).getByRole('button', { name: /Giá nhập/ }))
     expect(within(card).getByText('88.2')).toBeInTheDocument()
   })
 
-  it('mở rộng thì nhóm Giá nhập hiện Hệ số giá list', async () => {
+  it('nhóm Giá nhập mặc định thu gọn; bấm tiêu đề mới hiện Hệ số giá list', async () => {
     const user = await boot()
     const card = await openCard(user)
     await user.click(within(card).getByRole('button', { name: /Mở rộng/ }))
+    const nhom = within(card).getByRole('button', { name: /Giá nhập/ })
+    expect(nhom).toHaveAttribute('aria-expanded', 'false')
+    expect(within(card).queryByText('Hệ số giá list')).toBeNull()
+    expect(within(card).getByText('Giá bán')).toBeInTheDocument()
+    await user.click(nhom)
+    expect(nhom).toHaveAttribute('aria-expanded', 'true')
     expect(within(card).getByText('Hệ số giá list')).toBeInTheDocument()
     expect(within(card).getByText('2.2')).toBeInTheDocument()
+    await user.click(nhom)
+    expect(within(card).queryByText('Hệ số giá list')).toBeNull()
+  })
+
+  it('đóng rồi mở lại card thì nhóm Giá nhập thu gọn lại', async () => {
+    const user = await boot()
+    let card = await openCard(user)
+    await user.click(within(card).getByRole('button', { name: /Mở rộng/ }))
+    await user.click(within(card).getByRole('button', { name: /Giá nhập/ }))
+    expect(within(card).getByText('Hệ số giá list')).toBeInTheDocument()
+    await user.click(within(card).getByRole('button', { name: 'Đóng' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await user.click(await within(panel(/Kết quả/)).findByText('MV520G1-4T0.75B'))
+    card = await screen.findByRole('dialog')
+    await user.click(within(card).getByRole('button', { name: /Mở rộng/ }))
+    expect(within(card).getByRole('button', { name: /Giá nhập/ })).toHaveAttribute('aria-expanded', 'false')
+    expect(within(card).queryByText('Hệ số giá list')).toBeNull()
   })
 
   it('ba đường đóng đều hoạt động', async () => {
