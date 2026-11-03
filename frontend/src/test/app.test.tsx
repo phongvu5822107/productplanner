@@ -1634,6 +1634,22 @@ describe('Công tắc Tailscale', () => {
     expect(copy()).toBeDisabled()
   })
 
+  it('đang chờ: bật hiện "Đang kết nối…", tắt hiện "Ngắt kết nối…"', async () => {
+    srv.slow('tailscale_on', 120)
+    srv.slow('tailscale_off', 120)
+    const user = await boot()
+    await user.click(await screen.findByRole('switch', { name: /Truy cập từ xa/ }))
+    expect(await screen.findByText('Đang kết nối…')).toBeInTheDocument()
+    expect(screen.queryByText('Ngắt kết nối…')).toBeNull()
+    await waitFor(() => expect(sw()).toHaveAttribute('aria-checked', 'true'))
+    await user.click(sw())
+    expect(await screen.findByText('Ngắt kết nối…')).toBeInTheDocument()
+    expect(screen.queryByText('Đang kết nối…')).toBeNull()
+    expect(sw()).toHaveAttribute('title', 'Ngắt kết nối…')
+    await waitFor(() => expect(sw()).toHaveAttribute('aria-checked', 'false'))
+    expect(screen.getByText('Từ xa')).toBeInTheDocument()
+  })
+
   it('xem từ xa (403) thì không có công tắc', async () => {
     srv.fail('tailscale_status', 'Chỉ dùng được trên máy chạy tool.', 403)
     await boot()

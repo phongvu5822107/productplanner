@@ -22,7 +22,8 @@ export function TailscaleSwitch() {
   const { pushToast } = useApp()
   const [hien, setHien] = useState(true)
   const [st, setSt] = useState<TailscaleState>({ on: false, url: null })
-  const [busy, setBusy] = useState(false)
+  /** Đang chờ lệnh bật hay tắt — chữ trên công tắc theo chiều đó. */
+  const [busy, setBusy] = useState<'bat' | 'tat' | null>(null)
   const [popup, setPopup] = useState<{ title: string; text: string } | null>(null)
   // Ref để lần dò (chạy từ interval / sự kiện) đọc giá trị mới nhất.
   const onRef = useRef(false)
@@ -72,8 +73,8 @@ export function TailscaleSwitch() {
     if (busyRef.current) return
     busyRef.current = true
     ++theHe.current
-    setBusy(true)
     const batLen = !st.on
+    setBusy(batLen ? 'bat' : 'tat')
     try {
       if (batLen) dat(await api.tailscaleOn())
       else { await api.tailscaleOff(); dat({ on: false, url: null }) }
@@ -87,7 +88,7 @@ export function TailscaleSwitch() {
       }
     } finally {
       busyRef.current = false
-      setBusy(false)
+      setBusy(null)
     }
   }
 
@@ -103,17 +104,19 @@ export function TailscaleSwitch() {
 
   if (!hien) return null
 
+  const choChu = busy === 'tat' ? 'Ngắt kết nối…' : 'Đang kết nối…'
+
   return (
     <>
       <div className={`tsw ${st.on ? 'is-on' : ''} ${busy ? 'is-busy' : ''}`}>
         <button
           type="button" role="switch" className="tsw__sw"
           aria-checked={st.on} aria-label="Truy cập từ xa (Tailscale)"
-          disabled={busy} onClick={() => void bam()}
-          title={busy ? 'Đang kết nối…' : st.on ? 'Tắt truy cập từ xa' : 'Bật truy cập từ xa qua Tailscale'}
+          disabled={busy !== null} onClick={() => void bam()}
+          title={busy ? choChu : st.on ? 'Tắt truy cập từ xa' : 'Bật truy cập từ xa qua Tailscale'}
         >
           <span className="tsw__track" aria-hidden="true"><span className="tsw__knob" /></span>
-          <span className="tsw__lbl">{busy ? 'Đang kết nối…' : 'Từ xa'}</span>
+          <span className="tsw__lbl">{busy ? choChu : 'Từ xa'}</span>
         </button>
         <button
           type="button" className="tsw__copy"
