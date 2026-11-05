@@ -1,0 +1,10904 @@
+[
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "RCBO 3P+N 63A 30MA 6KA NXBLE 3P+N C63 30MA 6KA",
+"kieu": "search",
+"kq": [
+[
+5,
+9
+],
+[
+5,
+6
+],
+[
+7,
+9
+]
+]
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "MCB 3P 63A 6KA ĐẶC TÍNH D",
+"kieu": "search",
+"kq": [
+[
+4,
+6
+],
+[
+4,
+5
+],
+null
+]
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "APTOMAT KHỐI 3P 100A 25KA",
+"kieu": "search",
+"kq": [
+[
+13,
+15
+],
+[
+13,
+14
+],
+null
+]
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "CB TÉP 1 CỰC 16A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "SHUNT TRIP SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "MCCB 3P 40A NXM-125S/3300 40A",
+"kieu": "search",
+"kq": [
+[
+5,
+7
+],
+[
+5,
+6
+],
+null
+]
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "CẦU DAO CHỐNG GIẬT 2P 40A 30MA",
+"kieu": "search",
+"kq": [
+[
+19,
+21
+],
+[
+19,
+20
+],
+null
+]
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "MCCB 3 PHA 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "MCCB 4 POLES 100A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "MCB 1 POLE 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "CONTACTOR 25A 220V 1NO+1NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "CONTACTOR 3P 25A 220V 2NO+2NC",
+"kieu": "search",
+"kq": [
+[
+10,
+12
+],
+[
+10,
+11
+],
+null
+]
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "BIẾN DÒNG HẠ THẾ 500/5A - ĐO ĐẾM TỔN THẤT",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "TỤ BÙ KHÔ 3P 25KVAR 440V",
+"kieu": "search",
+"kq": [
+[
+10,
+12
+],
+[
+10,
+11
+],
+null
+]
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "BỘ ĐIỀU KHIỂN TỤ BÙ 6 CẤP 380~415VAC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "CHUYỂN MẠCH VOLT 7 VỊ TRÍ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "ĐỒNG HỒ AMPE 0-250A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "MCCB 3P 2,5A 10.5KA",
+"kieu": "search",
+"kq": [
+[
+5,
+7
+],
+[
+5,
+6
+],
+null
+]
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "1/2A 3.5A K5A ,6A /7A 8 A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "C20 C20A D6 B10A BC20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "MCB 3P C 20 TYPE C CURVE D",
+"kieu": "search",
+"kq": [
+[
+4,
+6
+],
+[
+4,
+5
+],
+null
+]
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "100-250",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "12.5 - 25.0",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "MCB 1P+N 20A",
+"kieu": "search",
+"kq": [
+[
+4,
+8
+],
+[
+4,
+5
+],
+[
+6,
+8
+]
+]
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "MCB 1P + N",
+"kieu": "search",
+"kq": [
+[
+4,
+10
+],
+[
+4,
+5
+],
+[
+6,
+10
+]
+]
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "3P+NX",
+"kieu": "search",
+"kq": [
+[
+0,
+2
+],
+[
+0,
+1
+],
+null
+]
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "²3P ٣P 3P²",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "16A 20KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "RCBO\u001c2P",
+"kieu": "search",
+"kq": [
+[
+5,
+7
+],
+[
+5,
+6
+],
+null
+]
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "MCB_3P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA ĐỎ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "MCCB 3P 175A 30KA",
+"kieu": "search",
+"kq": [
+[
+5,
+7
+],
+[
+5,
+6
+],
+null
+]
+},
+{
+"mau": "\\b([1-4])P(\\s*\\+\\s*N)?\\b",
+"co": 0,
+"chu": "10NO 2NC 1 NO",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "RCBO 3P+N 63A 30MA 6KA NXBLE 3P+N C63 30MA 6KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "MCB 3P 63A 6KA ĐẶC TÍNH D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "APTOMAT KHỐI 3P 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "CB TÉP 1 CỰC 16A",
+"kieu": "search",
+"kq": [
+[
+7,
+12
+],
+[
+7,
+8
+],
+[
+12,
+12
+]
+]
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "SHUNT TRIP SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "MCCB 3P 40A NXM-125S/3300 40A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "CẦU DAO CHỐNG GIẬT 2P 40A 30MA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "MCCB 3 PHA 100A 25KA",
+"kieu": "search",
+"kq": [
+[
+5,
+10
+],
+[
+5,
+6
+],
+[
+10,
+10
+]
+]
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "MCCB 4 POLES 100A",
+"kieu": "search",
+"kq": [
+[
+5,
+12
+],
+[
+5,
+6
+],
+[
+12,
+12
+]
+]
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "MCB 1 POLE 20A",
+"kieu": "search",
+"kq": [
+[
+4,
+10
+],
+[
+4,
+5
+],
+[
+10,
+10
+]
+]
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "CONTACTOR 25A 220V 1NO+1NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "CONTACTOR 3P 25A 220V 2NO+2NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "BIẾN DÒNG HẠ THẾ 500/5A - ĐO ĐẾM TỔN THẤT",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "TỤ BÙ KHÔ 3P 25KVAR 440V",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "BỘ ĐIỀU KHIỂN TỤ BÙ 6 CẤP 380~415VAC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "CHUYỂN MẠCH VOLT 7 VỊ TRÍ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "ĐÈN BÁO PHA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "ĐỒNG HỒ AMPE 0-250A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "MCCB 3P 2,5A 10.5KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "1/2A 3.5A K5A ,6A /7A 8 A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "C20 C20A D6 B10A BC20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "MCB 3P C 20 TYPE C CURVE D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "100-250",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "12.5 - 25.0",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "MCB 1P+N 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "MCB 1P + N",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "3P+NX",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "²3P ٣P 3P²",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "16A 20KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "RCBO\u001c2P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "MCB_3P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "ĐÈN BÁO PHA ĐỎ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "MCCB 3P 175A 30KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([1-4])\\s*(?:CỰC|PHA|POLES?)\\b()",
+"co": 0,
+"chu": "10NO 2NC 1 NO",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "RCBO 3P+N 63A 30MA 6KA NXBLE 3P+N C63 30MA 6KA",
+"kieu": "search",
+"kq": [
+[
+19,
+22
+],
+[
+19,
+20
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "MCB 3P 63A 6KA ĐẶC TÍNH D",
+"kieu": "search",
+"kq": [
+[
+11,
+14
+],
+[
+11,
+12
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "APTOMAT KHỐI 3P 100A 25KA",
+"kieu": "search",
+"kq": [
+[
+21,
+25
+],
+[
+21,
+23
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "CB TÉP 1 CỰC 16A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "SHUNT TRIP SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "MCCB 3P 40A NXM-125S/3300 40A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "CẦU DAO CHỐNG GIẬT 2P 40A 30MA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "MCCB 3 PHA 100A 25KA",
+"kieu": "search",
+"kq": [
+[
+16,
+20
+],
+[
+16,
+18
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "MCCB 4 POLES 100A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "MCB 1 POLE 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "CONTACTOR 25A 220V 1NO+1NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "CONTACTOR 3P 25A 220V 2NO+2NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "BIẾN DÒNG HẠ THẾ 500/5A - ĐO ĐẾM TỔN THẤT",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "TỤ BÙ KHÔ 3P 25KVAR 440V",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "BỘ ĐIỀU KHIỂN TỤ BÙ 6 CẤP 380~415VAC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "CHUYỂN MẠCH VOLT 7 VỊ TRÍ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "ĐỒNG HỒ AMPE 0-250A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "MCCB 3P 2,5A 10.5KA",
+"kieu": "search",
+"kq": [
+[
+13,
+19
+],
+[
+13,
+17
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "1/2A 3.5A K5A ,6A /7A 8 A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "C20 C20A D6 B10A BC20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "MCB 3P C 20 TYPE C CURVE D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "100-250",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "12.5 - 25.0",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "MCB 1P+N 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "MCB 1P + N",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "3P+NX",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "²3P ٣P 3P²",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "16A 20KA",
+"kieu": "search",
+"kq": [
+[
+4,
+8
+],
+[
+4,
+6
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "RCBO\u001c2P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "MCB_3P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA ĐỎ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "MCCB 3P 175A 30KA",
+"kieu": "search",
+"kq": [
+[
+13,
+17
+],
+[
+13,
+15
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KA\\b",
+"co": 0,
+"chu": "10NO 2NC 1 NO",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "RCBO 3P+N 63A 30MA 6KA NXBLE 3P+N C63 30MA 6KA",
+"kieu": "search",
+"kq": [
+[
+10,
+13
+],
+[
+10,
+12
+]
+]
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "MCB 3P 63A 6KA ĐẶC TÍNH D",
+"kieu": "search",
+"kq": [
+[
+7,
+10
+],
+[
+7,
+9
+]
+]
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "APTOMAT KHỐI 3P 100A 25KA",
+"kieu": "search",
+"kq": [
+[
+16,
+20
+],
+[
+16,
+19
+]
+]
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "CB TÉP 1 CỰC 16A",
+"kieu": "search",
+"kq": [
+[
+13,
+16
+],
+[
+13,
+15
+]
+]
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "SHUNT TRIP SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "MCCB 3P 40A NXM-125S/3300 40A",
+"kieu": "search",
+"kq": [
+[
+8,
+11
+],
+[
+8,
+10
+]
+]
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "CẦU DAO CHỐNG GIẬT 2P 40A 30MA",
+"kieu": "search",
+"kq": [
+[
+22,
+25
+],
+[
+22,
+24
+]
+]
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "MCCB 3 PHA 100A 25KA",
+"kieu": "search",
+"kq": [
+[
+11,
+15
+],
+[
+11,
+14
+]
+]
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "MCCB 4 POLES 100A",
+"kieu": "search",
+"kq": [
+[
+13,
+17
+],
+[
+13,
+16
+]
+]
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "MCB 1 POLE 20A",
+"kieu": "search",
+"kq": [
+[
+11,
+14
+],
+[
+11,
+13
+]
+]
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "CONTACTOR 25A 220V 1NO+1NC",
+"kieu": "search",
+"kq": [
+[
+10,
+13
+],
+[
+10,
+12
+]
+]
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "CONTACTOR 3P 25A 220V 2NO+2NC",
+"kieu": "search",
+"kq": [
+[
+13,
+16
+],
+[
+13,
+15
+]
+]
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "BIẾN DÒNG HẠ THẾ 500/5A - ĐO ĐẾM TỔN THẤT",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "TỤ BÙ KHÔ 3P 25KVAR 440V",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "BỘ ĐIỀU KHIỂN TỤ BÙ 6 CẤP 380~415VAC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "CHUYỂN MẠCH VOLT 7 VỊ TRÍ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "ĐỒNG HỒ AMPE 0-250A",
+"kieu": "search",
+"kq": [
+[
+15,
+19
+],
+[
+15,
+18
+]
+]
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "MCCB 3P 2,5A 10.5KA",
+"kieu": "search",
+"kq": [
+[
+8,
+12
+],
+[
+8,
+11
+]
+]
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "1/2A 3.5A K5A ,6A /7A 8 A",
+"kieu": "search",
+"kq": [
+[
+5,
+9
+],
+[
+5,
+8
+]
+]
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "C20 C20A D6 B10A BC20",
+"kieu": "search",
+"kq": [
+[
+5,
+8
+],
+[
+5,
+7
+]
+]
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "MCB 3P C 20 TYPE C CURVE D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "100-250",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "12.5 - 25.0",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "MCB 1P+N 20A",
+"kieu": "search",
+"kq": [
+[
+9,
+12
+],
+[
+9,
+11
+]
+]
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "MCB 1P + N",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "3P+NX",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "²3P ٣P 3P²",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "16A 20KA",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+],
+[
+0,
+2
+]
+]
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "RCBO\u001c2P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "MCB_3P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA ĐỎ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "MCCB 3P 175A 30KA",
+"kieu": "search",
+"kq": [
+[
+8,
+12
+],
+[
+8,
+11
+]
+]
+},
+{
+"mau": "(?<![\\dK.,/])(\\d+(?:[.,]\\d+)?)\\s*A\\b",
+"co": 0,
+"chu": "10NO 2NC 1 NO",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "RCBO 3P+N 63A 30MA 6KA NXBLE 3P+N C63 30MA 6KA",
+"kieu": "search",
+"kq": [
+[
+34,
+37
+],
+[
+35,
+37
+]
+]
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "MCB 3P 63A 6KA ĐẶC TÍNH D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "APTOMAT KHỐI 3P 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "CB TÉP 1 CỰC 16A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "SHUNT TRIP SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "MCCB 3P 40A NXM-125S/3300 40A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "CẦU DAO CHỐNG GIẬT 2P 40A 30MA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "MCCB 3 PHA 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "MCCB 4 POLES 100A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "MCB 1 POLE 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "CONTACTOR 25A 220V 1NO+1NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "CONTACTOR 3P 25A 220V 2NO+2NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "BIẾN DÒNG HẠ THẾ 500/5A - ĐO ĐẾM TỔN THẤT",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "TỤ BÙ KHÔ 3P 25KVAR 440V",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "BỘ ĐIỀU KHIỂN TỤ BÙ 6 CẤP 380~415VAC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "CHUYỂN MẠCH VOLT 7 VỊ TRÍ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "ĐỒNG HỒ AMPE 0-250A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "MCCB 3P 2,5A 10.5KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "1/2A 3.5A K5A ,6A /7A 8 A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "C20 C20A D6 B10A BC20",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+],
+[
+1,
+3
+]
+]
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "MCB 3P C 20 TYPE C CURVE D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "100-250",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "12.5 - 25.0",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "MCB 1P+N 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "MCB 1P + N",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "3P+NX",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "²3P ٣P 3P²",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "16A 20KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "RCBO\u001c2P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "MCB_3P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA ĐỎ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "MCCB 3P 175A 30KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b[BCD](\\d+)A?\\b",
+"co": 0,
+"chu": "10NO 2NC 1 NO",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "RCBO 3P+N 63A 30MA 6KA NXBLE 3P+N C63 30MA 6KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "MCB 3P 63A 6KA ĐẶC TÍNH D",
+"kieu": "search",
+"kq": [
+[
+15,
+25
+],
+[
+24,
+25
+]
+]
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "APTOMAT KHỐI 3P 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "CB TÉP 1 CỰC 16A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "SHUNT TRIP SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "MCCB 3P 40A NXM-125S/3300 40A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "CẦU DAO CHỐNG GIẬT 2P 40A 30MA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "MCCB 3 PHA 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "MCCB 4 POLES 100A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "MCB 1 POLE 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "CONTACTOR 25A 220V 1NO+1NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "CONTACTOR 3P 25A 220V 2NO+2NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "BIẾN DÒNG HẠ THẾ 500/5A - ĐO ĐẾM TỔN THẤT",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "TỤ BÙ KHÔ 3P 25KVAR 440V",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "BỘ ĐIỀU KHIỂN TỤ BÙ 6 CẤP 380~415VAC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "CHUYỂN MẠCH VOLT 7 VỊ TRÍ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "ĐỒNG HỒ AMPE 0-250A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "MCCB 3P 2,5A 10.5KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "1/2A 3.5A K5A ,6A /7A 8 A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "C20 C20A D6 B10A BC20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "MCB 3P C 20 TYPE C CURVE D",
+"kieu": "search",
+"kq": [
+[
+12,
+18
+],
+[
+17,
+18
+]
+]
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "100-250",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "12.5 - 25.0",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "MCB 1P+N 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "MCB 1P + N",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "3P+NX",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "²3P ٣P 3P²",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "16A 20KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "RCBO\u001c2P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "MCB_3P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA ĐỎ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "MCCB 3P 175A 30KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?:ĐẶC TÍNH|ĐƯỜNG CONG|CURVE|TYPE)\\s*([BCD])\\b",
+"co": 0,
+"chu": "10NO 2NC 1 NO",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "RCBO 3P+N 63A 30MA 6KA NXBLE 3P+N C63 30MA 6KA",
+"kieu": "search",
+"kq": [
+[
+34,
+37
+],
+[
+34,
+35
+]
+]
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "MCB 3P 63A 6KA ĐẶC TÍNH D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "APTOMAT KHỐI 3P 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "CB TÉP 1 CỰC 16A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "SHUNT TRIP SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "MCCB 3P 40A NXM-125S/3300 40A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "CẦU DAO CHỐNG GIẬT 2P 40A 30MA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "MCCB 3 PHA 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "MCCB 4 POLES 100A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "MCB 1 POLE 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "CONTACTOR 25A 220V 1NO+1NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "CONTACTOR 3P 25A 220V 2NO+2NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "BIẾN DÒNG HẠ THẾ 500/5A - ĐO ĐẾM TỔN THẤT",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "TỤ BÙ KHÔ 3P 25KVAR 440V",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "BỘ ĐIỀU KHIỂN TỤ BÙ 6 CẤP 380~415VAC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "CHUYỂN MẠCH VOLT 7 VỊ TRÍ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "ĐÈN BÁO PHA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "ĐỒNG HỒ AMPE 0-250A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "MCCB 3P 2,5A 10.5KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "1/2A 3.5A K5A ,6A /7A 8 A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "C20 C20A D6 B10A BC20",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "MCB 3P C 20 TYPE C CURVE D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "100-250",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "12.5 - 25.0",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "MCB 1P+N 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "MCB 1P + N",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "3P+NX",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "²3P ٣P 3P²",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "16A 20KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "RCBO\u001c2P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "MCB_3P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "ĐÈN BÁO PHA ĐỎ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "MCCB 3P 175A 30KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b([BCD])\\d+",
+"co": 0,
+"chu": "10NO 2NC 1 NO",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "RCBO 3P+N 63A 30MA 6KA NXBLE 3P+N C63 30MA 6KA",
+"kieu": "search",
+"kq": [
+[
+14,
+18
+],
+[
+14,
+16
+]
+]
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "MCB 3P 63A 6KA ĐẶC TÍNH D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "APTOMAT KHỐI 3P 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "CB TÉP 1 CỰC 16A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "SHUNT TRIP SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "MCCB 3P 40A NXM-125S/3300 40A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "CẦU DAO CHỐNG GIẬT 2P 40A 30MA",
+"kieu": "search",
+"kq": [
+[
+26,
+30
+],
+[
+26,
+28
+]
+]
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "MCCB 3 PHA 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "MCCB 4 POLES 100A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "MCB 1 POLE 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "CONTACTOR 25A 220V 1NO+1NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "CONTACTOR 3P 25A 220V 2NO+2NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "BIẾN DÒNG HẠ THẾ 500/5A - ĐO ĐẾM TỔN THẤT",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "TỤ BÙ KHÔ 3P 25KVAR 440V",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "BỘ ĐIỀU KHIỂN TỤ BÙ 6 CẤP 380~415VAC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "CHUYỂN MẠCH VOLT 7 VỊ TRÍ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "ĐỒNG HỒ AMPE 0-250A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "MCCB 3P 2,5A 10.5KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "1/2A 3.5A K5A ,6A /7A 8 A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "C20 C20A D6 B10A BC20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "MCB 3P C 20 TYPE C CURVE D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "100-250",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "12.5 - 25.0",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "MCB 1P+N 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "MCB 1P + N",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "3P+NX",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "²3P ٣P 3P²",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "16A 20KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "RCBO\u001c2P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "MCB_3P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA ĐỎ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "MCCB 3P 175A 30KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*MA\\b",
+"co": 0,
+"chu": "10NO 2NC 1 NO",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "RCBO 3P+N 63A 30MA 6KA NXBLE 3P+N C63 30MA 6KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "MCB 3P 63A 6KA ĐẶC TÍNH D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "APTOMAT KHỐI 3P 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "CB TÉP 1 CỰC 16A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "SHUNT TRIP SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "MCCB 3P 40A NXM-125S/3300 40A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "CẦU DAO CHỐNG GIẬT 2P 40A 30MA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "MCCB 3 PHA 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "MCCB 4 POLES 100A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "MCB 1 POLE 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "CONTACTOR 25A 220V 1NO+1NC",
+"kieu": "search",
+"kq": [
+[
+14,
+18
+],
+[
+14,
+17
+],
+null
+]
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "CONTACTOR 3P 25A 220V 2NO+2NC",
+"kieu": "search",
+"kq": [
+[
+17,
+21
+],
+[
+17,
+20
+],
+null
+]
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "BIẾN DÒNG HẠ THẾ 500/5A - ĐO ĐẾM TỔN THẤT",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "TỤ BÙ KHÔ 3P 25KVAR 440V",
+"kieu": "search",
+"kq": [
+[
+20,
+24
+],
+[
+20,
+23
+],
+null
+]
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "BỘ ĐIỀU KHIỂN TỤ BÙ 6 CẤP 380~415VAC",
+"kieu": "search",
+"kq": [
+[
+30,
+36
+],
+[
+30,
+33
+],
+[
+34,
+36
+]
+]
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "CHUYỂN MẠCH VOLT 7 VỊ TRÍ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "ĐỒNG HỒ AMPE 0-250A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "MCCB 3P 2,5A 10.5KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "1/2A 3.5A K5A ,6A /7A 8 A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "C20 C20A D6 B10A BC20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "MCB 3P C 20 TYPE C CURVE D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "100-250",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "12.5 - 25.0",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "MCB 1P+N 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "MCB 1P + N",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "3P+NX",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "²3P ٣P 3P²",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "16A 20KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "RCBO\u001c2P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "MCB_3P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA ĐỎ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "MCCB 3P 175A 30KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*V(AC|DC)?\\b",
+"co": 0,
+"chu": "10NO 2NC 1 NO",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "RCBO 3P+N 63A 30MA 6KA NXBLE 3P+N C63 30MA 6KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "MCB 3P 63A 6KA ĐẶC TÍNH D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "APTOMAT KHỐI 3P 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "CB TÉP 1 CỰC 16A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "SHUNT TRIP SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "MCCB 3P 40A NXM-125S/3300 40A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "CẦU DAO CHỐNG GIẬT 2P 40A 30MA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "MCCB 3 PHA 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "MCCB 4 POLES 100A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "MCB 1 POLE 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "CONTACTOR 25A 220V 1NO+1NC",
+"kieu": "search",
+"kq": [
+[
+19,
+26
+],
+[
+19,
+20
+],
+[
+23,
+24
+]
+]
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "CONTACTOR 3P 25A 220V 2NO+2NC",
+"kieu": "search",
+"kq": [
+[
+22,
+29
+],
+[
+22,
+23
+],
+[
+26,
+27
+]
+]
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "BIẾN DÒNG HẠ THẾ 500/5A - ĐO ĐẾM TỔN THẤT",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "TỤ BÙ KHÔ 3P 25KVAR 440V",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "BỘ ĐIỀU KHIỂN TỤ BÙ 6 CẤP 380~415VAC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "CHUYỂN MẠCH VOLT 7 VỊ TRÍ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "ĐÈN BÁO PHA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "ĐỒNG HỒ AMPE 0-250A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "MCCB 3P 2,5A 10.5KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "1/2A 3.5A K5A ,6A /7A 8 A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "C20 C20A D6 B10A BC20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "MCB 3P C 20 TYPE C CURVE D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "100-250",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "12.5 - 25.0",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "MCB 1P+N 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "MCB 1P + N",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "3P+NX",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "²3P ٣P 3P²",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "16A 20KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "RCBO\u001c2P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "MCB_3P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "ĐÈN BÁO PHA ĐỎ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "MCCB 3P 175A 30KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d)\\s*NO\\s*\\+\\s*(\\d)\\s*NC",
+"co": 0,
+"chu": "10NO 2NC 1 NO",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "RCBO 3P+N 63A 30MA 6KA NXBLE 3P+N C63 30MA 6KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "MCB 3P 63A 6KA ĐẶC TÍNH D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "APTOMAT KHỐI 3P 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "CB TÉP 1 CỰC 16A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "SHUNT TRIP SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "MCCB 3P 40A NXM-125S/3300 40A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "CẦU DAO CHỐNG GIẬT 2P 40A 30MA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "MCCB 3 PHA 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "MCCB 4 POLES 100A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "MCB 1 POLE 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "CONTACTOR 25A 220V 1NO+1NC",
+"kieu": "search",
+"kq": [
+[
+19,
+22
+],
+[
+19,
+20
+],
+[
+20,
+22
+]
+]
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "CONTACTOR 3P 25A 220V 2NO+2NC",
+"kieu": "search",
+"kq": [
+[
+22,
+25
+],
+[
+22,
+23
+],
+[
+23,
+25
+]
+]
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "BIẾN DÒNG HẠ THẾ 500/5A - ĐO ĐẾM TỔN THẤT",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "TỤ BÙ KHÔ 3P 25KVAR 440V",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "BỘ ĐIỀU KHIỂN TỤ BÙ 6 CẤP 380~415VAC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "CHUYỂN MẠCH VOLT 7 VỊ TRÍ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "ĐỒNG HỒ AMPE 0-250A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "MCCB 3P 2,5A 10.5KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "1/2A 3.5A K5A ,6A /7A 8 A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "C20 C20A D6 B10A BC20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "MCB 3P C 20 TYPE C CURVE D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "100-250",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "12.5 - 25.0",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "MCB 1P+N 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "MCB 1P + N",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "3P+NX",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "²3P ٣P 3P²",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "16A 20KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "RCBO\u001c2P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "MCB_3P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA ĐỎ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "MCCB 3P 175A 30KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b(\\d)\\s*(NO|NC)\\b",
+"co": 0,
+"chu": "10NO 2NC 1 NO",
+"kieu": "search",
+"kq": [
+[
+5,
+8
+],
+[
+5,
+6
+],
+[
+6,
+8
+]
+]
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "RCBO 3P+N 63A 30MA 6KA NXBLE 3P+N C63 30MA 6KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "MCB 3P 63A 6KA ĐẶC TÍNH D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "APTOMAT KHỐI 3P 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "CB TÉP 1 CỰC 16A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "SHUNT TRIP SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "MCCB 3P 40A NXM-125S/3300 40A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "CẦU DAO CHỐNG GIẬT 2P 40A 30MA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "MCCB 3 PHA 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "MCCB 4 POLES 100A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "MCB 1 POLE 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "CONTACTOR 25A 220V 1NO+1NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "CONTACTOR 3P 25A 220V 2NO+2NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "BIẾN DÒNG HẠ THẾ 500/5A - ĐO ĐẾM TỔN THẤT",
+"kieu": "search",
+"kq": [
+[
+17,
+23
+],
+[
+17,
+20
+]
+]
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "TỤ BÙ KHÔ 3P 25KVAR 440V",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "BỘ ĐIỀU KHIỂN TỤ BÙ 6 CẤP 380~415VAC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "CHUYỂN MẠCH VOLT 7 VỊ TRÍ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "ĐỒNG HỒ AMPE 0-250A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "MCCB 3P 2,5A 10.5KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "1/2A 3.5A K5A ,6A /7A 8 A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "C20 C20A D6 B10A BC20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "MCB 3P C 20 TYPE C CURVE D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "100-250",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "12.5 - 25.0",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "MCB 1P+N 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "MCB 1P + N",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "3P+NX",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "²3P ٣P 3P²",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "16A 20KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "RCBO\u001c2P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "MCB_3P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA ĐỎ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "MCCB 3P 175A 30KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*/\\s*5\\s*A?\\b",
+"co": 0,
+"chu": "10NO 2NC 1 NO",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "RCBO 3P+N 63A 30MA 6KA NXBLE 3P+N C63 30MA 6KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "MCB 3P 63A 6KA ĐẶC TÍNH D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "APTOMAT KHỐI 3P 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "CB TÉP 1 CỰC 16A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "SHUNT TRIP SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "MCCB 3P 40A NXM-125S/3300 40A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "CẦU DAO CHỐNG GIẬT 2P 40A 30MA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "MCCB 3 PHA 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "MCCB 4 POLES 100A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "MCB 1 POLE 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "CONTACTOR 25A 220V 1NO+1NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "CONTACTOR 3P 25A 220V 2NO+2NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "BIẾN DÒNG HẠ THẾ 500/5A - ĐO ĐẾM TỔN THẤT",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "TỤ BÙ KHÔ 3P 25KVAR 440V",
+"kieu": "search",
+"kq": [
+[
+13,
+19
+],
+[
+13,
+15
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "BỘ ĐIỀU KHIỂN TỤ BÙ 6 CẤP 380~415VAC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "CHUYỂN MẠCH VOLT 7 VỊ TRÍ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "ĐÈN BÁO PHA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "ĐỒNG HỒ AMPE 0-250A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "MCCB 3P 2,5A 10.5KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "1/2A 3.5A K5A ,6A /7A 8 A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "C20 C20A D6 B10A BC20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "MCB 3P C 20 TYPE C CURVE D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "100-250",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "12.5 - 25.0",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "MCB 1P+N 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "MCB 1P + N",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "3P+NX",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "²3P ٣P 3P²",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "16A 20KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "RCBO\u001c2P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "MCB_3P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "ĐÈN BÁO PHA ĐỎ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "MCCB 3P 175A 30KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)\\s*KVAR",
+"co": 0,
+"chu": "10NO 2NC 1 NO",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "RCBO 3P+N 63A 30MA 6KA NXBLE 3P+N C63 30MA 6KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "MCB 3P 63A 6KA ĐẶC TÍNH D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "APTOMAT KHỐI 3P 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "CB TÉP 1 CỰC 16A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "SHUNT TRIP SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "MCCB 3P 40A NXM-125S/3300 40A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "CẦU DAO CHỐNG GIẬT 2P 40A 30MA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "MCCB 3 PHA 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "MCCB 4 POLES 100A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "MCB 1 POLE 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "CONTACTOR 25A 220V 1NO+1NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "CONTACTOR 3P 25A 220V 2NO+2NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "BIẾN DÒNG HẠ THẾ 500/5A - ĐO ĐẾM TỔN THẤT",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "TỤ BÙ KHÔ 3P 25KVAR 440V",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "BỘ ĐIỀU KHIỂN TỤ BÙ 6 CẤP 380~415VAC",
+"kieu": "search",
+"kq": [
+[
+20,
+25
+],
+[
+20,
+21
+]
+]
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "CHUYỂN MẠCH VOLT 7 VỊ TRÍ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "ĐÈN BÁO PHA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "ĐỒNG HỒ AMPE 0-250A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "MCCB 3P 2,5A 10.5KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "1/2A 3.5A K5A ,6A /7A 8 A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "C20 C20A D6 B10A BC20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "MCB 3P C 20 TYPE C CURVE D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "100-250",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "12.5 - 25.0",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "MCB 1P+N 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "MCB 1P + N",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "3P+NX",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "²3P ٣P 3P²",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "16A 20KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "RCBO\u001c2P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "MCB_3P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "ĐÈN BÁO PHA ĐỎ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "MCCB 3P 175A 30KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*CẤP",
+"co": 0,
+"chu": "10NO 2NC 1 NO",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "RCBO 3P+N 63A 30MA 6KA NXBLE 3P+N C63 30MA 6KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "MCB 3P 63A 6KA ĐẶC TÍNH D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "APTOMAT KHỐI 3P 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "CB TÉP 1 CỰC 16A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "SHUNT TRIP SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "MCCB 3P 40A NXM-125S/3300 40A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "CẦU DAO CHỐNG GIẬT 2P 40A 30MA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "MCCB 3 PHA 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "MCCB 4 POLES 100A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "MCB 1 POLE 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "CONTACTOR 25A 220V 1NO+1NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "CONTACTOR 3P 25A 220V 2NO+2NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "BIẾN DÒNG HẠ THẾ 500/5A - ĐO ĐẾM TỔN THẤT",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "TỤ BÙ KHÔ 3P 25KVAR 440V",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "BỘ ĐIỀU KHIỂN TỤ BÙ 6 CẤP 380~415VAC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "CHUYỂN MẠCH VOLT 7 VỊ TRÍ",
+"kieu": "search",
+"kq": [
+[
+17,
+25
+],
+[
+17,
+18
+]
+]
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "ĐÈN BÁO PHA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "ĐỒNG HỒ AMPE 0-250A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "MCCB 3P 2,5A 10.5KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "1/2A 3.5A K5A ,6A /7A 8 A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "C20 C20A D6 B10A BC20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "MCB 3P C 20 TYPE C CURVE D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "100-250",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "12.5 - 25.0",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "MCB 1P+N 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "MCB 1P + N",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "3P+NX",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "²3P ٣P 3P²",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "16A 20KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "RCBO\u001c2P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "MCB_3P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "ĐÈN BÁO PHA ĐỎ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "MCCB 3P 175A 30KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*VỊ TRÍ",
+"co": 0,
+"chu": "10NO 2NC 1 NO",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "RCBO 3P+N 63A 30MA 6KA NXBLE 3P+N C63 30MA 6KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "MCB 3P 63A 6KA ĐẶC TÍNH D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "APTOMAT KHỐI 3P 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "CB TÉP 1 CỰC 16A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "SHUNT TRIP SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "MCCB 3P 40A NXM-125S/3300 40A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "CẦU DAO CHỐNG GIẬT 2P 40A 30MA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "MCCB 3 PHA 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "MCCB 4 POLES 100A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "MCB 1 POLE 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "CONTACTOR 25A 220V 1NO+1NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "CONTACTOR 3P 25A 220V 2NO+2NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "BIẾN DÒNG HẠ THẾ 500/5A - ĐO ĐẾM TỔN THẤT",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "TỤ BÙ KHÔ 3P 25KVAR 440V",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "BỘ ĐIỀU KHIỂN TỤ BÙ 6 CẤP 380~415VAC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "CHUYỂN MẠCH VOLT 7 VỊ TRÍ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "ĐÈN BÁO PHA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "ĐỒNG HỒ AMPE 0-250A",
+"kieu": "search",
+"kq": [
+[
+13,
+18
+],
+[
+13,
+14
+],
+[
+15,
+18
+]
+]
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "MCCB 3P 2,5A 10.5KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "1/2A 3.5A K5A ,6A /7A 8 A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "C20 C20A D6 B10A BC20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "MCB 3P C 20 TYPE C CURVE D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "100-250",
+"kieu": "search",
+"kq": [
+[
+0,
+7
+],
+[
+0,
+3
+],
+[
+4,
+7
+]
+]
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "12.5 - 25.0",
+"kieu": "search",
+"kq": [
+[
+0,
+11
+],
+[
+0,
+4
+],
+[
+7,
+11
+]
+]
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "MCB 1P+N 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "MCB 1P + N",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "3P+NX",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "²3P ٣P 3P²",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "16A 20KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "RCBO\u001c2P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "MCB_3P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "ĐÈN BÁO PHA ĐỎ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "MCCB 3P 175A 30KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "([\\d.]+)\\s*-\\s*([\\d.]+)",
+"co": 0,
+"chu": "10NO 2NC 1 NO",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "RCBO 3P+N 63A 30MA 6KA NXBLE 3P+N C63 30MA 6KA",
+"kieu": "search",
+"kq": [
+[
+5,
+6
+],
+[
+5,
+6
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "MCB 3P 63A 6KA ĐẶC TÍNH D",
+"kieu": "search",
+"kq": [
+[
+4,
+5
+],
+[
+4,
+5
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "APTOMAT KHỐI 3P 100A 25KA",
+"kieu": "search",
+"kq": [
+[
+13,
+14
+],
+[
+13,
+14
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "CB TÉP 1 CỰC 16A",
+"kieu": "search",
+"kq": [
+[
+7,
+8
+],
+[
+7,
+8
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "SHUNT TRIP SHT-M3",
+"kieu": "search",
+"kq": [
+[
+16,
+17
+],
+[
+16,
+17
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "MCCB 3P 40A NXM-125S/3300 40A",
+"kieu": "search",
+"kq": [
+[
+5,
+6
+],
+[
+5,
+6
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "CẦU DAO CHỐNG GIẬT 2P 40A 30MA",
+"kieu": "search",
+"kq": [
+[
+19,
+20
+],
+[
+19,
+20
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "MCCB 3 PHA 100A 25KA",
+"kieu": "search",
+"kq": [
+[
+5,
+6
+],
+[
+5,
+6
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "MCCB 4 POLES 100A",
+"kieu": "search",
+"kq": [
+[
+5,
+6
+],
+[
+5,
+6
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "MCB 1 POLE 20A",
+"kieu": "search",
+"kq": [
+[
+4,
+5
+],
+[
+4,
+5
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "CONTACTOR 25A 220V 1NO+1NC",
+"kieu": "search",
+"kq": [
+[
+10,
+12
+],
+[
+10,
+12
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "CONTACTOR 3P 25A 220V 2NO+2NC",
+"kieu": "search",
+"kq": [
+[
+10,
+11
+],
+[
+10,
+11
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "BIẾN DÒNG HẠ THẾ 500/5A - ĐO ĐẾM TỔN THẤT",
+"kieu": "search",
+"kq": [
+[
+17,
+20
+],
+[
+17,
+20
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "TỤ BÙ KHÔ 3P 25KVAR 440V",
+"kieu": "search",
+"kq": [
+[
+10,
+11
+],
+[
+10,
+11
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "BỘ ĐIỀU KHIỂN TỤ BÙ 6 CẤP 380~415VAC",
+"kieu": "search",
+"kq": [
+[
+20,
+21
+],
+[
+20,
+21
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "CHUYỂN MẠCH VOLT 7 VỊ TRÍ",
+"kieu": "search",
+"kq": [
+[
+17,
+18
+],
+[
+17,
+18
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "ĐÈN BÁO PHA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "ĐỒNG HỒ AMPE 0-250A",
+"kieu": "search",
+"kq": [
+[
+13,
+14
+],
+[
+13,
+14
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "MCCB 3P 2,5A 10.5KA",
+"kieu": "search",
+"kq": [
+[
+5,
+6
+],
+[
+5,
+6
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "1/2A 3.5A K5A ,6A /7A 8 A",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "C20 C20A D6 B10A BC20",
+"kieu": "search",
+"kq": [
+[
+1,
+3
+],
+[
+1,
+3
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "MCB 3P C 20 TYPE C CURVE D",
+"kieu": "search",
+"kq": [
+[
+4,
+5
+],
+[
+4,
+5
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "100-250",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+],
+[
+0,
+3
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "12.5 - 25.0",
+"kieu": "search",
+"kq": [
+[
+0,
+4
+],
+[
+0,
+4
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "MCB 1P+N 20A",
+"kieu": "search",
+"kq": [
+[
+4,
+5
+],
+[
+4,
+5
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "MCB 1P + N",
+"kieu": "search",
+"kq": [
+[
+4,
+5
+],
+[
+4,
+5
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "3P+NX",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "²3P ٣P 3P²",
+"kieu": "search",
+"kq": [
+[
+1,
+2
+],
+[
+1,
+2
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "16A 20KA",
+"kieu": "search",
+"kq": [
+[
+0,
+2
+],
+[
+0,
+2
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "RCBO\u001c2P",
+"kieu": "search",
+"kq": [
+[
+5,
+6
+],
+[
+5,
+6
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "MCB_3P",
+"kieu": "search",
+"kq": [
+[
+4,
+5
+],
+[
+4,
+5
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "ĐÈN BÁO PHA ĐỎ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "12",
+"kieu": "search",
+"kq": [
+[
+0,
+2
+],
+[
+0,
+2
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "MCCB 3P 175A 30KA",
+"kieu": "search",
+"kq": [
+[
+5,
+6
+],
+[
+5,
+6
+]
+]
+},
+{
+"mau": "(\\d+(?:[.,]\\d+)?)",
+"co": 0,
+"chu": "10NO 2NC 1 NO",
+"kieu": "search",
+"kq": [
+[
+0,
+2
+],
+[
+0,
+2
+]
+]
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "RCBO 3P+N 63A 30MA 6KA NXBLE 3P+N C63 30MA 6KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "MCB 3P 63A 6KA ĐẶC TÍNH D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "APTOMAT KHỐI 3P 100A 25KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "CB TÉP 1 CỰC 16A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "SHUNT TRIP SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "MCCB 3P 40A NXM-125S/3300 40A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "CẦU DAO CHỐNG GIẬT 2P 40A 30MA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "MCCB 3 PHA 100A 25KA",
+"kieu": "search",
+"kq": [
+[
+7,
+10
+]
+]
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "MCCB 4 POLES 100A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "MCB 1 POLE 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "CONTACTOR 25A 220V 1NO+1NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "CONTACTOR 3P 25A 220V 2NO+2NC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "BIẾN DÒNG HẠ THẾ 500/5A - ĐO ĐẾM TỔN THẤT",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "TỤ BÙ KHÔ 3P 25KVAR 440V",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "BỘ ĐIỀU KHIỂN TỤ BÙ 6 CẤP 380~415VAC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "CHUYỂN MẠCH VOLT 7 VỊ TRÍ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA",
+"kieu": "search",
+"kq": [
+[
+8,
+11
+]
+]
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "ĐỒNG HỒ AMPE 0-250A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "MCCB 3P 2,5A 10.5KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "1/2A 3.5A K5A ,6A /7A 8 A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "C20 C20A D6 B10A BC20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "MCB 3P C 20 TYPE C CURVE D",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "100-250",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "12.5 - 25.0",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "MCB 1P+N 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "MCB 1P + N",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "3P+NX",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "²3P ٣P 3P²",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "16A 20KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "RCBO\u001c2P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "MCB_3P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "ĐÈN BÁO PHA ĐỎ",
+"kieu": "search",
+"kq": [
+[
+8,
+11
+]
+]
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "MCCB 3P 175A 30KA",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bPHA\\b",
+"co": 0,
+"chu": "10NO 2NC 1 NO",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "RCBO 3P+N 63A 30MA 6KA NXBLE 3P+N C63 30MA 6KA",
+"kieu": "search",
+"kq": [
+[
+4,
+5
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "MCB 3P 63A 6KA ĐẶC TÍNH D",
+"kieu": "search",
+"kq": [
+[
+3,
+4
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "APTOMAT KHỐI 3P 100A 25KA",
+"kieu": "search",
+"kq": [
+[
+7,
+8
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "CB TÉP 1 CỰC 16A",
+"kieu": "search",
+"kq": [
+[
+2,
+3
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "SHUNT TRIP SHT-M3",
+"kieu": "search",
+"kq": [
+[
+5,
+6
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "MCCB 3P 40A NXM-125S/3300 40A",
+"kieu": "search",
+"kq": [
+[
+4,
+5
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "CẦU DAO CHỐNG GIẬT 2P 40A 30MA",
+"kieu": "search",
+"kq": [
+[
+3,
+4
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "MCCB 3 PHA 100A 25KA",
+"kieu": "search",
+"kq": [
+[
+4,
+5
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "MCCB 4 POLES 100A",
+"kieu": "search",
+"kq": [
+[
+4,
+5
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "MCB 1 POLE 20A",
+"kieu": "search",
+"kq": [
+[
+3,
+4
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "CONTACTOR 25A 220V 1NO+1NC",
+"kieu": "search",
+"kq": [
+[
+9,
+10
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "CONTACTOR 3P 25A 220V 2NO+2NC",
+"kieu": "search",
+"kq": [
+[
+9,
+10
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "BIẾN DÒNG HẠ THẾ 500/5A - ĐO ĐẾM TỔN THẤT",
+"kieu": "search",
+"kq": [
+[
+4,
+5
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "TỤ BÙ KHÔ 3P 25KVAR 440V",
+"kieu": "search",
+"kq": [
+[
+2,
+3
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "BỘ ĐIỀU KHIỂN TỤ BÙ 6 CẤP 380~415VAC",
+"kieu": "search",
+"kq": [
+[
+2,
+3
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "CHUYỂN MẠCH VOLT 7 VỊ TRÍ",
+"kieu": "search",
+"kq": [
+[
+6,
+7
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "ĐÈN BÁO PHA",
+"kieu": "search",
+"kq": [
+[
+3,
+4
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "ĐỒNG HỒ AMPE 0-250A",
+"kieu": "search",
+"kq": [
+[
+4,
+5
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "MCCB 3P 2,5A 10.5KA",
+"kieu": "search",
+"kq": [
+[
+4,
+5
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "1/2A 3.5A K5A ,6A /7A 8 A",
+"kieu": "search",
+"kq": [
+[
+4,
+5
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "C20 C20A D6 B10A BC20",
+"kieu": "search",
+"kq": [
+[
+3,
+4
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "MCB 3P C 20 TYPE C CURVE D",
+"kieu": "search",
+"kq": [
+[
+3,
+4
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "100-250",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "12.5 - 25.0",
+"kieu": "search",
+"kq": [
+[
+4,
+5
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "MCB 1P+N 20A",
+"kieu": "search",
+"kq": [
+[
+3,
+4
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "MCB 1P + N",
+"kieu": "search",
+"kq": [
+[
+3,
+4
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "3P+NX",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "²3P ٣P 3P²",
+"kieu": "search",
+"kq": [
+[
+3,
+4
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "16A 20KA",
+"kieu": "search",
+"kq": [
+[
+3,
+4
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "RCBO\u001c2P",
+"kieu": "search",
+"kq": [
+[
+4,
+5
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "MCB_3P",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "ĐÈN BÁO PHA ĐỎ",
+"kieu": "search",
+"kq": [
+[
+3,
+4
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "MCCB 3P 175A 30KA",
+"kieu": "search",
+"kq": [
+[
+4,
+5
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "10NO 2NC 1 NO",
+"kieu": "search",
+"kq": [
+[
+4,
+5
+]
+]
+},
+{
+"mau": "^NXM-?(\\d+)",
+"co": 2,
+"chu": "NXM-250S/3300 160A",
+"kieu": "search",
+"kq": [
+[
+0,
+7
+],
+[
+4,
+7
+]
+]
+},
+{
+"mau": "^NXM-?(\\d+)",
+"co": 2,
+"chu": "nxm125",
+"kieu": "search",
+"kq": [
+[
+0,
+6
+],
+[
+3,
+6
+]
+]
+},
+{
+"mau": "^NXM-?(\\d+)",
+"co": 2,
+"chu": "NXBLE-32 1P+N C25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXM-?(\\d+)",
+"co": 2,
+"chu": "NXB-63 1P C20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXM-?(\\d+)",
+"co": 2,
+"chu": "NXC-25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXM-?(\\d+)",
+"co": 2,
+"chu": "SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXM-?(\\d+)",
+"co": 2,
+"chu": "sht-m1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXM-?(\\d+)",
+"co": 2,
+"chu": "SHT-M10",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXM-?(\\d+)",
+"co": 2,
+"chu": "NB1-63 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXM-?(\\d+)",
+"co": 2,
+"chu": "ABC12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXM-?(\\d+)",
+"co": 2,
+"chu": "abcd",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXM-?(\\d+)",
+"co": 2,
+"chu": "AB1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXM-?(\\d+)",
+"co": 2,
+"chu": "1234",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXM-?(\\d+)",
+"co": 2,
+"chu": "ZZ12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXM-?(\\d+)",
+"co": 2,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXBLE",
+"co": 2,
+"chu": "NXM-250S/3300 160A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXBLE",
+"co": 2,
+"chu": "nxm125",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXBLE",
+"co": 2,
+"chu": "NXBLE-32 1P+N C25",
+"kieu": "search",
+"kq": [
+[
+0,
+5
+]
+]
+},
+{
+"mau": "^NXBLE",
+"co": 2,
+"chu": "NXB-63 1P C20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXBLE",
+"co": 2,
+"chu": "NXC-25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXBLE",
+"co": 2,
+"chu": "SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXBLE",
+"co": 2,
+"chu": "sht-m1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXBLE",
+"co": 2,
+"chu": "SHT-M10",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXBLE",
+"co": 2,
+"chu": "NB1-63 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXBLE",
+"co": 2,
+"chu": "ABC12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXBLE",
+"co": 2,
+"chu": "abcd",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXBLE",
+"co": 2,
+"chu": "AB1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXBLE",
+"co": 2,
+"chu": "1234",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXBLE",
+"co": 2,
+"chu": "ZZ12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXBLE",
+"co": 2,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXB-?\\d",
+"co": 2,
+"chu": "NXM-250S/3300 160A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXB-?\\d",
+"co": 2,
+"chu": "nxm125",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXB-?\\d",
+"co": 2,
+"chu": "NXBLE-32 1P+N C25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXB-?\\d",
+"co": 2,
+"chu": "NXB-63 1P C20",
+"kieu": "search",
+"kq": [
+[
+0,
+5
+]
+]
+},
+{
+"mau": "^NXB-?\\d",
+"co": 2,
+"chu": "NXC-25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXB-?\\d",
+"co": 2,
+"chu": "SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXB-?\\d",
+"co": 2,
+"chu": "sht-m1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXB-?\\d",
+"co": 2,
+"chu": "SHT-M10",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXB-?\\d",
+"co": 2,
+"chu": "NB1-63 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXB-?\\d",
+"co": 2,
+"chu": "ABC12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXB-?\\d",
+"co": 2,
+"chu": "abcd",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXB-?\\d",
+"co": 2,
+"chu": "AB1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXB-?\\d",
+"co": 2,
+"chu": "1234",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXB-?\\d",
+"co": 2,
+"chu": "ZZ12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXB-?\\d",
+"co": 2,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXC-?\\d",
+"co": 2,
+"chu": "NXM-250S/3300 160A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXC-?\\d",
+"co": 2,
+"chu": "nxm125",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXC-?\\d",
+"co": 2,
+"chu": "NXBLE-32 1P+N C25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXC-?\\d",
+"co": 2,
+"chu": "NXB-63 1P C20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXC-?\\d",
+"co": 2,
+"chu": "NXC-25",
+"kieu": "search",
+"kq": [
+[
+0,
+5
+]
+]
+},
+{
+"mau": "^NXC-?\\d",
+"co": 2,
+"chu": "SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXC-?\\d",
+"co": 2,
+"chu": "sht-m1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXC-?\\d",
+"co": 2,
+"chu": "SHT-M10",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXC-?\\d",
+"co": 2,
+"chu": "NB1-63 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXC-?\\d",
+"co": 2,
+"chu": "ABC12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXC-?\\d",
+"co": 2,
+"chu": "abcd",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXC-?\\d",
+"co": 2,
+"chu": "AB1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXC-?\\d",
+"co": 2,
+"chu": "1234",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXC-?\\d",
+"co": 2,
+"chu": "ZZ12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^NXC-?\\d",
+"co": 2,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT",
+"co": 2,
+"chu": "NXM-250S/3300 160A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT",
+"co": 2,
+"chu": "nxm125",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT",
+"co": 2,
+"chu": "NXBLE-32 1P+N C25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT",
+"co": 2,
+"chu": "NXB-63 1P C20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT",
+"co": 2,
+"chu": "NXC-25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT",
+"co": 2,
+"chu": "SHT-M3",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "^SHT",
+"co": 2,
+"chu": "sht-m1",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "^SHT",
+"co": 2,
+"chu": "SHT-M10",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "^SHT",
+"co": 2,
+"chu": "NB1-63 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT",
+"co": 2,
+"chu": "ABC12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT",
+"co": 2,
+"chu": "abcd",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT",
+"co": 2,
+"chu": "AB1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT",
+"co": 2,
+"chu": "1234",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT",
+"co": 2,
+"chu": "ZZ12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT",
+"co": 2,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M1\\b",
+"co": 2,
+"chu": "NXM-250S/3300 160A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M1\\b",
+"co": 2,
+"chu": "nxm125",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M1\\b",
+"co": 2,
+"chu": "NXBLE-32 1P+N C25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M1\\b",
+"co": 2,
+"chu": "NXB-63 1P C20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M1\\b",
+"co": 2,
+"chu": "NXC-25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M1\\b",
+"co": 2,
+"chu": "SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M1\\b",
+"co": 2,
+"chu": "sht-m1",
+"kieu": "search",
+"kq": [
+[
+0,
+6
+]
+]
+},
+{
+"mau": "^SHT-?M1\\b",
+"co": 2,
+"chu": "SHT-M10",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M1\\b",
+"co": 2,
+"chu": "NB1-63 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M1\\b",
+"co": 2,
+"chu": "ABC12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M1\\b",
+"co": 2,
+"chu": "abcd",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M1\\b",
+"co": 2,
+"chu": "AB1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M1\\b",
+"co": 2,
+"chu": "1234",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M1\\b",
+"co": 2,
+"chu": "ZZ12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M1\\b",
+"co": 2,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M7\\b",
+"co": 2,
+"chu": "NXM-250S/3300 160A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M7\\b",
+"co": 2,
+"chu": "nxm125",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M7\\b",
+"co": 2,
+"chu": "NXBLE-32 1P+N C25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M7\\b",
+"co": 2,
+"chu": "NXB-63 1P C20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M7\\b",
+"co": 2,
+"chu": "NXC-25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M7\\b",
+"co": 2,
+"chu": "SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M7\\b",
+"co": 2,
+"chu": "sht-m1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M7\\b",
+"co": 2,
+"chu": "SHT-M10",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M7\\b",
+"co": 2,
+"chu": "NB1-63 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M7\\b",
+"co": 2,
+"chu": "ABC12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M7\\b",
+"co": 2,
+"chu": "abcd",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M7\\b",
+"co": 2,
+"chu": "AB1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M7\\b",
+"co": 2,
+"chu": "1234",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M7\\b",
+"co": 2,
+"chu": "ZZ12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^SHT-?M7\\b",
+"co": 2,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?:NXB|NB1)-?(\\d+)\\s*(\\d+)A",
+"co": 2,
+"chu": "NXM-250S/3300 160A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?:NXB|NB1)-?(\\d+)\\s*(\\d+)A",
+"co": 2,
+"chu": "nxm125",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?:NXB|NB1)-?(\\d+)\\s*(\\d+)A",
+"co": 2,
+"chu": "NXBLE-32 1P+N C25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?:NXB|NB1)-?(\\d+)\\s*(\\d+)A",
+"co": 2,
+"chu": "NXB-63 1P C20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?:NXB|NB1)-?(\\d+)\\s*(\\d+)A",
+"co": 2,
+"chu": "NXC-25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?:NXB|NB1)-?(\\d+)\\s*(\\d+)A",
+"co": 2,
+"chu": "SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?:NXB|NB1)-?(\\d+)\\s*(\\d+)A",
+"co": 2,
+"chu": "sht-m1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?:NXB|NB1)-?(\\d+)\\s*(\\d+)A",
+"co": 2,
+"chu": "SHT-M10",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?:NXB|NB1)-?(\\d+)\\s*(\\d+)A",
+"co": 2,
+"chu": "NB1-63 20A",
+"kieu": "search",
+"kq": [
+[
+0,
+10
+],
+[
+4,
+6
+],
+[
+7,
+9
+]
+]
+},
+{
+"mau": "^(?:NXB|NB1)-?(\\d+)\\s*(\\d+)A",
+"co": 2,
+"chu": "ABC12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?:NXB|NB1)-?(\\d+)\\s*(\\d+)A",
+"co": 2,
+"chu": "abcd",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?:NXB|NB1)-?(\\d+)\\s*(\\d+)A",
+"co": 2,
+"chu": "AB1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?:NXB|NB1)-?(\\d+)\\s*(\\d+)A",
+"co": 2,
+"chu": "1234",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?:NXB|NB1)-?(\\d+)\\s*(\\d+)A",
+"co": 2,
+"chu": "ZZ12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?:NXB|NB1)-?(\\d+)\\s*(\\d+)A",
+"co": 2,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*[Aa]\\b",
+"co": 2,
+"chu": "NXM-250S/3300 160A",
+"kieu": "search",
+"kq": [
+[
+14,
+18
+],
+[
+14,
+17
+]
+]
+},
+{
+"mau": "(\\d+)\\s*[Aa]\\b",
+"co": 2,
+"chu": "nxm125",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*[Aa]\\b",
+"co": 2,
+"chu": "NXBLE-32 1P+N C25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*[Aa]\\b",
+"co": 2,
+"chu": "NXB-63 1P C20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*[Aa]\\b",
+"co": 2,
+"chu": "NXC-25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*[Aa]\\b",
+"co": 2,
+"chu": "SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*[Aa]\\b",
+"co": 2,
+"chu": "sht-m1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*[Aa]\\b",
+"co": 2,
+"chu": "SHT-M10",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*[Aa]\\b",
+"co": 2,
+"chu": "NB1-63 20A",
+"kieu": "search",
+"kq": [
+[
+7,
+10
+],
+[
+7,
+9
+]
+]
+},
+{
+"mau": "(\\d+)\\s*[Aa]\\b",
+"co": 2,
+"chu": "ABC12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*[Aa]\\b",
+"co": 2,
+"chu": "abcd",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*[Aa]\\b",
+"co": 2,
+"chu": "AB1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*[Aa]\\b",
+"co": 2,
+"chu": "1234",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*[Aa]\\b",
+"co": 2,
+"chu": "ZZ12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(\\d+)\\s*[Aa]\\b",
+"co": 2,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^ABC(?=\\d)",
+"co": 2,
+"chu": "NXM-250S/3300 160A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^ABC(?=\\d)",
+"co": 2,
+"chu": "nxm125",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^ABC(?=\\d)",
+"co": 2,
+"chu": "NXBLE-32 1P+N C25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^ABC(?=\\d)",
+"co": 2,
+"chu": "NXB-63 1P C20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^ABC(?=\\d)",
+"co": 2,
+"chu": "NXC-25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^ABC(?=\\d)",
+"co": 2,
+"chu": "SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^ABC(?=\\d)",
+"co": 2,
+"chu": "sht-m1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^ABC(?=\\d)",
+"co": 2,
+"chu": "SHT-M10",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^ABC(?=\\d)",
+"co": 2,
+"chu": "NB1-63 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^ABC(?=\\d)",
+"co": 2,
+"chu": "ABC12",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "^ABC(?=\\d)",
+"co": 2,
+"chu": "abcd",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^ABC(?=\\d)",
+"co": 2,
+"chu": "AB1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^ABC(?=\\d)",
+"co": 2,
+"chu": "1234",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^ABC(?=\\d)",
+"co": 2,
+"chu": "ZZ12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^ABC(?=\\d)",
+"co": 2,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^[A-Z]{2,4}\\d",
+"co": 2,
+"chu": "NXM-250S/3300 160A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^[A-Z]{2,4}\\d",
+"co": 2,
+"chu": "nxm125",
+"kieu": "search",
+"kq": [
+[
+0,
+4
+]
+]
+},
+{
+"mau": "^[A-Z]{2,4}\\d",
+"co": 2,
+"chu": "NXBLE-32 1P+N C25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^[A-Z]{2,4}\\d",
+"co": 2,
+"chu": "NXB-63 1P C20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^[A-Z]{2,4}\\d",
+"co": 2,
+"chu": "NXC-25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^[A-Z]{2,4}\\d",
+"co": 2,
+"chu": "SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^[A-Z]{2,4}\\d",
+"co": 2,
+"chu": "sht-m1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^[A-Z]{2,4}\\d",
+"co": 2,
+"chu": "SHT-M10",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^[A-Z]{2,4}\\d",
+"co": 2,
+"chu": "NB1-63 20A",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "^[A-Z]{2,4}\\d",
+"co": 2,
+"chu": "ABC12",
+"kieu": "search",
+"kq": [
+[
+0,
+4
+]
+]
+},
+{
+"mau": "^[A-Z]{2,4}\\d",
+"co": 2,
+"chu": "abcd",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^[A-Z]{2,4}\\d",
+"co": 2,
+"chu": "AB1",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "^[A-Z]{2,4}\\d",
+"co": 2,
+"chu": "1234",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^[A-Z]{2,4}\\d",
+"co": 2,
+"chu": "ZZ12",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "^[A-Z]{2,4}\\d",
+"co": 2,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?P<k>\\d+)",
+"co": 2,
+"chu": "NXM-250S/3300 160A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?P<k>\\d+)",
+"co": 2,
+"chu": "nxm125",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?P<k>\\d+)",
+"co": 2,
+"chu": "NXBLE-32 1P+N C25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?P<k>\\d+)",
+"co": 2,
+"chu": "NXB-63 1P C20",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?P<k>\\d+)",
+"co": 2,
+"chu": "NXC-25",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?P<k>\\d+)",
+"co": 2,
+"chu": "SHT-M3",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?P<k>\\d+)",
+"co": 2,
+"chu": "sht-m1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?P<k>\\d+)",
+"co": 2,
+"chu": "SHT-M10",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?P<k>\\d+)",
+"co": 2,
+"chu": "NB1-63 20A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?P<k>\\d+)",
+"co": 2,
+"chu": "ABC12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?P<k>\\d+)",
+"co": 2,
+"chu": "abcd",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?P<k>\\d+)",
+"co": 2,
+"chu": "AB1",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?P<k>\\d+)",
+"co": 2,
+"chu": "1234",
+"kieu": "search",
+"kq": [
+[
+0,
+4
+],
+[
+0,
+4
+]
+]
+},
+{
+"mau": "^(?P<k>\\d+)",
+"co": 2,
+"chu": "ZZ12",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "^(?P<k>\\d+)",
+"co": 2,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "i",
+"co": 2,
+"chu": "I",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "i",
+"co": 2,
+"chu": "I",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "i",
+"co": 2,
+"chu": "I",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "i",
+"co": 2,
+"chu": "İ",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "i",
+"co": 2,
+"chu": "İ",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "i",
+"co": 2,
+"chu": "İ",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "i",
+"co": 2,
+"chu": "ı",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "i",
+"co": 2,
+"chu": "ı",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "i",
+"co": 2,
+"chu": "ı",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "i",
+"co": 2,
+"chu": "i",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "i",
+"co": 2,
+"chu": "i",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "i",
+"co": 2,
+"chu": "i",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "ı",
+"co": 2,
+"chu": "I",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "ı",
+"co": 2,
+"chu": "I",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "ı",
+"co": 2,
+"chu": "I",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "ı",
+"co": 2,
+"chu": "i",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "ı",
+"co": 2,
+"chu": "i",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "ı",
+"co": 2,
+"chu": "i",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "ı",
+"co": 2,
+"chu": "ı",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "ı",
+"co": 2,
+"chu": "ı",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "ı",
+"co": 2,
+"chu": "ı",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "s",
+"co": 2,
+"chu": "S",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "s",
+"co": 2,
+"chu": "S",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "s",
+"co": 2,
+"chu": "S",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "s",
+"co": 2,
+"chu": "ſ",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "s",
+"co": 2,
+"chu": "ſ",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "s",
+"co": 2,
+"chu": "ſ",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "k",
+"co": 2,
+"chu": "K",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "k",
+"co": 2,
+"chu": "K",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "k",
+"co": 2,
+"chu": "K",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "k",
+"co": 2,
+"chu": "K",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "k",
+"co": 2,
+"chu": "K",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "k",
+"co": 2,
+"chu": "K",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "ß",
+"co": 2,
+"chu": "ẞ",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "ß",
+"co": 2,
+"chu": "ẞ",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "ß",
+"co": 2,
+"chu": "ẞ",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "ß",
+"co": 2,
+"chu": "SS",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "ß",
+"co": 2,
+"chu": "SS",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "ß",
+"co": 2,
+"chu": "SS",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "µ",
+"co": 2,
+"chu": "μ",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "µ",
+"co": 2,
+"chu": "μ",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "µ",
+"co": 2,
+"chu": "μ",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "µ",
+"co": 2,
+"chu": "Μ",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "µ",
+"co": 2,
+"chu": "Μ",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "µ",
+"co": 2,
+"chu": "Μ",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "[a-z]+",
+"co": 2,
+"chu": "ABCſK",
+"kieu": "search",
+"kq": [
+[
+0,
+5
+]
+]
+},
+{
+"mau": "[a-z]+",
+"co": 2,
+"chu": "ABCſK",
+"kieu": "match",
+"kq": [
+[
+0,
+5
+]
+]
+},
+{
+"mau": "[a-z]+",
+"co": 2,
+"chu": "ABCſK",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+5
+]
+]
+},
+{
+"mau": "[a-z]+",
+"co": 2,
+"chu": "İ",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "[a-z]+",
+"co": 2,
+"chu": "İ",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "[a-z]+",
+"co": 2,
+"chu": "İ",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "[^a-z]",
+"co": 2,
+"chu": "A",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "[^a-z]",
+"co": 2,
+"chu": "A",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "[^a-z]",
+"co": 2,
+"chu": "A",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "[^a-z]",
+"co": 2,
+"chu": "1",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "[^a-z]",
+"co": 2,
+"chu": "1",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "[^a-z]",
+"co": 2,
+"chu": "1",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "[İ]",
+"co": 2,
+"chu": "i",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "[İ]",
+"co": 2,
+"chu": "i",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "[İ]",
+"co": 2,
+"chu": "i",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "[İ]",
+"co": 2,
+"chu": "İ",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "[İ]",
+"co": 2,
+"chu": "İ",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "[İ]",
+"co": 2,
+"chu": "İ",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "[\\u0100-\\u017f]+",
+"co": 2,
+"chu": "Ā ā ſ s",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "[\\u0100-\\u017f]+",
+"co": 2,
+"chu": "Ā ā ſ s",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "[\\u0100-\\u017f]+",
+"co": 2,
+"chu": "Ā ā ſ s",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "Ǆ",
+"co": 2,
+"chu": "ǅ",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "Ǆ",
+"co": 2,
+"chu": "ǅ",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "Ǆ",
+"co": 2,
+"chu": "ǅ",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "Ǆ",
+"co": 2,
+"chu": "ǆ",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "Ǆ",
+"co": 2,
+"chu": "ǆ",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "Ǆ",
+"co": 2,
+"chu": "ǆ",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(a)\\1",
+"co": 2,
+"chu": "aA",
+"kieu": "search",
+"kq": [
+[
+0,
+2
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(a)\\1",
+"co": 2,
+"chu": "aA",
+"kieu": "match",
+"kq": [
+[
+0,
+2
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(a)\\1",
+"co": 2,
+"chu": "aA",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+2
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(?i:ab)c",
+"co": 0,
+"chu": "ABc",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "(?i:ab)c",
+"co": 0,
+"chu": "ABc",
+"kieu": "match",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "(?i:ab)c",
+"co": 0,
+"chu": "ABc",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "(?i:ab)c",
+"co": 0,
+"chu": "ABC",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?i:ab)c",
+"co": 0,
+"chu": "ABC",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "(?i:ab)c",
+"co": 0,
+"chu": "ABC",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "(?i)x(?-i:y)",
+"co": 0,
+"chu": "XY",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?i)x(?-i:y)",
+"co": 0,
+"chu": "XY",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "(?i)x(?-i:y)",
+"co": 0,
+"chu": "XY",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "(?i)x(?-i:y)",
+"co": 0,
+"chu": "Xy",
+"kieu": "search",
+"kq": [
+[
+0,
+2
+]
+]
+},
+{
+"mau": "(?i)x(?-i:y)",
+"co": 0,
+"chu": "Xy",
+"kieu": "match",
+"kq": [
+[
+0,
+2
+]
+]
+},
+{
+"mau": "(?i)x(?-i:y)",
+"co": 0,
+"chu": "Xy",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+2
+]
+]
+},
+{
+"mau": "$",
+"co": 0,
+"chu": "ab\n",
+"kieu": "search",
+"kq": [
+[
+2,
+2
+]
+]
+},
+{
+"mau": "$",
+"co": 0,
+"chu": "ab\n",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "$",
+"co": 0,
+"chu": "ab\n",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "$",
+"co": 0,
+"chu": "ab",
+"kieu": "search",
+"kq": [
+[
+2,
+2
+]
+]
+},
+{
+"mau": "$",
+"co": 0,
+"chu": "ab",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "$",
+"co": 0,
+"chu": "ab",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "$",
+"co": 0,
+"chu": "a\nb\n",
+"kieu": "search",
+"kq": [
+[
+3,
+3
+]
+]
+},
+{
+"mau": "$",
+"co": 0,
+"chu": "a\nb\n",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "$",
+"co": 0,
+"chu": "a\nb\n",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "a$",
+"co": 0,
+"chu": "a\n",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "a$",
+"co": 0,
+"chu": "a\n",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "a$",
+"co": 0,
+"chu": "a\n",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "a$",
+"co": 0,
+"chu": "a\n\n",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "a$",
+"co": 0,
+"chu": "a\n\n",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "a$",
+"co": 0,
+"chu": "a\n\n",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "^b",
+"co": 8,
+"chu": "a\nb",
+"kieu": "search",
+"kq": [
+[
+2,
+3
+]
+]
+},
+{
+"mau": "^b",
+"co": 8,
+"chu": "a\nb",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "^b",
+"co": 8,
+"chu": "a\nb",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "a$",
+"co": 8,
+"chu": "a\nb",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "a$",
+"co": 8,
+"chu": "a\nb",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "a$",
+"co": 8,
+"chu": "a\nb",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "\\b",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b",
+"co": 0,
+"chu": "",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "\\b",
+"co": 0,
+"chu": "",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "\\b",
+"co": 0,
+"chu": "a",
+"kieu": "search",
+"kq": [
+[
+0,
+0
+]
+]
+},
+{
+"mau": "\\b",
+"co": 0,
+"chu": "a",
+"kieu": "match",
+"kq": [
+[
+0,
+0
+]
+]
+},
+{
+"mau": "\\b",
+"co": 0,
+"chu": "a",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "\\b",
+"co": 0,
+"chu": " ",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\b",
+"co": 0,
+"chu": " ",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "\\b",
+"co": 0,
+"chu": " ",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "\\B",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\B",
+"co": 0,
+"chu": "",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "\\B",
+"co": 0,
+"chu": "",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "\\B",
+"co": 0,
+"chu": "a",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\B",
+"co": 0,
+"chu": "a",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "\\B",
+"co": 0,
+"chu": "a",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "\\B",
+"co": 0,
+"chu": "ab",
+"kieu": "search",
+"kq": [
+[
+1,
+1
+]
+]
+},
+{
+"mau": "\\B",
+"co": 0,
+"chu": "ab",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "\\B",
+"co": 0,
+"chu": "ab",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "\\B",
+"co": 0,
+"chu": " ",
+"kieu": "search",
+"kq": [
+[
+0,
+0
+]
+]
+},
+{
+"mau": "\\B",
+"co": 0,
+"chu": " ",
+"kieu": "match",
+"kq": [
+[
+0,
+0
+]
+]
+},
+{
+"mau": "\\B",
+"co": 0,
+"chu": " ",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "\\Z",
+"co": 0,
+"chu": "a\n",
+"kieu": "search",
+"kq": [
+[
+2,
+2
+]
+]
+},
+{
+"mau": "\\Z",
+"co": 0,
+"chu": "a\n",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "\\Z",
+"co": 0,
+"chu": "a\n",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "\\Aa",
+"co": 0,
+"chu": "ba",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\Aa",
+"co": 0,
+"chu": "ba",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "\\Aa",
+"co": 0,
+"chu": "ba",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": ".+",
+"co": 0,
+"chu": "a\nb",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": ".+",
+"co": 0,
+"chu": "a\nb",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": ".+",
+"co": 0,
+"chu": "a\nb",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": ".+",
+"co": 16,
+"chu": "a\nb",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": ".+",
+"co": 16,
+"chu": "a\nb",
+"kieu": "match",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": ".+",
+"co": 16,
+"chu": "a\nb",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "\\w+",
+"co": 256,
+"chu": "é1_x",
+"kieu": "search",
+"kq": [
+[
+1,
+4
+]
+]
+},
+{
+"mau": "\\w+",
+"co": 256,
+"chu": "é1_x",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "\\w+",
+"co": 256,
+"chu": "é1_x",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "\\d+",
+"co": 0,
+"chu": "٣٤5",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "\\d+",
+"co": 0,
+"chu": "٣٤5",
+"kieu": "match",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "\\d+",
+"co": 0,
+"chu": "٣٤5",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "\\d+",
+"co": 256,
+"chu": "٣٤5",
+"kieu": "search",
+"kq": [
+[
+2,
+3
+]
+]
+},
+{
+"mau": "\\d+",
+"co": 256,
+"chu": "٣٤5",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "\\d+",
+"co": 256,
+"chu": "٣٤5",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "a \u001c b",
+"kieu": "search",
+"kq": [
+[
+1,
+4
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "a \u001c b",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "\\s+",
+"co": 0,
+"chu": "a \u001c b",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "\\s+",
+"co": 256,
+"chu": "a \u001c b",
+"kieu": "search",
+"kq": [
+[
+3,
+4
+]
+]
+},
+{
+"mau": "\\s+",
+"co": 256,
+"chu": "a \u001c b",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "\\s+",
+"co": 256,
+"chu": "a \u001c b",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "\\bx",
+"co": 0,
+"chu": "²x",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bx",
+"co": 0,
+"chu": "²x",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "\\bx",
+"co": 0,
+"chu": "²x",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "\\bx",
+"co": 0,
+"chu": "_x",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "\\bx",
+"co": 0,
+"chu": "_x",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "\\bx",
+"co": 0,
+"chu": "_x",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "\\bx",
+"co": 0,
+"chu": " x",
+"kieu": "search",
+"kq": [
+[
+1,
+2
+]
+]
+},
+{
+"mau": "\\bx",
+"co": 0,
+"chu": " x",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "\\bx",
+"co": 0,
+"chu": " x",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "(a?)*",
+"co": 0,
+"chu": "aa",
+"kieu": "search",
+"kq": [
+[
+0,
+2
+],
+[
+2,
+2
+]
+]
+},
+{
+"mau": "(a?)*",
+"co": 0,
+"chu": "aa",
+"kieu": "match",
+"kq": [
+[
+0,
+2
+],
+[
+2,
+2
+]
+]
+},
+{
+"mau": "(a?)*",
+"co": 0,
+"chu": "aa",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+2
+],
+[
+2,
+2
+]
+]
+},
+{
+"mau": "(a?)*",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": [
+[
+0,
+0
+],
+[
+0,
+0
+]
+]
+},
+{
+"mau": "(a?)*",
+"co": 0,
+"chu": "",
+"kieu": "match",
+"kq": [
+[
+0,
+0
+],
+[
+0,
+0
+]
+]
+},
+{
+"mau": "(a?)*",
+"co": 0,
+"chu": "",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+0
+],
+[
+0,
+0
+]
+]
+},
+{
+"mau": "(a|)*b",
+"co": 0,
+"chu": "aab",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+],
+[
+2,
+2
+]
+]
+},
+{
+"mau": "(a|)*b",
+"co": 0,
+"chu": "aab",
+"kieu": "match",
+"kq": [
+[
+0,
+3
+],
+[
+2,
+2
+]
+]
+},
+{
+"mau": "(a|)*b",
+"co": 0,
+"chu": "aab",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+3
+],
+[
+2,
+2
+]
+]
+},
+{
+"mau": "(?:(a)|b)*",
+"co": 0,
+"chu": "ab",
+"kieu": "search",
+"kq": [
+[
+0,
+2
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(?:(a)|b)*",
+"co": 0,
+"chu": "ab",
+"kieu": "match",
+"kq": [
+[
+0,
+2
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(?:(a)|b)*",
+"co": 0,
+"chu": "ab",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+2
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(?:(a)|b)*",
+"co": 0,
+"chu": "ba",
+"kieu": "search",
+"kq": [
+[
+0,
+2
+],
+[
+1,
+2
+]
+]
+},
+{
+"mau": "(?:(a)|b)*",
+"co": 0,
+"chu": "ba",
+"kieu": "match",
+"kq": [
+[
+0,
+2
+],
+[
+1,
+2
+]
+]
+},
+{
+"mau": "(?:(a)|b)*",
+"co": 0,
+"chu": "ba",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+2
+],
+[
+1,
+2
+]
+]
+},
+{
+"mau": "(a*)+",
+"co": 0,
+"chu": "b",
+"kieu": "search",
+"kq": [
+[
+0,
+0
+],
+[
+0,
+0
+]
+]
+},
+{
+"mau": "(a*)+",
+"co": 0,
+"chu": "b",
+"kieu": "match",
+"kq": [
+[
+0,
+0
+],
+[
+0,
+0
+]
+]
+},
+{
+"mau": "(a*)+",
+"co": 0,
+"chu": "b",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "(a*)*",
+"co": 0,
+"chu": "aaa",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+],
+[
+3,
+3
+]
+]
+},
+{
+"mau": "(a*)*",
+"co": 0,
+"chu": "aaa",
+"kieu": "match",
+"kq": [
+[
+0,
+3
+],
+[
+3,
+3
+]
+]
+},
+{
+"mau": "(a*)*",
+"co": 0,
+"chu": "aaa",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+3
+],
+[
+3,
+3
+]
+]
+},
+{
+"mau": "(a|ab)(c|bcd)(d*)",
+"co": 0,
+"chu": "abcd",
+"kieu": "search",
+"kq": [
+[
+0,
+4
+],
+[
+0,
+1
+],
+[
+1,
+4
+],
+[
+4,
+4
+]
+]
+},
+{
+"mau": "(a|ab)(c|bcd)(d*)",
+"co": 0,
+"chu": "abcd",
+"kieu": "match",
+"kq": [
+[
+0,
+4
+],
+[
+0,
+1
+],
+[
+1,
+4
+],
+[
+4,
+4
+]
+]
+},
+{
+"mau": "(a|ab)(c|bcd)(d*)",
+"co": 0,
+"chu": "abcd",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+4
+],
+[
+0,
+1
+],
+[
+1,
+4
+],
+[
+4,
+4
+]
+]
+},
+{
+"mau": "(a+?)(a*)",
+"co": 0,
+"chu": "aaa",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+],
+[
+0,
+1
+],
+[
+1,
+3
+]
+]
+},
+{
+"mau": "(a+?)(a*)",
+"co": 0,
+"chu": "aaa",
+"kieu": "match",
+"kq": [
+[
+0,
+3
+],
+[
+0,
+1
+],
+[
+1,
+3
+]
+]
+},
+{
+"mau": "(a+?)(a*)",
+"co": 0,
+"chu": "aaa",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+3
+],
+[
+0,
+1
+],
+[
+1,
+3
+]
+]
+},
+{
+"mau": "a{2,3}?",
+"co": 0,
+"chu": "aaaa",
+"kieu": "search",
+"kq": [
+[
+0,
+2
+]
+]
+},
+{
+"mau": "a{2,3}?",
+"co": 0,
+"chu": "aaaa",
+"kieu": "match",
+"kq": [
+[
+0,
+2
+]
+]
+},
+{
+"mau": "a{2,3}?",
+"co": 0,
+"chu": "aaaa",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "a*+a",
+"co": 0,
+"chu": "aaa",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "a*+a",
+"co": 0,
+"chu": "aaa",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "a*+a",
+"co": 0,
+"chu": "aaa",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "(?>a+)a",
+"co": 0,
+"chu": "aaa",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?>a+)a",
+"co": 0,
+"chu": "aaa",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "(?>a+)a",
+"co": 0,
+"chu": "aaa",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "(?>a|ab)c",
+"co": 0,
+"chu": "abc",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?>a|ab)c",
+"co": 0,
+"chu": "abc",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "(?>a|ab)c",
+"co": 0,
+"chu": "abc",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "(a){2}",
+"co": 0,
+"chu": "aa",
+"kieu": "search",
+"kq": [
+[
+0,
+2
+],
+[
+1,
+2
+]
+]
+},
+{
+"mau": "(a){2}",
+"co": 0,
+"chu": "aa",
+"kieu": "match",
+"kq": [
+[
+0,
+2
+],
+[
+1,
+2
+]
+]
+},
+{
+"mau": "(a){2}",
+"co": 0,
+"chu": "aa",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+2
+],
+[
+1,
+2
+]
+]
+},
+{
+"mau": "(a)|(b)",
+"co": 0,
+"chu": "b",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+],
+null,
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(a)|(b)",
+"co": 0,
+"chu": "b",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+],
+null,
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(a)|(b)",
+"co": 0,
+"chu": "b",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+],
+null,
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(?:x(a)|y)+",
+"co": 0,
+"chu": "xay",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+],
+[
+1,
+2
+]
+]
+},
+{
+"mau": "(?:x(a)|y)+",
+"co": 0,
+"chu": "xay",
+"kieu": "match",
+"kq": [
+[
+0,
+3
+],
+[
+1,
+2
+]
+]
+},
+{
+"mau": "(?:x(a)|y)+",
+"co": 0,
+"chu": "xay",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+3
+],
+[
+1,
+2
+]
+]
+},
+{
+"mau": "((a)|b)+",
+"co": 0,
+"chu": "ab",
+"kieu": "search",
+"kq": [
+[
+0,
+2
+],
+[
+1,
+2
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "((a)|b)+",
+"co": 0,
+"chu": "ab",
+"kieu": "match",
+"kq": [
+[
+0,
+2
+],
+[
+1,
+2
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "((a)|b)+",
+"co": 0,
+"chu": "ab",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+2
+],
+[
+1,
+2
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(a)(?(1)b|c)",
+"co": 0,
+"chu": "ab",
+"kieu": "search",
+"kq": [
+[
+0,
+2
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(a)(?(1)b|c)",
+"co": 0,
+"chu": "ab",
+"kieu": "match",
+"kq": [
+[
+0,
+2
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(a)(?(1)b|c)",
+"co": 0,
+"chu": "ab",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+2
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(a)(?(1)b|c)",
+"co": 0,
+"chu": "c",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(a)(?(1)b|c)",
+"co": 0,
+"chu": "c",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "(a)(?(1)b|c)",
+"co": 0,
+"chu": "c",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "(a)?(?(1)b|c)",
+"co": 0,
+"chu": "c",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+],
+null
+]
+},
+{
+"mau": "(a)?(?(1)b|c)",
+"co": 0,
+"chu": "c",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+],
+null
+]
+},
+{
+"mau": "(a)?(?(1)b|c)",
+"co": 0,
+"chu": "c",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+],
+null
+]
+},
+{
+"mau": "(a)?(?(1)b|c)",
+"co": 0,
+"chu": "ab",
+"kieu": "search",
+"kq": [
+[
+0,
+2
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(a)?(?(1)b|c)",
+"co": 0,
+"chu": "ab",
+"kieu": "match",
+"kq": [
+[
+0,
+2
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(a)?(?(1)b|c)",
+"co": 0,
+"chu": "ab",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+2
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(a)?(?(1)b|c)",
+"co": 0,
+"chu": "b",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(a)?(?(1)b|c)",
+"co": 0,
+"chu": "b",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "(a)?(?(1)b|c)",
+"co": 0,
+"chu": "b",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "(?P<n>a)(?P=n)",
+"co": 0,
+"chu": "aa",
+"kieu": "search",
+"kq": [
+[
+0,
+2
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(?P<n>a)(?P=n)",
+"co": 0,
+"chu": "aa",
+"kieu": "match",
+"kq": [
+[
+0,
+2
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(?P<n>a)(?P=n)",
+"co": 0,
+"chu": "aa",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+2
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(?P<n>a)(?P=n)",
+"co": 0,
+"chu": "ab",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?P<n>a)(?P=n)",
+"co": 0,
+"chu": "ab",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "(?P<n>a)(?P=n)",
+"co": 0,
+"chu": "ab",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "(?<=a)b",
+"co": 0,
+"chu": "ab",
+"kieu": "search",
+"kq": [
+[
+1,
+2
+]
+]
+},
+{
+"mau": "(?<=a)b",
+"co": 0,
+"chu": "ab",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "(?<=a)b",
+"co": 0,
+"chu": "ab",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "(?<=a)b",
+"co": 0,
+"chu": "cb",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<=a)b",
+"co": 0,
+"chu": "cb",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "(?<=a)b",
+"co": 0,
+"chu": "cb",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "(?<!a)b",
+"co": 0,
+"chu": "ab",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "(?<!a)b",
+"co": 0,
+"chu": "ab",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "(?<!a)b",
+"co": 0,
+"chu": "ab",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "(?<!a)b",
+"co": 0,
+"chu": "cb",
+"kieu": "search",
+"kq": [
+[
+1,
+2
+]
+]
+},
+{
+"mau": "(?<!a)b",
+"co": 0,
+"chu": "cb",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "(?<!a)b",
+"co": 0,
+"chu": "cb",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "(?<=(a))b",
+"co": 0,
+"chu": "ab",
+"kieu": "search",
+"kq": [
+[
+1,
+2
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(?<=(a))b",
+"co": 0,
+"chu": "ab",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "(?<=(a))b",
+"co": 0,
+"chu": "ab",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "(?=(a))a",
+"co": 0,
+"chu": "a",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(?=(a))a",
+"co": 0,
+"chu": "a",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(?=(a))a",
+"co": 0,
+"chu": "a",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+],
+[
+0,
+1
+]
+]
+},
+{
+"mau": "(?!a)\\w",
+"co": 0,
+"chu": "ab",
+"kieu": "search",
+"kq": [
+[
+1,
+2
+]
+]
+},
+{
+"mau": "(?!a)\\w",
+"co": 0,
+"chu": "ab",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "(?!a)\\w",
+"co": 0,
+"chu": "ab",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "a(?=b)|ac",
+"co": 0,
+"chu": "ac",
+"kieu": "search",
+"kq": [
+[
+0,
+2
+]
+]
+},
+{
+"mau": "a(?=b)|ac",
+"co": 0,
+"chu": "ac",
+"kieu": "match",
+"kq": [
+[
+0,
+2
+]
+]
+},
+{
+"mau": "a(?=b)|ac",
+"co": 0,
+"chu": "ac",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+2
+]
+]
+},
+{
+"mau": "a(?=b)|ac",
+"co": 0,
+"chu": "ab",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "a(?=b)|ac",
+"co": 0,
+"chu": "ab",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "a(?=b)|ac",
+"co": 0,
+"chu": "ab",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "x*",
+"co": 0,
+"chu": "",
+"kieu": "search",
+"kq": [
+[
+0,
+0
+]
+]
+},
+{
+"mau": "x*",
+"co": 0,
+"chu": "",
+"kieu": "match",
+"kq": [
+[
+0,
+0
+]
+]
+},
+{
+"mau": "x*",
+"co": 0,
+"chu": "",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+0
+]
+]
+},
+{
+"mau": "x*",
+"co": 0,
+"chu": "y",
+"kieu": "search",
+"kq": [
+[
+0,
+0
+]
+]
+},
+{
+"mau": "x*",
+"co": 0,
+"chu": "y",
+"kieu": "match",
+"kq": [
+[
+0,
+0
+]
+]
+},
+{
+"mau": "x*",
+"co": 0,
+"chu": "y",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "(?:)",
+"co": 0,
+"chu": "a",
+"kieu": "search",
+"kq": [
+[
+0,
+0
+]
+]
+},
+{
+"mau": "(?:)",
+"co": 0,
+"chu": "a",
+"kieu": "match",
+"kq": [
+[
+0,
+0
+]
+]
+},
+{
+"mau": "(?:)",
+"co": 0,
+"chu": "a",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "a|b|",
+"co": 0,
+"chu": "c",
+"kieu": "search",
+"kq": [
+[
+0,
+0
+]
+]
+},
+{
+"mau": "a|b|",
+"co": 0,
+"chu": "c",
+"kieu": "match",
+"kq": [
+[
+0,
+0
+]
+]
+},
+{
+"mau": "a|b|",
+"co": 0,
+"chu": "c",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "(?:a|b)*?c",
+"co": 0,
+"chu": "ababc",
+"kieu": "search",
+"kq": [
+[
+0,
+5
+]
+]
+},
+{
+"mau": "(?:a|b)*?c",
+"co": 0,
+"chu": "ababc",
+"kieu": "match",
+"kq": [
+[
+0,
+5
+]
+]
+},
+{
+"mau": "(?:a|b)*?c",
+"co": 0,
+"chu": "ababc",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+5
+]
+]
+},
+{
+"mau": "(\\w+)\\s+\\1",
+"co": 2,
+"chu": "Hello HELLO",
+"kieu": "search",
+"kq": [
+[
+0,
+11
+],
+[
+0,
+5
+]
+]
+},
+{
+"mau": "(\\w+)\\s+\\1",
+"co": 2,
+"chu": "Hello HELLO",
+"kieu": "match",
+"kq": [
+[
+0,
+11
+],
+[
+0,
+5
+]
+]
+},
+{
+"mau": "(\\w+)\\s+\\1",
+"co": 2,
+"chu": "Hello HELLO",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+11
+],
+[
+0,
+5
+]
+]
+},
+{
+"mau": "[\\d-]+",
+"co": 0,
+"chu": "12-3",
+"kieu": "search",
+"kq": [
+[
+0,
+4
+]
+]
+},
+{
+"mau": "[\\d-]+",
+"co": 0,
+"chu": "12-3",
+"kieu": "match",
+"kq": [
+[
+0,
+4
+]
+]
+},
+{
+"mau": "[\\d-]+",
+"co": 0,
+"chu": "12-3",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+4
+]
+]
+},
+{
+"mau": "[\\b]",
+"co": 0,
+"chu": "\b",
+"kieu": "search",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "[\\b]",
+"co": 0,
+"chu": "\b",
+"kieu": "match",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "[\\b]",
+"co": 0,
+"chu": "\b",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+1
+]
+]
+},
+{
+"mau": "\\x41\\u0042\\101",
+"co": 0,
+"chu": "ABA",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "\\x41\\u0042\\101",
+"co": 0,
+"chu": "ABA",
+"kieu": "match",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "\\x41\\u0042\\101",
+"co": 0,
+"chu": "ABA",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "(?x) a  b # c",
+"co": 0,
+"chu": "ab",
+"kieu": "search",
+"kq": [
+[
+0,
+2
+]
+]
+},
+{
+"mau": "(?x) a  b # c",
+"co": 0,
+"chu": "ab",
+"kieu": "match",
+"kq": [
+[
+0,
+2
+]
+]
+},
+{
+"mau": "(?x) a  b # c",
+"co": 0,
+"chu": "ab",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+2
+]
+]
+},
+{
+"mau": "a{,2}",
+"co": 0,
+"chu": "aaa",
+"kieu": "search",
+"kq": [
+[
+0,
+2
+]
+]
+},
+{
+"mau": "a{,2}",
+"co": 0,
+"chu": "aaa",
+"kieu": "match",
+"kq": [
+[
+0,
+2
+]
+]
+},
+{
+"mau": "a{,2}",
+"co": 0,
+"chu": "aaa",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "x{2",
+"co": 0,
+"chu": "x{2",
+"kieu": "search",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "x{2",
+"co": 0,
+"chu": "x{2",
+"kieu": "match",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "x{2",
+"co": 0,
+"chu": "x{2",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+3
+]
+]
+},
+{
+"mau": "(?s:.)\\n",
+"co": 0,
+"chu": "\n\n",
+"kieu": "search",
+"kq": [
+[
+0,
+2
+]
+]
+},
+{
+"mau": "(?s:.)\\n",
+"co": 0,
+"chu": "\n\n",
+"kieu": "match",
+"kq": [
+[
+0,
+2
+]
+]
+},
+{
+"mau": "(?s:.)\\n",
+"co": 0,
+"chu": "\n\n",
+"kieu": "fullmatch",
+"kq": [
+[
+0,
+2
+]
+]
+},
+{
+"mau": "(?a:\\w)+",
+"co": 0,
+"chu": "éa",
+"kieu": "search",
+"kq": [
+[
+1,
+2
+]
+]
+},
+{
+"mau": "(?a:\\w)+",
+"co": 0,
+"chu": "éa",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "(?a:\\w)+",
+"co": 0,
+"chu": "éa",
+"kieu": "fullmatch",
+"kq": null
+},
+{
+"mau": "[\\W]",
+"co": 2,
+"chu": "É",
+"kieu": "search",
+"kq": null
+},
+{
+"mau": "[\\W]",
+"co": 2,
+"chu": "É",
+"kieu": "match",
+"kq": null
+},
+{
+"mau": "[\\W]",
+"co": 2,
+"chu": "É",
+"kieu": "fullmatch",
+"kq": null
+}
+]

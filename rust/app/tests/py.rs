@@ -263,3 +263,14 @@ fn so_thuc_khong_huu_han_nhu_python() {
         assert_eq!(py::json_dumps(&json!(s)), format!("\"{s}\""));
     }
 }
+
+/// `format(x, "g")` (6 chữ số có nghĩa) — giá trị chờ từ Python.
+#[test]
+fn fmt_g_nhu_python() {
+    for (x, mong) in [(100.0, "100"), (2.5, "2.5"), (1234567.0, "1.23457e+06"), (0.0001, "0.0001"), (0.00001234, "1.234e-05"),
+                      (175.0, "175"), (1e16, "1e+16"), (-0.0, "-0"), (123456.0, "123456"), (999999.5, "1e+06"),
+                      (0.1 + 0.2, "0.3"), (63.0, "63"), (1e-5, "1e-05")] {
+        assert_eq!(py::fmt_g(x, 6), mong, "{x:?}");
+    }
+    assert_eq!(py::fmt_g16(0.1 + 0.2), "0.3");
+}

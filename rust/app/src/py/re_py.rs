@@ -129,13 +129,15 @@ pub enum Op {
     Failure,
 }
 
-/// Kết quả `parse`: cây + cờ toàn cục (sau `fix_flags`) + số nhóm + tên nhóm.
+/// Kết quả `parse`: cây + cờ toàn cục (sau `fix_flags`) + số nhóm (gồm nhóm 0) + tên nhóm +
+/// bề rộng từng nhóm (`groupwidths`, cho lookbehind).
 #[derive(Debug, Clone)]
 pub struct Mau {
     pub cay: Vec<Op>,
     pub co: u32,
     pub so_nhom: usize,
     pub ten_nhom: Vec<(String, usize)>,
+    rong_nhom: Vec<Option<(u128, u128)>>,
 }
 
 // --- Tokenizer ---------------------------------------------------------------------------------
@@ -1026,9 +1028,14 @@ fn kiem_lookbehind(p: &[Op], nhom: &[Option<(u128, u128)>]) -> Result<(), LoiRe>
 
 /// `re.compile(mau)` (cờ 0, mẫu str): cây cú pháp hoặc lỗi y như Python.
 pub fn bien_dich(mau: &str) -> Result<Mau, LoiRe> {
+    bien_dich_co(mau, 0)
+}
+
+/// `re.compile(mau, co)` (mẫu str).
+pub fn bien_dich_co(mau: &str, co: u32) -> Result<Mau, LoiRe> {
     let mut nguon = Nguon::moi(mau)?;
-    let mut tt = TrangThai { flags: 0, ten: Vec::new(), rong: vec![None], lookbehindgroups: None, grouprefpos: Vec::new() };
-    let cay = parse_sub(&mut nguon, &mut tt, false, 0)?;
+    let mut tt = TrangThai { flags: co, ten: Vec::new(), rong: vec![None], lookbehindgroups: None, grouprefpos: Vec::new() };
+    let cay = parse_sub(&mut nguon, &mut tt, co & VERBOSE != 0, 0)?;
     // fix_flags (mẫu str)
     if tt.flags & ASCII == 0 {
         tt.flags |= UNICODE;
@@ -1044,5 +1051,375 @@ pub fn bien_dich(mau: &str) -> Result<Mau, LoiRe> {
         }
     }
     kiem_lookbehind(&cay, &tt.rong)?;
-    Ok(Mau { cay, co: tt.flags, so_nhom: tt.groups(), ten_nhom: tt.ten })
+    Ok(Mau { cay, co: tt.flags, so_nhom: tt.groups(), ten_nhom: tt.ten, rong_nhom: tt.rong })
+}
+
+// --- khớp (port ngữ nghĩa sre_lib.h) ----------------------------------------------------------------
+
+/// Một regex đã biên dịch (`re.compile(mau, co)`).
+#[derive(Debug, Clone)]
+pub struct Re {
+    mau: Mau,
+}
+
+/// Một lần khớp: vị trí (theo ký tự) của từng nhóm, nhóm 0 là cả lần khớp.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Khop {
+    chu: Vec<char>,
+    nhom: Vec<Option<(usize, usize)>>,
+}
+
+impl Khop {
+    /// `m.group(n)`: None khi nhóm không tham gia (hoặc n ngoài khoảng).
+    pub fn group(&self, n: usize) -> Option<String> {
+        self.span(n).map(|(a, b)| self.chu[a..b].iter().collect())
+    }
+
+    /// `m.span(n)` theo chỉ số ký tự.
+    pub fn span(&self, n: usize) -> Option<(usize, usize)> {
+        self.nhom.get(n).copied().flatten()
+    }
+}
+
+type Bat = Vec<Option<(usize, usize)>>;
+type Tiep<'b> = dyn FnMut(usize, &mut Bat) -> bool + 'b;
+
+fn la_chu_tu(c: u32, co: u32) -> bool {
+    if co & ASCII != 0 {
+        c < 128 && ((c as u8).is_ascii_alphanumeric() || c == '_' as u32)
+    } else {
+        c == '_' as u32 || char::from_u32(c).is_some_and(super::isalnum)
+    }
+}
+
+fn thuoc_loai(l: Loai, c: u32, co: u32) -> bool {
+    let a = co & ASCII != 0;
+    let so = || if a { (0x30..=0x39).contains(&c) } else { char::from_u32(c).is_some_and(|x| super::thap_phan(x).is_some()) };
+    let trang = || if a { matches!(c, 9..=13 | 32) } else { char::from_u32(c).is_some_and(super::isspace) };
+    match l {
+        Loai::Digit => so(),
+        Loai::NotDigit => !so(),
+        Loai::Space => trang(),
+        Loai::NotSpace => !trang(),
+        Loai::Word => la_chu_tu(c, co),
+        Loai::NotWord => !la_chu_tu(c, co),
+    }
+}
+
+fn thuong_ascii(c: u32) -> u32 {
+    if (0x41..=0x5A).contains(&c) { c + 32 } else { c }
+}
+
+fn hoa_khong_ascii(c: u32) -> bool {
+    (0x41..=0x5A).contains(&c) || (0x61..=0x7A).contains(&c)
+}
+
+/// `charset(set, ch)` của sre: mục khớp → `ok`, hết mục → `!ok`; NEGATE đảo `ok`.
+fn trong_tap(muc: &[Muc], ch: u32, co: u32, ha_thuong: bool) -> bool {
+    let unicode = co & ASCII == 0;
+    let mut ok = true;
+    for m in muc {
+        let trung = match *m {
+            Muc::Negate => {
+                ok = !ok;
+                false
+            }
+            Muc::Category(l) => thuoc_loai(l, ch, co),
+            Muc::Literal(c) if !ha_thuong => ch == c,
+            Muc::Literal(c) if !unicode => ch == thuong_ascii(c),
+            Muc::Literal(c) => {
+                let lo = super::sre_lower(c);
+                ch == lo || (c < 0x10000 && super::sre_extra(lo).any(|x| x == ch))
+            }
+            Muc::Range(lo, hi) if !ha_thuong => lo <= ch && ch <= hi,
+            Muc::Range(lo, hi) if !unicode => (lo..=hi).any(|i| thuong_ascii(i) == ch),
+            Muc::Range(lo, hi) => {
+                // phần BMP: tập {lower(i)} ∪ _EXTRA_CASES; phần ngoài BMP: RANGE_UNI_IGNORE
+                let bmp_hi = hi.min(0xFFFF);
+                let trong_bmp = |z: u32| lo <= bmp_hi && super::sre_lower_nguoc(z).iter().any(|&i| lo <= i && i <= bmp_hi);
+                let bmp = trong_bmp(ch) || super::sre_extra(ch).any(trong_bmp);
+                let ngoai = hi >= 0x10000 && ((lo <= ch && ch <= hi)
+                    || char::from_u32(ch).map(|x| super::upper(&x.to_string())).and_then(|u| {
+                        let mut it = u.chars();
+                        match (it.next(), it.next()) { (Some(u), None) => Some(u as u32), _ => None }
+                    }).is_some_and(|u| lo <= u && u <= hi));
+                bmp || ngoai
+            }
+        };
+        if trung {
+            return ok;
+        }
+    }
+    !ok
+}
+
+/// IN dưới IGNORECASE có thành viên có hoa/thường (`hascased` của _optimize_charset).
+fn tap_co_hoa(muc: &[Muc], co: u32) -> bool {
+    let unicode = co & ASCII == 0;
+    muc.iter().any(|m| match *m {
+        Muc::Literal(c) => if unicode { super::sre_cased(c) } else { hoa_khong_ascii(c) },
+        Muc::Range(lo, hi) => if unicode { super::sre_cased_trong(lo, hi) } else { (lo..=hi).any(hoa_khong_ascii) },
+        _ => false,
+    })
+}
+
+struct May<'a> {
+    s: &'a [char],
+    rong_nhom: &'a [Option<(u128, u128)>],
+}
+
+impl May<'_> {
+    fn ky(&self, i: usize) -> u32 {
+        self.s[i] as u32
+    }
+
+    /// LITERAL (đã xét IGNORECASE như _compile).
+    fn bang_chu(&self, lit: u32, ch: u32, co: u32) -> bool {
+        if co & IGNORECASE == 0 {
+            return ch == lit;
+        }
+        if co & ASCII != 0 {
+            return if hoa_khong_ascii(lit) { thuong_ascii(ch) == thuong_ascii(lit) } else { ch == lit };
+        }
+        if !super::sre_cased(lit) {
+            return ch == lit;
+        }
+        let lo = super::sre_lower(lit);
+        let x = super::sre_lower(ch);
+        x == lo || super::sre_extra(lo).any(|e| e == x)
+    }
+
+    fn tap(&self, muc: &[Muc], ch: u32, co: u32) -> bool {
+        if co & IGNORECASE != 0 && tap_co_hoa(muc, co) {
+            let x = if co & ASCII != 0 { thuong_ascii(ch) } else { super::sre_lower(ch) };
+            trong_tap(muc, x, co, true)
+        } else {
+            trong_tap(muc, ch, co, false)
+        }
+    }
+
+    fn at(&self, a: At, pos: usize, co: u32) -> bool {
+        let n = self.s.len();
+        match a {
+            At::Beginning if co & MULTILINE != 0 => pos == 0 || self.s[pos - 1] == '\n',
+            At::Beginning | At::BeginningString => pos == 0,
+            At::End if co & MULTILINE != 0 => pos == n || self.s[pos] == '\n',
+            At::End => pos == n || (pos + 1 == n && self.s[pos] == '\n'),
+            At::EndString => pos == n,
+            At::Boundary | At::NonBoundary => {
+                if n == 0 {
+                    return false;
+                }
+                let truoc = pos > 0 && la_chu_tu(self.ky(pos - 1), co);
+                let sau = pos < n && la_chu_tu(self.ky(pos), co);
+                (truoc != sau) == (a == At::Boundary)
+            }
+        }
+    }
+
+    /// Khớp `ds[i..]` từ `pos`; xong thì gọi `k(vị trí cuối, nhóm)`.
+    fn ds(&self, ds: &[Op], i: usize, pos: usize, co: u32, bat: &mut Bat, k: &mut Tiep) -> bool {
+        let Some(op) = ds.get(i) else { return k(pos, bat) };
+        let n = self.s.len();
+        match op {
+            Op::Literal(c) => pos < n && self.bang_chu(*c, self.ky(pos), co) && self.ds(ds, i + 1, pos + 1, co, bat, k),
+            Op::NotLiteral(c) => pos < n && !self.bang_chu(*c, self.ky(pos), co) && self.ds(ds, i + 1, pos + 1, co, bat, k),
+            Op::Any => pos < n && (co & DOTALL != 0 || self.s[pos] != '\n') && self.ds(ds, i + 1, pos + 1, co, bat, k),
+            Op::In(muc) => pos < n && self.tap(muc, self.ky(pos), co) && self.ds(ds, i + 1, pos + 1, co, bat, k),
+            Op::At(a) => self.at(*a, pos, co) && self.ds(ds, i + 1, pos, co, bat, k),
+            Op::Failure => false,
+            Op::Branch(nh) => {
+                for x in nh {
+                    let luu = bat.clone();
+                    if self.ds(x, 0, pos, co, bat, &mut |p, b| self.ds(ds, i + 1, p, co, b, k)) {
+                        return true;
+                    }
+                    *bat = luu;
+                }
+                false
+            }
+            Op::Nhom { so, them, bo, p } => {
+                let mut co2 = co;
+                if them & TYPE_FLAGS != 0 {
+                    co2 &= !TYPE_FLAGS;
+                }
+                co2 = (co2 | them) & !bo;
+                let dau = pos;
+                self.ds(p, 0, pos, co2, bat, &mut |p2, b| {
+                    let cu = so.map(|g| b[g]);
+                    if let Some(g) = *so {
+                        b[g] = Some((dau, p2));
+                    }
+                    if self.ds(ds, i + 1, p2, co, b, k) {
+                        return true;
+                    }
+                    if let (Some(g), Some(cu)) = (*so, cu) {
+                        b[g] = cu;
+                    }
+                    false
+                })
+            }
+            Op::NguyenTu(p) => self.nguyen_tu(p, pos, co, bat, &mut |p2, b| self.ds(ds, i + 1, p2, co, b, k)),
+            Op::Lap { kieu: KieuLap::ChiemHuu, min, max, p } => {
+                let tham = Op::Lap { kieu: KieuLap::Tham, min: *min, max: *max, p: p.clone() };
+                self.nguyen_tu(std::slice::from_ref(&tham), pos, co, bat, &mut |p2, b| self.ds(ds, i + 1, p2, co, b, k))
+            }
+            Op::Lap { kieu, min, max, p } => {
+                self.lap(p, *min, *max, *kieu == KieuLap::Tham, 0, pos, None, co, bat, &mut |p2, b| self.ds(ds, i + 1, p2, co, b, k))
+            }
+            Op::GroupRef(g) => {
+                let Some((a, b)) = bat[*g] else { return false };
+                let dai = b - a;
+                if pos + dai > n {
+                    return false;
+                }
+                let bang = (0..dai).all(|j| {
+                    let (x, y) = (self.ky(a + j), self.ky(pos + j));
+                    if co & IGNORECASE == 0 {
+                        x == y
+                    } else if co & ASCII != 0 {
+                        thuong_ascii(x) == thuong_ascii(y)
+                    } else {
+                        super::sre_lower(x) == super::sre_lower(y)
+                    }
+                });
+                bang && self.ds(ds, i + 1, pos + dai, co, bat, k)
+            }
+            Op::GroupRefExists { so, co: co_nh, khong } => {
+                let nh: &[Op] = if bat.get(*so).copied().flatten().is_some() { co_nh } else { khong.as_deref().unwrap_or(&[]) };
+                self.ds(nh, 0, pos, co, bat, &mut |p2, b| self.ds(ds, i + 1, p2, co, b, k))
+            }
+            Op::Assert { sau, p } => {
+                let Some(tu) = self.tu_assert(*sau, p, pos) else { return false };
+                let mut thu = bat.clone();
+                if !self.ds(p, 0, tu, co, &mut thu, &mut |_, _| true) {
+                    return false;
+                }
+                let luu = std::mem::replace(bat, thu);
+                if self.ds(ds, i + 1, pos, co, bat, k) {
+                    return true;
+                }
+                *bat = luu;
+                false
+            }
+            Op::AssertNot { sau, p } => {
+                if let Some(tu) = self.tu_assert(*sau, p, pos) {
+                    let mut thu = bat.clone();
+                    if self.ds(p, 0, tu, co, &mut thu, &mut |_, _| true) {
+                        return false;
+                    }
+                }
+                self.ds(ds, i + 1, pos, co, bat, k)
+            }
+        }
+    }
+
+    /// Vị trí bắt đầu của assertion: lookahead = pos; lookbehind = pos − bề rộng (thiếu chữ → None).
+    fn tu_assert(&self, sau: bool, p: &[Op], pos: usize) -> Option<usize> {
+        if !sau {
+            return Some(pos);
+        }
+        let (w, _) = rong(p, self.rong_nhom);
+        let w = usize::try_from(w).ok()?;
+        pos.checked_sub(w)
+    }
+
+    /// Nhóm nguyên tử: lấy cách khớp ĐẦU TIÊN của `p`, không quay lui vào nó.
+    fn nguyen_tu(&self, p: &[Op], pos: usize, co: u32, bat: &mut Bat, k: &mut Tiep) -> bool {
+        let mut thu = bat.clone();
+        let mut het = None;
+        if !self.ds(p, 0, pos, co, &mut thu, &mut |e, _| {
+            het = Some(e);
+            true
+        }) {
+            return false;
+        }
+        let luu = std::mem::replace(bat, thu);
+        if k(het.unwrap_or(pos), bat) {
+            return true;
+        }
+        *bat = luu;
+        false
+    }
+
+    /// REPEAT + MAX_UNTIL / MIN_UNTIL: `dem` lần đã khớp; `cuoi` = vị trí đầu của lần lặp
+    /// "thêm" gần nhất (chống lặp rỗng — chỉ đặt cho lần lặp vượt min, như sre).
+    #[allow(clippy::too_many_arguments)]
+    fn lap(&self, p: &[Op], min: u64, max: u64, tham: bool, dem: u64, pos: usize, cuoi: Option<usize>, co: u32,
+           bat: &mut Bat, k: &mut Tiep) -> bool {
+        if dem < min {
+            return self.ds(p, 0, pos, co, bat, &mut |p2, b| self.lap(p, min, max, tham, dem + 1, p2, cuoi, co, b, k));
+        }
+        let them_duoc = (max == MAXREPEAT || dem < max) && cuoi != Some(pos);
+        if tham {
+            if them_duoc {
+                let luu = bat.clone();
+                if self.ds(p, 0, pos, co, bat, &mut |p2, b| self.lap(p, min, max, tham, dem + 1, p2, Some(pos), co, b, k)) {
+                    return true;
+                }
+                *bat = luu;
+            }
+            k(pos, bat)
+        } else {
+            let luu = bat.clone();
+            if k(pos, bat) {
+                return true;
+            }
+            *bat = luu;
+            them_duoc && self.ds(p, 0, pos, co, bat, &mut |p2, b| self.lap(p, min, max, tham, dem + 1, p2, Some(pos), co, b, k))
+        }
+    }
+}
+
+impl Re {
+    /// `re.compile(mau, co)`.
+    pub fn moi(mau: &str, co: u32) -> Result<Re, LoiRe> {
+        Ok(Re { mau: bien_dich_co(mau, co)? })
+    }
+
+    /// `pattern.groups` (không gồm nhóm 0).
+    pub fn so_nhom(&self) -> usize {
+        self.mau.so_nhom - 1
+    }
+
+    fn thu(&self, chu: &[char], tu: usize, het: bool) -> Option<Bat> {
+        let may = May { s: chu, rong_nhom: &self.mau.rong_nhom };
+        let mut bat: Bat = vec![None; self.mau.so_nhom];
+        let mut ket = None;
+        let n = chu.len();
+        if may.ds(&self.mau.cay, 0, tu, self.mau.co, &mut bat, &mut |e, b| {
+            if het && e != n {
+                return false;
+            }
+            let mut b = b.clone();
+            b[0] = Some((tu, e));
+            ket = Some(b);
+            true
+        }) {
+            return ket;
+        }
+        None
+    }
+
+    fn ket(chu: Vec<char>, nhom: Bat) -> Khop {
+        Khop { chu, nhom }
+    }
+
+    /// `pattern.search(s)`.
+    pub fn search(&self, s: &str) -> Option<Khop> {
+        let chu: Vec<char> = s.chars().collect();
+        (0..=chu.len()).find_map(|tu| self.thu(&chu, tu, false)).map(|b| Re::ket(chu.clone(), b))
+    }
+
+    /// `pattern.match(s)`.
+    pub fn khop_dau(&self, s: &str) -> Option<Khop> {
+        let chu: Vec<char> = s.chars().collect();
+        self.thu(&chu, 0, false).map(|b| Re::ket(chu.clone(), b))
+    }
+
+    /// `pattern.fullmatch(s)`.
+    pub fn khop_het(&self, s: &str) -> Option<Khop> {
+        let chu: Vec<char> = s.chars().collect();
+        self.thu(&chu, 0, true).map(|b| Re::ket(chu.clone(), b))
+    }
 }

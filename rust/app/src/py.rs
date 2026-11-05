@@ -49,6 +49,12 @@ pub fn float_repr(x: f64) -> String {
 /// vào ô (`compat.strings.safe_string`). Đọc lại file thì giá trị là số của chữ này:
 /// 0.1+0.2 ghi thành "0.3", số nguyên ≥ 1e16 ghi dạng mũ (đọc lại thành float).
 pub fn fmt_g16(x: f64) -> String {
+    fmt_g(x, 16)
+}
+
+/// `format(x, f".{p}g")` (p ≥ 1): làm tròn tới p chữ số có nghĩa rồi chọn dạng thường hoặc
+/// dạng mũ theo số mũ SAU làm tròn, bỏ số 0 thừa. `f"{x:g}"` là p = 6.
+pub fn fmt_g(x: f64, p: usize) -> String {
     if x.is_nan() {
         return "nan".into();
     }
@@ -58,16 +64,16 @@ pub fn fmt_g16(x: f64) -> String {
     if x == 0.0 {
         return if x.is_sign_negative() { "-0" } else { "0" }.into();
     }
-    let e = format!("{:.15e}", x); // làm tròn đúng tới 16 chữ số có nghĩa
+    let e = format!("{:.*e}", p - 1, x); // làm tròn đúng tới p chữ số có nghĩa
     let (mant, mu) = e.split_once('e').expect("định dạng {:e}");
     let mu: i32 = mu.parse().expect("số mũ");
     let bo_0 = |s: &str| -> String {
         if s.contains('.') { s.trim_end_matches('0').trim_end_matches('.').to_string() } else { s.to_string() }
     };
-    if !(-4..16).contains(&mu) {
+    if !(-4..p as i32).contains(&mu) {
         format!("{}e{}{:02}", bo_0(mant), if mu < 0 { '-' } else { '+' }, mu.abs())
     } else {
-        bo_0(&format!("{:.*}", (15 - mu) as usize, x))
+        bo_0(&format!("{:.*}", (p as i32 - 1 - mu) as usize, x))
     }
 }
 
@@ -105,6 +111,55 @@ fn tra_dai(bang: &[(u32, u32)], c: char) -> bool {
         }
     })
     .is_ok()
+}
+
+fn tra_dai_ma(bang: &[(u32, u32)], c: u32) -> bool {
+    bang.binary_search_by(|&(a, b)| {
+        if b < c {
+            std::cmp::Ordering::Less
+        } else if a > c {
+            std::cmp::Ordering::Greater
+        } else {
+            std::cmp::Ordering::Equal
+        }
+    }).is_ok()
+}
+
+/// `_sre.unicode_tolower(c)`: chữ thường ĐƠN mà re (sre) dùng khi IGNORECASE.
+pub fn sre_lower(c: u32) -> u32 {
+    bang::SRE_LOWER.binary_search_by_key(&c, |&(k, _)| k).map_or(c, |i| bang::SRE_LOWER[i].1)
+}
+
+/// `_sre.unicode_iscased(c)`.
+pub fn sre_cased(c: u32) -> bool {
+    tra_dai_ma(bang::SRE_CASED, c)
+}
+
+/// Có mã nào trong [lo, hi] có hoa/thường (`any(map(iscased, range(lo, hi + 1)))`).
+pub fn sre_cased_trong(lo: u32, hi: u32) -> bool {
+    bang::SRE_CASED.iter().any(|&(a, b)| a <= hi && lo <= b)
+}
+
+/// `_EXTRA_CASES.get(c, ())`: các chữ thường khác cùng chữ hoa với `c` (c đã thường).
+pub fn sre_extra(c: u32) -> impl Iterator<Item = u32> {
+    let i = bang::SRE_EXTRA.partition_point(|&(k, _)| k < c);
+    bang::SRE_EXTRA[i..].iter().take_while(move |&&(k, _)| k == c).map(|&(_, v)| v)
+}
+
+/// Mọi mã `i` có `sre_lower(i) == x` (gồm chính x nếu x không đổi khi thường hoá).
+pub fn sre_lower_nguoc(x: u32) -> Vec<u32> {
+    static NGUOC: std::sync::LazyLock<HashMap<u32, Vec<u32>>> = std::sync::LazyLock::new(|| {
+        let mut m: HashMap<u32, Vec<u32>> = HashMap::new();
+        for &(k, v) in bang::SRE_LOWER {
+            m.entry(v).or_default().push(k);
+        }
+        m
+    });
+    let mut ra = NGUOC.get(&x).cloned().unwrap_or_default();
+    if sre_lower(x) == x {
+        ra.push(x);
+    }
+    ra
 }
 
 fn tra_doi(bang: &'static [(u32, &'static str)], c: char) -> Option<&'static str> {

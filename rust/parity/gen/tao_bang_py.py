@@ -10,9 +10,11 @@ phải của Rust). Final sigma của str.lower cần hai thuộc tính "cased" 
 
 Chạy từ gốc repo:  python3 rust/parity/gen/tao_bang_py.py
 """
+import _sre
 import pathlib
 import sys
 import unicodedata
+from re import _casefix
 
 GOC = pathlib.Path(__file__).resolve().parents[3]
 RA = GOC / "rust" / "app" / "src" / "py" / "bang.rs"
@@ -51,6 +53,13 @@ def ghi_dai(f, ten, ds):
     f.write("];\n\n")
 
 
+def ghi_cap(f, ten, ds):
+    f.write(f"pub(super) static {ten}: &[(u32, u32)] = &[\n")
+    for i in range(0, len(ds), 6):
+        f.write("    " + " ".join(f"(0x{a:X}, 0x{b:X})," for a, b in ds[i:i + 6]) + "\n")
+    f.write("];\n\n")
+
+
 def ghi_doi(f, ten, ds):
     f.write(f"pub(super) static {ten}: &[(u32, &str)] = &[\n")
     for c, v in ds:
@@ -77,6 +86,11 @@ def main():
         ghi_dai(f, "DECIMAL", thap_phan)
         ghi_dai(f, "CASED_KHONG_BO_QUA", cased_ni)
         ghi_dai(f, "BO_QUA_HOA_THUONG", bo_qua)
+        # re (sre) với IGNORECASE: chữ thường ĐƠN (_sre.unicode_tolower), "có hoa/thường"
+        # (_sre.unicode_iscased) và lớp tương đương thêm (re._casefix._EXTRA_CASES).
+        ghi_cap(f, "SRE_LOWER", [(c, _sre.unicode_tolower(c)) for c in ma() if _sre.unicode_tolower(c) != c])
+        ghi_dai(f, "SRE_CASED", dai(lambda x: _sre.unicode_iscased(ord(x))))
+        ghi_cap(f, "SRE_EXTRA", sorted((k, v) for k, vs in _casefix._EXTRA_CASES.items() for v in vs))
         ghi_doi(f, "LOWER", doi(str.lower))
         ghi_doi(f, "UPPER", doi(str.upper))
         ghi_doi(f, "CASEFOLD", doi(str.casefold))
