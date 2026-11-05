@@ -18,7 +18,7 @@ use crate::export::{self, XuatYeuCau};
 use crate::he_thong::HeThong;
 use crate::paths::Paths;
 use crate::py::{self, PyLoi};
-use crate::{history, overview, search, stock, ui_settings};
+use crate::{history, overview, search, stock, todo, ui_settings};
 
 /// Hook đưa cửa sổ lên trước (desktop); Err = câu lỗi trả cho bên gọi /api/focus.
 pub type FocusHook = Box<dyn Fn() -> Result<(), String> + Send + Sync>;
@@ -32,6 +32,8 @@ pub struct AppState {
     pub focus_hook: Mutex<Option<FocusHook>>,
     /// Cửa sổ đang đóng (lệnh bật Tailscale dở phải dừng) — Task 16.
     pub dang_dong: AtomicBool,
+    /// todo.db của lần attach gần nhất (= `todo._last_path`, cho câu báo lỗi).
+    pub todo_path: Mutex<Option<std::path::PathBuf>>,
     cham: Mutex<Option<(String, Duration)>>,
 }
 
@@ -42,7 +44,7 @@ fn khoa<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 impl AppState {
     pub fn moi(paths: Paths, he: Arc<dyn HeThong>, conn: Connection) -> Arc<AppState> {
         Arc::new(AppState { paths, he, db: Mutex::new(Some(conn)), focus_hook: Mutex::new(None),
-                            dang_dong: AtomicBool::new(false), cham: Mutex::new(None) })
+                            dang_dong: AtomicBool::new(false), todo_path: Mutex::new(None), cham: Mutex::new(None) })
     }
 
     /// `run_locked(fn)`: chạy dưới đúng khoá mà mọi request đang dùng. Gọi sau khi DB đã
@@ -141,6 +143,110 @@ pub fn p_req(p: &Value, k: &str) -> Result<Value, Fail> {
     }
 }
 
+// --- Khung Việc: mọi route đòi todo.db đang nối (xem todo::attach) ---------------------
+
+fn tl<T>(r: Result<T, todo::TodoLoi>) -> Result<T, Fail> {
+    r.map_err(|e| e.py().into())
+}
+
+/// `_can_todo`: chưa nối được todo.db → {"error": "Không mở được todo.db (<đường dẫn>)"}
+/// (trước cả khi đọc tham số).
+fn can_todo<'a>(ctx: &'a Ctx) -> Result<Result<&'a rusqlite::Connection, Value>, Fail> {
+    let conn = ctx.conn()?;
+    if todo::available(conn) {
+        return Ok(Ok(conn));
+    }
+    let lan_cuoi = khoa(&ctx.app.todo_path).clone();
+    let p = todo::duong_dan(&ctx.app.paths.data, lan_cuoi.as_deref());
+    Ok(Err(json!({"error": format!("Không mở được todo.db ({})", py::path_str(&p.to_string_lossy()))})))
+}
+
+const LOC_VIEC: [&str; 5] = ["status", "priority", "group", "q", "order"];
+
+fn do_todo_list(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = match can_todo(ctx)? {
+        Ok(c) => c,
+        Err(loi) => return Ok(loi),
+    };
+    // Client gửi null/"" cho bộ lọc đang tắt — bỏ đi để list_tasks dùng mặc định.
+    let mut loc = Map::new();
+    for k in LOC_VIEC {
+        let v = p_get(p, k)?;
+        if !(v.is_null() || v == "") {
+            loc.insert(k.into(), v);
+        }
+    }
+    let mut res = tl(todo::list_tasks(conn, hom_nay(ctx), &loc))?;
+    if let Value::Object(m) = &mut res
+        && !m.contains_key("error")
+    {
+        // Kết quả nhập TodoList.txt lần đầu: giao diện toast đúng một lần.
+        m.insert("import_note".into(), tl(todo::pop_import_note(conn))?);
+    }
+    Ok(res)
+}
+
+fn do_todo_get(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = match can_todo(ctx)? { Ok(c) => c, Err(loi) => return Ok(loi) };
+    tl(todo::get_task(conn, &p_req(p, "id")?, hom_nay(ctx)))
+}
+
+/// `"title" in data` … `data.get("id")` của Python khi `task` không phải dict.
+fn task_khong_phai_dict(data: &Value) -> Fail {
+    const KHOA: [&str; 7] = ["title", "description", "status", "priority", "due_date", "remind_date", "sku_ids"];
+    let co = |k: &str| match data {
+        Value::String(s) => s.contains(k),
+        Value::Array(a) => a.iter().any(|x| x == k),
+        _ => false,
+    };
+    match data {
+        Value::Null | Value::Bool(_) | Value::Number(_) => PyLoi::new("TypeError",
+            format!("argument of type '{}' is not iterable", py::ten_kieu(data))).into(),
+        Value::String(_) if KHOA.iter().any(|k| co(k)) => PyLoi::new("TypeError", "string indices must be integers, not 'str'").into(),
+        Value::Array(_) if KHOA.iter().any(|k| co(k)) => PyLoi::new("TypeError", "list indices must be integers or slices, not str").into(),
+        _ => PyLoi::new("AttributeError", format!("'{}' object has no attribute 'get'", py::ten_kieu(data))).into(),
+    }
+}
+
+fn do_todo_save(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = match can_todo(ctx)? { Ok(c) => c, Err(loi) => return Ok(loi) };
+    let task = p_req(p, "task")?;
+    let Value::Object(data) = &task else { return Err(task_khong_phai_dict(&task)) };
+    tl(todo::save_task(conn, data, hom_nay(ctx)))
+}
+
+fn do_todo_delete(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = match can_todo(ctx)? { Ok(c) => c, Err(loi) => return Ok(loi) };
+    tl(todo::delete_task(conn, &p_req(p, "id")?))
+}
+
+fn do_todo_log_add(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = match can_todo(ctx)? { Ok(c) => c, Err(loi) => return Ok(loi) };
+    let task_id = p_req(p, "task_id")?;
+    tl(todo::add_log(conn, &task_id, &p_get(p, "text")?, hom_nay(ctx)))
+}
+
+fn do_todo_log_edit(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = match can_todo(ctx)? { Ok(c) => c, Err(loi) => return Ok(loi) };
+    let id = p_req(p, "id")?;
+    tl(todo::edit_log(conn, &id, &p_get(p, "text")?, hom_nay(ctx)))
+}
+
+fn do_todo_log_delete(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = match can_todo(ctx)? { Ok(c) => c, Err(loi) => return Ok(loi) };
+    tl(todo::delete_log(conn, &p_req(p, "id")?, hom_nay(ctx)))
+}
+
+fn do_todo_for_sku(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = match can_todo(ctx)? { Ok(c) => c, Err(loi) => return Ok(loi) };
+    Ok(json!({"items": tl(todo::tasks_for_sku(conn, &p_req(p, "sku_id")?, hom_nay(ctx)))?}))
+}
+
+fn do_todo_summary(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    let conn = match can_todo(ctx)? { Ok(c) => c, Err(loi) => return Ok(loi) };
+    Ok(Value::Object(tl(todo::summary(conn, hom_nay(ctx)))?))
+}
+
 fn chua_lam(_: &mut Ctx, _: &Value) -> Result<Value, Fail> {
     Err(PyLoi::new("NotImplementedError", "chưa làm").into())
 }
@@ -213,10 +319,28 @@ fn do_facets(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
     Ok(obj(search::facets(ctx.conn()?)?))
 }
 
+/// Một chỗ duy nhất đọc đồng hồ cho khung Việc (`_hom_nay`) — test dùng HeThongGia.
+fn hom_nay(ctx: &Ctx) -> chrono::NaiveDate {
+    ctx.app.he.hom_nay()
+}
+
+/// Số liệu khung Việc cho Tổng quan, hoặc None: todo.db hỏng không được làm hỏng cả Tổng
+/// quan (chỉ lỗi SQLite bị nuốt, như `except sqlite3.Error`).
+fn tom_tat_viec(ctx: &Ctx, conn: &rusqlite::Connection) -> Result<Value, Fail> {
+    if !todo::available(conn) {
+        return Ok(Value::Null);
+    }
+    match todo::summary(conn, hom_nay(ctx)) {
+        Ok(m) => Ok(Value::Object(m)),
+        Err(todo::TodoLoi::Sql(_)) => Ok(Value::Null),
+        Err(e) => Err(e.py().into()),
+    }
+}
+
 fn do_overview(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
-    let mut kq = overview::build(ctx.conn()?)?;
-    // Khung Việc (todo.db) nối ở Task 15; chưa nối → None như todo.available() = False.
-    kq.insert("todo".into(), Value::Null);
+    let conn = ctx.conn()?;
+    let mut kq = overview::build(conn)?;
+    kq.insert("todo".into(), tom_tat_viec(ctx, conn)?);
     Ok(obj(kq))
 }
 
@@ -351,15 +475,15 @@ static ROUTES: [(&str, Route); 53] = [
     ("tailscale_status", chua_lam),
     ("tailscale_on", chua_lam),
     ("tailscale_off", chua_lam),
-    ("todo_list", chua_lam),
-    ("todo_get", chua_lam),
-    ("todo_save", chua_lam),
-    ("todo_delete", chua_lam),
-    ("todo_log_add", chua_lam),
-    ("todo_log_edit", chua_lam),
-    ("todo_log_delete", chua_lam),
-    ("todo_for_sku", chua_lam),
-    ("todo_summary", chua_lam),
+    ("todo_list", do_todo_list),
+    ("todo_get", do_todo_get),
+    ("todo_save", do_todo_save),
+    ("todo_delete", do_todo_delete),
+    ("todo_log_add", do_todo_log_add),
+    ("todo_log_edit", do_todo_log_edit),
+    ("todo_log_delete", do_todo_log_delete),
+    ("todo_for_sku", do_todo_for_sku),
+    ("todo_summary", do_todo_summary),
     ("bom_check", chua_lam),
     ("bom_claude_login", chua_lam),
     ("bom_start", chua_lam),

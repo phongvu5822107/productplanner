@@ -19,3 +19,4 @@ serde_json.workspace = true
 zip.workspace = true
 quick-xml.workspace = true
 rusqlite.workspace = true
+chrono.workspace = true

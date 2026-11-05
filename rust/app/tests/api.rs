@@ -1,5 +1,5 @@
-//! `api` — port tests/test_api.py (TestApi, TestDinhTuyenXuat; TestApiViec → Task 15,
-//! TestBaoVeFileGoc → tests/quet_nguon.rs) và các test gọi route còn treo của Task 8–11:
+//! `api` — port tests/test_api.py (TestApi, TestDinhTuyenXuat, TestApiViec; TestBaoVeFileGoc
+//! → tests/quet_nguon.rs) và các test gọi route còn treo của Task 8–11:
 //! test_tra_nhieu_ma (2), test_tong_quan (2), test_stock_api (3), test_ui_settings TestApi (5),
 //! test_xuat_file (1).
 mod common;
@@ -12,7 +12,7 @@ use productplanner::api::{self, AppState};
 use productplanner::clone::{self, CloneOpts};
 use productplanner::he_thong::HeThongThat;
 use productplanner::paths::Paths;
-use productplanner::{db, ui_settings};
+use productplanner::{db, todo, ui_settings};
 use serde_json::{Value, json};
 
 struct Ca {
@@ -337,4 +337,208 @@ fn export_va_open_export_qua_route() {
     assert_eq!(ca.goi("open_export", json!({"file": "ketqua-260101.xlsx"})).0,
                json!({"error": "FileNotFoundError: Không còn file ketqua-260101.xlsx"}));
     let _ = ca.t.path();
+}
+
+// --- TestApiViec: chín route todo_* và khoá `todo` của overview, qua api như HTTP thật ----
+
+/// Cố tình xa đồng hồ thật: route nào quên dùng `he.hom_nay()` sẽ tính nhóm sai.
+fn viec() -> (tempfile::TempDir, Arc<AppState>) {
+    let t = tempfile::tempdir().unwrap();
+    let conn = db::open_db(&t.path().join("t.db")).unwrap();
+    assert_eq!(todo::attach(&conn, &t.path().join("todo.db"), None)["ok"], true);
+    let he = common::he_thong_gia::HeThongGia::moi();
+    he.dat_gio(chrono::NaiveDate::from_ymd_opt(2031, 3, 15).unwrap().and_hms_opt(9, 0, 0).unwrap());
+    let paths = Paths::tai(t.path(), Some(t.path().to_path_buf()), Some(t.path().join("outputs")));
+    (t, AppState::moi(paths, Arc::new(he), conn))
+}
+
+fn goi_ma(app: &AppState, ten: &str, p: Value, ma: u16) -> Value {
+    let (r, code) = app.goi(ten, &p);
+    assert_eq!(code, ma, "{ten}: {r}");
+    r
+}
+
+fn tao(app: &AppState, data: Value) -> Value {
+    goi_ma(app, "todo_save", json!({"task": data}), 200)["task"].clone()
+}
+
+#[test]
+fn test_chin_route_deu_co_trong_bang() {
+    let ten: Vec<&str> = api::routes().iter().map(|(t, _)| *t).collect();
+    for r in ["todo_list", "todo_get", "todo_save", "todo_delete", "todo_log_add", "todo_log_edit", "todo_log_delete",
+              "todo_for_sku", "todo_summary"] {
+        assert!(ten.contains(&r), "{r}");
+    }
+}
+
+#[test]
+fn test_vong_doi_mot_viec_qua_api() {
+    let (_t, app) = viec();
+    let t = tao(&app, json!({"title": "Chụp ảnh ATS", "due_date": "2031-03-14"}));
+    assert_eq!((t["group"].clone(), t["days"].clone()), (json!("overdue"), json!(1))); // `today` do api truyền vào
+    let res = goi_ma(&app, "todo_get", json!({"id": t["id"]}), 200);
+    assert_eq!(res.as_object().unwrap().keys().collect::<Vec<_>>(), ["task", "logs"]);
+    assert_eq!((res["task"]["group"].clone(), res["task"]["days"].clone()), (json!("overdue"), json!(1)));
+    assert_eq!(res["logs"], json!([]));
+    let log = goi_ma(&app, "todo_log_add", json!({"task_id": t["id"], "text": "Đã gọi hãng"}), 200);
+    assert_eq!(log.as_object().unwrap().keys().collect::<Vec<_>>(), ["log", "task"]);
+    assert_eq!(log["task"]["log_count"], 1);
+    assert_eq!(log["task"]["group"], "overdue");
+    let sua = goi_ma(&app, "todo_log_edit", json!({"id": log["log"]["id"], "text": "Đã gọi hãng lần 2"}), 200);
+    assert_eq!(sua["log"]["text"], "Đã gọi hãng lần 2");
+    assert!(sua["log"]["edited_at"].as_str().is_some_and(|s| !s.is_empty()));
+    assert_eq!(sua["task"]["group"], "overdue");
+    let xoa = goi_ma(&app, "todo_log_delete", json!({"id": log["log"]["id"]}), 200);
+    assert_eq!(xoa["task"]["log_count"], 0);
+    assert_eq!(xoa["task"]["group"], "overdue");
+    assert_eq!(goi_ma(&app, "todo_delete", json!({"id": t["id"]}), 200), json!({"ok": true}));
+    goi_ma(&app, "todo_get", json!({"id": t["id"]}), 400);
+}
+
+#[test]
+fn test_list_bao_ket_qua_nhap_mot_lan() {
+    let (t, app) = viec();
+    let f = t.path().join("TodoList.txt");
+    std::fs::write(&f, "-A | Tiến độ: chưa có\ndòng lạc\n").unwrap();
+    let kq = app.run_locked(|c| todo::attach(c, &t.path().join("todo.db"), Some(&f)));
+    assert_eq!(kq["ok"], true);
+    assert_eq!(goi_ma(&app, "todo_list", json!({}), 200)["import_note"], json!({"imported": 1, "skipped": 1}));
+    assert!(goi_ma(&app, "todo_list", json!({}), 200)["import_note"].is_null());
+}
+
+#[test]
+fn test_list_loc_va_tong() {
+    let (_t, app) = viec();
+    let a = tao(&app, json!({"title": "Alpha đàm phán", "due_date": "2031-03-01", "priority": "high"}));
+    tao(&app, json!({"title": "Beta"}));
+    tao(&app, json!({"title": "Gamma xong", "status": "done"}));
+    let res = goi_ma(&app, "todo_list", json!({"status": "open", "order": "default"}), 200);
+    assert_eq!(res.as_object().unwrap().keys().collect::<Vec<_>>(), ["items", "total", "summary", "import_note"]);
+    let ten: Vec<&str> = res["items"].as_array().unwrap().iter().map(|x| x["title"].as_str().unwrap()).collect();
+    assert_eq!(ten, ["Alpha đàm phán", "Beta"]);
+    assert_eq!(res["items"][0]["group"], "overdue");
+    assert_eq!(goi_ma(&app, "todo_list", json!({"status": "all"}), 200)["total"], 3);
+    assert_eq!(goi_ma(&app, "todo_list", json!({"status": "done"}), 200)["total"], 1);
+    let q = goi_ma(&app, "todo_list", json!({"q": "dam phan"}), 200);
+    assert_eq!(q["items"].as_array().unwrap().iter().map(|x| x["id"].clone()).collect::<Vec<_>>(), [a["id"].clone()]);
+    assert_eq!(goi_ma(&app, "todo_list", json!({"group": "need"}), 200)["total"], 1);
+    // Bộ lọc rỗng/None từ client không được thành lỗi.
+    assert_eq!(goi_ma(&app, "todo_list", json!({"priority": null, "group": "", "q": ""}), 200)["total"], 2);
+    assert_eq!(goi_ma(&app, "todo_list", json!({}), 200)["total"], 2);
+}
+
+#[test]
+fn test_list_loc_sai_tra_400() {
+    let (_t, app) = viec();
+    goi_ma(&app, "todo_list", json!({"status": "xong"}), 400);
+    goi_ma(&app, "todo_list", json!({"order": "ngẫu nhiên"}), 400);
+}
+
+#[test]
+fn test_save_ten_rong_tra_400() {
+    let (_t, app) = viec();
+    let res = goi_ma(&app, "todo_save", json!({"task": {"title": "  "}}), 400);
+    assert!(res["error"].as_str().unwrap().contains("Tên"));
+}
+
+#[test]
+fn test_save_thieu_task_tra_400() {
+    let (_t, app) = viec();
+    goi_ma(&app, "todo_save", json!({}), 400);
+}
+
+#[test]
+fn test_save_xung_dot_tra_400_kem_ban_hien_tai() {
+    let (_t, app) = viec();
+    let t = tao(&app, json!({"title": "Bản đầu"}));
+    let moi = goi_ma(&app, "todo_save", json!({"task": {"id": t["id"], "updated_at": t["updated_at"], "title": "Bản hai"}}), 200)["task"].clone();
+    let res = goi_ma(&app, "todo_save", json!({"task": {"id": t["id"], "updated_at": t["updated_at"], "title": "Bản ba"}}), 400);
+    assert_eq!(res["error"], "Việc vừa được sửa ở nơi khác");
+    assert_eq!(res["task"]["title"], "Bản hai");
+    assert_eq!(res["task"]["updated_at"], moi["updated_at"]);
+}
+
+#[test]
+fn test_log_rong_va_thieu_id_tra_400() {
+    let (_t, app) = viec();
+    let t = tao(&app, json!({"title": "A"}));
+    goi_ma(&app, "todo_log_add", json!({"task_id": t["id"], "text": "  "}), 400);
+    let thieu = goi_ma(&app, "todo_log_add", json!({"task_id": t["id"]}), 400);
+    assert!(thieu["error"].as_str().unwrap().contains("Dòng nhật ký")); // không phải "Thiếu tham số 'text'"
+    goi_ma(&app, "todo_log_add", json!({"text": "x"}), 400);
+    goi_ma(&app, "todo_log_edit", json!({"id": 424242, "text": "x"}), 400);
+    goi_ma(&app, "todo_log_delete", json!({"id": 424242}), 400);
+}
+
+#[test]
+fn test_for_sku_va_summary() {
+    let (_t, app) = viec();
+    let a = app.run_locked(|c| {
+        c.execute("INSERT INTO products(model_norm, model, created_at, updated_at) \
+                   VALUES ('AAA1', 'AAA-1', '2026-01-01T00:00:00', '2026-01-01T00:00:00')", []).unwrap();
+        c.last_insert_rowid()
+    });
+    let x = tao(&app, json!({"title": "Có mã", "sku_ids": [a], "due_date": "2031-03-15"}));
+    tao(&app, json!({"title": "Mã đã xong", "sku_ids": [a], "status": "done"}));
+    tao(&app, json!({"title": "Không mã"}));
+    let res = goi_ma(&app, "todo_for_sku", json!({"sku_id": a}), 200);
+    assert_eq!(res.as_object().unwrap().keys().collect::<Vec<_>>(), ["items"]);
+    assert_eq!(res["items"].as_array().unwrap().iter().map(|t| t["id"].clone()).collect::<Vec<_>>(), [x["id"].clone()]);
+    assert_eq!(res["items"][0]["skus"][0]["model"], "AAA-1");
+    assert_eq!(res["items"][0]["group"], "due");
+    goi_ma(&app, "todo_for_sku", json!({}), 400);
+    // Việc không ngày có touched_at theo đồng hồ thật, cách "hôm nay" giả 2031 cả năm → stale.
+    assert_eq!(goi_ma(&app, "todo_summary", json!({}), 200),
+               json!({"overdue": 0, "due": 1, "soon": 0, "stale": 1, "need": 1, "open": 2}));
+}
+
+#[test]
+fn test_chua_attach_thi_moi_route_tra_400_noi_ten_todo_db() {
+    let t = tempfile::tempdir().unwrap();
+    let paths = Paths::tai(t.path(), Some(t.path().to_path_buf()), None);
+    let app = AppState::moi(paths, Arc::new(HeThongThat), db::open_db(Path::new(":memory:")).unwrap());
+    *app.todo_path.lock().unwrap() = Some(t.path().join("todo-loi.db"));
+    for (ten, p) in [("todo_list", json!({})), ("todo_get", json!({"id": 1})), ("todo_save", json!({"task": {"title": "x"}})),
+                     ("todo_delete", json!({"id": 1})), ("todo_log_add", json!({"task_id": 1, "text": "x"})),
+                     ("todo_log_edit", json!({"id": 1, "text": "x"})), ("todo_log_delete", json!({"id": 1})),
+                     ("todo_for_sku", json!({"sku_id": 1})), ("todo_summary", json!({}))] {
+        let (r, code) = app.goi(ten, &p);
+        assert_eq!(code, 400, "{ten}: {r}");
+        let e = r["error"].as_str().unwrap();
+        assert!(e.contains("todo.db") && e.contains("todo-loi.db"), "{ten}: {e}");
+    }
+}
+
+#[test]
+fn test_overview_co_khoa_todo() {
+    let (_t, app) = viec();
+    tao(&app, json!({"title": "A", "due_date": "2031-03-01"}));
+    tao(&app, json!({"title": "B"}));
+    let res = goi_ma(&app, "overview", json!({}), 200);
+    assert_eq!(res["todo"], json!({"overdue": 1, "due": 0, "soon": 0, "stale": 1, "need": 1, "open": 2}));
+    // Phần còn lại của Tổng quan vẫn nguyên.
+    for k in ["totals", "brands", "stock", "statuses", "duplicates"] {
+        assert!(res.get(k).is_some(), "{k}");
+    }
+}
+
+#[test]
+fn test_overview_todo_none_khi_khong_attach() {
+    let t = tempfile::tempdir().unwrap();
+    let app = AppState::moi(Paths::tai(t.path(), None, None), Arc::new(HeThongThat), db::open_db(Path::new(":memory:")).unwrap());
+    let res = goi_ma(&app, "overview", json!({}), 200);
+    assert!(res["todo"].is_null());
+    assert!(res.get("totals").is_some());
+}
+
+/// Bản Python vá `todo.summary` ném DatabaseError; ở đây làm hỏng thật một cột mà
+/// summary đọc (todo.tasks vẫn đọc được nên available() vẫn đúng).
+#[test]
+fn test_overview_khong_vo_khi_tom_tat_viec_loi() {
+    let (_t, app) = viec();
+    tao(&app, json!({"title": "A"}));
+    app.run_locked(|c| c.execute_batch("ALTER TABLE todo.tasks RENAME COLUMN touched_at TO cham").unwrap());
+    let res = goi_ma(&app, "overview", json!({}), 200);
+    assert!(res["todo"].is_null());
+    assert!(res.get("totals").is_some());
 }

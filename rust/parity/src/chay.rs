@@ -19,9 +19,9 @@ use serde_json::{Value, json};
 use crate::so_db::{self, KHOA_GIO};
 use crate::{so_json, so_xlsx};
 
-/// DB phụ bản Rust chưa nối (Python tự tạo cạnh DB chính): chưa so. Bỏ dần ở Task 15
-/// (`todo.db`), 17 (`dat_hang.db`), 20 (`bom.db`).
-pub const DB_CHUA_NOI: &[&str] = &["todo.db", "bom.db", "dat_hang.db"];
+/// DB phụ bản Rust chưa nối (Python tự tạo cạnh DB chính): chưa so. Bỏ dần ở Task 17
+/// (`dat_hang.db`), 20 (`bom.db`).
+pub const DB_CHUA_NOI: &[&str] = &["bom.db", "dat_hang.db"];
 
 /// Header không so: hai bản HTTP khác nhau tự thêm (`Date`, `Server`) hoặc đã so qua thân.
 const HEADER_BO: &[&str] = &["date", "server", "content-length", "connection", "keep-alive", "transfer-encoding"];
@@ -567,10 +567,35 @@ impl Cap {
 // --- biến trong corpus -----------------------------------------------------------------
 
 /// `{excel}` (đường dẫn tuyệt đối của `--excel`), `{asset}` (một file thật trong web/assets),
-/// `{cong}` (cổng của bên đang gọi).
+/// `{cong}` (cổng của bên đang gọi), `{ngay}` / `{ngay+N}` / `{ngay-N}` (hôm nay theo giờ
+/// máy ± N ngày, YYYY-MM-DD — hai bản cùng chạy trên máy này).
 struct Bien {
     excel: Option<String>,
     asset: Option<String>,
+    hom_nay: chrono::NaiveDate,
+}
+
+/// Thay mọi `{ngay}`, `{ngay+N}`, `{ngay-N}` trong `s`.
+fn thay_ngay(s: &str, hom_nay: chrono::NaiveDate) -> String {
+    let mut ra = String::new();
+    let mut con = s;
+    while let Some(i) = con.find("{ngay") {
+        ra.push_str(&con[..i]);
+        let sau = &con[i + 5..];
+        let Some(j) = sau.find('}') else {
+            ra.push_str(&con[i..]);
+            return ra;
+        };
+        let lech = &sau[..j];
+        let n: Option<i64> = if lech.is_empty() { Some(0) } else { lech.strip_prefix('+').unwrap_or(lech).parse().ok() };
+        match n {
+            Some(n) => ra.push_str(&(hom_nay + chrono::Duration::days(n)).format("%Y-%m-%d").to_string()),
+            None => ra.push_str(&con[i..i + 5 + j + 1]),
+        }
+        con = &sau[j + 1..];
+    }
+    ra.push_str(con);
+    ra
 }
 
 impl Bien {
@@ -593,7 +618,7 @@ impl Bien {
         if let Some(x) = &self.asset {
             s = s.replace("{asset}", x);
         }
-        s
+        thay_ngay(&s, self.hom_nay)
     }
 
     fn json(&self, v: &Value, cong: u16) -> Value {
@@ -867,6 +892,7 @@ pub fn chay(t: &TuyChon) -> Result<KetQua, String> {
         let bien = Bien {
             excel: t.excel.as_ref().map(|x| tuyet_doi(x).to_string_lossy().into_owned()),
             asset: tim_asset(&repo),
+            hom_nay: chrono::Local::now().date_naive(),
         };
         let m = Moi { t, repo: &repo, rs_exe: &rs_exe, tam: &tam, goc_db: &goc_db, bien: &bien };
         let mut kq = KetQua::default();
@@ -940,6 +966,13 @@ mod tests {
         assert_eq!(k.len(), 3, "{k:?}");
         assert!(so_tra_loi(&r(404, "t", "khong"), &r(404, "t", "khong"), &[], &ba, &bb).is_empty());
         assert_eq!(so_tra_loi(&r(404, "t", "khong"), &r(404, "t", "khôn"), &[], &ba, &bb).len(), 1);
+    }
+
+    #[test]
+    fn bien_ngay() {
+        let d = chrono::NaiveDate::from_ymd_opt(2026, 12, 30).unwrap();
+        assert_eq!(thay_ngay("{ngay}|{ngay+2}|{ngay-30}|{ngay+x}|{ngay", d),
+                   "2026-12-30|2027-01-01|2026-11-30|{ngay+x}|{ngay");
     }
 
     #[test]

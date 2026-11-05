@@ -92,6 +92,8 @@ struct ChungServer {
 pub struct ServerHandle {
     pub addr: SocketAddr,
     pub app: Arc<AppState>,
+    /// Câu đã in ra stderr lúc build (todo.db không mở được…) — để test đọc được.
+    pub canh_bao: Vec<String>,
     listener: Mutex<Option<std::net::TcpListener>>,
     tat: tokio::sync::watch::Sender<bool>,
     dang_chay: AtomicBool,
@@ -99,20 +101,37 @@ pub struct ServerHandle {
 }
 
 /// `server.build`: mở DB rồi bind 127.0.0.1:port; cổng bận → Err (desktop dò lại xem
-/// có phải một Product Planner khác). `mac_dinh` = chạy không `--data` (Task 15: nhập
-/// TodoList.txt thật).
+/// có phải một Product Planner khác). Bind xong mới nối todo.db (`<data>/todo.db`): bên
+/// thua cuộc không đụng todo.db/TodoList.txt. `mac_dinh` = chạy không `--data`: nhập
+/// TodoList.txt (`paths.todolist`) một lần; DB tuỳ chọn (test, thử) thì không đọc file đó.
+/// Lỗi nối không chặn app — chỉ in ra (và giữ trong `canh_bao`).
 pub fn build(port: u16, paths: Paths, he: Arc<dyn HeThong>, mac_dinh: bool) -> Result<ServerHandle, String> {
-    let _ = mac_dinh;
     let conn = db::open_db(&paths.db()).map_err(|e| e.to_string())?;
     // std không bật SO_REUSEADDR trên Windows (= allow_reuse_address = False: không cho
     // tiến trình thứ hai bind đè 8760); trên Unix có (bind lại ngay sau khi tắt).
     let l = std::net::TcpListener::bind(("127.0.0.1", port)).map_err(|e| format!("OSError: {e}"))?;
     l.set_nonblocking(true).map_err(|e| e.to_string())?;
     let addr = l.local_addr().map_err(|e| e.to_string())?;
+    let mut canh_bao = Vec::new();
+    let duong = paths.data.join("todo.db");
+    let nguon = mac_dinh.then(|| paths.todolist.clone());
+    let kq = crate::todo::attach(&conn, &duong, nguon.as_deref());
+    if kq.get("ok") != Some(&serde_json::Value::Bool(true)) {
+        canh_bao.push(format!("Không mở được todo.db ({}): {}", py::path_str(&duong.to_string_lossy()),
+                              kq.get("error").and_then(|v| v.as_str()).unwrap_or_default()));
+    } else if let Some(e) = kq.get("import_error").and_then(|v| v.as_str()) {
+        canh_bao.push(format!("Không nhập được TodoList.txt vào todo.db: {e}"));
+    }
+    for c in &canh_bao {
+        eprintln!("{c}");
+    }
+    let app = AppState::moi(paths, he, conn);
+    *app.todo_path.lock().unwrap_or_else(|e| e.into_inner()) = Some(duong);
     let (tat, _) = tokio::sync::watch::channel(false);
     Ok(ServerHandle {
         addr,
-        app: AppState::moi(paths, he, conn),
+        app,
+        canh_bao,
         listener: Mutex::new(Some(l)),
         tat,
         dang_chay: AtomicBool::new(false),

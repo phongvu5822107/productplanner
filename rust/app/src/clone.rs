@@ -144,6 +144,7 @@ pub fn loi_os(e: &std::io::Error, ten: &str) -> String {
         (true, Some(5 | 32 | 33)) | (false, Some(1 | 13)) => "PermissionError",
         (false, Some(21)) => "IsADirectoryError",
         (false, Some(20)) => "NotADirectoryError",
+        (false, Some(17)) | (true, Some(183)) => "FileExistsError",
         _ => "OSError",
     };
     let chu = e.to_string();

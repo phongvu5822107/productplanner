@@ -1,5 +1,5 @@
-//! `server` — port tests/test_server.py (TestServer, TestChiTraLoiChinhApp, TestVongDoi;
-//! TestTailscaleChiTaiMay → Task 16, TestBuildAttachTodo + ca route todo_* → Task 15)
+//! `server` — port tests/test_server.py (TestServer, TestChiTraLoiChinhApp, TestVongDoi,
+//! TestBuildAttachTodo; TestTailscaleChiTaiMay → Task 16)
 //! + `tim_kiem_trong_luc_clone`.
 mod common;
 
@@ -120,8 +120,7 @@ fn goi_json(h: &ServerHandle, ten: &str, header: &[(&str, &str)], payload: Value
 #[test]
 fn test_post_khong_phai_json_bi_chan() {
     let (_t, h) = dung(true);
-    // (todo_delete thêm ở Task 15.)
-    for ten in ["meta", "set_source", "clone_now"] {
+    for ten in ["meta", "todo_delete", "set_source", "clone_now"] {
         for ct in [Some("text/plain"), Some("application/x-www-form-urlencoded"), None] {
             let (ma, body) = goi_ct(&h, ten, &[], json!({}), ct);
             assert_eq!(ma, 403, "{ten} {ct:?}");
@@ -180,8 +179,7 @@ fn test_dien_thoai_qua_tailscale_van_tra_cuu_va_dung_viec() {
     let (t, h) = dung(true);
     let x = t.path().join("master.xlsx");
     h.app.run_locked(|c| db::set_setting(c, "source_path", Some(x.to_str().unwrap())).unwrap());
-    // (todo_list thêm ở Task 15.)
-    for ten in ["meta", "search", "clone_now"] {
+    for ten in ["meta", "search", "todo_list", "clone_now"] {
         assert_eq!(goi_json(&h, ten, &TS, json!({})).0, 200, "{ten}");
     }
     assert_ne!(get(h.addr, "/", &[("Host", "may-nha.tail1234.ts.net")]).ma, 403);
@@ -321,6 +319,79 @@ fn test_stop_khong_treo_vi_keep_alive_ranh() {
     assert!(l.is_finished(), "stop() vẫn treo sau 5s");
     assert!(bd.elapsed() < Duration::from_secs(3));
     drop(sock);
+}
+
+// --- TestBuildAttachTodo: build() nối todo.db cạnh DB chính; test không đọc TodoList.txt thật
+
+fn todo_dem(h: &ServerHandle, bang: &str) -> i64 {
+    h.app.run_locked(|c| c.query_row(&format!("SELECT COUNT(*) FROM todo.{bang}"), [], |r| r.get(0)).unwrap())
+}
+
+fn chay(h: ServerHandle) -> Arc<ServerHandle> {
+    let h = Arc::new(h);
+    let h2 = h.clone();
+    thread::spawn(move || server::run(&h2));
+    h
+}
+
+/// --data (DB tuỳ chọn) → KHÔNG nhập TodoList.txt, kể cả khi file tồn tại.
+#[test]
+fn test_build_attach_todo_canh_db() {
+    let t = tempfile::tempdir().unwrap();
+    let mut paths = Paths::tai(t.path(), Some(t.path().join("data")), None);
+    paths.todolist = t.path().join("TodoList.txt");
+    std::fs::write(&paths.todolist, "-Việc không được nhập | Tiến độ: chưa có\n").unwrap();
+    let h = chay(server::build(0, paths, Arc::new(HeThongThat), false).unwrap());
+    assert!(h.app.run_locked(productplanner::todo::available));
+    assert!(t.path().join("data/todo.db").exists());
+    assert_eq!(todo_dem(&h, "tasks"), 0);
+    server::stop(&h);
+}
+
+/// Cấu hình mặc định (không --data) → nhập TodoList.txt đúng một lần.
+#[test]
+fn test_build_mac_dinh_nhap_todolist_mot_lan() {
+    let t = tempfile::tempdir().unwrap();
+    let mut paths = Paths::tai(t.path(), Some(t.path().join("data")), None);
+    paths.todolist = t.path().join("TodoList.txt");
+    std::fs::write(&paths.todolist, "-Việc một | Tiến độ: chưa có\n-Việc hai | Tiến độ: đã gọi\n").unwrap();
+    let h = chay(server::build(0, paths.clone(), Arc::new(HeThongThat), true).unwrap());
+    assert_eq!(todo_dem(&h, "tasks"), 2);
+    assert_eq!(todo_dem(&h, "task_logs"), 1);
+    server::stop(&h);
+    let h = chay(server::build(0, paths, Arc::new(HeThongThat), true).unwrap());
+    assert_eq!(todo_dem(&h, "tasks"), 2, "nhập lần hai");
+    server::stop(&h);
+}
+
+#[test]
+fn test_build_attach_hong_van_chay() {
+    let t = tempfile::tempdir().unwrap();
+    std::fs::create_dir_all(t.path().join("data")).unwrap();
+    std::fs::write(t.path().join("data/todo.db"), "khong phai sqlite ".repeat(60)).unwrap();
+    let h = chay(server::build(0, Paths::tai(t.path(), Some(t.path().join("data")), None), Arc::new(HeThongThat), false).unwrap());
+    assert!(!h.app.run_locked(productplanner::todo::available));
+    assert!(h.canh_bao.iter().any(|c| c.contains("todo.db")), "{:?}", h.canh_bao);
+    assert_eq!(h.app.run_locked(|c| c.query_row("SELECT COUNT(*) FROM products", [], |r| r.get::<_, i64>(0)).unwrap()), 0);
+    // Route khung Việc báo lỗi đọc được, phần còn lại vẫn chạy.
+    let (ma, body) = goi_json(&h, "todo_list", &[], json!({}));
+    assert_eq!(ma, 400);
+    assert!(body["error"].as_str().unwrap().contains("todo.db"));
+    assert_eq!(goi_json(&h, "meta", &[], json!({})).0, 200);
+    server::stop(&h);
+}
+
+/// Cổng bận → Err; bên thua cuộc không được đụng todo.db/TodoList.txt (hai instance chạy
+/// đua có thể nhập đôi).
+#[test]
+fn test_cong_ban_khong_attach_va_khong_nhap() {
+    let t = tempfile::tempdir().unwrap();
+    let chiem = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let mut paths = Paths::tai(t.path(), Some(t.path().join("data")), None);
+    paths.todolist = t.path().join("TodoList.txt");
+    std::fs::write(&paths.todolist, "-Việc | Tiến độ: chưa có\n").unwrap();
+    assert!(server::build(chiem.local_addr().unwrap().port(), paths, Arc::new(HeThongThat), true).is_err());
+    assert!(!t.path().join("data/todo.db").exists());
 }
 
 // --- Thêm cho bản Rust -----------------------------------------------------------------------

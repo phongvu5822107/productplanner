@@ -1,7 +1,7 @@
 {"ten": "meta", "route": "meta", "payload": {}}
 {"ten": "status", "route": "status", "payload": {}}
 {"ten": "facets", "route": "facets", "payload": {}}
-{"ten": "overview", "route": "overview", "payload": {}, "mien": ["/todo"], "ghi_chu": "todo.db nối ở Task 15 — bỏ miễn khi đó"}
+{"ten": "overview", "route": "overview", "payload": {}}
 {"ten": "duplicates", "route": "duplicates", "payload": {}}
 {"ten": "search rỗng", "route": "search", "payload": {"query": ""}}
 {"ten": "search MCB", "route": "search", "payload": {"query": "MCB"}}

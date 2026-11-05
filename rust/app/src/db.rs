@@ -283,8 +283,16 @@ pub fn sao_luu_voi(conn: &Connection, phien_ban: i64,
 pub fn loi_sqlite(e: rusqlite::Error) -> String {
     match &e {
         rusqlite::Error::SqliteFailure(f, msg) => {
+            use rusqlite::ErrorCode as E;
+            // = get_exception_class của module _sqlite (CPython): CORRUPT, NOTADB… → DatabaseError.
             let kieu = match f.code {
-                rusqlite::ErrorCode::ConstraintViolation | rusqlite::ErrorCode::TypeMismatch => "IntegrityError",
+                E::ConstraintViolation | E::TypeMismatch => "IntegrityError",
+                E::DatabaseCorrupt | E::NotADatabase | E::NoLargeFileSupport | E::AuthorizationForStatementDenied
+                | E::Unknown => "DatabaseError",
+                E::TooBig => "DataError",
+                E::ApiMisuse | E::ParameterOutOfRange => "InterfaceError",
+                E::InternalMalfunction | E::NotFound => "InternalError",
+                E::OutOfMemory => "MemoryError",
                 _ => "OperationalError",
             };
             format!("{kieu}: {}", msg.clone().unwrap_or_else(|| f.to_string()))
