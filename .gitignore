@@ -54,3 +54,8 @@ Desktop.ini
 *.tmp
 ~$*.xlsx
 ma_khong_khop.txt
+
+# ─── Rust ──────────────────────────────────────────────────
+# Bản build của rust/ và file chạy build.bat chép ra gốc repo.
+/rust/target/
+/ProductPlanner.exe

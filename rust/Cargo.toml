@@ -1,0 +1,16 @@
+# Bản Rust của Product Planner — spec docs/superpowers/specs/2026-11-05-viet-lai-bang-rust-design.md.
+# app: crate `productplanner` (lib + bin ProductPlanner). parity: công cụ so khớp với bản Python.
+[workspace]
+members = ["app", "parity"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+
+[workspace.dependencies]
+clap = { version = "4.6", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }

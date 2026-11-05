@@ -1,0 +1,2 @@
+# build.bat phải giữ CRLF: cmd.exe đọc sai nhãn/khối khi file chỉ có LF.
+*.bat text eol=crlf

@@ -1,0 +1,7751 @@
+{
+ "ham": [
+  {
+   "module": "app/api.py",
+   "ten": "meta",
+   "loai": "def",
+   "dong": 23
+  },
+  {
+   "module": "app/api.py",
+   "ten": "status",
+   "loai": "def",
+   "dong": 35
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_search",
+   "loai": "def",
+   "dong": 39
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_lookup_many",
+   "loai": "def",
+   "dong": 49
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_facets",
+   "loai": "def",
+   "dong": 53
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_hom_nay",
+   "loai": "def",
+   "dong": 57
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_tom_tat_viec",
+   "loai": "def",
+   "dong": 62
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_overview",
+   "loai": "def",
+   "dong": 73
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_missing_price",
+   "loai": "def",
+   "dong": 79
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_duplicates",
+   "loai": "def",
+   "dong": 83
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_stock",
+   "loai": "def",
+   "dong": 87
+  },
+  {
+   "module": "app/api.py",
+   "ten": "product",
+   "loai": "def",
+   "dong": 93
+  },
+  {
+   "module": "app/api.py",
+   "ten": "runs",
+   "loai": "def",
+   "dong": 102
+  },
+  {
+   "module": "app/api.py",
+   "ten": "run_detail",
+   "loai": "def",
+   "dong": 106
+  },
+  {
+   "module": "app/api.py",
+   "ten": "clone_now",
+   "loai": "def",
+   "dong": 111
+  },
+  {
+   "module": "app/api.py",
+   "ten": "set_source",
+   "loai": "def",
+   "dong": 120
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_export",
+   "loai": "def",
+   "dong": 126
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_do_export",
+   "loai": "def",
+   "dong": 136
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_open_export",
+   "loai": "def",
+   "dong": 149
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_ui_settings",
+   "loai": "def",
+   "dong": 159
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_ui_settings_set",
+   "loai": "def",
+   "dong": 163
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_TsLoi",
+   "loai": "class",
+   "dong": 220
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_chu",
+   "loai": "def",
+   "dong": 224
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_ts_run",
+   "loai": "def",
+   "dong": 230
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_goi",
+   "loai": "def",
+   "dong": 238
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_co_proxy_toi_cong",
+   "loai": "def",
+   "dong": 250
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_trang_thai",
+   "loai": "def",
+   "dong": 263
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_ly_do",
+   "loai": "def",
+   "dong": 288
+  },
+  {
+   "module": "app/api.py",
+   "ten": "tailscale_status",
+   "loai": "def",
+   "dong": 298
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_up",
+   "loai": "def",
+   "dong": 307
+  },
+  {
+   "module": "app/api.py",
+   "ten": "tailscale_on",
+   "loai": "def",
+   "dong": 323
+  },
+  {
+   "module": "app/api.py",
+   "ten": "tailscale_off",
+   "loai": "def",
+   "dong": 356
+  },
+  {
+   "module": "app/api.py",
+   "ten": "tailscale_close",
+   "loai": "def",
+   "dong": 375
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_can_todo",
+   "loai": "def",
+   "dong": 393
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_can_todo.route",
+   "loai": "def",
+   "dong": 394
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_todo_list",
+   "loai": "def",
+   "dong": 406
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_todo_get",
+   "loai": "def",
+   "dong": 417
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_todo_save",
+   "loai": "def",
+   "dong": 422
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_todo_delete",
+   "loai": "def",
+   "dong": 427
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_todo_log_add",
+   "loai": "def",
+   "dong": 432
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_todo_log_edit",
+   "loai": "def",
+   "dong": 437
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_todo_log_delete",
+   "loai": "def",
+   "dong": 442
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_todo_for_sku",
+   "loai": "def",
+   "dong": 447
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_todo_summary",
+   "loai": "def",
+   "dong": 452
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_can_bom",
+   "loai": "def",
+   "dong": 458
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_can_bom.route",
+   "loai": "def",
+   "dong": 459
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_bom_check",
+   "loai": "def",
+   "dong": 467
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_bom_claude_login",
+   "loai": "def",
+   "dong": 471
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_bom_start",
+   "loai": "def",
+   "dong": 477
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_bom_status",
+   "loai": "def",
+   "dong": 498
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_bom_cancel",
+   "loai": "def",
+   "dong": 502
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_ten_ma",
+   "loai": "def",
+   "dong": 506
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_bai_day_du",
+   "loai": "def",
+   "dong": 513
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_bom_lessons",
+   "loai": "def",
+   "dong": 526
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_bom_lesson_decide",
+   "loai": "def",
+   "dong": 531
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_bom_lesson_toggle",
+   "loai": "def",
+   "dong": 537
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_bom_history",
+   "loai": "def",
+   "dong": 543
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_b64",
+   "loai": "def",
+   "dong": 547
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_bom_history_delete",
+   "loai": "def",
+   "dong": 555
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_bom_lesson_delete",
+   "loai": "def",
+   "dong": 562
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_bom_lesson_add",
+   "loai": "def",
+   "dong": 567
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_bom_learn",
+   "loai": "def",
+   "dong": 578
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_bom_codes",
+   "loai": "def",
+   "dong": 594
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_bom_open",
+   "loai": "def",
+   "dong": 601
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_can_dh",
+   "loai": "def",
+   "dong": 625
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_can_dh.route",
+   "loai": "def",
+   "dong": 626
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_dh_review",
+   "loai": "def",
+   "dong": 634
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_dat_hang_review",
+   "loai": "def",
+   "dong": 649
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_dh_ap_sua",
+   "loai": "def",
+   "dong": 661
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_dat_hang_xuat",
+   "loai": "def",
+   "dong": 685
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_dat_hang_lich_su",
+   "loai": "def",
+   "dong": 723
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_dat_hang_xoa_lan",
+   "loai": "def",
+   "dong": 728
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_dat_hang_mo",
+   "loai": "def",
+   "dong": 742
+  },
+  {
+   "module": "app/api.py",
+   "ten": "_pl_dong",
+   "loai": "def",
+   "dong": 752
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_pl_tinh",
+   "loai": "def",
+   "dong": 772
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_pl_xuat",
+   "loai": "def",
+   "dong": 781
+  },
+  {
+   "module": "app/api.py",
+   "ten": "do_pl_mo",
+   "loai": "def",
+   "dong": 791
+  },
+  {
+   "module": "app/api.py",
+   "ten": "handle",
+   "loai": "def",
+   "dong": 853
+  },
+  {
+   "module": "app/bom/cham.py",
+   "ten": "KetQuaCham",
+   "loai": "class",
+   "dong": 20
+  },
+  {
+   "module": "app/bom/cham.py",
+   "ten": "can_cham",
+   "loai": "def",
+   "dong": 31
+  },
+  {
+   "module": "app/bom/cham.py",
+   "ten": "_model",
+   "loai": "def",
+   "dong": 35
+  },
+  {
+   "module": "app/bom/cham.py",
+   "ten": "loi_nhan",
+   "loai": "def",
+   "dong": 40
+  },
+  {
+   "module": "app/bom/cham.py",
+   "ten": "_bai_hoc_hop_le",
+   "loai": "def",
+   "dong": 57
+  },
+  {
+   "module": "app/bom/cham.py",
+   "ten": "_cung_loai",
+   "loai": "def",
+   "dong": 86
+  },
+  {
+   "module": "app/bom/cham.py",
+   "ten": "kiem_bai_hoc",
+   "loai": "def",
+   "dong": 96
+  },
+  {
+   "module": "app/bom/cham.py",
+   "ten": "ap_dung",
+   "loai": "def",
+   "dong": 101
+  },
+  {
+   "module": "app/bom/cham.py",
+   "ten": "cham",
+   "loai": "def",
+   "dong": 166
+  },
+  {
+   "module": "app/bom/cham.py",
+   "ten": "diem",
+   "loai": "def",
+   "dong": 200
+  },
+  {
+   "module": "app/bom/chay.py",
+   "ten": "DangChay",
+   "loai": "class",
+   "dong": 29
+  },
+  {
+   "module": "app/bom/chay.py",
+   "ten": "_Huy",
+   "loai": "class",
+   "dong": 33
+  },
+  {
+   "module": "app/bom/chay.py",
+   "ten": "_Loi",
+   "loai": "class",
+   "dong": 37
+  },
+  {
+   "module": "app/bom/chay.py",
+   "ten": "_dat",
+   "loai": "def",
+   "dong": 48
+  },
+  {
+   "module": "app/bom/chay.py",
+   "ten": "trang_thai",
+   "loai": "def",
+   "dong": 53
+  },
+  {
+   "module": "app/bom/chay.py",
+   "ten": "huy",
+   "loai": "def",
+   "dong": 61
+  },
+  {
+   "module": "app/bom/chay.py",
+   "ten": "dung_khi_thoat",
+   "loai": "def",
+   "dong": 69
+  },
+  {
+   "module": "app/bom/chay.py",
+   "ten": "_python",
+   "loai": "def",
+   "dong": 77
+  },
+  {
+   "module": "app/bom/chay.py",
+   "ten": "bat_dau",
+   "loai": "def",
+   "dong": 84
+  },
+  {
+   "module": "app/bom/chay.py",
+   "ten": "bo_lan",
+   "loai": "def",
+   "dong": 130
+  },
+  {
+   "module": "app/bom/chay.py",
+   "ten": "_kiem_huy",
+   "loai": "def",
+   "dong": 145
+  },
+  {
+   "module": "app/bom/chay.py",
+   "ten": "_chay",
+   "loai": "def",
+   "dong": 150
+  },
+  {
+   "module": "app/bom/chay.py",
+   "ten": "_ket_thuc",
+   "loai": "def",
+   "dong": 169
+  },
+  {
+   "module": "app/bom/chay.py",
+   "ten": "_goi_claude",
+   "loai": "def",
+   "dong": 177
+  },
+  {
+   "module": "app/bom/chay.py",
+   "ten": "_doc",
+   "loai": "def",
+   "dong": 186
+  },
+  {
+   "module": "app/bom/chay.py",
+   "ten": "_cac_buoc",
+   "loai": "def",
+   "dong": 215
+  },
+  {
+   "module": "app/bom/claude.py",
+   "ten": "ClaudeLoi",
+   "loai": "class",
+   "dong": 29
+  },
+  {
+   "module": "app/bom/claude.py",
+   "ten": "ClaudeLoi.__init__",
+   "loai": "def",
+   "dong": 32
+  },
+  {
+   "module": "app/bom/claude.py",
+   "ten": "tim_claude",
+   "loai": "def",
+   "dong": 37
+  },
+  {
+   "module": "app/bom/claude.py",
+   "ten": "_co",
+   "loai": "def",
+   "dong": 47
+  },
+  {
+   "module": "app/bom/claude.py",
+   "ten": "_chay_ngan",
+   "loai": "def",
+   "dong": 51
+  },
+  {
+   "module": "app/bom/claude.py",
+   "ten": "kiem_tra",
+   "loai": "def",
+   "dong": 60
+  },
+  {
+   "module": "app/bom/claude.py",
+   "ten": "mo_dang_nhap",
+   "loai": "def",
+   "dong": 94
+  },
+  {
+   "module": "app/bom/claude.py",
+   "ten": "_giet",
+   "loai": "def",
+   "dong": 112
+  },
+  {
+   "module": "app/bom/claude.py",
+   "ten": "_dich",
+   "loai": "def",
+   "dong": 130
+  },
+  {
+   "module": "app/bom/claude.py",
+   "ten": "chay",
+   "loai": "def",
+   "dong": 142
+  },
+  {
+   "module": "app/bom/claude.py",
+   "ten": "chay.doc",
+   "loai": "def",
+   "dong": 170
+  },
+  {
+   "module": "app/bom/doc.py",
+   "ten": "DongVao",
+   "loai": "class",
+   "dong": 29
+  },
+  {
+   "module": "app/bom/doc.py",
+   "ten": "loai_dau_vao",
+   "loai": "def",
+   "dong": 40
+  },
+  {
+   "module": "app/bom/doc.py",
+   "ten": "_phang",
+   "loai": "def",
+   "dong": 47
+  },
+  {
+   "module": "app/bom/doc.py",
+   "ten": "_chu",
+   "loai": "def",
+   "dong": 53
+  },
+  {
+   "module": "app/bom/doc.py",
+   "ten": "_so_luong",
+   "loai": "def",
+   "dong": 57
+  },
+  {
+   "module": "app/bom/doc.py",
+   "ten": "dau_nhom",
+   "loai": "def",
+   "dong": 81
+  },
+  {
+   "module": "app/bom/doc.py",
+   "ten": "_la_nhom",
+   "loai": "def",
+   "dong": 86
+  },
+  {
+   "module": "app/bom/doc.py",
+   "ten": "_tieu_de",
+   "loai": "def",
+   "dong": 99
+  },
+  {
+   "module": "app/bom/doc.py",
+   "ten": "_tim_cot",
+   "loai": "def",
+   "dong": 116
+  },
+  {
+   "module": "app/bom/doc.py",
+   "ten": "_tu_hang",
+   "loai": "def",
+   "dong": 128
+  },
+  {
+   "module": "app/bom/doc.py",
+   "ten": "_tu_hang.g",
+   "loai": "def",
+   "dong": 132
+  },
+  {
+   "module": "app/bom/doc.py",
+   "ten": "doc_bang",
+   "loai": "def",
+   "dong": 146
+  },
+  {
+   "module": "app/bom/doc.py",
+   "ten": "doc_chu",
+   "loai": "def",
+   "dong": 166
+  },
+  {
+   "module": "app/bom/doc.py",
+   "ten": "tu_json",
+   "loai": "def",
+   "dong": 201
+  },
+  {
+   "module": "app/bom/hoc.py",
+   "ten": "_lan_chay",
+   "loai": "def",
+   "dong": 14
+  },
+  {
+   "module": "app/bom/hoc.py",
+   "ten": "hoc_tu_file",
+   "loai": "def",
+   "dong": 26
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "_bay_gio",
+   "loai": "def",
+   "dong": 90
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "_da_attach",
+   "loai": "def",
+   "dong": 94
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "attach",
+   "loai": "def",
+   "dong": 98
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "duong_dan",
+   "loai": "def",
+   "dong": 135
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "available",
+   "loai": "def",
+   "dong": 139
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "ket_noi_rieng",
+   "loai": "def",
+   "dong": 146
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "_dict",
+   "loai": "def",
+   "dong": 155
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "danh_sach",
+   "loai": "def",
+   "dong": 162
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "_mot",
+   "loai": "def",
+   "dong": 169
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "de_xuat",
+   "loai": "def",
+   "dong": 174
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "quyet",
+   "loai": "def",
+   "dong": 202
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "them_tay",
+   "loai": "def",
+   "dong": 215
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "xoa_bai_hoc",
+   "loai": "def",
+   "dong": 238
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "bat_tat",
+   "loai": "def",
+   "dong": 248
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "tao_run",
+   "loai": "def",
+   "dong": 259
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "cap_nhat_run",
+   "loai": "def",
+   "dong": 268
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "luu_dong",
+   "loai": "def",
+   "dong": 279
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "xoa_run",
+   "loai": "def",
+   "dong": 289
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "lich_su",
+   "loai": "def",
+   "dong": 304
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "_luong_tu_long",
+   "loai": "def",
+   "dong": 308
+  },
+  {
+   "module": "app/bom/kho.py",
+   "ten": "kiem_regex",
+   "loai": "def",
+   "dong": 332
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "so",
+   "loai": "def",
+   "dong": 26
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "chuan",
+   "loai": "def",
+   "dong": 31
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "thong_so",
+   "loai": "def",
+   "dong": 36
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "SP",
+   "loai": "class",
+   "dong": 46
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "DanhMuc",
+   "loai": "class",
+   "dong": 69
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "DanhMuc.__init__",
+   "loai": "def",
+   "dong": 70
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "DanhMuc.tu_db",
+   "loai": "def",
+   "dong": 75
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "DanhMuc.theo_id",
+   "loai": "def",
+   "dong": 98
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "BaiHoc",
+   "loai": "class",
+   "dong": 102
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "BaiHoc.__init__",
+   "loai": "def",
+   "dong": 105
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "BaiHoc.tu_ds",
+   "loai": "def",
+   "dong": 109
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "gia_tri_hop_le",
+   "loai": "def",
+   "dong": 136
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "_giai",
+   "loai": "def",
+   "dong": 150
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "tach",
+   "loai": "def",
+   "dong": 167
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "KetQua",
+   "loai": "class",
+   "dong": 230
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "_dai",
+   "loai": "def",
+   "dong": 241
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "_dong_cat",
+   "loai": "def",
+   "dong": 246
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "_cuon_cat",
+   "loai": "def",
+   "dong": 302
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "_xep",
+   "loai": "def",
+   "dong": 332
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "_phu",
+   "loai": "def",
+   "dong": 336
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "_lech",
+   "loai": "def",
+   "dong": 388
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "_khop_dong",
+   "loai": "def",
+   "dong": 402
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "khop_bom",
+   "loai": "def",
+   "dong": 452
+  },
+  {
+   "module": "app/bom/khop.py",
+   "ten": "mo_ta_bai_hoc",
+   "loai": "def",
+   "dong": 466
+  },
+  {
+   "module": "app/bom/mcp_tra.py",
+   "ten": "_mo",
+   "loai": "def",
+   "dong": 35
+  },
+  {
+   "module": "app/bom/mcp_tra.py",
+   "ten": "_goi",
+   "loai": "def",
+   "dong": 42
+  },
+  {
+   "module": "app/bom/mcp_tra.py",
+   "ten": "main",
+   "loai": "def",
+   "dong": 59
+  },
+  {
+   "module": "app/bom/mcp_tra.py",
+   "ten": "main.gui",
+   "loai": "def",
+   "dong": 72
+  },
+  {
+   "module": "app/bom/ung_vien.py",
+   "ten": "mo_ta",
+   "loai": "def",
+   "dong": 10
+  },
+  {
+   "module": "app/bom/ung_vien.py",
+   "ten": "_cung_loai",
+   "loai": "def",
+   "dong": 15
+  },
+  {
+   "module": "app/bom/ung_vien.py",
+   "ten": "_hop",
+   "loai": "def",
+   "dong": 23
+  },
+  {
+   "module": "app/bom/ung_vien.py",
+   "ten": "_xep",
+   "loai": "def",
+   "dong": 39
+  },
+  {
+   "module": "app/bom/ung_vien.py",
+   "ten": "tim_ma",
+   "loai": "def",
+   "dong": 43
+  },
+  {
+   "module": "app/bom/ung_vien.py",
+   "ten": "ung_vien",
+   "loai": "def",
+   "dong": 59
+  },
+  {
+   "module": "app/bom/xuat.py",
+   "ten": "slug",
+   "loai": "def",
+   "dong": 19
+  },
+  {
+   "module": "app/bom/xuat.py",
+   "ten": "_o",
+   "loai": "def",
+   "dong": 29
+  },
+  {
+   "module": "app/bom/xuat.py",
+   "ten": "_hang",
+   "loai": "def",
+   "dong": 42
+  },
+  {
+   "module": "app/bom/xuat.py",
+   "ten": "ghi",
+   "loai": "def",
+   "dong": 64
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "now",
+   "loai": "def",
+   "dong": 29
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "sha256_file",
+   "loai": "def",
+   "dong": 33
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "to_text",
+   "loai": "def",
+   "dong": 48
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "row_hash",
+   "loai": "def",
+   "dong": 58
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "ExcelUnavailable",
+   "loai": "class",
+   "dong": 67
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_open_readonly",
+   "loai": "def",
+   "dong": 71
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "read_sheet",
+   "loai": "def",
+   "dong": 87
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_doc_giu",
+   "loai": "def",
+   "dong": 99
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "read_workbook",
+   "loai": "def",
+   "dong": 128
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_start_run",
+   "loai": "def",
+   "dong": 167
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_finish_run",
+   "loai": "def",
+   "dong": 178
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_log_schema",
+   "loai": "def",
+   "dong": 195
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_header_changed",
+   "loai": "def",
+   "dong": 210
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_warn",
+   "loai": "def",
+   "dong": 227
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_log",
+   "loai": "def",
+   "dong": 237
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_so_stock",
+   "loai": "def",
+   "dong": 245
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_stock_doi",
+   "loai": "def",
+   "dong": 250
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_log_stock",
+   "loai": "def",
+   "dong": 259
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_co_ton",
+   "loai": "def",
+   "dong": 276
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "run",
+   "loai": "def",
+   "dong": 284
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_apply",
+   "loai": "def",
+   "dong": 351
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_apply.cell",
+   "loai": "def",
+   "dong": 360
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_ghi_giu",
+   "loai": "def",
+   "dong": 459
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_typed",
+   "loai": "def",
+   "dong": 476
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_insert",
+   "loai": "def",
+   "dong": 492
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_update",
+   "loai": "def",
+   "dong": 504
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_save_params",
+   "loai": "def",
+   "dong": 514
+  },
+  {
+   "module": "app/clone.py",
+   "ten": "_save_params._chuan",
+   "loai": "def",
+   "dong": 523
+  },
+  {
+   "module": "app/columns.py",
+   "ten": "norm_header",
+   "loai": "def",
+   "dong": 29
+  },
+  {
+   "module": "app/columns.py",
+   "ten": "col_letter_to_index",
+   "loai": "def",
+   "dong": 40
+  },
+  {
+   "module": "app/columns.py",
+   "ten": "col_index_to_letter",
+   "loai": "def",
+   "dong": 48
+  },
+  {
+   "module": "app/columns.py",
+   "ten": "find_permission_blocks",
+   "loai": "def",
+   "dong": 64
+  },
+  {
+   "module": "app/columns.py",
+   "ten": "find_permission_blocks.vai_tro",
+   "loai": "def",
+   "dong": 90
+  },
+  {
+   "module": "app/columns.py",
+   "ten": "Column",
+   "loai": "class",
+   "dong": 240
+  },
+  {
+   "module": "app/columns.py",
+   "ten": "Column.__init__",
+   "loai": "def",
+   "dong": 244
+  },
+  {
+   "module": "app/columns.py",
+   "ten": "Column.__repr__",
+   "loai": "def",
+   "dong": 254
+  },
+  {
+   "module": "app/columns.py",
+   "ten": "header_rank",
+   "loai": "def",
+   "dong": 263
+  },
+  {
+   "module": "app/columns.py",
+   "ten": "header_year",
+   "loai": "def",
+   "dong": 279
+  },
+  {
+   "module": "app/columns.py",
+   "ten": "best_match",
+   "loai": "def",
+   "dong": 289
+  },
+  {
+   "module": "app/columns.py",
+   "ten": "_build_full_labels",
+   "loai": "def",
+   "dong": 357
+  },
+  {
+   "module": "app/columns.py",
+   "ten": "HeaderMap",
+   "loai": "class",
+   "dong": 399
+  },
+  {
+   "module": "app/columns.py",
+   "ten": "HeaderMap.__init__",
+   "loai": "def",
+   "dong": 408
+  },
+  {
+   "module": "app/columns.py",
+   "ten": "HeaderMap.blocking",
+   "loai": "def",
+   "dong": 416
+  },
+  {
+   "module": "app/columns.py",
+   "ten": "HeaderMap.summary",
+   "loai": "def",
+   "dong": 420
+  },
+  {
+   "module": "app/columns.py",
+   "ten": "map_headers",
+   "loai": "def",
+   "dong": 431
+  },
+  {
+   "module": "app/columns.py",
+   "ten": "coerce",
+   "loai": "def",
+   "dong": 514
+  },
+  {
+   "module": "app/dat_hang/kho.py",
+   "ten": "_da_attach",
+   "loai": "def",
+   "dong": 36
+  },
+  {
+   "module": "app/dat_hang/kho.py",
+   "ten": "attach",
+   "loai": "def",
+   "dong": 40
+  },
+  {
+   "module": "app/dat_hang/kho.py",
+   "ten": "duong_dan",
+   "loai": "def",
+   "dong": 66
+  },
+  {
+   "module": "app/dat_hang/kho.py",
+   "ten": "available",
+   "loai": "def",
+   "dong": 70
+  },
+  {
+   "module": "app/dat_hang/kho.py",
+   "ten": "luu_lan",
+   "loai": "def",
+   "dong": 77
+  },
+  {
+   "module": "app/dat_hang/kho.py",
+   "ten": "xoa_lan",
+   "loai": "def",
+   "dong": 100
+  },
+  {
+   "module": "app/dat_hang/kho.py",
+   "ten": "lich_su",
+   "loai": "def",
+   "dong": 114
+  },
+  {
+   "module": "app/dat_hang/kho.py",
+   "ten": "dat_lan_truoc",
+   "loai": "def",
+   "dong": 124
+  },
+  {
+   "module": "app/dat_hang/tinh.py",
+   "ten": "_sl",
+   "loai": "def",
+   "dong": 18
+  },
+  {
+   "module": "app/dat_hang/tinh.py",
+   "ten": "tach_dong",
+   "loai": "def",
+   "dong": 23
+  },
+  {
+   "module": "app/dat_hang/tinh.py",
+   "ten": "thang_ban",
+   "loai": "def",
+   "dong": 54
+  },
+  {
+   "module": "app/dat_hang/tinh.py",
+   "ten": "thang_plan_mac_dinh",
+   "loai": "def",
+   "dong": 59
+  },
+  {
+   "module": "app/dat_hang/tinh.py",
+   "ten": "_tien_to",
+   "loai": "def",
+   "dong": 63
+  },
+  {
+   "module": "app/dat_hang/tinh.py",
+   "ten": "goi_y",
+   "loai": "def",
+   "dong": 67
+  },
+  {
+   "module": "app/dat_hang/tinh.py",
+   "ten": "_so",
+   "loai": "def",
+   "dong": 83
+  },
+  {
+   "module": "app/dat_hang/tinh.py",
+   "ten": "review",
+   "loai": "def",
+   "dong": 87
+  },
+  {
+   "module": "app/dat_hang/tinh.py",
+   "ten": "review.co_so",
+   "loai": "def",
+   "dong": 137
+  },
+  {
+   "module": "app/dat_hang/xuat.py",
+   "ten": "_chuan",
+   "loai": "def",
+   "dong": 47
+  },
+  {
+   "module": "app/dat_hang/xuat.py",
+   "ten": "cot_theo_tieu_de",
+   "loai": "def",
+   "dong": 51
+  },
+  {
+   "module": "app/dat_hang/xuat.py",
+   "ten": "dong_tieu_de_phieu",
+   "loai": "def",
+   "dong": 68
+  },
+  {
+   "module": "app/dat_hang/xuat.py",
+   "ten": "_so",
+   "loai": "def",
+   "dong": 80
+  },
+  {
+   "module": "app/dat_hang/xuat.py",
+   "ten": "_chu",
+   "loai": "def",
+   "dong": 86
+  },
+  {
+   "module": "app/dat_hang/xuat.py",
+   "ten": "_dich_vung",
+   "loai": "def",
+   "dong": 95
+  },
+  {
+   "module": "app/dat_hang/xuat.py",
+   "ten": "_doi_so_dong",
+   "loai": "def",
+   "dong": 99
+  },
+  {
+   "module": "app/dat_hang/xuat.py",
+   "ten": "_ghi_phieu",
+   "loai": "def",
+   "dong": 150
+  },
+  {
+   "module": "app/dat_hang/xuat.py",
+   "ten": "_ghi_check_erp",
+   "loai": "def",
+   "dong": 194
+  },
+  {
+   "module": "app/dat_hang/xuat.py",
+   "ten": "ghi",
+   "loai": "def",
+   "dong": 215
+  },
+  {
+   "module": "app/db.py",
+   "ten": "normalize_model",
+   "loai": "def",
+   "dong": 32
+  },
+  {
+   "module": "app/db.py",
+   "ten": "normalize_label",
+   "loai": "def",
+   "dong": 50
+  },
+  {
+   "module": "app/db.py",
+   "ten": "_product_columns_ddl",
+   "loai": "def",
+   "dong": 61
+  },
+  {
+   "module": "app/db.py",
+   "ten": "has_fts5",
+   "loai": "def",
+   "dong": 216
+  },
+  {
+   "module": "app/db.py",
+   "ten": "_py_lower",
+   "loai": "def",
+   "dong": 230
+  },
+  {
+   "module": "app/db.py",
+   "ten": "connect",
+   "loai": "def",
+   "dong": 236
+  },
+  {
+   "module": "app/db.py",
+   "ten": "init",
+   "loai": "def",
+   "dong": 253
+  },
+  {
+   "module": "app/db.py",
+   "ten": "open_db",
+   "loai": "def",
+   "dong": 293
+  },
+  {
+   "module": "app/db.py",
+   "ten": "get_setting",
+   "loai": "def",
+   "dong": 297
+  },
+  {
+   "module": "app/db.py",
+   "ten": "set_setting",
+   "loai": "def",
+   "dong": 302
+  },
+  {
+   "module": "app/db.py",
+   "ten": "rebuild_fts",
+   "loai": "def",
+   "dong": 309
+  },
+  {
+   "module": "app/db.py",
+   "ten": "_co_bang",
+   "loai": "def",
+   "dong": 318
+  },
+  {
+   "module": "app/db.py",
+   "ten": "_co_cot",
+   "loai": "def",
+   "dong": 323
+  },
+  {
+   "module": "app/db.py",
+   "ten": "_dien_cot_tu_extra",
+   "loai": "def",
+   "dong": 327
+  },
+  {
+   "module": "app/db.py",
+   "ten": "_vacuum",
+   "loai": "def",
+   "dong": 385
+  },
+  {
+   "module": "app/db.py",
+   "ten": "_vacuum_an_toan",
+   "loai": "def",
+   "dong": 405
+  },
+  {
+   "module": "app/db.py",
+   "ten": "_sao_luu",
+   "loai": "def",
+   "dong": 416
+  },
+  {
+   "module": "app/db.py",
+   "ten": "_chep",
+   "loai": "def",
+   "dong": 451
+  },
+  {
+   "module": "app/db.py",
+   "ten": "migrate",
+   "loai": "def",
+   "dong": 457
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "_post",
+   "loai": "def",
+   "dong": 78
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "_la_ban_cu",
+   "loai": "def",
+   "dong": 86
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "probe",
+   "loai": "def",
+   "dong": 96
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "request_focus",
+   "loai": "def",
+   "dong": 128
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "notify",
+   "loai": "def",
+   "dong": 145
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "fits_screen",
+   "loai": "def",
+   "dong": 160
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "_man_chinh",
+   "loai": "def",
+   "dong": 173
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "initial_geometry",
+   "loai": "def",
+   "dong": 181
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "GeometryTracker",
+   "loai": "class",
+   "dong": 196
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "GeometryTracker.__init__",
+   "loai": "def",
+   "dong": 212
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "GeometryTracker._doc",
+   "loai": "def",
+   "dong": 220
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "GeometryTracker._ghi_nhan",
+   "loai": "def",
+   "dong": 224
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "GeometryTracker.on_resized",
+   "loai": "def",
+   "dong": 234
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "GeometryTracker.on_moved",
+   "loai": "def",
+   "dong": 237
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "GeometryTracker.on_maximized",
+   "loai": "def",
+   "dong": 240
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "GeometryTracker.on_restored",
+   "loai": "def",
+   "dong": 246
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "GeometryTracker.snapshot",
+   "loai": "def",
+   "dong": 250
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "window_state",
+   "loai": "def",
+   "dong": 261
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "native_geometry",
+   "loai": "def",
+   "dong": 276
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "on_closing",
+   "loai": "def",
+   "dong": 298
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "_ghi_ui_window",
+   "loai": "def",
+   "dong": 313
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "_nen",
+   "loai": "def",
+   "dong": 329
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "dang_tat_may",
+   "loai": "def",
+   "dong": 335
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "_tren_luong_giao_dien",
+   "loai": "def",
+   "dong": 348
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "nen_an",
+   "loai": "def",
+   "dong": 364
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "_import_webview",
+   "loai": "def",
+   "dong": 374
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "_doc_ui_window",
+   "loai": "def",
+   "dong": 379
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "_open_window",
+   "loai": "def",
+   "dong": 389
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "_open_window.closing",
+   "loai": "def",
+   "dong": 419
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "_open_window.focus",
+   "loai": "def",
+   "dong": 431
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "_open_window.dua_len_truoc",
+   "loai": "def",
+   "dong": 436
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "_open_window.on_quit",
+   "loai": "def",
+   "dong": 449
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "_open_window.on_lost",
+   "loai": "def",
+   "dong": 460
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "_open_window.an_neu_con_an",
+   "loai": "def",
+   "dong": 469
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "_open_window.bat_khay",
+   "loai": "def",
+   "dong": 475
+  },
+  {
+   "module": "app/desktop.py",
+   "ten": "main",
+   "loai": "def",
+   "dong": 498
+  },
+  {
+   "module": "app/export.py",
+   "ten": "_cot_tu_khoa",
+   "loai": "def",
+   "dong": 50
+  },
+  {
+   "module": "app/export.py",
+   "ten": "_la_so",
+   "loai": "def",
+   "dong": 76
+  },
+  {
+   "module": "app/export.py",
+   "ten": "_be_rong",
+   "loai": "def",
+   "dong": 81
+  },
+  {
+   "module": "app/export.py",
+   "ten": "_tim_theo_truy_van",
+   "loai": "def",
+   "dong": 97
+  },
+  {
+   "module": "app/export.py",
+   "ten": "_tim_theo_ids",
+   "loai": "def",
+   "dong": 107
+  },
+  {
+   "module": "app/export.py",
+   "ten": "_tim_theo_models",
+   "loai": "def",
+   "dong": 124
+  },
+  {
+   "module": "app/export.py",
+   "ten": "_ten_trong",
+   "loai": "def",
+   "dong": 136
+  },
+  {
+   "module": "app/export.py",
+   "ten": "_o_cua_dong",
+   "loai": "def",
+   "dong": 156
+  },
+  {
+   "module": "app/export.py",
+   "ten": "build",
+   "loai": "def",
+   "dong": 177
+  },
+  {
+   "module": "app/export.py",
+   "ten": "_lenh_explorer",
+   "loai": "def",
+   "dong": 239
+  },
+  {
+   "module": "app/export.py",
+   "ten": "_duong_dan_hop_le",
+   "loai": "def",
+   "dong": 262
+  },
+  {
+   "module": "app/export.py",
+   "ten": "open_file",
+   "loai": "def",
+   "dong": 275
+  },
+  {
+   "module": "app/export.py",
+   "ten": "open_in_explorer",
+   "loai": "def",
+   "dong": 283
+  },
+  {
+   "module": "app/history.py",
+   "ten": "runs",
+   "loai": "def",
+   "dong": 22
+  },
+  {
+   "module": "app/history.py",
+   "ten": "run_detail",
+   "loai": "def",
+   "dong": 40
+  },
+  {
+   "module": "app/history.py",
+   "ten": "sku_history",
+   "loai": "def",
+   "dong": 59
+  },
+  {
+   "module": "app/history.py",
+   "ten": "value_at",
+   "loai": "def",
+   "dong": 69
+  },
+  {
+   "module": "app/history.py",
+   "ten": "stats",
+   "loai": "def",
+   "dong": 106
+  },
+  {
+   "module": "app/overview.py",
+   "ten": "_rows",
+   "loai": "def",
+   "dong": 25
+  },
+  {
+   "module": "app/overview.py",
+   "ten": "brands",
+   "loai": "def",
+   "dong": 33
+  },
+  {
+   "module": "app/overview.py",
+   "ten": "statuses",
+   "loai": "def",
+   "dong": 56
+  },
+  {
+   "module": "app/overview.py",
+   "ten": "latest_run",
+   "loai": "def",
+   "dong": 84
+  },
+  {
+   "module": "app/overview.py",
+   "ten": "recent_changes",
+   "loai": "def",
+   "dong": 101
+  },
+  {
+   "module": "app/overview.py",
+   "ten": "missing_price_summary",
+   "loai": "def",
+   "dong": 119
+  },
+  {
+   "module": "app/overview.py",
+   "ten": "missing_price_items",
+   "loai": "def",
+   "dong": 141
+  },
+  {
+   "module": "app/overview.py",
+   "ten": "duplicates",
+   "loai": "def",
+   "dong": 162
+  },
+  {
+   "module": "app/overview.py",
+   "ten": "build",
+   "loai": "def",
+   "dong": 191
+  },
+  {
+   "module": "app/pl.py",
+   "ten": "_chu",
+   "loai": "def",
+   "dong": 31
+  },
+  {
+   "module": "app/pl.py",
+   "ten": "_doc",
+   "loai": "def",
+   "dong": 35
+  },
+  {
+   "module": "app/pl.py",
+   "ten": "doc_gia",
+   "loai": "def",
+   "dong": 47
+  },
+  {
+   "module": "app/pl.py",
+   "ten": "_master",
+   "loai": "def",
+   "dong": 52
+  },
+  {
+   "module": "app/pl.py",
+   "ten": "tinh",
+   "loai": "def",
+   "dong": 66
+  },
+  {
+   "module": "app/pl.py",
+   "ten": "ghi_excel",
+   "loai": "def",
+   "dong": 125
+  },
+  {
+   "module": "app/search.py",
+   "ten": "_fts_query",
+   "loai": "def",
+   "dong": 22
+  },
+  {
+   "module": "app/search.py",
+   "ten": "_filters",
+   "loai": "def",
+   "dong": 53
+  },
+  {
+   "module": "app/search.py",
+   "ten": "_order_sql",
+   "loai": "def",
+   "dong": 92
+  },
+  {
+   "module": "app/search.py",
+   "ten": "search",
+   "loai": "def",
+   "dong": 128
+  },
+  {
+   "module": "app/search.py",
+   "ten": "_shape",
+   "loai": "def",
+   "dong": 166
+  },
+  {
+   "module": "app/search.py",
+   "ten": "get",
+   "loai": "def",
+   "dong": 172
+  },
+  {
+   "module": "app/search.py",
+   "ten": "get_by_model",
+   "loai": "def",
+   "dong": 178
+  },
+  {
+   "module": "app/search.py",
+   "ten": "lookup_many",
+   "loai": "def",
+   "dong": 184
+  },
+  {
+   "module": "app/search.py",
+   "ten": "facets",
+   "loai": "def",
+   "dong": 250
+  },
+  {
+   "module": "app/search.py",
+   "ten": "facets.distinct",
+   "loai": "def",
+   "dong": 252
+  },
+  {
+   "module": "app/server.py",
+   "ten": "_la_ten_tailscale",
+   "loai": "def",
+   "dong": 67
+  },
+  {
+   "module": "app/server.py",
+   "ten": "set_focus_hook",
+   "loai": "def",
+   "dong": 75
+  },
+  {
+   "module": "app/server.py",
+   "ten": "run_locked",
+   "loai": "def",
+   "dong": 82
+  },
+  {
+   "module": "app/server.py",
+   "ten": "_lifecycle_instance",
+   "loai": "def",
+   "dong": 90
+  },
+  {
+   "module": "app/server.py",
+   "ten": "_lifecycle_focus",
+   "loai": "def",
+   "dong": 94
+  },
+  {
+   "module": "app/server.py",
+   "ten": "_nhung_setting",
+   "loai": "def",
+   "dong": 114
+  },
+  {
+   "module": "app/server.py",
+   "ten": "_Server",
+   "loai": "class",
+   "dong": 127
+  },
+  {
+   "module": "app/server.py",
+   "ten": "Handler",
+   "loai": "class",
+   "dong": 136
+  },
+  {
+   "module": "app/server.py",
+   "ten": "Handler.log_message",
+   "loai": "def",
+   "dong": 149
+  },
+  {
+   "module": "app/server.py",
+   "ten": "Handler._send",
+   "loai": "def",
+   "dong": 152
+  },
+  {
+   "module": "app/server.py",
+   "ten": "Handler._host_hop_le",
+   "loai": "def",
+   "dong": 160
+  },
+  {
+   "module": "app/server.py",
+   "ten": "Handler._tu_app",
+   "loai": "def",
+   "dong": 176
+  },
+  {
+   "module": "app/server.py",
+   "ten": "Handler.do_GET",
+   "loai": "def",
+   "dong": 201
+  },
+  {
+   "module": "app/server.py",
+   "ten": "Handler._tai_may",
+   "loai": "def",
+   "dong": 252
+  },
+  {
+   "module": "app/server.py",
+   "ten": "Handler.do_POST",
+   "loai": "def",
+   "dong": 278
+  },
+  {
+   "module": "app/server.py",
+   "ten": "build",
+   "loai": "def",
+   "dong": 324
+  },
+  {
+   "module": "app/server.py",
+   "ten": "run",
+   "loai": "def",
+   "dong": 366
+  },
+  {
+   "module": "app/server.py",
+   "ten": "stop",
+   "loai": "def",
+   "dong": 371
+  },
+  {
+   "module": "app/server.py",
+   "ten": "serve",
+   "loai": "def",
+   "dong": 385
+  },
+  {
+   "module": "app/stock.py",
+   "ten": "_rows",
+   "loai": "def",
+   "dong": 16
+  },
+  {
+   "module": "app/stock.py",
+   "ten": "list_stock",
+   "loai": "def",
+   "dong": 20
+  },
+  {
+   "module": "app/stock.py",
+   "ten": "sku_stock_history",
+   "loai": "def",
+   "dong": 66
+  },
+  {
+   "module": "app/stock.py",
+   "ten": "summary",
+   "loai": "def",
+   "dong": 76
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_Loi",
+   "loai": "class",
+   "dong": 72
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_now",
+   "loai": "def",
+   "dong": 80
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_tick",
+   "loai": "def",
+   "dong": 84
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_da_attach",
+   "loai": "def",
+   "dong": 107
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "attach",
+   "loai": "def",
+   "dong": 111
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "duong_dan",
+   "loai": "def",
+   "dong": 149
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "available",
+   "loai": "def",
+   "dong": 154
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_ngay",
+   "loai": "def",
+   "dong": 175
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_ma",
+   "loai": "def",
+   "dong": 193
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_chuan_hoa",
+   "loai": "def",
+   "dong": 205
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_text",
+   "loai": "def",
+   "dong": 234
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_row_task",
+   "loai": "def",
+   "dong": 249
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_task_dict",
+   "loai": "def",
+   "dong": 253
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_log_dict",
+   "loai": "def",
+   "dong": 277
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "get_task",
+   "loai": "def",
+   "dong": 281
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_ngay_cua",
+   "loai": "def",
+   "dong": 295
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "classify",
+   "loai": "def",
+   "dong": 299
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "summary",
+   "loai": "def",
+   "dong": 329
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_khong_dau",
+   "loai": "def",
+   "dong": 350
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_khoa_mac_dinh",
+   "loai": "def",
+   "dong": 355
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_sap_xep",
+   "loai": "def",
+   "dong": 361
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "list_tasks",
+   "loai": "def",
+   "dong": 373
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "tasks_for_sku",
+   "loai": "def",
+   "dong": 420
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_ghi_ma",
+   "loai": "def",
+   "dong": 434
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "save_task",
+   "loai": "def",
+   "dong": 440
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_chen",
+   "loai": "def",
+   "dong": 453
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_tao",
+   "loai": "def",
+   "dong": 473
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_sua",
+   "loai": "def",
+   "dong": 479
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "delete_task",
+   "loai": "def",
+   "dong": 513
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_cham",
+   "loai": "def",
+   "dong": 525
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "add_log",
+   "loai": "def",
+   "dong": 533
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_row_log",
+   "loai": "def",
+   "dong": 549
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "edit_log",
+   "loai": "def",
+   "dong": 553
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "delete_log",
+   "loai": "def",
+   "dong": 569
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_doc_todolist",
+   "loai": "def",
+   "dong": 590
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "import_todolist",
+   "loai": "def",
+   "dong": 601
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "pop_import_note",
+   "loai": "def",
+   "dong": 648
+  },
+  {
+   "module": "app/todo.py",
+   "ten": "_nhap_neu_can",
+   "loai": "def",
+   "dong": 663
+  },
+  {
+   "module": "app/tray.py",
+   "ten": "make_image",
+   "loai": "def",
+   "dong": 34
+  },
+  {
+   "module": "app/tray.py",
+   "ten": "Tray",
+   "loai": "class",
+   "dong": 46
+  },
+  {
+   "module": "app/tray.py",
+   "ten": "Tray.__init__",
+   "loai": "def",
+   "dong": 49
+  },
+  {
+   "module": "app/tray.py",
+   "ten": "Tray.stop",
+   "loai": "def",
+   "dong": 54
+  },
+  {
+   "module": "app/tray.py",
+   "ten": "_rieng",
+   "loai": "def",
+   "dong": 63
+  },
+  {
+   "module": "app/tray.py",
+   "ten": "_rieng.chay",
+   "loai": "def",
+   "dong": 65
+  },
+  {
+   "module": "app/tray.py",
+   "ten": "_bao_loi",
+   "loai": "def",
+   "dong": 75
+  },
+  {
+   "module": "app/tray.py",
+   "ten": "create",
+   "loai": "def",
+   "dong": 79
+  },
+  {
+   "module": "app/tray.py",
+   "ten": "create.setup",
+   "loai": "def",
+   "dong": 103
+  },
+  {
+   "module": "app/tray.py",
+   "ten": "create.chay",
+   "loai": "def",
+   "dong": 111
+  },
+  {
+   "module": "app/ui_settings.py",
+   "ten": "_so",
+   "loai": "def",
+   "dong": 46
+  },
+  {
+   "module": "app/ui_settings.py",
+   "ten": "validate",
+   "loai": "def",
+   "dong": 55
+  },
+  {
+   "module": "app/ui_settings.py",
+   "ten": "read_all",
+   "loai": "def",
+   "dong": 122
+  },
+  {
+   "module": "app/ui_settings.py",
+   "ten": "apply",
+   "loai": "def",
+   "dong": 139
+  },
+  {
+   "module": "scripts/clone_daily.py",
+   "ten": "log",
+   "loai": "def",
+   "dong": 20
+  },
+  {
+   "module": "scripts/clone_daily.py",
+   "ten": "main",
+   "loai": "def",
+   "dong": 31
+  },
+  {
+   "module": "scripts/lam_sach_mau_dat_hang.py",
+   "ten": "lam_sach",
+   "loai": "def",
+   "dong": 27
+  },
+  {
+   "module": "scripts/thu_claude_bom.py",
+   "ten": "mcp_gia",
+   "loai": "def",
+   "dong": 37
+  },
+  {
+   "module": "scripts/thu_claude_bom.py",
+   "ten": "mcp_gia.gui",
+   "loai": "def",
+   "dong": 39
+  },
+  {
+   "module": "scripts/thu_claude_bom.py",
+   "ten": "tim_claude",
+   "loai": "def",
+   "dong": 67
+  },
+  {
+   "module": "scripts/thu_claude_bom.py",
+   "ten": "chay",
+   "loai": "def",
+   "dong": 75
+  },
+  {
+   "module": "scripts/thu_claude_bom.py",
+   "ten": "mot_lan",
+   "loai": "def",
+   "dong": 87
+  },
+  {
+   "module": "scripts/thu_claude_bom.py",
+   "ten": "main",
+   "loai": "def",
+   "dong": 124
+  },
+  {
+   "module": "scripts/thu_claude_bom.py",
+   "ten": "main.in_ra",
+   "loai": "def",
+   "dong": 135
+  }
+ ],
+ "test": [
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApi",
+   "ten": "test_meta_tra_ve_cot_va_nhom",
+   "dong": 75
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApi",
+   "ten": "test_search_va_product",
+   "dong": 80
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApi",
+   "ten": "test_runs_va_run_detail",
+   "dong": 88
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApi",
+   "ten": "test_endpoint_khong_ton_tai_tra_404",
+   "dong": 94
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApi",
+   "ten": "test_thieu_tham_so_tra_400",
+   "dong": 98
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApi",
+   "ten": "test_status_dem_dung",
+   "dong": 102
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApi",
+   "ten": "test_status_total_khong_tinh_sku_da_roi",
+   "dong": 108
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApi",
+   "ten": "test_product_cua_sku_da_roi_tra_400",
+   "dong": 115
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApiViec",
+   "ten": "test_chin_route_deu_co_trong_bang",
+   "dong": 149
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApiViec",
+   "ten": "test_vong_doi_mot_viec_qua_api",
+   "dong": 154
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApiViec",
+   "ten": "test_list_bao_ket_qua_nhap_mot_lan",
+   "dong": 175
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApiViec",
+   "ten": "test_list_loc_va_tong",
+   "dong": 182
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApiViec",
+   "ten": "test_list_loc_sai_tra_400",
+   "dong": 198
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApiViec",
+   "ten": "test_save_ten_rong_tra_400",
+   "dong": 202
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApiViec",
+   "ten": "test_save_thieu_task_tra_400",
+   "dong": 206
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApiViec",
+   "ten": "test_save_xung_dot_tra_400_kem_ban_hien_tai",
+   "dong": 209
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApiViec",
+   "ten": "test_log_rong_va_thieu_id_tra_400",
+   "dong": 219
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApiViec",
+   "ten": "test_for_sku_va_summary",
+   "dong": 228
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApiViec",
+   "ten": "test_chua_attach_thi_moi_route_tra_400_noi_ten_todo_db",
+   "dong": 246
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApiViec",
+   "ten": "test_overview_co_khoa_todo",
+   "dong": 261
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApiViec",
+   "ten": "test_overview_todo_none_khi_khong_attach",
+   "dong": 270
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestApiViec",
+   "ten": "test_overview_khong_vo_khi_tom_tat_viec_loi",
+   "dong": 278
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestDinhTuyenXuat",
+   "ten": "test_co_endpoint_xuat_va_mo_thu_muc",
+   "dong": 286
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestDinhTuyenXuat",
+   "ten": "test_mo_thu_muc_bao_loi_ro_rang_thay_vi_no",
+   "dong": 291
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestBaoVeFileGoc",
+   "ten": "test_chi_mot_module_doc_excel",
+   "dong": 306
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestBaoVeFileGoc",
+   "ten": "test_moi_lan_mo_deu_read_only",
+   "dong": 311
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestBaoVeFileGoc",
+   "ten": "test_khong_co_lenh_ghi_workbook",
+   "dong": 318
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestBaoVeFileGoc",
+   "ten": "test_lam_sach_mau_chi_ghi_vao_mau_dir",
+   "dong": 333
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestBaoVeFileGoc",
+   "ten": "test_module_ghi_workbook_khong_biet_duong_dan_nguon",
+   "dong": 343
+  },
+  {
+   "file": "tests/test_api.py",
+   "lop": "TestBaoVeFileGoc",
+   "ten": "test_module_ghi_workbook_chi_ghi_trong_outputs",
+   "dong": 356
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestChay",
+   "ten": "test_chay_excel_khong_can_claude",
+   "dong": 100
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestChay",
+   "ten": "test_dan_chu",
+   "dong": 116
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestChay",
+   "ten": "test_chay_co_cham",
+   "dong": 123
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestChay",
+   "ten": "test_cham_toan_bo_co_diem",
+   "dong": 164
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestChay",
+   "ten": "test_claude_loi_khi_cham_van_ghi_excel",
+   "dong": 173
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestChay",
+   "ten": "test_danh_sach_khong_co_claude_van_xong",
+   "dong": 181
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestChay",
+   "ten": "test_anh_khong_co_claude_bao_loi",
+   "dong": 187
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestChay",
+   "ten": "test_anh_claude_doc",
+   "dong": 197
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestChay",
+   "ten": "test_huy_khong_ghi_file",
+   "dong": 208
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestChay",
+   "ten": "test_dang_chay_thi_tu_choi",
+   "dong": 222
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestKiemDauVao",
+   "ten": "test_khong_co_dau_vao",
+   "dong": 237
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestKiemDauVao",
+   "ten": "test_ca_file_ca_chu",
+   "dong": 240
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestKiemDauVao",
+   "ten": "test_duoi_la",
+   "dong": 243
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestKiemDauVao",
+   "ten": "test_qua_20mb",
+   "dong": 246
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestKiemDauVao",
+   "ten": "test_model_effort_la",
+   "dong": 249
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestKiemDauVao",
+   "ten": "test_base64_hong",
+   "dong": 253
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestKiemDauVao",
+   "ten": "test_chu_toan_khoang_trang_la_khong_co_dau_vao",
+   "dong": 256
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestKiemDauVao",
+   "ten": "test_khong_doc_duoc_dong_thiet_bi_nao",
+   "dong": 260
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestKiemDauVao",
+   "ten": "test_bom_open_kieu_la",
+   "dong": 266
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestKiemDauVao",
+   "ten": "test_chua_noi_bom_db",
+   "dong": 270
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestQuaServer",
+   "ten": "test_tai_may_thi_chay_va_bom_db_nam_canh",
+   "dong": 293
+  },
+  {
+   "file": "tests/test_bom_api.py",
+   "lop": "TestQuaServer",
+   "ten": "test_tu_tailscale_bi_chan",
+   "dong": 298
+  },
+  {
+   "file": "tests/test_bom_cham.py",
+   "lop": "TestChonDong",
+   "ten": "test_can_cham_chi_dong_chua_chac",
+   "dong": 40
+  },
+  {
+   "file": "tests/test_bom_cham.py",
+   "lop": "TestChonDong",
+   "ten": "test_can_cham_toan_bo_tru_dong_nhom",
+   "dong": 43
+  },
+  {
+   "file": "tests/test_bom_cham.py",
+   "lop": "TestChonDong",
+   "ten": "test_loi_nhan",
+   "dong": 47
+  },
+  {
+   "file": "tests/test_bom_cham.py",
+   "lop": "TestApDung",
+   "ten": "test_doi_ma_hop_le",
+   "dong": 59
+  },
+  {
+   "file": "tests/test_bom_cham.py",
+   "lop": "TestApDung",
+   "ten": "test_ma_khong_co_bi_bo",
+   "dong": 69
+  },
+  {
+   "file": "tests/test_bom_cham.py",
+   "lop": "TestApDung",
+   "ten": "test_ma_khong_phai_tengen_bi_bo",
+   "dong": 75
+  },
+  {
+   "file": "tests/test_bom_cham.py",
+   "lop": "TestApDung",
+   "ten": "test_dong_khong_tra_loi",
+   "dong": 82
+  },
+  {
+   "file": "tests/test_bom_cham.py",
+   "lop": "TestApDung",
+   "ten": "test_stt_la_bi_bo_qua",
+   "dong": 88
+  },
+  {
+   "file": "tests/test_bom_cham.py",
+   "lop": "TestApDung",
+   "ten": "test_doi_sang_loai_khac_thi_ghi_chu_va_kiem",
+   "dong": 93
+  },
+  {
+   "file": "tests/test_bom_cham.py",
+   "lop": "TestApDung",
+   "ten": "test_them_dong_sau_stt",
+   "dong": 100
+  },
+  {
+   "file": "tests/test_bom_cham.py",
+   "lop": "TestApDung",
+   "ten": "test_bai_hoc_regex_hong_bi_loai",
+   "dong": 110
+  },
+  {
+   "file": "tests/test_bom_cham.py",
+   "lop": "TestLo",
+   "ten": "test_bom_dai_chia_lo",
+   "dong": 120
+  },
+  {
+   "file": "tests/test_bom_cham.py",
+   "lop": "TestLo",
+   "ten": "test_huy_khong_bi_nuot",
+   "dong": 140
+  },
+  {
+   "file": "tests/test_bom_cham.py",
+   "lop": "TestLo",
+   "ten": "test_diem",
+   "dong": 149
+  },
+  {
+   "file": "tests/test_bom_claude.py",
+   "lop": "TestMoDangNhap",
+   "ten": "test_mo_cua_so_moi_chay_auth_login_va_giu_cua_so",
+   "dong": 72
+  },
+  {
+   "file": "tests/test_bom_claude.py",
+   "lop": "TestMoDangNhap",
+   "ten": "test_khong_co_claude_hoac_khong_phai_windows_thi_bao_loi",
+   "dong": 80
+  },
+  {
+   "file": "tests/test_bom_claude.py",
+   "lop": "TestMoDangNhap",
+   "ten": "test_khong_mo_duoc_cua_so_thi_bao_loi",
+   "dong": 88
+  },
+  {
+   "file": "tests/test_bom_claude.py",
+   "lop": "TestKiemTra",
+   "ten": "test_kiem_tra_san_sang",
+   "dong": 94
+  },
+  {
+   "file": "tests/test_bom_claude.py",
+   "lop": "TestKiemTra",
+   "ten": "test_kiem_tra_chua_cai",
+   "dong": 99
+  },
+  {
+   "file": "tests/test_bom_claude.py",
+   "lop": "TestKiemTra",
+   "ten": "test_kiem_tra_ban_cu",
+   "dong": 103
+  },
+  {
+   "file": "tests/test_bom_claude.py",
+   "lop": "TestKiemTra",
+   "ten": "test_kiem_tra_chua_dang_nhap",
+   "dong": 109
+  },
+  {
+   "file": "tests/test_bom_claude.py",
+   "lop": "TestChay",
+   "ten": "test_lenh_dung_bo_co",
+   "dong": 115
+  },
+  {
+   "file": "tests/test_bom_claude.py",
+   "lop": "TestChay",
+   "ten": "test_ket_qua_dung_khuon",
+   "dong": 133
+  },
+  {
+   "file": "tests/test_bom_claude.py",
+   "lop": "TestChay",
+   "ten": "test_sai_khuon_nem_sai_khuon",
+   "dong": 139
+  },
+  {
+   "file": "tests/test_bom_claude.py",
+   "lop": "TestChay",
+   "ten": "test_chua_dang_nhap",
+   "dong": 145
+  },
+  {
+   "file": "tests/test_bom_claude.py",
+   "lop": "TestChay",
+   "ten": "test_thoat_loi_kem_chu",
+   "dong": 151
+  },
+  {
+   "file": "tests/test_bom_claude.py",
+   "lop": "TestChay",
+   "ten": "test_model_effort_la_bi_chan_truoc",
+   "dong": 158
+  },
+  {
+   "file": "tests/test_bom_claude.py",
+   "lop": "TestChay",
+   "ten": "test_het_gio_giet_ca_cay",
+   "dong": 163
+  },
+  {
+   "file": "tests/test_bom_claude.py",
+   "lop": "TestChay",
+   "ten": "test_huy_giua_chung",
+   "dong": 176
+  },
+  {
+   "file": "tests/test_bom_claude.py",
+   "lop": "TestKhuon",
+   "ten": "test_khuon_la_json_schema",
+   "dong": 186
+  },
+  {
+   "file": "tests/test_bom_doc.py",
+   "lop": "TestDocBang",
+   "ten": "test_khong_tieu_de",
+   "dong": 33
+  },
+  {
+   "file": "tests/test_bom_doc.py",
+   "lop": "TestDocBang",
+   "ten": "test_csv_co_tieu_de",
+   "dong": 41
+  },
+  {
+   "file": "tests/test_bom_doc.py",
+   "lop": "TestDocBang",
+   "ten": "test_excel_co_tieu_de_o_dong_3",
+   "dong": 53
+  },
+  {
+   "file": "tests/test_bom_doc.py",
+   "lop": "TestDocBang",
+   "ten": "test_dong_nhom_khong_di_khop",
+   "dong": 60
+  },
+  {
+   "file": "tests/test_bom_doc.py",
+   "lop": "TestDocBang",
+   "ten": "test_thiet_bi_khong_so_khong_phai_nhom",
+   "dong": 67
+  },
+  {
+   "file": "tests/test_bom_doc.py",
+   "lop": "TestDocBang",
+   "ten": "test_bo_dong_trong",
+   "dong": 73
+  },
+  {
+   "file": "tests/test_bom_doc.py",
+   "lop": "TestDocChu",
+   "ten": "test_doc_chu_co_tab_va_khong_tab",
+   "dong": 79
+  },
+  {
+   "file": "tests/test_bom_doc.py",
+   "lop": "TestDocChu",
+   "ten": "test_doc_chu_tab_nhieu_cot",
+   "dong": 84
+  },
+  {
+   "file": "tests/test_bom_doc.py",
+   "lop": "TestDocChu",
+   "ten": "test_doc_chu_bo_cot_stt_va_nhan_dvt",
+   "dong": 90
+  },
+  {
+   "file": "tests/test_bom_doc.py",
+   "lop": "TestDocChu",
+   "ten": "test_doc_chu_ten_dvt_sl",
+   "dong": 94
+  },
+  {
+   "file": "tests/test_bom_doc.py",
+   "lop": "TestDocChu",
+   "ten": "test_doc_chu_co_hang_tieu_de",
+   "dong": 98
+  },
+  {
+   "file": "tests/test_bom_doc.py",
+   "lop": "TestTuJson",
+   "ten": "test_tu_json",
+   "dong": 107
+  },
+  {
+   "file": "tests/test_bom_doc.py",
+   "lop": "TestLoai",
+   "ten": "test_loai_dau_vao",
+   "dong": 115
+  },
+  {
+   "file": "tests/test_bom_kho.py",
+   "lop": "TestNapSan",
+   "ten": "test_attach_tao_bang_va_nap_san",
+   "dong": 31
+  },
+  {
+   "file": "tests/test_bom_kho.py",
+   "lop": "TestBaiHoc",
+   "ten": "test_de_xuat_trung_tang_so_lan",
+   "dong": 46
+  },
+  {
+   "file": "tests/test_bom_kho.py",
+   "lop": "TestBaiHoc",
+   "ten": "test_de_xuat_trung_bai_da_bo_thi_bi_loai",
+   "dong": 55
+  },
+  {
+   "file": "tests/test_bom_kho.py",
+   "lop": "TestBaiHoc",
+   "ten": "test_trung_bai_da_duyet_cung_gia_tri",
+   "dong": 63
+  },
+  {
+   "file": "tests/test_bom_kho.py",
+   "lop": "TestBaiHoc",
+   "ten": "test_sua_bai_cu",
+   "dong": 67
+  },
+  {
+   "file": "tests/test_bom_kho.py",
+   "lop": "TestBaiHoc",
+   "ten": "test_bat_tat_chi_cho_bai_da_duyet",
+   "dong": 78
+  },
+  {
+   "file": "tests/test_bom_kho.py",
+   "lop": "TestBaiHoc",
+   "ten": "test_quyet_bai_da_quyet_bao_loi",
+   "dong": 85
+  },
+  {
+   "file": "tests/test_bom_kho.py",
+   "lop": "TestLanChay",
+   "ten": "test_run_dang_chay_khi_mo_lai_thanh_failed",
+   "dong": 92
+  },
+  {
+   "file": "tests/test_bom_kho.py",
+   "lop": "TestLanChay",
+   "ten": "test_lich_su_moi_nhat_truoc",
+   "dong": 102
+  },
+  {
+   "file": "tests/test_bom_kho.py",
+   "lop": "TestLanChay",
+   "ten": "test_cap_nhat_run_tu_choi_cot_la",
+   "dong": 111
+  },
+  {
+   "file": "tests/test_bom_kho.py",
+   "lop": "TestLanChay",
+   "ten": "test_luu_dong",
+   "dong": 116
+  },
+  {
+   "file": "tests/test_bom_kho.py",
+   "lop": "TestLanChay",
+   "ten": "test_ket_noi_rieng",
+   "dong": 123
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestTach",
+   "ten": "test_tach_thong_so",
+   "dong": 33
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestThietBiDongCat",
+   "ten": "test_mcb_dac_tinh_D_khong_co_thi_khong_chon_C",
+   "dong": 47
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestThietBiDongCat",
+   "ten": "test_mccb_dong_le_chon_chinh_dong",
+   "dong": 53
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestThietBiDongCat",
+   "ten": "test_cuon_cat_theo_mccb_phia_tren",
+   "dong": 61
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestThietBiDongCat",
+   "ten": "test_cuon_cat_uu_tien_ben_trai_co_ton",
+   "dong": 67
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestThietBiDongCat",
+   "ten": "test_contactor_mac_dinh_1NO1NC",
+   "dong": 71
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestThietBiDongCat",
+   "ten": "test_muc_chac_chi_khi_khong_gia_dinh",
+   "dong": 78
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestThietBiDongCat",
+   "ten": "test_khong_ka_thi_uu_tien_ton",
+   "dong": 83
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestThietBiDongCat",
+   "ten": "test_khong_de_xuat_ma_khong_con_hoac_hang_khac",
+   "dong": 87
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestThietBiDongCat",
+   "ten": "test_dong_nhom",
+   "dong": 92
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestThietBiPhu",
+   "ten": "test_den_bao_pha_bo_3_mau",
+   "dong": 99
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestThietBiPhu",
+   "ten": "test_den_bao_co_mau",
+   "dong": 106
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestThietBiPhu",
+   "ten": "test_chuyen_mach_7_vi_tri",
+   "dong": 110
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestThietBiPhu",
+   "ten": "test_cong_to_khong_co",
+   "dong": 114
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestThietBiPhu",
+   "ten": "test_bien_dong_theo_ty_so",
+   "dong": 119
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestThietBiPhu",
+   "ten": "test_tu_bu_va_bo_dieu_khien",
+   "dong": 125
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestThietBiPhu",
+   "ten": "test_chong_set_mac_dinh_3P_N",
+   "dong": 130
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestThietBiPhu",
+   "ten": "test_dong_ho",
+   "dong": 135
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestBaiHoc",
+   "ten": "test_ghi_nho_dong_thang_moi_luat",
+   "dong": 142
+  },
+  {
+   "file": "tests/test_bom_khop.py",
+   "lop": "TestBaiHoc",
+   "ten": "test_tat_bai_dong_nghia_thi_khong_nhan_loai",
+   "dong": 149
+  },
+  {
+   "file": "tests/test_bom_mcp.py",
+   "lop": "TestUngVien",
+   "ten": "test_ung_vien_noi_dan",
+   "dong": 29
+  },
+  {
+   "file": "tests/test_bom_mcp.py",
+   "lop": "TestUngVien",
+   "ten": "test_ung_vien_cuon_cat",
+   "dong": 37
+  },
+  {
+   "file": "tests/test_bom_mcp.py",
+   "lop": "TestUngVien",
+   "ten": "test_tim_ma_ka_la_toi_thieu",
+   "dong": 42
+  },
+  {
+   "file": "tests/test_bom_mcp.py",
+   "lop": "TestUngVien",
+   "ten": "test_tim_ma_tu_khoa_va_gioi_han",
+   "dong": 47
+  },
+  {
+   "file": "tests/test_bom_mcp.py",
+   "lop": "TestUngVien",
+   "ten": "test_mo_ta",
+   "dong": 53
+  },
+  {
+   "file": "tests/test_bom_mcp.py",
+   "lop": "TestMcp",
+   "ten": "test_mcp_giao_thuc",
+   "dong": 70
+  },
+  {
+   "file": "tests/test_bom_mcp.py",
+   "lop": "TestMcp",
+   "ten": "test_xem_ma_theo_id",
+   "dong": 92
+  },
+  {
+   "file": "tests/test_bom_mcp.py",
+   "lop": "TestMcp",
+   "ten": "test_mcp_chi_doc",
+   "dong": 100
+  },
+  {
+   "file": "tests/test_bom_review.py",
+   "lop": "TestSoCucVaGiaDinh",
+   "ten": "test_so_cuc_viet_bang_pha_va_poles",
+   "dong": 37
+  },
+  {
+   "file": "tests/test_bom_review.py",
+   "lop": "TestSoCucVaGiaDinh",
+   "ten": "test_thieu_so_cuc_thi_kiem",
+   "dong": 43
+  },
+  {
+   "file": "tests/test_bom_review.py",
+   "lop": "TestSoCucVaGiaDinh",
+   "ten": "test_thieu_dong_dinh_muc_thi_kiem",
+   "dong": 48
+  },
+  {
+   "file": "tests/test_bom_review.py",
+   "lop": "TestSoCucVaGiaDinh",
+   "ten": "test_contactor_khong_ghi_cuc_van_chac",
+   "dong": 53
+  },
+  {
+   "file": "tests/test_bom_review.py",
+   "lop": "TestSoCucVaGiaDinh",
+   "ten": "test_tiep_diem_ghi_ma_khong_co_thi_kiem",
+   "dong": 57
+  },
+  {
+   "file": "tests/test_bom_review.py",
+   "lop": "TestDongVietHoaKhongSl",
+   "ten": "test_thiet_bi_viet_hoa_khong_phai_nhom",
+   "dong": 66
+  },
+  {
+   "file": "tests/test_bom_review.py",
+   "lop": "TestDongVietHoaKhongSl",
+   "ten": "test_dong_nhom_bi_doi_thi_vao_can_cham",
+   "dong": 76
+  },
+  {
+   "file": "tests/test_bom_review.py",
+   "lop": "TestBaiHocHong",
+   "ten": "test_regex_long_luong_tu_bi_tu_choi",
+   "dong": 85
+  },
+  {
+   "file": "tests/test_bom_review.py",
+   "lop": "TestBaiHocHong",
+   "ten": "test_gia_tri_sai_kieu_bi_loai_khi_claude_de_xuat",
+   "dong": 92
+  },
+  {
+   "file": "tests/test_bom_review.py",
+   "lop": "TestBaiHocHong",
+   "ten": "test_bai_hoc_hong_da_duyet_khong_lam_hong_ca_bom",
+   "dong": 107
+  },
+  {
+   "file": "tests/test_bom_review.py",
+   "lop": "TestGhiNhoTheoMa",
+   "ten": "test_ghi_nho_theo_ma_khac_dong_dinh_muc",
+   "dong": 120
+  },
+  {
+   "file": "tests/test_bom_review.py",
+   "lop": "TestGhiNhoTheoMa",
+   "ten": "test_ghi_nho_theo_ten_van_tin",
+   "dong": 128
+  },
+  {
+   "file": "tests/test_bom_review.py",
+   "lop": "TestClaudeDoi",
+   "ten": "test_doi_khi_khong_co_ma_ma_khac_loai",
+   "dong": 142
+  },
+  {
+   "file": "tests/test_bom_review.py",
+   "lop": "TestClaudeDoi",
+   "ten": "test_doi_cung_loai_thi_trang_thai_claude_doi",
+   "dong": 150
+  },
+  {
+   "file": "tests/test_bom_review.py",
+   "lop": "TestClaudeDoi",
+   "ten": "test_giu_dong_co_gia_dinh_khong_ghi_van_kiem",
+   "dong": 156
+  },
+  {
+   "file": "tests/test_bom_review.py",
+   "lop": "TestClaudeDoi",
+   "ten": "test_cham_tinh_loai_dong_cho_ap_dung",
+   "dong": 161
+  },
+  {
+   "file": "tests/test_bom_review.py",
+   "lop": "TestDiem",
+   "ten": "test_giu_dong_khong_ma_khong_tinh_va_dong_khong_tra_loi_van_tinh",
+   "dong": 176
+  },
+  {
+   "file": "tests/test_bom_review.py",
+   "lop": "TestDiem",
+   "ten": "test_lo_loi_thi_khong_co_diem",
+   "dong": 182
+  },
+  {
+   "file": "tests/test_bom_that.py",
+   "lop": "TestDocThat",
+   "ten": "test_doc_testbaogia_that",
+   "dong": 26
+  },
+  {
+   "file": "tests/test_bom_that.py",
+   "lop": "TestDocThat",
+   "ten": "test_doc_chint_that",
+   "dong": 33
+  },
+  {
+   "file": "tests/test_bom_that.py",
+   "lop": "TestKhopThat",
+   "ten": "test_chint_khop_23_tren_23",
+   "dong": 55
+  },
+  {
+   "file": "tests/test_bom_that.py",
+   "lop": "TestKhopThat",
+   "ten": "test_testbaogia_bang_moc",
+   "dong": 65
+  },
+  {
+   "file": "tests/test_bom_them.py",
+   "lop": "TestKhongDungClaude",
+   "ten": "test_setting_bat_tat_claude_la_bool",
+   "dong": 81
+  },
+  {
+   "file": "tests/test_bom_them.py",
+   "lop": "TestKhongDungClaude",
+   "ten": "test_tat_claude_khong_goi_claude_ke_ca_dong_chua_chac",
+   "dong": 86
+  },
+  {
+   "file": "tests/test_bom_them.py",
+   "lop": "TestKhongDungClaude",
+   "ten": "test_tat_claude_thi_tu_choi_anh_pdf",
+   "dong": 92
+  },
+  {
+   "file": "tests/test_bom_them.py",
+   "lop": "TestKhongDungClaude",
+   "ten": "test_tom_tat_ghi_so_lan_chay",
+   "dong": 97
+  },
+  {
+   "file": "tests/test_bom_them.py",
+   "lop": "TestBaiHocTay",
+   "ten": "test_them_ghi_nho_duyet_luon",
+   "dong": 108
+  },
+  {
+   "file": "tests/test_bom_them.py",
+   "lop": "TestBaiHocTay",
+   "ten": "test_trung_khoa_bai_dang_dung_thi_bai_cu_tat",
+   "dong": 114
+  },
+  {
+   "file": "tests/test_bom_them.py",
+   "lop": "TestBaiHocTay",
+   "ten": "test_trung_ca_gia_tri_bai_da_bo_thi_bat_lai",
+   "dong": 121
+  },
+  {
+   "file": "tests/test_bom_them.py",
+   "lop": "TestBaiHocTay",
+   "ten": "test_gia_tri_sai_bi_tu_choi",
+   "dong": 127
+  },
+  {
+   "file": "tests/test_bom_them.py",
+   "lop": "TestBaiHocTay",
+   "ten": "test_tim_ma_cho_o_ghi_nho",
+   "dong": 135
+  },
+  {
+   "file": "tests/test_bom_them.py",
+   "lop": "TestHocTuExcel",
+   "ten": "test_dong_doi_ma_thanh_bai_ghi_nho_cho_duyet",
+   "dong": 153
+  },
+  {
+   "file": "tests/test_bom_them.py",
+   "lop": "TestHocTuExcel",
+   "ten": "test_file_cu_khong_co_dong_lan_chay_thi_nhan_theo_ten",
+   "dong": 166
+  },
+  {
+   "file": "tests/test_bom_them.py",
+   "lop": "TestHocTuExcel",
+   "ten": "test_khong_phai_file_ket_qua_bom",
+   "dong": 179
+  },
+  {
+   "file": "tests/test_bom_them.py",
+   "lop": "TestXoa",
+   "ten": "test_xoa_mot_lan_chay_va_dong_cua_no_file_excel_giu_nguyen",
+   "dong": 190
+  },
+  {
+   "file": "tests/test_bom_them.py",
+   "lop": "TestXoa",
+   "ten": "test_xoa_tat_ca",
+   "dong": 199
+  },
+  {
+   "file": "tests/test_bom_them.py",
+   "lop": "TestXoa",
+   "ten": "test_xoa_lan_dang_chay_thi_huy_roi_xoa",
+   "dong": 207
+  },
+  {
+   "file": "tests/test_bom_them.py",
+   "lop": "TestXoa",
+   "ten": "test_xoa_bai_hoc_moi_loai_ke_ca_nap_san",
+   "dong": 217
+  },
+  {
+   "file": "tests/test_bom_xuat.py",
+   "lop": "TestChuBatDauBangDauBang",
+   "ten": "test_chu_khach_khong_thanh_cong_thuc",
+   "dong": 54
+  },
+  {
+   "file": "tests/test_bom_xuat.py",
+   "lop": "TestSlug",
+   "ten": "test_slug",
+   "dong": 68
+  },
+  {
+   "file": "tests/test_bom_xuat.py",
+   "lop": "TestGhi",
+   "ten": "test_ghi_bom_mau",
+   "dong": 78
+  },
+  {
+   "file": "tests/test_bom_xuat.py",
+   "lop": "TestGhi",
+   "ten": "test_dong_them_sau_dong_goc",
+   "dong": 96
+  },
+  {
+   "file": "tests/test_bom_xuat.py",
+   "lop": "TestGhi",
+   "ten": "test_ma_script_ban_dau_chi_khi_doi",
+   "dong": 107
+  },
+  {
+   "file": "tests/test_bom_xuat.py",
+   "lop": "TestGhi",
+   "ten": "test_dong_nhom",
+   "dong": 116
+  },
+  {
+   "file": "tests/test_bom_xuat.py",
+   "lop": "TestGhi",
+   "ten": "test_ten_trung_them_hau_to",
+   "dong": 125
+  },
+  {
+   "file": "tests/test_bom_xuat.py",
+   "lop": "TestTenHopLe",
+   "ten": "test_ten_bom",
+   "dong": 131
+  },
+  {
+   "file": "tests/test_bom_xuat.py",
+   "lop": "TestTenHopLe",
+   "ten": "test_open_file_chan_duong_dan",
+   "dong": 139
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestLanDauVaKhongDoi",
+   "ten": "test_clone_lan_dau_ghi_du_san_pham",
+   "dong": 41
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestLanDauVaKhongDoi",
+   "ten": "test_file_khong_doi_thi_bo_qua",
+   "dong": 49
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestLanDauVaKhongDoi",
+   "ten": "test_bo_qua_van_ghi_mot_dong_log",
+   "dong": 56
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestLanDauVaKhongDoi",
+   "ten": "test_ghi_file_giong_het_van_bo_qua_du_mtime_doi",
+   "dong": 63
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestPhatHienThayDoi",
+   "ten": "test_sua_cot_theo_doi_sinh_dung_mot_dong",
+   "dong": 73
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestPhatHienThayDoi",
+   "ten": "test_sua_cot_khong_theo_doi_cap_nhat_nhung_khong_log",
+   "dong": 89
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestPhatHienThayDoi",
+   "ten": "test_sua_cot_phan_quyen_khong_theo_doi_cap_nhat_nhung_khong_log",
+   "dong": 99
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestPhatHienThayDoi",
+   "ten": "test_sua_extra_khong_log",
+   "dong": 114
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestPhatHienThayDoi",
+   "ten": "test_so_sanh_sau_khi_ep_kieu_khong_sinh_thay_doi_gia",
+   "dong": 124
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestPhatHienThayDoi",
+   "ten": "test_khoang_trang_thua_trong_chuoi_khong_tinh_la_doi",
+   "dong": 132
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestPhatHienThayDoi",
+   "ten": "test_trong_sang_co_gia_tri_va_nguoc_lai",
+   "dong": 138
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestPhatHienThayDoi",
+   "ten": "test_sku_moi_mot_dong_model_added_khong_kem_o",
+   "dong": 150
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestPhatHienThayDoi",
+   "ten": "test_cells_changed_dem_so_dong_log",
+   "dong": 163
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestVongDoiSku",
+   "ten": "test_sku_bien_mat_khong_bi_xoa",
+   "dong": 175
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestVongDoiSku",
+   "ten": "test_sku_quay_lai_la_model_added_cung_sku_id",
+   "dong": 189
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestVongDoiSku",
+   "ten": "test_sku_quay_lai_khong_ghi_value_du_gia_doi",
+   "dong": 207
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestVongDoiSku",
+   "ten": "test_sku_id_khong_doi_qua_cac_lan_clone",
+   "dong": 222
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestVongDoiSku",
+   "ten": "test_ma_chuan_hoa_bo_khoang_trang_va_dau",
+   "dong": 230
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestThamSoDong2",
+   "ten": "test_lan_dau_khong_sinh_param",
+   "dong": 242
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestThamSoDong2",
+   "ten": "test_doi_ty_gia_sinh_mot_dong_param",
+   "dong": 247
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestThamSoDong2",
+   "ten": "test_tham_so_mat_va_moi",
+   "dong": 261
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestThamSoDong2",
+   "ten": "test_tham_so_khong_doi_khong_log",
+   "dong": 271
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestThamSoDong2",
+   "ten": "test_tham_so_bool_khong_sinh_param_gia",
+   "dong": 278
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestThamSoDong2",
+   "ten": "test_save_params_khong_commit_rieng",
+   "dong": 289
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestSchemaDrift",
+   "ten": "test_cot_la_vao_extra_khong_lam_vo_clone",
+   "dong": 311
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestSchemaDrift",
+   "ten": "test_cot_la_duoc_ghi_vao_schema_log",
+   "dong": 322
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestSchemaDrift",
+   "ten": "test_thieu_cot_bat_buoc_thi_dung_han",
+   "dong": 330
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestSchemaDrift",
+   "ten": "test_thieu_cot_gia_khong_chan_clone_nhung_co_ghi_nhan",
+   "dong": 345
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestCanhBao",
+   "ten": "test_hai_dong_cung_model_thi_dong_dau_thang",
+   "dong": 353
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestCanhBao",
+   "ten": "test_dong_trong_model_bi_bo_qua",
+   "dong": 366
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestTuaNguoc",
+   "ten": "test_tua_nguoc_change_log_ve_trang_thai_cu",
+   "dong": 376
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestTuaNguoc",
+   "ten": "test_lich_su_sku_va_run_detail_dung_hinh_dang_cu",
+   "dong": 387
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestTuaNguoc",
+   "ten": "test_run_detail_xep_param_truoc_model_truoc_value_va_khong_cat",
+   "dong": 401
+  },
+  {
+   "file": "tests/test_clone.py",
+   "lop": "TestBaoVeFileGoc",
+   "ten": "test_file_xlsx_khong_bi_ghi",
+   "dong": 414
+  },
+  {
+   "file": "tests/test_clone_savepoint.py",
+   "lop": "TestSavepointKhiClone",
+   "ten": "test_loi_giua_chung_tra_ve_failed_voi_ly_do_that",
+   "dong": 30
+  },
+  {
+   "file": "tests/test_clone_savepoint.py",
+   "lop": "TestSavepointKhiClone",
+   "ten": "test_lan_chay_that_bai_van_con_trong_sync_runs",
+   "dong": 36
+  },
+  {
+   "file": "tests/test_clone_savepoint.py",
+   "lop": "TestSavepointKhiClone",
+   "ten": "test_du_lieu_san_pham_khong_bi_ghi_do",
+   "dong": 43
+  },
+  {
+   "file": "tests/test_clone_savepoint.py",
+   "lop": "TestSavepointKhiClone",
+   "ten": "test_lan_clone_sau_do_chay_binh_thuong",
+   "dong": 51
+  },
+  {
+   "file": "tests/test_cot_mo_rong.py",
+   "lop": "TestAnhXa",
+   "ten": "test_hai_muoi_tieu_de_that_deu_thanh_cot_loi",
+   "dong": 38
+  },
+  {
+   "file": "tests/test_cot_mo_rong.py",
+   "lop": "TestAnhXa",
+   "ten": "test_tong_ton_kho_va_ten_cu_tong",
+   "dong": 45
+  },
+  {
+   "file": "tests/test_cot_mo_rong.py",
+   "lop": "TestAnhXa",
+   "ten": "test_nhan_chinh_thang_alias",
+   "dong": 50
+  },
+  {
+   "file": "tests/test_cot_mo_rong.py",
+   "lop": "TestAnhXa",
+   "ten": "test_mau_so_nam",
+   "dong": 55
+  },
+  {
+   "file": "tests/test_cot_mo_rong.py",
+   "lop": "TestAnhXa",
+   "ten": "test_hai_cot_cung_khop_mau_lay_nam_moi_nhat_cot_kia_vao_extra",
+   "dong": 62
+  },
+  {
+   "file": "tests/test_cot_mo_rong.py",
+   "lop": "TestAnhXa",
+   "ten": "test_moi_cot_loi_nam_dung_mot_nhom",
+   "dong": 71
+  },
+  {
+   "file": "tests/test_cot_mo_rong.py",
+   "lop": "TestAnhXa",
+   "ten": "test_khong_cot_moi_nao_bat_buoc_hay_bi_theo_doi",
+   "dong": 77
+  },
+  {
+   "file": "tests/test_cot_mo_rong.py",
+   "lop": "TestDongGoiDoiTen",
+   "ten": "test_ten_moi_deu_thanh_cot_loi",
+   "dong": 106
+  },
+  {
+   "file": "tests/test_cot_mo_rong.py",
+   "lop": "TestDongGoiDoiTen",
+   "ten": "test_ten_cu_van_nhan",
+   "dong": 113
+  },
+  {
+   "file": "tests/test_cot_mo_rong.py",
+   "lop": "TestDongGoiDoiTen",
+   "ten": "test_quy_cach_thung_la_so_nguyen_nhom_dong_goi",
+   "dong": 119
+  },
+  {
+   "file": "tests/test_cot_mo_rong.py",
+   "lop": "TestCloneVaXuat",
+   "ten": "test_clone_dung_kieu_va_extra_rong",
+   "dong": 141
+  },
+  {
+   "file": "tests/test_cot_mo_rong.py",
+   "lop": "TestCloneVaXuat",
+   "ten": "test_xuat_duoc_cot_moi_theo_thu_tu_nhom",
+   "dong": 150
+  },
+  {
+   "file": "tests/test_cot_phan_quyen.py",
+   "lop": "TestDoKhoiPhanQuyen",
+   "ten": "test_layout_hom_nay_59_cot",
+   "dong": 48
+  },
+  {
+   "file": "tests/test_cot_phan_quyen.py",
+   "lop": "TestDoKhoiPhanQuyen",
+   "ten": "test_layout_cu_55_cot_van_dung",
+   "dong": 55
+  },
+  {
+   "file": "tests/test_cot_phan_quyen.py",
+   "lop": "TestDoKhoiPhanQuyen",
+   "ten": "test_chen_ba_cot_bat_ky_van_dung",
+   "dong": 66
+  },
+  {
+   "file": "tests/test_cot_phan_quyen.py",
+   "lop": "TestDoKhoiPhanQuyen",
+   "ten": "test_chi_mot_khoi_thi_tra_rong",
+   "dong": 72
+  },
+  {
+   "file": "tests/test_cot_phan_quyen.py",
+   "lop": "TestDoKhoiPhanQuyen",
+   "ten": "test_ba_khoi_thi_tra_rong",
+   "dong": 79
+  },
+  {
+   "file": "tests/test_cot_phan_quyen.py",
+   "lop": "TestDoKhoiPhanQuyen",
+   "ten": "test_dao_thu_tu_hai_khoi_van_phan_biet_dung",
+   "dong": 86
+  },
+  {
+   "file": "tests/test_cot_phan_quyen.py",
+   "lop": "TestDoKhoiPhanQuyen",
+   "ten": "test_khong_co_tieu_de_khoi_thi_dung_thu_tu",
+   "dong": 93
+  },
+  {
+   "file": "tests/test_cot_phan_quyen.py",
+   "lop": "TestMapHeadersDungKhoi",
+   "ten": "test_map_du_16_cot_phan_quyen_layout_hom_nay",
+   "dong": 100
+  },
+  {
+   "file": "tests/test_cot_phan_quyen.py",
+   "lop": "TestMapHeadersDungKhoi",
+   "ten": "test_khong_do_duoc_khoi_thi_16_cot_vao_missing",
+   "dong": 114
+  },
+  {
+   "file": "tests/test_cot_phan_quyen.py",
+   "lop": "TestCloneGhiDuCotPhanQuyen",
+   "ten": "test_gia_tri_16_cot_vao_dung_cot_rieng",
+   "dong": 134
+  },
+  {
+   "file": "tests/test_cot_phan_quyen.py",
+   "lop": "TestExtraKhongDeNhau",
+   "ten": "test_hai_cot_trung_ten_khong_de_len_nhau",
+   "dong": 159
+  },
+  {
+   "file": "tests/test_cot_phan_quyen.py",
+   "lop": "TestExtraKhongDeNhau",
+   "ten": "test_ten_khong_trung_thi_giu_nguyen",
+   "dong": 178
+  },
+  {
+   "file": "tests/test_cot_phan_quyen.py",
+   "lop": "TestBatBienKhongMatCot",
+   "ten": "test_khong_cot_nao_roi_mat",
+   "dong": 228
+  },
+  {
+   "file": "tests/test_cot_phan_quyen.py",
+   "lop": "TestBatBienKhongMatCot",
+   "ten": "test_16_cot_phan_quyen_deu_duoc_map",
+   "dong": 244
+  },
+  {
+   "file": "tests/test_cot_theo_doi.py",
+   "lop": "TestCotTheoDoi",
+   "ten": "test_tracked_keys_dung_bay_cot",
+   "dong": 20
+  },
+  {
+   "file": "tests/test_cot_theo_doi.py",
+   "lop": "TestCotTheoDoi",
+   "ten": "test_tracked_la_tap_con_cua_core",
+   "dong": 25
+  },
+  {
+   "file": "tests/test_cot_theo_doi.py",
+   "lop": "TestCotTheoDoi",
+   "ten": "test_nam_cot_moi_la_cot_loi_kieu_so",
+   "dong": 28
+  },
+  {
+   "file": "tests/test_cot_theo_doi.py",
+   "lop": "TestCotTheoDoi",
+   "ten": "test_nam_cot_moi_map_theo_ten_ke_ca_xuong_dong",
+   "dong": 35
+  },
+  {
+   "file": "tests/test_cot_theo_doi.py",
+   "lop": "TestCotTheoDoi",
+   "ten": "test_nam_cot_moi_o_nhom_gia_nhap",
+   "dong": 42
+  },
+  {
+   "file": "tests/test_cot_theo_doi.py",
+   "lop": "TestCotTheoDoi",
+   "ten": "test_coerce_nam_o_columns_va_clone_dung_lai",
+   "dong": 47
+  },
+  {
+   "file": "tests/test_dat_hang_api.py",
+   "lop": "TestReview",
+   "ten": "test_den_loi_nhap_thang_plan_mac_dinh",
+   "dong": 61
+  },
+  {
+   "file": "tests/test_dat_hang_api.py",
+   "lop": "TestReview",
+   "ten": "test_chon_goi_y_khoa_chuoi_tu_json",
+   "dong": 74
+  },
+  {
+   "file": "tests/test_dat_hang_api.py",
+   "lop": "TestReview",
+   "ten": "test_thang_plan_sai_bao_loi",
+   "dong": 79
+  },
+  {
+   "file": "tests/test_dat_hang_api.py",
+   "lop": "TestReview",
+   "ten": "test_kho_hong_review_van_chay_lich_su_bao_loi",
+   "dong": 84
+  },
+  {
+   "file": "tests/test_dat_hang_api.py",
+   "lop": "TestXuat",
+   "ten": "test_mac_dinh_chi_dong_thieu_vao_phieu_ma_moi_vao_check_erp",
+   "dong": 109
+  },
+  {
+   "file": "tests/test_dat_hang_api.py",
+   "lop": "TestXuat",
+   "ten": "test_so_lieu_lay_tu_db_khong_tu_client",
+   "dong": 128
+  },
+  {
+   "file": "tests/test_dat_hang_api.py",
+   "lop": "TestXuat",
+   "ten": "test_luu_lich_su_va_dat_lan_truoc",
+   "dong": 139
+  },
+  {
+   "file": "tests/test_dat_hang_api.py",
+   "lop": "TestXuat",
+   "ten": "test_tick_dong_du_vao_phieu",
+   "dong": 154
+  },
+  {
+   "file": "tests/test_dat_hang_api.py",
+   "lop": "TestXuat",
+   "ten": "test_bo_tick_dong_thieu",
+   "dong": 162
+  },
+  {
+   "file": "tests/test_dat_hang_api.py",
+   "lop": "TestXuat",
+   "ten": "test_chan_dong_tick_sl_khong_duong",
+   "dong": 170
+  },
+  {
+   "file": "tests/test_dat_hang_api.py",
+   "lop": "TestXuat",
+   "ten": "test_khong_co_gi_de_xuat",
+   "dong": 183
+  },
+  {
+   "file": "tests/test_dat_hang_api.py",
+   "lop": "TestXuat",
+   "ten": "test_nguoi_de_nghi_luu_setting",
+   "dong": 190
+  },
+  {
+   "file": "tests/test_dat_hang_api.py",
+   "lop": "TestXuat",
+   "ten": "test_xoa_lich_su_tung_lan_va_tat_ca_file_van_giu",
+   "dong": 198
+  },
+  {
+   "file": "tests/test_dat_hang_api.py",
+   "lop": "TestXuat",
+   "ten": "test_mo_file_ten_la_bi_chan",
+   "dong": 212
+  },
+  {
+   "file": "tests/test_dat_hang_api.py",
+   "lop": "TestSetting",
+   "ten": "test_nguoi_de_nghi",
+   "dong": 219
+  },
+  {
+   "file": "tests/test_dat_hang_api.py",
+   "lop": "TestTuXa",
+   "ten": "test_bon_route_chi_tai_may",
+   "dong": 253
+  },
+  {
+   "file": "tests/test_dat_hang_du_lieu.py",
+   "lop": "TestDuLieuDatHang",
+   "ten": "test_hang_dang_ve_vao_cot_loi",
+   "dong": 35
+  },
+  {
+   "file": "tests/test_dat_hang_du_lieu.py",
+   "lop": "TestDuLieuDatHang",
+   "ten": "test_gom_so_luong_da_giu_theo_model_chuan",
+   "dong": 44
+  },
+  {
+   "file": "tests/test_dat_hang_du_lieu.py",
+   "lop": "TestDuLieuDatHang",
+   "ten": "test_thieu_sheet_stockuptodate_van_clone_ok",
+   "dong": 51
+  },
+  {
+   "file": "tests/test_dat_hang_du_lieu.py",
+   "lop": "TestDuLieuDatHang",
+   "ten": "test_doi_giu_khong_sinh_dong_sua",
+   "dong": 59
+  },
+  {
+   "file": "tests/test_dat_hang_du_lieu.py",
+   "lop": "TestNangCapV5LenV6",
+   "ten": "test_migrate_v5_v6_dien_incoming_tu_extra",
+   "dong": 88
+  },
+  {
+   "file": "tests/test_dat_hang_kho.py",
+   "lop": "TestKho",
+   "ten": "test_attach_hai_lan_khong_mat_du_lieu",
+   "dong": 36
+  },
+  {
+   "file": "tests/test_dat_hang_kho.py",
+   "lop": "TestKho",
+   "ten": "test_lich_su_moi_nhat_truoc_kem_file",
+   "dong": 44
+  },
+  {
+   "file": "tests/test_dat_hang_kho.py",
+   "lop": "TestKho",
+   "ten": "test_dat_lan_truoc_lay_dong_trong_phieu_gan_nhat",
+   "dong": 53
+  },
+  {
+   "file": "tests/test_dat_hang_kho.py",
+   "lop": "TestKho",
+   "ten": "test_xoa_lan_xoa_ca_dong_va_dat_lan_truoc",
+   "dong": 60
+  },
+  {
+   "file": "tests/test_dat_hang_kho.py",
+   "lop": "TestKho",
+   "ten": "test_file_hong_bao_loi",
+   "dong": 73
+  },
+  {
+   "file": "tests/test_dat_hang_kho.py",
+   "lop": "TestKho",
+   "ten": "test_server_build_attach_canh_db",
+   "dong": 79
+  },
+  {
+   "file": "tests/test_dat_hang_tinh.py",
+   "lop": "TestTachDong",
+   "ten": "test_tab_va_so_cuoi_dong",
+   "dong": 21
+  },
+  {
+   "file": "tests/test_dat_hang_tinh.py",
+   "lop": "TestTachDong",
+   "ten": "test_sl_khong_hop_le_bao_loi_bo_dong",
+   "dong": 27
+  },
+  {
+   "file": "tests/test_dat_hang_tinh.py",
+   "lop": "TestTachDongBangHaiCot",
+   "ten": "test_thieu_model_bao_thieu_ma_khong_doc_sl_thanh_ma",
+   "dong": 38
+  },
+  {
+   "file": "tests/test_dat_hang_tinh.py",
+   "lop": "TestThang",
+   "ten": "test_thang_ban_va_plan",
+   "dong": 48
+  },
+  {
+   "file": "tests/test_dat_hang_tinh.py",
+   "lop": "TestReview",
+   "ten": "test_du_khi_kha_dung_bang_plan",
+   "dong": 83
+  },
+  {
+   "file": "tests/test_dat_hang_tinh.py",
+   "lop": "TestReview",
+   "ten": "test_thieu_sl_dat_la_phan_thieu_va_plan_cao",
+   "dong": 92
+  },
+  {
+   "file": "tests/test_dat_hang_tinh.py",
+   "lop": "TestReview",
+   "ten": "test_ma_viet_khac_khop_va_gop_dong_trung",
+   "dong": 103
+  },
+  {
+   "file": "tests/test_dat_hang_tinh.py",
+   "lop": "TestReview",
+   "ten": "test_ma_moi_co_goi_y_va_chon_thi_gop",
+   "dong": 110
+  },
+  {
+   "file": "tests/test_dat_hang_tinh.py",
+   "lop": "TestReview",
+   "ten": "test_ma_da_roi_master_la_moi",
+   "dong": 120
+  },
+  {
+   "file": "tests/test_dat_hang_tinh.py",
+   "lop": "TestReview",
+   "ten": "test_master_khong_co_cot_dang_ve",
+   "dong": 126
+  },
+  {
+   "file": "tests/test_dat_hang_xuat.py",
+   "lop": "TestMauSach",
+   "ten": "test_trinh_chieu_sach",
+   "dong": 40
+  },
+  {
+   "file": "tests/test_dat_hang_xuat.py",
+   "lop": "TestMauSach",
+   "ten": "test_trinh_ky_sach",
+   "dong": 53
+  },
+  {
+   "file": "tests/test_dat_hang_xuat.py",
+   "lop": "TestGhi",
+   "ten": "test_ten_file_va_hop_le",
+   "dong": 80
+  },
+  {
+   "file": "tests/test_dat_hang_xuat.py",
+   "lop": "TestGhi",
+   "ten": "test_trinh_chieu_3_dong_gia_tri_cong_thuc_tieu_de",
+   "dong": 89
+  },
+  {
+   "file": "tests/test_dat_hang_xuat.py",
+   "lop": "TestGhi",
+   "ten": "test_trinh_chieu_65_va_120_dong",
+   "dong": 107
+  },
+  {
+   "file": "tests/test_dat_hang_xuat.py",
+   "lop": "TestGhi",
+   "ten": "test_trinh_ky_30_dong",
+   "dong": 121
+  },
+  {
+   "file": "tests/test_dat_hang_xuat.py",
+   "lop": "TestGhi",
+   "ten": "test_chu_mo_dau_dau_bang_giu_la_chu",
+   "dong": 131
+  },
+  {
+   "file": "tests/test_dat_hang_xuat.py",
+   "lop": "TestGhi",
+   "ten": "test_check_erp_va_danh_sach_rong",
+   "dong": 143
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCap",
+   "ten": "test_open_db_nang_cap_mot_lan",
+   "dong": 90
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCap",
+   "ten": "test_nam_cot_dien_tu_extra_va_khoa_bien_khoi_extra",
+   "dong": 105
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCap",
+   "ten": "test_vacuum_thu_nho_file",
+   "dong": 119
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCap",
+   "ten": "test_mo_lan_hai_khong_lam_gi",
+   "dong": 129
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCap",
+   "ten": "test_db_moi_khong_can_nang_cap",
+   "dong": 137
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCap",
+   "ten": "test_clone_ngay_sau_nang_cap_khong_sinh_value_gia",
+   "dong": 146
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCap",
+   "ten": "test_ban_cu_ghi_nguoc_roi_mo_lai_van_dien_du",
+   "dong": 168
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCap",
+   "ten": "test_hong_giua_chung_thi_lan_mo_sau_lam_not",
+   "dong": 194
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCap",
+   "ten": "test_vacuum_hong_khong_chan_khoi_dong",
+   "dong": 221
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCap",
+   "ten": "test_db_phien_ban_moi_hon_thi_tu_choi",
+   "dong": 232
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCap",
+   "ten": "test_fts5_co_san_tu_truoc_khong_hong_sau_migrate",
+   "dong": 251
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCapV2LenV3",
+   "ten": "test_len_v3_du_cot_bang_va_dien_tu_extra",
+   "dong": 342
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCapV2LenV3",
+   "ten": "test_khong_vacuum_khi_chi_them",
+   "dong": 358
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCapV2LenV3",
+   "ten": "test_hong_giua_chung_rollback_roi_lam_not",
+   "dong": 364
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCapV2LenV3",
+   "ten": "test_ban_v1_ghi_nguoc_ton_kho_roi_mo_lai_dien_du",
+   "dong": 383
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCapV2LenV3",
+   "ten": "test_mo_lan_hai_khong_lam_gi",
+   "dong": 406
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCapV2LenV3",
+   "ten": "test_tu_choi_ban_moi_hon",
+   "dong": 414
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCapV3LenV4",
+   "ten": "test_dien_theo_kieu_cot",
+   "dong": 458
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCapV3LenV4",
+   "ten": "test_sao_luu_truoc_khi_nang",
+   "dong": 472
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCapV3LenV4",
+   "ten": "test_khong_ghi_de_ban_sao_luu_cu",
+   "dong": 484
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCapV3LenV4",
+   "ten": "test_mo_lan_hai_khong_sao_luu_them",
+   "dong": 491
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCapV3LenV4",
+   "ten": "test_hai_khoa_khop_mau_lay_nam_moi_nhat_khoa_kia_giu_lai",
+   "dong": 496
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCapV3LenV4",
+   "ten": "test_db_moi_khong_sao_luu",
+   "dong": 511
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCapV4LenV5",
+   "ten": "test_them_cot_giu_du_lieu_va_sao_luu",
+   "dong": 537
+  },
+  {
+   "file": "tests/test_db_migrate.py",
+   "lop": "TestNangCapV4LenV5",
+   "ten": "test_sao_luu_hong_giua_chung_khong_de_lai_file_do",
+   "dong": 547
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestDoAppDangChay",
+   "ten": "test_product_planner_dang_chay",
+   "dong": 77
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestDoAppDangChay",
+   "ten": "test_cong_trong",
+   "dong": 80
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestDoAppDangChay",
+   "ten": "test_chuong_trinh_la_tra_html",
+   "dong": 83
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestDoAppDangChay",
+   "ten": "test_chuong_trinh_la_tra_404",
+   "dong": 86
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestDoAppDangChay",
+   "ten": "test_ban_cu_chua_co_endpoint_instance",
+   "dong": 89
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestDoAppDangChay",
+   "ten": "test_404_json_khac_van_la_la",
+   "dong": 92
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestDoAppDangChay",
+   "ten": "test_timeout_mac_dinh_du_rong_cho_may_cham",
+   "dong": 95
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestDoAppDangChay",
+   "ten": "test_khong_phan_hoi_la_treo",
+   "dong": 101
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestDoAppDangChay",
+   "ten": "test_request_focus_goi_endpoint",
+   "dong": 104
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestDoAppDangChay",
+   "ten": "test_request_focus_that_bai_tra_false",
+   "dong": 109
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestDoAppDangChay",
+   "ten": "test_request_focus_tren_windows_cho_phep_nhuong_foreground",
+   "dong": 112
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestDoAppDangChay",
+   "ten": "test_request_focus_allow_hong_van_goi_focus",
+   "dong": 132
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestThongBao",
+   "ten": "test_ngoai_windows_ghi_ra_stderr",
+   "dong": 145
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestViTriCuaSo",
+   "ten": "test_nam_tron_trong_man_hinh",
+   "dong": 173
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestViTriCuaSo",
+   "ten": "test_man_ngoai_da_rut",
+   "dong": 176
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestViTriCuaSo",
+   "ten": "test_giao_it_hon_100px_coi_nhu_ngoai",
+   "dong": 179
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestViTriCuaSo",
+   "ten": "test_hai_man_hinh",
+   "dong": 183
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestViTriCuaSo",
+   "ten": "test_initial_geometry_dung_gia_tri_da_luu",
+   "dong": 187
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestViTriCuaSo",
+   "ten": "test_initial_geometry_mac_dinh_can_giua",
+   "dong": 191
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestViTriCuaSo",
+   "ten": "test_initial_geometry_man_nho_thi_kep_vua_man",
+   "dong": 199
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestViTriCuaSo",
+   "ten": "test_initial_geometry_can_giua_man_chinh_khong_phai_man_dau",
+   "dong": 205
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestViTriCuaSo",
+   "ten": "test_initial_geometry_khong_man_nao_chua_goc_thi_dung_man_dau",
+   "dong": 211
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestViTriCuaSo",
+   "ten": "test_initial_geometry_ngoai_man_nhung_maximized_giu_co",
+   "dong": 215
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestTheoDoiHinhHoc",
+   "ten": "test_initial_khong_cham_cua_so",
+   "dong": 241
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestTheoDoiHinhHoc",
+   "ten": "test_resized_dang_doc_do_thi_maximized_chen_vao_khong_ghi_nham",
+   "dong": 247
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestTheoDoiHinhHoc",
+   "ten": "test_snapshot_khi_khong_phong_to_doc_thang_cua_so",
+   "dong": 275
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestTheoDoiHinhHoc",
+   "ten": "test_resized_truoc_maximized_khong_ghi_de_co_thuong",
+   "dong": 281
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestTheoDoiHinhHoc",
+   "ten": "test_restored_tat_co",
+   "dong": 290
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestTheoDoiHinhHoc",
+   "ten": "test_keo_binh_thuong_duoc_ghi_nhan",
+   "dong": 297
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestTheoDoiHinhHoc",
+   "ten": "test_doi_cua_so_roi_phong_to_giu_vi_tri_moi",
+   "dong": 305
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestHinhHocGoc",
+   "ten": "test_binh_thuong_doc_bounds_chia_scale",
+   "dong": 342
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestHinhHocGoc",
+   "ten": "test_phong_to_doc_restore_bounds",
+   "dong": 347
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestHinhHocGoc",
+   "ten": "test_thu_nho_doc_restore_bounds_va_khong_phong_to",
+   "dong": 353
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestHinhHocGoc",
+   "ten": "test_khong_co_native_tra_none",
+   "dong": 359
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestHinhHocGoc",
+   "ten": "test_native_hong_tra_none",
+   "dong": 363
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestDongCuaSo",
+   "ten": "test_luu_snapshot_vao_cho_chua_khong_ghi_db",
+   "dong": 372
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestDongCuaSo",
+   "ten": "test_uu_tien_hinh_hoc_goc",
+   "dong": 378
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestDongCuaSo",
+   "ten": "test_native_hong_thi_lui_ve_bo_theo_doi",
+   "dong": 388
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestDongCuaSo",
+   "ten": "test_loi_van_dong_va_khong_tra_false",
+   "dong": 398
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_khong_doc_hinh_hoc_truoc_khi_start_va_ghi_ui_window_luc_dong",
+   "dong": 540
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_closing_khong_cho_lock_cua_server",
+   "dong": 547
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_ui_window_hong_trong_db_thi_ve_mac_dinh",
+   "dong": 562
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_ghi_db_loi_khong_nem",
+   "dong": 569
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_focus_chay_tron_tren_luong_giao_dien",
+   "dong": 584
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_focus_khi_phong_to_khong_restore",
+   "dong": 621
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_focus_khi_thu_nho_thi_restore",
+   "dong": 624
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_focus_khong_biet_trang_thai_khong_restore",
+   "dong": 628
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_bam_x_co_khay_thi_huy_dong_an_va_ghi_ui_window",
+   "dong": 633
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_bam_x_khi_lock_bi_giu_khong_do",
+   "dong": 644
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_thoat_han_khi_dang_an_thi_dong_va_go_icon",
+   "dong": 674
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_thoat_han_hai_lan_chi_destroy_mot_lan",
+   "dong": 687
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_thoat_han_loi_thi_cho_bam_lai",
+   "dong": 696
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_tat_may_thi_dong_that",
+   "dong": 717
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_khong_co_khay_thi_dong_nhu_cu",
+   "dong": 726
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_khay_chet_thi_hien_cua_so_va_dong_la_tat",
+   "dong": 735
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_khay_chet_ngay_luc_dung_thi_khong_an",
+   "dong": 747
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_mo_tu_khay_thi_hien_va_lan_sau_chup_lai_hinh_hoc",
+   "dong": 763
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_khay_tao_sau_khi_giao_dien_chay",
+   "dong": 777
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_cua_so_khong_hien_thi_khong_tao_khay",
+   "dong": 782
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_mo_ngay_sau_bam_x_thi_khong_an_lai",
+   "dong": 796
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_ket_thuc_start_thi_go_khay",
+   "dong": 813
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_nen_an_bang_chan_tri",
+   "dong": 818
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_dang_tat_may_la_bool_va_false_luc_binh_thuong",
+   "dong": 824
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMoCuaSo",
+   "ten": "test_nen_chay_tren_luong_daemon_khac",
+   "dong": 827
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMain",
+   "ten": "test_dong_cua_so_thi_ngat_tailscale_truoc_khi_tat_server",
+   "dong": 862
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMain",
+   "ten": "test_ngat_tailscale_hong_van_thoat_binh_thuong",
+   "dong": 874
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMain",
+   "ten": "test_thoat_thi_dung_lan_boc_bom_truoc_khi_tat_server",
+   "dong": 880
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMain",
+   "ten": "test_mac_dinh_dung_lan_boc_bom_cua_chay",
+   "dong": 892
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMain",
+   "ten": "test_mac_dinh_dung_ham_cua_api",
+   "dong": 898
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMain",
+   "ten": "test_cong_trong_thi_mo_cua_so_va_tat_server_khi_dong",
+   "dong": 904
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMain",
+   "ten": "test_dang_chay_thi_focus_roi_thoat",
+   "dong": 910
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMain",
+   "ten": "test_chuong_trinh_la_thi_bao_va_thoat_2",
+   "dong": 919
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMain",
+   "ten": "test_ban_cu_thi_bao_tat_pythonw_va_thoat_2",
+   "dong": 927
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMain",
+   "ten": "test_treo_thi_bao_treo_va_thoat_2",
+   "dong": 936
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMain",
+   "ten": "test_thieu_pywebview_thi_bao_va_thoat_2",
+   "dong": 942
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMain",
+   "ten": "test_mo_cua_so_hong_thi_bao_tat_server_thoat_2",
+   "dong": 949
+  },
+  {
+   "file": "tests/test_desktop.py",
+   "lop": "TestMain",
+   "ten": "test_debug_di_toi_open_window",
+   "dong": 956
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestChayHoanToanOffline",
+   "ten": "test_ma_nguon_khong_goi_ra_ngoai",
+   "dong": 47
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestChayHoanToanOffline",
+   "ten": "test_html_goc_khong_nhung_tai_nguyen_tu_mang",
+   "dong": 55
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestChayHoanToanOffline",
+   "ten": "test_phong_chu_nhung_cuc_bo_va_ton_tai",
+   "dong": 60
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestChayHoanToanOffline",
+   "ten": "test_ban_build_khong_goi_mang",
+   "dong": 71
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestApiClient",
+   "ten": "test_fetch_chi_goi_o_mot_cho",
+   "dong": 83
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestApiClient",
+   "ten": "test_client_bat_ca_ba_loai_loi",
+   "dong": 90
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestApiClient",
+   "ten": "test_client_va_backend_khop_danh_sach_endpoint",
+   "dong": 96
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestBaoVeFileExcel",
+   "ten": "test_client_khong_co_endpoint_ghi",
+   "dong": 114
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestBaoVeFileExcel",
+   "ten": "test_khong_component_nao_sua_du_lieu_san_pham",
+   "dong": 119
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestBaoVeFileExcel",
+   "ten": "test_giao_dien_khong_cham_toi_file_xlsx",
+   "dong": 129
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_phep_bien_hinh_dung_cong_thuc",
+   "dong": 139
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_moi_bien_hinh_hoc_deu_duoc_khai_bao",
+   "dong": 151
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_ca_nam_panel_cung_mot_be_rong",
+   "dong": 156
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_nut_xoa_ket_qua_ton_tai_o_ca_hai_khung",
+   "dong": 168
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_khong_dung_opacity_lam_mo_panel",
+   "dong": 176
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_khong_backdrop_filter_trong_ngu_canh_3d",
+   "dong": 184
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_trong_suot_di_qua_nen_panel_chu_khong_qua_opacity",
+   "dong": 187
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_popover_chinh_hinh_hoc_khong_bi_loang_theo",
+   "dong": 206
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_mat_duc_that_su_duc_va_cung_mau_panel",
+   "dong": 213
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_asset_nen_nam_trong_git_va_khong_phinh",
+   "dong": 235
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_nen_chi_con_anh_tinh",
+   "dong": 264
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_lam_mo_dat_tren_nen_chu_khong_tren_panel",
+   "dong": 279
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_lop_nen_phu_kin_khung_nhin",
+   "dong": 287
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_bu_mep_blur_tinh_tu_chinh_ban_kinh_blur",
+   "dong": 304
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_lam_mo_nen_chinh_duoc_va_co_mac_dinh",
+   "dong": 321
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_bien_lift_la_nghich_dao_cua_panel_op",
+   "dong": 331
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_luoi_bento_khong_khoa_so_o",
+   "dong": 337
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_dong_ket_qua_va_ton_kho_thanh_card_khi_panel_trong_suot",
+   "dong": 356
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_dien_thoai_mot_diem_ngat_700_va_viewport_fit",
+   "dong": 376
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_moi_bien_css_dung_toi_deu_duoc_khai_bao",
+   "dong": 391
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_icon_trang_thai_phat_sang_theo_mau_cua_no",
+   "dong": 408
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_luoi_hang_tieu_de_khong_de_lai_lo_hong",
+   "dong": 422
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTrongXoay",
+   "ten": "test_bung_full_bleed_khong_dung_lai_bien_hinh_hoc",
+   "dong": 456
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTruyCapDuoc",
+   "ten": "test_thanh_dieu_huong_bao_khung_dang_mo",
+   "dong": 467
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTruyCapDuoc",
+   "ten": "test_card_la_dialog_va_bao_trang_thai_mo_rong",
+   "dong": 472
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTruyCapDuoc",
+   "ten": "test_moi_o_loc_deu_co_nhan",
+   "dong": 478
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTruyCapDuoc",
+   "ten": "test_toast_dung_dung_muc_do",
+   "dong": 484
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTruyCapDuoc",
+   "ten": "test_focus_visible_duoc_dinh_nghia",
+   "dong": 490
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestTruyCapDuoc",
+   "ten": "test_moi_nut_chi_co_icon_deu_co_nhan",
+   "dong": 495
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestCauHinhBuild",
+   "ten": "test_build_ra_dung_thu_muc_server_phuc_vu",
+   "dong": 507
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestCauHinhBuild",
+   "ten": "test_duong_dan_asset_la_tuong_doi",
+   "dong": 510
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestCauHinhBuild",
+   "ten": "test_index_khong_tro_hut_file",
+   "dong": 515
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestCauHinhBuild",
+   "ten": "test_duong_lui_nam_trong_git",
+   "dong": 527
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestCuaSoRieng",
+   "ten": "test_server_khong_con_webbrowser_va_free_port",
+   "dong": 559
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestCuaSoRieng",
+   "ten": "test_cong_khop_proxy_vite",
+   "dong": 564
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestCuaSoRieng",
+   "ten": "test_frontend_khong_con_localstorage",
+   "dong": 570
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestCuaSoRieng",
+   "ten": "test_index_html_co_marker_setting",
+   "dong": 577
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestCuaSoRieng",
+   "ten": "test_requirements_co_openpyxl_va_pywebview",
+   "dong": 581
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestCuaSoRieng",
+   "ten": "test_chi_tray_import_pystray_va_pil",
+   "dong": 588
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestCuaSoRieng",
+   "ten": "test_hai_diem_vao_cung_goi_desktop_main",
+   "dong": 596
+  },
+  {
+   "file": "tests/test_giao_dien.py",
+   "lop": "TestCuaSoRieng",
+   "ten": "test_app_khong_con_cell_changes",
+   "dong": 603
+  },
+  {
+   "file": "tests/test_mau_sac.py",
+   "lop": "TestTuongPhan",
+   "ten": "test_chu_dat_aa_ban_sang",
+   "dong": 135
+  },
+  {
+   "file": "tests/test_mau_sac.py",
+   "lop": "TestTuongPhan",
+   "ten": "test_chu_dat_aa_ban_toi",
+   "dong": 138
+  },
+  {
+   "file": "tests/test_mau_sac.py",
+   "lop": "TestTuongPhan",
+   "ten": "test_nen_sang_la_mac_dinh",
+   "dong": 141
+  },
+  {
+   "file": "tests/test_mau_sac.py",
+   "lop": "TestTuongPhan",
+   "ten": "test_chu_tren_nut_chinh_doc_duoc",
+   "dong": 154
+  },
+  {
+   "file": "tests/test_mau_sac.py",
+   "lop": "TestTuongPhan",
+   "ten": "test_nen_nut_va_mau_chu_nhan_la_hai_token",
+   "dong": 162
+  },
+  {
+   "file": "tests/test_mau_sac.py",
+   "lop": "TestTuongPhan",
+   "ten": "test_ba_bac_chu_phan_tang_ro_rang",
+   "dong": 170
+  },
+  {
+   "file": "tests/test_mau_sac.py",
+   "lop": "TestNutChinh",
+   "ten": "test_co_tim_thay_nut_chinh",
+   "dong": 222
+  },
+  {
+   "file": "tests/test_mau_sac.py",
+   "lop": "TestNutChinh",
+   "ten": "test_re_chuot_khong_doi_mau_nut_chinh",
+   "dong": 226
+  },
+  {
+   "file": "tests/test_mau_sac.py",
+   "lop": "TestNutChinh",
+   "ten": "test_nen_dac_khi_tat_trong_suot_khong_nhuom_nut_chinh",
+   "dong": 248
+  },
+  {
+   "file": "tests/test_mau_sac.py",
+   "lop": "TestMauMangNghia",
+   "ten": "test_nam_mau_hang_phan_biet_duoc",
+   "dong": 291
+  },
+  {
+   "file": "tests/test_mau_sac.py",
+   "lop": "TestMauMangNghia",
+   "ten": "test_mau_trang_thai_phan_biet_duoc",
+   "dong": 294
+  },
+  {
+   "file": "tests/test_mau_sac.py",
+   "lop": "TestMauMangNghia",
+   "ten": "test_moi_trang_thai_deu_co_nhan_chu",
+   "dong": 297
+  },
+  {
+   "file": "tests/test_mau_sac.py",
+   "lop": "TestMauMangNghia",
+   "ten": "test_thieu_gia_bao_bang_chu_khong_chi_bang_mau",
+   "dong": 310
+  },
+  {
+   "file": "tests/test_mau_sac.py",
+   "lop": "TestHieuNang",
+   "ten": "test_chi_animate_transform_va_opacity",
+   "dong": 346
+  },
+  {
+   "file": "tests/test_mau_sac.py",
+   "lop": "TestHieuNang",
+   "ten": "test_moi_file_co_animation_deu_ton_trong_reduced_motion",
+   "dong": 360
+  },
+  {
+   "file": "tests/test_mau_sac.py",
+   "lop": "TestHieuNang",
+   "ten": "test_lop_kinh_co_duong_lui_khi_tat_hieu_ung_trong_suot",
+   "dong": 369
+  },
+  {
+   "file": "tests/test_mau_sac.py",
+   "lop": "TestNguonSuThatDuyNhat",
+   "ten": "test_khong_co_ma_mau_cung_ngoai_tokens_css",
+   "dong": 383
+  },
+  {
+   "file": "tests/test_mau_sac.py",
+   "lop": "TestNguonSuThatDuyNhat",
+   "ten": "test_mau_hang_doc_tu_token_khong_chep_lai",
+   "dong": 397
+  },
+  {
+   "file": "tests/test_phuc_vu_build.py",
+   "lop": "PhucVuBuildCase",
+   "ten": "test_js_luon_co_kieu_javascript",
+   "dong": 87
+  },
+  {
+   "file": "tests/test_phuc_vu_build.py",
+   "lop": "PhucVuBuildCase",
+   "ten": "test_css_va_font_dung_kieu",
+   "dong": 93
+  },
+  {
+   "file": "tests/test_phuc_vu_build.py",
+   "lop": "PhucVuBuildCase",
+   "ten": "test_nen_vuon_hoa_dung_kieu",
+   "dong": 97
+  },
+  {
+   "file": "tests/test_phuc_vu_build.py",
+   "lop": "PhucVuBuildCase",
+   "ten": "test_duong_dan_sau_tra_ve_app",
+   "dong": 105
+  },
+  {
+   "file": "tests/test_phuc_vu_build.py",
+   "lop": "PhucVuBuildCase",
+   "ten": "test_file_thieu_van_404_chu_khong_tra_html",
+   "dong": 110
+  },
+  {
+   "file": "tests/test_phuc_vu_build.py",
+   "lop": "PhucVuBuildCase",
+   "ten": "test_get_vao_api_khong_tra_html",
+   "dong": 117
+  },
+  {
+   "file": "tests/test_phuc_vu_build.py",
+   "lop": "PhucVuBuildCase",
+   "ten": "test_khong_voi_sang_duoc_web_legacy",
+   "dong": 124
+  },
+  {
+   "file": "tests/test_phuc_vu_build.py",
+   "lop": "PhucVuBuildCase",
+   "ten": "test_chan_duong_dan_ra_ngoai_web",
+   "dong": 134
+  },
+  {
+   "file": "tests/test_phuc_vu_build.py",
+   "lop": "PhucVuBuildCase",
+   "ten": "test_asset_da_bam_ten_duoc_cache_index_thi_khong",
+   "dong": 142
+  },
+  {
+   "file": "tests/test_phuc_vu_build.py",
+   "lop": "PhucVuBuildCase",
+   "ten": "test_api_van_hoat_dong_khi_da_doi_web_dir",
+   "dong": 150
+  },
+  {
+   "file": "tests/test_phuc_vu_build.py",
+   "lop": "TestNhungSetting",
+   "ten": "test_index_nhung_setting_hien_co",
+   "dong": 189
+  },
+  {
+   "file": "tests/test_phuc_vu_build.py",
+   "lop": "TestNhungSetting",
+   "ten": "test_moi_dau_nho_hon_deu_bi_thoat",
+   "dong": 196
+  },
+  {
+   "file": "tests/test_phuc_vu_build.py",
+   "lop": "TestNhungSetting",
+   "ten": "test_index_rong_van_co_object",
+   "dong": 208
+  },
+  {
+   "file": "tests/test_phuc_vu_build.py",
+   "lop": "TestNhungSetting",
+   "ten": "test_file_khac_khong_bi_dung",
+   "dong": 212
+  },
+  {
+   "file": "tests/test_pl.py",
+   "lop": "TestTinh",
+   "ten": "test_tinh_dong_va_tong",
+   "dong": 47
+  },
+  {
+   "file": "tests/test_pl.py",
+   "lop": "TestTinh",
+   "ten": "test_sl_trong_la_1_co_sl_thieu_gia_khong_tinh",
+   "dong": 64
+  },
+  {
+   "file": "tests/test_pl.py",
+   "lop": "TestTinh",
+   "ten": "test_khong_master_va_chua_von_khong_vao_tong_nao",
+   "dong": 80
+  },
+  {
+   "file": "tests/test_pl.py",
+   "lop": "TestTinh",
+   "ten": "test_dong_tieu_de_excel",
+   "dong": 97
+  },
+  {
+   "file": "tests/test_pl.py",
+   "lop": "TestTinh",
+   "ten": "test_gia_dinh_dang_tien",
+   "dong": 105
+  },
+  {
+   "file": "tests/test_pl.py",
+   "lop": "TestTinh",
+   "ten": "test_khop_khong_phan_biet_hoa_khoang_trang",
+   "dong": 112
+  },
+  {
+   "file": "tests/test_pl.py",
+   "lop": "TestTinh",
+   "ten": "test_ma_trung_giu_hai_dong",
+   "dong": 120
+  },
+  {
+   "file": "tests/test_pl.py",
+   "lop": "TestTinh",
+   "ten": "test_so_am_hoac_0",
+   "dong": 126
+  },
+  {
+   "file": "tests/test_pl.py",
+   "lop": "TestTinh",
+   "ten": "test_lo_khi_gia_thap_hon_von",
+   "dong": 136
+  },
+  {
+   "file": "tests/test_pl.py",
+   "lop": "TestTinh",
+   "ten": "test_thieu_model",
+   "dong": 141
+  },
+  {
+   "file": "tests/test_pl.py",
+   "lop": "TestTinh",
+   "ten": "test_so_dang_so_tu_api",
+   "dong": 150
+  },
+  {
+   "file": "tests/test_pl.py",
+   "lop": "TestTinh",
+   "ten": "test_ma_roi_master_la_khong_master",
+   "dong": 154
+  },
+  {
+   "file": "tests/test_pl_api.py",
+   "lop": "TestRoute",
+   "ten": "test_tinh_tra_tong",
+   "dong": 42
+  },
+  {
+   "file": "tests/test_pl_api.py",
+   "lop": "TestRoute",
+   "ten": "test_tinh_dong_sai_kieu",
+   "dong": 53
+  },
+  {
+   "file": "tests/test_pl_api.py",
+   "lop": "TestRoute",
+   "ten": "test_xuat_tao_file_gia_von_tu_db",
+   "dong": 61
+  },
+  {
+   "file": "tests/test_pl_api.py",
+   "lop": "TestRoute",
+   "ten": "test_xuat_khong_dong_tinh_duoc",
+   "dong": 72
+  },
+  {
+   "file": "tests/test_pl_api.py",
+   "lop": "TestRoute",
+   "ten": "test_xuat_dong_sai_kieu",
+   "dong": 78
+  },
+  {
+   "file": "tests/test_pl_api.py",
+   "lop": "TestRoute",
+   "ten": "test_mo_ten_la",
+   "dong": 82
+  },
+  {
+   "file": "tests/test_pl_api.py",
+   "lop": "TestTuXa",
+   "ten": "test_ba_route_chi_tai_may",
+   "dong": 115
+  },
+  {
+   "file": "tests/test_pl_xuat.py",
+   "lop": "TestGhiExcel",
+   "ten": "test_ten_file_va_trung_ten",
+   "dong": 41
+  },
+  {
+   "file": "tests/test_pl_xuat.py",
+   "lop": "TestGhiExcel",
+   "ten": "test_cong_thuc_dong_va_tong",
+   "dong": 49
+  },
+  {
+   "file": "tests/test_pl_xuat.py",
+   "lop": "TestGhiExcel",
+   "ten": "test_chu_dau_bang_giu_la_chu",
+   "dong": 93
+  },
+  {
+   "file": "tests/test_pl_xuat.py",
+   "lop": "TestGhiExcel",
+   "ten": "test_loi_khi_luu_xoa_file_do",
+   "dong": 99
+  },
+  {
+   "file": "tests/test_pl_xuat.py",
+   "lop": "TestGhiExcel",
+   "ten": "test_libreoffice_tinh_ra_dung_so",
+   "dong": 107
+  },
+  {
+   "file": "tests/test_sap_xep.py",
+   "lop": "SapXepCase",
+   "ten": "test_mac_dinh_sap_theo_model",
+   "dong": 49
+  },
+  {
+   "file": "tests/test_sap_xep.py",
+   "lop": "SapXepCase",
+   "ten": "test_model_giam_dan",
+   "dong": 53
+  },
+  {
+   "file": "tests/test_sap_xep.py",
+   "lop": "SapXepCase",
+   "ten": "test_o_trong_xuong_cuoi_khi_tang_dan",
+   "dong": 59
+  },
+  {
+   "file": "tests/test_sap_xep.py",
+   "lop": "SapXepCase",
+   "ten": "test_o_trong_van_xuong_cuoi_khi_giam_dan",
+   "dong": 64
+  },
+  {
+   "file": "tests/test_sap_xep.py",
+   "lop": "SapXepCase",
+   "ten": "test_chuoi_rong_tinh_la_o_trong",
+   "dong": 70
+  },
+  {
+   "file": "tests/test_sap_xep.py",
+   "lop": "SapXepCase",
+   "ten": "test_cot_so_sap_theo_gia_tri_khong_theo_chuoi",
+   "dong": 79
+  },
+  {
+   "file": "tests/test_sap_xep.py",
+   "lop": "SapXepCase",
+   "ten": "test_cot_chu_khong_phan_biet_hoa_thuong",
+   "dong": 84
+  },
+  {
+   "file": "tests/test_sap_xep.py",
+   "lop": "SapXepCase",
+   "ten": "test_phan_trang_khong_lap_khong_sot",
+   "dong": 94
+  },
+  {
+   "file": "tests/test_sap_xep.py",
+   "lop": "SapXepCase",
+   "ten": "test_gia_tri_bang_nhau_van_co_thu_tu_xac_dinh",
+   "dong": 101
+  },
+  {
+   "file": "tests/test_sap_xep.py",
+   "lop": "SapXepCase",
+   "ten": "test_khoa_sap_xep_la_khong_cham_duoc_vao_sql",
+   "dong": 109
+  },
+  {
+   "file": "tests/test_sap_xep.py",
+   "lop": "SapXepCase",
+   "ten": "test_chieu_la_roi_ve_tang_dan",
+   "dong": 123
+  },
+  {
+   "file": "tests/test_sap_xep.py",
+   "lop": "SapXepCase",
+   "ten": "test_ket_qua_bao_lai_khoa_dang_dung",
+   "dong": 129
+  },
+  {
+   "file": "tests/test_sap_xep.py",
+   "lop": "SapXepCase",
+   "ten": "test_sap_xep_giu_nguyen_khi_co_bo_loc",
+   "dong": 136
+  },
+  {
+   "file": "tests/test_sap_xep.py",
+   "lop": "SapXepCase",
+   "ten": "test_sap_xep_hoat_dong_cung_tu_khoa_tim_kiem",
+   "dong": 141
+  },
+  {
+   "file": "tests/test_search.py",
+   "lop": "SearchCase",
+   "ten": "test_khong_co_tu_khoa_thi_tra_het",
+   "dong": 34
+  },
+  {
+   "file": "tests/test_search.py",
+   "lop": "SearchCase",
+   "ten": "test_tim_theo_tien_to_ma",
+   "dong": 37
+  },
+  {
+   "file": "tests/test_search.py",
+   "lop": "SearchCase",
+   "ten": "test_tim_theo_mo_ta",
+   "dong": 41
+  },
+  {
+   "file": "tests/test_search.py",
+   "lop": "SearchCase",
+   "ten": "test_loc_theo_hang",
+   "dong": 45
+  },
+  {
+   "file": "tests/test_search.py",
+   "lop": "SearchCase",
+   "ten": "test_loc_thieu_gia_list",
+   "dong": 49
+  },
+  {
+   "file": "tests/test_search.py",
+   "lop": "SearchCase",
+   "ten": "test_sku_da_roi_khong_bao_gio_hien",
+   "dong": 53
+  },
+  {
+   "file": "tests/test_search.py",
+   "lop": "SearchCase",
+   "ten": "test_facets_chi_dem_sku_dang_co",
+   "dong": 63
+  },
+  {
+   "file": "tests/test_search.py",
+   "lop": "SearchCase",
+   "ten": "test_get_sku_da_roi_tra_none",
+   "dong": 69
+  },
+  {
+   "file": "tests/test_search.py",
+   "lop": "SearchCase",
+   "ten": "test_facets_dem_dung",
+   "dong": 77
+  },
+  {
+   "file": "tests/test_search.py",
+   "lop": "SearchCase",
+   "ten": "test_ky_tu_dac_biet_khong_lam_vo_truy_van",
+   "dong": 81
+  },
+  {
+   "file": "tests/test_search.py",
+   "lop": "SearchCase",
+   "ten": "test_lay_theo_ma_bo_qua_khoang_trang",
+   "dong": 85
+  },
+  {
+   "file": "tests/test_search.py",
+   "lop": "TestDauCauTrongTuKhoa",
+   "ten": "test_dan_nguyen_ma_co_ngoac_khong_cach",
+   "dong": 120
+  },
+  {
+   "file": "tests/test_search.py",
+   "lop": "TestDauCauTrongTuKhoa",
+   "ten": "test_co_hay_khong_co_dau_cach_truoc_ngoac_deu_ra_nhu_nhau",
+   "dong": 124
+  },
+  {
+   "file": "tests/test_search.py",
+   "lop": "TestDauCauTrongTuKhoa",
+   "ten": "test_ma_nhieu_dau_cau_lien_tiep",
+   "dong": 130
+  },
+  {
+   "file": "tests/test_search.py",
+   "lop": "TestDauCauTrongTuKhoa",
+   "ten": "test_fts_query_khong_han_hai_tu_vao_nhau",
+   "dong": 134
+  },
+  {
+   "file": "tests/test_search.py",
+   "lop": "TestDauCauTrongTuKhoa",
+   "ten": "test_dau_cau_van_tach_du_nam_giua_hai_chu_so",
+   "dong": 139
+  },
+  {
+   "file": "tests/test_search.py",
+   "lop": "TestDauCauTrongTuKhoa",
+   "ten": "test_tu_khoa_toan_dau_cau_khong_lam_vo_truy_van",
+   "dong": 142
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestServer",
+   "ten": "test_api_chay_duoc_tu_luong_khac",
+   "dong": 59
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestServer",
+   "ten": "test_nhieu_request_song_song",
+   "dong": 67
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestServer",
+   "ten": "test_phuc_vu_file_tinh",
+   "dong": 83
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestServer",
+   "ten": "test_chan_duong_dan_ra_ngoai_thu_muc_web",
+   "dong": 106
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestServer",
+   "ten": "test_json_hong_tra_400",
+   "dong": 112
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestTailscaleChiTaiMay",
+   "ten": "test_tai_may_thi_chay",
+   "dong": 150
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestTailscaleChiTaiMay",
+   "ten": "test_qua_tailscale_serve_thi_403",
+   "dong": 154
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestTailscaleChiTaiMay",
+   "ten": "test_ca_ba_route_deu_chan",
+   "dong": 161
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestTailscaleChiTaiMay",
+   "ten": "test_host_la_hoac_forwarded_host_thi_403",
+   "dong": 167
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestTailscaleChiTaiMay",
+   "ten": "test_trang_web_la_khong_bat_duoc_tu_xa",
+   "dong": 176
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestTailscaleChiTaiMay",
+   "ten": "test_cua_so_app_van_bat_duoc",
+   "dong": 185
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestTailscaleChiTaiMay",
+   "ten": "test_route_thuong_qua_serve_van_chay",
+   "dong": 190
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestTailscaleChiTaiMay",
+   "ten": "test_khong_cho_khoa_db",
+   "dong": 194
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestChiTraLoiChinhApp",
+   "ten": "test_post_khong_phai_json_bi_chan",
+   "dong": 251
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestChiTraLoiChinhApp",
+   "ten": "test_origin_la_bi_chan",
+   "dong": 259
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestChiTraLoiChinhApp",
+   "ten": "test_host_la_bi_chan_ca_post_lan_get",
+   "dong": 265
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestChiTraLoiChinhApp",
+   "ten": "test_vong_doi_cung_qua_lop_chan",
+   "dong": 273
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestChiTraLoiChinhApp",
+   "ten": "test_cua_so_app_va_vite_dev_van_goi_duoc",
+   "dong": 277
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestChiTraLoiChinhApp",
+   "ten": "test_dien_thoai_qua_tailscale_van_tra_cuu_va_dung_viec",
+   "dong": 287
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestChiTraLoiChinhApp",
+   "ten": "test_tu_xa_khong_doi_nguon_khong_xuat_khong_mo_explorer",
+   "dong": 295
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestChiTraLoiChinhApp",
+   "ten": "test_tai_may_van_doi_duoc_nguon",
+   "dong": 303
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestChiTraLoiChinhApp",
+   "ten": "test_clone_now_bo_qua_source_path_trong_payload",
+   "dong": 307
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestVongDoi",
+   "ten": "test_instance_tra_chu_ky",
+   "dong": 342
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestVongDoi",
+   "ten": "test_focus_goi_hook",
+   "dong": 345
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestVongDoi",
+   "ten": "test_focus_khong_hook_van_ok",
+   "dong": 351
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestVongDoi",
+   "ten": "test_focus_hook_loi_tra_ok_false_kem_loi",
+   "dong": 354
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestVongDoi",
+   "ten": "test_khong_tai_su_dung_dia_chi_tren_windows",
+   "dong": 362
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestVongDoi",
+   "ten": "test_build_lan_hai_cung_cong_nem_oserror",
+   "dong": 370
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestVongDoi",
+   "ten": "test_stop_cho_request_dang_do_xong",
+   "dong": 374
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestVongDoi",
+   "ten": "test_lifecycle_khong_nam_trong_routes_cua_api",
+   "dong": 399
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestVongDoi",
+   "ten": "test_stop_khong_treo_vi_keep_alive_ranh",
+   "dong": 404
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestBuildAttachTodo",
+   "ten": "test_build_attach_todo_canh_db",
+   "dong": 453
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestBuildAttachTodo",
+   "ten": "test_build_mac_dinh_nhap_todolist_mot_lan",
+   "dong": 463
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestBuildAttachTodo",
+   "ten": "test_build_attach_hong_van_chay",
+   "dong": 476
+  },
+  {
+   "file": "tests/test_server.py",
+   "lop": "TestBuildAttachTodo",
+   "ten": "test_cong_ban_khong_attach_va_khong_nhap",
+   "dong": 486
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestDanhSach",
+   "ten": "test_chi_sku_co_it_nhat_mot_o",
+   "dong": 51
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestDanhSach",
+   "ten": "test_mac_dinh_tong_giam_dan_null_cuoi",
+   "dong": 56
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestDanhSach",
+   "ten": "test_tang_dan_null_van_cuoi",
+   "dong": 59
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestDanhSach",
+   "ten": "test_sap_theo_mb_mn_model",
+   "dong": 63
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestDanhSach",
+   "ten": "test_order_la_thi_ve_total",
+   "dong": 71
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestDanhSach",
+   "ten": "test_loc_theo_model_va_ten",
+   "dong": 75
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestDanhSach",
+   "ten": "test_loc_khong_phan_biet_hoa_thuong_tieng_viet",
+   "dong": 80
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestDanhSach",
+   "ten": "test_loc_chi_khoang_trang_la_khong_loc",
+   "dong": 85
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestDanhSach",
+   "ten": "test_phan_trang_va_kep_limit",
+   "dong": 89
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestDanhSach",
+   "ten": "test_hinh_dang_item",
+   "dong": 98
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestDanhSach",
+   "ten": "test_sku_da_roi_khong_hien",
+   "dong": 103
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestDanhSach",
+   "ten": "test_route_stock",
+   "dong": 108
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestLichSuVaTongHop",
+   "ten": "test_product_co_stock_history_moi_nhat_truoc",
+   "dong": 114
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestLichSuVaTongHop",
+   "ten": "test_overview_stock",
+   "dong": 128
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestLichSuVaTongHop",
+   "ten": "test_overview_stock_khong_co_gi",
+   "dong": 133
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestLichSuVaTongHop",
+   "ten": "test_runs_co_stock_changed",
+   "dong": 141
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestGiaTriTonKho",
+   "ten": "test_value_total_bang_tong_gia_nhan_ton",
+   "dong": 163
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestGiaTriTonKho",
+   "ten": "test_ton_bang_0_khong_cong_gi",
+   "dong": 170
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestGiaTriTonKho",
+   "ten": "test_o_trong_khong_lam_vo_tong",
+   "dong": 175
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestGiaTriTonKho",
+   "ten": "test_sku_da_roi_excel_khong_duoc_tinh",
+   "dong": 185
+  },
+  {
+   "file": "tests/test_stock_api.py",
+   "lop": "TestGiaTriTonKho",
+   "ten": "test_database_rong_tra_ve_0",
+   "dong": 193
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestTrangThai",
+   "ten": "test_dang_chia_se_cong_la_bat",
+   "dong": 69
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestTrangThai",
+   "ten": "test_ket_noi_nhung_chua_chia_se_la_tat",
+   "dong": 73
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestTrangThai",
+   "ten": "test_chia_se_cong_khac_khong_tinh",
+   "dong": 78
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestTrangThai",
+   "ten": "test_tailscale_chua_mo",
+   "dong": 83
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestTrangThai",
+   "ten": "test_chua_cai",
+   "dong": 88
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestTrangThai",
+   "ten": "test_chua_dang_nhap",
+   "dong": 92
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestTrangThai",
+   "ten": "test_dang_ngat",
+   "dong": 96
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestBat",
+   "ten": "test_dang_ngat_thi_up_roi_serve",
+   "dong": 111
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestBat",
+   "ten": "test_dang_ket_noi_thi_khong_goi_up",
+   "dong": 119
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestBat",
+   "ten": "test_chua_dang_nhap_khong_goi_up",
+   "dong": 125
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestBat",
+   "ten": "test_tailscale_chua_mo",
+   "dong": 132
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestBat",
+   "ten": "test_up_doi_nhac_co_thi_chay_lai_dung_dong_goi_y",
+   "dong": 136
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestBat",
+   "ten": "test_up_that_bai_bao_loi",
+   "dong": 148
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestBat",
+   "ten": "test_serve_treo_cho_bat_https_tra_link",
+   "dong": 152
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestBat",
+   "ten": "test_bat_xong_ma_kiem_lai_van_tat_thi_bao_loi",
+   "dong": 162
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestTatVaDong",
+   "ten": "test_tat_go_dung_handler_cua_tool_roi_ngat",
+   "dong": 173
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestTatVaDong",
+   "ten": "test_tat_khi_khong_chia_se_thi_chi_ngat",
+   "dong": 183
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestTatVaDong",
+   "ten": "test_go_chia_se_hong_thi_bao_loi_khong_ngat",
+   "dong": 189
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestTatVaDong",
+   "ten": "test_tat_khi_tailscale_chua_mo_bao_loi",
+   "dong": 196
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestTatVaDong",
+   "ten": "test_dang_dong_thi_bat_bi_huy",
+   "dong": 201
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestTatVaDong",
+   "ten": "test_dong_cua_so_chi_ngat_khi_dang_chia_se",
+   "dong": 211
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestTatVaDong",
+   "ten": "test_dong_cua_so_dang_chia_se_thi_ngat",
+   "dong": 217
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestTatVaDong",
+   "ten": "test_dong_cua_so_khong_bao_gio_nem_loi",
+   "dong": 224
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestHopDong",
+   "ten": "test_cong_chia_se_bang_cong_server",
+   "dong": 233
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestHopDong",
+   "ten": "test_ba_route_chi_dung_tai_may",
+   "dong": 237
+  },
+  {
+   "file": "tests/test_tailscale.py",
+   "lop": "TestHopDong",
+   "ten": "test_chay_lenh_an_cua_so_va_co_timeout",
+   "dong": 248
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestAttach",
+   "ten": "test_attach_tao_bang_va_idempotent",
+   "dong": 72
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestAttach",
+   "ten": "test_attach_file_hong_khong_nem",
+   "dong": 85
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestAttach",
+   "ten": "test_chua_attach_thi_available_false",
+   "dong": 97
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestViec",
+   "ten": "test_tao_viec_mac_dinh",
+   "dong": 104
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestViec",
+   "ten": "test_ten_rong_bi_tu_choi",
+   "dong": 116
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestViec",
+   "ten": "test_ngay_rong_la_none_ngay_sai_bi_tu_choi",
+   "dong": 120
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestViec",
+   "ten": "test_nam_ngoai_2000_2099_bi_tu_choi",
+   "dong": 130
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestViec",
+   "ten": "test_luu_lech_updated_at_bi_tu_choi",
+   "dong": 141
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestViec",
+   "ten": "test_thieu_updated_at_khi_sua_bi_tu_choi",
+   "dong": 152
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestViec",
+   "ten": "test_sua_mot_phan_giu_truong_con_lai",
+   "dong": 158
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestViec",
+   "ten": "test_done_at_theo_trang_thai",
+   "dong": 164
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestViec",
+   "ten": "test_khong_tim_thay_viec",
+   "dong": 171
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestViec",
+   "ten": "test_xoa_viec_xoa_ca_nhat_ky_va_ma",
+   "dong": 179
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestNhatKy",
+   "ten": "test_nhat_ky_them_sua_xoa",
+   "dong": 190
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestNhatKy",
+   "ten": "test_nhat_ky_rong_bi_tu_choi",
+   "dong": 211
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestNhatKy",
+   "ten": "test_touched_at_doi_khi_ghi_nhat_ky_updated_at_khong",
+   "dong": 218
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestMa",
+   "ten": "test_gan_ma_thay_toan_bo_danh_sach",
+   "dong": 232
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestMa",
+   "ten": "test_gan_ma_bo_trung_va_sai_kieu",
+   "dong": 243
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestMa",
+   "ten": "test_ma_khong_con_trong_db",
+   "dong": 249
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestMa",
+   "ten": "test_ma_da_roi_excel",
+   "dong": 253
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestPhanLoai",
+   "ten": "test_phan_loai_bien",
+   "dong": 269
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestTongHopVaDanhSach",
+   "ten": "test_remind_sau_han_chot_co_co",
+   "dong": 291
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestTongHopVaDanhSach",
+   "ten": "test_task_dict_co_nhom_nhan",
+   "dong": 297
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestTongHopVaDanhSach",
+   "ten": "test_summary_dem_dung",
+   "dong": 310
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestTongHopVaDanhSach",
+   "ten": "test_sap_mac_dinh",
+   "dong": 315
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestTongHopVaDanhSach",
+   "ten": "test_sap_theo_hach_chot_moi_tao_moi_dung",
+   "dong": 332
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestTongHopVaDanhSach",
+   "ten": "test_loc_trang_thai_nhom_va_q_khong_dau",
+   "dong": 347
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestTongHopVaDanhSach",
+   "ten": "test_danh_sach_tra_total_va_summary",
+   "dong": 365
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestTongHopVaDanhSach",
+   "ten": "test_loc_sai_bi_tu_choi",
+   "dong": 375
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestTongHopVaDanhSach",
+   "ten": "test_viec_cua_ma",
+   "dong": 379
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestNhapTodoList",
+   "ten": "test_nhap_file_that",
+   "dong": 419
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestNhapTodoList",
+   "ten": "test_bao_ket_qua_nhap_dung_mot_lan",
+   "dong": 441
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestNhapTodoList",
+   "ten": "test_khong_co_file_thi_khong_co_bao",
+   "dong": 447
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestNhapTodoList",
+   "ten": "test_nhap_file_bom_crlf",
+   "dong": 451
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestNhapTodoList",
+   "ten": "test_nhap_file_unicode_phan_ra",
+   "dong": 463
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestNhapTodoList",
+   "ten": "test_dong_sai_mau_bi_bo",
+   "dong": 471
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestNhapTodoList",
+   "ten": "test_khong_nhap_lan_hai",
+   "dong": 476
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestNhapTodoList",
+   "ten": "test_khong_nhap_khi_da_co_viec",
+   "dong": 485
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestNhapTodoList",
+   "ten": "test_khong_co_file_khong_loi",
+   "dong": 491
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestNhapTodoList",
+   "ten": "test_attach_khong_import_from_thi_khong_dung_file",
+   "dong": 500
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestNhapTodoList",
+   "ten": "test_file_khong_doc_duoc_khong_danh_dau_da_nhap",
+   "dong": 508
+  },
+  {
+   "file": "tests/test_todo.py",
+   "lop": "TestNhapTodoList",
+   "ten": "test_nhap_la_mot_giao_dich",
+   "dong": 518
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestCotTonKho",
+   "ten": "test_ba_khoa_dung_thu_tu_va_kieu_num",
+   "dong": 16
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestCotTonKho",
+   "ten": "test_nhan_khop_tieu_de_excel",
+   "dong": 21
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestCotTonKho",
+   "ten": "test_khong_bat_buoc_khong_theo_doi",
+   "dong": 26
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestCotTonKho",
+   "ten": "test_nhom_ton_kho_sau_gia_ban",
+   "dong": 31
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestCotTonKho",
+   "ten": "test_map_headers_khong_phan_biet_hoa_thuong",
+   "dong": 36
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestSchemaV3",
+   "ten": "test_db_moi_co_bang_va_cot",
+   "dong": 47
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestCloneTonKho",
+   "ten": "test_thieu_ba_cot_van_clone_ok",
+   "dong": 99
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestCloneTonKho",
+   "ten": "test_dien_lan_dau_mot_dong_old_null",
+   "dong": 108
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestCloneTonKho",
+   "ten": "test_chi_mot_o_co_gia_tri_van_ghi",
+   "dong": 119
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestCloneTonKho",
+   "ten": "test_doi_mot_cot_mot_dong_du_ba_cap",
+   "dong": 125
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestCloneTonKho",
+   "ten": "test_trong_va_0_khac_nhau",
+   "dong": 137
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestCloneTonKho",
+   "ten": "test_khong_doi_khong_ghi",
+   "dong": 149
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestCloneTonKho",
+   "ten": "test_chi_ton_kho_doi_khong_dong_cells_changed",
+   "dong": 158
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestCloneTonKho",
+   "ten": "test_model_roi_khong_ghi",
+   "dong": 168
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestCloneTonKho",
+   "ten": "test_model_quay_lai_co_hang_ghi_old_null",
+   "dong": 176
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestCloneTonKho",
+   "ten": "test_model_moi_ca_ba_trong_khong_ghi",
+   "dong": 187
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestCloneTonKho",
+   "ten": "test_ghi_trong_cung_savepoint_voi_apply",
+   "dong": 192
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestSapXepTheoHang",
+   "ten": "test_sap_theo_hang_tang_dan",
+   "dong": 223
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestSapXepTheoHang",
+   "ten": "test_sap_theo_hang_giam_dan",
+   "dong": 229
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestSapXepTheoHang",
+   "ten": "test_hang_trong_xep_cuoi_o_ca_hai_chieu",
+   "dong": 234
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestSapXepTheoHang",
+   "ten": "test_order_la_chuoi_la_thi_ve_total",
+   "dong": 248
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestLocTonKho",
+   "ten": "test_loc_theo_hang",
+   "dong": 283
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestLocTonKho",
+   "ten": "test_loc_theo_nhom",
+   "dong": 286
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestLocTonKho",
+   "ten": "test_loc_theo_series",
+   "dong": 292
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestLocTonKho",
+   "ten": "test_loc_o_trong_dung_cung_nghia_voi_ket_qua",
+   "dong": 295
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestLocTonKho",
+   "ten": "test_hai_bo_loc_cong_don",
+   "dong": 299
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestLocTonKho",
+   "ten": "test_tong_dem_theo_bo_loc_chu_khong_phai_toan_bo",
+   "dong": 302
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestLocTonKho",
+   "ten": "test_loc_di_cung_o_loc_chu",
+   "dong": 306
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestLocTonKho",
+   "ten": "test_khoa_loc_la_bi_bo_qua_khong_ghep_vao_sql",
+   "dong": 310
+  },
+  {
+   "file": "tests/test_ton_kho.py",
+   "lop": "TestLocTonKho",
+   "ten": "test_khong_loc_thi_ra_het",
+   "dong": 316
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_tong_khop_so_sku",
+   "dong": 45
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_moi_hang_co_gia_tri_ton",
+   "dong": 49
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_hang_khong_co_ton_thi_gia_tri_bang_0_khong_phai_None",
+   "dong": 54
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_tong_cac_hang_bang_tong_sku",
+   "dong": 62
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_hang_sap_theo_so_luong_giam_dan",
+   "dong": 66
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_hang_trong_gom_vao_chua_phan_loai",
+   "dong": 70
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_tong_chi_dem_sku_dang_co",
+   "dong": 78
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_dem_dung_so_sku_thieu_gia",
+   "dong": 89
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_gia_bang_0_khong_tinh_la_thieu",
+   "dong": 93
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_sku_da_roi_khong_tinh_vao_thieu_gia",
+   "dong": 102
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_chia_theo_hang_cong_du_va_bo_hang_khong_thieu",
+   "dong": 107
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_chia_theo_hang_sap_theo_so_thieu_giam_dan",
+   "dong": 112
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_danh_sach_thieu_gia_phan_trang",
+   "dong": 118
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_phan_trang_khong_lap_khong_sot",
+   "dong": 125
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_limit_bi_kep_khong_cho_keo_ca_bang",
+   "dong": 133
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_trung_ma_lay_tu_canh_bao_khong_lay_tu_products",
+   "dong": 139
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_trung_ma_chi_lay_lan_chay_gan_nhat",
+   "dong": 157
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_trung_ma_bo_qua_lan_chay_that_bai",
+   "dong": 170
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_tom_tat_trung_ma_khop_danh_sach",
+   "dong": 177
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_lay_dung_lan_chay_gan_nhat",
+   "dong": 185
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_bo_qua_run_dang_chay",
+   "dong": 190
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_thay_doi_gan_nhat_gioi_han_12",
+   "dong": 197
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_database_rong_van_tra_ve_on_dinh",
+   "dong": 203
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_khong_ghi_gi_vao_database",
+   "dong": 219
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_module_khong_chua_cau_lenh_ghi",
+   "dong": 232
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_ba_route_ton_tai",
+   "dong": 240
+  },
+  {
+   "file": "tests/test_tong_quan.py",
+   "lop": "TongQuanCase",
+   "ten": "test_meta_khong_con_bo_chon_cot",
+   "dong": 249
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_tra_duoc_nhieu_ma_mot_luot",
+   "dong": 44
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_giu_nguyen_thu_tu_nguoi_dung_nhap",
+   "dong": 50
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_giu_nguyen_van_nguoi_dung_go",
+   "dong": 59
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_ma_khong_co_duoc_bao_rieng",
+   "dong": 67
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_ma_khong_co_giu_nguyen_van_da_go",
+   "dong": 72
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_tat_ca_deu_khong_co",
+   "dong": 76
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_khop_bat_ke_hoa_thuong_va_khoang_trang",
+   "dong": 83
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_bo_qua_dong_trong",
+   "dong": 89
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_ma_lap_chi_tra_mot_lan_va_duoc_bao",
+   "dong": 97
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_khong_co_ma_lap_thi_danh_sach_rong",
+   "dong": 103
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_danh_sach_qua_dai_bi_cat_va_duoc_bao",
+   "dong": 108
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_danh_sach_vua_gioi_han_khong_bao_tran",
+   "dong": 114
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_danh_sach_dai_khong_lam_vo_truy_van",
+   "dong": 117
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_danh_sach_rong",
+   "dong": 126
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_tra_ve_du_truong_cua_san_pham",
+   "dong": 133
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_sku_da_roi_khoi_excel_coi_nhu_khong_tim_thay",
+   "dong": 138
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_ky_tu_dac_biet_khong_lam_vo_truy_van",
+   "dong": 147
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_khong_ghi_gi_vao_database",
+   "dong": 154
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_route_ton_tai",
+   "dong": 162
+  },
+  {
+   "file": "tests/test_tra_nhieu_ma.py",
+   "lop": "TraNhieuMaCase",
+   "ten": "test_route_thieu_tham_so_khong_no",
+   "dong": 167
+  },
+  {
+   "file": "tests/test_trang_thai.py",
+   "lop": "TrangThaiCase",
+   "ten": "test_loc_trang_thai_va_ton_duong",
+   "dong": 57
+  },
+  {
+   "file": "tests/test_trang_thai.py",
+   "lop": "TrangThaiCase",
+   "ten": "test_loc_trang_thai_o_khung_ket_qua",
+   "dong": 67
+  },
+  {
+   "file": "tests/test_trang_thai.py",
+   "lop": "TrangThaiCase",
+   "ten": "test_stock_la_gia_tri_la_bi_bo_qua",
+   "dong": 71
+  },
+  {
+   "file": "tests/test_trang_thai.py",
+   "lop": "TrangThaiCase",
+   "ten": "test_facets_co_trang_thai",
+   "dong": 75
+  },
+  {
+   "file": "tests/test_trang_thai.py",
+   "lop": "TrangThaiCase",
+   "ten": "test_bieu_do_dem_moi_ma_co_tong_ton_ke_ca_0",
+   "dong": 80
+  },
+  {
+   "file": "tests/test_trang_thai.py",
+   "lop": "TrangThaiCase",
+   "ten": "test_tong_bieu_do_bang_tile_tong_gia_tri",
+   "dong": 91
+  },
+  {
+   "file": "tests/test_trang_thai.py",
+   "lop": "TrangThaiCase",
+   "ten": "test_so_sku_moi_dong_bang_so_dong_khi_bam",
+   "dong": 95
+  },
+  {
+   "file": "tests/test_trang_thai.py",
+   "lop": "TrangThaiCase",
+   "ten": "test_build_co_statuses",
+   "dong": 102
+  },
+  {
+   "file": "tests/test_trang_thai.py",
+   "lop": "TrangThaiCase",
+   "ten": "test_chua_clone_thi_rong",
+   "dong": 105
+  },
+  {
+   "file": "tests/test_tray.py",
+   "lop": "TestTray",
+   "ten": "test_menu_hai_muc_mo_la_mac_dinh",
+   "dong": 99
+  },
+  {
+   "file": "tests/test_tray.py",
+   "lop": "TestTray",
+   "ten": "test_bam_mo_va_thoat_goi_dung_callback",
+   "dong": 108
+  },
+  {
+   "file": "tests/test_tray.py",
+   "lop": "TestTray",
+   "ten": "test_callback_khong_chay_tren_luong_cua_pystray",
+   "dong": 119
+  },
+  {
+   "file": "tests/test_tray.py",
+   "lop": "TestTray",
+   "ten": "test_icon_hien_sau_setup",
+   "dong": 149
+  },
+  {
+   "file": "tests/test_tray.py",
+   "lop": "TestTray",
+   "ten": "test_stop_go_icon_va_idempotent",
+   "dong": 153
+  },
+  {
+   "file": "tests/test_tray.py",
+   "lop": "TestTray",
+   "ten": "test_stop_khong_goi_on_lost",
+   "dong": 159
+  },
+  {
+   "file": "tests/test_tray.py",
+   "lop": "TestTray",
+   "ten": "test_luong_chet_ngoai_y_muon_goi_on_lost",
+   "dong": 166
+  },
+  {
+   "file": "tests/test_tray.py",
+   "lop": "TestTray",
+   "ten": "test_run_nem_loi_thi_none_ngay",
+   "dong": 172
+  },
+  {
+   "file": "tests/test_tray.py",
+   "lop": "TestTray",
+   "ten": "test_icon_khong_len_trong_han_thi_none",
+   "dong": 181
+  },
+  {
+   "file": "tests/test_tray.py",
+   "lop": "TestTray",
+   "ten": "test_thieu_pystray_thi_none",
+   "dong": 189
+  },
+  {
+   "file": "tests/test_tray.py",
+   "lop": "TestTray",
+   "ten": "test_anh_loi_thi_none",
+   "dong": 196
+  },
+  {
+   "file": "tests/test_tray.py",
+   "lop": "TestTray",
+   "ten": "test_make_image_64_rgba",
+   "dong": 204
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestKiemTraHopLe",
+   "ten": "test_theme_chi_nhan_hai_gia_tri",
+   "dong": 12
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestKiemTraHopLe",
+   "ten": "test_ui_settings_bom",
+   "dong": 17
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestKiemTraHopLe",
+   "ten": "test_khong_con_khoa_bg_mode",
+   "dong": 24
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestKiemTraHopLe",
+   "ten": "test_panel_op_trong_khoang_0_100",
+   "dong": 31
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestKiemTraHopLe",
+   "ten": "test_bg_blur_trong_khoang_0_30",
+   "dong": 37
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestKiemTraHopLe",
+   "ten": "test_drum_la_dict_bon_so_duong_co_the_thieu",
+   "dong": 42
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestKiemTraHopLe",
+   "ten": "test_window_dung_hinh_dang",
+   "dong": 48
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestKiemTraHopLe",
+   "ten": "test_khoa_la_bi_tu_choi",
+   "dong": 55
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestDocGhi",
+   "ten": "test_rong_thi_tra_dict_rong",
+   "dong": 69
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestDocGhi",
+   "ten": "test_khu_hoi",
+   "dong": 72
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestDocGhi",
+   "ten": "test_ghi_mot_phan_khong_mat_khoa_khac",
+   "dong": 76
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestDocGhi",
+   "ten": "test_none_la_xoa_khoa",
+   "dong": 81
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestDocGhi",
+   "ten": "test_mot_khoa_sai_thi_khong_ghi_khoa_nao",
+   "dong": 86
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestDocGhi",
+   "ten": "test_window_bi_tu_choi_khi_khong_cho_phep",
+   "dong": 92
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestDocGhi",
+   "ten": "test_khong_dung_toi_setting_khac",
+   "dong": 99
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestDocGhi",
+   "ten": "test_khoa_ui_la_trong_db_khong_duoc_doc",
+   "dong": 105
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestDocGhi",
+   "ten": "test_gia_tri_hong_trong_db_bi_bo_qua",
+   "dong": 111
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestDocGhi",
+   "ten": "test_xoa_khoa_la_bi_tu_choi_va_khong_dung_setting_khac",
+   "dong": 116
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestDocGhi",
+   "ten": "test_xoa_window_tu_api_bi_tu_choi",
+   "dong": 123
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestApi",
+   "ten": "test_doc_rong",
+   "dong": 140
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestApi",
+   "ten": "test_ghi_roi_doc",
+   "dong": 144
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestApi",
+   "ten": "test_sai_tra_400_va_khong_ghi",
+   "dong": 152
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestApi",
+   "ten": "test_window_tu_api_bi_tu_choi",
+   "dong": 159
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestApi",
+   "ten": "test_thieu_values_tra_400",
+   "dong": 165
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestExportCols",
+   "ten": "test_nhan_danh_sach_khoa_cot_co_that",
+   "dong": 179
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestExportCols",
+   "ten": "test_danh_sach_rong_la_hop_le",
+   "dong": 183
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestExportCols",
+   "ten": "test_khoa_cot_khong_co_that_bi_tu_choi",
+   "dong": 187
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestExportCols",
+   "ten": "test_phai_la_danh_sach_chuoi",
+   "dong": 193
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestExportCols",
+   "ten": "test_trung_khoa_bi_gop",
+   "dong": 199
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestExportCols",
+   "ten": "test_ghi_va_doc_lai",
+   "dong": 202
+  },
+  {
+   "file": "tests/test_ui_settings.py",
+   "lop": "TestExportCols",
+   "ten": "test_khoa_cu_exportGroups_khong_con_duoc_nhan",
+   "dong": 206
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestBaDuongVao",
+   "ten": "test_theo_truy_van_lay_toan_bo_khong_phai_mot_trang",
+   "dong": 64
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestBaDuongVao",
+   "ten": "test_theo_sku_ids_chi_lay_dong_da_tick",
+   "dong": 73
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestBaDuongVao",
+   "ten": "test_theo_sku_ids_giu_dung_thu_tu_da_gui",
+   "dong": 77
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestBaDuongVao",
+   "ten": "test_theo_models_giu_nguyen_thu_tu_da_dan",
+   "dong": 84
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestSkuDaRoi",
+   "ten": "test_theo_models_sku_da_roi_ghi_N_A",
+   "dong": 106
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestSkuDaRoi",
+   "ten": "test_theo_sku_ids_sku_da_roi_bi_loai",
+   "dong": 117
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestSkuDaRoi",
+   "ten": "test_theo_truy_van_khong_co_sku_da_roi",
+   "dong": 124
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestKieuO",
+   "ten": "test_gia_la_kieu_so_khong_phai_chuoi",
+   "dong": 131
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestKieuO",
+   "ten": "test_model_la_kieu_chuoi",
+   "dong": 139
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestKieuO",
+   "ten": "test_o_trong_de_TRONG_khong_phai_so_khong",
+   "dong": 144
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestKieuO",
+   "ten": "test_ma_khong_co_ghi_N_A_o_ba_cot_va_giu_nguyen_van",
+   "dong": 152
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestKieuO",
+   "ten": "test_o_N_A_khong_mang_dinh_dang_so",
+   "dong": 160
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestKieuO",
+   "ten": "test_ma_khong_co_giu_dung_vi_tri_da_dan",
+   "dong": 167
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestKieuO",
+   "ten": "test_chi_mot_sheet",
+   "dong": 178
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestKieuO",
+   "ten": "test_tieu_de_dung_bon_cot_dung_thu_tu",
+   "dong": 183
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestDatTen",
+   "ten": "test_lan_dau_trong_ngay_khong_co_so_thu_tu",
+   "dong": 193
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestDatTen",
+   "ten": "test_ba_lan_trong_ngay_ra_ba_file_khong_de_nhau",
+   "dong": 197
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestDatTen",
+   "ten": "test_thu_muc_duoc_tao_khi_can",
+   "dong": 207
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestDatTen",
+   "ten": "test_ghi_hong_thi_khong_de_lai_file_rong",
+   "dong": 212
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestChanDuongDan",
+   "ten": "test_tu_choi_vuot_thu_muc",
+   "dong": 227
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestChanDuongDan",
+   "ten": "test_tu_choi_ten_khong_khop_mau",
+   "dong": 238
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestChanDuongDan",
+   "ten": "test_ten_dung_mau_nhung_file_khong_co",
+   "dong": 246
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestLenhExplorer",
+   "ten": "test_ngoac_kep_chi_bao_duong_dan_khong_bao_ca_select",
+   "dong": 262
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestLenhExplorer",
+   "ten": "test_la_mot_chuoi_khong_phai_list",
+   "dong": 273
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestLenhExplorer",
+   "ten": "test_duong_dan_khong_khoang_trang_van_duoc_boc_ngoac",
+   "dong": 278
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestLenhExplorer",
+   "ten": "test_lenh_bat_dau_bang_explorer",
+   "dong": 284
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestThuMucXuat",
+   "ten": "test_OUT_DIR_nam_trong_thu_muc_du_an",
+   "dong": 289
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestGitignore",
+   "ten": "test_outputs_khong_vao_git",
+   "dong": 303
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestChonCotThongTin",
+   "ten": "test_mot_cot_ra_model_cong_cot_do",
+   "dong": 317
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestChonCotThongTin",
+   "ten": "test_thu_tu_theo_khai_bao_trong_GROUPS_khong_theo_thu_tu_bam",
+   "dong": 322
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestChonCotThongTin",
+   "ten": "test_cot_lap_trong_danh_sach_chi_xuat_mot_lan",
+   "dong": 330
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestChonCotThongTin",
+   "ten": "test_o_so_van_la_kieu_so_va_mang_dinh_dang",
+   "dong": 336
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestChonCotThongTin",
+   "ten": "test_o_chu_khong_mang_dinh_dang_so",
+   "dong": 343
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestChonCotThongTin",
+   "ten": "test_ma_khong_tim_thay_ghi_N_A_o_moi_cot_tru_model",
+   "dong": 349
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestChonCotThongTin",
+   "ten": "test_khong_chon_cot_nao_van_ra_file_mot_cot_model",
+   "dong": 360
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestChonCotThongTin",
+   "ten": "test_khoa_cot_la_bi_tu_choi",
+   "dong": 366
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestChonCotThongTin",
+   "ten": "test_endpoint_tra_400_chu_khong_phai_500_khi_khoa_cot_la",
+   "dong": 370
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestChonCotThongTin",
+   "ten": "test_khong_truyen_cols_thi_giu_bon_cot_cu",
+   "dong": 379
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestModelLuonCoVaDungThuTu",
+   "ten": "test_model_dung_dau_du_khong_tick",
+   "dong": 407
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestModelLuonCoVaDungThuTu",
+   "ten": "test_model_dung_dau_ke_ca_khi_tick_ca_nhom_dinh_danh",
+   "dong": 411
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestModelLuonCoVaDungThuTu",
+   "ten": "test_khong_sinh_hai_cot_model",
+   "dong": 418
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestModelLuonCoVaDungThuTu",
+   "ten": "test_khong_tick_cot_nao_van_ra_file_mot_cot_model",
+   "dong": 423
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestModelLuonCoVaDungThuTu",
+   "ten": "test_ma_khong_tim_thay_giu_dung_vi_tri_da_dan",
+   "dong": 428
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestModelLuonCoVaDungThuTu",
+   "ten": "test_ma_sai_o_dau_danh_sach_van_dung_cho",
+   "dong": 434
+  },
+  {
+   "file": "tests/test_xuat_file.py",
+   "lop": "TestModelLuonCoVaDungThuTu",
+   "ten": "test_dem_missing_van_dung_sau_khi_doi_thu_tu",
+   "dong": 440
+  }
+ ],
+ "route": [
+  "meta",
+  "status",
+  "search",
+  "lookup_many",
+  "facets",
+  "overview",
+  "missing_price",
+  "duplicates",
+  "stock",
+  "product",
+  "runs",
+  "run_detail",
+  "clone_now",
+  "set_source",
+  "export",
+  "open_export",
+  "ui_settings",
+  "ui_settings_set",
+  "tailscale_status",
+  "tailscale_on",
+  "tailscale_off",
+  "todo_list",
+  "todo_get",
+  "todo_save",
+  "todo_delete",
+  "todo_log_add",
+  "todo_log_edit",
+  "todo_log_delete",
+  "todo_for_sku",
+  "todo_summary",
+  "bom_check",
+  "bom_claude_login",
+  "bom_start",
+  "bom_status",
+  "bom_cancel",
+  "bom_lessons",
+  "bom_lesson_decide",
+  "bom_lesson_toggle",
+  "bom_history",
+  "bom_open",
+  "bom_history_delete",
+  "bom_lesson_delete",
+  "bom_lesson_add",
+  "bom_learn",
+  "bom_codes",
+  "dat_hang_review",
+  "dat_hang_xuat",
+  "dat_hang_lich_su",
+  "dat_hang_mo",
+  "dat_hang_xoa_lan",
+  "pl_tinh",
+  "pl_xuat",
+  "pl_mo"
+ ],
+ "vong_doi": [
+  "instance",
+  "focus"
+ ]
+}

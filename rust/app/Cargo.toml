@@ -1,0 +1,19 @@
+[package]
+name = "productplanner"
+description = "Product Planner — clone sheet Master Data sang SQLite, tra cứu, theo dõi thay đổi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "productplanner"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ProductPlanner"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+serde_json.workspace = true
