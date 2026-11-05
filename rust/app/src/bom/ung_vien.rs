@@ -8,7 +8,7 @@ use crate::search::la_truthy;
 
 pub const GIOI_HAN: usize = 20;
 /// Loại trong BOM → điều kiện trên danh mục.
-const LOAI_DM: [(&str, &str); 3] = [("Ampe kế", "Mechanical Meter"), ("Vôn kế", "Mechanical Meter"),
+pub(crate) const LOAI_DM: [(&str, &str); 3] = [("Ampe kế", "Mechanical Meter"), ("Vôn kế", "Mechanical Meter"),
                                     ("Chuyển mạch vôn", "CAM Switch")];
 const KHOA: [&str; 8] = ["cuc", "a", "ka", "ma", "cong", "v", "khung", "tiep"];
 
