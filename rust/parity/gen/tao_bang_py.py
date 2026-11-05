@@ -1,7 +1,7 @@
 """Sinh rust/app/src/py/bang.rs: bảng ký tự lấy thẳng từ Python đang chạy.
 
 Bản Rust phải cho cùng kết quả str.lower/upper/casefold/isalnum/isalpha/isspace/
-isdigit và unicodedata.category == "Mn" như Python (Unicode của Python, không
+isdigit/isdecimal (+ unicodedata.decimal) và unicodedata.category == "Mn" như Python (Unicode của Python, không
 phải của Rust). Final sigma của str.lower cần hai thuộc tính "cased" và
 "case-ignorable" — Python không phơi chúng ra, nên dò qua chính str.lower:
   "aΣX".lower()[1] == "σ"   ⇔ X không bỏ-qua-được và có hoa/thường
@@ -62,6 +62,11 @@ def main():
     cased_ni = dai(lambda x: ("aΣ" + x).lower()[1] == "σ")
     bo_qua = dai(lambda x: ("aΣ" + x).lower()[1] != "σ"
                  and ("aΣ" + x + "b").lower()[1] == "σ")
+    thap_phan = dai(str.isdecimal)
+    # Chữ số thập phân (Nd) luôn thành dải liền 0..9: giá trị = (mã - đầu dải) % 10.
+    for a, b in thap_phan:
+        for c in range(a, b + 1):
+            assert unicodedata.decimal(chr(c)) == (c - a) % 10, hex(c)
     with RA.open("w", encoding="utf-8") as f:
         f.write("// @generated bởi rust/parity/gen/tao_bang_py.py — KHÔNG sửa tay.\n")
         f.write(f"// Unicode {unicodedata.unidata_version} (Python {sys.version.split()[0]}).\n\n")
@@ -69,6 +74,7 @@ def main():
                          ("ISDIGIT", str.isdigit),
                          ("MN", lambda x: unicodedata.category(x) == "Mn")):
             ghi_dai(f, ten, dai(ham))
+        ghi_dai(f, "DECIMAL", thap_phan)
         ghi_dai(f, "CASED_KHONG_BO_QUA", cased_ni)
         ghi_dai(f, "BO_QUA_HOA_THUONG", bo_qua)
         ghi_doi(f, "LOWER", doi(str.lower))

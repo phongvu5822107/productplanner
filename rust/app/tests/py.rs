@@ -144,3 +144,30 @@ fn golden_ratio() {
         assert_eq!(ra.to_bits(), mong.to_bits(), "ratio({a:?}, {b:?}) = {ra} (Python {mong})");
     }
 }
+
+#[test]
+fn golden_isdecimal_va_gia_tri() {
+    let g = golden();
+    kiem_bang(&g, "isdecimal", |c| py::thap_phan(c).is_some());
+    for x in g["decimal"].as_array().unwrap() {
+        let c = char::from_u32(x[0].as_u64().unwrap() as u32).unwrap();
+        assert_eq!(py::thap_phan(c), Some(x[1].as_u64().unwrap() as u32), "decimal(U+{:04X})", c as u32);
+    }
+}
+
+#[test]
+fn golden_float_str() {
+    // float(chuỗi) của Python: None = ValueError. NaN so bằng is_nan (repr bỏ dấu).
+    let g = golden();
+    for x in g["float_str"].as_array().unwrap() {
+        let c = s(&x[0]);
+        match (py::float_str(c), x[1].as_str()) {
+            (None, None) => {}
+            (Some(v), Some(b)) => {
+                let mong = f64::from_bits(b.parse().unwrap());
+                assert!(v.to_bits() == mong.to_bits() || (v.is_nan() && mong.is_nan()), "float({c:?}) = {v:?}, mong {mong:?}");
+            }
+            (ra, mong) => panic!("float({c:?}) = {ra:?}, mong {mong:?}"),
+        }
+    }
+}

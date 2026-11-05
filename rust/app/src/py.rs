@@ -204,6 +204,66 @@ pub fn str_isdigit(s: &str) -> bool {
     !s.is_empty() && s.chars().all(isdigit)
 }
 
+/// `unicodedata.decimal(c)` (= `c.isdecimal()` khi Some): chữ số Nd luôn thành dải liền
+/// 0..9 nên giá trị = (mã − đầu dải) % 10 (tao_bang_py.py kiểm điều này lúc sinh bảng).
+pub fn thap_phan(c: char) -> Option<u32> {
+    let m = c as u32;
+    let i = bang::DECIMAL.binary_search_by(|&(a, b)| {
+        if b < m {
+            std::cmp::Ordering::Less
+        } else if a > m {
+            std::cmp::Ordering::Greater
+        } else {
+            std::cmp::Ordering::Equal
+        }
+    }).ok()?;
+    Some((m - bang::DECIMAL[i].0) % 10)
+}
+
+/// `float(chuỗi)` của Python; None = ValueError. Như CPython: ký tự ngoài ASCII là
+/// khoảng trắng → ' ', chữ số Unicode → chữ số ASCII, còn lại → lỗi; gạch dưới chỉ được
+/// nằm giữa hai chữ số; bỏ khoảng trắng ASCII hai đầu; còn lại cú pháp số thực / inf /
+/// infinity / nan (không phân biệt hoa thường) — trùng cú pháp `f64::from_str`. Tràn
+/// thành ±inf / 0 như Python (không báo lỗi).
+pub fn float_str(s: &str) -> Option<f64> {
+    let mut t = String::with_capacity(s.len());
+    for c in s.chars() {
+        if (c as u32) < 127 {
+            t.push(c);
+        } else if isspace(c) {
+            t.push(' ');
+        } else {
+            t.push(char::from(b'0' + thap_phan(c)? as u8));
+        }
+    }
+    if t.contains('\0') {
+        return None;
+    }
+    if t.contains('_') {
+        let mut bo = String::with_capacity(t.len());
+        let mut truoc = '\0';
+        for c in t.chars() {
+            if c == '_' {
+                if !truoc.is_ascii_digit() {
+                    return None;
+                }
+            } else {
+                if truoc == '_' && !c.is_ascii_digit() {
+                    return None;
+                }
+                bo.push(c);
+            }
+            truoc = c;
+        }
+        if truoc == '_' {
+            return None;
+        }
+        t = bo;
+    }
+    let lo = t.trim_matches(|c: char| matches!(c, ' ' | '\t' | '\n' | '\x0b' | '\x0c' | '\r'));
+    lo.parse::<f64>().ok()
+}
+
 /// `s.split()` — tách theo dãy khoảng trắng kiểu Python, bỏ phần rỗng.
 pub fn split(s: &str) -> Vec<&str> {
     s.split(isspace).filter(|p| !p.is_empty()).collect()

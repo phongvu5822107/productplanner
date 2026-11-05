@@ -20,4 +20,5 @@ regex = "1"
 fancy-regex = "0.20"
 zip = { version = "9", default-features = false, features = ["deflate"] }
 quick-xml = "0.42"
+indexmap = "2"
 rusqlite = { version = "0.41", features = ["bundled", "functions", "backup"] }

@@ -112,6 +112,27 @@ def cap_ratio():
     return ds
 
 
+# float(chuỗi) của Python: gạch dưới giữa chữ số, chữ số Unicode, khoảng trắng Unicode,
+# inf/nan, tràn số — coerce của columns.py đi qua đúng hàm này.
+CHUOI_SO = ["1", "1.5", " 1.5 ", "1_000", "1__0", "_1", "1_", "1_.5", "1._5", "1e5", "1E-5", "1e",
+            ".5", "5.", ".", "", " ", "inf", "-inf", "+inf", "Infinity", "-INFINITY", "infinit", "nan",
+            "-nan", "NaN", "1,5", "0x10", "1e500", "-1e500", "1e-500", "١٢٣", "１２３.５", "1\u00a0",
+            "\u00a01", "1\u00a02", "\u20031.5\u2003", "1 2", "+1", "-0", "--1", "+-1", "1e+5", "1e1_0",
+            "1_e5", "1.5_5", "١_٢", "\t5\n", "5\x00", "\x7f", "12345678901234567890", "0.1", "1e308",
+            "1.7976931348623159e308", "2.2250738585072011e-308", "4.9e-324", "2.4703282292062327e-324",
+            "2.4703282292062328e-324", "00012", "1.2.3", "e5", "1e5.5", "in f", "nan1", "infx", "1d5",
+            "1f", "١.٥e٢", "²", "Ⅻ", "+.5", "-.5e-3", "1.e3", "1_0.0_1e1_0", "٣_", "\x1c5", "5\x1f",
+            "\u30005\u3000", "3.14159265358979323846264338327950288", "0.30000000000000004",
+            "9007199254740993", "1e-7", "-0.0", "+nan", "iNfInItY", "1e0001", "1E+", "1e-"]
+
+
+def float_hoac_none(x):
+    try:
+        return bits(float(x))
+    except ValueError:
+        return None
+
+
 def main():
     ds = so_thuc()
     lt = so_lam_tron()
@@ -132,6 +153,10 @@ def main():
         "isspace": bang(str.isspace),
         "isdigit": bang(str.isdigit),
         "mn": bang(lambda c: unicodedata.category(c) == "Mn"),
+        "isdecimal": bang(str.isdecimal),
+        "decimal": [[c, unicodedata.decimal(chr(c))] for c in range(0x110000)
+                    if not (0xD800 <= c <= 0xDFFF) and chr(c).isdecimal()],
+        "float_str": [[x, float_hoac_none(x)] for x in CHUOI_SO],
         "split_strip": [{"s": s, "split": s.split(), "strip": s.strip()} for s in KHOANG_TRANG],
         "ratio": [[a, b, bits(difflib.SequenceMatcher(None, a, b).ratio())] for a, b in cap_ratio()],
         "unicode": unicodedata.unidata_version,
