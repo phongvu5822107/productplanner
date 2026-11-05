@@ -56,7 +56,8 @@ Dựng DB gốc bằng clone **Python** trên `--excel` (hoặc chép `--du-lieu
 chạy bản Python (`parity/py_server.py`, cổng 8761) và bản Rust (`ProductPlanner server`,
 cổng 8762) — mỗi bên một bản sao trong thư mục tạm — rồi gửi cùng các yêu cầu của
 `parity/corpus/<nhóm>.jsonl` và so: mã HTTP, header (trừ `Date`/`Server`), thân (JSON
-sau khi parse; số nguyên ≠ số thực). Ca `"ghi": true` chạy trên bản sao mới, so thêm
+sau khi parse; số nguyên ≠ số thực; thân không phải JSON hợp lệ — Python ghi `Infinity` /
+`NaN` khi số tràn — thì so nguyên văn). Ca `"ghi": true` chạy trên bản sao mới, so thêm
 danh sách file trong data, mọi DB (giá trị + kiểu lưu) và file mới trong outputs
 (`.xlsx` so từng ô). Khoá giờ (`started_at`, `updated_at`, … `last_clone_at`) chỉ so
 có/không. Mỗi ca in `OK`/`KHÁC` kèm mã HTTP bên Python; dòng cuối `Tổng: N ca, M khác`,
@@ -69,6 +70,17 @@ Dòng corpus: `{"ten", "route", "payload", "ghi", "truoc": [{"route", "payload"}
 "mien": ["/items/*/x"], "headers": {"Host": "…"}}` hoặc ca tĩnh `{"ten", "get": "/…"}`;
 biến `{excel}`, `{asset}` (một file thật trong `web/assets`), `{cong}`, `{ngay}` /
 `{ngay+N}` / `{ngay-N}` (hôm nay theo giờ máy ± N ngày).
+
+### Khác biệt đã biết với bản Python
+
+Chỉ gặp khi cố tình gửi / nhập dữ liệu vô lý; giao diện không bao giờ tạo ra:
+
+- Thân yêu cầu có chữ `NaN` / `Infinity` / số vượt float (`1e400`): `json.loads` của Python
+  nhận (thành nan / inf), bản Rust trả 400 `{"error":"JSON khong hop le"}` (giao diện dùng
+  `JSON.stringify`, không ghi được các giá trị này).
+- Số inf trong DB (ô Master số có chữ `inf` / `1e999`, hoặc SL 309+ chữ số đã lưu): trả về
+  y như Python (`Infinity`), nhưng phép tính trên nó (tổng tồn, tỉ lệ…) bản Rust coi là
+  không phải số, Python tính với inf. NaN không lưu được vào SQLite (thành NULL) ở cả hai.
 
 ## Bảng đối chiếu
 
@@ -139,7 +151,7 @@ New-Item -ItemType Directory -Force "$p\data" | Out-Null
 Copy-Item data\*.db* "$p\data\"
 Copy-Item "..\Product Master Database.xlsx" "$p\m.xlsx"
 cd rust
-cargo run --release -q -p pp-parity -- --nhom p1,p2_viec,p2_tailscale,p3_dat_hang --du-lieu "$p\data" --excel "$p\m.xlsx"
+cargo run --release -q -p pp-parity -- --nhom p1,p2_viec,p2_tailscale,p3_dat_hang,p3_pl --du-lieu "$p\data" --excel "$p\m.xlsx"
 cd ..
 ```
 

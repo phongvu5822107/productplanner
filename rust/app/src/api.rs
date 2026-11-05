@@ -19,7 +19,7 @@ use crate::he_thong::HeThong;
 use crate::paths::Paths;
 use crate::py::{self, PyLoi};
 use crate::dat_hang::{kho as dh_kho, tinh as dh_tinh, xuat as dh_xuat};
-use crate::{history, overview, search, stock, tailscale, todo, ui_settings};
+use crate::{history, overview, pl, search, stock, tailscale, todo, ui_settings};
 
 /// Hook đưa cửa sổ lên trước (desktop); Err = câu lỗi trả cho bên gọi /api/focus.
 pub type FocusHook = Box<dyn Fn() -> Result<(), String> + Send + Sync>;
@@ -252,7 +252,7 @@ fn dh_ap_sua(x: &Map<String, Value>, s: &Value, thang_plan: i64) -> Result<Map<S
     let Value::Object(s) = s else {
         return Err(PyLoi::value(format!("Chỉnh sửa dòng {stt} không hợp lệ")));
     };
-    let mac_dinh = x["den"] == "thieu" && x["sl_dat"].as_f64().is_some_and(|v| v > 0.0);
+    let mac_dinh = x["den"] == "thieu" && py::thuc(&x["sl_dat"]).is_some_and(|v| v > 0.0);
     let Value::Bool(tick) = s.get("tick").cloned().unwrap_or(Value::Bool(mac_dinh)) else {
         return Err(PyLoi::value(format!("Dòng {stt}: tick phải là true/false")));
     };
@@ -262,7 +262,12 @@ fn dh_ap_sua(x: &Map<String, Value>, s: &Value, thang_plan: i64) -> Result<Map<S
         Value::Number(n) => {
             let f = n.as_f64().unwrap_or(0.0);
             // float nguyên → int (int(sl)); JSON không chở được NaN/inf.
-            if n.is_f64() && f.fract() == 0.0 && f.abs() < 9.2e18 { (json!(f as i64), f) } else { (sl.clone(), f) }
+            // Ngoài khoảng i64 thì Python giữ int lớn — kho::luu_lan báo OverflowError như sqlite3.
+            if n.is_f64() && f.fract() == 0.0 && (i64::MIN as f64..-(i64::MIN as f64)).contains(&f) {
+                (json!(f as i64), f)
+            } else {
+                (sl.clone(), f)
+            }
         }
         _ => return Err(PyLoi::value(format!("Dòng {stt} ({ma_nhap}): SL đặt không hợp lệ: {}", py::repr_json(&sl)))),
     };
@@ -367,6 +372,67 @@ fn do_dat_hang_xoa_lan(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
 }
 
 fn do_dat_hang_mo(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    do_bom_open(ctx, p)
+}
+
+// --- Khung P&L: chỉ dùng trên máy chạy tool (server chặn qua tai_may) -----------------------
+//
+// Client chỉ gửi ba ô nhập của từng dòng (ma, sl, gia). Giá vốn, thành tiền, tổng do server
+// tính lại từ DB ở cả Tính lẫn Xuất — file không mang số client gửi.
+
+/// `_pl_dong`: [{ma, sl, gia}] từ payload, chỉ giữ ba khoá — hoặc ValueError khi sai kiểu.
+fn pl_dong(p: &Value) -> Result<Vec<Map<String, Value>>, Fail> {
+    let Value::Array(dong) = p_get(p, "dong")? else {
+        return Err(PyLoi::value("dong phải là danh sách [{ma, sl, gia}]").into());
+    };
+    let mut ra = Vec::new();
+    for (i, x) in dong.iter().enumerate() {
+        let i = i + 1;
+        let Value::Object(x) = x else {
+            return Err(PyLoi::value(format!("Dòng {i} không hợp lệ")).into());
+        };
+        let mut y = Map::new();
+        for k in ["ma", "sl", "gia"] {
+            let v = x.get(k).cloned().unwrap_or(Value::Null);
+            if !matches!(v, Value::Null | Value::String(_) | Value::Number(_)) {
+                return Err(PyLoi::value(format!("Dòng {i}: {k} phải là chữ hoặc số")).into());
+            }
+            y.insert(k.into(), v);
+        }
+        ra.push(y);
+    }
+    Ok(ra)
+}
+
+fn do_pl_tinh(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = ctx.conn()?;
+    let dong = match pl_dong(p) {
+        Ok(d) => d,
+        Err(Fail::Loi(e)) if e.kieu == "ValueError" => return Ok(json!({"error": e.cau})),
+        Err(e) => return Err(e),
+    };
+    let last = history::stats(conn)?.get("last_run").cloned().unwrap_or(Value::Null);
+    let cap_nhat = if search::la_truthy(&last) { last["finished_at"].clone() } else { last };
+    let mut kq = pl::tinh(conn, &dong)?;
+    kq.insert("cap_nhat_luc".into(), cap_nhat);
+    Ok(Value::Object(kq))
+}
+
+fn do_pl_xuat(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = ctx.conn()?;
+    let dong = match pl_dong(p) {
+        Ok(d) => d,
+        Err(Fail::Loi(e)) if e.kieu == "ValueError" => return Ok(json!({"error": e.cau})),
+        Err(e) => return Err(e),
+    };
+    let kq = pl::tinh(conn, &dong)?;
+    if kq["chua_tinh"].as_u64() == Some(kq["dong"].as_array().map_or(0, Vec::len) as u64) {
+        return Ok(json!({"error": "Không có dòng nào tính được để xuất"}));
+    }
+    Ok(json!({"file": pl::ghi_excel(&kq, hom_nay(ctx), &ctx.app.paths)?}))
+}
+
+fn do_pl_mo(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
     do_bom_open(ctx, p)
 }
 
@@ -731,9 +797,9 @@ static ROUTES: [(&str, Route); 53] = [
     ("dat_hang_lich_su", do_dat_hang_lich_su),
     ("dat_hang_mo", do_dat_hang_mo),
     ("dat_hang_xoa_lan", do_dat_hang_xoa_lan),
-    ("pl_tinh", chua_lam),
-    ("pl_xuat", chua_lam),
-    ("pl_mo", chua_lam),
+    ("pl_tinh", do_pl_tinh),
+    ("pl_xuat", do_pl_xuat),
+    ("pl_mo", do_pl_mo),
 ];
 
 pub fn routes() -> &'static [(&'static str, Route)] {

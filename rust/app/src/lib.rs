@@ -15,6 +15,7 @@ pub mod he_thong;
 pub mod history;
 pub mod overview;
 pub mod paths;
+pub mod pl;
 pub mod py;
 pub mod search;
 pub mod server;

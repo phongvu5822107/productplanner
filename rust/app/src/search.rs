@@ -56,7 +56,10 @@ pub fn tham_so_sql(v: &Value, thu_tu: usize) -> Result<SqlValue, String> {
             Some(i) => SqlValue::Integer(i),
             None => SqlValue::Real(n.as_f64().unwrap_or(f64::NAN)),
         },
-        Value::String(s) => SqlValue::Text(s.clone()),
+        Value::String(s) => match crate::py::thuc_dau(s) {
+            Some(f) => SqlValue::Real(f),
+            None => SqlValue::Text(s.clone()),
+        },
         khac => return Err(format!("ProgrammingError: Error binding parameter {thu_tu}: type '{}' is not supported",
                                    ten_kieu(khac))),
     })

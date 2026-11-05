@@ -235,6 +235,12 @@ fn khop_python(ca: &str) {
     }
 }
 
+/// Một dòng: vùng định dạng có điều kiện một ô ghi "AD9" (MultiCellRange), không "AD9:AD9".
+#[test]
+fn trinh_chieu_1_khop_python() {
+    khop_python("tc1");
+}
+
 #[test]
 fn trinh_chieu_3_khop_python() {
     khop_python("tc3");

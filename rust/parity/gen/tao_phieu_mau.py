@@ -5,7 +5,7 @@
 Clone Master giả bằng bản Python, review cả danh mục rồi ghi:
   rust/app/tests/fixtures/phieu/vao_<ca>.json   {phieu, ma_moi, ngay, thang_plan, thang_ban, nguoi_de_nghi}
   rust/app/tests/fixtures/phieu/py/<ca>/*.xlsx  do app.dat_hang.xuat.ghi (Python) ghi
-Ca: tc3, tc65, tc120 (TRÌNH CHIẾU 3/65/120 dòng, cùng lúc TRÌNH KÝ), tk30, erp (4 mã mới).
+Ca: tc1, tc3, tc65, tc120 (TRÌNH CHIẾU 1/3/65/120 dòng, cùng lúc TRÌNH KÝ), tk30, erp (4 mã mới).
 """
 import datetime
 import json
@@ -65,6 +65,7 @@ def main():
         return ra
 
     ca = {
+        "tc1": (lap(1), []),
         "tc3": (lap(3), []),
         "tc65": (lap(65), []),
         "tc120": (lap(120), [{"ma": "MOI-001", "sl": 3}]),

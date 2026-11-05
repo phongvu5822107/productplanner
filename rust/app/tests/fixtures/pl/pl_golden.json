@@ -1,0 +1,984 @@
+{
+ "ca": [
+  {
+   "dong": [
+    {
+     "ma": "A",
+     "sl": "100",
+     "gia": "59,500"
+    },
+    {
+     "ma": "XYZ",
+     "sl": "1",
+     "gia": "5"
+    }
+   ],
+   "kq": {
+    "dong": [
+     {
+      "stt": 1,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": 100.0,
+      "gia": 59500.0,
+      "thanh_tien": 5950000.0,
+      "gia_von": 40000.0,
+      "thanh_tien_von": 4000000.0,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": false
+     },
+     {
+      "stt": 2,
+      "ma": "XYZ",
+      "model": null,
+      "hang": null,
+      "sl": 1.0,
+      "gia": 5.0,
+      "thanh_tien": null,
+      "gia_von": null,
+      "thanh_tien_von": null,
+      "trang_thai": "khong_master",
+      "ghi_chu": "Không có trong Master",
+      "lo": false
+     }
+    ],
+    "tong": {
+     "ban": 5950000.0,
+     "von": 4000000.0,
+     "vat_ban": 476000.0,
+     "vat_von": 320000.0,
+     "ban_gom_vat": 6426000.0,
+     "von_gom_vat": 4320000.0,
+     "profit": 1950000.0,
+     "pct": 0.3277310924369748
+    },
+    "chua_tinh": 1,
+    "vat": 0.08
+   },
+   "file": "PL_261024.xlsx"
+  },
+  {
+   "dong": [
+    {
+     "ma": "A",
+     "sl": "",
+     "gia": "50000"
+    },
+    {
+     "ma": "A",
+     "sl": "3",
+     "gia": ""
+    }
+   ],
+   "kq": {
+    "dong": [
+     {
+      "stt": 1,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": 1.0,
+      "gia": 50000.0,
+      "thanh_tien": 50000.0,
+      "gia_von": 40000.0,
+      "thanh_tien_von": 40000.0,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": false
+     },
+     {
+      "stt": 2,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": 3.0,
+      "gia": null,
+      "thanh_tien": null,
+      "gia_von": null,
+      "thanh_tien_von": null,
+      "trang_thai": "chua_gia",
+      "ghi_chu": "Chưa có giá báo",
+      "lo": false
+     }
+    ],
+    "tong": {
+     "ban": 50000.0,
+     "von": 40000.0,
+     "vat_ban": 4000.0,
+     "vat_von": 3200.0,
+     "ban_gom_vat": 54000.0,
+     "von_gom_vat": 43200.0,
+     "profit": 10000.0,
+     "pct": 0.2
+    },
+    "chua_tinh": 1,
+    "vat": 0.08
+   },
+   "file": null
+  },
+  {
+   "dong": [
+    {
+     "ma": "Model",
+     "sl": "SL",
+     "gia": "Giá"
+    },
+    {
+     "ma": "A",
+     "sl": "1",
+     "gia": "1.500.000 ₫"
+    },
+    {
+     "ma": "B",
+     "sl": "2,5",
+     "gia": "VND 300000"
+    },
+    {
+     "ma": "C",
+     "sl": "1",
+     "gia": "10000"
+    }
+   ],
+   "kq": {
+    "dong": [
+     {
+      "stt": 1,
+      "ma": "Model",
+      "model": null,
+      "hang": null,
+      "sl": null,
+      "gia": null,
+      "thanh_tien": null,
+      "gia_von": null,
+      "thanh_tien_von": null,
+      "trang_thai": "loi",
+      "ghi_chu": "SL không hợp lệ",
+      "lo": false
+     },
+     {
+      "stt": 2,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": 1.0,
+      "gia": 1500000.0,
+      "thanh_tien": 1500000.0,
+      "gia_von": 40000.0,
+      "thanh_tien_von": 40000.0,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": false
+     },
+     {
+      "stt": 3,
+      "ma": "B",
+      "model": "B",
+      "hang": "Tengen",
+      "sl": 2.5,
+      "gia": 300000.0,
+      "thanh_tien": 750000.0,
+      "gia_von": 1000.0,
+      "thanh_tien_von": 2500.0,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": false
+     },
+     {
+      "stt": 4,
+      "ma": "C",
+      "model": "C",
+      "hang": "Tengen",
+      "sl": 1.0,
+      "gia": 10000.0,
+      "thanh_tien": null,
+      "gia_von": null,
+      "thanh_tien_von": null,
+      "trang_thai": "chua_von",
+      "ghi_chu": "Chưa có giá vốn",
+      "lo": false
+     }
+    ],
+    "tong": {
+     "ban": 2250000.0,
+     "von": 42500.0,
+     "vat_ban": 180000.0,
+     "vat_von": 3400.0,
+     "ban_gom_vat": 2430000.0,
+     "von_gom_vat": 45900.0,
+     "profit": 2207500.0,
+     "pct": 0.9811111111111112
+    },
+    "chua_tinh": 2,
+    "vat": 0.08
+   },
+   "file": "PL_261024-2.xlsx"
+  },
+  {
+   "dong": [
+    {
+     "ma": "A",
+     "sl": "1",
+     "gia": "59.500 VNĐ"
+    },
+    {
+     "ma": "A",
+     "sl": "2",
+     "gia": "₫59,500"
+    },
+    {
+     "ma": "A",
+     "sl": "3",
+     "gia": " 59500 vnd "
+    },
+    {
+     "ma": "A",
+     "sl": "1",
+     "gia": "2.957.000"
+    },
+    {
+     "ma": "A",
+     "sl": "1",
+     "gia": "59.500 đ"
+    },
+    {
+     "ma": "A",
+     "sl": "1",
+     "gia": "59500 VND"
+    }
+   ],
+   "kq": {
+    "dong": [
+     {
+      "stt": 1,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": 1.0,
+      "gia": 59500.0,
+      "thanh_tien": 59500.0,
+      "gia_von": 40000.0,
+      "thanh_tien_von": 40000.0,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": false
+     },
+     {
+      "stt": 2,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": 2.0,
+      "gia": 59500.0,
+      "thanh_tien": 119000.0,
+      "gia_von": 40000.0,
+      "thanh_tien_von": 80000.0,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": false
+     },
+     {
+      "stt": 3,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": 3.0,
+      "gia": 59500.0,
+      "thanh_tien": 178500.0,
+      "gia_von": 40000.0,
+      "thanh_tien_von": 120000.0,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": false
+     },
+     {
+      "stt": 4,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": 1.0,
+      "gia": 2957000.0,
+      "thanh_tien": 2957000.0,
+      "gia_von": 40000.0,
+      "thanh_tien_von": 40000.0,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": false
+     },
+     {
+      "stt": 5,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": 1.0,
+      "gia": 59500.0,
+      "thanh_tien": 59500.0,
+      "gia_von": 40000.0,
+      "thanh_tien_von": 40000.0,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": false
+     },
+     {
+      "stt": 6,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": 1.0,
+      "gia": 59500.0,
+      "thanh_tien": 59500.0,
+      "gia_von": 40000.0,
+      "thanh_tien_von": 40000.0,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": false
+     }
+    ],
+    "tong": {
+     "ban": 3433000.0,
+     "von": 360000.0,
+     "vat_ban": 274640.0,
+     "vat_von": 28800.0,
+     "ban_gom_vat": 3707640.0000000005,
+     "von_gom_vat": 388800.0,
+     "profit": 3073000.0,
+     "pct": 0.8951354500436935
+    },
+    "chua_tinh": 0,
+    "vat": 0.08
+   },
+   "file": "PL_261024-3.xlsx"
+  },
+  {
+   "dong": [
+    {
+     "ma": "A",
+     "sl": "-5",
+     "gia": "50000"
+    },
+    {
+     "ma": "A",
+     "sl": "1",
+     "gia": "0"
+    },
+    {
+     "ma": "A",
+     "sl": "0",
+     "gia": "50000"
+    },
+    {
+     "ma": "A",
+     "sl": "1",
+     "gia": "-100"
+    },
+    {
+     "ma": "A",
+     "sl": "abc",
+     "gia": "1"
+    },
+    {
+     "ma": "A",
+     "sl": "1",
+     "gia": "Giá"
+    },
+    {
+     "ma": "A",
+     "sl": "1",
+     "gia": "1e3"
+    },
+    {
+     "ma": "A",
+     "sl": "١٢",
+     "gia": "٣٤٥"
+    }
+   ],
+   "kq": {
+    "dong": [
+     {
+      "stt": 1,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": null,
+      "gia": 50000.0,
+      "thanh_tien": null,
+      "gia_von": null,
+      "thanh_tien_von": null,
+      "trang_thai": "loi",
+      "ghi_chu": "SL không hợp lệ",
+      "lo": false
+     },
+     {
+      "stt": 2,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": 1.0,
+      "gia": null,
+      "thanh_tien": null,
+      "gia_von": null,
+      "thanh_tien_von": null,
+      "trang_thai": "loi",
+      "ghi_chu": "Giá báo không hợp lệ",
+      "lo": false
+     },
+     {
+      "stt": 3,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": null,
+      "gia": 50000.0,
+      "thanh_tien": null,
+      "gia_von": null,
+      "thanh_tien_von": null,
+      "trang_thai": "loi",
+      "ghi_chu": "SL không hợp lệ",
+      "lo": false
+     },
+     {
+      "stt": 4,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": 1.0,
+      "gia": null,
+      "thanh_tien": null,
+      "gia_von": null,
+      "thanh_tien_von": null,
+      "trang_thai": "loi",
+      "ghi_chu": "Giá báo không hợp lệ",
+      "lo": false
+     },
+     {
+      "stt": 5,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": null,
+      "gia": 1.0,
+      "thanh_tien": null,
+      "gia_von": null,
+      "thanh_tien_von": null,
+      "trang_thai": "loi",
+      "ghi_chu": "SL không hợp lệ",
+      "lo": false
+     },
+     {
+      "stt": 6,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": 1.0,
+      "gia": null,
+      "thanh_tien": null,
+      "gia_von": null,
+      "thanh_tien_von": null,
+      "trang_thai": "loi",
+      "ghi_chu": "Giá báo không hợp lệ",
+      "lo": false
+     },
+     {
+      "stt": 7,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": 1.0,
+      "gia": null,
+      "thanh_tien": null,
+      "gia_von": null,
+      "thanh_tien_von": null,
+      "trang_thai": "loi",
+      "ghi_chu": "Giá báo không hợp lệ",
+      "lo": false
+     },
+     {
+      "stt": 8,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": 12.0,
+      "gia": 345.0,
+      "thanh_tien": 4140.0,
+      "gia_von": 40000.0,
+      "thanh_tien_von": 480000.0,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": true
+     }
+    ],
+    "tong": {
+     "ban": 4140.0,
+     "von": 480000.0,
+     "vat_ban": 331.2,
+     "vat_von": 38400.0,
+     "ban_gom_vat": 4471.200000000001,
+     "von_gom_vat": 518400.00000000006,
+     "profit": -475860.0,
+     "pct": -114.94202898550725
+    },
+    "chua_tinh": 7,
+    "vat": 0.08
+   },
+   "file": null
+  },
+  {
+   "dong": [
+    {
+     "ma": "",
+     "sl": "",
+     "gia": ""
+    },
+    {
+     "ma": "",
+     "sl": "2",
+     "gia": "10"
+    },
+    {
+     "ma": "  ",
+     "sl": "",
+     "gia": ""
+    },
+    {
+     "ma": "A",
+     "sl": "1",
+     "gia": "50000"
+    },
+    {
+     "ma": "a ",
+     "sl": "1",
+     "gia": "50000"
+    }
+   ],
+   "kq": {
+    "dong": [
+     {
+      "stt": 1,
+      "ma": "",
+      "model": null,
+      "hang": null,
+      "sl": 2.0,
+      "gia": 10.0,
+      "thanh_tien": null,
+      "gia_von": null,
+      "thanh_tien_von": null,
+      "trang_thai": "loi",
+      "ghi_chu": "Thiếu Model",
+      "lo": false
+     },
+     {
+      "stt": 2,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": 1.0,
+      "gia": 50000.0,
+      "thanh_tien": 50000.0,
+      "gia_von": 40000.0,
+      "thanh_tien_von": 40000.0,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": false
+     },
+     {
+      "stt": 3,
+      "ma": "a ",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": 1.0,
+      "gia": 50000.0,
+      "thanh_tien": 50000.0,
+      "gia_von": 40000.0,
+      "thanh_tien_von": 40000.0,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": false
+     }
+    ],
+    "tong": {
+     "ban": 100000.0,
+     "von": 80000.0,
+     "vat_ban": 8000.0,
+     "vat_von": 6400.0,
+     "ban_gom_vat": 108000.0,
+     "von_gom_vat": 86400.0,
+     "profit": 20000.0,
+     "pct": 0.2
+    },
+    "chua_tinh": 1,
+    "vat": 0.08
+   },
+   "file": null
+  },
+  {
+   "dong": [
+    {
+     "ma": "A",
+     "sl": 2,
+     "gia": 50000
+    },
+    {
+     "ma": "B",
+     "sl": 2.5,
+     "gia": 900.5
+    },
+    {
+     "ma": 5,
+     "sl": null,
+     "gia": null
+    },
+    {
+     "ma": "D",
+     "sl": 3,
+     "gia": 20000
+    },
+    {
+     "ma": "D",
+     "sl": "1,478",
+     "gia": "12.345,6"
+    }
+   ],
+   "kq": {
+    "dong": [
+     {
+      "stt": 1,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": 2.0,
+      "gia": 50000.0,
+      "thanh_tien": 100000.0,
+      "gia_von": 40000.0,
+      "thanh_tien_von": 80000.0,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": false
+     },
+     {
+      "stt": 2,
+      "ma": "B",
+      "model": "B",
+      "hang": "Tengen",
+      "sl": 2.5,
+      "gia": 900.5,
+      "thanh_tien": 2251.25,
+      "gia_von": 1000.0,
+      "thanh_tien_von": 2500.0,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": true
+     },
+     {
+      "stt": 3,
+      "ma": "5",
+      "model": null,
+      "hang": null,
+      "sl": null,
+      "gia": null,
+      "thanh_tien": null,
+      "gia_von": null,
+      "thanh_tien_von": null,
+      "trang_thai": "khong_master",
+      "ghi_chu": "Không có trong Master",
+      "lo": false
+     },
+     {
+      "stt": 4,
+      "ma": "D",
+      "model": "D",
+      "hang": "Tengen",
+      "sl": 3.0,
+      "gia": 20000.0,
+      "thanh_tien": 60000.0,
+      "gia_von": 12345.6,
+      "thanh_tien_von": 37036.8,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": false
+     },
+     {
+      "stt": 5,
+      "ma": "D",
+      "model": "D",
+      "hang": "Tengen",
+      "sl": 1478.0,
+      "gia": null,
+      "thanh_tien": null,
+      "gia_von": null,
+      "thanh_tien_von": null,
+      "trang_thai": "loi",
+      "ghi_chu": "Giá báo không hợp lệ",
+      "lo": false
+     }
+    ],
+    "tong": {
+     "ban": 162251.25,
+     "von": 119536.8,
+     "vat_ban": 12980.1,
+     "vat_von": 9562.944000000001,
+     "ban_gom_vat": 175231.35,
+     "von_gom_vat": 129099.744,
+     "profit": 42714.45,
+     "pct": 0.2632611459079668
+    },
+    "chua_tinh": 2,
+    "vat": 0.08
+   },
+   "file": "PL_261024-4.xlsx"
+  },
+  {
+   "dong": [
+    {
+     "ma": "B",
+     "sl": "1",
+     "gia": "900"
+    },
+    {
+     "ma": "A",
+     "sl": "1",
+     "gia": "50000"
+    },
+    {
+     "ma": "E-1",
+     "sl": "1",
+     "gia": "100"
+    },
+    {
+     "ma": "e 1",
+     "sl": "2",
+     "gia": "100"
+    }
+   ],
+   "kq": {
+    "dong": [
+     {
+      "stt": 1,
+      "ma": "B",
+      "model": "B",
+      "hang": "Tengen",
+      "sl": 1.0,
+      "gia": 900.0,
+      "thanh_tien": 900.0,
+      "gia_von": 1000.0,
+      "thanh_tien_von": 1000.0,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": true
+     },
+     {
+      "stt": 2,
+      "ma": "A",
+      "model": "A",
+      "hang": "Tengen",
+      "sl": 1.0,
+      "gia": 50000.0,
+      "thanh_tien": 50000.0,
+      "gia_von": 40000.0,
+      "thanh_tien_von": 40000.0,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": false
+     },
+     {
+      "stt": 3,
+      "ma": "E-1",
+      "model": "E-1",
+      "hang": "Tengen",
+      "sl": 1.0,
+      "gia": 100.0,
+      "thanh_tien": 100.0,
+      "gia_von": 50.0,
+      "thanh_tien_von": 50.0,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": false
+     },
+     {
+      "stt": 4,
+      "ma": "e 1",
+      "model": "E 1",
+      "hang": "Tengen",
+      "sl": 2.0,
+      "gia": 100.0,
+      "thanh_tien": 200.0,
+      "gia_von": 70.0,
+      "thanh_tien_von": 140.0,
+      "trang_thai": "tinh",
+      "ghi_chu": null,
+      "lo": false
+     }
+    ],
+    "tong": {
+     "ban": 51200.0,
+     "von": 41190.0,
+     "vat_ban": 4096.0,
+     "vat_von": 3295.2000000000003,
+     "ban_gom_vat": 55296.0,
+     "von_gom_vat": 44485.200000000004,
+     "profit": 10010.0,
+     "pct": 0.1955078125
+    },
+    "chua_tinh": 0,
+    "vat": 0.08
+   },
+   "file": "PL_261024-5.xlsx"
+  },
+  {
+   "dong": [
+    {
+     "ma": "=X",
+     "sl": "1",
+     "gia": "10"
+    },
+    {
+     "ma": "#N/A",
+     "sl": "1",
+     "gia": "10"
+    },
+    {
+     "ma": "XYZ",
+     "sl": "2",
+     "gia": "10000"
+    }
+   ],
+   "kq": {
+    "dong": [
+     {
+      "stt": 1,
+      "ma": "=X",
+      "model": null,
+      "hang": null,
+      "sl": 1.0,
+      "gia": 10.0,
+      "thanh_tien": null,
+      "gia_von": null,
+      "thanh_tien_von": null,
+      "trang_thai": "khong_master",
+      "ghi_chu": "Không có trong Master",
+      "lo": false
+     },
+     {
+      "stt": 2,
+      "ma": "#N/A",
+      "model": null,
+      "hang": null,
+      "sl": 1.0,
+      "gia": 10.0,
+      "thanh_tien": null,
+      "gia_von": null,
+      "thanh_tien_von": null,
+      "trang_thai": "khong_master",
+      "ghi_chu": "Không có trong Master",
+      "lo": false
+     },
+     {
+      "stt": 3,
+      "ma": "XYZ",
+      "model": null,
+      "hang": null,
+      "sl": 2.0,
+      "gia": 10000.0,
+      "thanh_tien": null,
+      "gia_von": null,
+      "thanh_tien_von": null,
+      "trang_thai": "khong_master",
+      "ghi_chu": "Không có trong Master",
+      "lo": false
+     }
+    ],
+    "tong": {
+     "ban": 0,
+     "von": 0,
+     "vat_ban": 0.0,
+     "vat_von": 0.0,
+     "ban_gom_vat": 0.0,
+     "von_gom_vat": 0.0,
+     "profit": 0,
+     "pct": 0
+    },
+    "chua_tinh": 3,
+    "vat": 0.08
+   },
+   "file": "PL_261024-6.xlsx"
+  },
+  {
+   "dong": [
+    {
+     "ma": "C",
+     "sl": "1",
+     "gia": "10000"
+    },
+    {
+     "ma": "XYZ",
+     "sl": "1",
+     "gia": "1"
+    }
+   ],
+   "kq": {
+    "dong": [
+     {
+      "stt": 1,
+      "ma": "C",
+      "model": "C",
+      "hang": "Tengen",
+      "sl": 1.0,
+      "gia": 10000.0,
+      "thanh_tien": null,
+      "gia_von": null,
+      "thanh_tien_von": null,
+      "trang_thai": "chua_von",
+      "ghi_chu": "Chưa có giá vốn",
+      "lo": false
+     },
+     {
+      "stt": 2,
+      "ma": "XYZ",
+      "model": null,
+      "hang": null,
+      "sl": 1.0,
+      "gia": 1.0,
+      "thanh_tien": null,
+      "gia_von": null,
+      "thanh_tien_von": null,
+      "trang_thai": "khong_master",
+      "ghi_chu": "Không có trong Master",
+      "lo": false
+     }
+    ],
+    "tong": {
+     "ban": 0,
+     "von": 0,
+     "vat_ban": 0.0,
+     "vat_von": 0.0,
+     "ban_gom_vat": 0.0,
+     "von_gom_vat": 0.0,
+     "profit": 0,
+     "pct": 0
+    },
+    "chua_tinh": 2,
+    "vat": 0.08
+   },
+   "file": null
+  },
+  {
+   "dong": [],
+   "kq": {
+    "dong": [],
+    "tong": {
+     "ban": 0,
+     "von": 0,
+     "vat_ban": 0.0,
+     "vat_von": 0.0,
+     "ban_gom_vat": 0.0,
+     "von_gom_vat": 0.0,
+     "profit": 0,
+     "pct": 0
+    },
+    "chua_tinh": 0,
+    "vat": 0.08
+   },
+   "file": null
+  }
+ ]
+}

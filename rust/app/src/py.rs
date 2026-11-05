@@ -592,7 +592,7 @@ pub fn ten_kieu(v: &Value) -> &'static str {
 /// `str(x)` của Python cho một giá trị JSON.
 pub fn str_json(v: &Value) -> String {
     match v {
-        Value::String(s) => s.clone(),
+        Value::String(s) => thuc_dau(s).map(float_repr).unwrap_or_else(|| s.clone()),
         khac => repr_json(khac),
     }
 }
@@ -608,11 +608,69 @@ pub fn repr_json(v: &Value) -> String {
         Value::Null => "None".into(),
         Value::Bool(b) => if *b { "True" } else { "False" }.into(),
         Value::Number(n) => so_json(n),
-        Value::String(s) => repr_str(s),
+        Value::String(s) => thuc_dau(s).map(float_repr).unwrap_or_else(|| repr_str(s)),
         Value::Array(a) => format!("[{}]", a.iter().map(repr_json).collect::<Vec<_>>().join(", ")),
         Value::Object(o) => format!("{{{}}}", o.iter().map(|(k, v)| format!("{}: {}", repr_str(k), repr_json(v)))
             .collect::<Vec<_>>().join(", ")),
     }
+}
+
+/// Dấu mở đầu chuỗi mang số thực không hữu hạn trong `Value` (phi ký tự Unicode U+FDD0 —
+/// dành cho dùng nội bộ, không có trong dữ liệu trao đổi).
+const DAU_THUC: char = '\u{FDD0}';
+
+/// Số thực của Python → JSON. serde_json không chở được inf / nan (`json!(f64::INFINITY)` là
+/// null), còn Python giữ nguyên: `json.dumps` ghi `Infinity` / `-Infinity` / `NaN`, repr/str
+/// ghi `inf` / `-inf` / `nan`, sqlite3 ghi REAL. Nên số không hữu hạn đi trong `Value` dưới
+/// dạng chuỗi đánh dấu; `json_dumps`, `repr_json`, `str_json`, tham số SQL và ô Excel hiểu dấu
+/// này. Đọc lại bằng `thuc`.
+pub fn so_thuc(x: f64) -> Value {
+    match serde_json::Number::from_f64(x) {
+        Some(n) => Value::Number(n),
+        None => Value::String(format!("{DAU_THUC}{}", float_repr(x))),
+    }
+}
+
+/// `so_thuc` cho số có thể thiếu (None → null).
+pub fn so_tuy(x: Option<f64>) -> Value {
+    x.map_or(Value::Null, so_thuc)
+}
+
+/// Số thực không hữu hạn mà `s` đánh dấu (xem `so_thuc`).
+pub fn thuc_dau(s: &str) -> Option<f64> {
+    match s.strip_prefix(DAU_THUC)? {
+        "inf" => Some(f64::INFINITY),
+        "-inf" => Some(f64::NEG_INFINITY),
+        "nan" => Some(f64::NAN),
+        _ => None,
+    }
+}
+
+/// Giá trị số (int / float, kể cả inf / nan của `so_thuc`) của `v` dưới dạng f64; khác → None.
+pub fn thuc(v: &Value) -> Option<f64> {
+    match v {
+        Value::Number(n) => n.as_f64(),
+        Value::String(s) => thuc_dau(s),
+        _ => None,
+    }
+}
+
+/// `sum(xs)` của Python ≥ 3.12 cho dãy float khác rỗng (bắt đầu từ int 0): cộng bù sai số
+/// Neumaier như `builtin_sum_impl` — phần bù chỉ cộng vào cuối khi khác 0 và hữu hạn. Dãy
+/// rỗng → 0.0 (Python trả int 0: nơi gọi tự xử lý).
+pub fn sum_thuc(xs: impl IntoIterator<Item = f64>) -> f64 {
+    let mut it = xs.into_iter();
+    let Some(dau) = it.next() else { return 0.0 };
+    let (mut f, mut c) = (0.0 + dau, 0.0_f64); // int 0 + float: -0.0 thành 0.0
+    for x in it {
+        let t = f + x;
+        c += if f.abs() >= x.abs() { (f - t) + x } else { (x - t) + f };
+        f = t;
+    }
+    if c != 0.0 && c.is_finite() {
+        f += c;
+    }
+    f
 }
 
 /// `json.dumps(v, ensure_ascii=False)` (dấu phân cách mặc định ", " và ": ").
@@ -634,7 +692,11 @@ fn json_ghi(ra: &mut String, v: &Value, sap: bool) {
         Value::Null => ra.push_str("null"),
         Value::Bool(b) => ra.push_str(if *b { "true" } else { "false" }),
         Value::Number(n) => ra.push_str(&so_json(n)),
-        Value::String(s) => json_chuoi(ra, s),
+        Value::String(s) => match thuc_dau(s) {
+            Some(x) if x.is_nan() => ra.push_str("NaN"),
+            Some(x) => ra.push_str(if x > 0.0 { "Infinity" } else { "-Infinity" }),
+            None => json_chuoi(ra, s),
+        },
         Value::Array(a) => {
             ra.push('[');
             for (i, x) in a.iter().enumerate() {

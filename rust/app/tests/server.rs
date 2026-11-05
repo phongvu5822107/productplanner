@@ -557,3 +557,29 @@ fn phuong_thuc_khac_tra_501_va_post_ngoai_api_404() {
     assert_eq!(post(h.addr, "meta?x=1", &json!({}), &[]).json(), json!({"error": "Không có endpoint 'meta?x=1'"}));
     server::stop(&h);
 }
+
+/// `stop` ngay lúc `run` vừa khởi động không treo: trước đây lệnh tắt gửi bằng
+/// `watch::Sender::send` bị bỏ khi `run` chưa kịp subscribe → `run` chạy mãi, `stop` chờ mãi.
+#[test]
+fn stop_ngay_luc_run_khoi_dong_khong_treo() {
+    // Nhiều luồng cùng lúc để có tải (lần treo gặp khi cả bộ test chạy song song).
+    let (tx, rx) = std::sync::mpsc::channel();
+    for _ in 0..8 {
+        let tx = tx.clone();
+        thread::spawn(move || {
+            for _ in 0..40 {
+                let t = tempfile::tempdir().unwrap();
+                let h = Arc::new(server::build(0, Paths::tai(t.path(), Some(t.path().to_path_buf()), None),
+                                               Arc::new(HeThongThat), false).unwrap());
+                let h2 = h.clone();
+                let chay = thread::spawn(move || server::run(&h2));
+                server::stop(&h);
+                chay.join().unwrap();
+            }
+            let _ = tx.send(());
+        });
+    }
+    for _ in 0..8 {
+        rx.recv_timeout(Duration::from_secs(120)).expect("server::stop treo khi run vừa khởi động");
+    }
+}

@@ -187,6 +187,27 @@ fn dich_vung(rng: &str, delta: i64) -> String {
     RE.replace_all(rng, |m: &regex::Captures| (m[0].parse::<i64>().unwrap() + delta).to_string()).into_owned()
 }
 
+/// `str(MultiCellRange(s))` của openpyxl (cách nó ghi `sqref`): các vùng bỏ trùng, sắp theo
+/// (min_col, min_row, max_col, max_row), mỗi vùng là `CellRange.coord` — bỏ `$`, ô đơn
+/// "AD9:AD9" thành "AD9". Có vùng không đọc được thì giữ nguyên chữ.
+fn sqref_chuan(s: &str) -> String {
+    let mut vung: Vec<(i64, i64, i64, i64)> = Vec::new();
+    for r in py::split(s) {
+        match so_dong_vung(r) {
+            Some(v) if !vung.contains(&v) => vung.push(v),
+            Some(_) => {}
+            None => return s.to_string(),
+        }
+    }
+    vung.sort();
+    let mut ra = Vec::new();
+    for (c0, r0, c1, r1) in vung {
+        let (Ok(a), Ok(b)) = (get_column_letter(c0), get_column_letter(c1)) else { return s.to_string() };
+        ra.push(if (c0, r0) == (c1, r1) { format!("{a}{r0}") } else { format!("{a}{r0}:{b}{r1}") });
+    }
+    ra.join(" ")
+}
+
 pub(crate) fn cot_chu(c: i64) -> String {
     get_column_letter(c).expect("cột hợp lệ")
 }
@@ -264,6 +285,7 @@ fn gia_tri(v: Option<&Value>, ep_chu: bool) -> Result<(GiaTri, bool), String> {
             let x = n.as_f64().unwrap_or(0.0);
             (GiaTri::So(x), !n.is_f64() || x.fract() == 0.0)
         }
+        Some(Value::String(s)) if crate::py::thuc_dau(s).is_some() => (GiaTri::So(crate::py::thuc_dau(s).unwrap_or(0.0)), false),
         Some(Value::String(s)) => {
             let s = check_string(s)?;
             if ep_chu && s.starts_with('=') { (GiaTri::Chu(s), false) } else { (GiaTri::tu_chu(&s), false) }
@@ -423,9 +445,9 @@ pub(crate) fn doc_trang(phan: &[(String, String)], sst: &[String]) -> Result<Tra
             }
             "conditionalFormatting" => {
                 let cf = doc_xml(raw.as_bytes()).map_err(|e| e.to_string())?;
-                let sqref = cf.get("sqref").unwrap_or("").to_string();
+                let sqref = sqref_chuan(cf.get("sqref").unwrap_or(""));
                 let luat: Vec<El> = cf.con.iter().filter(|e| e.ten == "cfRule").cloned().collect();
-                // openpyxl gom luật theo sqref khi đọc
+                // openpyxl gom luật theo sqref (MultiCellRange) khi đọc
                 match t.cf.iter_mut().find(|(s, _)| *s == sqref) {
                     Some((_, ds)) => ds.extend(luat),
                     None => t.cf.push((sqref, luat)),
@@ -628,6 +650,7 @@ fn doi_so_dong(t: &mut Trang, dau: i64, so_mau: i64, so_can: i64, vung_in: &mut 
             } else {
                 (rng.to_string(), 0)
             };
+            let dich = sqref_chuan(&dich); // ConditionalFormattingList.add(dich, …)
             for l in &luat {
                 let mut l2 = l.clone();
                 if dt != 0 {

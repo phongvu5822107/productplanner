@@ -1,7 +1,7 @@
 //! `py` cho đúng kết quả của Python (golden sinh bởi rust/parity/gen/tao_golden_py.py).
 //! Số thực so theo bit (`to_bits`), in mục sai đầu tiên.
 use productplanner::py;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 fn golden() -> Value {
     let p = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/py_golden.json");
@@ -213,4 +213,53 @@ fn json_dumps_nhu_python() {
     assert_eq!(py::json_dumps_dict_chu(&d),
                "{\"A\": \"x\\\\y\", \"Xuất xứ\": \"Trung \\\"Quốc\\\"\\n\\t\\u0001\u{7f}\u{2028}\"}");
     assert_eq!(py::json_dumps_dict_chu(&[]), "{}");
+}
+
+/// `sum()` của Python ≥ 3.12 (cộng bù sai số Neumaier); giá trị chờ lấy từ Python 3.13.
+#[test]
+fn sum_thuc_nhu_python() {
+    let inf = f64::INFINITY;
+    let ca: [(&[f64], f64); 10] = [
+        (&[0.1; 10], 1.0),
+        (&[0.1, 0.2, 0.3], 0.6),
+        (&[1e16, 1.0, -1e16], 1.0),
+        (&[1e308, 1e308, -1e308], inf),
+        (&[inf, 1.0], inf),
+        (&[1.0, 1e100, 1.0, -1e100], 2.0),
+        (&[59500.0, 119000.0, 178500.0, 2957000.0, 59500.0, 59500.0], 3433000.0),
+        (&[2.5, 0.7, 1e-17, 3.3, -1.1], 5.3999999999999995),
+        (&[-0.0], 0.0),
+        (&[-0.0, -0.0], 0.0),
+    ];
+    for (xs, mong) in ca {
+        let kq = py::sum_thuc(xs.iter().copied());
+        assert_eq!(kq.to_bits(), mong.to_bits(), "sum({xs:?}) = {kq:?}, Python {mong:?}");
+    }
+    assert!(py::sum_thuc([inf, -inf]).is_nan());
+    // Không bù: cộng thường ra 0.9999999999999999.
+    assert_ne!([0.1_f64; 10].iter().fold(0.0, |a, b| a + b), 1.0);
+}
+
+/// inf / nan đi trong `Value` bằng dấu của `so_thuc`; ghi ra như Python: json.dumps →
+/// `Infinity` / `-Infinity` / `NaN`, repr/str → `inf` / `-inf` / `nan`.
+#[test]
+fn so_thuc_khong_huu_han_nhu_python() {
+    let (inf, nan) = (f64::INFINITY, f64::NAN);
+    let v = json!([py::so_thuc(inf), py::so_thuc(-inf), py::so_thuc(nan), py::so_thuc(1.0)]);
+    assert_eq!(py::json_dumps(&v), "[Infinity, -Infinity, NaN, 1.0]");
+    assert_eq!(py::repr_json(&v), "[inf, -inf, nan, 1.0]");
+    assert_eq!(py::str_json(&py::so_thuc(-inf)), "-inf");
+    assert_eq!(py::json_dumps(&json!({"a": py::so_thuc(nan)})), "{\"a\": NaN}");
+    assert_eq!(py::thuc(&py::so_thuc(inf)), Some(inf));
+    assert_eq!(py::thuc(&py::so_thuc(-inf)), Some(-inf));
+    assert!(py::thuc(&py::so_thuc(nan)).is_some_and(f64::is_nan));
+    assert_eq!(py::thuc(&json!(2)), Some(2.0));
+    assert_eq!(py::thuc(&json!("inf")), None);
+    assert_eq!(py::so_thuc(1.5), json!(1.5));
+    assert_eq!(py::so_tuy(None), Value::Null);
+    // Chuỗi thường (kể cả có U+FDD0 mà không đúng dấu) giữ là chuỗi.
+    for s in ["inf", "Infinity", "\u{FDD0}", "\u{FDD0}infx", "x\u{FDD0}inf"] {
+        assert_eq!(py::thuc_dau(s), None, "{s:?}");
+        assert_eq!(py::json_dumps(&json!(s)), format!("\"{s}\""));
+    }
 }

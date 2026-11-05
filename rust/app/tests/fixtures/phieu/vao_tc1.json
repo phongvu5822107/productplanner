@@ -1,0 +1,42 @@
+{
+ "phieu": [
+  {
+   "khoa": "sku:1",
+   "stt": 1,
+   "ma_nhap": "TGM1N-25M/2P 25A",
+   "stt_nhap": [
+    1
+   ],
+   "plan": 1.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 1,
+   "model": "TGM1N-25M/2P 25A",
+   "hang": "Tengen",
+   "ton": 3.0,
+   "dang_ve": 50.0,
+   "giu": 5.0,
+   "kha_dung": 48.0,
+   "ban": [
+    null,
+    3.0,
+    null
+   ],
+   "bq3": 3,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 1,
+   "ly_do": "=> dự phòng"
+  }
+ ],
+ "ma_moi": [],
+ "ngay": "2026-11-05",
+ "thang_plan": 12,
+ "thang_ban": [
+  10,
+  9,
+  8
+ ],
+ "nguoi_de_nghi": "Nguyễn Văn A"
+}

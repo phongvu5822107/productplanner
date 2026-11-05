@@ -242,7 +242,10 @@ pub fn build(conn: &Connection, paths: &Paths, he: &dyn HeThong, req: &XuatYeuCa
                 match gt {
                     // Định dạng số CHỈ đặt khi ô thật sự là số.
                     Value::Number(n) => wb.dat(ws, r, cc, GiaTri::So(n.as_f64().unwrap_or_default()), &so),
-                    Value::String(s) => wb.dat(ws, r, cc, GiaTri::tu_chu(&s), &thuong),
+                    Value::String(s) => match py::thuc_dau(&s) {
+                        Some(f) => wb.dat(ws, r, cc, GiaTri::So(f), &so),
+                        None => wb.dat(ws, r, cc, GiaTri::tu_chu(&s), &thuong),
+                    },
                     Value::Bool(b) => wb.dat(ws, r, cc, GiaTri::Bool(b), &thuong),
                     _ => wb.dat(ws, r, cc, GiaTri::Trong, &thuong),
                 }

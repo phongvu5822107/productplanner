@@ -148,8 +148,9 @@ pub fn build(port: u16, paths: Paths, he: Arc<dyn HeThong>, mac_dinh: bool) -> R
 
 /// Chặn tới khi `stop` được gọi từ luồng khác.
 pub fn run(h: &ServerHandle) {
-    let Some(l) = h.listener.lock().unwrap_or_else(|e| e.into_inner()).take() else { return };
+    // Báo "đang chạy" TRƯỚC khi lấy listener: stop thấy listener đã bị lấy thì luôn chờ run xong.
     h.dang_chay.store(true, Ordering::SeqCst);
+    let Some(l) = h.listener.lock().unwrap_or_else(|e| e.into_inner()).take() else { return };
     let chung = Arc::new(ChungServer { app: h.app.clone(), port: h.addr.port() });
     let mut rx = h.tat.subscribe();
     let rt = tokio::runtime::Builder::new_multi_thread().enable_all().build().expect("tokio runtime");
@@ -171,7 +172,9 @@ pub fn run(h: &ServerHandle) {
 /// Dừng nhận request mới, CHỜ request đang dở xong (lần ghi setting cuối lúc cửa sổ đóng
 /// không bị cắt ngang), rồi đóng DB. Kết nối keep-alive rảnh không làm treo.
 pub fn stop(h: &ServerHandle) {
-    let _ = h.tat.send(true);
+    // send_replace: lưu giá trị cả khi `run` chưa kịp subscribe (send thì bỏ qua khi chưa có
+    // receiver → run không bao giờ thấy lệnh tắt, stop chờ mãi).
+    h.tat.send_replace(true);
     let chua_chay = h.listener.lock().unwrap_or_else(|e| e.into_inner()).take().is_some();
     if !chua_chay && h.dang_chay.load(Ordering::SeqCst) {
         let (m, cv) = &h.xong;

@@ -20,7 +20,7 @@ pub struct Dong {
 
 impl Dong {
     pub fn json(&self) -> Value {
-        json!({"stt": self.stt, "ma": self.ma, "sl": self.sl})
+        json!({"stt": self.stt, "ma": self.ma, "sl": crate::py::so_thuc(self.sl)})
     }
 }
 
@@ -32,7 +32,7 @@ fn la_so_dung_rieng(s: &str) -> bool {
 }
 
 /// `_sl`: số lượng đứng riêng (1475 · 1,478 · 1.478 · 12.5), > 0.
-fn sl(text: &str) -> Option<f64> {
+pub(crate) fn sl(text: &str) -> Option<f64> {
     let s = py::strip(text);
     if la_so_dung_rieng(s) { so_luong_chu(s) } else { None }
 }
@@ -168,7 +168,7 @@ impl So {
     fn json(self) -> Value {
         match self {
             So::I(i) => json!(i),
-            So::F(x) => json!(x),
+            So::F(x) => crate::py::so_thuc(x),
         }
     }
 }
@@ -177,6 +177,7 @@ impl So {
 fn so_cua(v: &Value) -> So {
     match v {
         Value::Number(n) => n.as_i64().map(So::I).unwrap_or_else(|| So::F(n.as_f64().unwrap_or(0.0))),
+        Value::String(s) => crate::py::thuc_dau(s).map_or(So::I(0), So::F),
         _ => So::I(0),
     }
 }
@@ -257,12 +258,25 @@ pub fn review(conn: &Connection, dong: &[Dong], ngay: NaiveDate, thang_plan: i64
             }
             Some(p) => {
                 let ban: Vec<Value> = thang.iter().map(|m| p.get(&format!("so_m{m:02}")).cloned().unwrap_or(Value::Null)).collect();
-                let co: Vec<So> = ban.iter().filter(|v| v.is_number()).map(so_cua).collect();
+                let co: Vec<So> = ban.iter().filter(|v| crate::py::thuc(v).is_some()).map(so_cua).collect();
                 let bq3 = if co.is_empty() {
                     0
                 } else {
-                    let tong = co.iter().fold(So::I(0), |a, b| a.cong(*b));
-                    (tong.f() / co.len() as f64).ceil() as i64
+                    // sum() của Python: toàn int → cộng int; toàn float (cột REAL) → cộng bù sai số.
+                    let tong = if co.iter().all(|x| matches!(x, So::F(_))) {
+                        So::F(crate::py::sum_thuc(co.iter().map(|x| x.f())))
+                    } else {
+                        co.iter().fold(So::I(0), |a, b| a.cong(*b))
+                    };
+                    // math.ceil: inf → OverflowError, nan → ValueError.
+                    let tb = tong.f() / co.len() as f64;
+                    if tb.is_nan() {
+                        return Err(PyLoi::value("cannot convert float NaN to integer"));
+                    }
+                    if tb.is_infinite() {
+                        return Err(PyLoi::new("OverflowError", "cannot convert float infinity to integer"));
+                    }
+                    tb.ceil() as i64
                 };
                 let (ton, ve, giu) = (so_cua(&p["stock_total"]), so_cua(&p["incoming_qty"]), so_cua(&p["reserved_qty"]));
                 let kd = ton.cong(ve).tru(giu);

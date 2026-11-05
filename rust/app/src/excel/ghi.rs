@@ -143,6 +143,8 @@ pub fn xml_o(ra: &mut String, r: u32, c: u32, s: Option<usize>, gia_tri: &GiaTri
             ra.push_str(&format!("{mo}<is><t{giu}>{}</t></is></c>", esc(v)));
         }
         GiaTri::CongThuc(f) => ra.push_str(&format!("{mo}<f>{}</f><v></v></c>", esc(&f[1..]))),
+        // `safe_string` của openpyxl: nan / inf ghi chữ rỗng.
+        GiaTri::So(x) if !x.is_finite() => ra.push_str(&format!("{mo}<v></v></c>")),
         GiaTri::So(x) => ra.push_str(&format!("{mo}<v>{}</v></c>", py::fmt_g16(*x))),
         GiaTri::Bool(b) => ra.push_str(&format!("{mo}<v>{}</v></c>", if *b { 1 } else { 0 })),
         GiaTri::Loi(e) => ra.push_str(&format!("{mo}<v>{}</v></c>", esc(e))),

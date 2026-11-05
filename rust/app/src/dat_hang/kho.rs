@@ -95,6 +95,18 @@ fn ts(v: Option<&Value>) -> Result<SqlValue, PyLoi> {
     tham_so_sql(v.unwrap_or(&Value::Null), 1).map_err(|e| PyLoi::tu_chuoi(&e))
 }
 
+/// `sl_dat` của một dòng: đã qua `int(sl)` của `_ap_sua` (api) nên float nguyên còn lại là
+/// int ngoài khoảng i64 của Python — sqlite3 không ghi được (OverflowError, cả lần xuất bị bỏ).
+fn ts_sl_dat(v: Option<&Value>) -> Result<SqlValue, PyLoi> {
+    if let Some(Value::Number(n)) = v
+        && n.is_f64()
+        && n.as_f64().is_some_and(|f| f.fract() == 0.0 && !(i64::MIN as f64..-(i64::MIN as f64)).contains(&f))
+    {
+        return Err(PyLoi::new("OverflowError", "Python int too large to convert to SQLite INTEGER"));
+    }
+    ts(v)
+}
+
 /// Ghi một lần xuất + mọi dòng của nó (một giao dịch). Trả id lần.
 pub fn luu_lan(conn: &Connection, meta: &Map<String, Value>, dong: &[Map<String, Value>]) -> Result<i64, PyLoi> {
     let sq = |e: rusqlite::Error| PyLoi::tu_chuoi(&db::loi_sqlite(e));
@@ -122,7 +134,7 @@ pub fn luu_lan(conn: &Connection, meta: &Map<String, Value>, dong: &[Map<String,
             r.push(ts(ban.get(i))?);
         }
         r.push(ts(d.get("den"))?);
-        r.push(ts(d.get("sl_dat"))?);
+        r.push(ts_sl_dat(d.get("sl_dat"))?);
         r.push(SqlValue::Integer(i64::from(d.get("trong_phieu").is_some_and(la_truthy))));
         r.push(ts(d.get("ly_do"))?);
         cac_dong.push(r);
