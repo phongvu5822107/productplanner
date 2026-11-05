@@ -171,3 +171,46 @@ fn golden_float_str() {
         }
     }
 }
+
+#[test]
+fn golden_isprintable_repr() {
+    let g = golden();
+    kiem_bang(&g, "isprintable", py::isprintable);
+    for x in g["repr"].as_array().unwrap() {
+        assert_eq!(py::repr_str(s(&x[0])), s(&x[1]), "repr({:?})", s(&x[0]));
+    }
+}
+
+#[test]
+fn golden_splitlines() {
+    let g = golden();
+    for x in g["splitlines"].as_array().unwrap() {
+        let mong: Vec<&str> = x[1].as_array().unwrap().iter().map(s).collect();
+        assert_eq!(py::splitlines(s(&x[0])), mong, "splitlines({:?})", s(&x[0]));
+    }
+}
+
+#[test]
+fn path_str_nhu_pathlib() {
+    // str(Path(x)) — POSIX (bản Linux của test) và Windows.
+    for (vao, ra) in [("", "."), (".", "."), ("a/./b//c/", "a/b/c"), ("./a", "a"), ("/../a", "/../a"),
+                      ("//a/b", "//a/b"), ("///a", "/a"), ("/tmp/x y/Bảng.xlsx", "/tmp/x y/Bảng.xlsx")] {
+        assert_eq!(py::path_str_posix(vao), ra, "PurePosixPath({vao:?})");
+    }
+    for (vao, ra) in [("C:/Users//x/./a.xlsx", "C:\\Users\\x\\a.xlsx"), ("C:\\a\\", "C:\\a"), ("c:a/b", "c:a\\b"),
+                      ("\\\\server\\share\\x", "\\\\server\\share\\x"), ("//server/share", "\\\\server\\share\\"),
+                      ("\\a", "\\a"), ("", "."), ("a/../b", "a\\..\\b"), ("D:", "D:"), ("D:\\", "D:\\"),
+                      ("//?/C:/x", "\\\\?\\C:\\x"), ("\\\\.\\dev", "\\\\.\\dev"), ("a:b/c:d", "a:b\\c:d")] {
+        assert_eq!(py::path_str_windows(vao), ra, "PureWindowsPath({vao:?})");
+    }
+}
+
+#[test]
+fn json_dumps_nhu_python() {
+    // json.dumps(d, ensure_ascii=False, sort_keys=True) cho dict chuỗi → chuỗi.
+    let d = vec![("Xuất xứ".to_string(), "Trung \"Quốc\"\n\t\u{1}\u{7f}\u{2028}".to_string()),
+                 ("A".to_string(), "x\\y".to_string())];
+    assert_eq!(py::json_dumps_dict_chu(&d),
+               "{\"A\": \"x\\\\y\", \"Xuất xứ\": \"Trung \\\"Quốc\\\"\\n\\t\\u0001\u{7f}\u{2028}\"}");
+    assert_eq!(py::json_dumps_dict_chu(&[]), "{}");
+}

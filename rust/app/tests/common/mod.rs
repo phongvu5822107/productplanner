@@ -2,6 +2,7 @@
 #![allow(dead_code)]
 
 pub mod he_thong_gia;
+pub mod mau_excel;
 
 #[allow(unused_imports)]
 pub use he_thong_gia::{ChayOptGhi, HeThongGia, LanGoi};

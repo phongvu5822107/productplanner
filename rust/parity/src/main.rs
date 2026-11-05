@@ -3,7 +3,7 @@
 //! không khác.
 use std::process::ExitCode;
 
-use pp_parity::{so_json, so_xlsx};
+use pp_parity::{so_db, so_json, so_xlsx};
 
 fn doc_json(p: &str) -> Result<serde_json::Value, String> {
     let chu = std::fs::read_to_string(p).map_err(|e| format!("{p}: {e}"))?;
@@ -32,8 +32,10 @@ fn main() -> ExitCode {
             }
         },
         ["so-xlsx", a, b] => in_ket_qua(&so_xlsx::so_xlsx(std::path::Path::new(a), std::path::Path::new(b))),
+        ["so-db", a, b] => in_ket_qua(&so_db::so_db(std::path::Path::new(a), std::path::Path::new(b))),
         _ => {
-            eprintln!("cách dùng: parity so-json <py.json> <rs.json> [đường dẫn miễn so…] | so-xlsx <py.xlsx> <rs.xlsx>");
+            eprintln!("cách dùng: parity so-json <py.json> <rs.json> [đường dẫn miễn so…] | so-xlsx <py.xlsx> <rs.xlsx> \
+                       | so-db <py.db> <rs.db>");
             ExitCode::from(2)
         }
     }

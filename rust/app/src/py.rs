@@ -264,6 +264,161 @@ pub fn float_str(s: &str) -> Option<f64> {
     lo.parse::<f64>().ok()
 }
 
+/// `c.isprintable()` — sai với Cc, Cf, Cs, Co, Cn, Zl, Zp và Zs trừ dấu cách.
+pub fn isprintable(c: char) -> bool {
+    tra_dai(bang::ISPRINTABLE, c)
+}
+
+/// `repr(chuỗi)` của Python: nháy đơn, trừ khi có ' mà không có " thì nháy kép;
+/// `\\`, `\t`, `\n`, `\r`; ký tự không in được → `\xNN` / `\uNNNN` / `\UNNNNNNNN`.
+pub fn repr_str(s: &str) -> String {
+    let nhay = if s.contains('\'') && !s.contains('"') { '"' } else { '\'' };
+    let mut ra = String::with_capacity(s.len() + 2);
+    ra.push(nhay);
+    for c in s.chars() {
+        match c {
+            '\\' => ra.push_str("\\\\"),
+            '\t' => ra.push_str("\\t"),
+            '\n' => ra.push_str("\\n"),
+            '\r' => ra.push_str("\\r"),
+            c if c == nhay => {
+                ra.push('\\');
+                ra.push(c);
+            }
+            c if (c as u32) < 0x20 || c as u32 == 0x7f => ra.push_str(&format!("\\x{:02x}", c as u32)),
+            c if (c as u32) < 0x7f || isprintable(c) => ra.push(c),
+            c if (c as u32) <= 0xff => ra.push_str(&format!("\\x{:02x}", c as u32)),
+            c if (c as u32) <= 0xffff => ra.push_str(&format!("\\u{:04x}", c as u32)),
+            c => ra.push_str(&format!("\\U{:08x}", c as u32)),
+        }
+    }
+    ra.push(nhay);
+    ra
+}
+
+/// `s.splitlines()` — ngắt ở \n, \r, \r\n, \v, \f, \x1c–\x1e, \x85, U+2028, U+2029.
+pub fn splitlines(s: &str) -> Vec<&str> {
+    let mut ra = Vec::new();
+    let mut dau = 0;
+    let mut it = s.char_indices().peekable();
+    while let Some((i, c)) = it.next() {
+        if matches!(c, '\n' | '\r' | '\x0b' | '\x0c' | '\x1c' | '\x1d' | '\x1e' | '\u{85}' | '\u{2028}' | '\u{2029}') {
+            ra.push(&s[dau..i]);
+            dau = i + c.len_utf8();
+            if c == '\r' && it.peek().is_some_and(|&(_, n)| n == '\n') {
+                it.next();
+                dau += 1;
+            }
+        }
+    }
+    if dau < s.len() {
+        ra.push(&s[dau..]);
+    }
+    ra
+}
+
+/// `str(PurePosixPath(p))`: bỏ "." và "/" thừa (giữ đúng hai "/" đầu), "" → ".".
+pub fn path_str_posix(p: &str) -> String {
+    let goc = if p.starts_with("//") && !p.starts_with("///") {
+        "//"
+    } else if p.starts_with('/') {
+        "/"
+    } else {
+        ""
+    };
+    let phan: Vec<&str> = p.split('/').filter(|x| !x.is_empty() && *x != ".").collect();
+    let ra = format!("{goc}{}", phan.join("/"));
+    if ra.is_empty() { ".".into() } else { ra }
+}
+
+/// `ntpath.splitroot` (p đã đổi "/" thành "\\").
+fn nt_splitroot(p: &str) -> (&str, &str, &str) {
+    let b = p.as_bytes();
+    if b.first() == Some(&b'\\') {
+        if b.get(1) == Some(&b'\\') {
+            let start = if p.len() >= 8 && p.is_char_boundary(8) && p[..8].eq_ignore_ascii_case("\\\\?\\UNC\\") { 8 } else { 2 };
+            let Some(i) = p[start..].find('\\').map(|x| x + start) else { return (p, "", "") };
+            let Some(j) = p[i + 1..].find('\\').map(|x| x + i + 1) else { return (p, "", "") };
+            return (&p[..j], &p[j..j + 1], &p[j + 1..]);
+        }
+        return ("", &p[..1], &p[1..]);
+    }
+    if b.get(1) == Some(&b':') && p.is_char_boundary(2) {
+        if b.get(2) == Some(&b'\\') {
+            return (&p[..2], &p[2..3], &p[3..]);
+        }
+        return (&p[..2], "", &p[2..]);
+    }
+    ("", "", p)
+}
+
+/// `str(PureWindowsPath(p))` (pathlib 3.13): "/" → "\\", tách ổ/gốc như ntpath.splitroot,
+/// bỏ phần rỗng và "."; ổ UNC "\\\\máy\\chia_sẻ" luôn có gốc "\\".
+pub fn path_str_windows(p: &str) -> String {
+    let p = p.replace('/', "\\");
+    let (drv, root, rel) = nt_splitroot(&p);
+    let mut root = root.to_string();
+    if root.is_empty() && drv.starts_with('\\') && !drv.ends_with('\\') {
+        let n = drv.split('\\').count();
+        let thu3 = drv.split('\\').nth(2).unwrap_or("");
+        if (n == 4 && thu3 != "?" && thu3 != "." && !thu3.is_empty()) || n == 6 {
+            root = "\\".into();
+        }
+    }
+    let phan: Vec<&str> = rel.split('\\').filter(|x| !x.is_empty() && *x != ".").collect();
+    if !drv.is_empty() || !root.is_empty() {
+        return format!("{drv}{root}{}", phan.join("\\"));
+    }
+    let mut phan = phan;
+    if phan.first().is_some_and(|x| !nt_splitroot(x).0.is_empty()) {
+        phan.insert(0, ".");
+    }
+    let ra = phan.join("\\");
+    if ra.is_empty() { ".".into() } else { ra }
+}
+
+/// `str(Path(p))` trên máy đang chạy.
+pub fn path_str(p: &str) -> String {
+    if cfg!(windows) { path_str_windows(p) } else { path_str_posix(p) }
+}
+
+/// Chuỗi JSON kiểu `json.dumps(…, ensure_ascii=False)`: chỉ thoát `"`, `\\`, \b \f \n \r \t
+/// và ký tự điều khiển < 0x20 (`\u00XX`, hex thường).
+pub fn json_chuoi(ra: &mut String, s: &str) {
+    ra.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => ra.push_str("\\\""),
+            '\\' => ra.push_str("\\\\"),
+            '\n' => ra.push_str("\\n"),
+            '\r' => ra.push_str("\\r"),
+            '\t' => ra.push_str("\\t"),
+            '\x08' => ra.push_str("\\b"),
+            '\x0c' => ra.push_str("\\f"),
+            c if (c as u32) < 0x20 => ra.push_str(&format!("\\u{:04x}", c as u32)),
+            c => ra.push(c),
+        }
+    }
+    ra.push('"');
+}
+
+/// `json.dumps(d, ensure_ascii=False, sort_keys=True)` cho dict chuỗi → chuỗi.
+pub fn json_dumps_dict_chu(d: &[(String, String)]) -> String {
+    let mut cap: Vec<&(String, String)> = d.iter().collect();
+    cap.sort_by(|a, b| a.0.cmp(&b.0));
+    let mut ra = String::from("{");
+    for (i, (k, v)) in cap.into_iter().enumerate() {
+        if i > 0 {
+            ra.push_str(", ");
+        }
+        json_chuoi(&mut ra, k);
+        ra.push_str(": ");
+        json_chuoi(&mut ra, v);
+    }
+    ra.push('}');
+    ra
+}
+
 /// `s.split()` — tách theo dãy khoảng trắng kiểu Python, bỏ phần rỗng.
 pub fn split(s: &str) -> Vec<&str> {
     s.split(isspace).filter(|p| !p.is_empty()).collect()

@@ -1,7 +1,7 @@
 """Sinh rust/app/src/py/bang.rs: bảng ký tự lấy thẳng từ Python đang chạy.
 
 Bản Rust phải cho cùng kết quả str.lower/upper/casefold/isalnum/isalpha/isspace/
-isdigit/isdecimal (+ unicodedata.decimal) và unicodedata.category == "Mn" như Python (Unicode của Python, không
+isdigit/isdecimal/isprintable (+ unicodedata.decimal) và unicodedata.category == "Mn" như Python (Unicode của Python, không
 phải của Rust). Final sigma của str.lower cần hai thuộc tính "cased" và
 "case-ignorable" — Python không phơi chúng ra, nên dò qua chính str.lower:
   "aΣX".lower()[1] == "σ"   ⇔ X không bỏ-qua-được và có hoa/thường
@@ -71,7 +71,7 @@ def main():
         f.write("// @generated bởi rust/parity/gen/tao_bang_py.py — KHÔNG sửa tay.\n")
         f.write(f"// Unicode {unicodedata.unidata_version} (Python {sys.version.split()[0]}).\n\n")
         for ten, ham in (("ISALNUM", str.isalnum), ("ISALPHA", str.isalpha), ("ISSPACE", str.isspace),
-                         ("ISDIGIT", str.isdigit),
+                         ("ISDIGIT", str.isdigit), ("ISPRINTABLE", str.isprintable),
                          ("MN", lambda x: unicodedata.category(x) == "Mn")):
             ghi_dai(f, ten, dai(ham))
         ghi_dai(f, "DECIMAL", thap_phan)

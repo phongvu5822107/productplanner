@@ -123,3 +123,32 @@ impl std::fmt::Display for ExcelLoi {
 }
 
 impl std::error::Error for ExcelLoi {}
+
+impl ExcelLoi {
+    /// `f"{type(exc).__name__}: {exc}"` của ngoại lệ openpyxl / zipfile tương ứng — clone
+    /// ghi nguyên câu này vào sync_runs.error. Lỗi XML không khớp được chữ của
+    /// ElementTree → "ParseError: …".
+    pub fn loi_python(&self) -> String {
+        match self {
+            ExcelLoi::KhongMo(s) => s.clone(),
+            ExcelLoi::HongFile(s) => {
+                let kieu = if s == "File is not a zip file" {
+                    "BadZipFile"
+                } else if s.starts_with("openpyxl does not support") {
+                    "InvalidFileException"
+                } else if s.starts_with("\"There is no item named") || (s.len() > 1 && s.starts_with('\'') && s.ends_with('\'')) {
+                    "KeyError"
+                } else if s == "File contains no valid workbook part" {
+                    "OSError"
+                } else if s == "list index out of range" {
+                    "IndexError"
+                } else if s.starts_with("XML") {
+                    "ParseError"
+                } else {
+                    "ValueError"
+                };
+                format!("{kieu}: {s}")
+            }
+        }
+    }
+}

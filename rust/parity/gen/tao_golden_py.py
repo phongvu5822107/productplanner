@@ -126,6 +126,15 @@ CHUOI_SO = ["1", "1.5", " 1.5 ", "1_000", "1__0", "_1", "1_", "1_.5", "1._5", "1
             "9007199254740993", "1e-7", "-0.0", "+nan", "iNfInItY", "1e0001", "1E+", "1e-"]
 
 
+# repr(chuỗi): chọn dấu nháy, \\, \n…, \xNN / \uNNNN / \UNNNNNNNN cho ký tự không in được.
+CHUOI_REPR = ["", "abc", "a'b", 'a"b', "a'b\"c", "C:\\Users\\x y\\Bảng giá.xlsx", "\n\r\t\x00\x1f\x7f",
+              "\x85\xa0\xad", "\u2028\u2029\u200b\ufeff", "Ổn định ΣΑΣ 日本", "\U0001F600\U000E0001",
+              "\ud7ff\ue000\uffff", "\U0010FFFF", " ", "\u3000", "'", '"', "\\"]
+# str.splitlines(): \n \r \r\n \v \f \x1c-\x1e \x85 \u2028 \u2029.
+CHUOI_DONG = ["", "a", "a\n", "a\nb", "a\r\nb\rc", "\n\n", "a\x0bb\x0cc", "a\x1cb\x1dc\x1ed",
+              "a\x85b\u2028c\u2029d", "a\r", "\r\n", "x\n\ny\n", "a\x1fb"]
+
+
 def float_hoac_none(x):
     try:
         return bits(float(x))
@@ -157,6 +166,9 @@ def main():
         "decimal": [[c, unicodedata.decimal(chr(c))] for c in range(0x110000)
                     if not (0xD800 <= c <= 0xDFFF) and chr(c).isdecimal()],
         "float_str": [[x, float_hoac_none(x)] for x in CHUOI_SO],
+        "isprintable": bang(str.isprintable),
+        "repr": [[x, repr(x)] for x in CHUOI_REPR],
+        "splitlines": [[x, x.splitlines()] for x in CHUOI_DONG],
         "split_strip": [{"s": s, "split": s.split(), "strip": s.strip()} for s in KHOANG_TRANG],
         "ratio": [[a, b, bits(difflib.SequenceMatcher(None, a, b).ratio())] for a, b in cap_ratio()],
         "unicode": unicodedata.unidata_version,

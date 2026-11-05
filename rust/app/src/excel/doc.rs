@@ -434,7 +434,7 @@ impl Workbook {
             }));
         }
         let f = File::open(path).map_err(|e| ExcelLoi::KhongMo(e.to_string()))?;
-        let mut zip = ZipArchive::new(f).map_err(|e| ExcelLoi::HongFile(format!("File is not a zip file ({e})")))?;
+        let mut zip = ZipArchive::new(f).map_err(|_| ExcelLoi::HongFile("File is not a zip file".into()))?;
         let ten_file: HashSet<String> = zip.file_names().filter_map(|t| t.ok().map(|t| t.into_owned())).collect();
 
         // read_manifest

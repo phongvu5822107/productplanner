@@ -26,7 +26,7 @@ gốc repo), `build.bat thu` (chạy ví dụ cửa sổ + khay).
 | `ProductPlanner.pyw` | `ProductPlanner.exe` |
 | `chay.py` | `ProductPlanner.exe --debug` |
 | `python -m app.server` | `ProductPlanner.exe server` |
-| `scripts/clone_daily.py` | `ProductPlanner.exe clone` |
+| `scripts/clone_daily.py` | `ProductPlanner.exe clone` (`--force`: clone lại dù file không đổi) |
 | `scripts/lam_sach_mau_dat_hang.py` | `ProductPlanner.exe lam-sach-mau <tc.xlsx> <tk.xlsx>` |
 | `scripts/thu_claude_bom.py` | `ProductPlanner.exe thu-claude-bom [--nhanh]` |
 | `python -m app.bom.mcp_tra` | `ProductPlanner.exe mcp-tra` |
@@ -81,6 +81,28 @@ cd ..
 ```
 
 Kỳ vọng: `Tổng: 0 khác` (mọi sheet, mọi ô: cùng kiểu int/float/ngày/chữ như openpyxl).
+
+### S1b — clone trên DB + Master thật (Task 8)
+
+Tắt bản Python trước (để `productplanner.db-wal` không còn dở), rồi ở gốc repo:
+
+```powershell
+$s = "$env:TEMP\s1b"; Remove-Item -Recurse -Force $s -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force "$s\A", "$s\B" | Out-Null
+Copy-Item data\productplanner.db* "$s\A\"; Copy-Item data\productplanner.db* "$s\B\"
+Copy-Item "..\Product Master Database.xlsx" "$s\m.xlsx"
+python rust\parity\gen\clone_py.py "$s\m.xlsx" "$s\A\productplanner.db" --force
+cd rust
+cargo run --release -q -p productplanner -- --data "$s\B" clone --nguon "$s\m.xlsx" --force
+cargo run --release -q -p pp-parity -- so-db "$s\A\productplanner.db" "$s\B\productplanner.db"
+cargo run --release -q -p productplanner -- --data "$s\A" clone --nguon "$s\m.xlsx" --force
+cd ..
+python -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); r=c.execute('SELECT MAX(run_id) FROM sync_runs').fetchone()[0]; print(c.execute('SELECT status,rows_new,rows_changed,rows_gone,rows_returned,cells_changed,stock_changed FROM sync_runs WHERE run_id=?',(r,)).fetchone(), c.execute('SELECT COUNT(*) FROM changes WHERE run_id=?',(r,)).fetchone()[0], c.execute('SELECT COUNT(*) FROM stock_changes WHERE run_id=?',(r,)).fetchone()[0])" "$s\A\productplanner.db"
+```
+
+Kỳ vọng: `so-db` in `Tổng: 0 khác` (Python và Rust clone cùng file ra cùng dữ liệu, cùng
+nhật ký thay đổi); dòng cuối in `('OK', 0, 0, 0, 0, 0, 0) 0 0` — bản Rust clone lại
+đúng file mà bản Python vừa clone thì không sinh "sửa" giả nào (spec A2).
 
 ### S3 — cửa sổ + khay trên Windows (Task 5)
 

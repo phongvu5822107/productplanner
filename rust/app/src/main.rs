@@ -35,6 +35,9 @@ enum Lenh {
         /// Clone lại dù file Excel không đổi
         #[arg(long)]
         force: bool,
+        /// (phát triển) File Excel nguồn thay cho đường dẫn đã lưu trong cài đặt
+        #[arg(long, value_name = "FILE")]
+        nguon: Option<PathBuf>,
     },
     /// Máy chủ MCP chỉ đọc cho Claude — thay `python -m app.bom.mcp_tra`
     #[command(name = "mcp-tra")]
@@ -119,7 +122,7 @@ fn mo_paths(cli: &Cli) -> Result<Paths, ExitCode> {
 fn main() -> ExitCode {
     let cli = Cli::parse();
     let _ = (cli.debug, cli.port);
-    if matches!(cli.lenh, None | Some(Lenh::Server) | Some(Lenh::Clone { .. })) {
+    if matches!(cli.lenh, None | Some(Lenh::Server)) {
         if let Err(ma) = mo_paths(&cli) {
             return ma;
         }
@@ -127,7 +130,14 @@ fn main() -> ExitCode {
     match cli.lenh {
         None => chua_lam(if cfg!(windows) { "desktop" } else { "server" }),
         Some(Lenh::Server) => chua_lam("server"),
-        Some(Lenh::Clone { .. }) => chua_lam("clone"),
+        Some(Lenh::Clone { force, ref nguon }) => match mo_paths(&cli) {
+            Ok(p) => {
+                let ma = productplanner::clone_daily::chay_theo_lich(&p, &productplanner::he_thong::HeThongThat,
+                                                                     nguon.as_deref(), force);
+                ExitCode::from(ma as u8)
+            }
+            Err(ma) => ma,
+        },
         Some(Lenh::McpTra { .. }) => chua_lam("mcp-tra"),
         Some(Lenh::LamSachMau { .. }) => chua_lam("lam-sach-mau"),
         Some(Lenh::ThuClaudeBom { .. }) => chua_lam("thu-claude-bom"),
