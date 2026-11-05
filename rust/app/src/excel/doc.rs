@@ -527,7 +527,7 @@ impl Workbook {
 }
 
 /// `read_string_table`: mỗi `<si>` một chuỗi, bỏ "x005F_".
-fn doc_shared(b: &[u8]) -> Result<Vec<String>, ExcelLoi> {
+pub(crate) fn doc_shared(b: &[u8]) -> Result<Vec<String>, ExcelLoi> {
     let mut rd = NsReader::from_reader(b);
     let mut buf = Vec::new();
     let mut ra = Vec::new();

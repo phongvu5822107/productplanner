@@ -18,7 +18,7 @@ use crate::export::{self, XuatYeuCau};
 use crate::he_thong::HeThong;
 use crate::paths::Paths;
 use crate::py::{self, PyLoi};
-use crate::dat_hang::{kho as dh_kho, tinh as dh_tinh};
+use crate::dat_hang::{kho as dh_kho, tinh as dh_tinh, xuat as dh_xuat};
 use crate::{history, overview, search, stock, tailscale, todo, ui_settings};
 
 /// Hook đưa cửa sổ lên trước (desktop); Err = câu lỗi trả cho bên gọi /api/focus.
@@ -240,6 +240,105 @@ fn do_dat_hang_review(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
     kq.insert("cap_nhat_luc".into(), cap_nhat);
     kq.insert("dat_lan_truoc".into(), lan_truoc);
     Ok(Value::Object(kq))
+}
+
+pub const DH_NGUOI_KEY: &str = "ui.dhNguoiDeNghi";
+const DH_LY_DO_TOI_DA: usize = 200;
+
+/// `_dh_ap_sua`: áp chỉnh sửa của người dùng lên một dòng review (có trong Master). Chỉ ba
+/// khoá được nhận: tick, sl_dat, ly_do — mọi khoá khác bị bỏ qua.
+fn dh_ap_sua(x: &Map<String, Value>, s: &Value, thang_plan: i64) -> Result<Map<String, Value>, PyLoi> {
+    let stt = py::str_json(&x["stt"]);
+    let Value::Object(s) = s else {
+        return Err(PyLoi::value(format!("Chỉnh sửa dòng {stt} không hợp lệ")));
+    };
+    let mac_dinh = x["den"] == "thieu" && x["sl_dat"].as_f64().is_some_and(|v| v > 0.0);
+    let Value::Bool(tick) = s.get("tick").cloned().unwrap_or(Value::Bool(mac_dinh)) else {
+        return Err(PyLoi::value(format!("Dòng {stt}: tick phải là true/false")));
+    };
+    let ma_nhap = py::str_json(&x["ma_nhap"]);
+    let sl = s.get("sl_dat").cloned().unwrap_or_else(|| x["sl_dat"].clone());
+    let (sl, sl_f) = match &sl {
+        Value::Number(n) => {
+            let f = n.as_f64().unwrap_or(0.0);
+            // float nguyên → int (int(sl)); JSON không chở được NaN/inf.
+            if n.is_f64() && f.fract() == 0.0 && f.abs() < 9.2e18 { (json!(f as i64), f) } else { (sl.clone(), f) }
+        }
+        _ => return Err(PyLoi::value(format!("Dòng {stt} ({ma_nhap}): SL đặt không hợp lệ: {}", py::repr_json(&sl)))),
+    };
+    let ly_do = match s.get("ly_do").cloned().unwrap_or_else(|| json!(format!("Theo sale plan tháng {thang_plan}"))) {
+        Value::Null => Value::Null,
+        Value::String(t) if py::strip(&t).chars().count() <= DH_LY_DO_TOI_DA => {
+            let t = py::strip(&t);
+            if t.is_empty() { Value::Null } else { json!(t) }
+        }
+        _ => return Err(PyLoi::value(format!("Dòng {stt}: lý do phải là chuỗi tối đa {DH_LY_DO_TOI_DA} ký tự"))),
+    };
+    if tick && sl_f <= 0.0 {
+        return Err(PyLoi::value(format!("Dòng {stt} ({ma_nhap}) được tick nhưng SL đặt ≤ 0")));
+    }
+    let mut y = x.clone();
+    y.insert("sl_dat".into(), sl);
+    y.insert("ly_do".into(), ly_do);
+    y.insert("trong_phieu".into(), Value::Bool(tick));
+    Ok(y)
+}
+
+type XuatChuan = (Value, Map<String, Value>, Vec<Map<String, Value>>, Vec<Map<String, Value>>, Vec<Map<String, Value>>);
+
+fn do_dat_hang_xuat(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = match can_dh(ctx)? { Ok(c) => c, Err(loi) => return Ok(loi) };
+    let chuan_bi = || -> Result<XuatChuan, Fail> {
+        let nguoi = p_get(p, "nguoi_de_nghi")?;
+        let nguoi = ui_settings::validate(DH_NGUOI_KEY, py::hoac(&nguoi, &json!(""))).map_err(PyLoi::value)?;
+        let (dong, kq, _loi) = dh_review(ctx, conn, p)?;
+        let sua = p_get(p, "sua")?;
+        let Value::Object(sua) = py::hoac(&sua, &json!({})).clone() else {
+            return Err(PyLoi::value("sua phải là dict {khoá dòng: chỉnh sửa}").into());
+        };
+        let thang_plan = kq["thang_plan"].as_i64().unwrap_or(0);
+        let (mut ra, mut phieu, mut ma_moi) = (Vec::new(), Vec::new(), Vec::new());
+        for x in kq["dong"].as_array().into_iter().flatten().filter_map(Value::as_object) {
+            if x["den"] == "moi" {
+                // Mã chưa có trong Master: không vào phiếu, chỉ vào check_ERP với SL plan và cách
+                // viết của dòng nhập đầu tiên.
+                let stt0 = x["stt_nhap"][0].as_i64();
+                let ma = dong.iter().find(|d| Some(d.stt) == stt0).map(|d| d.ma.clone()).unwrap_or_default();
+                ma_moi.push(json!({"ma": ma, "sl": x["plan"]}).as_object().cloned().unwrap_or_default());
+                let mut y = x.clone();
+                y.insert("trong_phieu".into(), Value::Bool(false));
+                y.insert("ly_do".into(), Value::Null);
+                ra.push(y);
+                continue;
+            }
+            let s = sua.get(x["khoa"].as_str().unwrap_or("")).cloned().unwrap_or_else(|| json!({}));
+            let y = dh_ap_sua(x, &s, thang_plan)?;
+            if y["trong_phieu"] == true {
+                phieu.push(y.clone());
+            }
+            ra.push(y);
+        }
+        Ok((nguoi, kq, ra, phieu, ma_moi))
+    };
+    let (nguoi, kq, ra, phieu, ma_moi) = match chuan_bi() {
+        Ok(x) => x,
+        Err(e) => return loi_gia_tri(&e).ok_or(e),
+    };
+    if phieu.is_empty() && ma_moi.is_empty() {
+        return Ok(json!({"error": "Không có gì để xuất: chưa tick dòng nào và không có mã mới"}));
+    }
+    let ngay = hom_nay(ctx);
+    let thang_plan = kq["thang_plan"].as_i64().unwrap_or(0);
+    let thang_ban: Vec<u32> = kq["thang_ban"].as_array().into_iter().flatten().filter_map(Value::as_u64).map(|x| x as u32).collect();
+    let files = dh_xuat::ghi(&ctx.app.paths.mau_dat_hang, &ctx.app.paths.out, &phieu, &ma_moi, ngay, thang_plan as u32,
+                             &thang_ban, nguoi.as_str().unwrap_or("")).map_err(|e| PyLoi::tu_chuoi(&e))?;
+    let dem = &kq["dem"];
+    let meta = json!({"ngay_phieu": ngay.format("%Y-%m-%d").to_string(), "thang_plan": thang_plan, "nguoi_de_nghi": nguoi,
+                      "so_dong": phieu.len(), "so_du": dem["du"], "so_thieu": dem["thieu"], "so_moi": dem["moi"],
+                      "files": files});
+    let lan_id = dh_kho::luu_lan(conn, meta.as_object().unwrap_or(&Map::new()), &ra)?;
+    ui_settings::apply(conn, &json!({DH_NGUOI_KEY: nguoi}), false)?;
+    Ok(json!({"files": files, "lan_id": lan_id}))
 }
 
 fn do_dat_hang_lich_su(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
@@ -628,7 +727,7 @@ static ROUTES: [(&str, Route); 53] = [
     ("bom_learn", chua_lam),
     ("bom_codes", chua_lam),
     ("dat_hang_review", do_dat_hang_review),
-    ("dat_hang_xuat", chua_lam),
+    ("dat_hang_xuat", do_dat_hang_xuat),
     ("dat_hang_lich_su", do_dat_hang_lich_su),
     ("dat_hang_mo", do_dat_hang_mo),
     ("dat_hang_xoa_lan", do_dat_hang_xoa_lan),

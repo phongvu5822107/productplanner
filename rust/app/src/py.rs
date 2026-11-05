@@ -560,7 +560,7 @@ impl PyLoi {
 
 /// Tên lớp ngoại lệ hay gặp dưới dạng &'static (khác → "Exception").
 fn ten_loi(k: &str) -> &'static str {
-    const DS: [&str; 25] = ["ValueError", "TypeError", "KeyError", "IndexError", "AttributeError", "RuntimeError",
+    const DS: [&str; 26] = ["IllegalCharacterError", "ValueError", "TypeError", "KeyError", "IndexError", "AttributeError", "RuntimeError",
                             "OSError", "FileNotFoundError", "PermissionError", "OverflowError", "OperationalError",
                             "IntegrityError", "ProgrammingError", "BadZipFile", "InvalidFileException", "ParseError",
                             "DatabaseError", "DataError", "InterfaceError", "InternalError", "MemoryError",

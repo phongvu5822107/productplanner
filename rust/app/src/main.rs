@@ -52,6 +52,9 @@ enum Lenh {
         tc: PathBuf,
         /// Mẫu TRÌNH KÝ (.xlsx)
         tk: PathBuf,
+        /// (phát triển) Thư mục ghi mẫu sạch thay cho app/dat_hang/mau
+        #[arg(long, value_name = "DIR", hide = true)]
+        dich: Option<PathBuf>,
     },
     /// Thử bộ cờ `claude -p` của khung BOM — thay scripts/thu_claude_bom.py
     #[command(name = "thu-claude-bom")]
@@ -131,6 +134,32 @@ fn chay_server(cli: &Cli) -> ExitCode {
     ExitCode::SUCCESS
 }
 
+/// `lam-sach-mau` (= scripts/lam_sach_mau_dat_hang.py): làm sạch hai mẫu, in đường dẫn từng
+/// file đã ghi. Còn rust/.chua-chuyen thì không ghi đè mẫu bản Python đang dùng (spec A3) —
+/// phải chỉ `--dich <thư mục khác>`.
+fn lam_sach_mau(tc: &std::path::Path, tk: &std::path::Path, dich: Option<&std::path::Path>) -> ExitCode {
+    let p = Paths::tu_exe(None, None);
+    let mau = match dich {
+        Some(d) => d.to_path_buf(),
+        None if p.root.join("rust").join(".chua-chuyen").is_file() => {
+            eprintln!("Bản Rust chưa được duyệt để ghi mẫu phiếu của bản Python ({}): còn rust/.chua-chuyen. \
+                       Chạy với --dich <thư mục khác>.", p.mau_dat_hang.display());
+            return ExitCode::from(2);
+        }
+        None => p.mau_dat_hang.clone(),
+    };
+    for (nguon, loai) in [(tc, "trinh_chieu"), (tk, "trinh_ky")] {
+        match productplanner::dat_hang::lam_sach::lam_sach(nguon, loai, &mau) {
+            Ok(d) => println!("{}", productplanner::py::path_str(&d.to_string_lossy())),
+            Err(e) => {
+                eprintln!("{e}");
+                return ExitCode::from(1);
+            }
+        }
+    }
+    ExitCode::SUCCESS
+}
+
 /// Lệnh chưa port xong: báo rõ thay vì làm sai.
 fn chua_lam(ten: &str) -> ExitCode {
     eprintln!("chưa làm: {ten}");
@@ -168,7 +197,7 @@ fn main() -> ExitCode {
             Err(ma) => ma,
         },
         Some(Lenh::McpTra { .. }) => chua_lam("mcp-tra"),
-        Some(Lenh::LamSachMau { .. }) => chua_lam("lam-sach-mau"),
+        Some(Lenh::LamSachMau { ref tc, ref tk, ref dich }) => lam_sach_mau(tc, tk, dich.as_deref()),
         Some(Lenh::ThuClaudeBom { .. }) => chua_lam("thu-claude-bom"),
         Some(Lenh::DocExcel { file, out, chi_gia_tri }) => match doc_excel(&file, &out, chi_gia_tri) {
             Ok(()) => ExitCode::SUCCESS,

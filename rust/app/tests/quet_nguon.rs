@@ -123,8 +123,22 @@ fn bo_doc_excel_khong_mo_file_de_ghi() {
     assert!(clone.contains("let ban = tam.join("));
 }
 
-/// Script làm sạch mẫu (dat_hang/lam_sach.rs) có danh sách riêng — Task 18 (= test_lam_sach_
-/// mau_chi_ghi_vao_mau_dir). Module ghi ra outputs không biết file nguồn ở đâu.
+/// = test_lam_sach_mau_chi_ghi_vao_mau_dir: lệnh làm sạch mẫu ghi đúng MỘT chỗ — thư mục mẫu
+/// / tên cố định; không đọc settings, không biết file Master ở đâu.
+#[test]
+fn lam_sach_chi_ghi_vao_thu_muc_mau() {
+    let s = doc(&app_src().join("dat_hang/lam_sach.rs"));
+    let goi_ghi = re(r"\bghi_zip\(|\.luu\(|\bZipWriter\b");
+    let ghi: Vec<&str> = s.lines().filter(|l| goi_ghi.is_match(l) && !l.trim_start().starts_with("//")).collect();
+    assert_eq!(ghi.len(), 1, "{ghi:?}");
+    assert!(ghi[0].contains("ghi::ghi_zip(&dich,"), "{}", ghi[0]);
+    assert!(s.contains("let dich = mau_dir.join(bc.file);"));
+    for cam in ["source_path", "get_setting", "File::create", "OpenOptions", "fs::write"] {
+        assert!(!s.contains(cam), "{cam}");
+    }
+}
+
+/// Module ghi ra outputs không biết file nguồn ở đâu.
 /// = test_module_ghi_workbook_khong_biet_duong_dan_nguon.
 #[test]
 fn module_ghi_workbook_khong_biet_duong_dan_nguon() {

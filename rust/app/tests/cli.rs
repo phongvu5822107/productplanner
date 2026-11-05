@@ -57,3 +57,42 @@ fn server_ctrl_c_dong_db() {
     assert!(st.success(), "{st:?}");
     assert!(!wal.exists(), "còn -wal sau Ctrl+C");
 }
+
+fn fx_lam_sach(ten: &str) -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lam_sach").join(ten)
+}
+
+/// Còn rust/.chua-chuyen: không ghi đè app/dat_hang/mau của bản Python đang dùng (spec A3).
+#[test]
+fn lam_sach_mau_chua_chuyen_khong_ghi_mau_python() {
+    let goc = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    if !goc.join("rust/.chua-chuyen").is_file() {
+        return; // đã chuyển hẳn (Task 32): lệnh ghi thẳng vào thư mục mẫu
+    }
+    let mau = goc.join("app/dat_hang/mau/trinh_chieu.xlsx");
+    let truoc = std::fs::read(&mau).unwrap();
+    let ra = Command::new(env!("CARGO_BIN_EXE_ProductPlanner"))
+        .arg("lam-sach-mau").arg(fx_lam_sach("vao/trinh_chieu.xlsx")).arg(fx_lam_sach("vao/trinh_ky.xlsx"))
+        .output().unwrap();
+    assert_eq!(ra.status.code(), Some(2), "{}", String::from_utf8_lossy(&ra.stderr));
+    assert!(String::from_utf8_lossy(&ra.stderr).contains("--dich"));
+    assert_eq!(std::fs::read(&mau).unwrap(), truoc);
+}
+
+#[test]
+fn lam_sach_mau_ghi_vao_dich_va_in_duong_dan() {
+    let t = tempfile::tempdir().unwrap();
+    let ra = Command::new(env!("CARGO_BIN_EXE_ProductPlanner"))
+        .arg("lam-sach-mau").arg(fx_lam_sach("vao/trinh_chieu.xlsx")).arg(fx_lam_sach("vao/trinh_ky.xlsx"))
+        .arg("--dich").arg(t.path()).output().unwrap();
+    assert!(ra.status.success(), "{}", String::from_utf8_lossy(&ra.stderr));
+    let dong: Vec<String> = String::from_utf8_lossy(&ra.stdout).lines().map(String::from).collect();
+    assert_eq!(dong, [t.path().join("trinh_chieu.xlsx").display().to_string(),
+                      t.path().join("trinh_ky.xlsx").display().to_string()]);
+    // Mẫu còn liên kết: câu lỗi ra stderr, thoát 1 (= SystemExit của bản Python).
+    let ra = Command::new(env!("CARGO_BIN_EXE_ProductPlanner"))
+        .arg("lam-sach-mau").arg(fx_lam_sach("vao/trinh_chieu.xlsx")).arg(fx_lam_sach("vao/trinh_ky_con_lien_ket.xlsx"))
+        .arg("--dich").arg(t.path()).output().unwrap();
+    assert_eq!(ra.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&ra.stderr).starts_with("Còn tham chiếu file ngoài ở"));
+}

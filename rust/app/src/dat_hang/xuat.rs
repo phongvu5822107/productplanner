@@ -70,11 +70,11 @@ const TIEU_DE: [(&str, &str, bool); 15] = [
 // ---------------------------------------------------------------------------
 
 #[derive(Clone, Debug)]
-struct OMau {
+pub(crate) struct OMau {
     s: u32,
-    gt: GiaTri,
+    pub(crate) gt: GiaTri,
     /// số nguyên (không có "."/"E" trong XML) — cho `str(value)`
-    la_int: bool,
+    pub(crate) la_int: bool,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -85,8 +85,8 @@ struct Dim {
 }
 
 #[derive(Default)]
-struct Trang {
-    o: BTreeMap<(i64, i64), OMau>,
+pub(crate) struct Trang {
+    pub(crate) o: BTreeMap<(i64, i64), OMau>,
     dong: BTreeMap<i64, Dim>,
     gop: Vec<String>,
     cf: Vec<(String, Vec<El>)>,
@@ -96,7 +96,7 @@ struct Trang {
 }
 
 impl Trang {
-    fn cell(&mut self, r: i64, c: i64) -> &mut OMau {
+    pub(crate) fn cell(&mut self, r: i64, c: i64) -> &mut OMau {
         self.o.entry((r, c)).or_insert(OMau { s: 0, gt: GiaTri::Trong, la_int: false })
     }
     fn dim(&mut self, r: i64) -> &mut Dim {
@@ -105,7 +105,7 @@ impl Trang {
     fn max_row(&self) -> i64 {
         self.o.keys().map(|k| k.0).max().unwrap_or(1)
     }
-    fn max_column(&self) -> i64 {
+    pub(crate) fn max_column(&self) -> i64 {
         self.o.keys().map(|k| k.1).max().unwrap_or(1)
     }
     fn min_column(&self) -> i64 {
@@ -124,7 +124,7 @@ impl Trang {
         }
     }
     /// `ws.iter_rows(min_row=r)` — tạo mọi ô rỗng trong hình chữ nhật.
-    fn day_dac(&mut self, tu_dong: i64) {
+    pub(crate) fn day_dac(&mut self, tu_dong: i64) {
         let (max_row, max_col) = (self.max_row(), self.max_column());
         for r in tu_dong..=max_row {
             for c in 1..=max_col {
@@ -187,7 +187,7 @@ fn dich_vung(rng: &str, delta: i64) -> String {
     RE.replace_all(rng, |m: &regex::Captures| (m[0].parse::<i64>().unwrap() + delta).to_string()).into_owned()
 }
 
-fn cot_chu(c: i64) -> String {
+pub(crate) fn cot_chu(c: i64) -> String {
     get_column_letter(c).expect("cột hợp lệ")
 }
 
@@ -197,7 +197,7 @@ fn chuan(v: &str) -> String {
 }
 
 /// `cot_theo_tieu_de`: {khoá: cột}; "ban" là danh sách cột.
-fn cot_theo_tieu_de(t: &mut Trang, hdr: i64) -> (BTreeMap<&'static str, i64>, Vec<i64>) {
+pub(crate) fn cot_theo_tieu_de(t: &mut Trang, hdr: i64) -> (BTreeMap<&'static str, i64>, Vec<i64>) {
     let mut ra = BTreeMap::new();
     let mut ban = Vec::new();
     for c in 1..=t.max_column() {
@@ -221,7 +221,7 @@ fn cot_theo_tieu_de(t: &mut Trang, hdr: i64) -> (BTreeMap<&'static str, i64>, Ve
 }
 
 /// `dong_tieu_de_phieu`: ghi lại các ô "Số phiếu", "Ngày đề nghị", "Người đề nghị".
-fn dong_tieu_de_phieu(t: &mut Trang, row: i64, ngay: Option<NaiveDate>, nguoi: &str) {
+pub(crate) fn dong_tieu_de_phieu(t: &mut Trang, row: i64, ngay: Option<NaiveDate>, nguoi: &str) {
     for c in 1..=t.max_column() {
         t.cell(row, c);
         let s = chuan(&t.chu_o(row, c));
@@ -277,7 +277,7 @@ fn gia_tri(v: Option<&Value>, ep_chu: bool) -> Result<(GiaTri, bool), String> {
 // ---------------------------------------------------------------------------
 
 /// Tách worksheet thành (thẻ mở gốc, [(tên phần tử con, XML thô)], thẻ đóng).
-fn tach_phan(xml: &str) -> Result<(String, Vec<(String, String)>, String), String> {
+pub(crate) fn tach_phan(xml: &str) -> Result<(String, Vec<(String, String)>, String), String> {
     let mut rd = quick_xml::Reader::from_str(xml);
     let mut sau_goc = 0usize;
     let mut sau_cuoi = xml.len();
@@ -335,8 +335,19 @@ fn xml_el(el: &El) -> String {
     s + &format!("</{}>", el.ten)
 }
 
-fn doc_trang(phan: &[(String, String)]) -> Result<Trang, String> {
+/// Chuỗi dùng chung của gói (`xl/sharedStrings.xml`); không có → rỗng.
+pub(crate) fn doc_sst(goi: &[(String, Vec<u8>)]) -> Result<Vec<String>, String> {
+    match goi.iter().find(|(n, _)| n == "xl/sharedStrings.xml") {
+        Some((_, b)) => crate::excel::doc::doc_shared(b).map_err(|e| e.to_string()),
+        None => Ok(Vec::new()),
+    }
+}
+
+/// Đọc sheet như openpyxl (`load_workbook`, không data_only): chuỗi dùng chung `t="s"`;
+/// công thức chia sẻ dịch từ ô gốc bằng Translator; công thức mảng chưa hỗ trợ (báo lỗi).
+pub(crate) fn doc_trang(phan: &[(String, String)], sst: &[String]) -> Result<Trang, String> {
     let mut t = Trang::default();
+    let mut chia_se: BTreeMap<String, (String, String)> = BTreeMap::new();
     for (ten, raw) in phan {
         match ten.as_str() {
             "sheetData" => {
@@ -367,9 +378,27 @@ fn doc_trang(phan: &[(String, String)]) -> Result<Trang, String> {
                         let s: u32 = c.get("s").and_then(|v| v.parse().ok()).unwrap_or(0);
                         let v = c.con.iter().find(|e| e.ten == "v").and_then(|e| e.text.clone()).filter(|x| !x.is_empty());
                         let (gt, la_int) = if let Some(f) = c.con.iter().find(|e| e.ten == "f") {
-                            (GiaTri::CongThuc(format!("={}", f.text.as_deref().unwrap_or(""))), false)
+                            let o = c.get("r").unwrap_or("");
+                            let mut gt = format!("={}", f.text.as_deref().unwrap_or(""));
+                            match f.get("t") {
+                                Some("array") => return Err(format!("{o}: công thức mảng chưa hỗ trợ")),
+                                Some("shared") => {
+                                    let si = f.get("si").unwrap_or("").to_string();
+                                    if let Some((goc, o_goc)) = chia_se.get(&si) {
+                                        gt = translate_formula(goc, o_goc, o)?;
+                                    } else if gt != "=" {
+                                        chia_se.insert(si, (gt.clone(), o.to_string()));
+                                    }
+                                }
+                                _ => {}
+                            }
+                            (GiaTri::CongThuc(gt), false)
                         } else {
                             match (c.get("t").unwrap_or("n"), v) {
+                                ("s", Some(v)) => {
+                                    let i: usize = v.trim().parse().map_err(|_| format!("chỉ số chuỗi lạ {v}"))?;
+                                    (GiaTri::Chu(sst.get(i).cloned().ok_or_else(|| format!("chuỗi dùng chung {i} không có"))?), false)
+                                }
                                 ("inlineStr", _) => match c.con.iter().find(|e| e.ten == "is") {
                                     Some(is) => (GiaTri::Chu(text_content(is)), false),
                                     None => (GiaTri::Trong, false),
@@ -434,7 +463,7 @@ fn dam_bao_vung(t: &mut Trang, m: &str) {
 
 const THU_TU_DONG: [&str; 9] = ["hidden", "outlineLevel", "collapsed", "ht", "customFormat", "customHeight", "s", "thickBot", "thickTop"];
 
-fn xml_trang(t: &Trang, goc: &str, phan: &[(String, String)], cuoi: &str) -> String {
+pub(crate) fn xml_trang(t: &Trang, goc: &str, phan: &[(String, String)], cuoi: &str) -> String {
     let mut s = goc.to_string();
     let mut da_cf = false;
     for (ten, raw) in phan {
@@ -628,7 +657,7 @@ fn doi_so_dong(t: &mut Trang, dau: i64, so_mau: i64, so_can: i64, vung_in: &mut 
     Ok(())
 }
 
-fn doc_mau(path: &Path) -> Result<Vec<(String, Vec<u8>)>, String> {
+pub(crate) fn doc_mau(path: &Path) -> Result<Vec<(String, Vec<u8>)>, String> {
     let f = std::fs::File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let mut z = zip::ZipArchive::new(f).map_err(|e| format!("{}: {e}", path.display()))?;
     let mut ra = Vec::new();
@@ -661,7 +690,7 @@ fn ghi_phieu(mau_dir: &Path, out_dir: &Path, loai: &str, dong: &[Map<String, Val
     );
     let xml = String::from_utf8(goi[i_ws].1.clone()).map_err(|e| e.to_string())?;
     let (goc, phan, cuoi) = tach_phan(&xml)?;
-    let mut t = doc_trang(&phan)?;
+    let mut t = doc_trang(&phan, &doc_sst(&goi)?)?;
     let wb = String::from_utf8(goi[i_wb].1.clone()).map_err(|e| e.to_string())?;
     let (vi_cu, ten_sheet) = vung_in_cua(&wb);
     let mut vung_in = vi_cu.as_ref().map(|v| v.replace("&apos;", "'"));

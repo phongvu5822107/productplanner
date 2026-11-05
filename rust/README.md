@@ -150,6 +150,27 @@ cuối có `9 bỏ qua`) — bộ so khớp không bao giờ bật/tắt Tailsca
 mục tạm riêng của nó (không mở, không ghi `$p\data`) và xoá thư mục tạm đó khi xong.
 Xong thì mở lại bản Python như thường.
 
+### lam-sach-mau trên mẫu phòng ban thật (Task 18)
+
+Bản Rust làm sạch mẫu phải ra giống bản Python. Ở gốc repo, thay hai đường dẫn mẫu gốc
+phòng ban gửi (file gốc không bị sửa; kết quả ghi vào thư mục tạm, không đụng
+`app\dat_hang\mau`):
+
+```powershell
+$tc = "<đường dẫn mẫu TRÌNH CHIẾU>.xlsx"; $tk = "<đường dẫn mẫu TRÌNH KÝ>.xlsx"
+$l = "$env:TEMP\lamsach"; Remove-Item -Recurse -Force $l -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force "$l\py", "$l\rs" | Out-Null
+python -c "import sys; sys.path.insert(0, 'scripts'); import lam_sach_mau_dat_hang as LS; from pathlib import Path; LS.MAU_DIR = Path(sys.argv[3]); print(LS.lam_sach(sys.argv[1], 'trinh_chieu')); print(LS.lam_sach(sys.argv[2], 'trinh_ky'))" $tc $tk "$l\py"
+cd rust
+cargo run --release -q -p productplanner -- lam-sach-mau $tc $tk --dich "$l\rs"
+cargo run --release -q -p pp-parity -- so-xlsx "$l\py\trinh_chieu.xlsx" "$l\rs\trinh_chieu.xlsx"
+cargo run --release -q -p pp-parity -- so-xlsx "$l\py\trinh_ky.xlsx" "$l\rs\trinh_ky.xlsx"
+cd ..
+```
+
+Kỳ vọng: hai lần `Tổng: 0 khác`. Còn `rust/.chua-chuyen` thì `lam-sach-mau` không có
+`--dich` bị từ chối (không ghi đè mẫu bản Python đang dùng).
+
 ### S3 — cửa sổ + khay trên Windows (Task 5)
 
 Bản Python vẫn mở (giao diện ở `http://127.0.0.1:8760`). Ở gốc repo:

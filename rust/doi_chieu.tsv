@@ -802,3 +802,16 @@ tests/test_dat_hang_tinh.py::TestReview.test_ma_viet_khac_khop_va_gop_dong_trung
 tests/test_dat_hang_tinh.py::TestReview.test_ma_moi_co_goi_y_va_chon_thi_gop	app/tests/dat_hang.rs::test_ma_moi_co_goi_y_va_chon_thi_gop
 tests/test_dat_hang_tinh.py::TestReview.test_ma_da_roi_master_la_moi	app/tests/dat_hang.rs::test_ma_da_roi_master_la_moi
 tests/test_dat_hang_tinh.py::TestReview.test_master_khong_co_cot_dang_ve	app/tests/dat_hang.rs::test_master_khong_co_cot_dang_ve
+app/api.py::_dh_ap_sua	app/src/api.rs::dh_ap_sua
+app/api.py::do_dat_hang_xuat	app/src/api.rs::do_dat_hang_xuat
+scripts/lam_sach_mau_dat_hang.py::lam_sach	app/src/dat_hang/lam_sach.rs::lam_sach
+tests/test_api.py::TestBaoVeFileGoc.test_lam_sach_mau_chi_ghi_vao_mau_dir	app/tests/quet_nguon.rs::lam_sach_chi_ghi_vao_thu_muc_mau
+tests/test_dat_hang_api.py::TestXuat.test_mac_dinh_chi_dong_thieu_vao_phieu_ma_moi_vao_check_erp	app/tests/dat_hang_xuat_api.rs::test_mac_dinh_chi_dong_thieu_vao_phieu_ma_moi_vao_check_erp
+tests/test_dat_hang_api.py::TestXuat.test_so_lieu_lay_tu_db_khong_tu_client	app/tests/dat_hang_xuat_api.rs::test_so_lieu_lay_tu_db_khong_tu_client
+tests/test_dat_hang_api.py::TestXuat.test_luu_lich_su_va_dat_lan_truoc	app/tests/dat_hang_xuat_api.rs::test_luu_lich_su_va_dat_lan_truoc
+tests/test_dat_hang_api.py::TestXuat.test_tick_dong_du_vao_phieu	app/tests/dat_hang_xuat_api.rs::test_tick_dong_du_vao_phieu
+tests/test_dat_hang_api.py::TestXuat.test_bo_tick_dong_thieu	app/tests/dat_hang_xuat_api.rs::test_bo_tick_dong_thieu
+tests/test_dat_hang_api.py::TestXuat.test_chan_dong_tick_sl_khong_duong	app/tests/dat_hang_xuat_api.rs::test_chan_dong_tick_sl_khong_duong
+tests/test_dat_hang_api.py::TestXuat.test_khong_co_gi_de_xuat	app/tests/dat_hang_xuat_api.rs::test_khong_co_gi_de_xuat
+tests/test_dat_hang_api.py::TestXuat.test_nguoi_de_nghi_luu_setting	app/tests/dat_hang_xuat_api.rs::test_nguoi_de_nghi_luu_setting
+tests/test_dat_hang_api.py::TestXuat.test_xoa_lich_su_tung_lan_va_tat_ca_file_van_giu	app/tests/dat_hang_xuat_api.rs::test_xoa_lich_su_tung_lan_va_tat_ca_file_van_giu
