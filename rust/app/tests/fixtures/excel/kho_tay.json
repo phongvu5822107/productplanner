@@ -160,6 +160,28 @@
 "t": "none",
 "s": null
 }
+],
+[
+{
+"t": "int",
+"s": "4"
+},
+{
+"t": "int",
+"s": "5"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
 ]
 ],
 "Stockuptodate": [
@@ -930,6 +952,28 @@
 {
 "t": "none",
 "s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "str",
+"s": "=B7*2+$A$1"
+},
+{
+"t": "str",
+"s": "=C7*2+$A$1"
+},
+{
+"t": "str",
+"s": "=D7*2+$A$1"
 },
 {
 "t": "none",

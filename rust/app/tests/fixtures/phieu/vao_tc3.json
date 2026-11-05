@@ -1,0 +1,100 @@
+{
+ "phieu": [
+  {
+   "khoa": "sku:1",
+   "stt": 1,
+   "ma_nhap": "TGM1N-25M/2P 25A",
+   "stt_nhap": [
+    1
+   ],
+   "plan": 1.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 1,
+   "model": "TGM1N-25M/2P 25A",
+   "hang": "Tengen",
+   "ton": 3.0,
+   "dang_ve": 50.0,
+   "giu": 5.0,
+   "kha_dung": 48.0,
+   "ban": [
+    null,
+    3.0,
+    null
+   ],
+   "bq3": 3,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 1,
+   "ly_do": "=> dự phòng"
+  },
+  {
+   "khoa": "sku:2",
+   "stt": 2,
+   "ma_nhap": "TGB1N-63 4P C32",
+   "stt_nhap": [
+    2
+   ],
+   "plan": 8.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 2,
+   "model": "TGB1N-63 4P C32",
+   "hang": "Tengen",
+   "ton": 65.0,
+   "dang_ve": 50.0,
+   "giu": 0.0,
+   "kha_dung": 115.0,
+   "ban": [
+    3.0,
+    3.0,
+    null
+   ],
+   "bq3": 3,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 2,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:3",
+   "stt": 3,
+   "ma_nhap": "TGAC02-250A",
+   "stt_nhap": [
+    3
+   ],
+   "plan": 15.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 3,
+   "model": "TGAC02-250A",
+   "hang": "Tengen",
+   "ton": 64.0,
+   "dang_ve": 0,
+   "giu": 0.0,
+   "kha_dung": 64.0,
+   "ban": [
+    7.0,
+    3.0,
+    0.0
+   ],
+   "bq3": 4,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 3,
+   "ly_do": "Theo sale plan tháng 12"
+  }
+ ],
+ "ma_moi": [],
+ "ngay": "2026-11-05",
+ "thang_plan": 12,
+ "thang_ban": [
+  10,
+  9,
+  8
+ ],
+ "nguoi_de_nghi": "Nguyễn Văn A"
+}

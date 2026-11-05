@@ -26,6 +26,15 @@ fn golden_float_repr() {
 }
 
 #[test]
+fn golden_g16() {
+    let g = golden();
+    for x in g["g16"].as_array().unwrap() {
+        let v = f(&x[0]);
+        assert_eq!(py::fmt_g16(v), s(&x[1]), "%.16g của {}", py::float_repr(v));
+    }
+}
+
+#[test]
 fn golden_round_n() {
     let g = golden();
     for x in g["round_n"].as_array().unwrap() {

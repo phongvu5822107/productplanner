@@ -26,19 +26,19 @@ const ARC_WORKBOOK: &str = "xl/workbook.xml";
 const SUPPORTED_FORMATS: [&str; 4] = [".xlsx", ".xlsm", ".xltx", ".xltm"];
 
 /// Một phần tử XML đã dựng (cho file nhỏ và cho từng `<row>`/`<si>`).
-#[derive(Debug, Default)]
-struct El {
-    ns: String,
-    ten: String,
+#[derive(Clone, Debug, Default)]
+pub(crate) struct El {
+    pub(crate) ns: String,
+    pub(crate) ten: String,
     /// (namespace, tên cục bộ, giá trị đã chuẩn hoá)
-    attrs: Vec<(String, String, String)>,
+    pub(crate) attrs: Vec<(String, String, String)>,
     /// `.text` của ElementTree: chữ trước phần tử con đầu tiên.
-    text: Option<String>,
-    con: Vec<El>,
+    pub(crate) text: Option<String>,
+    pub(crate) con: Vec<El>,
 }
 
 impl El {
-    fn get(&self, ten: &str) -> Option<&str> {
+    pub(crate) fn get(&self, ten: &str) -> Option<&str> {
         self.attrs.iter().find(|(ns, t, _)| ns.is_empty() && t == ten).map(|(_, _, v)| v.as_str())
     }
     fn get_ns(&self, ns: &str, ten: &str) -> Option<&str> {
@@ -137,7 +137,7 @@ fn dung_el<R: std::io::BufRead>(
     Ok(el)
 }
 
-fn doc_xml(byte: &[u8]) -> Result<El, ExcelLoi> {
+pub(crate) fn doc_xml(byte: &[u8]) -> Result<El, ExcelLoi> {
     let mut rd = NsReader::from_reader(byte);
     let mut buf = Vec::new();
     loop {
@@ -166,7 +166,7 @@ fn con_ten<'a>(el: &'a El, ten: &'a str) -> impl Iterator<Item = &'a El> + 'a {
 
 /// `Text.from_tree(node).content`: chữ `<t>` trực tiếp (cái cuối thắng) rồi chữ của
 /// từng `<r>` (mỗi `<r>` lấy `<t>` cuối); bỏ `<rPh>` (phiên âm).
-fn text_content(node: &El) -> String {
+pub(crate) fn text_content(node: &El) -> String {
     let mut ra = String::new();
     if let Some(t) = con_ten(node, "t").last().and_then(|t| t.text.as_deref()) {
         ra.push_str(t);
@@ -252,6 +252,8 @@ struct Doc<'a> {
     timedelta_formats: &'a HashSet<i64>,
     row_counter: i64,
     col_counter: i64,
+    /// si → (công thức gốc, ô gốc) của công thức dùng chung.
+    shared_formulae: HashMap<String, (String, String)>,
 }
 
 impl Doc<'_> {
@@ -340,14 +342,19 @@ impl Doc<'_> {
         Ok(OCot { cot, gia_tri })
     }
 
-    /// `parse_formula` khi data_only=False: "=" + chữ công thức.
+    /// `parse_formula` khi data_only=False: "=" + chữ công thức; công thức dùng
+    /// chung dịch từ ô gốc bằng Translator.
     fn parse_formula(&mut self, el: &El) -> Result<String, ExcelLoi> {
         let f = el.find(SHEET_MAIN_NS, "f").expect("đã kiểm có <f>");
-        let value = format!("={}", f.text.as_deref().unwrap_or(""));
-        if f.get("t") == Some("shared") && value == "=" {
-            // Ô phụ thuộc công thức dùng chung cần Translator (Task 4) — chưa có
-            // đường nào của app đọc data_only=False, nên báo rõ thay vì đoán.
-            return Err(ExcelLoi::HongFile("công thức dùng chung (data_only=False) chưa hỗ trợ".into()));
+        let mut value = format!("={}", f.text.as_deref().unwrap_or(""));
+        if f.get("t") == Some("shared") {
+            let si = f.get("si").unwrap_or("").to_string();
+            let o = el.get("r").unwrap_or("").to_string();
+            if let Some((goc, o_goc)) = self.shared_formulae.get(&si) {
+                value = super::translate::translate_formula(goc, o_goc, &o).map_err(ExcelLoi::HongFile)?;
+            } else if value != "=" {
+                self.shared_formulae.insert(si, (value.clone(), o));
+            }
         }
         Ok(value)
     }
@@ -513,6 +520,7 @@ impl Workbook {
             timedelta_formats: &self.timedelta_formats,
             row_counter: 0,
             col_counter: 0,
+            shared_formulae: HashMap::new(),
         })?;
         Ok(Some(Sheet { ten: ten.to_string(), hang }))
     }
@@ -575,7 +583,7 @@ fn dinh_dang_ngay(st: &El) -> Result<(HashSet<i64>, HashSet<i64>), ExcelLoi> {
 /// `ReadOnlyWorksheet._cells_by_row(1, 1, max_column, max_row, values_only=True)`
 /// với dimension đọc cùng lượt (`parse_dimensions` dừng ở cuối sheetData).
 fn doc_hang<R: std::io::BufRead>(src: R, mau: &Doc) -> Result<Vec<Vec<OCell>>, ExcelLoi> {
-    let mut p = Doc { row_counter: 0, col_counter: 0, ..*mau };
+    let mut p = Doc { row_counter: 0, col_counter: 0, shared_formulae: HashMap::new(), ..*mau };
     let mut rd = NsReader::from_reader(src);
     let mut buf = Vec::new();
     let mut dim: Option<(Option<i64>, Option<i64>)> = None;

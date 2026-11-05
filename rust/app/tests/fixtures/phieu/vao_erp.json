@@ -1,0 +1,29 @@
+{
+ "phieu": [],
+ "ma_moi": [
+  {
+   "ma": "MOI-001",
+   "sl": 3
+  },
+  {
+   "ma": "=MOI công thức",
+   "sl": 1.5
+  },
+  {
+   "ma": "Mã có dấu Đ",
+   "sl": 2
+  },
+  {
+   "ma": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+   "sl": 1000
+  }
+ ],
+ "ngay": "2026-11-05",
+ "thang_plan": 12,
+ "thang_ban": [
+  10,
+  9,
+  8
+ ],
+ "nguoi_de_nghi": "Nguyễn Văn A"
+}

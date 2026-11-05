@@ -117,6 +117,8 @@ def main():
     lt = so_lam_tron()
     g = {
         "float_repr": [[bits(x), repr(x)] for x in ds],
+        # "%.16g" % x — openpyxl ghi số vào ô bằng đúng định dạng này (compat/strings.safe_string)
+        "g16": [[bits(x), "%.16g" % x] for x in ds + lt],
         "round_n": [[bits(x), n, bits(round(x, n))] for x in lt + ds[:150] for n in (0, 2, 6)],
         "round_i": [[bits(x), str(round(x))] for x in lt if abs(x) < 2 ** 62],
         "chu": [{"s": s, "lower": s.lower(), "upper": s.upper(), "casefold": s.casefold(),

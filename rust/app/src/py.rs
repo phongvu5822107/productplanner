@@ -44,6 +44,32 @@ pub fn float_repr(x: f64) -> String {
     }
 }
 
+/// `"%.16g" % x` của Python (printf %g, 16 chữ số có nghĩa) — cách openpyxl ghi số
+/// vào ô (`compat.strings.safe_string`). Đọc lại file thì giá trị là số của chữ này:
+/// 0.1+0.2 ghi thành "0.3", số nguyên ≥ 1e16 ghi dạng mũ (đọc lại thành float).
+pub fn fmt_g16(x: f64) -> String {
+    if x.is_nan() {
+        return "nan".into();
+    }
+    if x.is_infinite() {
+        return if x > 0.0 { "inf" } else { "-inf" }.into();
+    }
+    if x == 0.0 {
+        return if x.is_sign_negative() { "-0" } else { "0" }.into();
+    }
+    let e = format!("{:.15e}", x); // làm tròn đúng tới 16 chữ số có nghĩa
+    let (mant, mu) = e.split_once('e').expect("định dạng {:e}");
+    let mu: i32 = mu.parse().expect("số mũ");
+    let bo_0 = |s: &str| -> String {
+        if s.contains('.') { s.trim_end_matches('0').trim_end_matches('.').to_string() } else { s.to_string() }
+    };
+    if !(-4..16).contains(&mu) {
+        format!("{}e{}{:02}", bo_0(mant), if mu < 0 { '-' } else { '+' }, mu.abs())
+    } else {
+        bo_0(&format!("{:.*}", (15 - mu) as usize, x))
+    }
+}
+
 /// `round(x, n)` của float Python: làm tròn nửa-về-chẵn trên giá trị thập phân CHÍNH
 /// XÁC của số double (`_Py_dg_dtoa` mode 3), rồi đọc lại. Định dạng `{:.n}` của Rust
 /// cũng dựng chữ số chính xác và làm tròn nửa-về-chẵn, nên đi cùng một đường.

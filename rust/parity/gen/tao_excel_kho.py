@@ -106,6 +106,7 @@ SHEET_TAY = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <x:row r="3"><x:c r="A3"><x:v>333</x:v></x:c></x:row>
 <x:row r="6" spans="1:3"><x:c r="A6" t="b"><x:v>1</x:v></x:c><x:c r="D6"><x:v>  42  </x:v></x:c><x:c r="C6" t="e"><x:v>#NAME?</x:v></x:c></x:row>
 <x:row r="7"><x:c r="A7" s="0"><x:v></x:v></x:c><x:c r="B7"><x:f>1+1</x:f></x:c></x:row>
+<x:row r="8"><x:c r="A8"><x:f t="shared" ref="A8:C8" si="0">B7*2+$A$1</x:f><x:v>4</x:v></x:c><x:c r="B8"><x:f t="shared" si="0"/><x:v>5</x:v></x:c><x:c r="C8"><x:f t="shared" si="0">bỏ qua</x:f></x:c></x:row>
 </x:sheetData>
 </x:worksheet>"""
 

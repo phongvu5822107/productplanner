@@ -23,3 +23,8 @@ regex.workspace = true
 fancy-regex.workspace = true
 zip.workspace = true
 quick-xml.workspace = true
+
+[dev-dependencies]
+pp-parity = { path = "../parity" }
+tempfile = "3"
+regex.workspace = true

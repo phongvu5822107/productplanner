@@ -1,0 +1,1898 @@
+{
+ "phieu": [
+  {
+   "khoa": "sku:1",
+   "stt": 1,
+   "ma_nhap": "TGM1N-25M/2P 25A",
+   "stt_nhap": [
+    1
+   ],
+   "plan": 1.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 1,
+   "model": "TGM1N-25M/2P 25A",
+   "hang": "Tengen",
+   "ton": 3.0,
+   "dang_ve": 50.0,
+   "giu": 5.0,
+   "kha_dung": 48.0,
+   "ban": [
+    null,
+    3.0,
+    null
+   ],
+   "bq3": 3,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 1,
+   "ly_do": "=> dự phòng"
+  },
+  {
+   "khoa": "sku:2",
+   "stt": 2,
+   "ma_nhap": "TGB1N-63 4P C32",
+   "stt_nhap": [
+    2
+   ],
+   "plan": 8.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 2,
+   "model": "TGB1N-63 4P C32",
+   "hang": "Tengen",
+   "ton": 65.0,
+   "dang_ve": 50.0,
+   "giu": 0.0,
+   "kha_dung": 115.0,
+   "ban": [
+    3.0,
+    3.0,
+    null
+   ],
+   "bq3": 3,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 2,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:3",
+   "stt": 3,
+   "ma_nhap": "TGAC02-250A",
+   "stt_nhap": [
+    3
+   ],
+   "plan": 15.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 3,
+   "model": "TGAC02-250A",
+   "hang": "Tengen",
+   "ton": 64.0,
+   "dang_ve": 0,
+   "giu": 0.0,
+   "kha_dung": 64.0,
+   "ban": [
+    7.0,
+    3.0,
+    0.0
+   ],
+   "bq3": 4,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 3,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:4",
+   "stt": 4,
+   "ma_nhap": "TGCO03-1250A",
+   "stt_nhap": [
+    4
+   ],
+   "plan": 22.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 4,
+   "model": "TGCO03-1250A",
+   "hang": "Tengen",
+   "ton": 0.0,
+   "dang_ve": 0.0,
+   "giu": 0.0,
+   "kha_dung": 0.0,
+   "ban": [
+    0.0,
+    1.0,
+    3.0
+   ],
+   "bq3": 2,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 22.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:5",
+   "stt": 5,
+   "ma_nhap": "TGRE04-10A",
+   "stt_nhap": [
+    5
+   ],
+   "plan": 29.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 5,
+   "model": "TGRE04-10A",
+   "hang": "Tengen",
+   "ton": 0.0,
+   "dang_ve": 50.0,
+   "giu": 0.0,
+   "kha_dung": 50.0,
+   "ban": [
+    3.0,
+    0.0,
+    20.0
+   ],
+   "bq3": 8,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 5,
+   "ly_do": null
+  },
+  {
+   "khoa": "sku:6",
+   "stt": 6,
+   "ma_nhap": "TGM1N-16M/1P 16A",
+   "stt_nhap": [
+    6
+   ],
+   "plan": 36.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 6,
+   "model": "TGM1N-16M/1P 16A",
+   "hang": "Tengen",
+   "ton": 20.0,
+   "dang_ve": 10.0,
+   "giu": 0.0,
+   "kha_dung": 30.0,
+   "ban": [
+    0.0,
+    20.0,
+    3.0
+   ],
+   "bq3": 8,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 6.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:7",
+   "stt": 7,
+   "ma_nhap": "TGB1N-63 1P C63",
+   "stt_nhap": [
+    7
+   ],
+   "plan": 43.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 7,
+   "model": "TGB1N-63 1P C63",
+   "hang": "Tengen",
+   "ton": 214.0,
+   "dang_ve": 10.0,
+   "giu": 0.0,
+   "kha_dung": 224.0,
+   "ban": [
+    7.0,
+    7.0,
+    0.0
+   ],
+   "bq3": 5,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 2,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:8",
+   "stt": 8,
+   "ma_nhap": "TGAC07-1250A",
+   "stt_nhap": [
+    8
+   ],
+   "plan": 50.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 8,
+   "model": "TGAC07-1250A",
+   "hang": "Tengen",
+   "ton": 14.0,
+   "dang_ve": 10.0,
+   "giu": 1.0,
+   "kha_dung": 23.0,
+   "ban": [
+    null,
+    1.0,
+    0.0
+   ],
+   "bq3": 1,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 27.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:9",
+   "stt": 9,
+   "ma_nhap": "TGCO08-1250A",
+   "stt_nhap": [
+    9
+   ],
+   "plan": 57.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 9,
+   "model": "TGCO08-1250A",
+   "hang": "Tengen",
+   "ton": 9.0,
+   "dang_ve": 10.0,
+   "giu": 0.0,
+   "kha_dung": 19.0,
+   "ban": [
+    7.0,
+    7.0,
+    1.0
+   ],
+   "bq3": 5,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 38.0,
+   "ly_do": "=> dự phòng"
+  },
+  {
+   "khoa": "sku:10",
+   "stt": 10,
+   "ma_nhap": "TGRE09-1600A",
+   "stt_nhap": [
+    10
+   ],
+   "plan": 1.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 10,
+   "model": "TGRE09-1600A",
+   "hang": "Tengen",
+   "ton": 40.0,
+   "dang_ve": 0.0,
+   "giu": 0.0,
+   "kha_dung": 40.0,
+   "ban": [
+    0.0,
+    3.0,
+    3.0
+   ],
+   "bq3": 2,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 5,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:11",
+   "stt": 11,
+   "ma_nhap": "TGM1N-100M/3P 100A",
+   "stt_nhap": [
+    11
+   ],
+   "plan": 8.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 11,
+   "model": "TGM1N-100M/3P 100A",
+   "hang": "Tengen",
+   "ton": 2.0,
+   "dang_ve": 0.0,
+   "giu": 0.0,
+   "kha_dung": 2.0,
+   "ban": [
+    null,
+    1.0,
+    20.0
+   ],
+   "bq3": 11,
+   "den": "thieu",
+   "plan_cao": false,
+   "sl_dat": 6.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:12",
+   "stt": 12,
+   "ma_nhap": "TGB1N-63 4P C25",
+   "stt_nhap": [
+    12
+   ],
+   "plan": 15.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 12,
+   "model": "TGB1N-63 4P C25",
+   "hang": "Tengen",
+   "ton": 64.0,
+   "dang_ve": 0,
+   "giu": 0.0,
+   "kha_dung": 64.0,
+   "ban": [
+    7.0,
+    20.0,
+    7.0
+   ],
+   "bq3": 12,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 2,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:13",
+   "stt": 13,
+   "ma_nhap": "TGAC12-25A",
+   "stt_nhap": [
+    13
+   ],
+   "plan": 22.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 13,
+   "model": "TGAC12-25A",
+   "hang": "Tengen",
+   "ton": 158.0,
+   "dang_ve": 50.0,
+   "giu": 0.0,
+   "kha_dung": 208.0,
+   "ban": [
+    7.0,
+    7.0,
+    20.0
+   ],
+   "bq3": 12,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 3,
+   "ly_do": null
+  },
+  {
+   "khoa": "sku:14",
+   "stt": 14,
+   "ma_nhap": "TGCO13-400A",
+   "stt_nhap": [
+    14
+   ],
+   "plan": 29.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 14,
+   "model": "TGCO13-400A",
+   "hang": "Tengen",
+   "ton": 32.0,
+   "dang_ve": 50.0,
+   "giu": 0.0,
+   "kha_dung": 82.0,
+   "ban": [
+    0.0,
+    0.0,
+    null
+   ],
+   "bq3": 0,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 4,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:15",
+   "stt": 15,
+   "ma_nhap": "TGRE14-1250A",
+   "stt_nhap": [
+    15
+   ],
+   "plan": 36.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 15,
+   "model": "TGRE14-1250A",
+   "hang": "Tengen",
+   "ton": 0.0,
+   "dang_ve": 50.0,
+   "giu": 2.0,
+   "kha_dung": 48.0,
+   "ban": [
+    7.0,
+    20.0,
+    0.0
+   ],
+   "bq3": 9,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 5,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:16",
+   "stt": 16,
+   "ma_nhap": "TGM1N-63M/1P 63A",
+   "stt_nhap": [
+    16
+   ],
+   "plan": 43.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 16,
+   "model": "TGM1N-63M/1P 63A",
+   "hang": "Tengen",
+   "ton": 8.0,
+   "dang_ve": 0,
+   "giu": 0.0,
+   "kha_dung": 8.0,
+   "ban": [
+    7.0,
+    3.0,
+    1.0
+   ],
+   "bq3": 4,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 35.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:17",
+   "stt": 17,
+   "ma_nhap": "TGB1N-63 4P C63",
+   "stt_nhap": [
+    17
+   ],
+   "plan": 50.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 17,
+   "model": "TGB1N-63 4P C63",
+   "hang": "Tengen",
+   "ton": 64.0,
+   "dang_ve": 10.0,
+   "giu": 0.0,
+   "kha_dung": 74.0,
+   "ban": [
+    7.0,
+    7.0,
+    0.0
+   ],
+   "bq3": 5,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 2,
+   "ly_do": "=> dự phòng"
+  },
+  {
+   "khoa": "sku:18",
+   "stt": 18,
+   "ma_nhap": "TGAC17-10A",
+   "stt_nhap": [
+    18
+   ],
+   "plan": 57.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 18,
+   "model": "TGAC17-10A",
+   "hang": "Tengen",
+   "ton": 2.0,
+   "dang_ve": 0.0,
+   "giu": 0.0,
+   "kha_dung": 2.0,
+   "ban": [
+    20.0,
+    0.0,
+    3.0
+   ],
+   "bq3": 8,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 55.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:19",
+   "stt": 19,
+   "ma_nhap": "TGCO18-25A",
+   "stt_nhap": [
+    19
+   ],
+   "plan": 1.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 19,
+   "model": "TGCO18-25A",
+   "hang": "Tengen",
+   "ton": 32.0,
+   "dang_ve": 0.0,
+   "giu": 0.0,
+   "kha_dung": 32.0,
+   "ban": [
+    3.0,
+    null,
+    0.0
+   ],
+   "bq3": 2,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 4,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:20",
+   "stt": 20,
+   "ma_nhap": "TGRE19-630A",
+   "stt_nhap": [
+    20
+   ],
+   "plan": 8.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 20,
+   "model": "TGRE19-630A",
+   "hang": "Tengen",
+   "ton": 40.0,
+   "dang_ve": 10.0,
+   "giu": 0.0,
+   "kha_dung": 50.0,
+   "ban": [
+    null,
+    20.0,
+    7.0
+   ],
+   "bq3": 14,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 5,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:21",
+   "stt": 21,
+   "ma_nhap": "TGM1N-800M/4P 800A",
+   "stt_nhap": [
+    21
+   ],
+   "plan": 15.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 21,
+   "model": "TGM1N-800M/4P 800A",
+   "hang": "Tengen",
+   "ton": 20.0,
+   "dang_ve": 0.0,
+   "giu": 2.0,
+   "kha_dung": 18.0,
+   "ban": [
+    0.0,
+    null,
+    7.0
+   ],
+   "bq3": 4,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 1,
+   "ly_do": null
+  },
+  {
+   "khoa": "sku:22",
+   "stt": 22,
+   "ma_nhap": "TGB1N-63 4P C63X",
+   "stt_nhap": [
+    22
+   ],
+   "plan": 22.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 22,
+   "model": "TGB1N-63 4P C63X",
+   "hang": "Tengen",
+   "ton": 3.0,
+   "dang_ve": 0,
+   "giu": 0.0,
+   "kha_dung": 3.0,
+   "ban": [
+    7.0,
+    3.0,
+    0.0
+   ],
+   "bq3": 4,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 19.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:23",
+   "stt": 23,
+   "ma_nhap": "TGAC22-63A",
+   "stt_nhap": [
+    23
+   ],
+   "plan": 29.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 23,
+   "model": "TGAC22-63A",
+   "hang": "Tengen",
+   "ton": 25.0,
+   "dang_ve": 50.0,
+   "giu": 0.0,
+   "kha_dung": 75.0,
+   "ban": [
+    7.0,
+    1.0,
+    3.0
+   ],
+   "bq3": 4,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 3,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:24",
+   "stt": 24,
+   "ma_nhap": "TGCO23-10A",
+   "stt_nhap": [
+    24
+   ],
+   "plan": 36.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 24,
+   "model": "TGCO23-10A",
+   "hang": "Tengen",
+   "ton": 20.0,
+   "dang_ve": 50.0,
+   "giu": 0.0,
+   "kha_dung": 70.0,
+   "ban": [
+    null,
+    3.0,
+    0.0
+   ],
+   "bq3": 2,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 4,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:25",
+   "stt": 25,
+   "ma_nhap": "TGRE24-160A",
+   "stt_nhap": [
+    25
+   ],
+   "plan": 43.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 25,
+   "model": "TGRE24-160A",
+   "hang": "Tengen",
+   "ton": 0,
+   "dang_ve": 50.0,
+   "giu": 0.0,
+   "kha_dung": 50.0,
+   "ban": [
+    0.0,
+    null,
+    0.0
+   ],
+   "bq3": 0,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 5,
+   "ly_do": "=> dự phòng"
+  },
+  {
+   "khoa": "sku:26",
+   "stt": 26,
+   "ma_nhap": "TGM1N-63M/4P 63A",
+   "stt_nhap": [
+    26
+   ],
+   "plan": 50.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 26,
+   "model": "TGM1N-63M/4P 63A",
+   "hang": "Tengen",
+   "ton": 76.0,
+   "dang_ve": 0.0,
+   "giu": 0.0,
+   "kha_dung": 76.0,
+   "ban": [
+    null,
+    1.0,
+    1.0
+   ],
+   "bq3": 1,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 1,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:27",
+   "stt": 27,
+   "ma_nhap": "TGB1N-63 3P C16",
+   "stt_nhap": [
+    27
+   ],
+   "plan": 57.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 27,
+   "model": "TGB1N-63 3P C16",
+   "hang": "Tengen",
+   "ton": 8.0,
+   "dang_ve": 50.0,
+   "giu": 0.0,
+   "kha_dung": 58.0,
+   "ban": [
+    null,
+    null,
+    0.0
+   ],
+   "bq3": 0,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 2,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:28",
+   "stt": 28,
+   "ma_nhap": "TGAC27-160A",
+   "stt_nhap": [
+    28
+   ],
+   "plan": 1.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 28,
+   "model": "TGAC27-160A",
+   "hang": "Tengen",
+   "ton": 2.0,
+   "dang_ve": 0.0,
+   "giu": 1.0,
+   "kha_dung": 1.0,
+   "ban": [
+    20.0,
+    1.0,
+    3.0
+   ],
+   "bq3": 8,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 3,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:29",
+   "stt": 29,
+   "ma_nhap": "TGCO28-630A",
+   "stt_nhap": [
+    29
+   ],
+   "plan": 8.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 29,
+   "model": "TGCO28-630A",
+   "hang": "Tengen",
+   "ton": 9.0,
+   "dang_ve": 0,
+   "giu": 0.0,
+   "kha_dung": 9.0,
+   "ban": [
+    7.0,
+    null,
+    0.0
+   ],
+   "bq3": 4,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 4,
+   "ly_do": null
+  },
+  {
+   "khoa": "sku:30",
+   "stt": 30,
+   "ma_nhap": "TGRE29-400A",
+   "stt_nhap": [
+    30
+   ],
+   "plan": 15.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 30,
+   "model": "TGRE29-400A",
+   "hang": "Tengen",
+   "ton": 0.0,
+   "dang_ve": 0.0,
+   "giu": 0.0,
+   "kha_dung": 0.0,
+   "ban": [
+    0.0,
+    3.0,
+    7.0
+   ],
+   "bq3": 4,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 15.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:31",
+   "stt": 31,
+   "ma_nhap": "TGM1N-1000M/4P 1000A",
+   "stt_nhap": [
+    31
+   ],
+   "plan": 22.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 31,
+   "model": "TGM1N-1000M/4P 1000A",
+   "hang": "Tengen",
+   "ton": 3.0,
+   "dang_ve": 10.0,
+   "giu": 0.0,
+   "kha_dung": 13.0,
+   "ban": [
+    3.0,
+    null,
+    1.0
+   ],
+   "bq3": 2,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 9.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:32",
+   "stt": 32,
+   "ma_nhap": "TGB1N-63 3P C63",
+   "stt_nhap": [
+    32
+   ],
+   "plan": 29.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 32,
+   "model": "TGB1N-63 3P C63",
+   "hang": "Tengen",
+   "ton": 2.0,
+   "dang_ve": 10.0,
+   "giu": 0.0,
+   "kha_dung": 12.0,
+   "ban": [
+    null,
+    1.0,
+    1.0
+   ],
+   "bq3": 1,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 17.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:33",
+   "stt": 33,
+   "ma_nhap": "TGAC32-800A",
+   "stt_nhap": [
+    33
+   ],
+   "plan": 36.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 33,
+   "model": "TGAC32-800A",
+   "hang": "Tengen",
+   "ton": 76.0,
+   "dang_ve": 0,
+   "giu": 0.0,
+   "kha_dung": 76.0,
+   "ban": [
+    7.0,
+    0.0,
+    20.0
+   ],
+   "bq3": 9,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 3,
+   "ly_do": "=> dự phòng"
+  },
+  {
+   "khoa": "sku:34",
+   "stt": 34,
+   "ma_nhap": "TGCO33-630A",
+   "stt_nhap": [
+    34
+   ],
+   "plan": 43.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 34,
+   "model": "TGCO33-630A",
+   "hang": "Tengen",
+   "ton": 21.0,
+   "dang_ve": 10.0,
+   "giu": 0.0,
+   "kha_dung": 31.0,
+   "ban": [
+    20.0,
+    7.0,
+    3.0
+   ],
+   "bq3": 10,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 12.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:35",
+   "stt": 35,
+   "ma_nhap": "TGRE34-63A",
+   "stt_nhap": [
+    35
+   ],
+   "plan": 50.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 35,
+   "model": "TGRE34-63A",
+   "hang": "Tengen",
+   "ton": 0.0,
+   "dang_ve": 0,
+   "giu": 2.0,
+   "kha_dung": -2.0,
+   "ban": [
+    1.0,
+    20.0,
+    7.0
+   ],
+   "bq3": 10,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 52.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:36",
+   "stt": 36,
+   "ma_nhap": "TGM1N-160M/4P 160A",
+   "stt_nhap": [
+    36
+   ],
+   "plan": 57.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 36,
+   "model": "TGM1N-160M/4P 160A",
+   "hang": "Tengen",
+   "ton": 152.0,
+   "dang_ve": 0.0,
+   "giu": 0.0,
+   "kha_dung": 152.0,
+   "ban": [
+    3.0,
+    null,
+    0.0
+   ],
+   "bq3": 2,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 1,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:37",
+   "stt": 37,
+   "ma_nhap": "TGB1N-63 2P C63",
+   "stt_nhap": [
+    37
+   ],
+   "plan": 1.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 37,
+   "model": "TGB1N-63 2P C63",
+   "hang": "Tengen",
+   "ton": 20.0,
+   "dang_ve": 10.0,
+   "giu": 0.0,
+   "kha_dung": 30.0,
+   "ban": [
+    20.0,
+    0.0,
+    20.0
+   ],
+   "bq3": 14,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 2,
+   "ly_do": null
+  },
+  {
+   "khoa": "sku:38",
+   "stt": 38,
+   "ma_nhap": "TGAC37-16A",
+   "stt_nhap": [
+    38
+   ],
+   "plan": 8.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 38,
+   "model": "TGAC37-16A",
+   "hang": "Tengen",
+   "ton": 0.0,
+   "dang_ve": 0,
+   "giu": 0.0,
+   "kha_dung": 0.0,
+   "ban": [
+    7.0,
+    20.0,
+    0.0
+   ],
+   "bq3": 9,
+   "den": "thieu",
+   "plan_cao": false,
+   "sl_dat": 8.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:39",
+   "stt": 39,
+   "ma_nhap": "TGCO38-25A",
+   "stt_nhap": [
+    39
+   ],
+   "plan": 15.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 39,
+   "model": "TGCO38-25A",
+   "hang": "Tengen",
+   "ton": 8.0,
+   "dang_ve": 10.0,
+   "giu": 0.0,
+   "kha_dung": 18.0,
+   "ban": [
+    1.0,
+    3.0,
+    20.0
+   ],
+   "bq3": 8,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 4,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:40",
+   "stt": 40,
+   "ma_nhap": "TGRE39-400A",
+   "stt_nhap": [
+    40
+   ],
+   "plan": 22.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 40,
+   "model": "TGRE39-400A",
+   "hang": "Tengen",
+   "ton": 1.0,
+   "dang_ve": 0,
+   "giu": 0.0,
+   "kha_dung": 1.0,
+   "ban": [
+    20.0,
+    1.0,
+    20.0
+   ],
+   "bq3": 14,
+   "den": "thieu",
+   "plan_cao": false,
+   "sl_dat": 21.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:41",
+   "stt": 41,
+   "ma_nhap": "MGM1N-63M/1P 63A",
+   "stt_nhap": [
+    41
+   ],
+   "plan": 29.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 41,
+   "model": "MGM1N-63M/1P 63A",
+   "hang": "Megmeet",
+   "ton": 152.0,
+   "dang_ve": 10.0,
+   "giu": 0.0,
+   "kha_dung": 162.0,
+   "ban": [
+    7.0,
+    7.0,
+    3.0
+   ],
+   "bq3": 6,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 1,
+   "ly_do": "=> dự phòng"
+  },
+  {
+   "khoa": "sku:42",
+   "stt": 42,
+   "ma_nhap": "MGB1N-63 4P C16",
+   "stt_nhap": [
+    42
+   ],
+   "plan": 36.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 42,
+   "model": "MGB1N-63 4P C16",
+   "hang": "Megmeet",
+   "ton": 152.0,
+   "dang_ve": 0.0,
+   "giu": 2.0,
+   "kha_dung": 150.0,
+   "ban": [
+    3.0,
+    20.0,
+    1.0
+   ],
+   "bq3": 8,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 2,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:43",
+   "stt": 43,
+   "ma_nhap": "MGAC02-125A",
+   "stt_nhap": [
+    43
+   ],
+   "plan": 43.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 43,
+   "model": "MGAC02-125A",
+   "hang": "Megmeet",
+   "ton": 2.0,
+   "dang_ve": 0,
+   "giu": 0.0,
+   "kha_dung": 2.0,
+   "ban": [
+    0.0,
+    1.0,
+    1.0
+   ],
+   "bq3": 1,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 41.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:44",
+   "stt": 44,
+   "ma_nhap": "MGCO03-125A",
+   "stt_nhap": [
+    44
+   ],
+   "plan": 50.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 44,
+   "model": "MGCO03-125A",
+   "hang": "Megmeet",
+   "ton": 2.0,
+   "dang_ve": 0.0,
+   "giu": 0.0,
+   "kha_dung": 2.0,
+   "ban": [
+    7.0,
+    3.0,
+    3.0
+   ],
+   "bq3": 5,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 48.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:45",
+   "stt": 45,
+   "ma_nhap": "MGRE04-63A",
+   "stt_nhap": [
+    45
+   ],
+   "plan": 57.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 45,
+   "model": "MGRE04-63A",
+   "hang": "Megmeet",
+   "ton": 150.0,
+   "dang_ve": 50.0,
+   "giu": 0.0,
+   "kha_dung": 200.0,
+   "ban": [
+    7.0,
+    7.0,
+    3.0
+   ],
+   "bq3": 6,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 5,
+   "ly_do": null
+  },
+  {
+   "khoa": "sku:46",
+   "stt": 46,
+   "ma_nhap": "MGM1N-16M/2P 16A",
+   "stt_nhap": [
+    46
+   ],
+   "plan": 1.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 46,
+   "model": "MGM1N-16M/2P 16A",
+   "hang": "Megmeet",
+   "ton": 20.0,
+   "dang_ve": 0.0,
+   "giu": 0.0,
+   "kha_dung": 20.0,
+   "ban": [
+    1.0,
+    0.0,
+    20.0
+   ],
+   "bq3": 7,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 1,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:47",
+   "stt": 47,
+   "ma_nhap": "MGB1N-63 4P C40",
+   "stt_nhap": [
+    47
+   ],
+   "plan": 8.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 47,
+   "model": "MGB1N-63 4P C40",
+   "hang": "Megmeet",
+   "ton": 64.0,
+   "dang_ve": 0.0,
+   "giu": 0.0,
+   "kha_dung": 64.0,
+   "ban": [
+    3.0,
+    7.0,
+    null
+   ],
+   "bq3": 5,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 2,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:48",
+   "stt": 48,
+   "ma_nhap": "MGAC07-16A",
+   "stt_nhap": [
+    48
+   ],
+   "plan": 15.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 48,
+   "model": "MGAC07-16A",
+   "hang": "Megmeet",
+   "ton": 152.0,
+   "dang_ve": 0.0,
+   "giu": 0.0,
+   "kha_dung": 152.0,
+   "ban": [
+    null,
+    null,
+    20.0
+   ],
+   "bq3": 20,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 3,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:49",
+   "stt": 49,
+   "ma_nhap": "MGCO08-250A",
+   "stt_nhap": [
+    49
+   ],
+   "plan": 22.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 49,
+   "model": "MGCO08-250A",
+   "hang": "Megmeet",
+   "ton": 20.0,
+   "dang_ve": 50.0,
+   "giu": 2.0,
+   "kha_dung": 68.0,
+   "ban": [
+    3.0,
+    null,
+    3.0
+   ],
+   "bq3": 3,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 4,
+   "ly_do": "=> dự phòng"
+  },
+  {
+   "khoa": "sku:50",
+   "stt": 50,
+   "ma_nhap": "MGRE09-800A",
+   "stt_nhap": [
+    50
+   ],
+   "plan": 29.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 50,
+   "model": "MGRE09-800A",
+   "hang": "Megmeet",
+   "ton": 0.0,
+   "dang_ve": 10.0,
+   "giu": 0.0,
+   "kha_dung": 10.0,
+   "ban": [
+    1.0,
+    0.0,
+    3.0
+   ],
+   "bq3": 2,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 19.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:51",
+   "stt": 51,
+   "ma_nhap": "MGM1N-40M/1P 40A",
+   "stt_nhap": [
+    51
+   ],
+   "plan": 36.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 51,
+   "model": "MGM1N-40M/1P 40A",
+   "hang": "Megmeet",
+   "ton": 8.0,
+   "dang_ve": 0.0,
+   "giu": 0.0,
+   "kha_dung": 8.0,
+   "ban": [
+    1.0,
+    0.0,
+    7.0
+   ],
+   "bq3": 3,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 28.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:52",
+   "stt": 52,
+   "ma_nhap": "MGB1N-63 2P C63",
+   "stt_nhap": [
+    52
+   ],
+   "plan": 43.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 52,
+   "model": "MGB1N-63 2P C63",
+   "hang": "Megmeet",
+   "ton": 214.0,
+   "dang_ve": 0,
+   "giu": 0.0,
+   "kha_dung": 214.0,
+   "ban": [
+    20.0,
+    7.0,
+    7.0
+   ],
+   "bq3": 12,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 2,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:53",
+   "stt": 53,
+   "ma_nhap": "MGAC12-1250A",
+   "stt_nhap": [
+    53
+   ],
+   "plan": 50.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 53,
+   "model": "MGAC12-1250A",
+   "hang": "Megmeet",
+   "ton": 104.0,
+   "dang_ve": 10.0,
+   "giu": 0.0,
+   "kha_dung": 114.0,
+   "ban": [
+    3.0,
+    7.0,
+    1.0
+   ],
+   "bq3": 4,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 3,
+   "ly_do": null
+  },
+  {
+   "khoa": "sku:54",
+   "stt": 54,
+   "ma_nhap": "MGCO13-25A",
+   "stt_nhap": [
+    54
+   ],
+   "plan": 57.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 54,
+   "model": "MGCO13-25A",
+   "hang": "Megmeet",
+   "ton": 9.0,
+   "dang_ve": 50.0,
+   "giu": 0.0,
+   "kha_dung": 59.0,
+   "ban": [
+    7.0,
+    20.0,
+    null
+   ],
+   "bq3": 14,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 4,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:55",
+   "stt": 55,
+   "ma_nhap": "MGRE14-32A",
+   "stt_nhap": [
+    55
+   ],
+   "plan": 1.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 55,
+   "model": "MGRE14-32A",
+   "hang": "Megmeet",
+   "ton": 0.0,
+   "dang_ve": 50.0,
+   "giu": 0.0,
+   "kha_dung": 50.0,
+   "ban": [
+    0.0,
+    7.0,
+    null
+   ],
+   "bq3": 4,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 5,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:56",
+   "stt": 56,
+   "ma_nhap": "SZM1N-32M/3P 32A",
+   "stt_nhap": [
+    56
+   ],
+   "plan": 8.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 56,
+   "model": "SZM1N-32M/3P 32A",
+   "hang": "Shizuma",
+   "ton": 150.0,
+   "dang_ve": 10.0,
+   "giu": 5.0,
+   "kha_dung": 155.0,
+   "ban": [
+    7.0,
+    null,
+    7.0
+   ],
+   "bq3": 7,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 1,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:57",
+   "stt": 57,
+   "ma_nhap": "SZB1N-63 3P C63",
+   "stt_nhap": [
+    57
+   ],
+   "plan": 15.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 57,
+   "model": "SZB1N-63 3P C63",
+   "hang": "Shizuma",
+   "ton": 8.0,
+   "dang_ve": 50.0,
+   "giu": 0.0,
+   "kha_dung": 58.0,
+   "ban": [
+    20.0,
+    1.0,
+    0.0
+   ],
+   "bq3": 7,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 2,
+   "ly_do": "=> dự phòng"
+  },
+  {
+   "khoa": "sku:58",
+   "stt": 58,
+   "ma_nhap": "SZAC02-125A",
+   "stt_nhap": [
+    58
+   ],
+   "plan": 22.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 58,
+   "model": "SZAC02-125A",
+   "hang": "Shizuma",
+   "ton": 2.0,
+   "dang_ve": 0,
+   "giu": 0.0,
+   "kha_dung": 2.0,
+   "ban": [
+    7.0,
+    7.0,
+    7.0
+   ],
+   "bq3": 7,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 20.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:59",
+   "stt": 59,
+   "ma_nhap": "SZCO03-1600A",
+   "stt_nhap": [
+    59
+   ],
+   "plan": 29.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 59,
+   "model": "SZCO03-1600A",
+   "hang": "Shizuma",
+   "ton": 0.0,
+   "dang_ve": 10.0,
+   "giu": 0.0,
+   "kha_dung": 10.0,
+   "ban": [
+    3.0,
+    1.0,
+    3.0
+   ],
+   "bq3": 3,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 19.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:60",
+   "stt": 60,
+   "ma_nhap": "SZRE04-1250A",
+   "stt_nhap": [
+    60
+   ],
+   "plan": 36.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 60,
+   "model": "SZRE04-1250A",
+   "hang": "Shizuma",
+   "ton": 1.0,
+   "dang_ve": 0.0,
+   "giu": 0.0,
+   "kha_dung": 1.0,
+   "ban": [
+    3.0,
+    0.0,
+    20.0
+   ],
+   "bq3": 8,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 35.0,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:61",
+   "stt": 61,
+   "ma_nhap": "SZM1N-100M/1P 100A",
+   "stt_nhap": [
+    61
+   ],
+   "plan": 43.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 61,
+   "model": "SZM1N-100M/1P 100A",
+   "hang": "Shizuma",
+   "ton": 25.0,
+   "dang_ve": 0.0,
+   "giu": 0.0,
+   "kha_dung": 25.0,
+   "ban": [
+    7.0,
+    1.0,
+    7.0
+   ],
+   "bq3": 5,
+   "den": "thieu",
+   "plan_cao": true,
+   "sl_dat": 18.0,
+   "ly_do": null
+  },
+  {
+   "khoa": "sku:62",
+   "stt": 62,
+   "ma_nhap": "SZB1N-63 4P C63",
+   "stt_nhap": [
+    62
+   ],
+   "plan": 50.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 62,
+   "model": "SZB1N-63 4P C63",
+   "hang": "Shizuma",
+   "ton": 25.0,
+   "dang_ve": 50.0,
+   "giu": 0.0,
+   "kha_dung": 75.0,
+   "ban": [
+    3.0,
+    7.0,
+    0.0
+   ],
+   "bq3": 4,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 2,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:63",
+   "stt": 63,
+   "ma_nhap": "SZAC07-10A",
+   "stt_nhap": [
+    63
+   ],
+   "plan": 57.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 63,
+   "model": "SZAC07-10A",
+   "hang": "Shizuma",
+   "ton": 20.0,
+   "dang_ve": 50.0,
+   "giu": 0.0,
+   "kha_dung": 70.0,
+   "ban": [
+    7.0,
+    7.0,
+    1.0
+   ],
+   "bq3": 5,
+   "den": "du",
+   "plan_cao": true,
+   "sl_dat": 3,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:64",
+   "stt": 64,
+   "ma_nhap": "SZCO08-25A",
+   "stt_nhap": [
+    64
+   ],
+   "plan": 1.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 64,
+   "model": "SZCO08-25A",
+   "hang": "Shizuma",
+   "ton": 48.0,
+   "dang_ve": 0,
+   "giu": 0.0,
+   "kha_dung": 48.0,
+   "ban": [
+    null,
+    7.0,
+    3.0
+   ],
+   "bq3": 5,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 4,
+   "ly_do": "Theo sale plan tháng 12"
+  },
+  {
+   "khoa": "sku:65",
+   "stt": 65,
+   "ma_nhap": "SZRE09-1000A",
+   "stt_nhap": [
+    65
+   ],
+   "plan": 8.0,
+   "gop": 1,
+   "roi_master": false,
+   "goi_y": [],
+   "sku_id": 65,
+   "model": "SZRE09-1000A",
+   "hang": "Shizuma",
+   "ton": 12.0,
+   "dang_ve": 0.0,
+   "giu": 0.0,
+   "kha_dung": 12.0,
+   "ban": [
+    0.0,
+    20.0,
+    null
+   ],
+   "bq3": 10,
+   "den": "du",
+   "plan_cao": false,
+   "sl_dat": 5,
+   "ly_do": "=> dự phòng"
+  }
+ ],
+ "ma_moi": [],
+ "ngay": "2026-11-05",
+ "thang_plan": 12,
+ "thang_ban": [
+  10,
+  9,
+  8
+ ],
+ "nguoi_de_nghi": "Nguyễn Văn A"
+}
