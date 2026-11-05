@@ -56,6 +56,46 @@ enum Lenh {
         #[arg(long)]
         nhanh: bool,
     },
+    /// (phát triển) Dump mọi ô như rust/parity/gen/dump_excel.py, để so khớp S1a
+    #[command(name = "doc-excel", hide = true)]
+    DocExcel {
+        file: PathBuf,
+        out: PathBuf,
+        /// Chỉ lượt data_only (cách clone đọc)
+        #[arg(long = "chi-gia-tri")]
+        chi_gia_tri: bool,
+    },
+}
+
+/// `doc-excel`: {"sheetnames", "data_only": {sheet: hàng}, "formulas": {…}}.
+fn doc_excel(file: &std::path::Path, out: &std::path::Path, chi_gia_tri: bool) -> Result<(), String> {
+    use productplanner::excel::Workbook;
+    use serde_json::{Map, Value};
+    let mut wb = Workbook::mo(file).map_err(|e| e.to_string())?;
+    let ten = wb.sheetnames();
+    let mut ra = Map::new();
+    ra.insert("sheetnames".into(), Value::from(ten.clone()));
+    for (khoa, data_only) in [("data_only", true), ("formulas", false)] {
+        if khoa == "formulas" && chi_gia_tri {
+            continue;
+        }
+        let mut m = Map::new();
+        for t in &ten {
+            match wb.doc(t, data_only) {
+                Ok(Some(s)) => {
+                    let h: Vec<Value> = s.hang.iter().map(|r| Value::from(r.iter().map(|o| o.to_json()).collect::<Vec<_>>())).collect();
+                    m.insert(t.clone(), Value::from(h));
+                }
+                Ok(None) => {}
+                Err(e) => {
+                    m.insert(t.clone(), serde_json::json!({"loi": e.to_string()}));
+                }
+            }
+        }
+        ra.insert(khoa.into(), Value::Object(m));
+    }
+    let chu = serde_json::to_string(&Value::Object(ra)).map_err(|e| e.to_string())?;
+    std::fs::write(out, chu + "\n").map_err(|e| format!("{}: {e}", out.display()))
 }
 
 /// Lệnh chưa port xong: báo rõ thay vì làm sai.
@@ -74,5 +114,12 @@ fn main() -> ExitCode {
         Some(Lenh::McpTra { .. }) => chua_lam("mcp-tra"),
         Some(Lenh::LamSachMau { .. }) => chua_lam("lam-sach-mau"),
         Some(Lenh::ThuClaudeBom { .. }) => chua_lam("thu-claude-bom"),
+        Some(Lenh::DocExcel { file, out, chi_gia_tri }) => match doc_excel(&file, &out, chi_gia_tri) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("{e}");
+                ExitCode::from(2)
+            }
+        },
     }
 }

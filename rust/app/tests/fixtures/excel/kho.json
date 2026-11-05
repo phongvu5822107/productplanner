@@ -1,0 +1,4834 @@
+{
+"sheetnames": [
+"Master_Data",
+"Stockuptodate",
+"KieuO",
+"Trong"
+],
+"data_only": {
+"Master_Data": [
+[
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "Lợi nhuận phân quyền theo kênh Tủ Bảng"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "int",
+"s": "26500"
+},
+{
+"t": "float",
+"s": "0.08"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "str",
+"s": "Hãng"
+},
+{
+"t": "str",
+"s": "Nhóm sản phẩm"
+},
+{
+"t": "str",
+"s": "Series"
+},
+{
+"t": "str",
+"s": "Sản phẩm"
+},
+{
+"t": "str",
+"s": "Model"
+},
+{
+"t": "str",
+"s": "Mô tả"
+},
+{
+"t": "str",
+"s": "Thông số"
+},
+{
+"t": "str",
+"s": "Ghi chú"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "FOB"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "Giá List"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "Miền bắc"
+},
+{
+"t": "str",
+"s": "Miền Nam"
+},
+{
+"t": "str",
+"s": "Tổng"
+}
+],
+[
+{
+"t": "str",
+"s": "Tengen"
+},
+{
+"t": "str",
+"s": "MCCB"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "Thiết bị A"
+},
+{
+"t": "str",
+"s": "A"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "float",
+"s": "1.5"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "int",
+"s": "100"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "int",
+"s": "3"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "str",
+"s": "Tengen"
+},
+{
+"t": "str",
+"s": "MCCB"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "Thiết bị B"
+},
+{
+"t": "str",
+"s": "B"
+},
+{
+"t": "str",
+"s": "  có  khoảng  "
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "float",
+"s": "0.3"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "str",
+"s": "Tengen"
+},
+{
+"t": "str",
+"s": "MCCB"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "Thiết bị C"
+},
+{
+"t": "str",
+"s": "C"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "Dòng 1600A | Khung: 1600A"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+]
+],
+"Stockuptodate": [
+[
+{
+"t": "str",
+"s": "Sản phẩm"
+},
+{
+"t": "str",
+"s": "Storage Warehouse"
+},
+{
+"t": "str",
+"s": "Số lượng"
+},
+{
+"t": "str",
+"s": "Số lượng đã giữ"
+},
+{
+"t": "str",
+"s": "Số lượng sẵn bán"
+},
+{
+"t": "str",
+"s": "Đơn vị tính"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "Model"
+},
+{
+"t": "str",
+"s": "Model chuẩn"
+}
+],
+[
+{
+"t": "str",
+"s": "[A] Thiết bị"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "int",
+"s": "3"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "A"
+},
+{
+"t": "str",
+"s": "A"
+}
+],
+[
+{
+"t": "str",
+"s": "[A] Thiết bị"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "int",
+"s": "4"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "A"
+},
+{
+"t": "str",
+"s": "A"
+}
+]
+],
+"KieuO": [
+[
+{
+"t": "int",
+"s": "1"
+},
+{
+"t": "int",
+"s": "1"
+},
+{
+"t": "float",
+"s": "0.1"
+},
+{
+"t": "float",
+"s": "1e+20"
+},
+{
+"t": "int",
+"s": "0"
+},
+{
+"t": "int",
+"s": "1099511627776"
+},
+{
+"t": "int",
+"s": "9007199254740992"
+},
+{
+"t": "int",
+"s": "-7"
+},
+{
+"t": "float",
+"s": "1e-07"
+},
+{
+"t": "float",
+"s": "123456789.1234568"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "str",
+"s": "0123"
+},
+{
+"t": "str",
+"s": "1,478"
+},
+{
+"t": "str",
+"s": "  khoảng  "
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "TGB1N-63 2P C63"
+},
+{
+"t": "str",
+"s": "a_x000D_b"
+},
+{
+"t": "str",
+"s": "x\ny"
+},
+{
+"t": "str",
+"s": "x\ty"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "Đ"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "bool",
+"s": "True"
+},
+{
+"t": "bool",
+"s": "False"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "#N/A"
+},
+{
+"t": "str",
+"s": "#REF!"
+},
+{
+"t": "str",
+"s": "#DIV/0!"
+},
+{
+"t": "int",
+"s": "0"
+},
+{
+"t": "int",
+"s": "1"
+},
+{
+"t": "float",
+"s": "1e+16"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "datetime",
+"s": "2026-11-05 13:45:30"
+},
+{
+"t": "datetime",
+"s": "2026-11-05 13:45:30.500000"
+},
+{
+"t": "time",
+"s": "13:45:30"
+},
+{
+"t": "timedelta",
+"s": "1 day, 2:03:04"
+},
+{
+"t": "datetime",
+"s": "1900-02-28 00:00:00"
+},
+{
+"t": "datetime",
+"s": "1900-03-01 00:00:00"
+},
+{
+"t": "timedelta",
+"s": "0:00:01.500000"
+},
+{
+"t": "datetime",
+"s": "2025-11-04 06:00:00"
+},
+{
+"t": "datetime",
+"s": "2025-11-04 06:00:00"
+},
+{
+"t": "float",
+"s": "0.5"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "str",
+"s": "Thiết bị đóng"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "sau hàng trống"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "int",
+"s": "99"
+}
+],
+[
+{
+"t": "datetime",
+"s": "1900-01-01 00:00:00"
+},
+{
+"t": "datetime",
+"s": "1899-12-28 12:00:00"
+},
+{
+"t": "str",
+"s": "#VALUE!"
+},
+{
+"t": "datetime",
+"s": "1900-02-28 00:00:00"
+},
+{
+"t": "datetime",
+"s": "1900-02-28 23:59:59.136000"
+},
+{
+"t": "time",
+"s": "00:00:00"
+},
+{
+"t": "datetime",
+"s": "2025-11-04 02:57:46.667000"
+},
+{
+"t": "time",
+"s": "00:00:00"
+},
+{
+"t": "datetime",
+"s": "1900-01-01 00:00:00"
+},
+{
+"t": "time",
+"s": "12:00:00"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "timedelta",
+"s": "1 day, 0:00:00.001000"
+},
+{
+"t": "timedelta",
+"s": "12:00:00"
+},
+{
+"t": "timedelta",
+"s": "-1 day, 18:00:00"
+},
+{
+"t": "timedelta",
+"s": "0:00:00"
+},
+{
+"t": "timedelta",
+"s": "12345 days, 16:17:37.067000"
+},
+{
+"t": "timedelta",
+"s": "0:00:00.022000"
+},
+{
+"t": "timedelta",
+"s": "3 days, 0:00:00"
+},
+{
+"t": "timedelta",
+"s": "-2 days, 0:00:00"
+},
+{
+"t": "timedelta",
+"s": "0:00:00.500000"
+},
+{
+"t": "timedelta",
+"s": "0:00:00.086000"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "float",
+"s": "45965.5"
+},
+{
+"t": "float",
+"s": "45965.5"
+},
+{
+"t": "float",
+"s": "45965.5"
+},
+{
+"t": "timedelta",
+"s": "45965 days, 12:00:00"
+},
+{
+"t": "datetime",
+"s": "2025-11-04 12:00:00"
+},
+{
+"t": "float",
+"s": "45965.5"
+},
+{
+"t": "float",
+"s": "45965.5"
+},
+{
+"t": "float",
+"s": "45965.5"
+},
+{
+"t": "float",
+"s": "45965.5"
+},
+{
+"t": "timedelta",
+"s": "45965 days, 12:00:00"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+]
+],
+"Trong": []
+},
+"formulas": {
+"Master_Data": [
+[
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "Lợi nhuận phân quyền theo kênh Tủ Bảng"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "int",
+"s": "26500"
+},
+{
+"t": "float",
+"s": "0.08"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "str",
+"s": "Hãng"
+},
+{
+"t": "str",
+"s": "Nhóm sản phẩm"
+},
+{
+"t": "str",
+"s": "Series"
+},
+{
+"t": "str",
+"s": "Sản phẩm"
+},
+{
+"t": "str",
+"s": "Model"
+},
+{
+"t": "str",
+"s": "Mô tả"
+},
+{
+"t": "str",
+"s": "Thông số"
+},
+{
+"t": "str",
+"s": "Ghi chú"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "FOB"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "Giá List"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "Miền bắc"
+},
+{
+"t": "str",
+"s": "Miền Nam"
+},
+{
+"t": "str",
+"s": "Tổng"
+}
+],
+[
+{
+"t": "str",
+"s": "Tengen"
+},
+{
+"t": "str",
+"s": "MCCB"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "Thiết bị A"
+},
+{
+"t": "str",
+"s": "A"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "float",
+"s": "1.5"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "int",
+"s": "100"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "int",
+"s": "3"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "str",
+"s": "Tengen"
+},
+{
+"t": "str",
+"s": "MCCB"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "Thiết bị B"
+},
+{
+"t": "str",
+"s": "B"
+},
+{
+"t": "str",
+"s": "  có  khoảng  "
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "float",
+"s": "0.3"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "str",
+"s": "Tengen"
+},
+{
+"t": "str",
+"s": "MCCB"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "Thiết bị C"
+},
+{
+"t": "str",
+"s": "C"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "Dòng 1600A | Khung: 1600A"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+]
+],
+"Stockuptodate": [
+[
+{
+"t": "str",
+"s": "Sản phẩm"
+},
+{
+"t": "str",
+"s": "Storage Warehouse"
+},
+{
+"t": "str",
+"s": "Số lượng"
+},
+{
+"t": "str",
+"s": "Số lượng đã giữ"
+},
+{
+"t": "str",
+"s": "Số lượng sẵn bán"
+},
+{
+"t": "str",
+"s": "Đơn vị tính"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "Model"
+},
+{
+"t": "str",
+"s": "Model chuẩn"
+}
+],
+[
+{
+"t": "str",
+"s": "[A] Thiết bị"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "int",
+"s": "3"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "A"
+},
+{
+"t": "str",
+"s": "A"
+}
+],
+[
+{
+"t": "str",
+"s": "[A] Thiết bị"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "int",
+"s": "4"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "A"
+},
+{
+"t": "str",
+"s": "A"
+}
+]
+],
+"KieuO": [
+[
+{
+"t": "int",
+"s": "1"
+},
+{
+"t": "int",
+"s": "1"
+},
+{
+"t": "float",
+"s": "0.1"
+},
+{
+"t": "float",
+"s": "1e+20"
+},
+{
+"t": "int",
+"s": "0"
+},
+{
+"t": "int",
+"s": "1099511627776"
+},
+{
+"t": "int",
+"s": "9007199254740992"
+},
+{
+"t": "int",
+"s": "-7"
+},
+{
+"t": "float",
+"s": "1e-07"
+},
+{
+"t": "float",
+"s": "123456789.1234568"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "str",
+"s": "0123"
+},
+{
+"t": "str",
+"s": "1,478"
+},
+{
+"t": "str",
+"s": "  khoảng  "
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "TGB1N-63 2P C63"
+},
+{
+"t": "str",
+"s": "a_x000D_b"
+},
+{
+"t": "str",
+"s": "x\ny"
+},
+{
+"t": "str",
+"s": "x\ty"
+},
+{
+"t": "str",
+"s": "=chữ"
+},
+{
+"t": "str",
+"s": "Đ"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "bool",
+"s": "True"
+},
+{
+"t": "bool",
+"s": "False"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "#N/A"
+},
+{
+"t": "str",
+"s": "#REF!"
+},
+{
+"t": "str",
+"s": "#DIV/0!"
+},
+{
+"t": "int",
+"s": "0"
+},
+{
+"t": "int",
+"s": "1"
+},
+{
+"t": "float",
+"s": "1e+16"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "datetime",
+"s": "2026-11-05 13:45:30"
+},
+{
+"t": "datetime",
+"s": "2026-11-05 13:45:30.500000"
+},
+{
+"t": "time",
+"s": "13:45:30"
+},
+{
+"t": "timedelta",
+"s": "1 day, 2:03:04"
+},
+{
+"t": "datetime",
+"s": "1900-02-28 00:00:00"
+},
+{
+"t": "datetime",
+"s": "1900-03-01 00:00:00"
+},
+{
+"t": "timedelta",
+"s": "0:00:01.500000"
+},
+{
+"t": "datetime",
+"s": "2025-11-04 06:00:00"
+},
+{
+"t": "datetime",
+"s": "2025-11-04 06:00:00"
+},
+{
+"t": "float",
+"s": "0.5"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "str",
+"s": "Thiết bị đóng"
+},
+{
+"t": "str",
+"s": "=A1*2"
+},
+{
+"t": "str",
+"s": "=SUM(A1:C1)"
+},
+{
+"t": "str",
+"s": "=IF(A1>0,\"dương\",\"âm\")"
+},
+{
+"t": "str",
+"s": "=A1&\"x\""
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "str",
+"s": "sau hàng trống"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "int",
+"s": "99"
+}
+],
+[
+{
+"t": "datetime",
+"s": "1900-01-01 00:00:00"
+},
+{
+"t": "datetime",
+"s": "1899-12-28 12:00:00"
+},
+{
+"t": "str",
+"s": "#VALUE!"
+},
+{
+"t": "datetime",
+"s": "1900-02-28 00:00:00"
+},
+{
+"t": "datetime",
+"s": "1900-02-28 23:59:59.136000"
+},
+{
+"t": "time",
+"s": "00:00:00"
+},
+{
+"t": "datetime",
+"s": "2025-11-04 02:57:46.667000"
+},
+{
+"t": "time",
+"s": "00:00:00"
+},
+{
+"t": "datetime",
+"s": "1900-01-01 00:00:00"
+},
+{
+"t": "time",
+"s": "12:00:00"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "timedelta",
+"s": "1 day, 0:00:00.001000"
+},
+{
+"t": "timedelta",
+"s": "12:00:00"
+},
+{
+"t": "timedelta",
+"s": "-1 day, 18:00:00"
+},
+{
+"t": "timedelta",
+"s": "0:00:00"
+},
+{
+"t": "timedelta",
+"s": "12345 days, 16:17:37.067000"
+},
+{
+"t": "timedelta",
+"s": "0:00:00.022000"
+},
+{
+"t": "timedelta",
+"s": "3 days, 0:00:00"
+},
+{
+"t": "timedelta",
+"s": "-2 days, 0:00:00"
+},
+{
+"t": "timedelta",
+"s": "0:00:00.500000"
+},
+{
+"t": "timedelta",
+"s": "0:00:00.086000"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+],
+[
+{
+"t": "float",
+"s": "45965.5"
+},
+{
+"t": "float",
+"s": "45965.5"
+},
+{
+"t": "float",
+"s": "45965.5"
+},
+{
+"t": "timedelta",
+"s": "45965 days, 12:00:00"
+},
+{
+"t": "datetime",
+"s": "2025-11-04 12:00:00"
+},
+{
+"t": "float",
+"s": "45965.5"
+},
+{
+"t": "float",
+"s": "45965.5"
+},
+{
+"t": "float",
+"s": "45965.5"
+},
+{
+"t": "float",
+"s": "45965.5"
+},
+{
+"t": "timedelta",
+"s": "45965 days, 12:00:00"
+},
+{
+"t": "none",
+"s": null
+},
+{
+"t": "none",
+"s": null
+}
+]
+],
+"Trong": []
+}
+}

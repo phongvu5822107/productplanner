@@ -49,3 +49,25 @@ python3 rust/parity/gen/tao_danh_muc.py > rust/parity/danh_muc_python.json   # t
 `tests/test_clone.py::TestX.test_y	app/tests/clone.rs::test_y`) hoặc
 `<python_ref><TAB>BỎ: <lý do>`. `cargo test --test doi_chieu` kiểm mọi dòng trỏ đúng
 chỗ; `PP_DOI_CHIEU_DU=1` bắt buộc đủ 1262 dòng (427 hàm + 835 test).
+
+## Chạy trên máy người dùng (dữ liệu thật — không rời máy)
+
+Phiên phát triển trên cloud không có dữ liệu thật (spec A4) và không có Windows. Các
+bước dưới đây chạy trên **Windows của người dùng** (đã có Python + openpyxl của bản
+Python, rustup + Visual Studio C++), trong PowerShell, ở gốc repo
+`C:\Users\user\Desktop\Product Agentic\productplanner`. Mỗi bước in `Tổng: 0 khác` là đạt;
+gửi lại phần in ra khi khác.
+
+### S1a — bộ đọc xlsx trên file Master thật (Task 3)
+
+```powershell
+$m = "$env:TEMP\s1a"; New-Item -ItemType Directory -Force $m | Out-Null
+Copy-Item "..\Product Master Database.xlsx" "$m\m.xlsx"
+python rust\parity\gen\dump_excel.py "$m\m.xlsx" "$m\py.json" --chi-gia-tri
+cd rust
+cargo run --release -q -p productplanner -- doc-excel "$m\m.xlsx" "$m\rs.json" --chi-gia-tri
+cargo run --release -q -p pp-parity -- so-json "$m\py.json" "$m\rs.json"
+cd ..
+```
+
+Kỳ vọng: `Tổng: 0 khác` (mọi sheet, mọi ô: cùng kiểu int/float/ngày/chữ như openpyxl).
