@@ -18,7 +18,7 @@ use crate::export::{self, XuatYeuCau};
 use crate::he_thong::HeThong;
 use crate::paths::Paths;
 use crate::py::{self, PyLoi};
-use crate::{history, overview, search, stock, todo, ui_settings};
+use crate::{history, overview, search, stock, tailscale, todo, ui_settings};
 
 /// Hook đưa cửa sổ lên trước (desktop); Err = câu lỗi trả cho bên gọi /api/focus.
 pub type FocusHook = Box<dyn Fn() -> Result<(), String> + Send + Sync>;
@@ -141,6 +141,20 @@ pub fn p_req(p: &Value, k: &str) -> Result<Value, Fail> {
         Value::String(_) => Err(PyLoi::new("TypeError", "string indices must be integers, not 'str'").into()),
         khac => Err(PyLoi::new("TypeError", format!("'{}' object is not subscriptable", py::ten_kieu(khac))).into()),
     }
+}
+
+// --- Từ xa (Tailscale): LOCAL_ONLY — chạy ngoài khoá DB, chặn khi qua `tailscale serve` ---
+
+fn do_tailscale_status(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    Ok(Value::Object(tailscale::status(ctx.app.he.as_ref())?))
+}
+
+fn do_tailscale_on(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    Ok(Value::Object(tailscale::on(ctx.app.he.as_ref(), &ctx.app.dang_dong)?))
+}
+
+fn do_tailscale_off(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    Ok(Value::Object(tailscale::off(ctx.app.he.as_ref())?))
 }
 
 // --- Khung Việc: mọi route đòi todo.db đang nối (xem todo::attach) ---------------------
@@ -472,9 +486,9 @@ static ROUTES: [(&str, Route); 53] = [
     ("open_export", do_open_export),
     ("ui_settings", do_ui_settings),
     ("ui_settings_set", do_ui_settings_set),
-    ("tailscale_status", chua_lam),
-    ("tailscale_on", chua_lam),
-    ("tailscale_off", chua_lam),
+    ("tailscale_status", do_tailscale_status),
+    ("tailscale_on", do_tailscale_on),
+    ("tailscale_off", do_tailscale_off),
     ("todo_list", do_todo_list),
     ("todo_get", do_todo_get),
     ("todo_save", do_todo_save),

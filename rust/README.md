@@ -139,12 +139,14 @@ New-Item -ItemType Directory -Force "$p\data" | Out-Null
 Copy-Item data\*.db* "$p\data\"
 Copy-Item "..\Product Master Database.xlsx" "$p\m.xlsx"
 cd rust
-cargo run --release -q -p pp-parity -- --nhom p1,p2_viec --du-lieu "$p\data" --excel "$p\m.xlsx"
+cargo run --release -q -p pp-parity -- --nhom p1,p2_viec,p2_tailscale --du-lieu "$p\data" --excel "$p\m.xlsx"
 cd ..
 ```
 
-Kỳ vọng: dòng cuối `Tổng: 110 ca, 0 khác` (p1 58 + p2_viec 52; mỗi task sau thêm nhóm
-corpus của nó vào `--nhom`). Bộ so khớp chỉ **chép** từ `$p\data` ra thư
+Kỳ vọng: dòng cuối `… ca, 0 khác` (mỗi task sau thêm nhóm corpus của nó vào `--nhom`).
+Máy có cài Tailscale: các ca `tailscale_on`/`tailscale_off` được **bỏ qua** (dòng `BỎ`,
+cuối có `9 bỏ qua`) — bộ so khớp không bao giờ bật/tắt Tailscale thật; chỉ
+`tailscale_status` (đọc trạng thái) chạy. Bộ so khớp chỉ **chép** từ `$p\data` ra thư
 mục tạm riêng của nó (không mở, không ghi `$p\data`) và xoá thư mục tạm đó khi xong.
 Xong thì mở lại bản Python như thường.
 

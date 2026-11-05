@@ -1,0 +1,13 @@
+{"ten": "tailscale_status", "route": "tailscale_status", "payload": {}}
+{"ten": "tailscale_on", "route": "tailscale_on", "payload": {}, "ghi_chu": "máy không có tailscale: cùng câu 'Chưa cài Tailscale…'"}
+{"ten": "tailscale_off", "route": "tailscale_off", "payload": {}}
+{"ten": "tailscale_status qua tailscale serve", "route": "tailscale_status", "payload": {}, "headers": {"Host": "may-nha.tail1234.ts.net", "Origin": "https://may-nha.tail1234.ts.net", "Tailscale-User-Login": "phong@example.com", "X-Forwarded-For": "100.64.0.2"}}
+{"ten": "tailscale_status X-Forwarded-For", "route": "tailscale_status", "payload": {}, "headers": {"X-Forwarded-For": "100.64.0.2"}}
+{"ten": "tailscale_on qua tailscale serve", "route": "tailscale_on", "payload": {}, "headers": {"Host": "may-nha.tail1234.ts.net", "Origin": "https://may-nha.tail1234.ts.net", "Tailscale-User-Login": "phong@example.com", "X-Forwarded-For": "100.64.0.2"}}
+{"ten": "tailscale_on X-Forwarded-For", "route": "tailscale_on", "payload": {}, "headers": {"X-Forwarded-For": "100.64.0.2"}}
+{"ten": "tailscale_off qua tailscale serve", "route": "tailscale_off", "payload": {}, "headers": {"Host": "may-nha.tail1234.ts.net", "Origin": "https://may-nha.tail1234.ts.net", "Tailscale-User-Login": "phong@example.com", "X-Forwarded-For": "100.64.0.2"}}
+{"ten": "tailscale_off X-Forwarded-For", "route": "tailscale_off", "payload": {}, "headers": {"X-Forwarded-For": "100.64.0.2"}}
+{"ten": "tailscale_on X-Forwarded-Host", "route": "tailscale_on", "payload": {}, "headers": {"X-Forwarded-Host": "may-nha.tail1234.ts.net"}}
+{"ten": "tailscale_on Origin lạ", "route": "tailscale_on", "payload": {}, "headers": {"Origin": "https://trang-la.example"}}
+{"ten": "tailscale_on text/plain", "route": "tailscale_on", "payload": {}, "headers": {"Content-Type": "text/plain"}}
+{"ten": "tailscale_status Origin vite", "route": "tailscale_status", "payload": {}, "headers": {"Origin": "http://localhost:5173"}}

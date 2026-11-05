@@ -18,5 +18,6 @@ pub mod py;
 pub mod search;
 pub mod server;
 pub mod stock;
+pub mod tailscale;
 pub mod todo;
 pub mod ui_settings;

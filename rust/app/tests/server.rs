@@ -1,5 +1,5 @@
-//! `server` — port tests/test_server.py (TestServer, TestChiTraLoiChinhApp, TestVongDoi,
-//! TestBuildAttachTodo; TestTailscaleChiTaiMay → Task 16)
+//! `server` — port tests/test_server.py (TestServer, TestTailscaleChiTaiMay,
+//! TestChiTraLoiChinhApp, TestVongDoi, TestBuildAttachTodo)
 //! + `tim_kiem_trong_luc_clone`.
 mod common;
 
@@ -319,6 +319,112 @@ fn test_stop_khong_treo_vi_keep_alive_ranh() {
     assert!(l.is_finished(), "stop() vẫn treo sau 5s");
     assert!(bd.elapsed() < Duration::from_secs(3));
     drop(sock);
+}
+
+// --- TestTailscaleChiTaiMay: ba route Tailscale chặn khi qua `tailscale serve`, chạy NGOÀI
+// khoá DB (một lệnh Tailscale vài giây không được làm treo tra cứu) -----------------------------
+
+/// Server với CLI `tailscale` giả có trạng thái: đang nối, chỉ chia sẻ sau `serve --bg`
+/// (bản Python vá thẳng ba hàm route).
+fn dung_ts() -> (tempfile::TempDir, Arc<ServerHandle>) {
+    use productplanner::he_thong::KetQuaLenh;
+    let t = tempfile::tempdir().unwrap();
+    let he = common::he_thong_gia::HeThongGia::moi();
+    let chia_se = std::sync::atomic::AtomicBool::new(false);
+    he.dat_tra_loi(move |lenh, _| {
+        use std::sync::atomic::Ordering::SeqCst;
+        let args: Vec<&str> = lenh[1..].iter().map(String::as_str).collect();
+        let out = match args.as_slice() {
+            ["status", "--json"] => json!({"BackendState": "Running", "Self": {"DNSName": "may-nha.tail1234.ts.net."}}).to_string(),
+            ["serve", "status", "--json"] if chia_se.load(SeqCst) =>
+                json!({"Web": {"x:443": {"Handlers": {"/": {"Proxy": "http://127.0.0.1:8760"}}}}}).to_string(),
+            ["serve", "status", "--json"] => "{}".into(),
+            ["serve", "--bg", "8760"] => {
+                chia_se.store(true, SeqCst);
+                String::new()
+            }
+            khac => panic!("lệnh không mong đợi: {khac:?}"),
+        };
+        Ok(KetQuaLenh { ma: Some(0), stdout: out.into_bytes(), ..Default::default() })
+    });
+    let paths = Paths::tai(t.path(), Some(t.path().join("data")), None);
+    let h = Arc::new(server::build(0, paths, Arc::new(he), false).unwrap());
+    let h2 = h.clone();
+    thread::spawn(move || server::run(&h2));
+    (t, h)
+}
+
+#[test]
+fn test_tai_may_thi_chay() {
+    let (_t, h) = dung_ts();
+    let (ma, body) = goi_json(&h, "tailscale_status", &[], json!({}));
+    assert_eq!((ma, body["on"].clone()), (200, json!(false)));
+    server::stop(&h);
+}
+
+#[test]
+fn test_qua_tailscale_serve_thi_403() {
+    let (_t, h) = dung_ts();
+    for hh in [("Tailscale-User-Login", "phong@example.com"), ("X-Forwarded-For", "100.64.0.2")] {
+        assert_eq!(goi_json(&h, "tailscale_status", &[hh], json!({})).0, 403, "{hh:?}");
+    }
+    server::stop(&h);
+}
+
+#[test]
+fn test_ca_ba_route_deu_chan() {
+    let (_t, h) = dung_ts();
+    for r in ["tailscale_status", "tailscale_on", "tailscale_off"] {
+        assert_eq!(goi_json(&h, r, &[("X-Forwarded-For", "100.64.0.2")], json!({})).0, 403, "{r}");
+    }
+    server::stop(&h);
+}
+
+/// `tailscale serve` giữ Host ts.net và gắn X-Forwarded-Host — chặn cả khi bản Tailscale cũ
+/// không gắn header danh tính hay XFF.
+#[test]
+fn test_host_la_hoac_forwarded_host_thi_403() {
+    let (_t, h) = dung_ts();
+    for hh in [("Host", "may-nha.tail1234.ts.net"), ("X-Forwarded-Host", "may-nha.tail1234.ts.net")] {
+        assert_eq!(goi_json(&h, "tailscale_on", &[hh], json!({})).0, 403, "{hh:?}");
+    }
+    server::stop(&h);
+}
+
+/// CSRF: trang web bất kỳ gửi POST "simple" (text/plain, không preflight) để bật chia sẻ.
+#[test]
+fn test_trang_web_la_khong_bat_duoc_tu_xa() {
+    let (_t, h) = dung_ts();
+    assert_eq!(goi_json(&h, "tailscale_on", &[("Origin", "https://trang-la.example")], json!({})).0, 403);
+    assert_eq!(goi_ct(&h, "tailscale_on", &[], json!({}), Some("text/plain")).0, 403);
+    server::stop(&h);
+}
+
+#[test]
+fn test_cua_so_app_van_bat_duoc() {
+    let (_t, h) = dung_ts();
+    let goc = format!("http://127.0.0.1:{}", h.addr.port());
+    for o in [goc.as_str(), "http://localhost:5173"] {
+        let (ma, body) = goi_json(&h, "tailscale_on", &[("Origin", o)], json!({}));
+        assert_eq!(ma, 200, "{o}: {body}");
+    }
+    server::stop(&h);
+}
+
+#[test]
+fn test_route_thuong_qua_serve_van_chay() {
+    let (_t, h) = dung_ts();
+    assert_eq!(goi_json(&h, "meta", &[("Tailscale-User-Login", "phong@example.com")], json!({})).0, 200);
+    server::stop(&h);
+}
+
+#[test]
+fn test_khong_cho_khoa_db() {
+    let (_t, h) = dung_ts();
+    // Giữ khoá DB trong lúc gọi: route Tailscale mà đòi khoá thì treo tới hết giờ đọc.
+    let ma = h.app.run_locked(|_| goi_json(&h, "tailscale_status", &[], json!({})).0);
+    assert_eq!(ma, 200);
+    server::stop(&h);
 }
 
 // --- TestBuildAttachTodo: build() nối todo.db cạnh DB chính; test không đọc TodoList.txt thật

@@ -507,6 +507,7 @@ fn chuan_bi_ben(tam: &Path, ten: &str, goc_db: &Path) -> Result<ThuMucBen, Strin
 }
 
 struct Moi<'a> {
+    co_tailscale: bool,
     t: &'a TuyChon,
     repo: &'a Path,
     rs_exe: &'a Path,
@@ -722,12 +723,39 @@ impl KetQua {
     }
 }
 
+/// Route đổi trạng thái máy thật (bật/tắt Tailscale): chỉ chạy trên máy KHÔNG có lệnh
+/// `tailscale` (container, máy ảo) — có thì bỏ ca, không đụng Tailscale của người dùng.
+const ROUTE_DOI_MAY: &[&str] = &["tailscale_on", "tailscale_off"];
+
+/// Có file chạy `ten` trong PATH (Windows: thêm đuôi PATHEXT)?
+fn co_lenh(ten: &str) -> bool {
+    let duoi: Vec<String> = if cfg!(windows) {
+        std::env::var("PATHEXT").unwrap_or_else(|_| ".EXE;.CMD;.BAT".into()).split(';').map(str::to_lowercase).collect()
+    } else {
+        vec![String::new()]
+    };
+    std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p)
+        .any(|d| duoi.iter().any(|x| d.join(format!("{ten}{x}")).is_file())))
+}
+
+fn doi_may(ca: &Ca) -> bool {
+    let r = |y: &YeuCau| ROUTE_DOI_MAY.contains(&y.route.as_str());
+    matches!(&ca.loai, Loai::Api(y) if r(y)) || ca.truoc.iter().any(r)
+}
+
+fn ly_do_bo(m: &Moi, ca: &Ca) -> Option<&'static str> {
+    if doi_may(ca) && m.co_tailscale {
+        return Some("máy có lệnh tailscale — ca này sẽ bật/tắt Tailscale thật");
+    }
+    m.bien.thieu(ca)
+}
+
 fn chay_nhom(m: &Moi, nhom: &str, ds: &[Ca], kq: &mut KetQua) -> Result<(), String> {
     let doc: Vec<&Ca> = ds.iter().filter(|c| !c.ghi).collect();
     if !doc.is_empty() {
         let cap = Cap::khoi_dong(m, &format!("{nhom}-chi-doc"))?;
         for ca in doc {
-            match m.bien.thieu(ca) {
+            match ly_do_bo(m, ca) {
                 Some(ly_do) => kq.bo(nhom, &ca.ten, ly_do),
                 None => {
                     let (khac, ma) = chay_ca(ca, &cap, m.bien);
@@ -739,7 +767,7 @@ fn chay_nhom(m: &Moi, nhom: &str, ds: &[Ca], kq: &mut KetQua) -> Result<(), Stri
         kq.ghi(nhom, "(data + outputs sau các ca chỉ đọc)", &khac, &format!("[{nhan}]"));
     }
     for (i, ca) in ds.iter().filter(|c| c.ghi).enumerate() {
-        if let Some(ly_do) = m.bien.thieu(ca) {
+        if let Some(ly_do) = ly_do_bo(m, ca) {
             kq.bo(nhom, &ca.ten, ly_do);
             continue;
         }
@@ -894,7 +922,8 @@ pub fn chay(t: &TuyChon) -> Result<KetQua, String> {
             asset: tim_asset(&repo),
             hom_nay: chrono::Local::now().date_naive(),
         };
-        let m = Moi { t, repo: &repo, rs_exe: &rs_exe, tam: &tam, goc_db: &goc_db, bien: &bien };
+        let m = Moi { co_tailscale: co_lenh("tailscale"), t, repo: &repo, rs_exe: &rs_exe, tam: &tam, goc_db: &goc_db,
+                      bien: &bien };
         let mut kq = KetQua::default();
         for (n, ds) in &cac_nhom {
             chay_nhom(&m, n, ds, &mut kq)?;
