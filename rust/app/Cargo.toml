@@ -23,6 +23,7 @@ regex.workspace = true
 fancy-regex.workspace = true
 zip.workspace = true
 quick-xml.workspace = true
+rusqlite.workspace = true
 
 # Cửa sổ / khay chỉ có trên Windows; trên Linux ProductPlanner không lệnh con = server.
 [target.'cfg(windows)'.dependencies]

@@ -1,0 +1,1648 @@
+{
+"master": [
+[
+"table",
+"products",
+"products",
+"CREATE TABLE products (\n  sku_id         INTEGER PRIMARY KEY AUTOINCREMENT,\n  model_norm     TEXT NOT NULL UNIQUE,\n  model          TEXT NOT NULL,\n  \"brand\" TEXT,\n  \"category\" TEXT,\n  \"series\" TEXT,\n  \"product_name\" TEXT,\n  \"description\" TEXT,\n  \"specs\" TEXT,\n  \"note\" TEXT,\n  \"weight_box_kg\" REAL,\n  \"box_l_cm\" REAL,\n  \"box_w_cm\" REAL,\n  \"box_h_cm\" REAL,\n  \"pack_qty\" INTEGER,\n  \"weight_carton_kg\" REAL,\n  \"carton_l_cm\" REAL,\n  \"carton_w_cm\" REAL,\n  \"carton_h_cm\" REAL,\n  \"carton_qty\" INTEGER,\n  \"catalogue\" TEXT,\n  \"image\" TEXT,\n  \"fob_usd\" REAL,\n  \"pct_import\" REAL,\n  \"pct_ship\" REAL,\n  \"pct_sales_staff\" REAL,\n  \"pct_marketing\" REAL,\n  \"pct_other\" REAL,\n  \"cost_ship_vnd\" REAL,\n  \"cost_sales_staff_vnd\" REAL,\n  \"cost_marketing_vnd\" REAL,\n  \"cost_other_vnd\" REAL,\n  \"list_factor\" REAL,\n  \"price_nk_usd\" REAL,\n  \"price_nk_vnd\" REAL,\n  \"cost_vnd\" REAL,\n  \"list_price\" REAL,\n  \"price_retail\" REAL,\n  \"price_oem\" REAL,\n  \"price_dealer\" REAL,\n  \"price_panel\" REAL,\n  \"bonus_quarter\" REAL,\n  \"bonus_year\" REAL,\n  \"stock_mb\" REAL,\n  \"stock_mn\" REAL,\n  \"stock_total\" REAL,\n  \"incoming_qty\" REAL,\n  \"so_m01\" REAL,\n  \"so_m02\" REAL,\n  \"so_m03\" REAL,\n  \"so_m04\" REAL,\n  \"so_m05\" REAL,\n  \"so_m06\" REAL,\n  \"so_m07\" REAL,\n  \"so_m08\" REAL,\n  \"so_m09\" REAL,\n  \"so_m10\" REAL,\n  \"so_m11\" REAL,\n  \"so_m12\" REAL,\n  \"so_total\" REAL,\n  \"sale_freq\" REAL,\n  \"sale_months\" REAL,\n  \"sale_status\" TEXT,\n  \"profit_panel_tbp\" REAL,\n  \"profit_panel_buh\" REAL,\n  \"profit_panel_gdkd\" REAL,\n  \"profit_panel_tgd\" REAL,\n  \"pct_profit_panel_tbp\" REAL,\n  \"pct_profit_panel_buh\" REAL,\n  \"pct_profit_panel_gdkd\" REAL,\n  \"pct_profit_panel_tgd\" REAL,\n  \"profit_dealer_tbp\" REAL,\n  \"profit_dealer_buh\" REAL,\n  \"profit_dealer_gdkd\" REAL,\n  \"profit_dealer_tgd\" REAL,\n  \"pct_profit_dealer_tbp\" REAL,\n  \"pct_profit_dealer_buh\" REAL,\n  \"pct_profit_dealer_gdkd\" REAL,\n  \"pct_profit_dealer_tgd\" REAL,\n  extra          TEXT,\n  reserved_qty   REAL,\n  row_hash       TEXT,\n  excel_row      INTEGER,\n  first_seen_run INTEGER,\n  last_seen_run  INTEGER,\n  is_present     INTEGER NOT NULL DEFAULT 1,\n  created_at     TEXT NOT NULL,\n  updated_at     TEXT NOT NULL\n)"
+],
+[
+"index",
+"idx_products_brand",
+"products",
+"CREATE INDEX idx_products_brand    ON products(brand)"
+],
+[
+"index",
+"idx_products_category",
+"products",
+"CREATE INDEX idx_products_category ON products(category)"
+],
+[
+"index",
+"idx_products_series",
+"products",
+"CREATE INDEX idx_products_series   ON products(series)"
+],
+[
+"index",
+"idx_products_present",
+"products",
+"CREATE INDEX idx_products_present  ON products(is_present)"
+],
+[
+"table",
+"sync_runs",
+"sync_runs",
+"CREATE TABLE sync_runs (\n  run_id        INTEGER PRIMARY KEY AUTOINCREMENT,\n  started_at    TEXT NOT NULL,\n  finished_at   TEXT,\n  trigger       TEXT NOT NULL,\n  source_path   TEXT,\n  source_mtime  REAL,\n  source_size   INTEGER,\n  source_sha256 TEXT,\n  status        TEXT NOT NULL,\n  rows_read     INTEGER DEFAULT 0,\n  rows_new      INTEGER DEFAULT 0,\n  rows_changed  INTEGER DEFAULT 0,\n  rows_gone     INTEGER DEFAULT 0,\n  rows_returned INTEGER DEFAULT 0,\n  cells_changed INTEGER DEFAULT 0,\n  stock_changed INTEGER NOT NULL DEFAULT 0,\n  note          TEXT,\n  error         TEXT\n)"
+],
+[
+"index",
+"idx_runs_started",
+"sync_runs",
+"CREATE INDEX idx_runs_started ON sync_runs(started_at DESC)"
+],
+[
+"table",
+"changes",
+"changes",
+"CREATE TABLE changes (\n  id          INTEGER PRIMARY KEY AUTOINCREMENT,\n  run_id      INTEGER NOT NULL REFERENCES sync_runs(run_id),\n  kind        TEXT NOT NULL,\n  sku_id      INTEGER REFERENCES products(sku_id),\n  model_norm  TEXT,\n  field       TEXT,\n  label       TEXT,\n  old_value   TEXT,\n  new_value   TEXT,\n  changed_at  TEXT NOT NULL\n)"
+],
+[
+"index",
+"idx_chg_run",
+"changes",
+"CREATE INDEX idx_chg_run ON changes(run_id)"
+],
+[
+"index",
+"idx_chg_sku",
+"changes",
+"CREATE INDEX idx_chg_sku ON changes(sku_id, id)"
+],
+[
+"table",
+"stock_changes",
+"stock_changes",
+"CREATE TABLE stock_changes (\n  id         INTEGER PRIMARY KEY AUTOINCREMENT,\n  run_id     INTEGER NOT NULL REFERENCES sync_runs(run_id),\n  sku_id     INTEGER NOT NULL REFERENCES products(sku_id),\n  model_norm TEXT    NOT NULL,\n  old_mb     REAL,\n  new_mb     REAL,\n  old_mn     REAL,\n  new_mn     REAL,\n  old_total  REAL,\n  new_total  REAL,\n  changed_at TEXT    NOT NULL\n)"
+],
+[
+"index",
+"idx_stk_sku",
+"stock_changes",
+"CREATE INDEX idx_stk_sku ON stock_changes(sku_id, id)"
+],
+[
+"index",
+"idx_stk_run",
+"stock_changes",
+"CREATE INDEX idx_stk_run ON stock_changes(run_id)"
+],
+[
+"table",
+"schema_log",
+"schema_log",
+"CREATE TABLE schema_log (\n  id          INTEGER PRIMARY KEY AUTOINCREMENT,\n  run_id      INTEGER NOT NULL REFERENCES sync_runs(run_id),\n  position    INTEGER,\n  header_text TEXT,\n  mapped_to   TEXT,\n  status      TEXT NOT NULL\n)"
+],
+[
+"index",
+"idx_schema_run",
+"schema_log",
+"CREATE INDEX idx_schema_run ON schema_log(run_id)"
+],
+[
+"table",
+"run_warnings",
+"run_warnings",
+"CREATE TABLE run_warnings (\n  id        INTEGER PRIMARY KEY AUTOINCREMENT,\n  run_id    INTEGER NOT NULL REFERENCES sync_runs(run_id),\n  kind      TEXT NOT NULL,\n  model     TEXT,\n  excel_row INTEGER,\n  detail    TEXT\n)"
+],
+[
+"index",
+"idx_warn_run",
+"run_warnings",
+"CREATE INDEX idx_warn_run ON run_warnings(run_id)"
+],
+[
+"table",
+"settings",
+"settings",
+"CREATE TABLE settings (\n  key   TEXT PRIMARY KEY,\n  value TEXT\n)"
+],
+[
+"table",
+"products_fts",
+"products_fts",
+"CREATE VIRTUAL TABLE products_fts USING fts5(\n  model, product_name, description, specs, series, brand, category,\n  content='products', content_rowid='sku_id', tokenize='unicode61'\n)"
+],
+[
+"trigger",
+"products_ai",
+"products",
+"CREATE TRIGGER products_ai AFTER INSERT ON products BEGIN\n  INSERT INTO products_fts(rowid, model, product_name, description, specs, series, brand, category)\n  VALUES (new.sku_id, new.model, new.product_name, new.description, new.specs,\n          new.series, new.brand, new.category);\nEND"
+],
+[
+"trigger",
+"products_ad",
+"products",
+"CREATE TRIGGER products_ad AFTER DELETE ON products BEGIN\n  INSERT INTO products_fts(products_fts, rowid, model, product_name, description, specs, series, brand, category)\n  VALUES ('delete', old.sku_id, old.model, old.product_name, old.description, old.specs,\n          old.series, old.brand, old.category);\nEND"
+],
+[
+"trigger",
+"products_au",
+"products",
+"CREATE TRIGGER products_au AFTER UPDATE ON products BEGIN\n  INSERT INTO products_fts(products_fts, rowid, model, product_name, description, specs, series, brand, category)\n  VALUES ('delete', old.sku_id, old.model, old.product_name, old.description, old.specs,\n          old.series, old.brand, old.category);\n  INSERT INTO products_fts(rowid, model, product_name, description, specs, series, brand, category)\n  VALUES (new.sku_id, new.model, new.product_name, new.description, new.specs,\n          new.series, new.brand, new.category);\nEND"
+]
+],
+"normalize": [
+[
+"TGB1NLE-63Y/3P C16 30mA",
+"TGB1NLE-63Y/3PC1630MA",
+"TGB1NLE-63Y/3P C16 30mA"
+],
+[
+"tgb1n-63  2p c63",
+"TGB1N-632PC63",
+"tgb1n-63 2p c63"
+],
+[
+"Đèn báo Đỏ",
+"DENBAODO",
+"Đèn báo Đỏ"
+],
+[
+"MCB 1P　C16",
+"MCB1PC16",
+"MCB 1P C16"
+],
+[
+"  khoảng   trắng  ",
+"KHOANGTRANG",
+"khoảng trắng"
+],
+[
+"\tTab\tvà\nxuống dòng\r\n",
+"TABVAXUONGDONG",
+"Tab và xuống dòng"
+],
+[
+"",
+"",
+null
+],
+[
+" ",
+"",
+null
+],
+[
+"ß",
+"SS",
+"ß"
+],
+[
+"İstanbul",
+"ISTANBUL",
+"İstanbul"
+],
+[
+"MK1-250L 3P 200A",
+"MK1-250L3P200A",
+"MK1-250L 3P 200A"
+],
+[
+"Ⅻ ①",
+"Ⅻ①",
+"Ⅻ ①"
+],
+[
+"ＡＢＣ",
+"ＡＢＣ",
+"ＡＢＣ"
+],
+[
+"x​y",
+"X​Y",
+"x​y"
+],
+[
+"TGM1N-1250M/3300 1000A(small volumn)",
+"TGM1N-1250M/33001000A(SMALLVOLUMN)",
+"TGM1N-1250M/3300 1000A(small volumn)"
+],
+[
+"Bộ chuyển đổi nguồn ATS",
+"BOCHUYENDOINGUONATS",
+"Bộ chuyển đổi nguồn ATS"
+],
+[
+"đ",
+"D",
+"đ"
+],
+[
+"Đ",
+"D",
+"Đ"
+],
+[
+"ǅ",
+"Ǆ",
+"ǅ"
+],
+[
+"\u001c\u001d\u001e\u001f",
+"",
+null
+],
+[
+"á",
+"A",
+"á"
+],
+[
+"Ω",
+"Ω",
+"Ω"
+],
+[
+"êK-hEASơ8voCi-Z0 đMYâĐhàL",
+"EK-HEASO8VOCI-Z0DMYADHAL",
+"êK-hEASơ8voCi-Z0 đMYâĐhàL"
+],
+[
+"2qLu0g4MZạlMFơZ\tu-Y)ê (Dạuf",
+"2QLU0G4MZALMFOZU-Y)E(DAUF",
+"2qLu0g4MZạlMFơZ u-Y)ê (Dạuf"
+],
+[
+"3mtơPL(.ZOáinZw9cRư",
+"3MTOPL(.ZOAINZW9CRU",
+"3mtơPL(.ZOáinZw9cRư"
+],
+[
+"+BYVC ",
+"+BYVC",
+"+BYVC"
+],
+[
+"ăảảnvw.xlQ",
+"AAANVW.XLQ",
+"ăảảnvw.xlQ"
+],
+[
+"-GX2ưyM4fLá55wJ+28m0K",
+"-GX2UYM4FLA55WJ+28M0K",
+"-GX2ưyM4fLá55wJ+28m0K"
+],
+[
+"i5-WCC",
+"I5-WCC",
+"i5-WCC"
+],
+[
+"PgơuYg(5q+g01à-iá",
+"PGOUYG(5Q+G01A-IA",
+"PgơuYg(5q+g01à-iá"
+],
+[
+"9-Sw/nạ7puUảwái",
+"9-SW/NA7PUUAWAI",
+"9-Sw/nạ7puUảwái"
+],
+[
+" y-UlăAả5H",
+"Y-ULAAA5H",
+"y-UlăAả5H"
+],
+[
+"DàâOv",
+"DAAOV",
+"DàâOv"
+],
+[
+"/ơHYTiàB2.-",
+"/OHYTIAB2.-",
+"/ơHYTiàB2.-"
+],
+[
+"8d",
+"8D",
+"8d"
+],
+[
+"vuS",
+"VUS",
+"vuS"
+],
+[
+"ãfáoSEãMNF 97IãDĐQàKU",
+"AFAOSEAMNF97IADDQAKU",
+"ãfáoSEãMNF 97IãDĐQàKU"
+],
+[
+"ãh\t5/CạRY4945ăj9ôIl",
+"AH5/CARY4945AJ9OIL",
+"ãh 5/CạRY4945ăj9ôIl"
+],
+[
+"kuEK(jjj834",
+"KUEK(JJJ834",
+"kuEK(jjj834"
+],
+[
+"vEKfáạe EWrvEGa3rJUOzĐR7/ạJQJ",
+"VEKFAAEEWRVEGA3RJUOZDR7/AJQJ",
+"vEKfáạe EWrvEGa3rJUOzĐR7/ạJQJ"
+],
+[
+"+DX.TXkT(âx",
+"+DX.TXKT(AX",
+"+DX.TXkT(âx"
+],
+[
+"ccâQ1UoeăêAâxYpw.4By.ĐRd ",
+"CCAQ1UOEAEAAXYPW.4BY.DRD",
+"ccâQ1UoeăêAâxYpw.4By.ĐRd"
+],
+[
+"viXTVãRxJHBF8HO\tđ",
+"VIXTVARXJHBF8HOD",
+"viXTVãRxJHBF8HO đ"
+],
+[
+"vưE",
+"VUE",
+"vưE"
+],
+[
+"đ",
+"D",
+"đ"
+],
+[
+"0câlL8J",
+"0CALL8J",
+"0câlL8J"
+],
+[
+"êHV4POWGD2\tkg4dZ\t  bjơB",
+"EHV4POWGD2KG4DZBJOB",
+"êHV4POWGD2 kg4dZ bjơB"
+],
+[
+".q+Lôư E",
+".Q+LOUE",
+".q+Lôư E"
+],
+[
+"uOcDur3GsRD",
+"UOCDUR3GSRD",
+"uOcDur3GsRD"
+],
+[
+"",
+"",
+null
+],
+[
+"I-A7hLơàid",
+"I-A7HLOAID",
+"I-A7hLơàid"
+],
+[
+"Q1đX",
+"Q1DX",
+"Q1đX"
+],
+[
+"xư2â+ã9",
+"XU2A+A9",
+"xư2â+ã9"
+],
+[
+"igRmEY5NWêNA)UPTơy8-.đ8b xT6B",
+"IGRMEY5NWENA)UPTOY8-.D8BXT6B",
+"igRmEY5NWêNA)UPTơy8-.đ8b xT6B"
+],
+[
+"1goRkvơucA",
+"1GORKVOUCA",
+"1goRkvơucA"
+],
+[
+"nWK0ảảd LYw0QS+G+.-uqơxi",
+"NWK0AADLYW0QS+G+.-UQOXI",
+"nWK0ảảd LYw0QS+G+.-uqơxi"
+],
+[
+"IhQFOơáàT((OLLPbsrUf",
+"IHQFOOAAT((OLLPBSRUF",
+"IhQFOơáàT((OLLPbsrUf"
+],
+[
+"XcãQ9",
+"XCAQ9",
+"XcãQ9"
+],
+[
+"6ảOàR6ZêvSqãhIjAH\tD9ã6o",
+"6AOAR6ZEVSQAHIJAHD9A6O",
+"6ảOàR6ZêvSqãhIjAH D9ã6o"
+],
+[
+"B",
+"B",
+"B"
+],
+[
+"MxảrNvSS",
+"MXARNVSS",
+"MxảrNvSS"
+],
+[
+"8zC TN5vBQĐ",
+"8ZCTN5VBQD",
+"8zC TN5vBQĐ"
+],
+[
+"hJ9PzZđV4qgđslđ",
+"HJ9PZZDV4QGDSLD",
+"hJ9PzZđV4qgđslđ"
+],
+[
+"i5ăF(fảA./ă gVEpBaêmYT",
+"I5AF(FAA./AGVEPBAEMYT",
+"i5ăF(fảA./ă gVEpBaêmYT"
+],
+[
+"HimvbVưA",
+"HIMVBVUA",
+"HimvbVưA"
+],
+[
+"tê",
+"TE",
+"tê"
+],
+[
+"sX9ạc",
+"SX9AC",
+"sX9ạc"
+],
+[
+"xĐảtP\tL3Gôảaá4i",
+"XDATPL3GOAAA4I",
+"xĐảtP L3Gôảaá4i"
+],
+[
+"ạH9 (.g",
+"AH9(.G",
+"ạH9 (.g"
+],
+[
+"iạum2vMđ1 UjH\t(o",
+"IAUM2VMD1UJH(O",
+"iạum2vMđ1 UjH (o"
+],
+[
+"(HKOH43 LWhtAIinsxzơJOk/5g",
+"(HKOH43LWHTAIINSXZOJOK/5G",
+"(HKOH43 LWhtAIinsxzơJOk/5g"
+],
+[
+"neBG)đwTcl \tBNhRăPDzg-bIjWRT",
+"NEBG)DWTCLBNHRAPDZG-BIJWRT",
+"neBG)đwTcl BNhRăPDzg-bIjWRT"
+],
+[
+"Dbư",
+"DBU",
+"Dbư"
+],
+[
+"18àê-5pà6Y",
+"18AE-5PA6Y",
+"18àê-5pà6Y"
+],
+[
+"W OcRycơt7â jơưYâcD0fyêP ",
+"WOCRYCOT7AJOUYACD0FYEP",
+"W OcRycơt7â jơưYâcD0fyêP"
+],
+[
+"o",
+"O",
+"o"
+],
+[
+"/ g3wmu.ơvô",
+"/G3WMU.OVO",
+"/ g3wmu.ơvô"
+],
+[
+"H0ạơXnlơ8eN6êUuê27pJ63-BNáI9",
+"H0AOXNLO8EN6EUUE27PJ63-BNAI9",
+"H0ạơXnlơ8eN6êUuê27pJ63-BNáI9"
+],
+[
+"ạHạD).suUW9 J",
+"AHAD).SUUW9J",
+"ạHạD).suUW9 J"
+],
+[
+"ơưODs\tdà gá+",
+"OUODSDAGA+",
+"ơưODs dà gá+"
+],
+[
+"hxuAảs1mW/tECđaAFD8 Nă19p8Za",
+"HXUAAS1MW/TECDAAFD8NA19P8ZA",
+"hxuAảs1mW/tECđaAFD8 Nă19p8Za"
+],
+[
+"SObGci1ct8v",
+"SOBGCI1CT8V",
+"SObGci1ct8v"
+],
+[
+"vạjY",
+"VAJY",
+"vạjY"
+],
+[
+"ăH(ZZz.F2ạDạJKPáY(M+ââ9",
+"AH(ZZZ.F2ADAJKPAY(M+AA9",
+"ăH(ZZz.F2ạDạJKPáY(M+ââ9"
+],
+[
+"X4aBcpbđâl",
+"X4ABCPBDAL",
+"X4aBcpbđâl"
+],
+[
+"ưADl",
+"UADL",
+"ưADl"
+],
+[
+"z)b",
+"Z)B",
+"z)b"
+],
+[
+"a0ăưđ\tư/L3ưđVRáZãk1mz",
+"A0AUDU/L3UDVRAZAK1MZ",
+"a0ăưđ ư/L3ưđVRáZãk1mz"
+],
+[
+"E4bZmd3uG\toutz3t.0kTá",
+"E4BZMD3UGOUTZ3T.0KTA",
+"E4bZmd3uG outz3t.0kTá"
+],
+[
+"\tưg\tZà7(WãĐATIc g7áBbđnHăF-xPs",
+"UGZA7(WADATICG7ABBDNHAF-XPS",
+"ưg Zà7(WãĐATIc g7áBbđnHăF-xPs"
+],
+[
+"RlđAôiQiãp",
+"RLDAOIQIAP",
+"RlđAôiQiãp"
+],
+[
+" .",
+".",
+"."
+],
+[
+"sPôáAfnảaaI3DàtoZê0",
+"SPOAAFNAAAI3DATOZE0",
+"sPôáAfnảaaI3DàtoZê0"
+],
+[
+"âGHX\tăáe.flV",
+"AGHXAAE.FLV",
+"âGHX ăáe.flV"
+],
+[
+"WáttkâcU",
+"WATTKACU",
+"WáttkâcU"
+],
+[
+"Qê",
+"QE",
+"Qê"
+],
+[
+"ă5HOKĐFtv5zj+e1ơô2pạ5wăđư",
+"A5HOKDFTV5ZJ+E1OO2PA5WADU",
+"ă5HOKĐFtv5zj+e1ơô2pạ5wăđư"
+],
+[
+"fGL2)yNà)5qôàWMJMYa/fđAtạ",
+"FGL2)YNA)5QOAWMJMYA/FDATA",
+"fGL2)yNà)5qôàWMJMYa/fđAtạ"
+],
+[
+"FEyAk",
+"FEYAK",
+"FEyAk"
+],
+[
+"4àPZ9UAB8 tfS4w1ăepạbOãz7Gbl",
+"4APZ9UAB8TFS4W1AEPABOAZ7GBL",
+"4àPZ9UAB8 tfS4w1ăepạbOãz7Gbl"
+],
+[
+"âãi Nâgcạqưunjz3ạo",
+"AAINAGCAQUUNJZ3AO",
+"âãi Nâgcạqưunjz3ạo"
+],
+[
+"sZOơ1iKds)FJOU",
+"SZOO1IKDS)FJOU",
+"sZOơ1iKds)FJOU"
+],
+[
+"B(rC2FQYBOjVbcNơbạBp\tyJDuĐU",
+"B(RC2FQYBOJVBCNOBABPYJDUDU",
+"B(rC2FQYBOjVbcNơbạBp yJDuĐU"
+],
+[
+"5Sà3jGââxmư8ạ áãơáAạmlSAbmO",
+"5SA3JGAAXMU8AAAOAAAMLSABMO",
+"5Sà3jGââxmư8ạ áãơáAạmlSAbmO"
+],
+[
+"ãAâv",
+"AAAV",
+"ãAâv"
+],
+[
+"OĐZsạ0pOYgP",
+"ODZSA0POYGP",
+"OĐZsạ0pOYgP"
+],
+[
+"ô2PqueB1hPWCEB",
+"O2PQUEB1HPWCEB",
+"ô2PqueB1hPWCEB"
+],
+[
+"BoJ4GTjjmfcfq.êiUGLe7O+y -",
+"BOJ4GTJJMFCFQ.EIUGLE7O+Y-",
+"BoJ4GTjjmfcfq.êiUGLe7O+y -"
+],
+[
+"xqQ+JSjfFcoDwsãqW6bOoVSYTKW9ô",
+"XQQ+JSJFFCODWSAQW6BOOVSYTKW9O",
+"xqQ+JSjfFcoDwsãqW6bOoVSYTKW9ô"
+],
+[
+"0\t(B46ă",
+"0(B46A",
+"0 (B46ă"
+],
+[
+"EPqBĐoĐ87fI1yC8SC7HAP",
+"EPQBDOD87FI1YC8SC7HAP",
+"EPqBĐoĐ87fI1yC8SC7HAP"
+],
+[
+"LIVbZ+Y/ạfLMư)êà\ttPNả8Cqạe",
+"LIVBZ+Y/AFLMU)EATPNA8CQAE",
+"LIVbZ+Y/ạfLMư)êà tPNả8Cqạe"
+],
+[
+"XOă9gdưápMb3FrĐK+PPsPN",
+"XOA9GDUAPMB3FRDK+PPSPN",
+"XOă9gdưápMb3FrĐK+PPsPN"
+],
+[
+"wảIz Ql\t5ạ\tUDdBWORmạ3ôĐạ0KsJ",
+"WAIZQL5AUDDBWORMA3ODA0KSJ",
+"wảIz Ql 5ạ UDdBWORmạ3ôĐạ0KsJ"
+],
+[
+"đej2vbĐp",
+"DEJ2VBDP",
+"đej2vbĐp"
+],
+[
+"jvPxàlUg0CWq1kB2kbàkZc9A",
+"JVPXALUG0CWQ1KB2KBAKZC9A",
+"jvPxàlUg0CWq1kB2kbàkZc9A"
+],
+[
+"",
+"",
+null
+],
+[
+"2X5e2ău-vZa DOS)áạ6bR/\tvjd",
+"2X5E2AU-VZADOS)AA6BR/VJD",
+"2X5e2ău-vZa DOS)áạ6bR/ vjd"
+],
+[
+"8TfKZFlznaXámMđ\t/ i",
+"8TFKZFLZNAXAMMD/I",
+"8TfKZFlznaXámMđ / i"
+],
+[
+"b/cF)dLàG22jãhđc(aN",
+"B/CF)DLAG22JAHDC(AN",
+"b/cF)dLàG22jãhđc(aN"
+],
+[
+"74e8)5ăFáă3tYkZ9Ukm",
+"74E8)5AFAA3TYKZ9UKM",
+"74e8)5ăFáă3tYkZ9Ukm"
+],
+[
+"âĐ)V6ơảfg",
+"AD)V6OAFG",
+"âĐ)V6ơảfg"
+],
+[
+"Fq4rvRdk-ĐPLJIxt9KU kGe",
+"FQ4RVRDK-DPLJIXT9KUKGE",
+"Fq4rvRdk-ĐPLJIxt9KU kGe"
+],
+[
+"B1GâA4l (oF.jyBă\tXàd",
+"B1GAA4L(OF.JYBAXAD",
+"B1GâA4l (oF.jyBă Xàd"
+],
+[
+"CơA7YX6Q",
+"COA7YX6Q",
+"CơA7YX6Q"
+],
+[
+"hV\t\tảạB9/TDcâdơP1U OF",
+"HVAAB9/TDCADOP1UOF",
+"hV ảạB9/TDcâdơP1U OF"
+],
+[
+"YyTâĐX-NáHjảL(ưZ+m",
+"YYTADX-NAHJAL(UZ+M",
+"YyTâĐX-NáHjảL(ưZ+m"
+],
+[
+"hS vOm/",
+"HSVOM/",
+"hS vOm/"
+],
+[
+"YPánrAy",
+"YPANRAY",
+"YPánrAy"
+],
+[
+"Xw3f3C 2 C6HvFR",
+"XW3F3C2C6HVFR",
+"Xw3f3C 2 C6HvFR"
+],
+[
+"+8ô59r5VNưJ76qte2(â9Đ",
+"+8O59R5VNUJ76QTE2(A9D",
+"+8ô59r5VNưJ76qte2(â9Đ"
+],
+[
+"1YgSr\t\tx ả8ObHR8bTwBmiạqAâwàSm",
+"1YGSRXA8OBHR8BTWBMIAQAAWASM",
+"1YgSr x ả8ObHR8bTwBmiạqAâwàSm"
+],
+[
+"sJêma-KSb0a",
+"SJEMA-KSB0A",
+"sJêma-KSb0a"
+],
+[
+"GDC5đY",
+"GDC5DY",
+"GDC5đY"
+],
+[
+"7gAsIVI 5",
+"7GASIVI5",
+"7gAsIVI 5"
+],
+[
+"HbUàxC)ydaLâ3V",
+"HBUAXC)YDALA3V",
+"HbUàxC)ydaLâ3V"
+],
+[
+"nLr",
+"NLR",
+"nLr"
+],
+[
+"4a\tXWO.wYMV5BO+Ga0J7o",
+"4AXWO.WYMV5BO+GA0J7O",
+"4a XWO.wYMV5BO+Ga0J7o"
+],
+[
+"SvảtV6)RvJrmplLá2M-u4ảdxe",
+"SVATV6)RVJRMPLLA2M-U4ADXE",
+"SvảtV6)RvJrmplLá2M-u4ảdxe"
+],
+[
+"PZê 3WVxơêbD2EãLH5oI\tORF",
+"PZE3WVXOEBD2EALH5OIORF",
+"PZê 3WVxơêbD2EãLH5oI ORF"
+],
+[
+"\t ô NmAA\t.YqVơLA",
+"ONMAA.YQVOLA",
+"ô NmAA .YqVơLA"
+],
+[
+"áU/qGifd\tA6z6 eJsãDảP",
+"AU/QGIFDA6Z6EJSADAP",
+"áU/qGifd A6z6 eJsãDảP"
+],
+[
+"4Zk(tzsr",
+"4ZK(TZSR",
+"4Zk(tzsr"
+],
+[
+"\tDảXfje.O1-i(ZtIDg",
+"DAXFJE.O1-I(ZTIDG",
+"DảXfje.O1-i(ZtIDg"
+],
+[
+"c-n/TIĐR",
+"C-N/TIDR",
+"c-n/TIĐR"
+],
+[
+"âCr)U(đã96US17f)ăZy)rB(A4ôp)mM",
+"ACR)U(DA96US17F)AZY)RB(A4OP)MM",
+"âCr)U(đã96US17f)ăZy)rB(A4ôp)mM"
+],
+[
+"ãf/0JslpTKrâPGvEtwa",
+"AF/0JSLPTKRAPGVETWA",
+"ãf/0JslpTKrâPGvEtwa"
+],
+[
+"A.0fá iFMxVuRa",
+"A.0FAIFMXVURA",
+"A.0fá iFMxVuRa"
+],
+[
+"qạBdMqxđạzBY1MUĐPơF100KwUayãL",
+"QABDMQXDAZBY1MUDPOF100KWUAYAL",
+"qạBdMqxđạzBY1MUĐPơF100KwUayãL"
+],
+[
+"q ZrHi)t0Rạ42kâZ46JqiVĐY8",
+"QZRHI)T0RA42KAZ46JQIVDY8",
+"q ZrHi)t0Rạ42kâZ46JqiVĐY8"
+],
+[
+"nô(q0J37/-S8gôFNm",
+"NO(Q0J37/-S8GOFNM",
+"nô(q0J37/-S8gôFNm"
+],
+[
+"j6AmMưl nGuNăNLnảew4 -LsrădvUq",
+"J6AMMULNGUNANLNAEW4-LSRADVUQ",
+"j6AmMưl nGuNăNLnảew4 -LsrădvUq"
+],
+[
+"",
+"",
+null
+],
+[
+"uqpu43QGgVW.",
+"UQPU43QGGVW.",
+"uqpu43QGgVW."
+],
+[
+"a.ô",
+"A.O",
+"a.ô"
+],
+[
+"e2",
+"E2",
+"e2"
+],
+[
+"Rp4HiZưăU",
+"RP4HIZUAU",
+"Rp4HiZưăU"
+],
+[
+"IĐ.AXb/Y\tê",
+"ID.AXB/YE",
+"IĐ.AXb/Y ê"
+],
+[
+"ản",
+"AN",
+"ản"
+],
+[
+"fb8wgRiWw-wMđcWTH",
+"FB8WGRIWW-WMDCWTH",
+"fb8wgRiWw-wMđcWTH"
+],
+[
+"rAK4ãsm8ơ",
+"RAK4ASM8O",
+"rAK4ãsm8ơ"
+],
+[
+"k(dIUVfgXFQtg3nTưHB\tc4Hư9Oe",
+"K(DIUVFGXFQTG3NTUHBC4HU9OE",
+"k(dIUVfgXFQtg3nTưHB c4Hư9Oe"
+],
+[
+"CdTYQFhăXVơF-Se49ã(ảSh+sc0Sz",
+"CDTYQFHAXVOF-SE49A(ASH+SC0SZ",
+"CdTYQFhăXVơF-Se49ã(ảSh+sc0Sz"
+],
+[
+"qMb",
+"QMB",
+"qMb"
+],
+[
+"Kfm8SoưPRqpiTW  17VạnG-đN",
+"KFM8SOUPRQPITW17VANG-DN",
+"Kfm8SoưPRqpiTW 17VạnG-đN"
+],
+[
+"/Np",
+"/NP",
+"/Np"
+],
+[
+"CơDơYh ",
+"CODOYH",
+"CơDơYh"
+],
+[
+"QãP0av/(",
+"QAP0AV/(",
+"QãP0av/("
+],
+[
+"àRb7yHLB\t",
+"ARB7YHLB",
+"àRb7yHLB"
+],
+[
+"Yj2LápE",
+"YJ2LAPE",
+"Yj2LápE"
+],
+[
+"FêoPjQsơưm",
+"FEOPJQSOUM",
+"FêoPjQsơưm"
+],
+[
+"e3ônGCk+s04yơw2+ăuM9FPVdOGclpY",
+"E3ONGCK+S04YOW2+AUM9FPVDOGCLPY",
+"e3ônGCk+s04yơw2+ăuM9FPVdOGclpY"
+],
+[
+"OYEàgơBQálrcđàdD(0\t)B",
+"OYEAGOBQALRCDADD(0)B",
+"OYEàgơBQálrcđàdD(0 )B"
+],
+[
+"QMEHj1XHêã-bá4FONàwưvim",
+"QMEHJ1XHEA-BA4FONAWUVIM",
+"QMEHj1XHêã-bá4FONàwưvim"
+],
+[
+"P\toufsJkMApQQd2hGgo",
+"POUFSJKMAPQQD2HGGO",
+"P oufsJkMApQQd2hGgo"
+],
+[
+"7ámĐ2q0w",
+"7AMD2Q0W",
+"7ámĐ2q0w"
+],
+[
+"zZ",
+"ZZ",
+"zZ"
+],
+[
+"ZLn",
+"ZLN",
+"ZLn"
+],
+[
+"5hiLâETYOưccepnA0fđRãu9",
+"5HILAETYOUCCEPNA0FDRAU9",
+"5hiLâETYOưccepnA0fđRãu9"
+],
+[
+"ĐAGCMKW kcOfđ1",
+"DAGCMKWKCOFD1",
+"ĐAGCMKW kcOfđ1"
+],
+[
+"SyNW2s0w",
+"SYNW2S0W",
+"SyNW2s0w"
+],
+[
+"xãmfSAlNàZbvTpư-7ơ.ftXyK",
+"XAMFSALNAZBVTPU-7O.FTXYK",
+"xãmfSAlNàZbvTpư-7ơ.ftXyK"
+],
+[
+"ãyYVâaá-Q36a I7YqQhfC7êãwAwZFo",
+"AYYVAAA-Q36AI7YQQHFC7EAWAWZFO",
+"ãyYVâaá-Q36a I7YqQhfC7êãwAwZFo"
+],
+[
+"êoơXbLWCPZ7+o54zGLơIư",
+"EOOXBLWCPZ7+O54ZGLOIU",
+"êoơXbLWCPZ7+o54zGLơIư"
+],
+[
+"dhyzjrn(vKgMRD ",
+"DHYZJRN(VKGMRD",
+"dhyzjrn(vKgMRD"
+],
+[
+"ưăROJ+đH40(O ",
+"UAROJ+DH40(O",
+"ưăROJ+đH40(O"
+],
+[
+"O1Rnảôzđ(a2zzyFC",
+"O1RNAOZD(A2ZZYFC",
+"O1Rnảôzđ(a2zzyFC"
+],
+[
+".tãê9ảsu3HPAôb",
+".TAE9ASU3HPAOB",
+".tãê9ảsu3HPAôb"
+],
+[
+" 0uakKi Nk5Oô(ôBwZO4ffqc4",
+"0UAKKINK5OO(OBWZO4FFQC4",
+"0uakKi Nk5Oô(ôBwZO4ffqc4"
+],
+[
+"7LhCđ1YwJbFftmlà",
+"7LHCD1YWJBFFTMLA",
+"7LhCđ1YwJbFftmlà"
+],
+[
+"n/4Teáơ",
+"N/4TEAO",
+"n/4Teáơ"
+],
+[
+"Q\tRĐArãơLGpVdâO bUVckêM",
+"QRDARAOLGPVDAOBUVCKEM",
+"Q RĐArãơLGpVdâO bUVckêM"
+],
+[
+"1đSpdahR.Al9HQ2là q7xt",
+"1DSPDAHR.AL9HQ2LAQ7XT",
+"1đSpdahR.Al9HQ2là q7xt"
+],
+[
+"â+i5ôMCvê30zYDb6D",
+"A+I5OMCVE30ZYDB6D",
+"â+i5ôMCvê30zYDb6D"
+],
+[
+"ĐN-Fáa",
+"DN-FAA",
+"ĐN-Fáa"
+],
+[
+"Đ7v6E9ãâc2ăfOEOcJ8u5M",
+"D7V6E9AAC2AFOEOCJ8U5M",
+"Đ7v6E9ãâc2ăfOEOcJ8u5M"
+],
+[
+")xEhXi\t3jvhâM6OKBbĐKz49",
+")XEHXI3JVHAM6OKBBDKZ49",
+")xEhXi 3jvhâM6OKBbĐKz49"
+],
+[
+"W. oảxVK6ãL kPx1Pê)Fả\tđáqOT2q",
+"W.OAXVK6ALKPX1PE)FADAQOT2Q",
+"W. oảxVK6ãL kPx1Pê)Fả đáqOT2q"
+],
+[
+"uX(ttCTư ZSưCôI(m5ơ7",
+"UX(TTCTUZSUCOI(M5O7",
+"uX(ttCTư ZSưCôI(m5ơ7"
+],
+[
+"Q)3+.8gâX 7y6i8wXtu50Đ2eđĐif",
+"Q)3+.8GAX7Y6I8WXTU50D2EDDIF",
+"Q)3+.8gâX 7y6i8wXtu50Đ2eđĐif"
+],
+[
+"ãôS 1ư3ại8gpvăvu",
+"AOS1U3AI8GPVAVU",
+"ãôS 1ư3ại8gpvăvu"
+],
+[
+"OưĐOfãđ+Iwt03yNI",
+"OUDOFAD+IWT03YNI",
+"OưĐOfãđ+Iwt03yNI"
+],
+[
+"n4fFãàăêSib\t oPđU3H olmNArOãcx",
+"N4FFAAAESIBOPDU3HOLMNAROACX",
+"n4fFãàăêSib oPđU3H olmNArOãcx"
+],
+[
+"má5ưf/AY-w3C đI4IlRF",
+"MA5UF/AY-W3CDI4ILRF",
+"má5ưf/AY-w3C đI4IlRF"
+],
+[
+"ưKTãihạvBXsS9âM ",
+"UKTAIHAVBXSS9AM",
+"ưKTãihạvBXsS9âM"
+],
+[
+"g.ăăvâvH7",
+"G.AAVAVH7",
+"g.ăăvâvH7"
+],
+[
+"HyqPảãZVp6)KLảà4",
+"HYQPAAZVP6)KLAA4",
+"HyqPảãZVp6)KLảà4"
+],
+[
+"d ân8JyZXKv",
+"DAN8JYZXKV",
+"d ân8JyZXKv"
+],
+[
+"\tU",
+"U",
+"U"
+],
+[
+"1Rji RFhtzyH9m(êv5 KZdd1p",
+"1RJIRFHTZYH9M(EV5KZDD1P",
+"1Rji RFhtzyH9m(êv5 KZdd1p"
+],
+[
+"\tTvI44",
+"TVI44",
+"TvI44"
+],
+[
+"983ơ0Đxêu7R1/yRWE",
+"983O0DXEU7R1/YRWE",
+"983ơ0Đxêu7R1/yRWE"
+],
+[
+"rN8DMăvEả7ORêZA",
+"RN8DMAVEA7OREZA",
+"rN8DMăvEả7ORêZA"
+],
+[
+"cJiO-RKB/XF+FIRV/Eã0 ê(7",
+"CJIO-RKB/XF+FIRV/EA0E(7",
+"cJiO-RKB/XF+FIRV/Eã0 ê(7"
+],
+[
+"BaeJ/3DQ0đZĐEShF",
+"BAEJ/3DQ0DZDESHF",
+"BaeJ/3DQ0đZĐEShF"
+],
+[
+"8áp0âPPm/sORDêEGkdafGlSxăDgD5z",
+"8AP0APPM/SORDEEGKDAFGLSXADGD5Z",
+"8áp0âPPm/sORDêEGkdafGlSxăDgD5z"
+],
+[
+"u4MJDF)axl5(-k\t\t-",
+"U4MJDF)AXL5(-K-",
+"u4MJDF)axl5(-k -"
+],
+[
+".P2kLfôôvsoMftH\tpLq)",
+".P2KLFOOVSOMFTHPLQ)",
+".P2kLfôôvsoMftH pLq)"
+],
+[
+"ElôC9êEYH",
+"ELOC9EEYH",
+"ElôC9êEYH"
+],
+[
+")Otuà0XWDđ(7LưoMđ+/U4wHe k",
+")OTUA0XWDD(7LUOMD+/U4WHEK",
+")Otuà0XWDđ(7LưoMđ+/U4wHe k"
+],
+[
+"ư4vạ(SN",
+"U4VA(SN",
+"ư4vạ(SN"
+],
+[
+"0JW",
+"0JW",
+"0JW"
+],
+[
+"//rMa//39dlQCãG4(j  àK",
+"//RMA//39DLQCAG4(JAK",
+"//rMa//39dlQCãG4(j àK"
+],
+[
+"XCVPyo6euô GwaZVWIJ",
+"XCVPYO6EUOGWAZVWIJ",
+"XCVPyo6euô GwaZVWIJ"
+],
+[
+"biOnju KCL\tnyảAD6Gb áả",
+"BIONJUKCLNYAAD6GBAA",
+"biOnju KCL nyảAD6Gb áả"
+],
+[
+"PvkơôOU2K5",
+"PVKOOOU2K5",
+"PvkơôOU2K5"
+],
+[
+"vư3mOcawán.RF-mdS",
+"VU3MOCAWAN.RF-MDS",
+"vư3mOcawán.RF-mdS"
+],
+[
+"0ôqneđzCLBlưTTwnjU/O5",
+"0OQNEDZCLBLUTTWNJU/O5",
+"0ôqneđzCLBlưTTwnjU/O5"
+],
+[
+"pê0ê\t6npsN6ưYTáGạaDLêtNv",
+"PE0E6NPSN6UYTAGAADLETNV",
+"pê0ê 6npsN6ưYTáGạaDLêtNv"
+],
+[
+"đl./-Đ(Zx.5vQzkĐrMq",
+"DL./-D(ZX.5VQZKDRMQ",
+"đl./-Đ(Zx.5vQzkĐrMq"
+],
+[
+"4",
+"4",
+"4"
+],
+[
+"ff\t8Eá)M3",
+"FF8EA)M3",
+"ff 8Eá)M3"
+],
+[
+"Ixđokujăô-3lEE\tđPm)2P",
+"IXDOKUJAO-3LEEDPM)2P",
+"Ixđokujăô-3lEE đPm)2P"
+],
+[
+"J",
+"J",
+"J"
+],
+[
+"",
+"",
+null
+],
+[
+"G45zbG-+LiLb7+à(.àhạdeO8xDv",
+"G45ZBG-+LILB7+A(.AHADEO8XDV",
+"G45zbG-+LiLb7+à(.àhạdeO8xDv"
+],
+[
+"BevôRCâ34zXBioơạjg3ơTxYsN mảG",
+"BEVORCA34ZXBIOOAJG3OTXYSNMAG",
+"BevôRCâ34zXBioơạjg3ơTxYsN mảG"
+],
+[
+"Jàjo3âYGCLạq",
+"JAJO3AYGCLAQ",
+"Jàjo3âYGCLạq"
+],
+[
+"hFPdạrzcYQXwđsA0",
+"HFPDARZCYQXWDSA0",
+"hFPdạrzcYQXwđsA0"
+],
+[
+"\ttt 5X6ê/",
+"TT5X6E/",
+"tt 5X6ê/"
+],
+[
+"((2w\t2F83sBlJ+A",
+"((2W2F83SBLJ+A",
+"((2w 2F83sBlJ+A"
+],
+[
+")jZXgi\tlâI",
+")JZXGILAI",
+")jZXgi lâI"
+],
+[
+"F5à(Ywk70p 6eop",
+"F5A(YWK70P6EOP",
+"F5à(Ywk70p 6eop"
+],
+[
+"",
+"",
+null
+],
+[
+"bbt.ạãypA9tĐFOVG+mĐ-",
+"BBT.AAYPA9TDFOVG+MD-",
+"bbt.ạãypA9tĐFOVG+mĐ-"
+],
+[
+"BBCgDảwWrNãpT sE",
+"BBCGDAWWRNAPTSE",
+"BBCgDảwWrNãpT sE"
+],
+[
+"2MEPàe  Vks1AT",
+"2MEPAEVKS1AT",
+"2MEPàe Vks1AT"
+],
+[
+"0Iop",
+"0IOP",
+"0Iop"
+],
+[
+"ôơXf9J(7n",
+"OOXF9J(7N",
+"ôơXf9J(7n"
+],
+[
+"eOvcnLạ9MP05ne)C4E",
+"EOVCNLA9MP05NE)C4E",
+"eOvcnLạ9MP05ne)C4E"
+],
+[
+"Zơ",
+"ZO",
+"Zơ"
+],
+[
+"ảaTPo(N9x SĐTICCZđ ZJy5âbbađ)",
+"AATPO(N9XSDTICCZDZJY5ABBAD)",
+"ảaTPo(N9x SĐTICCZđ ZJy5âbbađ)"
+],
+[
+"WIb",
+"WIB",
+"WIb"
+],
+[
+"wbbêyoàă/ô2",
+"WBBEYOAA/O2",
+"wbbêyoàă/ô2"
+],
+[
+"đả3QB5jnD.1\tfwâ0zDxGM\t",
+"DA3QB5JND.1FWA0ZDXGM",
+"đả3QB5jnD.1 fwâ0zDxGM"
+],
+[
+"8GàubB7ăsưRtRT  JPPpfW",
+"8GAUBB7ASURTRTJPPPFW",
+"8GàubB7ăsưRtRT JPPpfW"
+],
+[
+"0Ião9eđ4YdJ7Rf+Kb9g1",
+"0IAO9ED4YDJ7RF+KB9G1",
+"0Ião9eđ4YdJ7Rf+Kb9g1"
+],
+[
+"mM iS-s7Z.qErRwzáànleDYgg8Tk)Z",
+"MMIS-S7Z.QERRWZAANLEDYGG8TK)Z",
+"mM iS-s7Z.qErRwzáànleDYgg8Tk)Z"
+],
+[
+"",
+"",
+null
+],
+[
+"iBTNiu5sđDcDRPâbBâRoĐĐ3Pt",
+"IBTNIU5SDDCDRPABBARODD3PT",
+"iBTNiu5sđDcDRPâbBâRoĐĐ3Pt"
+],
+[
+"",
+"",
+null
+],
+[
+"\t58xCV-àãJ",
+"58XCV-AAJ",
+"58xCV-àãJ"
+],
+[
+"ivjACYc",
+"IVJACYC",
+"ivjACYc"
+],
+[
+"UGê EJ8W)rUjVôbô5QTa7ôL QTĐLB",
+"UGEEJ8W)RUJVOBO5QTA7OLQTDLB",
+"UGê EJ8W)rUjVôbô5QTa7ôL QTĐLB"
+],
+[
+"Q38đnJucĐạàLơdD8đVêE5ơáK",
+"Q38DNJUCDAALODD8DVEE5OAK",
+"Q38đnJucĐạàLơdD8đVêE5ơáK"
+],
+[
+"2jSc",
+"2JSC",
+"2jSc"
+],
+[
+"xH82S5Z8TJk3irj",
+"XH82S5Z8TJK3IRJ",
+"xH82S5Z8TJk3irj"
+],
+[
+"",
+"",
+null
+],
+[
+"+0+69YH-\tqBfXNY",
+"+0+69YH-QBFXNY",
+"+0+69YH- qBfXNY"
+],
+[
+"",
+"",
+null
+],
+[
+"ItQIjMlưuXIagváfAưerHărg3LLOz",
+"ITQIJMLUUXIAGVAFAUERHARG3LLOZ",
+"ItQIjMlưuXIagváfAưerHărg3LLOz"
+],
+[
+"eTăâOB2 iBfEi",
+"ETAAOB2IBFEI",
+"eTăâOB2 iBfEi"
+],
+[
+")vãZHL",
+")VAZHL",
+")vãZHL"
+],
+[
+"MRbRâQD7W6Lưxà34",
+"MRBRAQD7W6LUXA34",
+"MRbRâQD7W6Lưxà34"
+],
+[
+"Đ)q\t1DlWu.ăCNPxUpsk0Đj3ãâjâr",
+"D)Q1DLWU.ACNPXUPSK0DJ3AAJAR",
+"Đ)q 1DlWu.ăCNPxUpsk0Đj3ãâjâr"
+],
+[
+" ả6-d\t6K85CQsbFSe4",
+"A6-D6K85CQSBFSE4",
+"ả6-d 6K85CQsbFSe4"
+],
+[
+"LCă\t+Wnzu(UOtq/F tWâUHp",
+"LCA+WNZU(UOTQ/FTWAUHP",
+"LCă +Wnzu(UOtq/F tWâUHp"
+],
+[
+"UBb ư+9NàAPM w(clD5ôơđ9j",
+"UBBU+9NAAPMW(CLD5OOD9J",
+"UBb ư+9NàAPM w(clD5ôơđ9j"
+],
+[
+"e",
+"E",
+"e"
+],
+[
+"Qkfk\t-tFP.8t\tfwHZ+ơđ\t",
+"QKFK-TFP.8TFWHZ+OD",
+"Qkfk -tFP.8t fwHZ+ơđ"
+],
+[
+"oWB Vr/0SUAảVJạy9 ",
+"OWBVR/0SUAAVJAY9",
+"oWB Vr/0SUAảVJạy9"
+],
+[
+"/8BgHhRDĐ",
+"/8BGHHRDD",
+"/8BgHhRDĐ"
+],
+[
+"R1ãààDăêK SGzLUAs.zLfs.sU",
+"R1AAADAEKSGZLUAS.ZLFS.SU",
+"R1ãààDăêK SGzLUAs.zLfs.sU"
+],
+[
+"I5E  tKoàwiGqLoKkZbOmHG",
+"I5ETKOAWIGQLOKKZBOMHG",
+"I5E tKoàwiGqLoKkZbOmHG"
+],
+[
+" jạlK6MwS)YgzRy5y",
+"JALK6MWS)YGZRY5Y",
+"jạlK6MwS)YgzRy5y"
+],
+[
+"Nl.ô\toYU/cdm)f",
+"NL.OOYU/CDM)F",
+"Nl.ô oYU/cdm)f"
+],
+[
+"j8fJUAãX )êHcFP)4g3DwZbiâXfw",
+"J8FJUAAX)EHCFP)4G3DWZBIAXFW",
+"j8fJUAãX )êHcFP)4g3DwZbiâXfw"
+],
+[
+"PĐBàđRgbYSeEoI5â+.iNmođhk",
+"PDBADRGBYSEEOI5A+.INMODHK",
+"PĐBàđRgbYSeEoI5â+.iNmođhk"
+],
+[
+"ảăDê- qaGạạIYwg4\tvạtRd9KêCX0",
+"AADE-QAGAAIYWG4VATRD9KECX0",
+"ảăDê- qaGạạIYwg4 vạtRd9KêCX0"
+],
+[
+"TTYt12i ĐTánã7Rê1cFvE",
+"TTYT12IDTANA7RE1CFVE",
+"TTYt12i ĐTánã7Rê1cFvE"
+],
+[
+"",
+"",
+null
+],
+[
+"4hSwh4đgS7O7/6UMESvjạtsâoBá-MU",
+"4HSWH4DGS7O7/6UMESVJATSAOBA-MU",
+"4hSwh4đgS7O7/6UMESvjạtsâoBá-MU"
+],
+[
+")oD",
+")OD",
+")oD"
+],
+[
+"akyv6",
+"AKYV6",
+"akyv6"
+],
+[
+"âDXYc(6Y",
+"ADXYC(6Y",
+"âDXYc(6Y"
+],
+[
+"àeUaNfDXmă02)Nu",
+"AEUANFDXMA02)NU",
+"àeUaNfDXmă02)Nu"
+],
+[
+"rL6(cAôạci/v5iês 6k+Dq2",
+"RL6(CAOACI/V5IES6K+DQ2",
+"rL6(cAôạci/v5iês 6k+Dq2"
+],
+[
+"IQlsá",
+"IQLSA",
+"IQlsá"
+],
+[
+"CBPYJ9+8",
+"CBPYJ9+8",
+"CBPYJ9+8"
+],
+[
+"noNDYrcAnA\tF1JrXđpêd",
+"NONDYRCANAF1JRXDPED",
+"noNDYrcAnA F1JrXđpêd"
+]
+],
+"settings": [
+[
+"db_version",
+"6"
+],
+[
+"source_path",
+""
+]
+]
+}

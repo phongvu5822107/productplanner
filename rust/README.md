@@ -11,7 +11,12 @@ bản Python vẫn là bản dùng hằng ngày; bản Rust chỉ chạy trên d
 cd rust
 cargo test --workspace                 # mọi test Rust
 cargo run -p productplanner -- --help  # các lệnh của ProductPlanner
+./kiem-windows.sh -p productplanner --lib --examples   # kiểm biên dịch mã Windows ngay trên Linux
 ```
+
+`kiem-windows.sh` = `cargo check --target x86_64-pc-windows-msvc` với trình biên
+dịch C giả cho SQLite (check không link) — cần `clang`, `llvm-lib` và
+`rustup target add x86_64-pc-windows-msvc`.
 
 Trên Windows, ở gốc repo: `build.bat` (build release, chép `ProductPlanner.exe` ra
 gốc repo), `build.bat thu` (chạy ví dụ cửa sổ + khay).
@@ -34,6 +39,11 @@ Cờ chung: `--data <dir>` (thư mục DB), `--out <dir>` (thư mục file xuấ
 Còn file `rust/.chua-chuyen` thì bản Rust **từ chối mở `data/` thật** — mọi lần chạy
 phải có `--data <thư mục khác>` (bản sao, thư mục tạm). File này chỉ bỏ đi ở bước
 chuyển hẳn (Task 32), sau khi người dùng duyệt.
+
+DB: bản Rust chỉ mở DB **v6** (và tạo mới). DB cũ hơn → báo lỗi, không đụng gì: mở
+một lần bằng bản Python `python-final` để nâng cấp. Schema do bản Rust tạo giống hệt
+bản Python (`app/src/sql/schema_v6.sql`, sinh bằng `parity/gen/tao_schema.py`), nên
+bản Python mở lại được DB bản Rust đã ghi.
 
 ## Bảng đối chiếu
 
@@ -83,5 +93,5 @@ Bản Python vẫn mở (giao diện ở `http://127.0.0.1:8760`). Ở gốc rep
 Kiểm 4 điểm: (1) cửa sổ "Product Planner — thử" hiện giao diện thật; (2) bấm X →
 cửa sổ ẩn, có icon hoa anh đào ở khay; (3) bấm icon → cửa sổ hiện lại đúng kích
 thước; (4) chuột phải icon → **Thoát hẳn** → icon mất. Mã Windows đã qua
-`cargo check --target x86_64-pc-windows-msvc` trên máy phát triển; lỗi lúc build /
+`./kiem-windows.sh` trên máy phát triển; lỗi lúc build /
 chạy thì gửi lại phần in ra.

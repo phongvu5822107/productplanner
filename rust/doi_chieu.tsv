@@ -18,3 +18,47 @@ tests/test_dat_hang_xuat.py::TestGhi.test_trinh_chieu_65_va_120_dong	app/tests/d
 tests/test_dat_hang_xuat.py::TestGhi.test_trinh_ky_30_dong	app/tests/dat_hang_xuat.rs::test_trinh_ky_30_dong
 tests/test_dat_hang_xuat.py::TestGhi.test_chu_mo_dau_dau_bang_giu_la_chu	app/tests/dat_hang_xuat.rs::test_chu_mo_dau_dau_bang_giu_la_chu
 tests/test_dat_hang_xuat.py::TestGhi.test_check_erp_va_danh_sach_rong	app/tests/dat_hang_xuat.rs::test_check_erp_va_danh_sach_rong
+app/db.py::normalize_model	app/src/db.rs::normalize_model
+app/db.py::normalize_label	app/src/db.rs::normalize_label
+app/db.py::_product_columns_ddl	BỎ: schema lấy nguyên văn từ sql/schema_v6.sql do bản Python sinh (parity/gen/tao_schema.py)
+app/db.py::has_fts5	app/src/db.rs::has_fts5
+app/db.py::_py_lower	app/src/db.rs::py_lower
+app/db.py::connect	app/src/db.rs::connect
+app/db.py::init	app/src/db.rs::init
+app/db.py::open_db	app/src/db.rs::open_db
+app/db.py::get_setting	app/src/db.rs::get_setting
+app/db.py::set_setting	app/src/db.rs::set_setting
+app/db.py::rebuild_fts	app/src/db.rs::rebuild_fts
+app/db.py::_co_bang	app/src/db.rs::co_bang
+app/db.py::_co_cot	app/src/db.rs::co_cot
+app/db.py::_dien_cot_tu_extra	BỎ: spec §9.1 — chỉ mở DB v6; điền cột từ extra chỉ có trong đường nâng v1–v5 (bản python-final)
+app/db.py::_vacuum	app/src/db.rs::vacuum
+app/db.py::_vacuum_an_toan	app/src/db.rs::vacuum_an_toan
+app/db.py::_sao_luu	app/src/db.rs::sao_luu
+app/db.py::_chep	app/src/db.rs::chep
+app/db.py::migrate	app/src/db.rs::migrate
+tests/test_db_migrate.py::TestNangCap.test_open_db_nang_cap_mot_lan	BỎ: spec §9.1 — bản Rust chỉ mở DB v6; nâng v1–v5 bằng bản Python python-final
+tests/test_db_migrate.py::TestNangCap.test_nam_cot_dien_tu_extra_va_khoa_bien_khoi_extra	BỎ: spec §9.1 — bản Rust chỉ mở DB v6; nâng v1–v5 bằng bản Python python-final
+tests/test_db_migrate.py::TestNangCap.test_vacuum_thu_nho_file	app/tests/db.rs::test_vacuum_thu_nho_file
+tests/test_db_migrate.py::TestNangCap.test_mo_lan_hai_khong_lam_gi	app/tests/db.rs::test_mo_lan_hai_khong_lam_gi
+tests/test_db_migrate.py::TestNangCap.test_db_moi_khong_can_nang_cap	app/tests/db.rs::test_db_moi_khong_can_nang_cap
+tests/test_db_migrate.py::TestNangCap.test_clone_ngay_sau_nang_cap_khong_sinh_value_gia	BỎ: spec §9.1 — bản Rust chỉ mở DB v6; nâng v1–v5 bằng bản Python python-final
+tests/test_db_migrate.py::TestNangCap.test_ban_cu_ghi_nguoc_roi_mo_lai_van_dien_du	app/tests/db.rs::v6_con_dau_vet_ban_cu_thi_tu_choi
+tests/test_db_migrate.py::TestNangCap.test_hong_giua_chung_thi_lan_mo_sau_lam_not	BỎ: spec §9.1 — bản Rust chỉ mở DB v6; nâng v1–v5 bằng bản Python python-final
+tests/test_db_migrate.py::TestNangCap.test_vacuum_hong_khong_chan_khoi_dong	BỎ: spec §9.1 — chỉ đường nâng v1 mới VACUUM sau migrate; vacuum_an_toan trả () nên lỗi không lan ra được
+tests/test_db_migrate.py::TestNangCap.test_db_phien_ban_moi_hon_thi_tu_choi	app/tests/db.rs::test_db_phien_ban_moi_hon_thi_tu_choi
+tests/test_db_migrate.py::TestNangCap.test_fts5_co_san_tu_truoc_khong_hong_sau_migrate	app/tests/db.rs::fts_tao_lan_dau_tren_bang_co_dong
+tests/test_db_migrate.py::TestNangCapV2LenV3.test_len_v3_du_cot_bang_va_dien_tu_extra	BỎ: spec §9.1 — bản Rust chỉ mở DB v6; nâng v1–v5 bằng bản Python python-final
+tests/test_db_migrate.py::TestNangCapV2LenV3.test_khong_vacuum_khi_chi_them	BỎ: spec §9.1 — bản Rust chỉ mở DB v6; nâng v1–v5 bằng bản Python python-final
+tests/test_db_migrate.py::TestNangCapV2LenV3.test_hong_giua_chung_rollback_roi_lam_not	BỎ: spec §9.1 — bản Rust chỉ mở DB v6; nâng v1–v5 bằng bản Python python-final
+tests/test_db_migrate.py::TestNangCapV2LenV3.test_ban_v1_ghi_nguoc_ton_kho_roi_mo_lai_dien_du	BỎ: spec §9.1 — bản Rust chỉ mở DB v6; nâng v1–v5 bằng bản Python python-final
+tests/test_db_migrate.py::TestNangCapV2LenV3.test_mo_lan_hai_khong_lam_gi	app/tests/db.rs::test_mo_lan_hai_khong_lam_gi_v3
+tests/test_db_migrate.py::TestNangCapV2LenV3.test_tu_choi_ban_moi_hon	app/tests/db.rs::test_tu_choi_ban_moi_hon
+tests/test_db_migrate.py::TestNangCapV3LenV4.test_dien_theo_kieu_cot	BỎ: spec §9.1 — bản Rust chỉ mở DB v6; nâng v1–v5 bằng bản Python python-final
+tests/test_db_migrate.py::TestNangCapV3LenV4.test_sao_luu_truoc_khi_nang	app/tests/db.rs::test_sao_luu_truoc_khi_nang
+tests/test_db_migrate.py::TestNangCapV3LenV4.test_khong_ghi_de_ban_sao_luu_cu	app/tests/db.rs::test_khong_ghi_de_ban_sao_luu_cu
+tests/test_db_migrate.py::TestNangCapV3LenV4.test_mo_lan_hai_khong_sao_luu_them	app/tests/db.rs::test_mo_lan_hai_khong_sao_luu_them
+tests/test_db_migrate.py::TestNangCapV3LenV4.test_hai_khoa_khop_mau_lay_nam_moi_nhat_khoa_kia_giu_lai	BỎ: spec §9.1 — bản Rust chỉ mở DB v6; nâng v1–v5 bằng bản Python python-final
+tests/test_db_migrate.py::TestNangCapV3LenV4.test_db_moi_khong_sao_luu	app/tests/db.rs::test_db_moi_khong_sao_luu
+tests/test_db_migrate.py::TestNangCapV4LenV5.test_them_cot_giu_du_lieu_va_sao_luu	BỎ: spec §9.1 — bản Rust chỉ mở DB v6; nâng v1–v5 bằng bản Python python-final
+tests/test_db_migrate.py::TestNangCapV4LenV5.test_sao_luu_hong_giua_chung_khong_de_lai_file_do	app/tests/db.rs::test_sao_luu_hong_giua_chung_khong_de_lai_file_do

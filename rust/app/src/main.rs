@@ -4,6 +4,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
+use productplanner::paths::{Paths, kiem_mo_data};
 
 #[derive(Parser)]
 #[command(name = "ProductPlanner", version,
@@ -104,9 +105,25 @@ fn chua_lam(ten: &str) -> ExitCode {
     ExitCode::from(3)
 }
 
+/// Mọi lệnh mở DB / data/ đi qua đây: còn rust/.chua-chuyen thì không được chạm
+/// data/ thật (spec A1, A3) — thoát 2 trước khi tạo bất cứ file nào.
+fn mo_paths(cli: &Cli) -> Result<Paths, ExitCode> {
+    let p = Paths::tu_exe(cli.data.clone(), cli.out.clone());
+    kiem_mo_data(&p).map_err(|e| {
+        eprintln!("{e}");
+        ExitCode::from(2)
+    })?;
+    Ok(p)
+}
+
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    let _ = (cli.debug, &cli.data, &cli.out, cli.port);
+    let _ = (cli.debug, cli.port);
+    if matches!(cli.lenh, None | Some(Lenh::Server) | Some(Lenh::Clone { .. })) {
+        if let Err(ma) = mo_paths(&cli) {
+            return ma;
+        }
+    }
     match cli.lenh {
         None => chua_lam(if cfg!(windows) { "desktop" } else { "server" }),
         Some(Lenh::Server) => chua_lam("server"),

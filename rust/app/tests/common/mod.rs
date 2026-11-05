@@ -1,0 +1,12 @@
+//! Đồ dùng chung cho test tích hợp (`mod common;` trong từng file test).
+#![allow(dead_code)]
+
+pub mod he_thong_gia;
+
+#[allow(unused_imports)]
+pub use he_thong_gia::{ChayOptGhi, HeThongGia, LanGoi};
+
+/// Chuỗi → Vec<String> cho lệnh.
+pub fn lenh(xs: &[&str]) -> Vec<String> {
+    xs.iter().map(|s| s.to_string()).collect()
+}
