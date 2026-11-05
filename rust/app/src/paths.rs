@@ -60,12 +60,26 @@ impl Paths {
 
     /// `data` là data/ thật của gốc repo (so sau khi chuẩn hoá đường dẫn).
     pub fn la_data_that(&self) -> bool {
-        chuan(&self.data) == chuan(&self.root.join("data"))
+        resolve(&self.data) == resolve(&self.root.join("data"))
     }
 }
 
-/// Đường dẫn tuyệt đối, bỏ "." và "..", theo symlink khi phần đầu đã có trên đĩa.
-fn chuan(p: &Path) -> PathBuf {
+/// Bỏ tiền tố `\\?\` (`\\?\UNC\` → `\\`) mà `canonicalize` gắn trên Windows —
+/// `Path.resolve()` của Python trả đường dẫn thường (explorer không hiểu dạng kia).
+pub fn bo_verbatim(p: PathBuf) -> PathBuf {
+    let s = p.to_string_lossy();
+    if let Some(r) = s.strip_prefix(r"\\?\UNC\") {
+        return PathBuf::from(format!(r"\\{r}"));
+    }
+    if let Some(r) = s.strip_prefix(r"\\?\") {
+        return PathBuf::from(r);
+    }
+    p
+}
+
+/// `Path.resolve()` (strict=False): tuyệt đối, bỏ "." và "..", theo symlink ở phần đã có
+/// trên đĩa.
+pub fn resolve(p: &Path) -> PathBuf {
     let tuyet = if p.is_absolute() { p.to_path_buf() } else { std::env::current_dir().unwrap_or_default().join(p) };
     let mut ra = PathBuf::new();
     for c in tuyet.components() {
@@ -89,7 +103,7 @@ fn chuan(p: &Path) -> PathBuf {
             _ => return ra,
         }
     }
-    let mut kq = co.canonicalize().unwrap_or(co);
+    let mut kq = co.canonicalize().map(bo_verbatim).unwrap_or(co);
     for n in duoi.into_iter().rev() {
         kq.push(n);
     }

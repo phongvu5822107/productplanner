@@ -59,6 +59,9 @@ pub trait HeThong: Send + Sync {
     /// `subprocess.Popen(chuỗi thô)` — Windows truyền nguyên chuỗi cho CreateProcess
     /// (explorer /select,"…" phải giữ đúng dấu ngoặc kép).
     fn mo_tho(&self, dong_lenh: &str) -> std::io::Result<()>;
+    /// `os.startfile(p)` — mở file bằng ứng dụng mặc định (ShellExecuteW); chỉ có trên
+    /// Windows.
+    fn mo_mac_dinh(&self, p: &Path) -> std::io::Result<()>;
     fn bien(&self, ten: &str) -> Option<String>;
     /// `shutil.which`.
     fn tim_lenh(&self, ten: &str) -> Option<PathBuf>;
@@ -236,6 +239,30 @@ impl HeThong for HeThongThat {
         {
             // POSIX Popen(chuỗi) không shell = cả chuỗi là tên chương trình.
             Command::new(dong_lenh).spawn().map(|_| ())
+        }
+    }
+
+    fn mo_mac_dinh(&self, p: &Path) -> std::io::Result<()> {
+        #[cfg(windows)]
+        {
+            use std::os::windows::ffi::OsStrExt;
+            use windows_sys::Win32::UI::Shell::ShellExecuteW;
+            use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+            let ten: Vec<u16> = p.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
+            // = os.startfile(path): ShellExecuteW(NULL, NULL /*động từ mặc định*/, path, …).
+            let kq = unsafe {
+                ShellExecuteW(std::ptr::null_mut(), std::ptr::null(), ten.as_ptr(), std::ptr::null(), std::ptr::null(),
+                              SW_SHOWNORMAL)
+            };
+            if kq as isize <= 32 {
+                return Err(std::io::Error::last_os_error());
+            }
+            Ok(())
+        }
+        #[cfg(not(windows))]
+        {
+            let _ = p;
+            Err(std::io::Error::new(std::io::ErrorKind::Unsupported, "os.startfile chỉ có trên Windows"))
         }
     }
 

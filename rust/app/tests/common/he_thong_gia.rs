@@ -14,6 +14,8 @@ pub enum LanGoi {
     Chay(Vec<String>, ChayOptGhi),
     Mo(Vec<String>, ChayOptGhi),
     MoTho(String),
+    /// os.startfile
+    MoMacDinh(PathBuf),
 }
 
 /// Phần của `ChayOpt` mà test hay kiểm.
@@ -116,6 +118,11 @@ impl HeThong for HeThongGia {
 
     fn mo_tho(&self, dong_lenh: &str) -> std::io::Result<()> {
         self.da_goi.lock().unwrap().push(LanGoi::MoTho(dong_lenh.to_string()));
+        Ok(())
+    }
+
+    fn mo_mac_dinh(&self, p: &std::path::Path) -> std::io::Result<()> {
+        self.da_goi.lock().unwrap().push(LanGoi::MoMacDinh(p.to_path_buf()));
         Ok(())
     }
 

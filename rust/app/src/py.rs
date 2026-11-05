@@ -522,3 +522,204 @@ impl<'a> SequenceMatcher<'a> {
         khop.iter().map(|&(_, _, k)| k).sum()
     }
 }
+
+// ---------------------------------------------------------------------------
+// Giá trị JSON đã `json.loads` theo mắt Python: kiểu, str/repr, int(), lặp,
+// json.dumps; và ngoại lệ Python (`PyLoi`) để tầng API phân biệt 400 / 500.
+// ---------------------------------------------------------------------------
+
+use serde_json::Value;
+
+/// Một ngoại lệ Python: lớp + câu (`str(exc)`). `Display` = `"<Lớp>: <câu>"` như
+/// `api.handle` trả khi lỗi 500.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PyLoi {
+    pub kieu: &'static str,
+    pub cau: String,
+}
+
+impl PyLoi {
+    pub fn new(kieu: &'static str, cau: impl Into<String>) -> PyLoi {
+        PyLoi { kieu, cau: cau.into() }
+    }
+
+    pub fn value(cau: impl Into<String>) -> PyLoi {
+        PyLoi::new("ValueError", cau)
+    }
+
+    /// Chuỗi `"<Lớp>: <câu>"` (đã có sẵn ở các module trả `Result<_, String>`) → PyLoi.
+    pub fn tu_chuoi(s: &str) -> PyLoi {
+        match s.split_once(": ") {
+            Some((k, c)) if !k.is_empty() && k.chars().all(|ch| ch.is_ascii_alphanumeric() || ch == '_') => {
+                PyLoi::new(ten_loi(k), c)
+            }
+            _ => PyLoi::new("Exception", s),
+        }
+    }
+}
+
+/// Tên lớp ngoại lệ hay gặp dưới dạng &'static (khác → "Exception").
+fn ten_loi(k: &str) -> &'static str {
+    const DS: [&str; 16] = ["ValueError", "TypeError", "KeyError", "IndexError", "AttributeError", "RuntimeError",
+                            "OSError", "FileNotFoundError", "PermissionError", "OverflowError", "OperationalError",
+                            "IntegrityError", "ProgrammingError", "BadZipFile", "InvalidFileException", "ParseError"];
+    DS.iter().find(|x| **x == k).copied().unwrap_or("Exception")
+}
+
+impl std::fmt::Display for PyLoi {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}: {}", self.kieu, self.cau)
+    }
+}
+
+impl std::error::Error for PyLoi {}
+
+/// Tên kiểu Python của một giá trị JSON đã `json.loads`.
+pub fn ten_kieu(v: &Value) -> &'static str {
+    match v {
+        Value::Null => "NoneType",
+        Value::Bool(_) => "bool",
+        Value::Number(n) if n.is_f64() => "float",
+        Value::Number(_) => "int",
+        Value::String(_) => "str",
+        Value::Array(_) => "list",
+        Value::Object(_) => "dict",
+    }
+}
+
+/// `str(x)` của Python cho một giá trị JSON.
+pub fn str_json(v: &Value) -> String {
+    match v {
+        Value::String(s) => s.clone(),
+        khac => repr_json(khac),
+    }
+}
+
+fn so_json(n: &serde_json::Number) -> String {
+    n.as_i64().map(|i| i.to_string()).or_else(|| n.as_u64().map(|u| u.to_string()))
+        .unwrap_or_else(|| float_repr(n.as_f64().unwrap_or(f64::NAN)))
+}
+
+/// `repr(x)` của Python cho một giá trị JSON.
+pub fn repr_json(v: &Value) -> String {
+    match v {
+        Value::Null => "None".into(),
+        Value::Bool(b) => if *b { "True" } else { "False" }.into(),
+        Value::Number(n) => so_json(n),
+        Value::String(s) => repr_str(s),
+        Value::Array(a) => format!("[{}]", a.iter().map(repr_json).collect::<Vec<_>>().join(", ")),
+        Value::Object(o) => format!("{{{}}}", o.iter().map(|(k, v)| format!("{}: {}", repr_str(k), repr_json(v)))
+            .collect::<Vec<_>>().join(", ")),
+    }
+}
+
+/// `json.dumps(v, ensure_ascii=False)` (dấu phân cách mặc định ", " và ": ").
+pub fn json_dumps(v: &Value) -> String {
+    let mut ra = String::new();
+    json_ghi(&mut ra, v);
+    ra
+}
+
+fn json_ghi(ra: &mut String, v: &Value) {
+    match v {
+        Value::Null => ra.push_str("null"),
+        Value::Bool(b) => ra.push_str(if *b { "true" } else { "false" }),
+        Value::Number(n) => ra.push_str(&so_json(n)),
+        Value::String(s) => json_chuoi(ra, s),
+        Value::Array(a) => {
+            ra.push('[');
+            for (i, x) in a.iter().enumerate() {
+                if i > 0 {
+                    ra.push_str(", ");
+                }
+                json_ghi(ra, x);
+            }
+            ra.push(']');
+        }
+        Value::Object(o) => {
+            ra.push('{');
+            for (i, (k, x)) in o.iter().enumerate() {
+                if i > 0 {
+                    ra.push_str(", ");
+                }
+                json_chuoi(ra, k);
+                ra.push_str(": ");
+                json_ghi(ra, x);
+            }
+            ra.push('}');
+        }
+    }
+}
+
+/// `int(x)` của Python cho một giá trị JSON (chuỗi: bỏ khoảng trắng, dấu, gạch dưới giữa
+/// chữ số, chữ số Unicode). Vượt i64 → OverflowError như khi đưa vào SQLite.
+pub fn int_json(v: &Value) -> Result<i64, PyLoi> {
+    let tran = || PyLoi::new("OverflowError", "Python int too large to convert to SQLite INTEGER");
+    match v {
+        Value::Bool(b) => Ok(*b as i64),
+        Value::Number(n) => {
+            if let Some(i) = n.as_i64() {
+                return Ok(i);
+            }
+            if n.as_u64().is_some() {
+                return Err(tran());
+            }
+            let f = n.as_f64().unwrap_or(f64::NAN);
+            if f.is_nan() {
+                return Err(PyLoi::value("cannot convert float NaN to integer"));
+            }
+            if f.is_infinite() {
+                return Err(PyLoi::new("OverflowError", "cannot convert float infinity to integer"));
+            }
+            let t = f.trunc();
+            if (-9_223_372_036_854_775_808.0..9_223_372_036_854_775_808.0).contains(&t) { Ok(t as i64) } else { Err(tran()) }
+        }
+        Value::String(s) => {
+            let sai = || PyLoi::value(format!("invalid literal for int() with base 10: {}", repr_str(s)));
+            let t = strip(s);
+            let (am, so) = match t.strip_prefix('-') {
+                Some(r) => (true, r),
+                None => (false, t.strip_prefix('+').unwrap_or(t)),
+            };
+            if so.is_empty() || so.starts_with('_') || so.ends_with('_') || so.contains("__") {
+                return Err(sai());
+            }
+            let mut gia: i128 = 0;
+            for c in so.chars() {
+                if c == '_' {
+                    continue;
+                }
+                let d = thap_phan(c).ok_or_else(sai)?;
+                gia = gia.checked_mul(10).and_then(|x| x.checked_add(d as i128)).ok_or_else(tran)?;
+            }
+            let gia = if am { -gia } else { gia };
+            i64::try_from(gia).map_err(|_| tran())
+        }
+        khac => Err(PyLoi::new("TypeError", format!(
+            "int() argument must be a string, a bytes-like object or a real number, not '{}'", ten_kieu(khac)))),
+    }
+}
+
+/// `for x in v` của Python: list → phần tử, chuỗi → từng ký tự, dict → khoá; số / bool /
+/// None → TypeError.
+pub fn lap(v: &Value) -> Result<Vec<Value>, PyLoi> {
+    match v {
+        Value::Array(a) => Ok(a.clone()),
+        Value::String(s) => Ok(s.chars().map(|c| Value::String(c.to_string())).collect()),
+        Value::Object(o) => Ok(o.keys().map(|k| Value::String(k.clone())).collect()),
+        khac => Err(PyLoi::new("TypeError", format!("'{}' object is not iterable", ten_kieu(khac)))),
+    }
+}
+
+/// `x or mac_dinh` của Python cho giá trị JSON.
+pub fn hoac<'a>(v: &'a Value, mac_dinh: &'a Value) -> &'a Value {
+    let that = match v {
+        Value::Null => false,
+        Value::Bool(b) => *b,
+        Value::Number(n) => n.as_f64().is_some_and(|f| f != 0.0),
+        Value::String(s) => !s.is_empty(),
+        Value::Array(a) => !a.is_empty(),
+        Value::Object(o) => !o.is_empty(),
+    };
+    if that { v } else { mac_dinh }
+}

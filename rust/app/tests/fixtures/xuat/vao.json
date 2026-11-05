@@ -1,0 +1,114 @@
+{
+ "vao": {
+  "theo_tick": {
+   "sku_ids": [
+    80,
+    79,
+    78,
+    77,
+    76,
+    75,
+    74,
+    80,
+    99999
+   ]
+  },
+  "theo_tick_chon_cot": {
+   "sku_ids": [
+    80,
+    79,
+    78,
+    77,
+    76,
+    75,
+    74
+   ],
+   "cols": [
+    "stock_total",
+    "brand",
+    "model",
+    "list_price",
+    "sale_status",
+    "pack_qty",
+    "specs"
+   ]
+  },
+  "theo_tu_khoa_loc": {
+   "query": "MCCB",
+   "filters": {
+    "brand": "Tengen"
+   },
+   "order": "fob_usd",
+   "direction": "desc"
+  },
+  "theo_tu_khoa_loc_chon_cot": {
+   "query": "",
+   "filters": {
+    "stock": "has"
+   },
+   "order": "stock_total",
+   "direction": "asc",
+   "cols": [
+    "category",
+    "stock_mb",
+    "stock_mn",
+    "stock_total"
+   ]
+  },
+  "theo_danh_sach_ma": {
+   "models": [
+    "TGAC02-250A",
+    "KHONG-CO-MA",
+    "tgm1n-25m/2p 25a",
+    "  TGRE04-10A ",
+    "TGAC02-250A",
+    "Ⅻ-sai"
+   ],
+   "cols": [
+    "brand",
+    "list_price",
+    "price_nk_vnd"
+   ]
+  },
+  "theo_danh_sach_ma_bon_cot": {
+   "models": [
+    "TGB1N-63 4P C32",
+    "ZZZ"
+   ]
+  },
+  "rong": {
+   "query": "khong-co-gi-ca",
+   "filters": {}
+  }
+ },
+ "ra": {
+  "theo_tick": {
+   "rows": 8,
+   "missing": 0
+  },
+  "theo_tick_chon_cot": {
+   "rows": 7,
+   "missing": 0
+  },
+  "theo_tu_khoa_loc": {
+   "rows": 8,
+   "missing": 0
+  },
+  "theo_tu_khoa_loc_chon_cot": {
+   "rows": 79,
+   "missing": 0
+  },
+  "theo_danh_sach_ma": {
+   "rows": 5,
+   "missing": 2
+  },
+  "theo_danh_sach_ma_bon_cot": {
+   "rows": 2,
+   "missing": 1
+  },
+  "rong": {
+   "rows": 0,
+   "missing": 0
+  }
+ }
+}

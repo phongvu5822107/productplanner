@@ -45,18 +45,7 @@ pub fn la_truthy(v: &Value) -> bool {
     }
 }
 
-/// Tên kiểu Python của một giá trị JSON đã `json.loads`.
-pub fn ten_kieu(v: &Value) -> &'static str {
-    match v {
-        Value::Null => "NoneType",
-        Value::Bool(_) => "bool",
-        Value::Number(n) if n.is_f64() => "float",
-        Value::Number(_) => "int",
-        Value::String(_) => "str",
-        Value::Array(_) => "list",
-        Value::Object(_) => "dict",
-    }
-}
+pub use crate::py::ten_kieu;
 
 /// Giá trị JSON → tham số SQLite như sqlite3 Python bind (list/dict: lỗi).
 pub fn tham_so_sql(v: &Value, thu_tu: usize) -> Result<SqlValue, String> {
@@ -230,30 +219,6 @@ pub fn get_by_model(conn: &Connection, model: &str) -> Result<Option<Map<String,
              SqlValue::Text(db::normalize_model(model)))
 }
 
-/// `str(x)` của Python cho một giá trị JSON đã `json.loads`.
-pub fn py_str_json(v: &Value) -> String {
-    match v {
-        Value::String(s) => s.clone(),
-        khac => py_repr_json(khac),
-    }
-}
-
-/// `repr(x)` của Python cho một giá trị JSON đã `json.loads`.
-pub fn py_repr_json(v: &Value) -> String {
-    match v {
-        Value::Null => "None".into(),
-        Value::Bool(b) => if *b { "True" } else { "False" }.into(),
-        Value::Number(n) => match n.as_i64().map(|i| i.to_string()).or_else(|| n.as_u64().map(|u| u.to_string())) {
-            Some(s) => s,
-            None => py::float_repr(n.as_f64().unwrap_or(f64::NAN)),
-        },
-        Value::String(s) => py::repr_str(s),
-        Value::Array(a) => format!("[{}]", a.iter().map(py_repr_json).collect::<Vec<_>>().join(", ")),
-        Value::Object(o) => format!("{{{}}}", o.iter().map(|(k, v)| format!("{}: {}", py::repr_str(k), py_repr_json(v)))
-            .collect::<Vec<_>>().join(", ")),
-    }
-}
-
 /// Tra nhiều mã, giữ nguyên thứ tự người dùng nhập: `rows` (mọi mã, product None khi
 /// không thấy), `items`, `missing` (nguyên văn đã gõ), `duplicates`, `asked`, `overflow`.
 pub fn lookup_many(conn: &Connection, models: &[Value]) -> Result<Map<String, Value>, String> {
@@ -264,7 +229,7 @@ pub fn lookup_many(conn: &Connection, models: &[Value]) -> Result<Map<String, Va
         if raw.is_null() {
             continue;
         }
-        let original = py::strip(&py_str_json(raw)).to_string();
+        let original = py::strip(&py::str_json(raw)).to_string();
         let norm = db::normalize_model(&original);
         if norm.is_empty() {
             continue;

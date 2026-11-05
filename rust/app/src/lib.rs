@@ -16,3 +16,4 @@ pub mod paths;
 pub mod py;
 pub mod search;
 pub mod stock;
+pub mod ui_settings;
