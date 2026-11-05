@@ -82,6 +82,11 @@ Chỉ gặp khi cố tình gửi / nhập dữ liệu vô lý; giao diện khôn
 - Số inf trong DB (ô Master số có chữ `inf` / `1e999`, hoặc SL 309+ chữ số đã lưu): trả về
   y như Python (`Infinity`), nhưng phép tính trên nó (tổng tồn, tỉ lệ…) bản Rust coi là
   không phải số, Python tính với inf. NaN không lưu được vào SQLite (thành NULL) ở cả hai.
+- `ProductPlanner mcp-tra` (Claude CLI gửi bằng `JSON.stringify`, không tạo ra các trường hợp
+  này): thông điệp có `NaN` / `Infinity` → bản Rust trả lỗi -32700 "JSON hỏng", Python nhận;
+  `id` nguyên vượt 64 bit → Rust trả lại dạng số thực; byte UTF-8 hỏng → cả hai dừng (mã 1)
+  nhưng Python giải mã theo khúc nên có thể dừng trước cả vài dòng hợp lệ cùng khúc; khi
+  dừng vì lỗi, stderr của Rust chỉ có một dòng lỗi thay cho traceback đầy đủ.
 
 ## Bảng đối chiếu
 

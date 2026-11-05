@@ -989,3 +989,15 @@ tests/test_bom_claude.py::TestChay.test_model_effort_la_bi_chan_truoc	app/tests/
 tests/test_bom_claude.py::TestChay.test_het_gio_giet_ca_cay	app/tests/bom_claude.rs::test_het_gio_giet_ca_cay
 tests/test_bom_claude.py::TestChay.test_huy_giua_chung	app/tests/bom_claude.rs::test_huy_giua_chung
 tests/test_bom_claude.py::TestKhuon.test_khuon_la_json_schema	app/tests/bom_claude.rs::test_khuon_la_json_schema
+app/bom/mcp_tra.py::_mo	app/src/bom/mcp_tra.rs::mo
+app/bom/mcp_tra.py::_goi	app/src/bom/mcp_tra.rs::goi
+app/bom/mcp_tra.py::main	app/src/bom/mcp_tra.rs::main
+app/bom/mcp_tra.py::main.gui	app/src/bom/mcp_tra.rs::main
+tests/test_bom_mcp.py::TestUngVien.test_ung_vien_noi_dan	app/tests/bom_mcp.rs::test_ung_vien_noi_dan
+tests/test_bom_mcp.py::TestUngVien.test_ung_vien_cuon_cat	app/tests/bom_mcp.rs::test_ung_vien_cuon_cat
+tests/test_bom_mcp.py::TestUngVien.test_tim_ma_ka_la_toi_thieu	app/tests/bom_mcp.rs::test_tim_ma_ka_la_toi_thieu
+tests/test_bom_mcp.py::TestUngVien.test_tim_ma_tu_khoa_va_gioi_han	app/tests/bom_mcp.rs::test_tim_ma_tu_khoa_va_gioi_han
+tests/test_bom_mcp.py::TestUngVien.test_mo_ta	app/tests/bom_mcp.rs::test_mo_ta
+tests/test_bom_mcp.py::TestMcp.test_mcp_giao_thuc	app/tests/bom_mcp.rs::test_mcp_giao_thuc
+tests/test_bom_mcp.py::TestMcp.test_xem_ma_theo_id	app/tests/bom_mcp.rs::test_xem_ma_theo_id
+tests/test_bom_mcp.py::TestMcp.test_mcp_chi_doc	app/tests/bom_mcp.rs::test_mcp_chi_doc

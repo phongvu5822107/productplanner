@@ -196,7 +196,11 @@ fn main() -> ExitCode {
             }
             Err(ma) => ma,
         },
-        Some(Lenh::McpTra { .. }) => chua_lam("mcp-tra"),
+        Some(Lenh::McpTra { ref args }) => {
+            let ma = productplanner::bom::mcp_tra::main(args, &mut std::io::stdin().lock(), &mut std::io::stdout().lock(),
+                                                       &mut std::io::stderr().lock());
+            ExitCode::from(ma as u8)
+        }
         Some(Lenh::LamSachMau { ref tc, ref tk, ref dich }) => lam_sach_mau(tc, tk, dich.as_deref()),
         Some(Lenh::ThuClaudeBom { .. }) => chua_lam("thu-claude-bom"),
         Some(Lenh::DocExcel { file, out, chi_gia_tri }) => match doc_excel(&file, &out, chi_gia_tri) {

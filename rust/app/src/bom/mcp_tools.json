@@ -1,0 +1,98 @@
+[
+ {
+  "name": "tim_ma",
+  "description": "Tìm mã Tengen còn trong danh mục theo loại, từ khoá, thông số. Trả tối đa 20 mã kèm thông số, tồn MB/MN, giá List.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "loai": {
+     "type": "string",
+     "description": "MCCB, MCB, RCBO, RCCB, ELCB, ACB, Contactor, Shunt trip, CT, Capacitor, Controller, Indicator, SPD, Ampe kế, Vôn kế, Chuyển mạch vôn"
+    },
+    "tu_khoa": {
+     "type": "string"
+    },
+    "thong_so": {
+     "type": "object",
+     "description": "cuc (vd 3P, 1P+N), a (A), ka (kA, là mức TỐI THIỂU), ma (mA), cong (B/C/D), v (V), khung (A), tiep (vd 1NO+1NC)",
+     "properties": {
+      "cuc": {
+       "type": [
+        "string",
+        "number"
+       ]
+      },
+      "a": {
+       "type": [
+        "string",
+        "number"
+       ]
+      },
+      "ka": {
+       "type": [
+        "string",
+        "number"
+       ]
+      },
+      "ma": {
+       "type": [
+        "string",
+        "number"
+       ]
+      },
+      "cong": {
+       "type": [
+        "string",
+        "number"
+       ]
+      },
+      "v": {
+       "type": [
+        "string",
+        "number"
+       ]
+      },
+      "khung": {
+       "type": [
+        "string",
+        "number"
+       ]
+      },
+      "tiep": {
+       "type": [
+        "string",
+        "number"
+       ]
+      }
+     }
+    },
+    "chi_con_ton": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ {
+  "name": "xem_ma",
+  "description": "Xem đủ thông tin một mã theo sku_id hoặc model.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "sku_id": {
+     "type": "integer"
+    },
+    "model": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "bai_hoc",
+  "description": "Các bài học đã duyệt và đã bị bỏ — đừng đề xuất lại bài đã bỏ.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  }
+ }
+]
