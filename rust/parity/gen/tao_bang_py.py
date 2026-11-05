@@ -71,7 +71,7 @@ def main():
         f.write("// @generated bởi rust/parity/gen/tao_bang_py.py — KHÔNG sửa tay.\n")
         f.write(f"// Unicode {unicodedata.unidata_version} (Python {sys.version.split()[0]}).\n\n")
         for ten, ham in (("ISALNUM", str.isalnum), ("ISALPHA", str.isalpha), ("ISSPACE", str.isspace),
-                         ("ISDIGIT", str.isdigit), ("ISPRINTABLE", str.isprintable),
+                         ("ISDIGIT", str.isdigit), ("ISPRINTABLE", str.isprintable), ("ISUPPER", str.isupper),
                          ("MN", lambda x: unicodedata.category(x) == "Mn")):
             ghi_dai(f, ten, dai(ham))
         ghi_dai(f, "DECIMAL", thap_phan)

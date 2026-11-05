@@ -1,0 +1,1573 @@
+{
+ "bang": [
+  {
+   "file": "khong_tieu_de.xlsx",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "Biến dòng hạ thế 500/5A",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "MCCB 3P 250A 50kA",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 3,
+     "ten": "Đèn báo pha",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "file": "tieu_de_dong_3.xlsx",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "Contactor 3P 25A",
+     "ma": "NXC-25",
+     "hang": "Chint",
+     "dvt": "Cái",
+     "sl": 96.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "MCB 1P 20A 6kA",
+     "ma": "NXB-63 1P C20",
+     "hang": "Chint",
+     "dvt": "Cái",
+     "sl": 1478.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 3,
+     "ten": "Shunt trip",
+     "ma": "SHT-M6",
+     "hang": "",
+     "dvt": "Bộ",
+     "sl": 10.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 4,
+     "ten": "Đèn báo",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 5,
+     "ten": "Tủ điện",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    },
+    {
+     "stt": 6,
+     "ten": "Cầu chì",
+     "ma": "RT18",
+     "hang": "Chint",
+     "dvt": "Cái",
+     "sl": 2.5,
+     "co_sl": true,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "file": "tieu_de_dong_12.xlsx",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "MCCB 3P 100A 25kA",
+     "ma": "NXM-125S/3300 100A",
+     "hang": "Chint",
+     "dvt": "cái",
+     "sl": 4.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "TỦ ĐIỆN MSB",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    },
+    {
+     "stt": 3,
+     "ten": "RCBO 1P+N 25A 30mA",
+     "ma": "NXBLE-32 1P+N C25",
+     "hang": "Chint",
+     "dvt": "cái",
+     "sl": 3.0,
+     "co_sl": true,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "file": "tieu_de_dong_16.xlsx",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "Ghi chú 0",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "Ghi chú 1",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 3,
+     "ten": "Ghi chú 2",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 4,
+     "ten": "Ghi chú 3",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 5,
+     "ten": "Ghi chú 4",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 6,
+     "ten": "Ghi chú 5",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 7,
+     "ten": "Ghi chú 6",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 8,
+     "ten": "Ghi chú 7",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 9,
+     "ten": "Ghi chú 8",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 10,
+     "ten": "Ghi chú 9",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 11,
+     "ten": "Ghi chú 10",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 12,
+     "ten": "Ghi chú 11",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 13,
+     "ten": "Ghi chú 12",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 14,
+     "ten": "Ghi chú 13",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 15,
+     "ten": "Ghi chú 14",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 16,
+     "ten": "TÊN",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    },
+    {
+     "stt": 17,
+     "ten": "MCB 1P 20A",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 18,
+     "ten": "RCCB 2P 40A",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "file": "dong_nhom.xlsx",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "MCCB 3P 100A 25kA",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 2.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "TỦ ĐIỆN MSB",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    },
+    {
+     "stt": 3,
+     "ten": "MCB 1P 20A 6kA",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 5.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 4,
+     "ten": "II. TỦ PHÂN PHỐI",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    },
+    {
+     "stt": 5,
+     "ten": "PHẦN TỦ BÙ",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    },
+    {
+     "stt": 6,
+     "ten": "Đèn báo pha",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 7,
+     "ten": "Chống sét van hạ thế",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 8,
+     "ten": "A) Thiết bị",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    },
+    {
+     "stt": 9,
+     "ten": "IV. Hạng mục",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    },
+    {
+     "stt": 10,
+     "ten": "Tủ điện DB-1",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 11,
+     "ten": "HẠNG MỤC CHUNG",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    },
+    {
+     "stt": 12,
+     "ten": "Hàng mục",
+     "ma": "X1",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 13,
+     "ten": "TỦ 1",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 14,
+     "ten": "ΑΒΓ",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    },
+    {
+     "stt": 15,
+     "ten": "中文",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 16,
+     "ten": "Ǆ hoa đầu",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "file": "kieu_o.xlsx",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "Contactor",
+     "ma": "12345",
+     "hang": "",
+     "dvt": "Cái",
+     "sl": 2026.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "2026-02-03 00:00:00",
+     "ma": "X",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 3,
+     "ten": "3.5",
+     "ma": "Y",
+     "hang": "",
+     "dvt": "1",
+     "sl": 7.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 4,
+     "ten": "nhiều khoảng trắng",
+     "ma": "M 1",
+     "hang": "",
+     "dvt": "cái",
+     "sl": 12.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 5,
+     "ten": "Công thức",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 6,
+     "ten": "Ngày giờ",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 10.0,
+     "co_sl": true,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "file": "trung_cot.xlsx",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "A1",
+     "ma": "C1",
+     "hang": "E1",
+     "dvt": "G1",
+     "sl": 1.0,
+     "co_sl": true,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "file": "mot_cot_tieu_de.xlsx",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "TÊN",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    },
+    {
+     "stt": 2,
+     "ten": "MCB 1P 20A",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 3,
+     "ten": "RCCB",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    }
+   ]
+  },
+  {
+   "file": "dem_cot.xlsx",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "a",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "c",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 3,
+     "ten": "e",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "file": "rong.xlsx",
+   "kq": []
+  },
+  {
+   "file": "hai_sheet.xlsx",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "Sheet đầu",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1.0,
+     "co_sl": true,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "file": "co_bom.csv",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "MCB 1P 20A 6kA",
+     "ma": "NXB-63 1P C20 6kA",
+     "hang": "Chint",
+     "dvt": "Cái",
+     "sl": 1478.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "Shunt trip",
+     "ma": "SHT-M6",
+     "hang": "Chint",
+     "dvt": "Cái",
+     "sl": 10.0,
+     "co_sl": true,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "file": "khong_bom.csv",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "MCB, 1P \"20A\"",
+     "ma": "X Y",
+     "hang": "",
+     "dvt": "",
+     "sl": 2.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "RCBO",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    }
+   ]
+  },
+  {
+   "file": "cham_phay.csv",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "TÊN;MÃ;SL",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    },
+    {
+     "stt": 2,
+     "ten": "MCB 1P 20A;NXB-63;3",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "file": "crlf_cr.csv",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "MCB 1P",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 2.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "RCBO",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 3.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 3,
+     "ten": "MCCB",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 4.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 4,
+     "ten": "Đa dòng",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 5.0,
+     "co_sl": true,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "file": "ngoac_hong.csv",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "MCB 1P x",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 2.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "RCBO",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 3.0,
+     "co_sl": true,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "file": "ngoac_giua.csv",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "MC\"B",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 2.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "a\"b",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 3.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 3,
+     "ten": "c\",4",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "file": "ansi.csv",
+   "kq": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xca in position 1: invalid continuation byte"
+  },
+  {
+   "file": "cat_cuoi.csv",
+   "kq": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe1 in position 0: unexpected end of data"
+  },
+  {
+   "file": "bom_rieng.csv",
+   "kq": []
+  },
+  {
+   "file": "bom_hong.csv",
+   "kq": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 7: invalid start byte"
+  },
+  {
+   "file": "hong_sau_8192.csv",
+   "kq": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe1 in position 1015: invalid continuation byte"
+  },
+  {
+   "file": "tach_khuc.csv",
+   "kq": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 8: invalid start byte"
+  },
+  {
+   "file": "nul.csv",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "A\u0000B",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1.0,
+     "co_sl": true,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "file": "chi_xuong_dong.csv",
+   "kq": []
+  },
+  {
+   "file": "rong.csv",
+   "kq": []
+  },
+  {
+   "file": "khong_phai_xlsx.xlsx",
+   "kq": "BadZipFile: File is not a zip file"
+  },
+  {
+   "file": "doan.txt",
+   "kq": "InvalidFileException: openpyxl does not support .txt file format, please check you can open it with Excel first. Supported formats are: .xlsx,.xlsm,.xltx,.xltm"
+  }
+ ],
+ "chu": [
+  {
+   "vao": "MCCB 3P 100A 25kA\t104\nMCB 1P 20A 6kA\n\n",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "MCCB 3P 100A 25kA",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 104.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "MCB 1P 20A 6kA",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "vao": "MCCB 3P 160A 35kA\tNXM-250S/3300 160A\tChint\tCái\t159",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "MCCB 3P 160A 35kA",
+     "ma": "NXM-250S/3300 160A",
+     "hang": "Chint",
+     "dvt": "Cái",
+     "sl": 159.0,
+     "co_sl": true,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "vao": "1\tMCCB 3P 100A 25kA\tcái\t2",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "MCCB 3P 100A 25kA",
+     "ma": "",
+     "hang": "",
+     "dvt": "cái",
+     "sl": 2.0,
+     "co_sl": true,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "vao": "MCB 1P 20A 6kA\tCái\t16",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "MCB 1P 20A 6kA",
+     "ma": "",
+     "hang": "",
+     "dvt": "Cái",
+     "sl": 16.0,
+     "co_sl": true,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "vao": "STT\tTên thiết bị\tMã hàng\tĐVT\tSố lượng\n1\tMCCB 3P 160A 35kA\tNXM-250S/3300 160A\tcái\t2\n2\tMCB 1P 20A 6kA\t\tcái\t16",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "MCCB 3P 160A 35kA",
+     "ma": "NXM-250S/3300 160A",
+     "hang": "",
+     "dvt": "cái",
+     "sl": 2.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "MCB 1P 20A 6kA",
+     "ma": "",
+     "hang": "",
+     "dvt": "cái",
+     "sl": 16.0,
+     "co_sl": true,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "vao": "MCB 1P 20A\t 3 \r\nRCBO 1P+N\r\n \r\n  \t  \r\nTỦ ĐIỆN MSB\r\n",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "MCB 1P 20A",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 3.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "RCBO 1P+N",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 3,
+     "ten": "TỦ ĐIỆN MSB",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    }
+   ]
+  },
+  {
+   "vao": "1.\tMCB\t2\nIV\tTỦ PHÂN PHỐI\na\tRCBO\tbộ\t3\n1.1\tCB\t0\t5\nA1\tX\t2",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "1.",
+     "ma": "MCB",
+     "hang": "",
+     "dvt": "",
+     "sl": 2.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "TỦ PHÂN PHỐI",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    },
+    {
+     "stt": 3,
+     "ten": "RCBO",
+     "ma": "",
+     "hang": "",
+     "dvt": "bộ",
+     "sl": 3.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 4,
+     "ten": "CB",
+     "ma": "0",
+     "hang": "",
+     "dvt": "",
+     "sl": 5.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 5,
+     "ten": "A1",
+     "ma": "X",
+     "hang": "",
+     "dvt": "",
+     "sl": 2.0,
+     "co_sl": true,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "vao": "Contactor\tNXC-25\tChint\t0\nShunt\t10 cái\tcái\nĐèn\t1 2\nCầu chì\t12abc\nX\t٣\n",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "Contactor",
+     "ma": "NXC-25",
+     "hang": "Chint",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "Shunt",
+     "ma": "",
+     "hang": "",
+     "dvt": "cái",
+     "sl": 10.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 3,
+     "ten": "Đèn",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 4,
+     "ten": "Cầu chì",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 12.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 5,
+     "ten": "٣",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "vao": "Chỉ một cột\nTÊN\tMÃ\nMCB\tNXB\n",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "MCB",
+     "ma": "NXB",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "vao": "TÊN\tSL\nMCB\t2\nRCBO\n",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "MCB",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 2.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "RCBO",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    }
+   ]
+  },
+  {
+   "vao": " dòng khác\u001cnữacuối\u000bvt\fff",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "dòng",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "khác",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 3,
+     "ten": "nữa",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 4,
+     "ten": "cuối",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 5,
+     "ten": "vt",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 6,
+     "ten": "ff",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "vao": "STT\tTÊN\n1\tA\n",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "STT",
+     "ma": "TÊN",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "A",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    }
+   ]
+  },
+  {
+   "vao": "12345\t2",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "12345",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 2.0,
+     "co_sl": true,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "vao": "MCB 1P\tmét\t5\tCÁI\nMCB\tM\t3",
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "MCB 1P",
+     "ma": "CÁI",
+     "hang": "",
+     "dvt": "mét",
+     "sl": 5.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "MCB",
+     "ma": "",
+     "hang": "",
+     "dvt": "M",
+     "sl": 3.0,
+     "co_sl": true,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "vao": "",
+   "kq": []
+  },
+  {
+   "vao": "   ",
+   "kq": []
+  },
+  {
+   "vao": "\t\t",
+   "kq": []
+  }
+ ],
+ "json": [
+  {
+   "vao": [
+    {
+     "ten": "MCB 1P 20A",
+     "ma": "",
+     "hang": "",
+     "dvt": "Cái",
+     "sl": 3
+    },
+    {
+     "ten": "Shunt trip",
+     "ma": "SHT-M3",
+     "sl": null
+    }
+   ],
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "MCB 1P 20A",
+     "ma": "",
+     "hang": "",
+     "dvt": "Cái",
+     "sl": 3.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "Shunt trip",
+     "ma": "SHT-M3",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    }
+   ]
+  },
+  {
+   "vao": [
+    {
+     "ten": "  A  ",
+     "sl": "1,478"
+    },
+    {
+     "ten": "",
+     "sl": 2
+    },
+    {
+     "ten": null
+    },
+    {
+     "ten": 5,
+     "ma": 7.0,
+     "sl": true
+    },
+    {
+     "ten": "TỦ ĐIỆN",
+     "sl": 0
+    },
+    {
+     "ten": "B",
+     "sl": -1
+    },
+    {
+     "ten": "C",
+     "sl": 2.5
+    },
+    {
+     "ten": "D",
+     "sl": "10 cái"
+    },
+    {
+     "ten": [
+      "x"
+     ],
+     "hang": {
+      "a": 1
+     }
+    },
+    {
+     "ten": "E",
+     "sl": "abc"
+    }
+   ],
+   "kq": [
+    {
+     "stt": 1,
+     "ten": "A",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1478.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 2,
+     "ten": "5",
+     "ma": "7.0",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 3,
+     "ten": "TỦ ĐIỆN",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    },
+    {
+     "stt": 4,
+     "ten": "B",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    },
+    {
+     "stt": 5,
+     "ten": "C",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 2.5,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 6,
+     "ten": "D",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 10.0,
+     "co_sl": true,
+     "nhom": false
+    },
+    {
+     "stt": 7,
+     "ten": "['x']",
+     "ma": "",
+     "hang": "{'a': 1}",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": false
+    },
+    {
+     "stt": 8,
+     "ten": "E",
+     "ma": "",
+     "hang": "",
+     "dvt": "",
+     "sl": 1,
+     "co_sl": false,
+     "nhom": true
+    }
+   ]
+  },
+  {
+   "vao": null,
+   "kq": []
+  },
+  {
+   "vao": [],
+   "kq": []
+  },
+  {
+   "vao": {
+    "ten": "x"
+   },
+   "kq": "AttributeError: 'str' object has no attribute 'get'"
+  },
+  {
+   "vao": [
+    "chuỗi"
+   ],
+   "kq": "AttributeError: 'str' object has no attribute 'get'"
+  }
+ ],
+ "loai": [
+  {
+   "vao": "a.XLSX",
+   "kq": "excel"
+  },
+  {
+   "vao": "a.xlsm",
+   "kq": "excel"
+  },
+  {
+   "vao": "a.csv",
+   "kq": "csv"
+  },
+  {
+   "vao": "a.jpg",
+   "kq": "image"
+  },
+  {
+   "vao": "a.webp",
+   "kq": "image"
+  },
+  {
+   "vao": "a.pdf",
+   "kq": "pdf"
+  },
+  {
+   "vao": "a.doc",
+   "kq": "ValueError: Không đọc được loại file .doc"
+  },
+  {
+   "vao": "",
+   "kq": "ValueError: Không đọc được loại file (không đuôi)"
+  },
+  {
+   "vao": null,
+   "kq": "ValueError: Không đọc được loại file (không đuôi)"
+  },
+  {
+   "vao": "thư mục/a.PNG",
+   "kq": "image"
+  },
+  {
+   "vao": "a.tar.JPEG",
+   "kq": "image"
+  },
+  {
+   "vao": ".xlsx",
+   "kq": "ValueError: Không đọc được loại file (không đuôi)"
+  },
+  {
+   "vao": "a.",
+   "kq": "ValueError: Không đọc được loại file (không đuôi)"
+  },
+  {
+   "vao": "noext",
+   "kq": "ValueError: Không đọc được loại file (không đuôi)"
+  },
+  {
+   "vao": "a.xlsx ",
+   "kq": "ValueError: Không đọc được loại file .xlsx "
+  },
+  {
+   "vao": "C:\\x\\b.csv",
+   "kq": "csv"
+  }
+ ]
+}

@@ -506,6 +506,11 @@ impl Workbook {
         self.sheets.iter().map(|(t, _)| t.clone()).collect()
     }
 
+    /// Tên các sheet trong `wb.worksheets` (bỏ chartsheet), theo thứ tự workbook.
+    pub fn worksheets(&self) -> Vec<String> {
+        self.sheets.iter().filter(|(_, p)| p.is_some()).map(|(t, _)| t.clone()).collect()
+    }
+
     /// `list(wb[ten].iter_rows(values_only=True))`; sheet không có → None.
     pub fn doc(&mut self, ten: &str, data_only: bool) -> Result<Option<Sheet>, ExcelLoi> {
         let Some(path) = self.sheets.iter().find(|(t, p)| t == ten && p.is_some()).and_then(|(_, p)| p.clone()) else {

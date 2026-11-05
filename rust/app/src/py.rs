@@ -190,6 +190,11 @@ pub fn isalpha(c: char) -> bool {
     tra_dai(bang::ISALPHA, c)
 }
 
+/// `c.isupper()` (một ký tự: có hoa/thường và là chữ hoa).
+pub fn isupper(c: char) -> bool {
+    tra_dai(bang::ISUPPER, c)
+}
+
 /// `c.isspace()` — gồm cả \x1c–\x1f, \x85, NBSP, U+3000… như Python.
 pub fn isspace(c: char) -> bool {
     tra_dai(bang::ISSPACE, c)
@@ -561,7 +566,7 @@ impl PyLoi {
 
 /// Tên lớp ngoại lệ hay gặp dưới dạng &'static (khác → "Exception").
 fn ten_loi(k: &str) -> &'static str {
-    const DS: [&str; 26] = ["IllegalCharacterError", "ValueError", "TypeError", "KeyError", "IndexError", "AttributeError", "RuntimeError",
+    const DS: [&str; 29] = ["UnicodeDecodeError", "Error", "JSONDecodeError", "IllegalCharacterError", "ValueError", "TypeError", "KeyError", "IndexError", "AttributeError", "RuntimeError",
                             "OSError", "FileNotFoundError", "PermissionError", "OverflowError", "OperationalError",
                             "IntegrityError", "ProgrammingError", "BadZipFile", "InvalidFileException", "ParseError",
                             "DatabaseError", "DataError", "InterfaceError", "InternalError", "MemoryError",
