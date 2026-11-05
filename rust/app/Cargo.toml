@@ -24,6 +24,14 @@ fancy-regex.workspace = true
 zip.workspace = true
 quick-xml.workspace = true
 
+# Cửa sổ / khay chỉ có trên Windows; trên Linux ProductPlanner không lệnh con = server.
+[target.'cfg(windows)'.dependencies]
+tao = "0.37"
+wry = "0.57"
+tray-icon = "0.26"
+muda = "0.21"
+windows-sys = { version = "0.61", features = ["Win32_UI_WindowsAndMessaging", "Win32_Foundation"] }
+
 [dev-dependencies]
 pp-parity = { path = "../parity" }
 tempfile = "3"

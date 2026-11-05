@@ -71,3 +71,17 @@ cd ..
 ```
 
 Kỳ vọng: `Tổng: 0 khác` (mọi sheet, mọi ô: cùng kiểu int/float/ngày/chữ như openpyxl).
+
+### S3 — cửa sổ + khay trên Windows (Task 5)
+
+Bản Python vẫn mở (giao diện ở `http://127.0.0.1:8760`). Ở gốc repo:
+
+```powershell
+.\build.bat thu
+```
+
+Kiểm 4 điểm: (1) cửa sổ "Product Planner — thử" hiện giao diện thật; (2) bấm X →
+cửa sổ ẩn, có icon hoa anh đào ở khay; (3) bấm icon → cửa sổ hiện lại đúng kích
+thước; (4) chuột phải icon → **Thoát hẳn** → icon mất. Mã Windows đã qua
+`cargo check --target x86_64-pc-windows-msvc` trên máy phát triển; lỗi lúc build /
+chạy thì gửi lại phần in ra.
