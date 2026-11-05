@@ -16,6 +16,8 @@ pub enum LanGoi {
     MoTho(String),
     /// os.startfile
     MoMacDinh(PathBuf),
+    /// Popen(…, creationflags=CREATE_NEW_CONSOLE)
+    MoConsole(Vec<String>),
 }
 
 /// Phần của `ChayOpt` mà test hay kiểm.
@@ -47,6 +49,8 @@ pub struct HeThongGia {
     pub bien: Mutex<HashMap<String, String>>,
     pub lenh: Mutex<HashMap<String, PathBuf>>,
     pub windows: bool,
+    /// Lỗi trả cho `mo_console_moi` (= Popen ném OSError).
+    pub loi_console: Mutex<Option<String>>,
 }
 
 impl HeThongGia {
@@ -60,6 +64,7 @@ impl HeThongGia {
             bien: Mutex::new(HashMap::new()),
             lenh: Mutex::new(HashMap::new()),
             windows: true,
+            loi_console: Mutex::new(None),
         }
     }
 
@@ -124,6 +129,14 @@ impl HeThong for HeThongGia {
     fn mo_mac_dinh(&self, p: &std::path::Path) -> std::io::Result<()> {
         self.da_goi.lock().unwrap().push(LanGoi::MoMacDinh(p.to_path_buf()));
         Ok(())
+    }
+
+    fn mo_console_moi(&self, lenh: &[String]) -> std::io::Result<()> {
+        self.da_goi.lock().unwrap().push(LanGoi::MoConsole(lenh.to_vec()));
+        match self.loi_console.lock().unwrap().clone() {
+            Some(e) => Err(std::io::Error::other(e)),
+            None => Ok(()),
+        }
     }
 
     fn bien(&self, ten: &str) -> Option<String> {

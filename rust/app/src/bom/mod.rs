@@ -5,3 +5,4 @@ pub mod kho;
 pub mod khuon;
 pub mod khop;
 pub mod ung_vien;
+pub mod claude;

@@ -62,6 +62,9 @@ pub trait HeThong: Send + Sync {
     /// `os.startfile(p)` — mở file bằng ứng dụng mặc định (ShellExecuteW); chỉ có trên
     /// Windows.
     fn mo_mac_dinh(&self, p: &Path) -> std::io::Result<()>;
+    /// `subprocess.Popen(lenh, creationflags=CREATE_NEW_CONSOLE)`: cửa sổ dòng lệnh MỚI, hiện
+    /// ra, không nối ống (Đăng nhập Claude); không chờ.
+    fn mo_console_moi(&self, lenh: &[String]) -> std::io::Result<()>;
     fn bien(&self, ten: &str) -> Option<String>;
     /// `shutil.which`.
     fn tim_lenh(&self, ten: &str) -> Option<PathBuf>;
@@ -70,6 +73,42 @@ pub trait HeThong: Send + Sync {
 
 /// Hệ thống thật.
 pub struct HeThongThat;
+
+/// `subprocess.list2cmdline`: dòng lệnh Windows từ danh sách đối số (quy tắc MS C runtime).
+pub fn list2cmdline(seq: &[String]) -> String {
+    let mut ra = String::new();
+    for arg in seq {
+        let mut bs = 0usize;
+        if !ra.is_empty() {
+            ra.push(' ');
+        }
+        let can = arg.contains(' ') || arg.contains('\t') || arg.is_empty();
+        if can {
+            ra.push('"');
+        }
+        for c in arg.chars() {
+            match c {
+                '\\' => bs += 1,
+                '"' => {
+                    ra.push_str(&"\\".repeat(bs * 2));
+                    bs = 0;
+                    ra.push_str("\\\"");
+                }
+                c => {
+                    ra.push_str(&"\\".repeat(bs));
+                    bs = 0;
+                    ra.push(c);
+                }
+            }
+        }
+        ra.push_str(&"\\".repeat(bs));
+        if can {
+            ra.push_str(&"\\".repeat(bs));
+            ra.push('"');
+        }
+    }
+    ra
+}
 
 fn dung_lenh(lenh: &[String], opt: &ChayOpt) -> std::io::Result<Command> {
     let (dau, con) = lenh.split_first().ok_or_else(|| std::io::Error::other("lệnh rỗng"))?;
@@ -263,6 +302,37 @@ impl HeThong for HeThongThat {
         {
             let _ = p;
             Err(std::io::Error::new(std::io::ErrorKind::Unsupported, "os.startfile chỉ có trên Windows"))
+        }
+    }
+
+    fn mo_console_moi(&self, lenh: &[String]) -> std::io::Result<()> {
+        #[cfg(windows)]
+        {
+            // std::process luôn đặt STARTF_USESTDHANDLES; Popen không đổi stdio thì không đặt —
+            // tiến trình mới dùng console MỚI của nó. Gọi CreateProcessW như _winapi.CreateProcess.
+            use windows_sys::Win32::Foundation::CloseHandle;
+            use windows_sys::Win32::System::Threading::{CreateProcessW, PROCESS_INFORMATION, STARTUPINFOW};
+            let mut dong: Vec<u16> = list2cmdline(lenh).encode_utf16().chain(std::iter::once(0)).collect();
+            let mut si: STARTUPINFOW = unsafe { std::mem::zeroed() };
+            si.cb = std::mem::size_of::<STARTUPINFOW>() as u32;
+            let mut pi: PROCESS_INFORMATION = unsafe { std::mem::zeroed() };
+            let ok = unsafe {
+                CreateProcessW(std::ptr::null(), dong.as_mut_ptr(), std::ptr::null(), std::ptr::null(), 0,
+                               CREATE_NEW_CONSOLE, std::ptr::null(), std::ptr::null(), &si, &mut pi)
+            };
+            if ok == 0 {
+                return Err(std::io::Error::last_os_error());
+            }
+            unsafe {
+                CloseHandle(pi.hProcess);
+                CloseHandle(pi.hThread);
+            }
+            Ok(())
+        }
+        #[cfg(not(windows))]
+        {
+            let (dau, con) = lenh.split_first().ok_or_else(|| std::io::Error::other("lệnh rỗng"))?;
+            Command::new(dau).args(con).spawn().map(|_| ())
         }
     }
 
