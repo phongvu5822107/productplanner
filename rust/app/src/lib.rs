@@ -12,3 +12,4 @@ pub mod export;
 pub mod he_thong;
 pub mod paths;
 pub mod py;
+pub mod search;

@@ -278,6 +278,21 @@ pub fn sao_luu_voi(conn: &Connection, phien_ban: i64,
     Ok(Some(dich))
 }
 
+/// Lỗi sqlite3 kiểu Python (`"<Lớp>: <câu>"`): vi phạm ràng buộc / sai kiểu →
+/// IntegrityError (như `_pysqlite_seterror`), còn lại OperationalError, kèm câu của SQLite.
+pub fn loi_sqlite(e: rusqlite::Error) -> String {
+    match &e {
+        rusqlite::Error::SqliteFailure(f, msg) => {
+            let kieu = match f.code {
+                rusqlite::ErrorCode::ConstraintViolation | rusqlite::ErrorCode::TypeMismatch => "IntegrityError",
+                _ => "OperationalError",
+            };
+            format!("{kieu}: {}", msg.clone().unwrap_or_else(|| f.to_string()))
+        }
+        khac => format!("OperationalError: {khac}"),
+    }
+}
+
 /// `dict(sqlite3.Row)`: tên cột → giá trị (INTEGER → int, REAL → float, TEXT → chuỗi).
 pub fn dong_map(row: &rusqlite::Row) -> rusqlite::Result<Map<String, Value>> {
     let st = row.as_ref();

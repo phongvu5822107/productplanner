@@ -21,7 +21,7 @@ use serde_json::{Map, Value};
 use sha1::Digest;
 
 use crate::columns::{self as c, HeaderMap, Kind};
-use crate::db;
+use crate::db::{self, loi_sqlite};
 use crate::excel::{OCell, Workbook};
 use crate::he_thong::HeThong;
 use crate::py;
@@ -128,18 +128,6 @@ impl std::fmt::Display for CloneLoi {
 }
 
 impl std::error::Error for CloneLoi {}
-
-/// Lỗi sqlite3 kiểu Python: `IntegrityError` cho vi phạm ràng buộc, còn lại
-/// `OperationalError`, kèm câu của SQLite.
-pub fn loi_sqlite(e: rusqlite::Error) -> String {
-    match &e {
-        rusqlite::Error::SqliteFailure(f, msg) => {
-            let kieu = if f.code == rusqlite::ErrorCode::ConstraintViolation { "IntegrityError" } else { "OperationalError" };
-            format!("{kieu}: {}", msg.clone().unwrap_or_else(|| f.to_string()))
-        }
-        khac => format!("OperationalError: {khac}"),
-    }
-}
 
 impl From<rusqlite::Error> for CloneLoi {
     fn from(e: rusqlite::Error) -> Self {
