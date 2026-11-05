@@ -1,0 +1,81 @@
+"""Sinh rust/app/src/py/bang.rs: bảng ký tự lấy thẳng từ Python đang chạy.
+
+Bản Rust phải cho cùng kết quả str.lower/upper/casefold/isalnum/isalpha/isspace/
+isdigit và unicodedata.category == "Mn" như Python (Unicode của Python, không
+phải của Rust). Final sigma của str.lower cần hai thuộc tính "cased" và
+"case-ignorable" — Python không phơi chúng ra, nên dò qua chính str.lower:
+  "aΣX".lower()[1] == "σ"   ⇔ X không bỏ-qua-được và có hoa/thường
+  "aΣXb".lower()[1] == "σ"  ⇔ X bỏ-qua-được hoặc có hoa/thường
+(thuộc tính hoa/thường của ký tự bỏ-qua-được không bao giờ ảnh hưởng kết quả).
+
+Chạy từ gốc repo:  python3 rust/parity/gen/tao_bang_py.py
+"""
+import pathlib
+import sys
+import unicodedata
+
+GOC = pathlib.Path(__file__).resolve().parents[3]
+RA = GOC / "rust" / "app" / "src" / "py" / "bang.rs"
+
+
+def ma():
+    return (c for c in range(0x110000) if not (0xD800 <= c <= 0xDFFF))
+
+
+def dai(ham):
+    ra, dau, truoc = [], None, None
+    for c in ma():
+        if ham(chr(c)):
+            if dau is None or c != truoc + 1:
+                if dau is not None:
+                    ra.append((dau, truoc))
+                dau = c
+            truoc = c
+    if dau is not None:
+        ra.append((dau, truoc))
+    return ra
+
+
+def doi(ham):
+    return [(c, ham(chr(c))) for c in ma() if ham(chr(c)) != chr(c)]
+
+
+def rs_chu(s):
+    return '"' + "".join(f"\\u{{{ord(ch):x}}}" for ch in s) + '"'
+
+
+def ghi_dai(f, ten, ds):
+    f.write(f"pub(super) static {ten}: &[(u32, u32)] = &[\n")
+    for i in range(0, len(ds), 6):
+        f.write("    " + " ".join(f"(0x{a:X}, 0x{b:X})," for a, b in ds[i:i + 6]) + "\n")
+    f.write("];\n\n")
+
+
+def ghi_doi(f, ten, ds):
+    f.write(f"pub(super) static {ten}: &[(u32, &str)] = &[\n")
+    for c, v in ds:
+        f.write(f"    (0x{c:X}, {rs_chu(v)}),\n")
+    f.write("];\n\n")
+
+
+def main():
+    cased_ni = dai(lambda x: ("aΣ" + x).lower()[1] == "σ")
+    bo_qua = dai(lambda x: ("aΣ" + x).lower()[1] != "σ"
+                 and ("aΣ" + x + "b").lower()[1] == "σ")
+    with RA.open("w", encoding="utf-8") as f:
+        f.write("// @generated bởi rust/parity/gen/tao_bang_py.py — KHÔNG sửa tay.\n")
+        f.write(f"// Unicode {unicodedata.unidata_version} (Python {sys.version.split()[0]}).\n\n")
+        for ten, ham in (("ISALNUM", str.isalnum), ("ISALPHA", str.isalpha), ("ISSPACE", str.isspace),
+                         ("ISDIGIT", str.isdigit),
+                         ("MN", lambda x: unicodedata.category(x) == "Mn")):
+            ghi_dai(f, ten, dai(ham))
+        ghi_dai(f, "CASED_KHONG_BO_QUA", cased_ni)
+        ghi_dai(f, "BO_QUA_HOA_THUONG", bo_qua)
+        ghi_doi(f, "LOWER", doi(str.lower))
+        ghi_doi(f, "UPPER", doi(str.upper))
+        ghi_doi(f, "CASEFOLD", doi(str.casefold))
+    print(f"ghi {RA.relative_to(GOC)}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
