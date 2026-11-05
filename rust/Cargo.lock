@@ -2211,6 +2211,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "tray-icon",
+ "unicode-ident",
  "unicode-normalization",
  "windows-sys 0.61.2",
  "wry",

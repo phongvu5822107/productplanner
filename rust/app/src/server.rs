@@ -122,6 +122,12 @@ pub fn build(port: u16, paths: Paths, he: Arc<dyn HeThong>, mac_dinh: bool) -> R
     } else if let Some(e) = kq.get("import_error").and_then(|v| v.as_str()) {
         canh_bao.push(format!("Không nhập được TodoList.txt vào todo.db: {e}"));
     }
+    // bom.db (khung BOM): cùng cách — lỗi chỉ in ra, khung BOM tự báo.
+    let duong_bom = paths.data.join("bom.db");
+    let kq = crate::bom::kho::attach(&conn, &duong_bom);
+    if let Some(e) = kq.get("error").and_then(|v| v.as_str()) {
+        canh_bao.push(format!("Không mở được bom.db ({}): {e}", py::path_str(&duong_bom.to_string_lossy())));
+    }
     // dat_hang.db (khung Đặt hàng): cùng cách — lỗi chỉ in ra, khung Đặt hàng tự báo.
     let duong_dh = paths.data.join("dat_hang.db");
     let kq = crate::dat_hang::kho::attach(&conn, &duong_dh);
@@ -134,6 +140,7 @@ pub fn build(port: u16, paths: Paths, he: Arc<dyn HeThong>, mac_dinh: bool) -> R
     let app = AppState::moi(paths, he, conn);
     *app.todo_path.lock().unwrap_or_else(|e| e.into_inner()) = Some(duong);
     *app.dh_path.lock().unwrap_or_else(|e| e.into_inner()) = Some(duong_dh);
+    *app.bom_path.lock().unwrap_or_else(|e| e.into_inner()) = Some(duong_bom);
     let (tat, _) = tokio::sync::watch::channel(false);
     Ok(ServerHandle {
         addr,

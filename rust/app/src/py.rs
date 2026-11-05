@@ -9,6 +9,7 @@ use std::collections::HashMap;
 use unicode_normalization::UnicodeNormalization;
 
 mod bang;
+pub mod re_py;
 
 /// `repr(x)` (cũng là `str(x)`) của float Python: chữ số ngắn nhất khứ hồi, dạng mũ
 /// khi vị trí dấu thập phân `<= -4` hoặc `> 16` (luật 'r' của `format_float_short`).
@@ -676,18 +677,50 @@ pub fn sum_thuc(xs: impl IntoIterator<Item = f64>) -> f64 {
 /// `json.dumps(v, ensure_ascii=False)` (dấu phân cách mặc định ", " và ": ").
 pub fn json_dumps(v: &Value) -> String {
     let mut ra = String::new();
-    json_ghi(&mut ra, v, false);
+    json_ghi(&mut ra, v, false, false);
     ra
+}
+
+/// `json.dumps(v)` mặc định (`ensure_ascii=True`): ngoài ASCII in được thì `\uXXXX` (hex
+/// thường, ngoài BMP thành cặp surrogate) — như `c_encode_basestring_ascii`.
+pub fn json_dumps_ascii(v: &Value) -> String {
+    let mut ra = String::new();
+    json_ghi(&mut ra, v, false, true);
+    ra
+}
+
+fn json_chuoi_ascii(ra: &mut String, s: &str) {
+    ra.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => ra.push_str("\\\""),
+            '\\' => ra.push_str("\\\\"),
+            '\n' => ra.push_str("\\n"),
+            '\r' => ra.push_str("\\r"),
+            '\t' => ra.push_str("\\t"),
+            '\x08' => ra.push_str("\\b"),
+            '\x0c' => ra.push_str("\\f"),
+            ' '..='~' => ra.push(c),
+            c => {
+                let mut b = [0u16; 2];
+                for u in c.encode_utf16(&mut b) {
+                    ra.push_str(&format!("\\u{:04x}", u));
+                }
+            }
+        }
+    }
+    ra.push('"');
 }
 
 /// `json.dumps(v, ensure_ascii=False, sort_keys=True)` — sắp khoá ở mọi tầng dict.
 pub fn json_dumps_sorted(v: &Value) -> String {
     let mut ra = String::new();
-    json_ghi(&mut ra, v, true);
+    json_ghi(&mut ra, v, true, false);
     ra
 }
 
-fn json_ghi(ra: &mut String, v: &Value, sap: bool) {
+fn json_ghi(ra: &mut String, v: &Value, sap: bool, ascii: bool) {
+    let chuoi = |ra: &mut String, s: &str| if ascii { json_chuoi_ascii(ra, s) } else { json_chuoi(ra, s) };
     match v {
         Value::Null => ra.push_str("null"),
         Value::Bool(b) => ra.push_str(if *b { "true" } else { "false" }),
@@ -695,7 +728,7 @@ fn json_ghi(ra: &mut String, v: &Value, sap: bool) {
         Value::String(s) => match thuc_dau(s) {
             Some(x) if x.is_nan() => ra.push_str("NaN"),
             Some(x) => ra.push_str(if x > 0.0 { "Infinity" } else { "-Infinity" }),
-            None => json_chuoi(ra, s),
+            None => chuoi(ra, s),
         },
         Value::Array(a) => {
             ra.push('[');
@@ -703,7 +736,7 @@ fn json_ghi(ra: &mut String, v: &Value, sap: bool) {
                 if i > 0 {
                     ra.push_str(", ");
                 }
-                json_ghi(ra, x, sap);
+                json_ghi(ra, x, sap, ascii);
             }
             ra.push(']');
         }
@@ -717,9 +750,9 @@ fn json_ghi(ra: &mut String, v: &Value, sap: bool) {
                 if i > 0 {
                     ra.push_str(", ");
                 }
-                json_chuoi(ra, k);
+                chuoi(ra, k);
                 ra.push_str(": ");
-                json_ghi(ra, x, sap);
+                json_ghi(ra, x, sap, ascii);
             }
             ra.push('}');
         }

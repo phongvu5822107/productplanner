@@ -37,6 +37,8 @@ pub struct AppState {
     pub todo_path: Mutex<Option<std::path::PathBuf>>,
     /// dat_hang.db của lần attach gần nhất (= `dat_hang.kho._last_path`).
     pub dh_path: Mutex<Option<std::path::PathBuf>>,
+    /// bom.db của lần attach gần nhất (= `bom.kho._last_path`).
+    pub bom_path: Mutex<Option<std::path::PathBuf>>,
     cham: Mutex<Option<(String, Duration)>>,
 }
 
@@ -48,7 +50,7 @@ impl AppState {
     pub fn moi(paths: Paths, he: Arc<dyn HeThong>, conn: Connection) -> Arc<AppState> {
         Arc::new(AppState { paths, he, db: Mutex::new(Some(conn)), focus_hook: Mutex::new(None),
                             dang_dong: AtomicBool::new(false), todo_path: Mutex::new(None), dh_path: Mutex::new(None),
-                            cham: Mutex::new(None) })
+                            bom_path: Mutex::new(None), cham: Mutex::new(None) })
     }
 
     /// `run_locked(fn)`: chạy dưới đúng khoá mà mọi request đang dùng. Gọi sau khi DB đã

@@ -1,0 +1,170 @@
+{
+ "doc": {
+  "type": "object",
+  "properties": {
+   "dong": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "ten": {
+       "type": "string"
+      },
+      "ma": {
+       "type": "string"
+      },
+      "hang": {
+       "type": "string"
+      },
+      "dvt": {
+       "type": "string"
+      },
+      "sl": {
+       "type": [
+        "number",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "ten",
+      "ma",
+      "hang",
+      "dvt",
+      "sl"
+     ]
+    }
+   },
+   "canh_bao": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "stt": {
+       "type": "integer"
+      },
+      "noi_dung": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "stt",
+      "noi_dung"
+     ]
+    }
+   }
+  },
+  "required": [
+   "dong",
+   "canh_bao"
+  ]
+ },
+ "cham": {
+  "type": "object",
+  "properties": {
+   "dong": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "stt": {
+       "type": "integer"
+      },
+      "ket_luan": {
+       "enum": [
+        "giu",
+        "doi",
+        "khong_co"
+       ]
+      },
+      "sku_id": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "ly_do": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "stt",
+      "ket_luan",
+      "ly_do"
+     ]
+    }
+   },
+   "them": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "sau_stt": {
+       "type": "integer"
+      },
+      "sku_id": {
+       "type": "integer"
+      },
+      "sl": {
+       "type": "number"
+      },
+      "ly_do": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "sau_stt",
+      "sku_id",
+      "sl",
+      "ly_do"
+     ]
+    }
+   },
+   "bai_hoc": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "loai": {
+       "enum": [
+        "ghi_nho",
+        "dong_nghia",
+        "mac_dinh",
+        "giai_ma"
+       ]
+      },
+      "khoa": {
+       "type": "string"
+      },
+      "gia_tri": {},
+      "ly_do": {
+       "type": "string"
+      },
+      "bang_chung": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      }
+     },
+     "required": [
+      "loai",
+      "khoa",
+      "gia_tri",
+      "ly_do",
+      "bang_chung"
+     ]
+    }
+   },
+   "nhan_xet": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "dong",
+   "them",
+   "bai_hoc",
+   "nhan_xet"
+  ]
+ }
+}

@@ -1,0 +1,285 @@
+[
+ [
+  "dong_nghia",
+  "MCCB",
+  "MCCB"
+ ],
+ [
+  "dong_nghia",
+  "APTOMAT KHỐI",
+  "MCCB"
+ ],
+ [
+  "dong_nghia",
+  "ÁPTÔMÁT KHỐI",
+  "MCCB"
+ ],
+ [
+  "dong_nghia",
+  "CB KHỐI",
+  "MCCB"
+ ],
+ [
+  "dong_nghia",
+  "MCB",
+  "MCB"
+ ],
+ [
+  "dong_nghia",
+  "CB TÉP",
+  "MCB"
+ ],
+ [
+  "dong_nghia",
+  "APTOMAT TÉP",
+  "MCB"
+ ],
+ [
+  "dong_nghia",
+  "ÁPTÔMÁT TÉP",
+  "MCB"
+ ],
+ [
+  "dong_nghia",
+  "RCBO",
+  "RCBO"
+ ],
+ [
+  "dong_nghia",
+  "RCCB",
+  "RCCB"
+ ],
+ [
+  "dong_nghia",
+  "ELCB",
+  "ELCB"
+ ],
+ [
+  "dong_nghia",
+  "CHỐNG GIẬT",
+  "RCBO/RCCB"
+ ],
+ [
+  "dong_nghia",
+  "CHỐNG RÒ",
+  "RCBO/RCCB"
+ ],
+ [
+  "dong_nghia",
+  "ACB",
+  "ACB"
+ ],
+ [
+  "dong_nghia",
+  "MÁY CẮT KHÔNG KHÍ",
+  "ACB"
+ ],
+ [
+  "dong_nghia",
+  "CONTACTOR",
+  "Contactor"
+ ],
+ [
+  "dong_nghia",
+  "KHỞI ĐỘNG TỪ",
+  "Contactor"
+ ],
+ [
+  "dong_nghia",
+  "SHUNT TRIP",
+  "Shunt trip"
+ ],
+ [
+  "dong_nghia",
+  "CUỘN CẮT",
+  "Shunt trip"
+ ],
+ [
+  "dong_nghia",
+  "BIẾN DÒNG",
+  "CT"
+ ],
+ [
+  "dong_nghia",
+  "TỤ BÙ",
+  "Capacitor"
+ ],
+ [
+  "dong_nghia",
+  "ĐIỀU KHIỂN TỤ BÙ",
+  "Controller"
+ ],
+ [
+  "dong_nghia",
+  "ĐÈN BÁO",
+  "Indicator"
+ ],
+ [
+  "dong_nghia",
+  "CHỐNG SÉT",
+  "SPD"
+ ],
+ [
+  "dong_nghia",
+  "ĐỒNG HỒ AMPE",
+  "Ampe kế"
+ ],
+ [
+  "dong_nghia",
+  "AMPE KẾ",
+  "Ampe kế"
+ ],
+ [
+  "dong_nghia",
+  "ĐỒNG HỒ VOLT",
+  "Vôn kế"
+ ],
+ [
+  "dong_nghia",
+  "ĐỒNG HỒ VÔN",
+  "Vôn kế"
+ ],
+ [
+  "dong_nghia",
+  "VÔN KẾ",
+  "Vôn kế"
+ ],
+ [
+  "dong_nghia",
+  "CHUYỂN MẠCH VOLT",
+  "Chuyển mạch vôn"
+ ],
+ [
+  "dong_nghia",
+  "CHUYỂN MẠCH VÔN",
+  "Chuyển mạch vôn"
+ ],
+ [
+  "dong_nghia",
+  "CÔNG TƠ",
+  "Công tơ"
+ ],
+ [
+  "mac_dinh",
+  "Contactor.tiep",
+  "1NO+1NC"
+ ],
+ [
+  "mac_dinh",
+  "Contactor.v",
+  220
+ ],
+ [
+  "mac_dinh",
+  "SPD.cuc",
+  "3P+N"
+ ],
+ [
+  "mac_dinh",
+  "Shunt trip.v",
+  220
+ ],
+ [
+  "giai_ma",
+  "^NXM-?(\\d+)",
+  {
+   "loai": "MCCB",
+   "khung_hang": "$1"
+  }
+ ],
+ [
+  "giai_ma",
+  "^NXBLE",
+  {
+   "loai": "RCBO"
+  }
+ ],
+ [
+  "giai_ma",
+  "^NXB-?\\d",
+  {
+   "loai": "MCB"
+  }
+ ],
+ [
+  "giai_ma",
+  "^NXC-?\\d",
+  {
+   "loai": "Contactor",
+   "tiep": "1NO+1NC"
+  }
+ ],
+ [
+  "giai_ma",
+  "^SHT",
+  {
+   "loai": "Shunt trip"
+  }
+ ],
+ [
+  "giai_ma",
+  "^SHT-?M1\\b",
+  {
+   "khung_hang": [
+    63,
+    125
+   ]
+  }
+ ],
+ [
+  "giai_ma",
+  "^SHT-?M2\\b",
+  {
+   "khung_hang": [
+    160
+   ]
+  }
+ ],
+ [
+  "giai_ma",
+  "^SHT-?M3\\b",
+  {
+   "khung_hang": [
+    250
+   ]
+  }
+ ],
+ [
+  "giai_ma",
+  "^SHT-?M4\\b",
+  {
+   "khung_hang": [
+    400,
+    630
+   ]
+  }
+ ],
+ [
+  "giai_ma",
+  "^SHT-?M5\\b",
+  {
+   "khung_hang": [
+    800
+   ]
+  }
+ ],
+ [
+  "giai_ma",
+  "^SHT-?M6\\b",
+  {
+   "khung_hang": [
+    1000
+   ]
+  }
+ ],
+ [
+  "giai_ma",
+  "^SHT-?M7\\b",
+  {
+   "khung_hang": [
+    1250,
+    1600
+   ]
+  }
+ ]
+]

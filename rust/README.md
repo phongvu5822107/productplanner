@@ -63,8 +63,9 @@ danh sách file trong data, mọi DB (giá trị + kiểu lưu) và file mới t
 có/không. Mỗi ca in `OK`/`KHÁC` kèm mã HTTP bên Python; dòng cuối `Tổng: N ca, M khác`,
 thoát 0 khi không khác. Không có `--nhom` = mọi nhóm. `--giu` giữ thư mục làm việc (DB,
 outputs, log hai bên); `--rs <file>` chọn file chạy Rust (qua `cargo run` thì tự build
-`ProductPlanner` cùng profile). DB phụ bản Rust chưa nối (`bom.db`, `dat_hang.db`)
-chưa so — `DB_CHUA_NOI` trong `parity/src/chay.rs`.
+`ProductPlanner` cùng profile). So mọi DB trong data (`productplanner.db`, `todo.db`,
+`bom.db`, `dat_hang.db`); DB nào bản Rust chưa nối thì thêm vào `DB_CHUA_NOI` trong
+`parity/src/chay.rs`.
 
 Dòng corpus: `{"ten", "route", "payload", "ghi", "truoc": [{"route", "payload"}],
 "mien": ["/items/*/x"], "headers": {"Host": "…"}}` hoặc ca tĩnh `{"ten", "get": "/…"}`;

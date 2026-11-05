@@ -1,3 +1,5 @@
-//! Khung Bốc BOM — port `app/bom/` (Task 20–27). Hiện mới có `doc::so_luong` (khung Đặt
-//! hàng dùng chung).
+//! Khung Bốc BOM — port `app/bom/` (Task 20–27): bốc BOM bằng luật, Claude chấm dòng chưa
+//! chắc, bài học chờ duyệt. Xem docs/superpowers/specs/2026-10-03-bom-design.md.
 pub mod doc;
+pub mod kho;
+pub mod khuon;

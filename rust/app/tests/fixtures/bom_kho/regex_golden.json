@@ -1,0 +1,1754 @@
+[
+ {
+  "mau": "^NXM-?(\\d+)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "^NXBLE",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "^NXB-?\\d",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "^NXC-?\\d",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "^SHT",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "^SHT-?M1\\b",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "^SHT-?M2\\b",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "^SHT-?M3\\b",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "^SHT-?M4\\b",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "^SHT-?M5\\b",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "^SHT-?M6\\b",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "^SHT-?M7\\b",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "^(?:NXB|NB1)-?(\\d+)\\s*(\\d+)A",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(\\d+)\\s*[Aa]\\b",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "^ABC(?=\\d)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?i)^nxc-?(\\d{2,3})",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "^[A-Z]{2,4}\\d",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\bNXM\\b",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "^(?P<khung>\\d+)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a+)+",
+  "re": "ok",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(\\w+)*",
+  "re": "ok",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a*)*",
+  "re": "ok",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a|b)+",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a{2})+",
+  "re": "ok",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "([+*])+",
+  "re": "ok",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a\\+)+",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?:a+)+",
+  "re": "ok",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "((a)+)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a+){2}",
+  "re": "ok",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a+)?",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[(]a+[)]+",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\(a+\\)+",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a[+])+",
+  "re": "ok",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a\\\\+)+",
+  "re": "ok",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a\\\n+)+",
+  "re": "ok",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?=abc)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?!abc)x",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=a)b",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=a+)b",
+  "re": "look-behind requires fixed-width pattern",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=ab|c)d",
+  "re": "look-behind requires fixed-width pattern",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=a|b)c",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=a{2})b",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=a{2,3})b",
+  "re": "look-behind requires fixed-width pattern",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=(?:ab){2})c",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=a*)b",
+  "re": "look-behind requires fixed-width pattern",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=a{4294967294}a{4294967294})b",
+  "re": "looks too much behind",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=\\b)a",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<!x)y",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<!)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?=)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?!)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?=a)*",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a)(?<=\\1)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=(a)\\1)",
+  "re": "cannot refer to group defined in the same lookbehind subpattern at position 9",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=(?<=a)b)c",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=(?<=a+)b)c",
+  "re": "look-behind requires fixed-width pattern",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a)\\1",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\2(a)",
+  "re": "invalid group reference 2 at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a)\\2",
+  "re": "invalid group reference 2 at position 4",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?P<x>a)(?P=x)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<x>a)",
+  "re": "unknown extension ?<x at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?P<a>x)(?P<a>y)",
+  "re": "redefinition of group name 'a' as group 2; was group 1 at position 12",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?P<>x)",
+  "re": "missing group name at position 4",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?P<a",
+  "re": "missing >, unterminated name at position 4",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?P=a)",
+  "re": "unknown group name 'a' at position 4",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?P<a>(?P=a))",
+  "re": "cannot refer to an open group at position 10",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?P<é>x)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?P<a b>x)",
+  "re": "bad character in group name 'a b' at position 4",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?P<1>x)",
+  "re": "bad character in group name '1' at position 4",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?P<a1_>x)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?P>n)",
+  "re": "unknown extension ?P> at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?P",
+  "re": "unexpected end of pattern at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?Px)",
+  "re": "unknown extension ?Px at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)\\11",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a)\\12",
+  "re": "invalid group reference 12 at position 4",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a)?(?(1)b|c)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?(1)a|b)",
+  "re": "invalid group reference 1 at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?(1)x)(y)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?(2)x)(y)",
+  "re": "invalid group reference 2 at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?(0)x)",
+  "re": "bad group number at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?(a)x)",
+  "re": "unknown group name 'a' at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?P<a>b)(?(a)x|y)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?(1)a|b|c)(x)",
+  "re": "conditional backref with more than two branches at position 8",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?(1)a",
+  "re": "missing ), unterminated subpattern at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?(",
+  "re": "missing group name at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?(99999999999)a)",
+  "re": "invalid group reference 99999999999 at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=(?(1)a|b))(c)",
+  "re": "cannot refer to an open group at position 9",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?i)abc",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "abc(?i)",
+  "re": "global flags not at the start of the expression at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?i:abc)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?i)(?m)x",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?im)x",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "x(?i:y)z",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?-i:a)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?i-s:a)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?i-i:a)",
+  "re": "bad inline flags: flag turned on and off at position 5",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?a-u:x)",
+  "re": "bad inline flags: cannot turn off flags 'a', 'u' and 'L' at position 5",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?-a:x)",
+  "re": "bad inline flags: cannot turn off flags 'a', 'u' and 'L' at position 4",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?ia)x",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?au)x",
+  "re": "bad inline flags: flags 'a', 'u' and 'L' are incompatible at position 4",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?a)(?u)x",
+  "re": "ValueError: ASCII and UNICODE flags are incompatible",
+  "kiem": null,
+  "ngoai_le": "ValueError: ASCII and UNICODE flags are incompatible"
+ },
+ {
+  "mau": "(?a)(?u)x)",
+  "re": "ValueError: ASCII and UNICODE flags are incompatible",
+  "kiem": null,
+  "ngoai_le": "ValueError: ASCII and UNICODE flags are incompatible"
+ },
+ {
+  "mau": "(?u)\\w",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?L)a",
+  "re": "bad inline flags: cannot use 'L' flag with a str pattern at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?a)\\w",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?s).",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?x) a b # c",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?x) a # comment\n b",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?x)[ ]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?x)\\ a",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?:",
+  "re": "missing ), unterminated subpattern at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?",
+  "re": "unexpected end of pattern at position 2",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<",
+  "re": "unexpected end of pattern at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<a",
+  "re": "unknown extension ?<a at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?i",
+  "re": "missing -, : or ) at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?i-",
+  "re": "missing flag at position 4",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?i-m",
+  "re": "missing : at position 5",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?i-x)",
+  "re": "missing : at position 5",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?iQ)",
+  "re": "unknown flag at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?i#)",
+  "re": "missing -, : or ) at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?-)",
+  "re": "missing flag at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?-Q)",
+  "re": "unknown flag at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?é)",
+  "re": "unknown extension ?é at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?i)(?x)  a  b",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a|(?i)b",
+  "re": "global flags not at the start of the expression at position 2",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?x)(?i)a",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "((?i)a)",
+  "re": "global flags not at the start of the expression at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?#c)abc",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?#c",
+  "re": "missing ), unterminated comment at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?#a)(?#b)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?x)#chỉ chú thích",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\d+\\s*\\w",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\q",
+  "re": "bad escape \\q at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\Z",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\z",
+  "re": "bad escape \\z at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\A",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\G",
+  "re": "bad escape \\G at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\K",
+  "re": "bad escape \\K at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\h",
+  "re": "bad escape \\h at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\p{L}",
+  "re": "bad escape \\p at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\cA",
+  "re": "bad escape \\c at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\e",
+  "re": "bad escape \\e at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\g<n>",
+  "re": "bad escape \\g at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\x41",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\x4",
+  "re": "incomplete escape \\x4 at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\x4g",
+  "re": "incomplete escape \\x4 at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "A",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\u12",
+  "re": "incomplete escape \\u12 at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\U0010FFFF",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\U00110000",
+  "re": "bad escape \\U00110000 at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\N",
+  "re": "missing { at position 2",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\N{",
+  "re": "missing character name at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\N{X",
+  "re": "missing }, unterminated name at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\N{}",
+  "re": "missing character name at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\0",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\08",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\012",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\400",
+  "re": "octal escape value \\400 outside of range 0-0o377 at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\777",
+  "re": "octal escape value \\777 outside of range 0-0o377 at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\1",
+  "re": "invalid group reference 1 at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\8",
+  "re": "invalid group reference 8 at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\é",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\-",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\ ",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a\\",
+  "re": "bad escape (end of pattern) at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\",
+  "re": "bad escape (end of pattern) at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a\\\\",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[",
+  "re": "unterminated character set at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[a-",
+  "re": "unterminated character set at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[z-a]",
+  "re": "bad character range z-a at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[]a]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[^]a]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[]",
+  "re": "unterminated character set at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[]]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[^]]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[a-]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[-a]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[a-z-0]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[\\w-z]",
+  "re": "bad character range \\w-z at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[a-\\w]",
+  "re": "bad character range a-\\w at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[\\d-z]",
+  "re": "bad character range \\d-z at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[a-\\d]",
+  "re": "bad character range a-\\d at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[\\]]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[^",
+  "re": "unterminated character set at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[a",
+  "re": "unterminated character set at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[[]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[[:alpha:]]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[a&&b]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[\\b]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[\\A]",
+  "re": "bad escape \\A at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[\\1]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[\\0]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[\\08]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[\\400]",
+  "re": "octal escape value \\400 outside of range 0-0o377 at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[\\x41-\\x5a]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[\\d]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[à-ỹ]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[\\N{X}]",
+  "re": "undefined character name 'X' at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[a--b]",
+  "re": "bad character range a-- at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[^\\W\\d_]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "*a",
+  "re": "nothing to repeat at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a**",
+  "re": "multiple repeat at position 2",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a*?",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a*+",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?>a+)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a{2,1}",
+  "re": "min repeat greater than max repeat at position 2",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a{,3}",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "x{",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "{}",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a{3}b{2,}",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a{1,2}{3}",
+  "re": "multiple repeat at position 6",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a{1,2}?",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a{1,2}+",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a{2,}?",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a{,}",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a{x}",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a{1",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a{1,x}",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a{ 1}",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "^*",
+  "re": "nothing to repeat at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "$+",
+  "re": "nothing to repeat at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\b?",
+  "re": "nothing to repeat at position 2",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\A*",
+  "re": "nothing to repeat at position 2",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?:)*",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "()*",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a|*",
+  "re": "nothing to repeat at position 2",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(*)",
+  "re": "nothing to repeat at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[a]*",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": ".{2}",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "x*+*",
+  "re": "multiple repeat at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "x??",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "x???",
+  "re": "multiple repeat at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "x+?+",
+  "re": "multiple repeat at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a{4294967294}",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a{4294967295}",
+  "re": "OverflowError: the repetition number is too large",
+  "kiem": null,
+  "ngoai_le": "OverflowError: the repetition number is too large"
+ },
+ {
+  "mau": "a{0,4294967295}",
+  "re": "OverflowError: the repetition number is too large",
+  "kiem": null,
+  "ngoai_le": "OverflowError: the repetition number is too large"
+ },
+ {
+  "mau": "a{99999999999999999999999}",
+  "re": "OverflowError: the repetition number is too large",
+  "kiem": null,
+  "ngoai_le": "OverflowError: the repetition number is too large"
+ },
+ {
+  "mau": "a{3,2}",
+  "re": "min repeat greater than max repeat at position 2",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(",
+  "re": "missing ), unterminated subpattern at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": ")",
+  "re": "unbalanced parenthesis at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a)",
+  "re": "unbalanced parenthesis at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a",
+  "re": "missing ), unterminated subpattern at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "((a)",
+  "re": "missing ), unterminated subpattern at position 0",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a|",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "|",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "|a|",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "$^",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?:)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "()",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\b\\B",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\s\\S\\d\\D\\w\\W",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "ấ+",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?i)Đ",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "re": "ok",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(((((((((((((((((((((((((((((((((((((((((((((((((())))))))))))))))))))))))))))))))))))))))))))))))))",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a\nb(",
+  "re": "missing ), unterminated subpattern at position 3 (line 2, column 2)",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a\n[",
+  "re": "unterminated character set at position 2 (line 2, column 1)",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?x)[#]a",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?x)\\#",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?x)a{2 }",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?x)a #c\n(",
+  "re": "missing ), unterminated subpattern at position 9 (line 2, column 1)",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?i)(?P<n>a)(?P=n)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[\\s-a]",
+  "re": "bad character range \\s-a at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[a-\\x7f]",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=\\d{3})x",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=(?P<x>a))(?P=x)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=(?P=x))(?P<x>a)",
+  "re": "unknown group name 'x' at position 8",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a)|\\1",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a|\\1)",
+  "re": "cannot refer to an open group at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?(1)(a)|b)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "\\b{",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a{2}{3}",
+  "re": "multiple repeat at position 4",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "a{,}?",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?s:.)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?m:^)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?x: a )",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?-x: a )",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?a:\\w)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?u:\\w)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?L:a)",
+  "re": "bad inline flags: cannot use 'L' flag with a str pattern at position 3",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?a-i:x)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "[\\777]",
+  "re": "octal escape value \\777 outside of range 0-0o377 at position 1",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?P<a>x)|(?P<b>y)(?(b)z)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=x(?=y))",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=x(?!y)z)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=(a)(?(1)b|cd))",
+  "re": "cannot refer to group defined in the same lookbehind subpattern at position 12",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?<=\\bab)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?x)(?#c) a",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?=(a+))",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(?>(a+))+",
+  "re": "ok",
+  "kiem": false,
+  "ngoai_le": null
+ },
+ {
+  "mau": "(a)(?>\\1+)",
+  "re": "ok",
+  "kiem": true,
+  "ngoai_le": null
+ }
+]
