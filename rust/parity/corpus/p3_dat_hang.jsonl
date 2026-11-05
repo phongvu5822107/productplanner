@@ -1,0 +1,33 @@
+{"ten": "review danh sách tổng hợp", "route": "dat_hang_review", "payload": {"text": "TGM1N-25M/2P 25A\t20\nTGB1N-63 4P C32 1,478\ntgm1n-25m/2p 25a\t5\nKHONG-CO-MA 3\nKHONG-CO-MA\t2\nTGAC02-250A 0\n\t7\nTGCO03-1250A\t10 cái\nchỉ chữ\nTGRE04-10A\t1.5\nTGM1N-16M/1P 16A  4  \n"}}
+{"ten": "review thang_plan 1", "route": "dat_hang_review", "payload": {"text": "TGM1N-25M/2P 25A\t20\nTGB1N-63 4P C32 1,478\ntgm1n-25m/2p 25a\t5\nKHONG-CO-MA 3\nKHONG-CO-MA\t2\nTGAC02-250A 0\n\t7\nTGCO03-1250A\t10 cái\nchỉ chữ\nTGRE04-10A\t1.5\nTGM1N-16M/1P 16A  4  \n", "thang_plan": 1}}
+{"ten": "review thang_plan 12", "route": "dat_hang_review", "payload": {"text": "TGM1N-25M/2P 25A\t20\nTGB1N-63 4P C32 1,478\ntgm1n-25m/2p 25a\t5\nKHONG-CO-MA 3\nKHONG-CO-MA\t2\nTGAC02-250A 0\n\t7\nTGCO03-1250A\t10 cái\nchỉ chữ\nTGRE04-10A\t1.5\nTGM1N-16M/1P 16A  4  \n", "thang_plan": 12}}
+{"ten": "review chọn cho dòng chưa khớp", "route": "dat_hang_review", "payload": {"text": "TGM1N-25M/2P 25 A\t3\nTGB1N-63 4P C3\t4\nKHONG-CO-MA 1", "chon": {"1": 1, "2": "2", "3": 999999}}}
+{"ten": "review gợi ý mã gần", "route": "dat_hang_review", "payload": {"text": "TGM1N-25M/2P 26A 3\nTGB1N-63 4P C33\t2\nZZZ 1"}}
+{"ten": "review dán CRLF + NBSP", "route": "dat_hang_review", "payload": {"text": "TGM1N-25M/2P 25A 20\r\nTGB1N-63 4P C32\t1.478\r\n"}}
+{"ten": "review mã rời/trùng nhiều cách viết", "route": "dat_hang_review", "payload": {"text": "TGB1N-63 4P C25\t1\nTGB1N-63 4P C25 2\nTGB1N-63  4P  C25\t3"}}
+{"ten": "review thang_plan=0", "route": "dat_hang_review", "payload": {"text": "TGM1N-25M/2P 25A 1", "thang_plan": 0}}
+{"ten": "review thang_plan=13", "route": "dat_hang_review", "payload": {"text": "TGM1N-25M/2P 25A 1", "thang_plan": 13}}
+{"ten": "review thang_plan=\"abc\"", "route": "dat_hang_review", "payload": {"text": "TGM1N-25M/2P 25A 1", "thang_plan": "abc"}}
+{"ten": "review thang_plan=true", "route": "dat_hang_review", "payload": {"text": "TGM1N-25M/2P 25A 1", "thang_plan": true}}
+{"ten": "review thang_plan=11.0", "route": "dat_hang_review", "payload": {"text": "TGM1N-25M/2P 25A 1", "thang_plan": 11.0}}
+{"ten": "review thang_plan=null", "route": "dat_hang_review", "payload": {"text": "TGM1N-25M/2P 25A 1", "thang_plan": null}}
+{"ten": "review chọn khoá chữ", "route": "dat_hang_review", "payload": {"text": "X 1", "chon": {"a": 1}}}
+{"ten": "review chọn giá trị null", "route": "dat_hang_review", "payload": {"text": "X 1", "chon": {"1": null}}}
+{"ten": "review chọn là list", "route": "dat_hang_review", "payload": {"text": "X 1", "chon": [1]}}
+{"ten": "review text rỗng", "route": "dat_hang_review", "payload": {"text": ""}}
+{"ten": "review text là số", "route": "dat_hang_review", "payload": {"text": 5}}
+{"ten": "review không text", "route": "dat_hang_review", "payload": {}}
+{"ten": "review payload list", "route": "dat_hang_review", "payload": [1]}
+{"ten": "lịch sử", "route": "dat_hang_lich_su", "payload": {}}
+{"ten": "xoá lần id 1", "route": "dat_hang_xoa_lan", "payload": {"id": 1}, "ghi": true}
+{"ten": "xoá tất cả", "route": "dat_hang_xoa_lan", "payload": {"tat_ca": true}, "ghi": true}
+{"ten": "xoá tat_ca không phải true", "route": "dat_hang_xoa_lan", "payload": {"tat_ca": 1}}
+{"ten": "xoá id chữ", "route": "dat_hang_xoa_lan", "payload": {"id": "abc"}}
+{"ten": "xoá id true", "route": "dat_hang_xoa_lan", "payload": {"id": true}}
+{"ten": "xoá thiếu id", "route": "dat_hang_xoa_lan", "payload": {}}
+{"ten": "mở tên lạ", "route": "dat_hang_mo", "payload": {"file": "../x.xlsx"}}
+{"ten": "mở kiểu lạ", "route": "dat_hang_mo", "payload": {"file": "DNMH_TrinhKy_261020.xlsx", "kieu": "la"}}
+{"ten": "mở kiểu null", "route": "dat_hang_mo", "payload": {"file": "DNMH_TrinhKy_261020.xlsx", "kieu": null}}
+{"ten": "mở file không có", "route": "dat_hang_mo", "payload": {"file": "DNMH_TrinhKy_261020.xlsx"}}
+{"ten": "mở thư mục tên lạ", "route": "dat_hang_mo", "payload": {"file": "a/b.xlsx", "kieu": "thu_muc"}}
+{"ten": "review qua tailscale serve", "route": "dat_hang_review", "payload": {"text": "A 1"}, "headers": {"Host": "may-nha.tail1234.ts.net", "Origin": "https://may-nha.tail1234.ts.net", "X-Forwarded-For": "100.64.0.2"}}

@@ -122,11 +122,18 @@ pub fn build(port: u16, paths: Paths, he: Arc<dyn HeThong>, mac_dinh: bool) -> R
     } else if let Some(e) = kq.get("import_error").and_then(|v| v.as_str()) {
         canh_bao.push(format!("Không nhập được TodoList.txt vào todo.db: {e}"));
     }
+    // dat_hang.db (khung Đặt hàng): cùng cách — lỗi chỉ in ra, khung Đặt hàng tự báo.
+    let duong_dh = paths.data.join("dat_hang.db");
+    let kq = crate::dat_hang::kho::attach(&conn, &duong_dh);
+    if let Some(e) = kq.get("error").and_then(|v| v.as_str()) {
+        canh_bao.push(format!("Không mở được dat_hang.db ({}): {e}", py::path_str(&duong_dh.to_string_lossy())));
+    }
     for c in &canh_bao {
         eprintln!("{c}");
     }
     let app = AppState::moi(paths, he, conn);
     *app.todo_path.lock().unwrap_or_else(|e| e.into_inner()) = Some(duong);
+    *app.dh_path.lock().unwrap_or_else(|e| e.into_inner()) = Some(duong_dh);
     let (tat, _) = tokio::sync::watch::channel(false);
     Ok(ServerHandle {
         addr,

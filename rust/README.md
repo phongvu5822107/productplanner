@@ -139,7 +139,7 @@ New-Item -ItemType Directory -Force "$p\data" | Out-Null
 Copy-Item data\*.db* "$p\data\"
 Copy-Item "..\Product Master Database.xlsx" "$p\m.xlsx"
 cd rust
-cargo run --release -q -p pp-parity -- --nhom p1,p2_viec,p2_tailscale --du-lieu "$p\data" --excel "$p\m.xlsx"
+cargo run --release -q -p pp-parity -- --nhom p1,p2_viec,p2_tailscale,p3_dat_hang --du-lieu "$p\data" --excel "$p\m.xlsx"
 cd ..
 ```
 

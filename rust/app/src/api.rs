@@ -18,6 +18,7 @@ use crate::export::{self, XuatYeuCau};
 use crate::he_thong::HeThong;
 use crate::paths::Paths;
 use crate::py::{self, PyLoi};
+use crate::dat_hang::{kho as dh_kho, tinh as dh_tinh};
 use crate::{history, overview, search, stock, tailscale, todo, ui_settings};
 
 /// Hook đưa cửa sổ lên trước (desktop); Err = câu lỗi trả cho bên gọi /api/focus.
@@ -34,6 +35,8 @@ pub struct AppState {
     pub dang_dong: AtomicBool,
     /// todo.db của lần attach gần nhất (= `todo._last_path`, cho câu báo lỗi).
     pub todo_path: Mutex<Option<std::path::PathBuf>>,
+    /// dat_hang.db của lần attach gần nhất (= `dat_hang.kho._last_path`).
+    pub dh_path: Mutex<Option<std::path::PathBuf>>,
     cham: Mutex<Option<(String, Duration)>>,
 }
 
@@ -44,7 +47,8 @@ fn khoa<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 impl AppState {
     pub fn moi(paths: Paths, he: Arc<dyn HeThong>, conn: Connection) -> Arc<AppState> {
         Arc::new(AppState { paths, he, db: Mutex::new(Some(conn)), focus_hook: Mutex::new(None),
-                            dang_dong: AtomicBool::new(false), todo_path: Mutex::new(None), cham: Mutex::new(None) })
+                            dang_dong: AtomicBool::new(false), todo_path: Mutex::new(None), dh_path: Mutex::new(None),
+                            cham: Mutex::new(None) })
     }
 
     /// `run_locked(fn)`: chạy dưới đúng khoá mà mọi request đang dùng. Gọi sau khi DB đã
@@ -155,6 +159,116 @@ fn do_tailscale_on(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
 
 fn do_tailscale_off(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
     Ok(Value::Object(tailscale::off(ctx.app.he.as_ref())?))
+}
+
+// --- Mở file trong outputs/ (khung BOM, Đặt hàng): cùng ba lớp chặn tên file của nút Xuất ---
+
+fn do_bom_open(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let kieu = p_get_or(p, "kieu", json!("file"))?;
+    let kq = match kieu.as_str() {
+        Some("file") => export::open_file(&ctx.app.paths, ctx.app.he.as_ref(), &p_get(p, "file")?),
+        Some("thu_muc") => export::open_in_explorer(&ctx.app.paths, ctx.app.he.as_ref(), &p_get(p, "file")?),
+        _ => return Ok(json!({"error": format!("Kiểu mở lạ: {}", py::repr_json(&kieu))})),
+    };
+    match kq {
+        Ok(()) => Ok(json!({"ok": true})),
+        Err(e) if matches!(e.kieu, "ValueError" | "RuntimeError") => Ok(json!({"error": e.cau})),
+        Err(e) => Err(e.into()),
+    }
+}
+
+// --- Khung Đặt hàng: chỉ dùng trên máy chạy tool (server chặn qua tai_may) ------------------
+//
+// Client chỉ gửi chữ đã dán + lựa chọn của người dùng; mọi con số tồn / bán / đang về / giữ
+// do server tính lại từ DB.
+
+/// `_can_dh`: chưa nối được dat_hang.db → {"error": "Không mở được dat_hang.db (…)"}.
+fn can_dh<'a>(ctx: &'a Ctx) -> Result<Result<&'a rusqlite::Connection, Value>, Fail> {
+    let conn = ctx.conn()?;
+    if dh_kho::available(conn) {
+        return Ok(Ok(conn));
+    }
+    let lan_cuoi = khoa(&ctx.app.dh_path).clone();
+    let p = dh_kho::duong_dan(&ctx.app.paths.data, lan_cuoi.as_deref());
+    Ok(Err(json!({"error": format!("Không mở được dat_hang.db ({})", py::path_str(&p))})))
+}
+
+type Review = (Vec<dh_tinh::Dong>, Map<String, Value>, Vec<String>);
+
+/// `_dh_review`: (dòng đã tách, kết quả review, lỗi nhập); tham số sai → ValueError.
+fn dh_review(ctx: &Ctx, conn: &rusqlite::Connection, p: &Value) -> Result<Review, Fail> {
+    let ngay = hom_nay(ctx);
+    let t = p_get(p, "thang_plan")?;
+    let t = if t.is_null() { json!(dh_tinh::thang_plan_mac_dinh(ngay)) } else { t };
+    let Some(thang) = t.as_i64().filter(|x| (1..=12).contains(x) && !t.is_f64()) else {
+        return Err(PyLoi::value(format!("Tháng plan phải là số 1–12, nhận {}", py::repr_json(&t))).into());
+    };
+    let chon = p_get(p, "chon")?;
+    let chon = py::hoac(&chon, &json!({})).clone();
+    let Value::Object(chon) = chon else {
+        return Err(PyLoi::value("chon phải là dict {stt: sku_id}").into());
+    };
+    let text = p_get(p, "text")?;
+    let (dong, loi) = dh_tinh::tach_dong(&py::str_json(py::hoac(&text, &json!(""))));
+    let kq = dh_tinh::review(conn, &dong, ngay, thang, Some(&chon))?;
+    Ok((dong, kq, loi))
+}
+
+/// ValueError / TypeError → {"error": câu} (400), như `except (ValueError, TypeError)`.
+fn loi_gia_tri(e: &Fail) -> Option<Value> {
+    match e {
+        Fail::Loi(l) if matches!(l.kieu, "ValueError" | "TypeError") => Some(json!({"error": l.cau})),
+        _ => None,
+    }
+}
+
+fn do_dat_hang_review(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = ctx.conn()?;
+    let (_dong, mut kq, loi) = match dh_review(ctx, conn, p) {
+        Ok(x) => x,
+        Err(e) => return loi_gia_tri(&e).ok_or(e),
+    };
+    let last = history::stats(conn)?.get("last_run").cloned().unwrap_or(Value::Null);
+    let cap_nhat = if search::la_truthy(&last) { last["finished_at"].clone() } else { last };
+    let lan_truoc = if dh_kho::available(conn) {
+        let ids: Vec<Value> = kq["dong"].as_array().into_iter().flatten().map(|x| x["sku_id"].clone()).collect();
+        Value::Object(dh_kho::dat_lan_truoc(conn, &ids)?)
+    } else {
+        json!({})
+    };
+    kq.insert("loi_nhap".into(), json!(loi));
+    kq.insert("cap_nhat_luc".into(), cap_nhat);
+    kq.insert("dat_lan_truoc".into(), lan_truoc);
+    Ok(Value::Object(kq))
+}
+
+fn do_dat_hang_lich_su(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    let conn = match can_dh(ctx)? { Ok(c) => c, Err(loi) => return Ok(loi) };
+    Ok(json!({"items": dh_kho::lich_su(conn, 10).map_err(db::loi_sqlite)?}))
+}
+
+/// Xoá hẳn một lần xuất (`id`) hoặc tất cả (`tat_ca`) khỏi dat_hang.db — cả các dòng, nên
+/// "Đặt lần trước" cũng không còn số của lần đó. File Excel trong outputs/ giữ nguyên.
+fn do_dat_hang_xoa_lan(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = match can_dh(ctx)? { Ok(c) => c, Err(loi) => return Ok(loi) };
+    let ids = if p_get(p, "tat_ca")? == json!(true) {
+        None
+    } else {
+        let i = p_get(p, "id")?;
+        match &i {
+            Value::Number(n) if n.is_i64() => Some(vec![n.as_i64().unwrap_or(0)]),
+            Value::Number(n) if n.is_u64() => {
+                return Err(PyLoi::new("OverflowError", "Python int too large to convert to SQLite INTEGER").into());
+            }
+            _ => return Ok(json!({"error": format!("id lần xuất không hợp lệ: {}", py::repr_json(&i))})),
+        }
+    };
+    let n = dh_kho::xoa_lan(conn, ids.as_deref()).map_err(db::loi_sqlite)?;
+    Ok(json!({"ok": true, "xoa": n}))
+}
+
+fn do_dat_hang_mo(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    do_bom_open(ctx, p)
 }
 
 // --- Khung Việc: mọi route đòi todo.db đang nối (xem todo::attach) ---------------------
@@ -507,17 +621,17 @@ static ROUTES: [(&str, Route); 53] = [
     ("bom_lesson_decide", chua_lam),
     ("bom_lesson_toggle", chua_lam),
     ("bom_history", chua_lam),
-    ("bom_open", chua_lam),
+    ("bom_open", do_bom_open),
     ("bom_history_delete", chua_lam),
     ("bom_lesson_delete", chua_lam),
     ("bom_lesson_add", chua_lam),
     ("bom_learn", chua_lam),
     ("bom_codes", chua_lam),
-    ("dat_hang_review", chua_lam),
+    ("dat_hang_review", do_dat_hang_review),
     ("dat_hang_xuat", chua_lam),
-    ("dat_hang_lich_su", chua_lam),
-    ("dat_hang_mo", chua_lam),
-    ("dat_hang_xoa_lan", chua_lam),
+    ("dat_hang_lich_su", do_dat_hang_lich_su),
+    ("dat_hang_mo", do_dat_hang_mo),
+    ("dat_hang_xoa_lan", do_dat_hang_xoa_lan),
     ("pl_tinh", chua_lam),
     ("pl_xuat", chua_lam),
     ("pl_mo", chua_lam),

@@ -19,9 +19,8 @@ use serde_json::{Value, json};
 use crate::so_db::{self, KHOA_GIO};
 use crate::{so_json, so_xlsx};
 
-/// DB phụ bản Rust chưa nối (Python tự tạo cạnh DB chính): chưa so. Bỏ dần ở Task 17
-/// (`dat_hang.db`), 20 (`bom.db`).
-pub const DB_CHUA_NOI: &[&str] = &["bom.db", "dat_hang.db"];
+/// DB phụ bản Rust chưa nối (Python tự tạo cạnh DB chính): chưa so. Bỏ ở Task 20 (`bom.db`).
+pub const DB_CHUA_NOI: &[&str] = &["bom.db"];
 
 /// Header không so: hai bản HTTP khác nhau tự thêm (`Date`, `Server`) hoặc đã so qua thân.
 const HEADER_BO: &[&str] = &["date", "server", "content-length", "connection", "keep-alive", "transfer-encoding"];

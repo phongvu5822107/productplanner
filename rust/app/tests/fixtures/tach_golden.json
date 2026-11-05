@@ -1,0 +1,503 @@
+[
+ {
+  "text": "TGB1N-63 2P C63\t1475\nTGR1-18 12-18A 20\nX\t1,478\n\n",
+  "dong": [
+   {
+    "stt": 1,
+    "ma": "TGB1N-63 2P C63",
+    "sl": 1475.0
+   },
+   {
+    "stt": 2,
+    "ma": "TGR1-18 12-18A",
+    "sl": 20.0
+   },
+   {
+    "stt": 3,
+    "ma": "X",
+    "sl": 1478.0
+   }
+  ],
+  "loi": []
+ },
+ {
+  "text": "A 1.478\nB 1,5\nC 12.5\nD 1.234.567\nE 1,234,567",
+  "dong": [
+   {
+    "stt": 1,
+    "ma": "A",
+    "sl": 1478.0
+   },
+   {
+    "stt": 2,
+    "ma": "B",
+    "sl": 1.5
+   },
+   {
+    "stt": 3,
+    "ma": "C",
+    "sl": 12.5
+   },
+   {
+    "stt": 4,
+    "ma": "D",
+    "sl": 1234567.0
+   },
+   {
+    "stt": 5,
+    "ma": "E",
+    "sl": 1234567.0
+   }
+  ],
+  "loi": []
+ },
+ {
+  "text": "Y 0\nchỉ chữ\nSZB0-10\nZ\t5",
+  "dong": [
+   {
+    "stt": 4,
+    "ma": "Z",
+    "sl": 5.0
+   }
+  ],
+  "loi": [
+   "Dòng 1: thiếu số lượng hợp lệ (> 0) — \"Y 0\"",
+   "Dòng 2: thiếu số lượng hợp lệ (> 0) — \"chỉ chữ\"",
+   "Dòng 3: thiếu số lượng hợp lệ (> 0) — \"SZB0-10\""
+  ]
+ },
+ {
+  "text": "\t20\nA\t\n\t\nB\t5",
+  "dong": [
+   {
+    "stt": 3,
+    "ma": "B",
+    "sl": 5.0
+   }
+  ],
+  "loi": [
+   "Dòng 1: thiếu mã — \"20\"",
+   "Dòng 2: thiếu số lượng hợp lệ (> 0) — \"A\""
+  ]
+ },
+ {
+  "text": "A 20\nB  3\nC\t 7 ",
+  "dong": [
+   {
+    "stt": 1,
+    "ma": "A",
+    "sl": 20.0
+   },
+   {
+    "stt": 2,
+    "ma": "B",
+    "sl": 3.0
+   },
+   {
+    "stt": 3,
+    "ma": "C",
+    "sl": 7.0
+   }
+  ],
+  "loi": []
+ },
+ {
+  "text": "A 20\r\nB 3\r\n\r\nC\t4\r\n",
+  "dong": [
+   {
+    "stt": 1,
+    "ma": "A",
+    "sl": 20.0
+   },
+   {
+    "stt": 2,
+    "ma": "B",
+    "sl": 3.0
+   },
+   {
+    "stt": 3,
+    "ma": "C",
+    "sl": 4.0
+   }
+  ],
+  "loi": []
+ },
+ {
+  "text": "A\t20\t\nB\t3\t\t\nC\t\t9\t",
+  "dong": [
+   {
+    "stt": 1,
+    "ma": "A",
+    "sl": 20.0
+   },
+   {
+    "stt": 2,
+    "ma": "B",
+    "sl": 3.0
+   },
+   {
+    "stt": 3,
+    "ma": "C",
+    "sl": 9.0
+   }
+  ],
+  "loi": []
+ },
+ {
+  "text": "Bộ điều khiển ĐK-01 5\nCầu dao tự động 3P 63A\t2",
+  "dong": [
+   {
+    "stt": 1,
+    "ma": "Bộ điều khiển ĐK-01",
+    "sl": 5.0
+   },
+   {
+    "stt": 2,
+    "ma": "Cầu dao tự động 3P 63A",
+    "sl": 2.0
+   }
+  ],
+  "loi": []
+ },
+ {
+  "text": "A 10 cái\nB\t10 cái\nC\t7 bộ",
+  "dong": [],
+  "loi": [
+   "Dòng 1: thiếu số lượng hợp lệ (> 0) — \"A 10 cái\"",
+   "Dòng 2: thiếu số lượng hợp lệ (> 0) — \"B\t10 cái\"",
+   "Dòng 3: thiếu số lượng hợp lệ (> 0) — \"C\t7 bộ\""
+  ]
+ },
+ {
+  "text": "A\t1,478\t\nB\t1.478,5\nC\t1,47",
+  "dong": [
+   {
+    "stt": 1,
+    "ma": "A",
+    "sl": 1478.0
+   },
+   {
+    "stt": 3,
+    "ma": "C",
+    "sl": 1.47
+   }
+  ],
+  "loi": [
+   "Dòng 2: thiếu số lượng hợp lệ (> 0) — \"B\t1.478,5\""
+  ]
+ },
+ {
+  "text": "MCCB 3P 100A  25kA    15\n  MCB 1P 6A 3  \n",
+  "dong": [
+   {
+    "stt": 1,
+    "ma": "MCCB 3P 100A 25kA",
+    "sl": 15.0
+   },
+   {
+    "stt": 2,
+    "ma": "MCB 1P 6A",
+    "sl": 3.0
+   }
+  ],
+  "loi": []
+ },
+ {
+  "text": "A 2\nB　3\nC\u001c4",
+  "dong": [
+   {
+    "stt": 1,
+    "ma": "A",
+    "sl": 2.0
+   },
+   {
+    "stt": 2,
+    "ma": "B",
+    "sl": 3.0
+   }
+  ],
+  "loi": [
+   "Dòng 3: thiếu số lượng hợp lệ (> 0) — \"C\"",
+   "Dòng 4: thiếu số lượng hợp lệ (> 0) — \"4\""
+  ]
+ },
+ {
+  "text": "A\t-5\nB -5\nC\t+5\nD 5-",
+  "dong": [],
+  "loi": [
+   "Dòng 1: thiếu số lượng hợp lệ (> 0) — \"A\t-5\"",
+   "Dòng 2: thiếu số lượng hợp lệ (> 0) — \"B -5\"",
+   "Dòng 3: thiếu số lượng hợp lệ (> 0) — \"C\t+5\"",
+   "Dòng 4: thiếu số lượng hợp lệ (> 0) — \"D 5-\""
+  ]
+ },
+ {
+  "text": "A 0,5\nB 0.0\nC\t0,0\nD 00012",
+  "dong": [
+   {
+    "stt": 1,
+    "ma": "A",
+    "sl": 0.5
+   },
+   {
+    "stt": 4,
+    "ma": "D",
+    "sl": 12.0
+   }
+  ],
+  "loi": [
+   "Dòng 2: thiếu số lượng hợp lệ (> 0) — \"B 0.0\"",
+   "Dòng 3: thiếu số lượng hợp lệ (> 0) — \"C\t0,0\""
+  ]
+ },
+ {
+  "text": "A\t١٢\nB ٣\nC\t١,٢٣٤",
+  "dong": [
+   {
+    "stt": 1,
+    "ma": "A",
+    "sl": 12.0
+   },
+   {
+    "stt": 2,
+    "ma": "B",
+    "sl": 3.0
+   },
+   {
+    "stt": 3,
+    "ma": "C",
+    "sl": 1234.0
+   }
+  ],
+  "loi": []
+ },
+ {
+  "text": "A\tsl\t3\nB\t3\tghi chú\nC\tx\ty",
+  "dong": [
+   {
+    "stt": 1,
+    "ma": "A",
+    "sl": 3.0
+   },
+   {
+    "stt": 2,
+    "ma": "B",
+    "sl": 3.0
+   }
+  ],
+  "loi": [
+   "Dòng 3: thiếu số lượng hợp lệ (> 0) — \"C\tx\ty\""
+  ]
+ },
+ {
+  "text": "TGM1N-1250M/3300 1000A(small volumn)\t10\nTGM1N-1250M/3300 1000A (Small volumn)\t2",
+  "dong": [
+   {
+    "stt": 1,
+    "ma": "TGM1N-1250M/3300 1000A(small volumn)",
+    "sl": 10.0
+   },
+   {
+    "stt": 2,
+    "ma": "TGM1N-1250M/3300 1000A (Small volumn)",
+    "sl": 2.0
+   }
+  ],
+  "loi": []
+ },
+ {
+  "text": "A B 3\nC\u000b4\nD\f5",
+  "dong": [
+   {
+    "stt": 2,
+    "ma": "B",
+    "sl": 3.0
+   }
+  ],
+  "loi": [
+   "Dòng 1: thiếu số lượng hợp lệ (> 0) — \"A\"",
+   "Dòng 3: thiếu số lượng hợp lệ (> 0) — \"C\"",
+   "Dòng 4: thiếu số lượng hợp lệ (> 0) — \"4\"",
+   "Dòng 5: thiếu số lượng hợp lệ (> 0) — \"D\"",
+   "Dòng 6: thiếu số lượng hợp lệ (> 0) — \"5\""
+  ]
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx abc\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+  "dong": [],
+  "loi": [
+   "Dòng 1: thiếu số lượng hợp lệ (> 0) — \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"",
+   "Dòng 2: thiếu số lượng hợp lệ (> 0) — \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\""
+  ]
+ },
+ {
+  "text": "\t\t\t\n   \n\t \t\nA\t1",
+  "dong": [
+   {
+    "stt": 1,
+    "ma": "A",
+    "sl": 1.0
+   }
+  ],
+  "loi": []
+ },
+ {
+  "text": "A\tB\tC\nD\t\t\nE\t \t2",
+  "dong": [
+   {
+    "stt": 3,
+    "ma": "E",
+    "sl": 2.0
+   }
+  ],
+  "loi": [
+   "Dòng 1: thiếu số lượng hợp lệ (> 0) — \"A\tB\tC\"",
+   "Dòng 2: thiếu số lượng hợp lệ (> 0) — \"D\""
+  ]
+ },
+ {
+  "text": "A 2\nA 3\na 4\n A  5 ",
+  "dong": [
+   {
+    "stt": 1,
+    "ma": "A",
+    "sl": 2.0
+   },
+   {
+    "stt": 2,
+    "ma": "A",
+    "sl": 3.0
+   },
+   {
+    "stt": 3,
+    "ma": "a",
+    "sl": 4.0
+   },
+   {
+    "stt": 4,
+    "ma": "A",
+    "sl": 5.0
+   }
+  ],
+  "loi": []
+ },
+ {
+  "text": "TGB1N-63 2P C63 1475\nTGB1N-63 2P C63\t1475",
+  "dong": [
+   {
+    "stt": 1,
+    "ma": "TGB1N-63 2P C63",
+    "sl": 1475.0
+   },
+   {
+    "stt": 2,
+    "ma": "TGB1N-63 2P C63",
+    "sl": 1475.0
+   }
+  ],
+  "loi": []
+ },
+ {
+  "text": "1 2\n3\t4\n5",
+  "dong": [
+   {
+    "stt": 1,
+    "ma": "1",
+    "sl": 2.0
+   },
+   {
+    "stt": 2,
+    "ma": "3",
+    "sl": 4.0
+   }
+  ],
+  "loi": [
+   "Dòng 3: thiếu số lượng hợp lệ (> 0) — \"5\""
+  ]
+ },
+ {
+  "text": "A\t1e3\nB 1e3\nC\tinf\nD nan",
+  "dong": [],
+  "loi": [
+   "Dòng 1: thiếu số lượng hợp lệ (> 0) — \"A\t1e3\"",
+   "Dòng 2: thiếu số lượng hợp lệ (> 0) — \"B 1e3\"",
+   "Dòng 3: thiếu số lượng hợp lệ (> 0) — \"C\tinf\"",
+   "Dòng 4: thiếu số lượng hợp lệ (> 0) — \"D nan\""
+  ]
+ },
+ {
+  "text": "A\t,5\nB .5\nC\t5.\nD 5,",
+  "dong": [
+   {
+    "stt": 3,
+    "ma": "C",
+    "sl": 5.0
+   },
+   {
+    "stt": 4,
+    "ma": "D",
+    "sl": 5.0
+   }
+  ],
+  "loi": [
+   "Dòng 1: thiếu số lượng hợp lệ (> 0) — \"A\t,5\"",
+   "Dòng 2: thiếu số lượng hợp lệ (> 0) — \"B .5\""
+  ]
+ },
+ {
+  "text": "Ổ cắm\t3\nỔ CẮM 2\nổ cắm\t1",
+  "dong": [
+   {
+    "stt": 1,
+    "ma": "Ổ cắm",
+    "sl": 3.0
+   },
+   {
+    "stt": 2,
+    "ma": "Ổ CẮM",
+    "sl": 2.0
+   },
+   {
+    "stt": 3,
+    "ma": "ổ cắm",
+    "sl": 1.0
+   }
+  ],
+  "loi": []
+ },
+ {
+  "text": "A \t3\n B\t4",
+  "dong": [
+   {
+    "stt": 1,
+    "ma": "A",
+    "sl": 3.0
+   },
+   {
+    "stt": 2,
+    "ma": "B",
+    "sl": 4.0
+   }
+  ],
+  "loi": []
+ },
+ {
+  "text": "",
+  "dong": [],
+  "loi": []
+ },
+ {
+  "text": "A\tB 5\nC D\t6 cái\nE\t7\tF",
+  "dong": [
+   {
+    "stt": 3,
+    "ma": "E",
+    "sl": 7.0
+   }
+  ],
+  "loi": [
+   "Dòng 1: thiếu số lượng hợp lệ (> 0) — \"A\tB 5\"",
+   "Dòng 2: thiếu số lượng hợp lệ (> 0) — \"C D\t6 cái\""
+  ]
+ }
+]
