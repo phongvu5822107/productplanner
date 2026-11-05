@@ -1,15 +1,16 @@
 //! So hai file SQLite (DB bản Python và DB bản Rust): mọi bảng trừ bảng FTS và bảng nội
-//! bộ sqlite_*, theo khoá chính; so giá trị + kiểu lưu (typeof). Miễn các cột giờ
-//! (hai bản chạy ở hai thời điểm) và setting `last_clone_at`.
+//! bộ sqlite_*, theo khoá chính; so giá trị + kiểu lưu (typeof). Cột giờ (hai bản chạy ở
+//! hai thời điểm) và setting `last_clone_at` chỉ so kiểu lưu (NULL hay có giờ).
 use std::path::Path;
 
 use rusqlite::types::ValueRef;
 use rusqlite::{Connection, OpenFlags};
 
-/// (bảng, cột) chứa giờ chạy — không so.
-pub const COT_GIO: &[(&str, &str)] = &[
-    ("sync_runs", "started_at"), ("sync_runs", "finished_at"), ("changes", "changed_at"),
-    ("stock_changes", "changed_at"), ("products", "created_at"), ("products", "updated_at"),
+/// Tên cột / khoá chứa giờ — luôn miễn so giá trị (plan, mục Corpus so khớp); vẫn so kiểu
+/// lưu để thấy chỗ một bên NULL một bên có giờ. Dùng chung cho JSON trả lời (`chay`).
+pub const KHOA_GIO: &[&str] = &[
+    "started_at", "finished_at", "created_at", "updated_at", "touched_at", "changed_at", "edited_at",
+    "done_at", "decided_at", "xuat_luc", "last_clone_at",
 ];
 
 fn mo(p: &Path) -> rusqlite::Result<Connection> {
@@ -103,7 +104,8 @@ fn so_db_loi(a: &Path, b: &Path) -> rusqlite::Result<Vec<String>> {
         if da.len() != db_.len() {
             khac.push(format!("bảng {ten}: A {} dòng, B {} dòng", da.len(), db_.len()));
         }
-        let mien = |c: &str| COT_GIO.iter().any(|(b, k)| *b == ten && *k == c);
+        let gio = |c: &str| KHOA_GIO.contains(&c);
+        let la_setting_gio = |k: &str| ten == "settings" && KHOA_GIO.iter().any(|g| k == format!("{g:?}"));
         let mut j = 0;
         for (ka, ra) in &da {
             let Some((kb, rb)) = db_.get(j) else { break };
@@ -112,14 +114,15 @@ fn so_db_loi(a: &Path, b: &Path) -> rusqlite::Result<Vec<String>> {
                 break;
             }
             j += 1;
-            if ten == "settings" && ka == "\"last_clone_at\"" {
-                continue;
-            }
+            let chi_kieu = la_setting_gio(ka);
             for (i, c) in cot.iter().enumerate() {
-                if mien(c) {
+                let (x, y) = (&ra[i], &rb[i]);
+                if gio(c) || (chi_kieu && c == "value") {
+                    if x.1 != y.1 {
+                        khac.push(format!("bảng {ten} khoá {ka} cột {c}: kiểu A {} | B {}", x.1, y.1));
+                    }
                     continue;
                 }
-                let (x, y) = (&ra[i], &rb[i]);
                 if x.1 != y.1 || x.2 != y.2 {
                     khac.push(format!("bảng {ten} khoá {ka} cột {c}: A {} {} | B {} {}", x.1, x.2, y.1, y.2));
                 }

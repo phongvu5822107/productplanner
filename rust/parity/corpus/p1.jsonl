@@ -1,0 +1,57 @@
+{"ten": "meta", "route": "meta", "payload": {}}
+{"ten": "status", "route": "status", "payload": {}}
+{"ten": "facets", "route": "facets", "payload": {}}
+{"ten": "overview", "route": "overview", "payload": {}, "mien": ["/todo"], "ghi_chu": "todo.db nối ở Task 15 — bỏ miễn khi đó"}
+{"ten": "duplicates", "route": "duplicates", "payload": {}}
+{"ten": "search rỗng", "route": "search", "payload": {"query": ""}}
+{"ten": "search MCB", "route": "search", "payload": {"query": "MCB"}}
+{"ten": "search 1600A", "route": "search", "payload": {"query": "1600A"}}
+{"ten": "search mã có ngoặc", "route": "search", "payload": {"query": "TGM1N-1250M/3300 1000A(small volumn)"}}
+{"ten": "search mcb + hãng Tengen", "route": "search", "payload": {"query": "mcb", "filters": {"brand": "Tengen"}}}
+{"ten": "search lọc tồn", "route": "search", "payload": {"query": "", "filters": {"stock": "has"}}}
+{"ten": "search list_price giảm", "route": "search", "payload": {"query": "", "order": "list_price", "direction": "desc"}}
+{"ten": "search relevance", "route": "search", "payload": {"query": "MCCB 3P", "order": "relevance", "direction": "desc"}}
+{"ten": "search limit 1000", "route": "search", "payload": {"query": "", "limit": 1000}}
+{"ten": "search offset 60", "route": "search", "payload": {"query": "", "offset": 60}}
+{"ten": "search chèn SQL", "route": "search", "payload": {"query": "' OR 1=1 --", "order": "list_price; DROP TABLE products"}}
+{"ten": "search limit chữ", "route": "search", "payload": {"query": "", "limit": "abc"}}
+{"ten": "search query số", "route": "search", "payload": {"query": 5}}
+{"ten": "search payload list", "route": "search", "payload": [1]}
+{"ten": "lookup_many có/không/lặp/null", "route": "lookup_many", "payload": {"models": ["TGM1N-25M/2P 25A", "tgm1n-25m/2p 25a", "KHONG-CO-MA", null, "  TGM1N-25M/2P 25A "]}}
+{"ten": "lookup_many 501 mã", "route": "lookup_many", "payload": {"models": ["MA-0", "MA-1", "MA-2", "MA-3", "MA-4", "MA-5", "MA-6", "MA-7", "MA-8", "MA-9", "MA-10", "MA-11", "MA-12", "MA-13", "MA-14", "MA-15", "MA-16", "MA-17", "MA-18", "MA-19", "MA-20", "MA-21", "MA-22", "MA-23", "MA-24", "MA-25", "MA-26", "MA-27", "MA-28", "MA-29", "MA-30", "MA-31", "MA-32", "MA-33", "MA-34", "MA-35", "MA-36", "MA-37", "MA-38", "MA-39", "MA-40", "MA-41", "MA-42", "MA-43", "MA-44", "MA-45", "MA-46", "MA-47", "MA-48", "MA-49", "MA-50", "MA-51", "MA-52", "MA-53", "MA-54", "MA-55", "MA-56", "MA-57", "MA-58", "MA-59", "MA-60", "MA-61", "MA-62", "MA-63", "MA-64", "MA-65", "MA-66", "MA-67", "MA-68", "MA-69", "MA-70", "MA-71", "MA-72", "MA-73", "MA-74", "MA-75", "MA-76", "MA-77", "MA-78", "MA-79", "MA-80", "MA-81", "MA-82", "MA-83", "MA-84", "MA-85", "MA-86", "MA-87", "MA-88", "MA-89", "MA-90", "MA-91", "MA-92", "MA-93", "MA-94", "MA-95", "MA-96", "MA-97", "MA-98", "MA-99", "MA-100", "MA-101", "MA-102", "MA-103", "MA-104", "MA-105", "MA-106", "MA-107", "MA-108", "MA-109", "MA-110", "MA-111", "MA-112", "MA-113", "MA-114", "MA-115", "MA-116", "MA-117", "MA-118", "MA-119", "MA-120", "MA-121", "MA-122", "MA-123", "MA-124", "MA-125", "MA-126", "MA-127", "MA-128", "MA-129", "MA-130", "MA-131", "MA-132", "MA-133", "MA-134", "MA-135", "MA-136", "MA-137", "MA-138", "MA-139", "MA-140", "MA-141", "MA-142", "MA-143", "MA-144", "MA-145", "MA-146", "MA-147", "MA-148", "MA-149", "MA-150", "MA-151", "MA-152", "MA-153", "MA-154", "MA-155", "MA-156", "MA-157", "MA-158", "MA-159", "MA-160", "MA-161", "MA-162", "MA-163", "MA-164", "MA-165", "MA-166", "MA-167", "MA-168", "MA-169", "MA-170", "MA-171", "MA-172", "MA-173", "MA-174", "MA-175", "MA-176", "MA-177", "MA-178", "MA-179", "MA-180", "MA-181", "MA-182", "MA-183", "MA-184", "MA-185", "MA-186", "MA-187", "MA-188", "MA-189", "MA-190", "MA-191", "MA-192", "MA-193", "MA-194", "MA-195", "MA-196", "MA-197", "MA-198", "MA-199", "MA-200", "MA-201", "MA-202", "MA-203", "MA-204", "MA-205", "MA-206", "MA-207", "MA-208", "MA-209", "MA-210", "MA-211", "MA-212", "MA-213", "MA-214", "MA-215", "MA-216", "MA-217", "MA-218", "MA-219", "MA-220", "MA-221", "MA-222", "MA-223", "MA-224", "MA-225", "MA-226", "MA-227", "MA-228", "MA-229", "MA-230", "MA-231", "MA-232", "MA-233", "MA-234", "MA-235", "MA-236", "MA-237", "MA-238", "MA-239", "MA-240", "MA-241", "MA-242", "MA-243", "MA-244", "MA-245", "MA-246", "MA-247", "MA-248", "MA-249", "MA-250", "MA-251", "MA-252", "MA-253", "MA-254", "MA-255", "MA-256", "MA-257", "MA-258", "MA-259", "MA-260", "MA-261", "MA-262", "MA-263", "MA-264", "MA-265", "MA-266", "MA-267", "MA-268", "MA-269", "MA-270", "MA-271", "MA-272", "MA-273", "MA-274", "MA-275", "MA-276", "MA-277", "MA-278", "MA-279", "MA-280", "MA-281", "MA-282", "MA-283", "MA-284", "MA-285", "MA-286", "MA-287", "MA-288", "MA-289", "MA-290", "MA-291", "MA-292", "MA-293", "MA-294", "MA-295", "MA-296", "MA-297", "MA-298", "MA-299", "MA-300", "MA-301", "MA-302", "MA-303", "MA-304", "MA-305", "MA-306", "MA-307", "MA-308", "MA-309", "MA-310", "MA-311", "MA-312", "MA-313", "MA-314", "MA-315", "MA-316", "MA-317", "MA-318", "MA-319", "MA-320", "MA-321", "MA-322", "MA-323", "MA-324", "MA-325", "MA-326", "MA-327", "MA-328", "MA-329", "MA-330", "MA-331", "MA-332", "MA-333", "MA-334", "MA-335", "MA-336", "MA-337", "MA-338", "MA-339", "MA-340", "MA-341", "MA-342", "MA-343", "MA-344", "MA-345", "MA-346", "MA-347", "MA-348", "MA-349", "MA-350", "MA-351", "MA-352", "MA-353", "MA-354", "MA-355", "MA-356", "MA-357", "MA-358", "MA-359", "MA-360", "MA-361", "MA-362", "MA-363", "MA-364", "MA-365", "MA-366", "MA-367", "MA-368", "MA-369", "MA-370", "MA-371", "MA-372", "MA-373", "MA-374", "MA-375", "MA-376", "MA-377", "MA-378", "MA-379", "MA-380", "MA-381", "MA-382", "MA-383", "MA-384", "MA-385", "MA-386", "MA-387", "MA-388", "MA-389", "MA-390", "MA-391", "MA-392", "MA-393", "MA-394", "MA-395", "MA-396", "MA-397", "MA-398", "MA-399", "MA-400", "MA-401", "MA-402", "MA-403", "MA-404", "MA-405", "MA-406", "MA-407", "MA-408", "MA-409", "MA-410", "MA-411", "MA-412", "MA-413", "MA-414", "MA-415", "MA-416", "MA-417", "MA-418", "MA-419", "MA-420", "MA-421", "MA-422", "MA-423", "MA-424", "MA-425", "MA-426", "MA-427", "MA-428", "MA-429", "MA-430", "MA-431", "MA-432", "MA-433", "MA-434", "MA-435", "MA-436", "MA-437", "MA-438", "MA-439", "MA-440", "MA-441", "MA-442", "MA-443", "MA-444", "MA-445", "MA-446", "MA-447", "MA-448", "MA-449", "MA-450", "MA-451", "MA-452", "MA-453", "MA-454", "MA-455", "MA-456", "MA-457", "MA-458", "MA-459", "MA-460", "MA-461", "MA-462", "MA-463", "MA-464", "MA-465", "MA-466", "MA-467", "MA-468", "MA-469", "MA-470", "MA-471", "MA-472", "MA-473", "MA-474", "MA-475", "MA-476", "MA-477", "MA-478", "MA-479", "MA-480", "MA-481", "MA-482", "MA-483", "MA-484", "MA-485", "MA-486", "MA-487", "MA-488", "MA-489", "MA-490", "MA-491", "MA-492", "MA-493", "MA-494", "MA-495", "MA-496", "MA-497", "MA-498", "MA-499", "MA-500"]}}
+{"ten": "missing_price", "route": "missing_price", "payload": {}}
+{"ten": "missing_price offset 40", "route": "missing_price", "payload": {"offset": 40}}
+{"ten": "stock", "route": "stock", "payload": {}}
+{"ten": "stock q Tengen mb tăng", "route": "stock", "payload": {"q": "Tengen", "order": "mb", "direction": "asc"}}
+{"ten": "stock hãng Megmeet", "route": "stock", "payload": {"filters": {"brand": "Megmeet"}}}
+{"ten": "product 1", "route": "product", "payload": {"sku_id": 1}}
+{"ten": "product 99999", "route": "product", "payload": {"sku_id": 99999}}
+{"ten": "product thiếu sku_id", "route": "product", "payload": {}}
+{"ten": "runs", "route": "runs", "payload": {}}
+{"ten": "runs limit 1", "route": "runs", "payload": {"limit": 1}}
+{"ten": "run_detail 1", "route": "run_detail", "payload": {"run_id": 1}}
+{"ten": "run_detail 999", "route": "run_detail", "payload": {"run_id": 999}}
+{"ten": "clone_now sau set_source", "route": "clone_now", "payload": {"force": true}, "ghi": true, "truoc": [{"route": "set_source", "payload": {"source_path": "{excel}"}}]}
+{"ten": "clone_now bỏ qua source_path", "route": "clone_now", "payload": {"source_path": "/etc/passwd"}, "ghi": true}
+{"ten": "set_source", "route": "set_source", "payload": {"source_path": "{excel}"}, "ghi": true}
+{"ten": "export theo tick", "route": "export", "payload": {"sku_ids": [5, 1, 9, 9, 99999]}, "ghi": true}
+{"ten": "export từ khoá + cột", "route": "export", "payload": {"query": "MCCB", "filters": {"brand": "Tengen"}, "cols": ["stock_total", "list_price", "brand"]}, "ghi": true}
+{"ten": "export danh sách mã", "route": "export", "payload": {"models": ["TGM1N-25M/2P 25A", "KHONG-CO", "ma sai Ⅻ"], "cols": ["brand"]}, "ghi": true}
+{"ten": "export cột lạ", "route": "export", "payload": {"query": "", "cols": ["khong_co_cot"]}}
+{"ten": "open_export tên xấu", "route": "open_export", "payload": {"file": "../x.xlsx"}}
+{"ten": "ui_settings", "route": "ui_settings", "payload": {}}
+{"ten": "ui_settings_set hợp lệ", "route": "ui_settings_set", "payload": {"values": {"ui.theme": "dark", "ui.drum": {"W": 760}}}, "ghi": true}
+{"ten": "ui_settings_set enum sai", "route": "ui_settings_set", "payload": {"values": {"ui.theme": "blue"}}}
+{"ten": "ui_settings_set ui.window", "route": "ui_settings_set", "payload": {"values": {"ui.window": {"x": 0, "y": 0, "width": 1600, "height": 900, "maximized": false}}}}
+{"ten": "route không có", "route": "khong_co", "payload": {}}
+{"ten": "set_source Host lạ", "route": "set_source", "payload": {"source_path": "/tmp/x"}, "headers": {"Host": "trang-la.example"}}
+{"ten": "set_source Origin lạ", "route": "set_source", "payload": {"source_path": "/tmp/x"}, "headers": {"Origin": "https://trang-la.example"}}
+{"ten": "set_source text/plain", "route": "set_source", "payload": {"source_path": "/tmp/x"}, "headers": {"Content-Type": "text/plain"}}
+{"ten": "set_source qua tailscale serve", "route": "set_source", "payload": {"source_path": "/tmp/x"}, "headers": {"Host": "may-nha.tail1234.ts.net", "Origin": "https://may-nha.tail1234.ts.net", "Tailscale-User-Login": "phong@example.com", "X-Forwarded-For": "100.64.0.2"}}
+{"ten": "meta qua tailscale serve", "route": "meta", "payload": {}, "headers": {"Host": "may-nha.tail1234.ts.net", "Origin": "https://may-nha.tail1234.ts.net", "X-Forwarded-For": "100.64.0.2"}}
+{"ten": "GET /", "get": "/"}
+{"ten": "GET asset thật", "get": "{asset}"}
+{"ten": "GET /khong/co (SPA)", "get": "/khong/co"}
+{"ten": "GET /../app/db.py", "get": "/../app/db.py"}
+{"ten": "GET /assets/khong-co.js", "get": "/assets/khong-co.js"}
+{"ten": "GET Host lạ", "get": "/", "headers": {"Host": "trang-la.example"}}

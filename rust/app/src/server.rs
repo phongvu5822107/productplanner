@@ -143,20 +143,18 @@ pub fn run(h: &ServerHandle) {
 }
 
 /// Dừng nhận request mới, CHỜ request đang dở xong (lần ghi setting cuối lúc cửa sổ đóng
-/// không bị cắt ngang). Kết nối keep-alive rảnh không làm treo.
+/// không bị cắt ngang), rồi đóng DB. Kết nối keep-alive rảnh không làm treo.
 pub fn stop(h: &ServerHandle) {
     let _ = h.tat.send(true);
-    if h.listener.lock().unwrap_or_else(|e| e.into_inner()).take().is_some() {
-        return; // chưa từng chạy
+    let chua_chay = h.listener.lock().unwrap_or_else(|e| e.into_inner()).take().is_some();
+    if !chua_chay && h.dang_chay.load(Ordering::SeqCst) {
+        let (m, cv) = &h.xong;
+        let mut xong = m.lock().unwrap_or_else(|e| e.into_inner());
+        while !*xong {
+            xong = cv.wait(xong).unwrap_or_else(|e| e.into_inner());
+        }
     }
-    if !h.dang_chay.load(Ordering::SeqCst) {
-        return;
-    }
-    let (m, cv) = &h.xong;
-    let mut xong = m.lock().unwrap_or_else(|e| e.into_inner());
-    while !*xong {
-        xong = cv.wait(xong).unwrap_or_else(|e| e.into_inner());
-    }
+    h.app.dong_db();
 }
 
 /// desktop đăng ký hàm đưa cửa sổ lên trước; None = không có cửa sổ (/api/focus no-op).

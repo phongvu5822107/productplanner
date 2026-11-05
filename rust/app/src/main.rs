@@ -126,6 +126,8 @@ fn chay_server(cli: &Cli) -> ExitCode {
         productplanner::server::stop(&h2);
     });
     productplanner::server::run(&h);
+    // = `finally: stop(httpd)`: đóng DB trước khi thoát (luồng Ctrl+C có thể chưa kịp).
+    productplanner::server::stop(&h);
     ExitCode::SUCCESS
 }
 

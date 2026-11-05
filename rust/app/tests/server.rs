@@ -325,6 +325,24 @@ fn test_stop_khong_treo_vi_keep_alive_ranh() {
 
 // --- Thêm cho bản Rust -----------------------------------------------------------------------
 
+/// `stop()` đóng DB như `_CONN.close()` của Python: WAL được gộp vào file chính và xoá, nên
+/// chép riêng `productplanner.db` sau khi thoát vẫn đủ dữ liệu; route gọi sau đó báo lỗi.
+#[test]
+fn stop_dong_db_khong_de_lai_wal() {
+    let (t, h) = dung(false);
+    let wal = t.path().join("data/productplanner.db-wal");
+    assert_eq!(post(h.addr, "ui_settings_set", &json!({"values": {"ui.theme": "dark"}}), &[]).ma, 200);
+    assert!(wal.exists());
+    server::stop(&h);
+    assert!(!wal.exists(), "còn -wal sau stop()");
+    assert!(!t.path().join("data/productplanner.db-shm").exists());
+    let (body, ma) = h.app.goi("meta", &json!({}));
+    assert_eq!((ma, body["error"].as_str()), (500, Some("DB đã đóng: server đã dừng")));
+    server::stop(&h); // gọi lại không sao
+    let conn = rusqlite::Connection::open(t.path().join("data/productplanner.db")).unwrap();
+    assert_eq!(db::get_setting(&conn, "ui.theme").as_deref(), Some("\"dark\""));
+}
+
 #[test]
 fn tim_kiem_trong_luc_clone() {
     let t = tempfile::tempdir().unwrap();

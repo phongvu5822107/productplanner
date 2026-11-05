@@ -23,11 +23,12 @@ use crate::{history, overview, search, stock, ui_settings};
 /// Hook đưa cửa sổ lên trước (desktop); Err = câu lỗi trả cho bên gọi /api/focus.
 pub type FocusHook = Box<dyn Fn() -> Result<(), String> + Send + Sync>;
 
-/// Trạng thái chung của server: một kết nối DB sau một Mutex (= `_LOCK` + `_CONN`).
+/// Trạng thái chung của server: một kết nối DB sau một Mutex (= `_LOCK` + `_CONN`);
+/// `None` sau khi `server::stop` đóng DB (= `_CONN = None`).
 pub struct AppState {
     pub paths: Paths,
     pub he: Arc<dyn HeThong>,
-    pub db: Mutex<Connection>,
+    pub db: Mutex<Option<Connection>>,
     pub focus_hook: Mutex<Option<FocusHook>>,
     /// Cửa sổ đang đóng (lệnh bật Tailscale dở phải dừng) — Task 16.
     pub dang_dong: AtomicBool,
@@ -40,13 +41,25 @@ fn khoa<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 
 impl AppState {
     pub fn moi(paths: Paths, he: Arc<dyn HeThong>, conn: Connection) -> Arc<AppState> {
-        Arc::new(AppState { paths, he, db: Mutex::new(conn), focus_hook: Mutex::new(None),
+        Arc::new(AppState { paths, he, db: Mutex::new(Some(conn)), focus_hook: Mutex::new(None),
                             dang_dong: AtomicBool::new(false), cham: Mutex::new(None) })
     }
 
-    /// `run_locked(fn)`: chạy dưới đúng khoá mà mọi request đang dùng.
+    /// `run_locked(fn)`: chạy dưới đúng khoá mà mọi request đang dùng. Gọi sau khi DB đã
+    /// đóng là lỗi lập trình (Python: AttributeError trên `_CONN = None`) → panic.
     pub fn run_locked<T>(&self, f: impl FnOnce(&Connection) -> T) -> T {
-        f(&khoa(&self.db))
+        let g = khoa(&self.db);
+        f(g.as_ref().expect("DB đã đóng: server đã dừng"))
+    }
+
+    /// Đóng DB (= `_CONN.close(); _CONN = None` trong `server.stop`): checkpoint WAL và xoá
+    /// `-wal`/`-shm`, để file `.db` một mình đã đủ dữ liệu sau khi thoát. Gọi lại thì thôi.
+    pub fn dong_db(&self) {
+        if let Some(c) = khoa(&self.db).take()
+            && let Err((_, e)) = c.close()
+        {
+            eprintln!("Đóng DB lỗi: {e}");
+        }
     }
 
     /// Gọi một route như server làm: LOCAL_ONLY chạy ngoài khoá (không có DB), còn lại
@@ -56,7 +69,10 @@ impl AppState {
             return handle(&mut Ctx { conn: None, app: self }, name, payload);
         }
         let c = khoa(&self.db);
-        handle(&mut Ctx { conn: Some(&c), app: self }, name, payload)
+        let Some(c) = c.as_ref() else {
+            return (json!({"error": "DB đã đóng: server đã dừng"}), 500);
+        };
+        handle(&mut Ctx { conn: Some(c), app: self }, name, payload)
     }
 
     /// Chỉ cho test: route `ten` chờ `d` trước khi chạy (= vá ROUTES bằng hàm chậm).

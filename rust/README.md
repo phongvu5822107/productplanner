@@ -45,6 +45,30 @@ một lần bằng bản Python `python-final` để nâng cấp. Schema do bả
 bản Python (`app/src/sql/schema_v6.sql`, sinh bằng `parity/gen/tao_schema.py`), nên
 bản Python mở lại được DB bản Rust đã ghi.
 
+## So khớp HTTP với bản Python (`parity`)
+
+```
+cd rust
+cargo run -p pp-parity --release -- --nhom p1 --excel parity/fixtures/master_mau.xlsx
+```
+
+Dựng DB gốc bằng clone **Python** trên `--excel` (hoặc chép `--du-lieu <thư mục DB>`),
+chạy bản Python (`parity/py_server.py`, cổng 8761) và bản Rust (`ProductPlanner server`,
+cổng 8762) — mỗi bên một bản sao trong thư mục tạm — rồi gửi cùng các yêu cầu của
+`parity/corpus/<nhóm>.jsonl` và so: mã HTTP, header (trừ `Date`/`Server`), thân (JSON
+sau khi parse; số nguyên ≠ số thực). Ca `"ghi": true` chạy trên bản sao mới, so thêm
+danh sách file trong data, mọi DB (giá trị + kiểu lưu) và file mới trong outputs
+(`.xlsx` so từng ô). Khoá giờ (`started_at`, `updated_at`, … `last_clone_at`) chỉ so
+có/không. Mỗi ca in `OK`/`KHÁC` kèm mã HTTP bên Python; dòng cuối `Tổng: N ca, M khác`,
+thoát 0 khi không khác. Không có `--nhom` = mọi nhóm. `--giu` giữ thư mục làm việc (DB,
+outputs, log hai bên); `--rs <file>` chọn file chạy Rust (qua `cargo run` thì tự build
+`ProductPlanner` cùng profile). DB phụ bản Rust chưa nối (`todo.db`, `bom.db`,
+`dat_hang.db`) chưa so — `DB_CHUA_NOI` trong `parity/src/chay.rs`.
+
+Dòng corpus: `{"ten", "route", "payload", "ghi", "truoc": [{"route", "payload"}],
+"mien": ["/items/*/x"], "headers": {"Host": "…"}}` hoặc ca tĩnh `{"ten", "get": "/…"}`;
+biến `{excel}`, `{asset}` (một file thật trong `web/assets`), `{cong}`.
+
 ## Bảng đối chiếu
 
 `parity/danh_muc_python.json` là danh mục hàm / lớp / test / route của bản Python,
@@ -103,6 +127,24 @@ python -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); r=c.execute('SELE
 Kỳ vọng: `so-db` in `Tổng: 0 khác` (Python và Rust clone cùng file ra cùng dữ liệu, cùng
 nhật ký thay đổi); dòng cuối in `('OK', 0, 0, 0, 0, 0, 0) 0 0` — bản Rust clone lại
 đúng file mà bản Python vừa clone thì không sinh "sửa" giả nào (spec A2).
+
+### P1 — so khớp HTTP trên bản sao dữ liệu thật (Task 13)
+
+Khay bản Python → **Thoát hẳn** (để DB không ghi dở lúc chép), rồi ở gốc repo:
+
+```powershell
+$p = "$env:TEMP\p1"; Remove-Item -Recurse -Force $p -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force "$p\data" | Out-Null
+Copy-Item data\*.db* "$p\data\"
+Copy-Item "..\Product Master Database.xlsx" "$p\m.xlsx"
+cd rust
+cargo run --release -q -p pp-parity -- --nhom p1 --du-lieu "$p\data" --excel "$p\m.xlsx"
+cd ..
+```
+
+Kỳ vọng: dòng cuối `Tổng: 58 ca, 0 khác`. Bộ so khớp chỉ **chép** từ `$p\data` ra thư
+mục tạm riêng của nó (không mở, không ghi `$p\data`) và xoá thư mục tạm đó khi xong.
+Xong thì mở lại bản Python như thường.
 
 ### S3 — cửa sổ + khay trên Windows (Task 5)
 
