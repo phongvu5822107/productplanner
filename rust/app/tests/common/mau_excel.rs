@@ -15,6 +15,12 @@ pub const PERM_NAMES: [&str; 8] = ["TBP", "BUH", "GDKD", "TGD", "% TBP", "% BUH"
 /// Ba cột tồn kho như Excel thật.
 pub const STOCK_HEADERS: [(u32, &str); 3] = [(69, "Miền bắc"), (70, "Miền Nam"), (71, "Tổng")];
 
+/// Cột "Giá NK (VND)" cho test giá trị tồn kho (chỉ số 31 còn trống trong BASIC_HEADERS).
+pub const PRICE_NK_HEADERS: [(u32, &str); 1] = [(31, "Giá NK (VND)")];
+
+/// Cột "Giá vốn (VND)" cho khung P&L (chỉ số 32 còn trống trong BASIC_HEADERS).
+pub const COST_HEADERS: [(u32, &str); 1] = [(32, "Giá vốn (VND) (Giá cost + chi phí bán hàng)")];
+
 /// Tiêu đề dòng 1 của sheet Stockuptodate thật (ERP xuất, cùng file Master).
 pub const STOCK_SHEET_HEADERS: [Option<&str>; 11] = [Some("Sản phẩm"), Some("Storage Warehouse"), Some("Số lượng"),
     Some("Số lượng đã giữ"), Some("Số lượng sẵn bán"), Some("Đơn vị tính"), None, None, None, Some("Model"),

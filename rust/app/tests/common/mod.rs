@@ -1,6 +1,7 @@
 //! Đồ dùng chung cho test tích hợp (`mod common;` trong từng file test).
 #![allow(dead_code)]
 
+pub mod ca;
 pub mod he_thong_gia;
 pub mod mau_excel;
 
