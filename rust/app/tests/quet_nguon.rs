@@ -1,0 +1,190 @@
+//! Bất biến quét mã nguồn của bản Rust (KT3, KT4, XU3).
+//!
+//! - Route ↔ `frontend/src/services/api.ts` (= TestApiClient.test_client_va_backend_khop_
+//!   danh_sach_endpoint của tests/test_giao_dien.py, đọc `api::routes()`).
+//! - TestBaoVeFileGoc của tests/test_api.py viết lại theo API đọc/ghi Excel của bản Rust:
+//!   đọc là `excel::Workbook::mo` (chỉ mở file để đọc), ghi là `excel::ghi` (`SachMoi`,
+//!   `ghi_zip`, `.luu(…)`) — file .xlsx của người dùng không bao giờ bị ghi.
+//! - Crate khay / cửa sổ chỉ dùng ở module desktop của nó (thay "pystray/PIL chỉ import
+//!   trong tray.py").
+//!
+//! Như bản Python: quét đúng các file nguồn, chữ của bài kiểm có thể phải sửa khi mã đổi
+//! cách viết — đó là chủ ý (đổi cách ghi file thì phải nhìn lại bất biến).
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+
+use regex::Regex;
+
+fn app_src() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("src")
+}
+
+fn doc(p: &Path) -> String {
+    std::fs::read_to_string(p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+}
+
+fn re(p: &str) -> Regex {
+    Regex::new(p).unwrap_or_else(|e| panic!("regex {p}: {e}"))
+}
+
+/// Mọi file .rs trong app/src (đệ quy), dạng (đường dẫn tương đối "/", nội dung).
+fn moi_rs() -> Vec<(String, String)> {
+    fn di(goc: &Path, d: &Path, ra: &mut Vec<(String, String)>) {
+        for e in std::fs::read_dir(d).unwrap().flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                di(goc, &p, ra);
+            } else if p.extension().is_some_and(|x| x == "rs") {
+                let r = p.strip_prefix(goc).unwrap().to_string_lossy().replace('\\', "/");
+                ra.push((r, doc(&p)));
+            }
+        }
+    }
+    let mut ra = Vec::new();
+    di(&app_src(), &app_src(), &mut ra);
+    ra.sort();
+    assert!(ra.len() > 10, "không thấy mã nguồn trong {}", app_src().display());
+    ra
+}
+
+/// File dùng tới mẫu `r` (bỏ dòng chú thích `//`).
+fn file_dung(r: &Regex) -> BTreeSet<String> {
+    moi_rs().into_iter()
+        .filter(|(_, s)| s.lines().any(|l| !l.trim_start().starts_with("//") && r.is_match(l)))
+        .map(|(p, _)| p).collect()
+}
+
+// --- KT3 ------------------------------------------------------------------------------------
+
+/// Mọi route của `api::routes()` có hàm gọi trong api.ts, và api.ts không gọi route lạ.
+#[test]
+fn moi_route_co_ham_goi_trong_api_ts() {
+    let routes: BTreeSet<String> = productplanner::api::routes().iter().map(|(t, _)| t.to_string()).collect();
+    let api_ts = doc(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../frontend/src/services/api.ts"));
+    let called: BTreeSet<String> = re(r#"post<[^>]*>\(\s*['"](\w+)['"]"#).captures_iter(&api_ts).map(|c| c[1].to_string()).collect();
+    let chua: Vec<&String> = routes.difference(&called).collect();
+    assert!(chua.is_empty(), "client chưa dùng endpoint: {chua:?}");
+    let la: Vec<&String> = called.difference(&routes).collect();
+    assert!(la.is_empty(), "client gọi endpoint không tồn tại: {la:?}");
+}
+
+// --- XU3: file .xlsx của người dùng không bao giờ bị ghi ------------------------------------
+
+/// Module được phép GHI workbook — chỉ ra file mới trong outputs/ (bài dưới chốt điều kiện):
+/// export, pl (Task 19), bom/xuat (Task 26), dat_hang/xuat; dat_hang/lam_sach (Task 18, =
+/// script làm sạch mẫu, chỉ ghi vào thư mục mẫu); excel/ghi là chính bộ ghi.
+const DUOC_GHI: [&str; 6] = ["export.rs", "pl.rs", "bom/xuat.rs", "dat_hang/xuat.rs", "dat_hang/lam_sach.rs", "excel/ghi.rs"];
+
+/// Module ghi workbook vào outputs/ (không gồm bộ ghi và script làm sạch mẫu).
+const GHI_RA_OUTPUTS: [&str; 4] = ["export.rs", "pl.rs", "bom/xuat.rs", "dat_hang/xuat.rs"];
+
+fn mau_ghi() -> Regex {
+    re(r"\bSachMoi\b|\bghi_zip\b|\bexcel::ghi\b|\bghi::|\bZipWriter\b|\.luu\(")
+}
+
+/// = test_khong_co_lenh_ghi_workbook.
+#[test]
+fn chi_module_duoc_phep_ghi_workbook() {
+    let ghi = file_dung(&mau_ghi());
+    let la: Vec<&String> = ghi.iter().filter(|p| !DUOC_GHI.contains(&p.as_str())).collect();
+    assert!(la.is_empty(), "module ghi workbook ngoài danh sách: {la:?}");
+    // Không xanh giả: bộ ghi và hai module đang ghi phải được bắt.
+    for p in ["export.rs", "dat_hang/xuat.rs", "excel/ghi.rs"] {
+        assert!(ghi.contains(p), "không bắt được {p}: {ghi:?}");
+    }
+}
+
+/// = test_chi_mot_module_doc_excel: ở tầng module chính (như app/*.py + scripts/*.py), chỉ
+/// clone mở file Excel của người dùng; main.rs có thêm lệnh ẩn `doc-excel` (phát triển,
+/// chỉ đọc) và chỉ chuyển lệnh `lam-sach-mau` cho dat_hang.
+#[test]
+fn chi_clone_doc_excel() {
+    let r = re(r"\bWorkbook::mo\b|\bexcel::Workbook\b|\bexcel::doc\b");
+    let doc_excel: BTreeSet<String> = file_dung(&r).into_iter().filter(|p| !p.contains('/')).collect();
+    assert_eq!(doc_excel, BTreeSet::from(["clone.rs".to_string(), "main.rs".to_string()]));
+}
+
+/// = test_moi_lan_mo_deu_read_only: bộ đọc (excel/ trừ ghi.rs) chỉ mở file để đọc; clone
+/// chỉ ghi vào bản chép trong thư mục tạm của nó (file Master bị Excel khoá).
+#[test]
+fn bo_doc_excel_khong_mo_file_de_ghi() {
+    let ghi_file = re(r"File::create|OpenOptions|fs::write|\bZipWriter\b|\.luu\(|\bghi_zip\b|fs::rename|fs::remove_file");
+    for (p, s) in moi_rs() {
+        if p.starts_with("excel/") && p != "excel/ghi.rs" {
+            assert!(!ghi_file.is_match(&s), "{p}: bộ đọc mở file để ghi");
+        }
+    }
+    let clone = doc(&app_src().join("clone.rs"));
+    assert!(!ghi_file.is_match(&clone), "clone.rs ghi file");
+    let chep: Vec<&str> = clone.lines().filter(|l| l.contains("fs::copy(")).collect();
+    assert_eq!(chep.len(), 1, "{chep:?}");
+    assert!(chep[0].contains("std::fs::copy(path, &ban)"), "{}", chep[0]);
+    assert!(clone.contains("let tam = thu_muc_tam()"));
+    assert!(clone.contains("let ban = tam.join("));
+}
+
+/// Script làm sạch mẫu (dat_hang/lam_sach.rs) có danh sách riêng — Task 18 (= test_lam_sach_
+/// mau_chi_ghi_vao_mau_dir). Module ghi ra outputs không biết file nguồn ở đâu.
+/// = test_module_ghi_workbook_khong_biet_duong_dan_nguon.
+#[test]
+fn module_ghi_workbook_khong_biet_duong_dan_nguon() {
+    let mut da_kiem = 0;
+    for ten in GHI_RA_OUTPUTS {
+        let p = app_src().join(ten);
+        if !p.is_file() {
+            continue; // module của task sau
+        }
+        let s = doc(&p);
+        assert!(!s.contains("source_path"), "{ten}");
+        assert!(!s.contains("get_setting"), "{ten}");
+        da_kiem += 1;
+    }
+    assert!(da_kiem >= 2, "export.rs và dat_hang/xuat.rs phải có");
+}
+
+/// = test_module_ghi_workbook_chi_ghi_trong_outputs: mọi lệnh ghi dựng đường dẫn từ thư mục
+/// outputs (`paths.out`; dat_hang/bom nhận `out_dir` = `paths.out` từ api).
+#[test]
+fn module_ghi_workbook_chi_ghi_trong_outputs() {
+    let lenh_ghi = re(r"\.luu\(|\bghi_zip\(|File::create|OpenOptions|fs::write");
+    let export = doc(&app_src().join("export.rs"));
+    assert!(export.contains("let duong_dan = paths.out.join(&ten);"));
+    assert!(export.contains("ten_trong(&paths.out,"));
+    for l in export.lines().filter(|l| lenh_ghi.is_match(l)) {
+        assert!(l.contains("duong_dan") || l.contains("open(out_dir.join(&ten))"),
+                "export.rs: lệnh ghi không dựng từ outputs: {l}");
+    }
+    let pl = app_src().join("pl.rs");
+    if pl.is_file() {
+        let s = doc(&pl);
+        let luu: Vec<&str> = s.lines().filter(|l| lenh_ghi.is_match(l)).collect();
+        assert_eq!(luu.len(), 1, "pl.rs: {luu:?}");
+        assert!(luu[0].contains("paths.out.join(&ten)"), "pl.rs: {}", luu[0]);
+    }
+    for ten in ["dat_hang/xuat.rs", "bom/xuat.rs"] {
+        let p = app_src().join(ten);
+        if !p.is_file() {
+            continue;
+        }
+        for l in doc(&p).lines().filter(|l| lenh_ghi.is_match(l)) {
+            assert!(l.contains("out_dir.join(&ten)"), "{ten}: lệnh ghi không vào outputs: {l}");
+        }
+    }
+}
+
+// --- KT4: crate khay / cửa sổ chỉ ở module desktop của nó -----------------------------------
+
+/// = test_chi_tray_import_pystray_va_pil.
+#[test]
+fn crate_khay_chi_trong_tray_rs() {
+    let dung = file_dung(&re(r"\b(tray_icon|muda)::|\buse (tray_icon|muda)\b"));
+    let la: Vec<&String> = dung.iter().filter(|p| p.as_str() != "desktop/tray.rs").collect();
+    assert!(la.is_empty(), "crate khay ngoài desktop/tray.rs: {la:?}");
+}
+
+#[test]
+fn crate_cua_so_chi_trong_win_rs() {
+    let dung = file_dung(&re(r"\b(tao|wry)::|\buse (tao|wry)\b"));
+    let la: Vec<&String> = dung.iter().filter(|p| p.as_str() != "desktop/win.rs").collect();
+    assert!(la.is_empty(), "crate cửa sổ ngoài desktop/win.rs: {la:?}");
+}
