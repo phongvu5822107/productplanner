@@ -102,6 +102,33 @@ fn doc_excel(file: &std::path::Path, out: &std::path::Path, chi_gia_tri: bool) -
     std::fs::write(out, chu + "\n").map_err(|e| format!("{}: {e}", out.display()))
 }
 
+/// `server` (= `python -m app.server`, cho `npm run dev`): chạy không cửa sổ, Ctrl+C để dừng.
+fn chay_server(cli: &Cli) -> ExitCode {
+    let p = match mo_paths(cli) {
+        Ok(p) => p,
+        Err(ma) => return ma,
+    };
+    let port = cli.port.unwrap_or(productplanner::server::PORT);
+    let h = match productplanner::server::build(port, p, std::sync::Arc::new(productplanner::he_thong::HeThongThat),
+                                                cli.data.is_none()) {
+        Ok(h) => std::sync::Arc::new(h),
+        Err(e) => {
+            eprintln!("{e}");
+            return ExitCode::from(1);
+        }
+    };
+    println!("Product Planner API đang chạy tại http://127.0.0.1:{port}/   (Ctrl+C để dừng)");
+    let h2 = h.clone();
+    std::thread::spawn(move || {
+        if let Ok(rt) = tokio::runtime::Builder::new_current_thread().enable_all().build() {
+            let _ = rt.block_on(tokio::signal::ctrl_c());
+        }
+        productplanner::server::stop(&h2);
+    });
+    productplanner::server::run(&h);
+    ExitCode::SUCCESS
+}
+
 /// Lệnh chưa port xong: báo rõ thay vì làm sai.
 fn chua_lam(ten: &str) -> ExitCode {
     eprintln!("chưa làm: {ten}");
@@ -128,8 +155,8 @@ fn main() -> ExitCode {
         }
     }
     match cli.lenh {
-        None => chua_lam(if cfg!(windows) { "desktop" } else { "server" }),
-        Some(Lenh::Server) => chua_lam("server"),
+        None if cfg!(windows) => chua_lam("desktop"),
+        None | Some(Lenh::Server) => chay_server(&cli),
         Some(Lenh::Clone { force, ref nguon }) => match mo_paths(&cli) {
             Ok(p) => {
                 let ma = productplanner::clone_daily::chay_theo_lich(&p, &productplanner::he_thong::HeThongThat,

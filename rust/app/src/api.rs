@@ -1,0 +1,414 @@
+//! Định tuyến JSON — port `app/api.py`. Mọi endpoint nhận POST, trả dict.
+//!
+//! Payload đi nguyên giá trị JSON vào route như Python (`p.get(k)`, `p[k]`), nên kiểu lạ
+//! cho đúng ngoại lệ Python: `{"error": ...}` → 400; KeyError → 400 "Thiếu tham số 'k'";
+//! ngoại lệ khác → 500 "<Lớp>: <câu>". Route của task sau tạm trả NotImplementedError.
+use std::panic::AssertUnwindSafe;
+use std::sync::atomic::AtomicBool;
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::Duration;
+
+use rusqlite::Connection;
+use serde_json::{Map, Value, json};
+
+use crate::clone::{self, CloneOpts};
+use crate::columns as c;
+use crate::db;
+use crate::export::{self, XuatYeuCau};
+use crate::he_thong::HeThong;
+use crate::paths::Paths;
+use crate::py::{self, PyLoi};
+use crate::{history, overview, search, stock, ui_settings};
+
+/// Hook đưa cửa sổ lên trước (desktop); Err = câu lỗi trả cho bên gọi /api/focus.
+pub type FocusHook = Box<dyn Fn() -> Result<(), String> + Send + Sync>;
+
+/// Trạng thái chung của server: một kết nối DB sau một Mutex (= `_LOCK` + `_CONN`).
+pub struct AppState {
+    pub paths: Paths,
+    pub he: Arc<dyn HeThong>,
+    pub db: Mutex<Connection>,
+    pub focus_hook: Mutex<Option<FocusHook>>,
+    /// Cửa sổ đang đóng (lệnh bật Tailscale dở phải dừng) — Task 16.
+    pub dang_dong: AtomicBool,
+    cham: Mutex<Option<(String, Duration)>>,
+}
+
+fn khoa<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+impl AppState {
+    pub fn moi(paths: Paths, he: Arc<dyn HeThong>, conn: Connection) -> Arc<AppState> {
+        Arc::new(AppState { paths, he, db: Mutex::new(conn), focus_hook: Mutex::new(None),
+                            dang_dong: AtomicBool::new(false), cham: Mutex::new(None) })
+    }
+
+    /// `run_locked(fn)`: chạy dưới đúng khoá mà mọi request đang dùng.
+    pub fn run_locked<T>(&self, f: impl FnOnce(&Connection) -> T) -> T {
+        f(&khoa(&self.db))
+    }
+
+    /// Gọi một route như server làm: LOCAL_ONLY chạy ngoài khoá (không có DB), còn lại
+    /// dưới khoá DB.
+    pub fn goi(&self, name: &str, payload: &Value) -> (Value, u16) {
+        if LOCAL_ONLY.contains(&name) {
+            return handle(&mut Ctx { conn: None, app: self }, name, payload);
+        }
+        let c = khoa(&self.db);
+        handle(&mut Ctx { conn: Some(&c), app: self }, name, payload)
+    }
+
+    /// Chỉ cho test: route `ten` chờ `d` trước khi chạy (= vá ROUTES bằng hàm chậm).
+    #[doc(hidden)]
+    pub fn dat_cham(&self, ten: &str, d: Duration) {
+        *khoa(&self.cham) = Some((ten.to_string(), d));
+    }
+}
+
+pub struct Ctx<'a> {
+    /// None cho route LOCAL_ONLY (Python truyền conn=None).
+    pub conn: Option<&'a Connection>,
+    pub app: &'a AppState,
+}
+
+impl Ctx<'_> {
+    fn conn(&self) -> Result<&Connection, Fail> {
+        self.conn.ok_or_else(|| Fail::Loi(PyLoi::new("AttributeError", "'NoneType' object has no attribute 'execute'")))
+    }
+}
+
+/// Kết quả lỗi của một route.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Fail {
+    /// KeyError(k) → 400 "Thiếu tham số <repr(k)>".
+    ThieuThamSo(String),
+    /// Ngoại lệ khác → 500 "<Lớp>: <câu>".
+    Loi(PyLoi),
+}
+
+impl From<PyLoi> for Fail {
+    fn from(e: PyLoi) -> Self {
+        Fail::Loi(e)
+    }
+}
+
+/// Câu "<Lớp>: <câu>" của các module trả `Result<_, String>`.
+impl From<String> for Fail {
+    fn from(e: String) -> Self {
+        Fail::Loi(PyLoi::tu_chuoi(&e))
+    }
+}
+
+pub type Route = fn(&mut Ctx, &Value) -> Result<Value, Fail>;
+
+/// `p.get(k)` (vắng → None); p không phải dict → AttributeError.
+pub fn p_get(p: &Value, k: &str) -> Result<Value, Fail> {
+    p_get_or(p, k, Value::Null)
+}
+
+/// `p.get(k, mac_dinh)`.
+pub fn p_get_or(p: &Value, k: &str, mac_dinh: Value) -> Result<Value, Fail> {
+    match p {
+        Value::Object(o) => Ok(o.get(k).cloned().unwrap_or(mac_dinh)),
+        khac => Err(PyLoi::new("AttributeError", format!("'{}' object has no attribute 'get'", py::ten_kieu(khac))).into()),
+    }
+}
+
+/// `p[k]`: vắng → KeyError (400 "Thiếu tham số 'k'").
+pub fn p_req(p: &Value, k: &str) -> Result<Value, Fail> {
+    match p {
+        Value::Object(o) => o.get(k).cloned().ok_or_else(|| Fail::ThieuThamSo(py::repr_str(k))),
+        Value::Array(_) => Err(PyLoi::new("TypeError", "list indices must be integers or slices, not str").into()),
+        Value::String(_) => Err(PyLoi::new("TypeError", "string indices must be integers, not 'str'").into()),
+        khac => Err(PyLoi::new("TypeError", format!("'{}' object is not subscriptable", py::ten_kieu(khac))).into()),
+    }
+}
+
+fn chua_lam(_: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    Err(PyLoi::new("NotImplementedError", "chưa làm").into())
+}
+
+fn obj(m: Map<String, Value>) -> Value {
+    Value::Object(m)
+}
+
+fn mang(v: Vec<Map<String, Value>>) -> Value {
+    Value::Array(v.into_iter().map(Value::Object).collect())
+}
+
+fn meta(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    let conn = ctx.conn()?;
+    let columns: Vec<Value> = c::CORE.iter().map(|col| json!({"key": col.key, "label": col.label,
+        "full_label": c::FULL_LABELS[col.key], "kind": col.kind.ten()})).collect();
+    let groups: Vec<Value> = c::GROUPS.iter().map(|(t, ks)| json!({"title": t, "keys": ks})).collect();
+    Ok(json!({
+        "columns": columns,
+        "groups": groups,
+        "numeric_kinds": ["int", "num"],
+        "source_path": db::get_setting(conn, "source_path").unwrap_or_default(),
+        "fts": db::has_fts5(conn),
+    }))
+}
+
+fn status(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    Ok(obj(history::stats(ctx.conn()?)?))
+}
+
+/// `(query or "").strip()` của Python: không phải chuỗi → AttributeError.
+fn chuoi_strip(v: &Value) -> Result<String, Fail> {
+    match py::hoac(v, &json!("")) {
+        Value::String(s) => Ok(py::strip(s).to_string()),
+        khac => Err(PyLoi::new("AttributeError", format!("'{}' object has no attribute 'strip'", py::ten_kieu(khac))).into()),
+    }
+}
+
+/// `filters or {}` dùng `.get`: không phải dict → AttributeError.
+fn dict_loc(v: &Value) -> Result<Map<String, Value>, Fail> {
+    match py::hoac(v, &json!({})) {
+        Value::Object(o) => Ok(o.clone()),
+        khac => Err(PyLoi::new("AttributeError", format!("'{}' object has no attribute 'get'", py::ten_kieu(khac))).into()),
+    }
+}
+
+fn do_search(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = ctx.conn()?;
+    let query = p_get_or(p, "query", json!(""))?;
+    let filters = p_get(p, "filters")?;
+    let limit = p_get_or(p, "limit", json!(100))?;
+    let offset = p_get_or(p, "offset", json!(0))?;
+    let order = p_get_or(p, "order", json!("model"))?;
+    let direction = p_get_or(p, "direction", json!("asc"))?;
+    // Thứ tự lỗi như search.search: int(limit) → _filters(filters) → query.strip().
+    let limit = py::int_json(&limit)?;
+    let f = dict_loc(&filters)?;
+    search::filters(&f)?;
+    let q = chuoi_strip(&query)?;
+    Ok(obj(search::search(conn, &q, &f, limit, &offset, &order, &direction)?))
+}
+
+fn do_lookup_many(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = ctx.conn()?;
+    let models = p_get(p, "models")?;
+    Ok(obj(search::lookup_many(conn, &py::lap(py::hoac(&models, &json!([])))?)?))
+}
+
+fn do_facets(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    Ok(obj(search::facets(ctx.conn()?)?))
+}
+
+fn do_overview(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    let mut kq = overview::build(ctx.conn()?)?;
+    // Khung Việc (todo.db) nối ở Task 15; chưa nối → None như todo.available() = False.
+    kq.insert("todo".into(), Value::Null);
+    Ok(obj(kq))
+}
+
+fn do_missing_price(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = ctx.conn()?;
+    let limit = py::int_json(&p_get_or(p, "limit", json!(40))?)?;
+    let offset = py::int_json(&p_get_or(p, "offset", json!(0))?)?;
+    Ok(obj(overview::missing_price_items(conn, limit, offset)?))
+}
+
+fn do_duplicates(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    Ok(obj(overview::duplicates(ctx.conn()?)?))
+}
+
+fn do_stock(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = ctx.conn()?;
+    let q = p_get(p, "q")?;
+    let order = p_get_or(p, "order", json!("total"))?;
+    let direction = p_get_or(p, "direction", json!("desc"))?;
+    let limit = p_get_or(p, "limit", json!(40))?;
+    let offset = p_get_or(p, "offset", json!(0))?;
+    let filters = p_get(p, "filters")?;
+    // Thứ tự lỗi như stock.list_stock: order → int(limit) → int(offset) → filters → q.
+    if let Value::Array(_) | Value::Object(_) = order {
+        return Err(PyLoi::new("TypeError", format!("unhashable type: '{}'", py::ten_kieu(&order))).into());
+    }
+    let limit = py::int_json(&limit)?;
+    let offset = py::int_json(&offset)?;
+    let f = dict_loc(&filters)?;
+    search::filters(&f)?;
+    let q = chuoi_strip(&q)?;
+    Ok(obj(stock::list_stock(conn, &q, &order, &direction, limit, offset, &f)?))
+}
+
+fn product(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = ctx.conn()?;
+    let sku_id = p_req(p, "sku_id")?;
+    let Some(item) = search::get(conn, &sku_id)? else { return Ok(json!({"error": "Không tìm thấy SKU"})) };
+    Ok(json!({
+        "product": item,
+        "history": mang(history::sku_history(conn, &sku_id, 200)?),
+        "stock_history": mang(stock::sku_stock_history(conn, &sku_id, 200)?),
+    }))
+}
+
+fn runs(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = ctx.conn()?;
+    let limit = p_get(p, "limit")?;
+    let offset = p_get_or(p, "offset", json!(0))?;
+    Ok(json!({"items": mang(history::runs(conn, &limit, &offset)?)}))
+}
+
+fn run_detail(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = ctx.conn()?;
+    let run_id = p_req(p, "run_id")?;
+    Ok(history::run_detail(conn, &run_id)?.map(obj).unwrap_or_else(|| json!({"error": "Không tìm thấy lần chạy"})))
+}
+
+/// Luôn clone từ đường dẫn đã lưu — KHÔNG nhận đường dẫn trong payload (route mở cho
+/// điện thoại; đường dẫn tuỳ ý biến nó thành công cụ dò file trên máy).
+fn clone_now(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = ctx.conn()?;
+    let force = search::la_truthy(&p_get(p, "force")?);
+    let r = clone::run(conn, ctx.app.he.as_ref(), &CloneOpts { source_path: None, trigger: "manual".into(), force,
+                                                                hong_update: None })
+        .map_err(|e| Fail::Loi(PyLoi::tu_chuoi(&e.0)))?;
+    Ok(json!({"run": r}))
+}
+
+fn set_source(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = ctx.conn()?;
+    let v = p_get_or(p, "source_path", json!(""))?;
+    let s = (!v.is_null()).then(|| py::str_json(&v));
+    db::set_setting(conn, "source_path", s.as_deref()).map_err(|e| Fail::from(db::loi_sqlite(e)))?;
+    Ok(json!({"source_path": db::get_setting(conn, "source_path")}))
+}
+
+/// ValueError (người dùng gửi sai: cột lạ, mã không phải số…) → {"error"} 400.
+fn bat_value(r: Result<Value, PyLoi>) -> Result<Value, Fail> {
+    match r {
+        Err(e) if e.kieu == "ValueError" => Ok(json!({"error": e.cau})),
+        r => Ok(r?),
+    }
+}
+
+fn do_export(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = ctx.conn()?;
+    let req = XuatYeuCau {
+        sku_ids: p_get(p, "sku_ids")?, query: p_get(p, "query")?, filters: p_get(p, "filters")?,
+        order: p_get(p, "order")?, direction: p_get(p, "direction")?, models: p_get(p, "models")?,
+        cols: p_get(p, "cols")?, hong_ghi: None,
+    };
+    bat_value(export::build(conn, &ctx.app.paths, ctx.app.he.as_ref(), &req).map(obj))
+}
+
+fn do_open_export(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let file = p_get(p, "file")?;
+    bat_value(export::open_in_explorer(&ctx.app.paths, ctx.app.he.as_ref(), &file).map(|_| json!({"ok": true})))
+}
+
+fn do_ui_settings(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    Ok(json!({"values": ui_settings::read_all(ctx.conn()?)?}))
+}
+
+/// Một khoá sai là cả lần gọi bị từ chối, không ghi gì (ValueError → 400).
+fn do_ui_settings_set(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = ctx.conn()?;
+    let values = p_get(p, "values")?;
+    bat_value(ui_settings::apply(conn, &values, false).map(|v| json!({"values": v})))
+}
+
+/// Đủ 53 route, đúng thứ tự `api.ROUTES`.
+static ROUTES: [(&str, Route); 53] = [
+    ("meta", meta),
+    ("status", status),
+    ("search", do_search),
+    ("lookup_many", do_lookup_many),
+    ("facets", do_facets),
+    ("overview", do_overview),
+    ("missing_price", do_missing_price),
+    ("duplicates", do_duplicates),
+    ("stock", do_stock),
+    ("product", product),
+    ("runs", runs),
+    ("run_detail", run_detail),
+    ("clone_now", clone_now),
+    ("set_source", set_source),
+    ("export", do_export),
+    ("open_export", do_open_export),
+    ("ui_settings", do_ui_settings),
+    ("ui_settings_set", do_ui_settings_set),
+    ("tailscale_status", chua_lam),
+    ("tailscale_on", chua_lam),
+    ("tailscale_off", chua_lam),
+    ("todo_list", chua_lam),
+    ("todo_get", chua_lam),
+    ("todo_save", chua_lam),
+    ("todo_delete", chua_lam),
+    ("todo_log_add", chua_lam),
+    ("todo_log_edit", chua_lam),
+    ("todo_log_delete", chua_lam),
+    ("todo_for_sku", chua_lam),
+    ("todo_summary", chua_lam),
+    ("bom_check", chua_lam),
+    ("bom_claude_login", chua_lam),
+    ("bom_start", chua_lam),
+    ("bom_status", chua_lam),
+    ("bom_cancel", chua_lam),
+    ("bom_lessons", chua_lam),
+    ("bom_lesson_decide", chua_lam),
+    ("bom_lesson_toggle", chua_lam),
+    ("bom_history", chua_lam),
+    ("bom_open", chua_lam),
+    ("bom_history_delete", chua_lam),
+    ("bom_lesson_delete", chua_lam),
+    ("bom_lesson_add", chua_lam),
+    ("bom_learn", chua_lam),
+    ("bom_codes", chua_lam),
+    ("dat_hang_review", chua_lam),
+    ("dat_hang_xuat", chua_lam),
+    ("dat_hang_lich_su", chua_lam),
+    ("dat_hang_mo", chua_lam),
+    ("dat_hang_xoa_lan", chua_lam),
+    ("pl_tinh", chua_lam),
+    ("pl_xuat", chua_lam),
+    ("pl_mo", chua_lam),
+];
+
+pub fn routes() -> &'static [(&'static str, Route)] {
+    &ROUTES
+}
+
+/// Route chỉ-máy-tính KHÔNG đụng DB: server chặn khi request đi qua `tailscale serve`
+/// (403) và chạy ngoài khoá.
+pub const LOCAL_ONLY: &[&str] = &["tailscale_status", "tailscale_on", "tailscale_off", "bom_check", "bom_claude_login",
+                                  "open_export"];
+
+/// Route chỉ-máy-tính CÓ đụng DB: chặn như LOCAL_ONLY rồi chạy dưới khoá.
+pub const LOCAL_DB: &[&str] = &["set_source", "export",
+    "bom_start", "bom_status", "bom_cancel", "bom_lessons", "bom_lesson_decide", "bom_lesson_toggle", "bom_history",
+    "bom_open", "bom_history_delete", "bom_lesson_delete", "bom_lesson_add", "bom_learn", "bom_codes",
+    "dat_hang_review", "dat_hang_xuat", "dat_hang_lich_su", "dat_hang_mo", "dat_hang_xoa_lan",
+    "pl_tinh", "pl_xuat", "pl_mo"];
+
+/// `api.handle`: (kết quả, mã HTTP).
+pub fn handle(ctx: &mut Ctx, name: &str, payload: &Value) -> (Value, u16) {
+    let Some((_, f)) = ROUTES.iter().find(|(t, _)| *t == name) else {
+        return (json!({"error": format!("Không có endpoint '{name}'")}), 404);
+    };
+    if let Some((ten, d)) = khoa(&ctx.app.cham).clone() {
+        if ten == name {
+            std::thread::sleep(d);
+        }
+    }
+    let p = py::hoac(payload, &json!({})).clone();
+    let kq = std::panic::catch_unwind(AssertUnwindSafe(|| f(ctx, &p)));
+    match kq {
+        Ok(Ok(v)) => {
+            // {"error": ...} khác rỗng là lỗi do người dùng gửi sai → 400.
+            let loi = v.as_object().and_then(|o| o.get("error")).is_some_and(search::la_truthy);
+            (v, if loi { 400 } else { 200 })
+        }
+        Ok(Err(Fail::ThieuThamSo(k))) => (json!({"error": format!("Thiếu tham số {k}")}), 400),
+        Ok(Err(Fail::Loi(e))) => (json!({"error": e.to_string()}), 500),
+        Err(p) => {
+            let cau = p.downcast_ref::<String>().cloned()
+                .or_else(|| p.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_default();
+            (json!({"error": format!("Exception: {cau}")}), 500)
+        }
+    }
+}

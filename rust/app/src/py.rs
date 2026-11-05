@@ -616,11 +616,18 @@ pub fn repr_json(v: &Value) -> String {
 /// `json.dumps(v, ensure_ascii=False)` (dấu phân cách mặc định ", " và ": ").
 pub fn json_dumps(v: &Value) -> String {
     let mut ra = String::new();
-    json_ghi(&mut ra, v);
+    json_ghi(&mut ra, v, false);
     ra
 }
 
-fn json_ghi(ra: &mut String, v: &Value) {
+/// `json.dumps(v, ensure_ascii=False, sort_keys=True)` — sắp khoá ở mọi tầng dict.
+pub fn json_dumps_sorted(v: &Value) -> String {
+    let mut ra = String::new();
+    json_ghi(&mut ra, v, true);
+    ra
+}
+
+fn json_ghi(ra: &mut String, v: &Value, sap: bool) {
     match v {
         Value::Null => ra.push_str("null"),
         Value::Bool(b) => ra.push_str(if *b { "true" } else { "false" }),
@@ -632,19 +639,23 @@ fn json_ghi(ra: &mut String, v: &Value) {
                 if i > 0 {
                     ra.push_str(", ");
                 }
-                json_ghi(ra, x);
+                json_ghi(ra, x, sap);
             }
             ra.push(']');
         }
         Value::Object(o) => {
             ra.push('{');
-            for (i, (k, x)) in o.iter().enumerate() {
+            let mut cap: Vec<(&String, &Value)> = o.iter().collect();
+            if sap {
+                cap.sort_by(|a, b| a.0.cmp(b.0));
+            }
+            for (i, (k, x)) in cap.into_iter().enumerate() {
                 if i > 0 {
                     ra.push_str(", ");
                 }
                 json_chuoi(ra, k);
                 ra.push_str(": ");
-                json_ghi(ra, x);
+                json_ghi(ra, x, sap);
             }
             ra.push('}');
         }

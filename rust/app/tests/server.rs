@@ -1,0 +1,364 @@
+//! `server` — port tests/test_server.py (TestServer, TestChiTraLoiChinhApp, TestVongDoi;
+//! TestTailscaleChiTaiMay → Task 16, TestBuildAttachTodo + ca route todo_* → Task 15)
+//! + `tim_kiem_trong_luc_clone`.
+mod common;
+
+use std::sync::Arc;
+use std::thread;
+use std::time::{Duration, Instant};
+
+use common::http::{get, goi, post};
+use common::mau_excel::{Wb, make_workbook, sku, so};
+use productplanner::clone::{self, CloneOpts};
+use productplanner::he_thong::HeThongThat;
+use productplanner::paths::Paths;
+use productplanner::server::{self, APP_SIGNATURE, ServerHandle};
+use productplanner::{db, ui_settings};
+use serde_json::{Value, json};
+
+/// Server trên gốc tạm có web/ thật của repo (để phục vụ index.html + assets).
+fn dung(clone_mau: bool) -> (tempfile::TempDir, Arc<ServerHandle>) {
+    let t = tempfile::tempdir().unwrap();
+    let goc = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut paths = Paths::tai(t.path(), Some(t.path().join("data")), Some(t.path().join("outputs")));
+    paths.web = goc.join("web");
+    let h = Arc::new(server::build(0, paths, Arc::new(HeThongThat), false).unwrap());
+    let h2 = h.clone();
+    thread::spawn(move || server::run(&h2));
+    if clone_mau {
+        let x = t.path().join("master.xlsx");
+        make_workbook(&x, &[sku("ABC-100", &[("Giá List", so(1000.0))]), sku("XYZ-200", &[])], &Wb::default());
+        h.app.run_locked(|c| {
+            clone::run(c, &HeThongThat, &CloneOpts { source_path: Some(x), trigger: "test".into(), ..Default::default() })
+                .unwrap()
+        });
+    }
+    (t, h)
+}
+
+// --- TestServer ---------------------------------------------------------------------------
+
+#[test]
+fn test_api_chay_duoc_tu_luong_khac() {
+    let (_t, h) = dung(true);
+    let r = post(h.addr, "meta", &json!({}), &[]);
+    assert_eq!(r.ma, 200);
+    assert!(r.json()["columns"].as_array().unwrap().len() > 40);
+    assert_eq!(r.header("Content-Type"), Some("application/json; charset=utf-8"));
+    assert_eq!(r.header("Cache-Control"), Some("no-store"));
+    server::stop(&h);
+}
+
+#[test]
+fn test_nhieu_request_song_song() {
+    let (_t, h) = dung(true);
+    let addr = h.addr;
+    let luong: Vec<_> = (0..12).map(|_| thread::spawn(move || post(addr, "search", &json!({"query": "ABC"}), &[]).ma)).collect();
+    for l in luong {
+        assert_eq!(l.join().unwrap(), 200);
+    }
+    server::stop(&h);
+}
+
+#[test]
+fn test_phuc_vu_file_tinh() {
+    let (_t, h) = dung(false);
+    let r = get(h.addr, "/", &[]);
+    if r.ma == 404 {
+        eprintln!("bỏ qua: web/ chưa build");
+        return;
+    }
+    assert_eq!(r.ma, 200);
+    let html = r.chu();
+    let refs: Vec<String> = regex::Regex::new(r#"(?:src|href)="([^"]+)""#).unwrap().captures_iter(&html)
+        .map(|c| c[1].to_string()).filter(|r| !r.starts_with("http") && !r.starts_with("data:")).collect();
+    assert!(!refs.is_empty(), "index.html không tham chiếu asset nào");
+    for r in refs {
+        let path = format!("/{}", r.trim_start_matches(['.', '/']));
+        let res = get(h.addr, &path, &[]);
+        assert_eq!(res.ma, 200, "{path}");
+        assert!(!res.than.is_empty(), "{path}");
+    }
+    server::stop(&h);
+}
+
+#[test]
+fn test_chan_duong_dan_ra_ngoai_thu_muc_web() {
+    let (_t, h) = dung(false);
+    for p in ["/../app/db.py", "/..%2fapp%2fdb.py", "/../../etc/passwd"] {
+        assert_eq!(get(h.addr, p, &[]).ma, 404, "{p}");
+    }
+    server::stop(&h);
+}
+
+#[test]
+fn test_json_hong_tra_400() {
+    let (_t, h) = dung(false);
+    let r = goi(h.addr, "POST", "/api/meta", &[("Content-Type", "application/json")], b"{khong-phai-json");
+    assert_eq!((r.ma, r.chu()), (400, "{\"error\":\"JSON khong hop le\"}".to_string()));
+    server::stop(&h);
+}
+
+// --- TestChiTraLoiChinhApp ----------------------------------------------------------------
+
+const TS: [(&str, &str); 6] = [("Host", "may-nha.tail1234.ts.net"), ("Origin", "https://may-nha.tail1234.ts.net"),
+    ("Tailscale-User-Login", "phong@example.com"), ("X-Forwarded-For", "100.64.0.2"),
+    ("X-Forwarded-Host", "may-nha.tail1234.ts.net"), ("X-Forwarded-Proto", "https")];
+
+fn goi_ct(h: &ServerHandle, ten: &str, header: &[(&str, &str)], payload: Value, ct: Option<&str>) -> (u16, Value) {
+    let mut hh: Vec<(&str, &str)> = vec![("Content-Type", ct.unwrap_or(""))];
+    hh.extend_from_slice(header);
+    let r = goi(h.addr, "POST", &format!("/api/{ten}"), &hh, payload.to_string().as_bytes());
+    let v = if r.than.is_empty() { json!({}) } else { r.json() };
+    (r.ma, v)
+}
+
+fn goi_json(h: &ServerHandle, ten: &str, header: &[(&str, &str)], payload: Value) -> (u16, Value) {
+    goi_ct(h, ten, header, payload, Some("application/json"))
+}
+
+#[test]
+fn test_post_khong_phai_json_bi_chan() {
+    let (_t, h) = dung(true);
+    // (todo_delete thêm ở Task 15.)
+    for ten in ["meta", "set_source", "clone_now"] {
+        for ct in [Some("text/plain"), Some("application/x-www-form-urlencoded"), None] {
+            let (ma, body) = goi_ct(&h, ten, &[], json!({}), ct);
+            assert_eq!(ma, 403, "{ten} {ct:?}");
+            assert_eq!(body, json!({"error": "Chỉ nhận request từ chính Product Planner."}));
+        }
+    }
+    server::stop(&h);
+}
+
+#[test]
+fn test_origin_la_bi_chan() {
+    let (_t, h) = dung(true);
+    for o in ["https://trang-la.example", "null", "http://127.0.0.1.trang-la.example", "https://ts.net.trang-la.example"] {
+        assert_eq!(goi_json(&h, "meta", &[("Origin", o)], json!({})).0, 403, "{o}");
+    }
+    server::stop(&h);
+}
+
+#[test]
+fn test_host_la_bi_chan_ca_post_lan_get() {
+    let (_t, h) = dung(true);
+    let lech = format!("127.0.0.1:{}", h.addr.port() + 1);
+    let la = format!("trang-la.example:{}", h.addr.port());
+    for host in [la.as_str(), "trang-la.example", "ts.net.trang-la.example", lech.as_str()] {
+        assert_eq!(goi_json(&h, "meta", &[("Host", host)], json!({})).0, 403, "{host}");
+        let g = get(h.addr, "/", &[("Host", host)]);
+        assert_eq!(g.ma, 403, "{host}");
+        assert_eq!(g.chu(), "Chỉ nhận request từ chính Product Planner.");
+    }
+    server::stop(&h);
+}
+
+#[test]
+fn test_vong_doi_cung_qua_lop_chan() {
+    let (_t, h) = dung(false);
+    assert_eq!(goi_json(&h, "instance", &[("Host", "trang-la.example")], json!({})).0, 403);
+    assert_eq!(goi_json(&h, "instance", &[], json!({})), (200, json!({"app": APP_SIGNATURE})));
+    server::stop(&h);
+}
+
+#[test]
+fn test_cua_so_app_va_vite_dev_van_goi_duoc() {
+    let (_t, h) = dung(true);
+    let goc = format!("http://127.0.0.1:{}", h.addr.port());
+    let lh = format!("localhost:{}", h.addr.port());
+    for hh in [vec![], vec![("Origin", goc.as_str())], vec![("Origin", "http://localhost:5199")], vec![("Host", lh.as_str())]] {
+        assert_eq!(goi_json(&h, "meta", &hh, json!({})).0, 200, "{hh:?}");
+    }
+    assert_eq!(get(h.addr, "/", &[]).ma != 403, true);
+    assert_eq!(goi_ct(&h, "meta", &[], json!({}), Some("application/json; charset=utf-8")).0, 200);
+    server::stop(&h);
+}
+
+#[test]
+fn test_dien_thoai_qua_tailscale_van_tra_cuu_va_dung_viec() {
+    let (t, h) = dung(true);
+    let x = t.path().join("master.xlsx");
+    h.app.run_locked(|c| db::set_setting(c, "source_path", Some(x.to_str().unwrap())).unwrap());
+    // (todo_list thêm ở Task 15.)
+    for ten in ["meta", "search", "clone_now"] {
+        assert_eq!(goi_json(&h, ten, &TS, json!({})).0, 200, "{ten}");
+    }
+    assert_ne!(get(h.addr, "/", &[("Host", "may-nha.tail1234.ts.net")]).ma, 403);
+    server::stop(&h);
+}
+
+#[test]
+fn test_tu_xa_khong_doi_nguon_khong_xuat_khong_mo_explorer() {
+    let (_t, h) = dung(true);
+    for ten in ["set_source", "export", "open_export"] {
+        let (ma, body) = goi_json(&h, ten, &TS, json!({"source_path": "/etc/hostname", "file": "ketqua-260101.xlsx"}));
+        assert_eq!(ma, 403, "{ten}");
+        assert!(body["error"].as_str().unwrap().contains("máy chạy tool"));
+    }
+    server::stop(&h);
+}
+
+#[test]
+fn test_tai_may_van_doi_duoc_nguon() {
+    let (t, h) = dung(true);
+    let x = t.path().join("master.xlsx").to_str().unwrap().to_string();
+    assert_eq!(goi_json(&h, "set_source", &[], json!({"source_path": x})), (200, json!({"source_path": x})));
+    server::stop(&h);
+}
+
+#[test]
+fn test_clone_now_bo_qua_source_path_trong_payload() {
+    let (t, h) = dung(true);
+    let x = t.path().join("master.xlsx").to_str().unwrap().to_string();
+    h.app.run_locked(|c| db::set_setting(c, "source_path", Some(&x)).unwrap());
+    let khac = t.path().join("khong-co.xlsx").to_str().unwrap().to_string();
+    for hh in [vec![], TS.to_vec()] {
+        let (ma, body) = goi_json(&h, "clone_now", &hh, json!({"source_path": khac, "force": true}));
+        assert_eq!(ma, 200);
+        assert_eq!(body["run"]["source_path"], json!(x));
+        assert_eq!(body["run"]["status"], "OK");
+    }
+    server::stop(&h);
+}
+
+// --- TestVongDoi --------------------------------------------------------------------------
+
+#[test]
+fn test_instance_tra_chu_ky() {
+    let (_t, h) = dung(false);
+    assert_eq!(post(h.addr, "instance", &json!({}), &[]).json(), json!({"app": APP_SIGNATURE}));
+    server::stop(&h);
+}
+
+#[test]
+fn test_focus_goi_hook() {
+    let (_t, h) = dung(false);
+    let dem = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let d2 = dem.clone();
+    server::set_focus_hook(&h.app, Some(Box::new(move || {
+        d2.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        Ok(())
+    })));
+    assert_eq!(post(h.addr, "focus", &json!({}), &[]).json(), json!({"ok": true}));
+    assert_eq!(dem.load(std::sync::atomic::Ordering::SeqCst), 1);
+    server::stop(&h);
+}
+
+#[test]
+fn test_focus_khong_hook_van_ok() {
+    let (_t, h) = dung(false);
+    assert_eq!(post(h.addr, "focus", &json!({}), &[]).json(), json!({"ok": true}));
+    server::stop(&h);
+}
+
+#[test]
+fn test_focus_hook_loi_tra_ok_false_kem_loi() {
+    let (_t, h) = dung(false);
+    server::set_focus_hook(&h.app, Some(Box::new(|| Err("cửa sổ đã đóng".into()))));
+    assert_eq!(post(h.addr, "focus", &json!({}), &[]).json(), json!({"ok": false, "error": "cửa sổ đã đóng"}));
+    server::stop(&h);
+}
+
+#[test]
+fn test_khong_tai_su_dung_dia_chi_tren_windows() {
+    // Windows: std không bật SO_REUSEADDR → bind đè bị từ chối (cơ chế một app). Nơi khác
+    // bind lại được ngay sau khi tắt (TIME_WAIT).
+    let (_t, h) = dung(false);
+    let port = h.addr.port();
+    post(h.addr, "instance", &json!({}), &[]);
+    server::stop(&h);
+    let t2 = tempfile::tempdir().unwrap();
+    let lai = server::build(port, Paths::tai(t2.path(), Some(t2.path().join("data")), None), Arc::new(HeThongThat), false);
+    assert!(lai.is_ok(), "{:?}", lai.err());
+}
+
+#[test]
+fn test_build_lan_hai_cung_cong_nem_oserror() {
+    let (t, h) = dung(false);
+    let r = server::build(h.addr.port(), Paths::tai(t.path(), Some(t.path().join("d2")), None), Arc::new(HeThongThat), false);
+    assert!(r.is_err());
+    // Bên thua không được tạo DB của nó (Python mở DB trước rồi đóng; bản Rust bind trước).
+    server::stop(&h);
+}
+
+#[test]
+fn test_stop_cho_request_dang_do_xong() {
+    let (t, h) = dung(false);
+    h.app.dat_cham("ui_settings_set", Duration::from_millis(600));
+    let addr = h.addr;
+    let l = thread::spawn(move || post(addr, "ui_settings_set", &json!({"values": {"ui.theme": "dark"}}), &[]).ma);
+    thread::sleep(Duration::from_millis(150));
+    server::stop(&h);
+    assert_eq!(l.join().unwrap(), 200);
+    let conn = db::open_db(&t.path().join("data/productplanner.db")).unwrap();
+    assert_eq!(db::get_setting(&conn, "ui.theme").as_deref(), Some("\"dark\""));
+    assert_eq!(ui_settings::read_all(&conn).unwrap()["ui.theme"], "dark");
+}
+
+#[test]
+fn test_lifecycle_khong_nam_trong_routes_cua_api() {
+    let ten: Vec<&str> = productplanner::api::routes().iter().map(|(t, _)| *t).collect();
+    assert!(!ten.contains(&"instance") && !ten.contains(&"focus"));
+}
+
+#[test]
+fn test_stop_khong_treo_vi_keep_alive_ranh() {
+    use std::io::{Read, Write};
+    let (_t, h) = dung(false);
+    let mut sock = std::net::TcpStream::connect(h.addr).unwrap();
+    sock.write_all(b"POST /api/instance HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\n\
+                     Content-Length: 2\r\n\r\n{}").unwrap();
+    let mut buf = [0u8; 4096];
+    let _ = sock.read(&mut buf).unwrap(); // đọc phản hồi, KHÔNG đóng socket
+    let bd = Instant::now();
+    let h2 = h.clone();
+    let l = thread::spawn(move || server::stop(&h2));
+    let han = Instant::now() + Duration::from_secs(5);
+    while !l.is_finished() && Instant::now() < han {
+        thread::sleep(Duration::from_millis(20));
+    }
+    assert!(l.is_finished(), "stop() vẫn treo sau 5s");
+    assert!(bd.elapsed() < Duration::from_secs(3));
+    drop(sock);
+}
+
+// --- Thêm cho bản Rust -----------------------------------------------------------------------
+
+#[test]
+fn tim_kiem_trong_luc_clone() {
+    let t = tempfile::tempdir().unwrap();
+    let x = t.path().join("m.xlsx");
+    std::fs::copy(concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/fixtures/master_mau.xlsx"), &x).unwrap();
+    let h = Arc::new(server::build(0, Paths::tai(t.path(), Some(t.path().join("data")), None), Arc::new(HeThongThat), false)
+        .unwrap());
+    let h2 = h.clone();
+    thread::spawn(move || server::run(&h2));
+    h.app.run_locked(|c| db::set_setting(c, "source_path", Some(x.to_str().unwrap())).unwrap());
+    let addr = h.addr;
+    let bd = Instant::now();
+    let clone = thread::spawn(move || post(addr, "clone_now", &json!({"force": true}), &[]));
+    let tim: Vec<_> = (0..20).map(|_| thread::spawn(move || post(addr, "search", &json!({"query": "MCB"}), &[]))).collect();
+    let rc = clone.join().unwrap();
+    assert_eq!((rc.ma, rc.json()["run"]["status"].clone()), (200, json!("OK")));
+    for l in tim {
+        let r = l.join().unwrap();
+        assert_eq!(r.ma, 200);
+        assert!(!r.chu().contains("locked"));
+    }
+    assert!(bd.elapsed() < Duration::from_secs(5), "{:?}", bd.elapsed());
+    server::stop(&h);
+}
+
+#[test]
+fn phuong_thuc_khac_tra_501_va_post_ngoai_api_404() {
+    let (_t, h) = dung(false);
+    let r = goi(h.addr, "OPTIONS", "/api/meta", &[], b"");
+    assert_eq!(r.ma, 501);
+    assert!(r.chu().contains("Unsupported method ('OPTIONS')"));
+    let r = goi(h.addr, "POST", "/khac", &[("Content-Type", "application/json")], b"{}");
+    assert_eq!((r.ma, r.chu()), (404, "{\"error\":\"khong co\"}".to_string()));
+    // Chuỗi truy vấn là một phần tên route (self.path của Python).
+    assert_eq!(post(h.addr, "meta?x=1", &json!({}), &[]).json(), json!({"error": "Không có endpoint 'meta?x=1'"}));
+    server::stop(&h);
+}

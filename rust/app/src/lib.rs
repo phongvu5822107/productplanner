@@ -2,6 +2,7 @@
 //!
 //! Bản Rust của `app/` Python. Mỗi module trùng tên module Python (`clone`, `search`,
 //! `bom::khop`, `dat_hang::tinh`…); khi spec im lặng, hành vi Python là đúng.
+pub mod api;
 pub mod clone;
 pub mod clone_daily;
 pub mod columns;
@@ -15,5 +16,6 @@ pub mod overview;
 pub mod paths;
 pub mod py;
 pub mod search;
+pub mod server;
 pub mod stock;
 pub mod ui_settings;
