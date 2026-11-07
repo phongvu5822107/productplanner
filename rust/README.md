@@ -268,6 +268,21 @@ thước; (4) chuột phải icon → **Thoát hẳn** → icon mất. Mã Windo
 `./kiem-windows.sh` trên máy phát triển; lỗi lúc build /
 chạy thì gửi lại phần in ra.
 
+### Số đo trên dữ liệu thật (Task 30)
+
+Bản Python → **Thoát hẳn**, sau `.\build.bat`, ở gốc repo:
+
+```powershell
+python rust\parity\gen\do_hieu_nang.py --du-lieu data --excel "<đường dẫn Master thật>"
+```
+
+Chỉ đọc `data` (đo trên bản sao tạm, xoá khi xong): clone `--force`, `search "MCB"` trung bình 100
+lần, cỡ exe — dán lại bảng in ra. Thêm khi app đang mở:
+`(Get-Process ProductPlanner,msedgewebview2 | Measure-Object WorkingSet64 -Sum).Sum / 1MB` (bản
+Rust) và `(Get-Process pythonw,msedgewebview2 | Measure-Object WorkingSet64 -Sum).Sum / 1MB` (bản
+Python), và số giây từ double-click tới thấy cửa sổ của mỗi bản. Kết quả ghi vào
+`docs/superpowers/plans/2026-11-05-viet-lai-bang-rust-ket-qua.md`.
+
 ### Cửa sổ + khay thật (Task 29)
 
 Khay bản Python → **Thoát hẳn**; chép thư mục `data` thành `data-thu` (bản sao — không đụng
