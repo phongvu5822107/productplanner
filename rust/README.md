@@ -94,6 +94,15 @@ Chỉ gặp khi cố tình gửi / nhập dữ liệu vô lý; giao diện khôn
   nhưng Python giải mã theo khúc nên có thể dừng trước cả vài dòng hợp lệ cùng khúc; khi
   dừng vì lỗi, stderr của Rust chỉ có một dòng lỗi thay cho traceback đầy đủ.
 
+Lúc mở app (cửa sổ), hai chỗ bản Python ném lỗi ra ngoài — pythonw không có console nên app
+tắt im lặng — thì bản Rust báo bằng hộp thoại:
+
+- Cổng 8760 có chương trình trả lời không phải HTTP (hoặc chuyển hướng 301/302/303 — urllib
+  của Python đi theo): bản Rust coi là chương trình lạ, hộp "Cổng 8760 đang bị một chương
+  trình khác dùng…", thoát mã 2.
+- Không mở được DB lúc khởi động (file hỏng, hoặc DB cũ hơn v6 — bản Rust không tự nâng cấp,
+  spec §9.1): hộp thông báo đúng câu lỗi, thoát mã 1.
+
 ## Bảng đối chiếu
 
 `parity/danh_muc_python.json` là danh mục hàm / lớp / test / route của bản Python,

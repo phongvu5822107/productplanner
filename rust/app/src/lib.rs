@@ -9,6 +9,7 @@ pub mod clone_daily;
 pub mod columns;
 pub mod dat_hang;
 pub mod db;
+pub mod desktop;
 pub mod excel;
 pub mod export;
 pub mod he_thong;
