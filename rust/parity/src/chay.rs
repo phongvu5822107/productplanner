@@ -990,7 +990,9 @@ pub fn route_chua_co(repo: &Path) -> Result<(Vec<String>, usize), String> {
             }
         }
     }
-    let tat_ca: Vec<String> = dm["route"].as_array().into_iter().flatten().filter_map(Value::as_str).map(String::from).collect();
+    // api.ROUTES + hai route vòng đời (instance, focus — server tự trả lời, desktop gọi).
+    let tat_ca: Vec<String> = dm["route"].as_array().into_iter().chain(dm["vong_doi"].as_array()).flatten()
+        .filter_map(Value::as_str).map(String::from).collect();
     let thieu = tat_ca.iter().filter(|r| !co.contains(*r)).cloned().collect();
     Ok((thieu, tat_ca.len()))
 }

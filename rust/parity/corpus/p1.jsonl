@@ -55,3 +55,5 @@
 {"ten": "GET /../app/db.py", "get": "/../app/db.py"}
 {"ten": "GET /assets/khong-co.js", "get": "/assets/khong-co.js"}
 {"ten": "GET Host lạ", "get": "/", "headers": {"Host": "trang-la.example"}}
+{"ten": "instance (vòng đời: chữ ký app)", "route": "instance", "payload": {}}
+{"ten": "focus khi không có cửa sổ", "route": "focus", "payload": {}}

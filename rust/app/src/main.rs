@@ -135,7 +135,8 @@ fn chay_server(cli: &Cli) -> ExitCode {
             return ExitCode::from(1);
         }
     };
-    println!("Product Planner API đang chạy tại http://127.0.0.1:{port}/   (Ctrl+C để dừng)");
+    // Cổng thật đã bind (= `port`; khác chỉ khi `--port 0` — test chọn cổng trống không tranh chấp).
+    println!("Product Planner API đang chạy tại http://127.0.0.1:{}/   (Ctrl+C để dừng)", h.addr.port());
     let h2 = h.clone();
     std::thread::spawn(move || {
         if let Ok(rt) = tokio::runtime::Builder::new_current_thread().enable_all().build() {
