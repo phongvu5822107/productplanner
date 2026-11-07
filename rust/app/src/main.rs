@@ -1,7 +1,12 @@
 //! Một file chạy, nhiều lệnh (spec §6.2) — thay ProductPlanner.pyw, chay.py,
 //! `python -m app.server`, scripts/*.py và `python -m app.bom.mcp_tra`.
+//!
+//! Trên Windows exe là ứng dụng cửa sổ (không bật console khi double-click, như pythonw). Lệnh
+//! con và `--debug` tự gắn console — xem `console`.
+#![cfg_attr(windows, windows_subsystem = "windows")]
 use std::path::PathBuf;
 use std::process::ExitCode;
+use std::sync::Arc;
 
 use clap::{Parser, Subcommand};
 use productplanner::paths::{Paths, kiem_mo_data};
@@ -170,12 +175,6 @@ fn lam_sach_mau(tc: &std::path::Path, tk: &std::path::Path, dich: Option<&std::p
     ExitCode::SUCCESS
 }
 
-/// Lệnh chưa port xong: báo rõ thay vì làm sai.
-fn chua_lam(ten: &str) -> ExitCode {
-    eprintln!("chưa làm: {ten}");
-    ExitCode::from(3)
-}
-
 /// Mọi lệnh mở DB / data/ đi qua đây: còn rust/.chua-chuyen thì không được chạm
 /// data/ thật (spec A1, A3) — thoát 2 trước khi tạo bất cứ file nào.
 fn mo_paths(cli: &Cli) -> Result<Paths, ExitCode> {
@@ -187,16 +186,111 @@ fn mo_paths(cli: &Cli) -> Result<Paths, ExitCode> {
     Ok(p)
 }
 
-fn main() -> ExitCode {
-    let cli = Cli::parse();
-    let _ = (cli.debug, cli.port);
-    if matches!(cli.lenh, None | Some(Lenh::Server)) {
-        if let Err(ma) = mo_paths(&cli) {
-            return ma;
+/// Không lệnh con trên Windows: cửa sổ desktop (= ProductPlanner.pyw; `--debug` = chay.py:
+/// console + DevTools F12).
+fn chay_desktop(cli: &Cli) -> ExitCode {
+    use productplanner::desktop;
+    let p = Paths::tu_exe(cli.data.clone(), cli.out.clone());
+    if let Err(e) = kiem_mo_data(&p) {
+        // Thường không có console để in: báo bằng hộp thoại.
+        eprintln!("{e}");
+        desktop::notify(desktop::TITLE, &e);
+        return ExitCode::from(2);
+    }
+    let opts = desktop::TuyChon { debug: cli.debug, port: cli.port.unwrap_or(productplanner::server::PORT), paths: p,
+                                  he: Arc::new(productplanner::he_thong::HeThongThat), mac_dinh: cli.data.is_none() };
+    let ma = desktop::main(opts, &desktop::MO_CUA_SO, &desktop::THONG_BAO, &desktop::TAILSCALE_DONG, &desktop::BOM_DUNG);
+    ExitCode::from(ma as u8)
+}
+
+/// exe chạy ở hệ con cửa sổ: không có console riêng. Lệnh con gõ trong cmd / PowerShell vẫn in
+/// được — gắn vào console của tiến trình cha và mở CONIN$ / CONOUT$ cho handle chuẩn còn trống.
+/// Handle đã được chuyển hướng (ống của Claude cho `mcp-tra`, ống / tệp của người gọi) giữ
+/// nguyên. Cửa sổ desktop không `--debug` thì không gắn: đóng console cha sẽ giết luôn app.
+#[cfg(windows)]
+mod console {
+    use windows_sys::Win32::Foundation::{GENERIC_READ, GENERIC_WRITE, HANDLE, INVALID_HANDLE_VALUE};
+    use windows_sys::Win32::Storage::FileSystem::{CreateFileW, FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING};
+    use windows_sys::Win32::System::Console::{ATTACH_PARENT_PROCESS, AllocConsole, AttachConsole, GetStdHandle,
+                                              STD_ERROR_HANDLE, STD_HANDLE, STD_INPUT_HANDLE, STD_OUTPUT_HANDLE,
+                                              SetStdHandle};
+
+    fn trong(h: HANDLE) -> bool {
+        h.is_null() || h == INVALID_HANDLE_VALUE
+    }
+
+    fn mo(ten: &str, id: STD_HANDLE) {
+        let w: Vec<u16> = ten.encode_utf16().chain(Some(0)).collect();
+        // SAFETY: chuỗi UTF-16 kết thúc bằng 0 sống tới hết lời gọi; handle chỉ đặt khi hợp lệ.
+        unsafe {
+            if !trong(GetStdHandle(id)) {
+                return;
+            }
+            let h = CreateFileW(w.as_ptr(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                                std::ptr::null(), OPEN_EXISTING, 0, std::ptr::null_mut());
+            if !trong(h) {
+                SetStdHandle(id, h);
+            }
         }
     }
+
+    fn noi_handle() {
+        mo("CONIN$", STD_INPUT_HANDLE);
+        mo("CONOUT$", STD_OUTPUT_HANDLE);
+        mo("CONOUT$", STD_ERROR_HANDLE);
+    }
+
+    /// Gắn vào console của tiến trình cha; không có cha nào có console thì thôi.
+    pub fn gan_cha() -> bool {
+        // SAFETY: hàm Win32 không con trỏ.
+        let ok = unsafe { AttachConsole(ATTACH_PARENT_PROCESS) } != 0;
+        if ok {
+            noi_handle();
+        }
+        ok
+    }
+
+    /// `--debug`: console của cha, không có thì mở cửa sổ console mới (như chạy chay.py).
+    pub fn bao_dam() {
+        // SAFETY: hàm Win32 không con trỏ.
+        if gan_cha() || unsafe { AllocConsole() } != 0 {
+            noi_handle();
+        }
+    }
+}
+
+#[cfg(not(windows))]
+mod console {
+    pub fn gan_cha() -> bool {
+        true
+    }
+
+    pub fn bao_dam() {}
+}
+
+fn main() -> ExitCode {
+    let cli = match Cli::try_parse() {
+        Ok(c) => c,
+        Err(e) => {
+            // --help / --version / lỗi đối số: in ra console của cha.
+            console::gan_cha();
+            e.exit();
+        }
+    };
     match cli.lenh {
-        None if cfg!(windows) => chua_lam("desktop"),
+        None if cfg!(windows) && cli.debug => console::bao_dam(),
+        None | Some(Lenh::McpTra { .. }) => {}
+        Some(_) => {
+            console::gan_cha();
+        }
+    }
+    if ((cli.lenh.is_none() && !cfg!(windows)) || matches!(cli.lenh, Some(Lenh::Server)))
+        && let Err(ma) = mo_paths(&cli)
+    {
+        return ma;
+    }
+    match cli.lenh {
+        None if cfg!(windows) => chay_desktop(&cli),
         None | Some(Lenh::Server) => chay_server(&cli),
         Some(Lenh::Clone { force, ref nguon }) => match mo_paths(&cli) {
             Ok(p) => {

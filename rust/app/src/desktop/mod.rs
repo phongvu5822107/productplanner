@@ -53,6 +53,10 @@ use crate::he_thong::HeThong;
 use crate::paths::Paths;
 use crate::{py, server, tailscale, ui_settings};
 
+pub mod tray;
+#[cfg(windows)]
+pub mod win;
+
 pub const TITLE: &str = "Product Planner";
 pub const DEFAULT_SIZE: (i64, i64) = (1600, 900);
 /// Chờ cửa sổ bắn `shown` trước khi dựng khay: `kem` của `HeCuaSo::chay` chạy song song với
@@ -821,6 +825,22 @@ impl Phien {
         }
     }
 
+    /// Windows tắt máy / đăng xuất thật (WM_ENDSESSION). WinForms của bản Python biến việc này
+    /// thành `closing` rồi chuỗi tắt của `main` chạy tiếp (ghi ui.window, huỷ BOM, ngắt
+    /// Tailscale); vòng sự kiện tao không có sự kiện đó, nên hệ cửa sổ gọi thẳng hàm này trên
+    /// luồng giao diện — sau khi nó trả về Windows có thể giết tiến trình bất cứ lúc nào. Đang
+    /// ẩn về khay thì dùng bản đã chụp lúc ẩn.
+    pub fn khi_tat_may(&self, bom_dung: &dyn Fn(), tailscale_dong: &dyn Fn(&AppState)) {
+        if !self.an.load(Ordering::SeqCst) {
+            on_closing(&self.tracker, &mut |s| khoa(&self.chup).push(s), Some(self.cua_so.as_ref()),
+                       &*self.noi.bao_loi);
+        }
+        let snap = khoa(&self.chup).last().copied();
+        ghi_ui_window(&self.app, snap, &*self.noi.bao_loi);
+        nuot(bom_dung);
+        nuot(|| tailscale_dong(&self.app));
+    }
+
     /// Bấm Mở (hoặc mở exe lần 2) có thể lọt vào giữa lúc bấm X và lúc luồng phụ này chạy: khi
     /// đó việc ẩn đã lỗi thời.
     fn an_neu_con_an(&self) {
@@ -928,6 +948,23 @@ pub fn tailscale_dong(app: &AppState) {
 pub const THONG_BAO: fn(&str, &str) = notify;
 pub const TAILSCALE_DONG: fn(&AppState) = tailscale_dong;
 pub const BOM_DUNG: fn() = crate::bom::chay::dung_khi_thoat;
+
+/// `_open_window` mặc định của app: cửa sổ WebView2 + icon khay thật (chỉ có trên Windows).
+pub fn mo_cua_so_that(app: &Arc<AppState>, url: &str, geometry: &HinhHoc, debug: bool) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        let he = win::HeWry::moi(BOM_DUNG, TAILSCALE_DONG);
+        mo_cua_so(&he, app, url, geometry, debug, &NoiCuaSo::moi(Arc::new(tray::tao_khay)))
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (app, url, geometry, debug);
+        Err("cửa sổ desktop chỉ có trên Windows".to_string())
+    }
+}
+
+/// `open_window` mặc định của `main`.
+pub const MO_CUA_SO: fn(&Arc<AppState>, &str, &HinhHoc, bool) -> Result<(), String> = mo_cua_so_that;
 
 /// `try: f() except Exception: pass` — lỗi ở bước dọn không được chặn việc thoát.
 fn nuot(f: impl FnOnce()) {

@@ -1403,3 +1403,39 @@ fn probe_doc_duoc_chunked_va_khong_http_la_khac() {
     assert_eq!(tra(b""), ThamDo::Khac);
     assert_eq!(tra(b"HTTP/1.1 302 Found\r\nLocation: http://127.0.0.1:1/\r\nContent-Length: 0\r\n\r\n"), ThamDo::Khac);
 }
+
+/// Windows tắt máy / đăng xuất (WM_ENDSESSION): bản Python đi đường FormClosing rồi chuỗi tắt
+/// của main — ghi ui.window, huỷ BOM rồi ngắt Tailscale. Bản Rust làm ngay trong `khi_tat_may`.
+#[test]
+fn khi_tat_may_ghi_ui_window_huy_bom_roi_ngat_tailscale() {
+    let t = MoCuaSoTest::moi();
+    let thu_tu: Arc<Mutex<Vec<String>>> = Arc::default();
+    let tt = thu_tu.clone();
+    t.mo(move |w, p| {
+        dat(w, 10, 20, 1000, 700); // người dùng đã kéo cửa sổ
+        let tt2 = tt.clone();
+        p.khi_tat_may(&|| tt.lock().unwrap().push("bom".into()),
+                      &|a: &AppState| tt2.lock().unwrap().push(format!("ts {:?}", ui_window_cua(a))));
+    }, Mo::default());
+    let mong = win(10, 20, 1000, 700, false).to_json();
+    assert_eq!(*thu_tu.lock().unwrap(), ["bom".to_string(), format!("ts {:?}", Some(mong.clone()))]);
+    assert_eq!(t.ui_window(), Some(mong));
+}
+
+/// Đang ẩn về khay: dùng hình học chụp lúc ẩn, không đọc lại cửa sổ; lỗi ở BOM / Tailscale không
+/// chặn bước sau.
+#[test]
+fn khi_tat_may_dang_an_dung_hinh_hoc_luc_an() {
+    let t = MoCuaSoTest::moi();
+    let (_k, m) = co_khay();
+    let thu_tu: Arc<Mutex<Vec<String>>> = Arc::default();
+    let tt = thu_tu.clone();
+    let kq = t.mo(move |w, p| {
+        assert!(p.closing()); // bấm X → ẩn (chụp 160, 90, 1600, 900)
+        dat(w, 0, 0, 10, 10);
+        p.khi_tat_may(&|| panic!("bom boom"), &|_: &AppState| tt.lock().unwrap().push("ts".into()));
+    }, m);
+    assert_eq!(*thu_tu.lock().unwrap(), ["ts"]);
+    assert_eq!(kq.phien.anh_chup().len(), 1);
+    assert_eq!(t.ui_window(), Some(win(160, 90, 1600, 900, false).to_json()));
+}

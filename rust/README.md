@@ -32,7 +32,18 @@ gốc repo), `build.bat thu` (chạy ví dụ cửa sổ + khay).
 | `python -m app.bom.mcp_tra` | `ProductPlanner.exe mcp-tra` |
 
 Cờ chung: `--data <dir>` (thư mục DB), `--out <dir>` (thư mục file xuất),
-`--port <n>`. Lệnh chưa port xong in `chưa làm: <lệnh>` và thoát 3.
+`--port <n>`.
+
+Trên Windows `ProductPlanner.exe` là ứng dụng cửa sổ (như `pythonw`): double-click không bật
+console. Lệnh con gõ trong cmd / PowerShell vẫn in ra console đang mở, nhưng PowerShell không
+chờ ứng dụng cửa sổ — muốn chờ và lấy mã thoát:
+
+```powershell
+$p = Start-Process .\ProductPlanner.exe -ArgumentList '--data','data-thu','clone' -NoNewWindow -Wait -PassThru
+$p.ExitCode
+```
+
+(`cargo run …` trong các bước dưới đây tự chờ.) Lịch Task Scheduler chờ bình thường.
 
 ## Không đụng dữ liệu thật trước khi chuyển
 
@@ -102,6 +113,15 @@ tắt im lặng — thì bản Rust báo bằng hộp thoại:
   trình khác dùng…", thoát mã 2.
 - Không mở được DB lúc khởi động (file hỏng, hoặc DB cũ hơn v6 — bản Rust không tự nâng cấp,
   spec §9.1): hộp thông báo đúng câu lỗi, thoát mã 1.
+
+Khác do bộ cửa sổ (tao + WebView2 thay WinForms):
+
+- Windows tắt máy / đăng xuất khi app đang mở (kể cả đang ở khay): bản Python đi đường
+  FormClosing rồi chuỗi tắt thường; bản Rust ghi ui.window, huỷ lần bốc BOM và ngắt chia sẻ
+  Tailscale ngay khi nhận WM_ENDSESSION (không chờ server dừng — Windows sắp giết tiến trình).
+  Cả hai không bao giờ chặn tắt máy.
+- Cỡ nhỏ nhất 900×600 tính phần trong cửa sổ (bản Python tính cả khung): cửa sổ nhỏ nhất to
+  hơn vài pixel. Dữ liệu WebView2 ở `%TEMP%\ProductPlanner.WebView2`.
 
 ## Bảng đối chiếu
 
@@ -247,3 +267,21 @@ cửa sổ ẩn, có icon hoa anh đào ở khay; (3) bấm icon → cửa sổ 
 thước; (4) chuột phải icon → **Thoát hẳn** → icon mất. Mã Windows đã qua
 `./kiem-windows.sh` trên máy phát triển; lỗi lúc build /
 chạy thì gửi lại phần in ra.
+
+### Cửa sổ + khay thật (Task 29)
+
+Khay bản Python → **Thoát hẳn**; chép thư mục `data` thành `data-thu` (bản sao — không đụng
+`data` thật). Ở gốc repo:
+
+```powershell
+.\build.bat
+.\ProductPlanner.exe --data data-thu
+```
+
+Kiểm: (1) cửa sổ mở, giao diện như bản Python; (2) bấm X → cửa sổ ẩn, icon hoa anh đào ở
+khay; (3) bấm icon → cửa sổ hiện lại đúng chỗ, đúng cỡ (thử cả khi đang phóng to); (4) chạy lại
+`.\ProductPlanner.exe --data data-thu` → cửa sổ cũ lên trước, không có cửa sổ thứ hai; (5) chuột
+phải icon → **Thoát hẳn** → icon mất; mở lại → cửa sổ về đúng chỗ, đúng cỡ lần trước;
+(6) `.\ProductPlanner.exe --data data-thu --debug` → có cửa sổ console, F12 mở DevTools;
+(7) `.\ProductPlanner.exe` (không `--data`) → hộp báo "Bản Rust chưa được duyệt…", không mở.
+Xong mở lại bản Python. Lỗi thì chạy với `--debug` và gửi lại phần in ra.

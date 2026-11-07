@@ -1240,3 +1240,24 @@ tests/test_desktop.py::TestMain.test_treo_thi_bao_treo_va_thoat_2	app/tests/desk
 tests/test_desktop.py::TestMain.test_thieu_pywebview_thi_bao_va_thoat_2	BỎ: không có 'thiếu pywebview' ở bản Rust (cửa sổ biên dịch sẵn); thiếu WebView2 Runtime → MSG_WEBVIEW2 (test_mo_cua_so_hong_thi_bao_tat_server_thoat_2) — kiểm tay Task 31: máy không có WebView2 Runtime phải hiện hộp báo kèm link tải
 tests/test_desktop.py::TestMain.test_mo_cua_so_hong_thi_bao_tat_server_thoat_2	app/tests/desktop.rs::test_mo_cua_so_hong_thi_bao_tat_server_thoat_2
 tests/test_desktop.py::TestMain.test_debug_di_toi_open_window	app/tests/desktop.rs::test_debug_di_toi_open_window
+app/tray.py::make_image	app/src/desktop/tray.rs::make_image
+app/tray.py::Tray.__init__	BỎ: Tray dựng bằng struct literal trong create (cờ dừng + tay cầm luồng), không cần hàm dựng
+app/tray.py::Tray.stop	app/src/desktop/tray.rs::Tray::stop
+app/tray.py::_rieng	app/src/desktop/tray.rs::rieng
+app/tray.py::_rieng.chay	app/src/desktop/tray.rs::rieng
+app/tray.py::_bao_loi	app/src/desktop/tray.rs::bao_loi
+app/tray.py::create	app/src/desktop/tray.rs::create
+app/tray.py::create.setup	app/src/desktop/tray.rs::chay_khay
+app/tray.py::create.chay	app/src/desktop/tray.rs::chay_khay
+tests/test_tray.py::TestTray.test_menu_hai_muc_mo_la_mac_dinh	app/tests/tray.rs::test_menu_hai_muc_mo_la_mac_dinh
+tests/test_tray.py::TestTray.test_bam_mo_va_thoat_goi_dung_callback	app/tests/tray.rs::test_bam_mo_va_thoat_goi_dung_callback
+tests/test_tray.py::TestTray.test_callback_khong_chay_tren_luong_cua_pystray	app/tests/tray.rs::test_callback_khong_chay_tren_luong_cua_pystray
+tests/test_tray.py::TestTray.test_icon_hien_sau_setup	app/tests/tray.rs::test_icon_hien_sau_setup
+tests/test_tray.py::TestTray.test_stop_go_icon_va_idempotent	app/tests/tray.rs::test_stop_go_icon_va_idempotent
+tests/test_tray.py::TestTray.test_stop_khong_goi_on_lost	app/tests/tray.rs::test_stop_khong_goi_on_lost
+tests/test_tray.py::TestTray.test_luong_chet_ngoai_y_muon_goi_on_lost	app/tests/tray.rs::test_luong_chet_ngoai_y_muon_goi_on_lost
+tests/test_tray.py::TestTray.test_run_nem_loi_thi_none_ngay	app/tests/tray.rs::test_run_nem_loi_thi_none_ngay
+tests/test_tray.py::TestTray.test_icon_khong_len_trong_han_thi_none	app/tests/tray.rs::test_icon_khong_len_trong_han_thi_none
+tests/test_tray.py::TestTray.test_thieu_pystray_thi_none	app/tests/tray.rs::test_thieu_pystray_thi_none
+tests/test_tray.py::TestTray.test_anh_loi_thi_none	app/tests/tray.rs::test_anh_loi_thi_none
+tests/test_tray.py::TestTray.test_make_image_64_rgba	app/tests/tray.rs::test_make_image_64_rgba
