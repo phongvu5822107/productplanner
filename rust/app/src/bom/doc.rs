@@ -325,7 +325,7 @@ fn tu_hang(rows: &[Vec<OCell>]) -> Vec<DongVao> {
 // --- đuôi file ---------------------------------------------------------------------------------
 
 /// `PurePath(p).name` (Windows: cả "\" và ổ đĩa; bỏ phần "." như pathlib).
-fn ten_cuoi(p: &str) -> &str {
+pub fn ten_cuoi(p: &str) -> &str {
     let tach = |c: char| c == '/' || (cfg!(windows) && c == '\\');
     let p = if cfg!(windows) && p.chars().nth(1) == Some(':') { &p[p.char_indices().nth(2).map_or(p.len(), |(i, _)| i)..] } else { p };
     p.split(tach).rfind(|x| !x.is_empty() && *x != ".").unwrap_or("")
@@ -443,7 +443,7 @@ fn tach_dong_csv(s: &str) -> Vec<&str> {
 
 /// `list(csv.reader(f))`, dialect excel mặc định (port `Modules/_csv.c`: strict=False,
 /// field_size_limit 131072).
-fn doc_csv(text: &str) -> Result<Vec<Vec<String>>, PyLoi> {
+pub fn doc_csv(text: &str) -> Result<Vec<Vec<String>>, PyLoi> {
     #[derive(Clone, Copy, PartialEq)]
     enum Tt {
         DauDong,

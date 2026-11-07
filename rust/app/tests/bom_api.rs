@@ -624,12 +624,21 @@ fn test_xoa_bai_hoc_moi_loai_ke_ca_nap_san() {
     assert_eq!(t.goi("bom_lesson_delete", json!({"id": cu["id"]})).1, 400);
 }
 
-/// Lời dặn nhúng trong exe trùng từng byte với app/bom/loi_dan/ của bản Python.
+/// Lời dặn Claude = file `app/bom/loi_dan/<bước>.md` dưới gốc (Paths.loi_dan_bom) như
+/// `LOI_DAN / loi_dan` của Python — chấm dùng cham.md, đọc ảnh dùng doc.md.
 #[test]
-fn loi_dan_trung_ban_python() {
-    let goc = Path::new(env!("CARGO_MANIFEST_DIR"));
-    for f in ["cham.md", "doc.md"] {
-        assert_eq!(std::fs::read(goc.join("src/bom/loi_dan").join(f)).unwrap(),
-                   std::fs::read(goc.join("../../app/bom/loi_dan").join(f)).unwrap(), "{f}");
-    }
+fn loi_dan_lay_tu_thu_muc_tai_nguyen() {
+    let t = bom_case();
+    t.gia(json!({"ket_qua": {"dong": [], "them": [], "bai_hoc": [], "nhan_xet": ""}}));
+    t.bat_dau(json!({"ten_file": "a.csv", "du_lieu_b64": b64(CSV_CO_KIEM.as_bytes())}));
+    assert_eq!(t.cho()["buoc"], "xong");
+    let argv: Vec<String> = t.argv()["argv"].as_array().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect();
+    let i = argv.iter().position(|x| x == "--system-prompt-file").unwrap();
+    assert_eq!(Path::new(&argv[i + 1]), t.tmp.path().join("app/bom/loi_dan/cham.md"));
+    t.gia(json!({"ket_qua": {"dong": [{"ten": "MCB 3P 20A 6kA", "sl": 1}], "canh_bao": []}}));
+    t.bat_dau(json!({"ten_file": "bom.png", "du_lieu_b64": b64(b"\x89PNG gia"), "dung_claude": true}));
+    assert_eq!(t.cho()["buoc"], "xong");
+    let argv: Vec<String> = t.argv()["argv"].as_array().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect();
+    let i = argv.iter().position(|x| x == "--system-prompt-file").unwrap();
+    assert_eq!(Path::new(&argv[i + 1]), t.tmp.path().join("app/bom/loi_dan/doc.md")); // dòng đọc được đã chắc → không chấm
 }

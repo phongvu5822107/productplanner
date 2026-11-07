@@ -1,0 +1,516 @@
+{
+ "csv": "Tên,SL\nMCB 3P 20A 6kA,4\nCông tơ 3P,1\nMCB 1P 40A 6kA,10\n",
+ "goi": [
+  {
+   "ten": "đổi mã → bài ghi_nho chờ duyệt",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "da sua.xlsx"
+   },
+   "file": "doi_ma.xlsx",
+   "ra": {
+    "run_id": 1,
+    "n_de_xuat": 1,
+    "loi": [
+     "Dòng 2: không thấy mã KHONG-CO-MA trong danh mục Tengen"
+    ]
+   },
+   "ma": 200
+  },
+  {
+   "ten": "học lại cùng file → tăng số lần",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "da sua.xlsx"
+   },
+   "file": "doi_ma.xlsx",
+   "ra": {
+    "run_id": 1,
+    "n_de_xuat": 1,
+    "loi": [
+     "Dòng 2: không thấy mã KHONG-CO-MA trong danh mục Tengen"
+    ]
+   },
+   "ma": 200
+  },
+  {
+   "ten": "mã chữ thường + khoảng trắng; dòng không mã → bài mới",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "x.xlsx"
+   },
+   "file": "chu_thuong.xlsx",
+   "ra": {
+    "run_id": 1,
+    "n_de_xuat": 2,
+    "loi": []
+   },
+   "ma": 200
+  },
+  {
+   "ten": "bỏ bài Công tơ 3P",
+   "route": "bom_lesson_decide",
+   "payload": {
+    "id": 50,
+    "duyet": false
+   },
+   "file": null,
+   "ra": {
+    "id": 50,
+    "kind": "ghi_nho",
+    "khoa": "Công tơ 3P",
+    "gia_tri": 9017,
+    "status": "da_bo",
+    "nguon": "tay",
+    "so_lan": 1,
+    "ly_do": "Sửa tay trong Excel: không có mã → MB1-63 1P C20",
+    "bang_chung": [
+     {
+      "run_id": 1,
+      "stt": 2
+     }
+    ],
+    "thay_cho": null,
+    "created_at": "2026-11-07T05:14:34",
+    "decided_at": "2026-11-07T05:14:34",
+    "ten_ma": "MB1-63 1P C20"
+   },
+   "ma": 200
+  },
+  {
+   "ten": "học lại bài đã bỏ → báo lỗi dòng",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "x.xlsx"
+   },
+   "file": "chu_thuong.xlsx",
+   "ra": {
+    "run_id": 1,
+    "n_de_xuat": 1,
+    "loi": [
+     "Dòng 2: bài nhớ Công tơ 3P → MB1-63 1P C20 đã bị Bỏ trước đây (xoá bài đó nếu muốn học lại)"
+    ]
+   },
+   "ma": 200
+  },
+  {
+   "ten": "STT số thực / chữ có khoảng trắng",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "x.xlsx"
+   },
+   "file": "stt_float_chu.xlsx",
+   "ra": {
+    "run_id": 1,
+    "n_de_xuat": 0,
+    "loi": [
+     "Dòng 1: không thấy mã MB1-63 3P C25 trong danh mục Tengen",
+     "Dòng 3: không thấy mã MB1-63 1P C32 trong danh mục Tengen"
+    ]
+   },
+   "ma": 200
+  },
+  {
+   "ten": "dòng thêm / STT trống / STT lạ / dòng ngắn bị bỏ qua",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "x.xlsx"
+   },
+   "file": "them_dong.xlsx",
+   "ra": {
+    "run_id": 1,
+    "n_de_xuat": 0,
+    "loi": []
+   },
+   "ma": 200
+  },
+  {
+   "ten": "Tóm tắt không có Lần chạy → nhận theo tên file",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "{out_file}"
+   },
+   "file": "khong_lan_chay.xlsx",
+   "ra": {
+    "run_id": 1,
+    "n_de_xuat": 1,
+    "loi": []
+   },
+   "ma": 200
+  },
+  {
+   "ten": "Tóm tắt không có Lần chạy, tên file lạ",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "khac.xlsx"
+   },
+   "file": "khong_lan_chay.xlsx",
+   "ra": {
+    "error": "Không nhận ra lần chạy của file này (đã xoá khỏi lịch sử, hoặc file không do tool tạo)."
+   },
+   "ma": 400
+  },
+  {
+   "ten": "Tóm tắt không có Lần chạy, không tên file",
+   "route": "bom_learn",
+   "payload": {},
+   "file": "khong_lan_chay.xlsx",
+   "ra": {
+    "error": "Không nhận ra lần chạy của file này (đã xoá khỏi lịch sử, hoặc file không do tool tạo)."
+   },
+   "ma": 400
+  },
+  {
+   "ten": "Lần chạy là số",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "x.xlsx"
+   },
+   "file": "lan_chay_so.xlsx",
+   "ra": {
+    "run_id": 1,
+    "n_de_xuat": 1,
+    "loi": []
+   },
+   "ma": 200
+  },
+  {
+   "ten": "Lần chạy không có trong lịch sử",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "x.xlsx"
+   },
+   "file": "lan_chay_99.xlsx",
+   "ra": {
+    "error": "Không nhận ra lần chạy của file này (đã xoá khỏi lịch sử, hoặc file không do tool tạo)."
+   },
+   "ma": 400
+  },
+  {
+   "ten": "Lần chạy không có số → theo tên file",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "{out_file}"
+   },
+   "file": "lan_chay_chu.xlsx",
+   "ra": {
+    "run_id": 1,
+    "n_de_xuat": 0,
+    "loi": []
+   },
+   "ma": 200
+  },
+  {
+   "ten": "tiêu đề cột đã đổi",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "x.xlsx"
+   },
+   "file": "tieu_de_doi.xlsx",
+   "ra": {
+    "error": "Không phải file kết quả BOM của tool (tiêu đề cột sheet BOM đã đổi)."
+   },
+   "ma": 400
+  },
+  {
+   "ten": "thiếu sheet Tóm tắt",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "x.xlsx"
+   },
+   "file": "thieu_tom_tat.xlsx",
+   "ra": {
+    "error": "Không phải file kết quả BOM của tool (cần sheet BOM và Tóm tắt)."
+   },
+   "ma": 400
+  },
+  {
+   "ten": "sheet BOM rỗng",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "x.xlsx"
+   },
+   "file": "bom_rong.xlsx",
+   "ra": {
+    "error": "Không phải file kết quả BOM của tool (tiêu đề cột sheet BOM đã đổi)."
+   },
+   "ma": 400
+  },
+  {
+   "ten": "sheet BOM chỉ một dòng ngắn",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "x.xlsx"
+   },
+   "file": "bom_ngan.xlsx",
+   "ra": {
+    "run_id": 1,
+    "n_de_xuat": 0,
+    "loi": []
+   },
+   "ma": 200
+  },
+  {
+   "ten": "không phải xlsx",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "x.xlsx"
+   },
+   "file": "khong_phai_xlsx.xlsx",
+   "ra": {
+    "error": "Không đọc được file Excel: File is not a zip file"
+   },
+   "ma": 400
+  },
+  {
+   "ten": "base64 hỏng",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "x.xlsx",
+    "du_lieu_b64": "@@@"
+   },
+   "file": null,
+   "ra": {
+    "error": "Dữ liệu file hỏng"
+   },
+   "ma": 400
+  },
+  {
+   "ten": "base64 rỗng",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "x.xlsx",
+    "du_lieu_b64": ""
+   },
+   "file": null,
+   "ra": {
+    "error": "Dữ liệu file hỏng"
+   },
+   "ma": 400
+  },
+  {
+   "ten": "base64 là số",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "x.xlsx",
+    "du_lieu_b64": 5
+   },
+   "file": null,
+   "ra": {
+    "error": "Dữ liệu file hỏng"
+   },
+   "ma": 400
+  },
+  {
+   "ten": "thiếu du_lieu_b64",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "x.xlsx"
+   },
+   "file": null,
+   "ra": {
+    "error": "Thiếu tham số 'du_lieu_b64'"
+   },
+   "ma": 400
+  },
+  {
+   "ten": "tên file là số",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": 5
+   },
+   "file": "khong_lan_chay.xlsx",
+   "ra": {
+    "error": "TypeError: argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'int'"
+   },
+   "ma": 500
+  },
+  {
+   "ten": "duyệt bài dòng 1",
+   "route": "bom_lesson_decide",
+   "payload": {
+    "id": 49,
+    "duyet": true
+   },
+   "file": null,
+   "ra": {
+    "id": 49,
+    "kind": "ghi_nho",
+    "khoa": "MCB 3P 20A 6kA",
+    "gia_tri": 9023,
+    "status": "da_duyet",
+    "nguon": "tay",
+    "so_lan": 4,
+    "ly_do": "Sửa tay trong Excel: MB1-63 3P C20 → MB1-63 3P C32",
+    "bang_chung": [
+     {
+      "run_id": 1,
+      "stt": 1
+     },
+     {
+      "run_id": 1,
+      "stt": 1
+     },
+     {
+      "run_id": 1,
+      "stt": 1
+     },
+     {
+      "run_id": 1,
+      "stt": 1
+     }
+    ],
+    "thay_cho": null,
+    "created_at": "2026-11-07T05:14:34",
+    "decided_at": "2026-11-07T05:14:34",
+    "ten_ma": "MB1-63 3P C32"
+   },
+   "ma": 200
+  },
+  {
+   "ten": "học lại bài đã duyệt → da_co, không đếm",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "x.xlsx"
+   },
+   "file": "doi_ma.xlsx",
+   "ra": {
+    "run_id": 1,
+    "n_de_xuat": 0,
+    "loi": [
+     "Dòng 2: không thấy mã KHONG-CO-MA trong danh mục Tengen"
+    ]
+   },
+   "ma": 200
+  },
+  {
+   "ten": "model danh mục có chữ thường",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "x.xlsx"
+   },
+   "file": "model_chu_thuong.xlsx",
+   "ra": {
+    "run_id": 1,
+    "n_de_xuat": 1,
+    "loi": []
+   },
+   "ma": 200
+  },
+  {
+   "ten": "STT là số thực 1.0 thật trong XML",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "x.xlsx"
+   },
+   "file": "stt_so_thuc.xlsx",
+   "ra": {
+    "run_id": 1,
+    "n_de_xuat": 1,
+    "loi": []
+   },
+   "ma": 200
+  },
+  {
+   "ten": "Lần chạy = 0 (sai) → theo tên file",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "{out_file}"
+   },
+   "file": "lan_chay_0.xlsx",
+   "ra": {
+    "run_id": 1,
+    "n_de_xuat": 1,
+    "loi": []
+   },
+   "ma": 200
+  },
+  {
+   "ten": "xoá lần chạy",
+   "route": "bom_history_delete",
+   "payload": {
+    "id": 1
+   },
+   "file": null,
+   "ra": {
+    "ok": true,
+    "xoa": 1
+   },
+   "ma": 200
+  },
+  {
+   "ten": "học sau khi xoá lần chạy",
+   "route": "bom_learn",
+   "payload": {
+    "ten_file": "x.xlsx"
+   },
+   "file": "doi_ma.xlsx",
+   "ra": {
+    "error": "Không nhận ra lần chạy của file này (đã xoá khỏi lịch sử, hoặc file không do tool tạo)."
+   },
+   "ma": 400
+  }
+ ],
+ "bai_hoc": [
+  {
+   "id": 49,
+   "kind": "ghi_nho",
+   "khoa": "MCB 3P 20A 6kA",
+   "gia_tri": "9023",
+   "status": "da_duyet",
+   "nguon": "tay",
+   "so_lan": 4,
+   "ly_do": "Sửa tay trong Excel: MB1-63 3P C20 → MB1-63 3P C32",
+   "bang_chung": "[{\"run_id\": 1, \"stt\": 1}, {\"run_id\": 1, \"stt\": 1}, {\"run_id\": 1, \"stt\": 1}, {\"run_id\": 1, \"stt\": 1}]",
+   "thay_cho": null
+  },
+  {
+   "id": 50,
+   "kind": "ghi_nho",
+   "khoa": "Công tơ 3P",
+   "gia_tri": "9017",
+   "status": "da_bo",
+   "nguon": "tay",
+   "so_lan": 1,
+   "ly_do": "Sửa tay trong Excel: không có mã → MB1-63 1P C20",
+   "bang_chung": "[{\"run_id\": 1, \"stt\": 2}]",
+   "thay_cho": null
+  },
+  {
+   "id": 51,
+   "kind": "ghi_nho",
+   "khoa": "MCB 3P 20A 6kA",
+   "gia_tri": "9024",
+   "status": "cho_duyet",
+   "nguon": "tay",
+   "so_lan": 3,
+   "ly_do": "Sửa tay trong Excel: MB1-63 3P C20 → MB1-63 3P C40",
+   "bang_chung": "[{\"run_id\": 1, \"stt\": 1}, {\"run_id\": 1, \"stt\": 1}, {\"run_id\": 1, \"stt\": 1}]",
+   "thay_cho": null
+  },
+  {
+   "id": 52,
+   "kind": "ghi_nho",
+   "khoa": "MCB 1P 40A 6kA",
+   "gia_tri": "9056",
+   "status": "cho_duyet",
+   "nguon": "tay",
+   "so_lan": 1,
+   "ly_do": "Sửa tay trong Excel: MB1-63 1P C40 → MD-22 AC220V Yellow",
+   "bang_chung": "[{\"run_id\": 1, \"stt\": 3}]",
+   "thay_cho": null
+  },
+  {
+   "id": 53,
+   "kind": "ghi_nho",
+   "khoa": "MCB 3P 20A 6kA",
+   "gia_tri": "9017",
+   "status": "cho_duyet",
+   "nguon": "tay",
+   "so_lan": 1,
+   "ly_do": "Sửa tay trong Excel: MB1-63 3P C20 → MB1-63 1P C20",
+   "bang_chung": "[{\"run_id\": 1, \"stt\": 1}]",
+   "thay_cho": 49
+  }
+ ]
+}

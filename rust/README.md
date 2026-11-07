@@ -198,6 +198,33 @@ cd ..
 Kỳ vọng: hai lần `Tổng: 0 khác`. Còn `rust/.chua-chuyen` thì `lam-sach-mau` không có
 `--dich` bị từ chối (không ghi đè mẫu bản Python đang dùng).
 
+### BOM thật — đọc + khớp trên danh mục và BOM mẫu thật (Task 27)
+
+Bản Rust phải đạt đúng các mốc của `python -m unittest tests.test_bom_that` (đọc testbaogia
+31 dòng, Chint 23 dòng SL 1478, khớp Chint 23/23 theo đáp án, testbaogia đúng mốc). Ở gốc
+repo (chỉ chép ra thư mục tạm; DB mở chỉ đọc):
+
+```powershell
+$b = "$env:TEMP\bt"; Remove-Item -Recurse -Force $b -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force "$b\data" | Out-Null
+Copy-Item data\productplanner.db "$b\data\"
+Copy-Item -Recurse data\bom_mau "$b\bom_mau"
+python -m unittest tests.test_bom_that
+cd rust
+cargo run --release -q -p productplanner -- --data "$b\data" thu-bom-that --mau "$b\bom_mau"
+cd ..
+```
+
+Kỳ vọng: Python `OK`, bản Rust bốn dòng `ĐẠT` (dòng `BỎ QUA` = thiếu file mẫu đó).
+
+### Thử Claude Code với exe Rust (Task 27)
+
+Thay `python scripts\thu_claude_bom.py`: `cd rust` rồi
+`cargo run --release -q -p productplanner -- thu-claude-bom --nhanh` (hoặc bỏ `--nhanh`
+để thử đủ 3 model × 5 effort). Lần thử dùng chính exe này làm máy chủ MCP giả, nên `ĐẠT`
+cũng xác nhận Claude gọi được exe Rust qua stdio. Kết quả in ra và ghi vào
+`outputs\thu_claude_bom-<thời điểm>.txt` ở gốc repo (như script Python) — dán lại khối JSON.
+
 ### S3 — cửa sổ + khay trên Windows (Task 5)
 
 Bản Python vẫn mở (giao diện ở `http://127.0.0.1:8760`). Ở gốc repo:

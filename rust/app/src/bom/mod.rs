@@ -10,3 +10,6 @@ pub mod mcp_tra;
 pub mod cham;
 pub mod xuat;
 pub mod chay;
+pub mod hoc;
+pub mod thu_claude;
+pub mod that;

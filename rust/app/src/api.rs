@@ -2,7 +2,7 @@
 //!
 //! Payload đi nguyên giá trị JSON vào route như Python (`p.get(k)`, `p[k]`), nên kiểu lạ
 //! cho đúng ngoại lệ Python: `{"error": ...}` → 400; KeyError → 400 "Thiếu tham số 'k'";
-//! ngoại lệ khác → 500 "<Lớp>: <câu>". Route của task sau tạm trả NotImplementedError.
+//! ngoại lệ khác → 500 "<Lớp>: <câu>".
 use std::panic::AssertUnwindSafe;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -19,8 +19,8 @@ use crate::he_thong::HeThong;
 use crate::paths::Paths;
 use crate::py::{self, PyLoi};
 use crate::dat_hang::{kho as dh_kho, tinh as dh_tinh, xuat as dh_xuat};
-use crate::bom::{chay as bom_chay, cham as bom_cham, claude as bom_claude, kho as bom_kho, khop as bom_khop,
-                 ung_vien as bom_ung_vien};
+use crate::bom::{chay as bom_chay, cham as bom_cham, claude as bom_claude, hoc as bom_hoc, kho as bom_kho,
+                 khop as bom_khop, ung_vien as bom_ung_vien};
 use crate::{history, overview, pl, search, stock, tailscale, todo, ui_settings};
 
 /// Hook đưa cửa sổ lên trước (desktop); Err = câu lỗi trả cho bên gọi /api/focus.
@@ -228,7 +228,7 @@ fn do_bom_start(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
     let dung_claude = search::la_truthy(&p_get_or(p, "dung_claude", json!(true))?);
     let ts = bom_chay::ThamSo { ten_file: &ten_file, du_lieu, chu: &chu, cham_toan_bo, model: &model, effort: &effort, dung_claude };
     let duong_dan = |k: &str| std::path::PathBuf::from(duong.get(k).cloned().unwrap_or_default());
-    match bom_chay::bat_dau(ctx.app.he.clone(), &ctx.app.paths.out, &duong_dan("main"), &duong_dan("bom"), ts) {
+    match bom_chay::bat_dau(ctx.app.he.clone(), &ctx.app.paths, &duong_dan("main"), &duong_dan("bom"), ts) {
         Ok(id) => Ok(json!({"run_id": id})),
         Err(bom_chay::LoiBatDau::DangChay) => Ok(json!({"error": "Đang bốc BOM khác — chờ xong hoặc bấm Huỷ."})),
         Err(bom_chay::LoiBatDau::Sai(m)) => Ok(json!({"error": m})),
@@ -365,6 +365,34 @@ fn do_bom_lesson_add(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
     match bom_kho::them_tay(conn, kind, &khoa_bh, &gt)? {
         Value::Object(m) => bai_day_du(conn, m),
         khac => Ok(khac),
+    }
+}
+
+/// Học từ file Excel kết quả đã sửa tay (base64) → bài ghi_nho chờ duyệt.
+fn do_bom_learn(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = match can_bom(ctx)? {
+        Ok(c) => c,
+        Err(v) => return Ok(v),
+    };
+    // `_b64(p)`: thiếu khoá → KeyError (400 "Thiếu tham số"); p không phải dict / base64 hỏng /
+    // rỗng → "Dữ liệu file hỏng" (TypeError của p["…"] nằm trong try như mọi lỗi giải mã).
+    let du = match p {
+        Value::Object(_) => py::b64decode_chat(&p_req(p, "du_lieu_b64")?),
+        _ => None,
+    };
+    let Some(du) = du.filter(|d| !d.is_empty()) else { return Ok(json!({"error": "Dữ liệu file hỏng"})) };
+    if du.len() > bom_chay::TOI_DA {
+        return Ok(json!({"error": "File quá 20 MB"}));
+    }
+    let d = clone::mkdtemp("pp-bom-hoc-").map_err(|e| PyLoi::tu_chuoi(&clone::loi_os(&e, &std::env::temp_dir().to_string_lossy())))?;
+    let f = d.join("da_sua.xlsx");
+    let kq = std::fs::write(&f, &du).map_err(|e| PyLoi::tu_chuoi(&clone::loi_os(&e, &f.to_string_lossy())))
+        .and_then(|()| bom_hoc::hoc_tu_file(conn, &f, &p_get(p, "ten_file").unwrap_or(Value::Null)));
+    let _ = std::fs::remove_dir_all(&d);
+    match kq {
+        Ok(m) => Ok(obj(m)),
+        Err(e) if e.kieu == "ValueError" => Ok(json!({"error": e.cau})),
+        Err(e) => Err(e.into()),
     }
 }
 
@@ -744,10 +772,6 @@ fn do_todo_summary(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
     Ok(Value::Object(tl(todo::summary(conn, hom_nay(ctx)))?))
 }
 
-fn chua_lam(_: &mut Ctx, _: &Value) -> Result<Value, Fail> {
-    Err(PyLoi::new("NotImplementedError", "chưa làm").into())
-}
-
 fn obj(m: Map<String, Value>) -> Value {
     Value::Object(m)
 }
@@ -994,7 +1018,7 @@ static ROUTES: [(&str, Route); 53] = [
     ("bom_history_delete", do_bom_history_delete),
     ("bom_lesson_delete", do_bom_lesson_delete),
     ("bom_lesson_add", do_bom_lesson_add),
-    ("bom_learn", chua_lam),
+    ("bom_learn", do_bom_learn),
     ("bom_codes", do_bom_codes),
     ("dat_hang_review", do_dat_hang_review),
     ("dat_hang_xuat", do_dat_hang_xuat),

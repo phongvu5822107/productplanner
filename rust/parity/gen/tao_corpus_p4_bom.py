@@ -1,4 +1,4 @@
-"""Corpus so khớp HTTP nhóm p4_bom (Task 26): khung Bốc BOM — route bom_* trừ bom_learn (Task 27).
+"""Corpus so khớp HTTP nhóm p4_bom (Task 26, bom_learn Task 27): khung Bốc BOM — mọi route bom_*.
 
   python3 rust/parity/gen/tao_corpus_p4_bom.py   (từ gốc repo) → rust/parity/corpus/p4_bom.jsonl
 
@@ -11,6 +11,7 @@ import base64
 import io
 import json
 import pathlib
+import sys
 
 import openpyxl
 
@@ -52,6 +53,25 @@ XLSX_B = xlsx([("STT", "Tên thiết bị", "Mã", "Hãng", "ĐVT", "SL"),
                (5, "ACB 2P 250A", None, "Tengen", "bộ", 1),
                (6, "Relay 160-322A", None, None, "cái", 3)])
 PNG = b"\x89PNG\r\n\x1a\n" + bytes(range(64))
+
+
+def file_hoc(dong, lan_chay="#1"):
+    """File kết quả BOM người dùng đã sửa: đủ tiêu đề cột, STT + Mã Tengen, Tóm tắt có Lần chạy."""
+    sys.path.insert(0, str(GOC))
+    from app.bom import xuat
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "BOM"
+    ws.append([c for c, _ in xuat.COT])
+    for stt, ma in dong:
+        ws.append([stt, None, None, None, None, None, ma])
+    wb.create_sheet("Tóm tắt").append(["Lần chạy", lan_chay])
+    f = io.BytesIO()
+    wb.save(f)
+    return f.getvalue()
+
+
+HOC = file_hoc([(1, "TGB1N-63 4P C25"), (2, "KHONG-CO-MA"), (3, " tgco08-1250a "), ("3a", "TGB1N-63 4P C25"), (7, None)])
 
 
 def bat_dau(**p):
@@ -110,6 +130,14 @@ def ca_doc():
         ("bom_lesson_delete id chữ", "bom_lesson_delete", {"id": "abc"}),
         ("bom_lesson_delete id không có", "bom_lesson_delete", {"id": 9999}),
         ("bom_history_delete thiếu id", "bom_history_delete", {}),
+        ("bom_learn thiếu dữ liệu", "bom_learn", {"ten_file": "x.xlsx"}),
+        ("bom_learn base64 hỏng", "bom_learn", {"ten_file": "x.xlsx", "du_lieu_b64": "@@@"}),
+        ("bom_learn base64 rỗng", "bom_learn", {"ten_file": "x.xlsx", "du_lieu_b64": ""}),
+        ("bom_learn không phải xlsx", "bom_learn", {"ten_file": "x.xlsx", "du_lieu_b64": b64(b"abc")}),
+        ("bom_learn không phải file kết quả", "bom_learn", {"ten_file": "x.xlsx", "du_lieu_b64": b64(xlsx([("Tên", "SL")]))}),
+        ("bom_learn lần chạy không có", "bom_learn", {"ten_file": "x.xlsx", "du_lieu_b64": b64(HOC)}),
+        ("bom_learn tên file là số, không Lần chạy", "bom_learn",
+         {"ten_file": 5, "du_lieu_b64": b64(file_hoc([(1, "TGB1N-63 4P C25")], lan_chay=None))}),
         ("bom_history_delete id chữ", "bom_history_delete", {"id": "x"}),
     ]
     out = []
@@ -173,6 +201,13 @@ def ca_ghi():
     ca("xoá bài nạp sẵn", "bom_lesson_delete", {"id": 1})
     ca("xoá bài đang bị bài khác thay", "bom_lesson_delete", {"id": 1},
        truoc=[{"route": "bom_lesson_add", "payload": {"kind": "mac_dinh", "khoa": "Contactor.v", "gia_tri": 380}}])
+    ca("học từ file kết quả đã sửa", "bom_learn", {"ten_file": "da sua.xlsx", "du_lieu_b64": b64(HOC)}, truoc=[chay(CSV_TAT)])
+    ca("học hai lần rồi xem bài chờ duyệt", "bom_lessons", {"status": "cho_duyet"},
+       truoc=[chay(CSV_TAT), {"route": "bom_learn", "payload": {"ten_file": "a.xlsx", "du_lieu_b64": b64(HOC)}},
+              {"route": "bom_learn", "payload": {"ten_file": "a.xlsx", "du_lieu_b64": b64(HOC)}}])
+    ca("học khi bài đã bị bỏ", "bom_learn", {"ten_file": "a.xlsx", "du_lieu_b64": b64(HOC)},
+       truoc=[chay(CSV_TAT), {"route": "bom_learn", "payload": {"ten_file": "a.xlsx", "du_lieu_b64": b64(HOC)}},
+              {"route": "bom_lesson_decide", "payload": {"id": 49, "duyet": False}}])
     ca("chạy sau khi thêm bài ghi_nho", "bom_start", bat_dau(**CSV_TAT),
        truoc=[{"route": "bom_lesson_add", "payload": {"kind": "ghi_nho", "khoa": "Công tơ 3P", "gia_tri": 2}}], cho=XONG)
     return g

@@ -21,6 +21,7 @@ use super::doc::{self, DongVao};
 use super::khop::{self, KetQua};
 use super::{kho, khuon, xuat};
 use crate::he_thong::HeThong;
+use crate::paths::Paths;
 use crate::py::{self, PyLoi};
 use crate::search::la_truthy;
 
@@ -28,9 +29,6 @@ pub const TOI_DA: usize = 20 * 1024 * 1024;
 pub const HET_GIO_DOC: f64 = 300.0;
 pub const HET_GIO_CHAM: f64 = 600.0;
 const XONG: [&str; 3] = ["xong", "loi", "huy"];
-/// Lời dặn Claude (`--system-prompt-file`) — chép từ app/bom/loi_dan/ bằng
-/// tao_tai_nguyen_bom.py; mỗi lần chạy ghi ra thư mục tạm của lần chạy đó.
-const LOI_DAN: [(&str, &str); 2] = [("cham.md", include_str!("loi_dan/cham.md")), ("doc.md", include_str!("loi_dan/doc.md"))];
 
 #[derive(Default)]
 struct Tt {
@@ -141,10 +139,12 @@ struct Vao {
     bom_path: PathBuf,
 }
 
-/// Thứ luồng nền cần từ server: hệ thống (Claude, giờ) và outputs/.
+/// Thứ luồng nền cần từ server: hệ thống (Claude, giờ), outputs/ và thư mục lời dặn Claude
+/// (`app/bom/loi_dan/` — dùng lại nguyên file của bản Python, spec mục tài nguyên).
 struct Nen {
     he: Arc<dyn HeThong>,
     out_dir: PathBuf,
+    loi_dan: PathBuf,
 }
 
 fn sai(s: &str) -> LoiBatDau {
@@ -152,7 +152,7 @@ fn sai(s: &str) -> LoiBatDau {
 }
 
 /// Kiểm đầu vào, tạo lần chạy trong bom.runs, chạy nền. → run_id.
-pub fn bat_dau(he: Arc<dyn HeThong>, out_dir: &Path, db_path: &Path, bom_path: &Path, ts: ThamSo)
+pub fn bat_dau(he: Arc<dyn HeThong>, paths: &Paths, db_path: &Path, bom_path: &Path, ts: ThamSo)
                -> Result<i64, LoiBatDau> {
     let chu = match ts.chu {
         v if !la_truthy(v) => "",
@@ -212,7 +212,7 @@ pub fn bat_dau(he: Arc<dyn HeThong>, out_dir: &Path, db_path: &Path, bom_path: &
     HUY.store(false, Ordering::SeqCst);
     c.tt = Tt { run_id: Some(run_id), buoc: "doc".into(), chi_tiet: "Đang đọc đầu vào".into(), bat_dau: Some(Instant::now()),
                 ..Default::default() };
-    let nen = Nen { he, out_dir: out_dir.to_path_buf() };
+    let nen = Nen { he, out_dir: paths.out.clone(), loi_dan: paths.loi_dan_bom.clone() };
     let t = std::thread::Builder::new().name("bom".into()).spawn(move || chay_nen(conn, run_id, vao, nen))
         .map_err(|e| LoiBatDau::Py(PyLoi::new("RuntimeError", e.to_string())))?;
     c.luong = Some(t);
@@ -316,19 +316,16 @@ fn ket_thuc(conn: &Connection, run_id: i64, status: &str, error: &str, f: impl F
     });
 }
 
-/// `_goi_claude`: một lần `claude -p` (MCP tra cứu = chính exe này, lệnh `mcp-tra`).
+/// `_goi_claude`: một lần `claude -p` (MCP tra cứu = chính exe này, lệnh `mcp-tra`; lời dặn =
+/// `LOI_DAN / loi_dan` như Python).
 #[allow(clippy::too_many_arguments)]
-fn goi_claude(vao: &Vao, nen: &Nen, tam: &Path, thu_muc: &Path, prompt: &str, khuon: &Value, loi_dan: &str, het_gio: f64,
+fn goi_claude(vao: &Vao, nen: &Nen, thu_muc: &Path, prompt: &str, khuon: &Value, loi_dan: &str, het_gio: f64,
               chi_phi: &mut Vec<f64>) -> Result<Value, LoiChay> {
     let exe = std::env::current_exe().map_err(|e| PyLoi::new("OSError", e.to_string()))?;
     let mcp: Vec<String> = vec![exe.to_string_lossy().into_owned(), "mcp-tra".into(), "--db".into(),
                                 vao.db_path.to_string_lossy().into_owned(), "--bom-db".into(),
                                 vao.bom_path.to_string_lossy().into_owned()];
-    let ld = tam.join(format!("loi_dan_{loi_dan}"));
-    if !ld.exists() {
-        let noi_dung = LOI_DAN.iter().find(|(t, _)| *t == loi_dan).map_or("", |(_, n)| n);
-        std::fs::write(&ld, noi_dung).map_err(|e| loi_os(&e, &ld))?;
-    }
+    let ld = nen.loi_dan.join(loi_dan);
     let g = GoiClaude { prompt, thu_muc, khuon, loi_dan: &ld, mcp_cmd: &mcp, model: &vao.model, effort: &vao.effort, het_gio,
                         huy: &HUY, mcp_env: None };
     let r = claude::chay(nen.he.as_ref(), &g)?;
@@ -360,7 +357,7 @@ fn doc_vao(vao: &Vao, nen: &Nen, tam: &Path, chi_phi: &mut Vec<f64>) -> Result<(
     dat(|t| t.chi_tiet = format!("Claude đang đọc {}", if vao.kind == "pdf" { "PDF" } else { "ảnh" }));
     let f = tam.join("doc").join(&ten);
     std::fs::write(&f, &vao.du_lieu).map_err(|e| loi_os(&e, &f))?;
-    let tra = goi_claude(vao, nen, tam, &tam.join("doc"), &py::json_dumps_ascii(&json!({"file": ten})), khuon::khuon_doc(),
+    let tra = goi_claude(vao, nen, &tam.join("doc"), &py::json_dumps_ascii(&json!({"file": ten})), khuon::khuon_doc(),
                          "doc.md", HET_GIO_DOC, chi_phi)?;
     let mut canh: Canh = HashMap::new();
     for c in lap_hoac_rong(lay(&tra, "canh_bao")?)? {
@@ -423,7 +420,7 @@ fn cac_buoc(conn: &Connection, run_id: i64, vao: &Vao, tam: &Path, nen: &Nen) ->
             let thu_muc = tam.join("cham");
             std::fs::create_dir(&thu_muc).map_err(|e| loi_os(&e, &thu_muc))?;
             let kc = cham::cham(&dong, &kq_script, &dm, &bh, vao.cham_toan_bo, &mut |p| {
-                goi_claude(vao, nen, tam, &thu_muc, p, khuon::khuon_cham(), "cham.md", HET_GIO_CHAM, &mut chi_phi)
+                goi_claude(vao, nen, &thu_muc, p, khuon::khuon_cham(), "cham.md", HET_GIO_CHAM, &mut chi_phi)
             })?;
             let hong: Vec<&String> = kc.loi.iter().filter(|x| x.starts_with("Lô ")).collect();
             let cs = if hong.len() == gui.len().div_ceil(cham::LO) { format!("loi: {}", hong[0]) } else { "da_cham".into() };

@@ -62,6 +62,16 @@ enum Lenh {
         /// Chỉ thử sonnet / medium
         #[arg(long)]
         nhanh: bool,
+        /// (nội bộ) Máy chủ MCP giả cho lần thử — Claude gọi, ghi dấu vào FILE khi được ping
+        #[arg(long = "mcp-gia", value_name = "FILE", hide = true)]
+        mcp_gia: Option<PathBuf>,
+    },
+    /// (phát triển) Khung BOM trên dữ liệu thật — thay `python -m unittest tests.test_bom_that`
+    #[command(name = "thu-bom-that", hide = true)]
+    ThuBomThat {
+        /// Thư mục BOM mẫu (testbaogia.xlsx, chint.csv, testbaogia_moc.json)
+        #[arg(long, value_name = "DIR")]
+        mau: PathBuf,
     },
     /// (phát triển) Dump mọi ô như rust/parity/gen/dump_excel.py, để so khớp S1a
     #[command(name = "doc-excel", hide = true)]
@@ -202,7 +212,21 @@ fn main() -> ExitCode {
             ExitCode::from(ma as u8)
         }
         Some(Lenh::LamSachMau { ref tc, ref tk, ref dich }) => lam_sach_mau(tc, tk, dich.as_deref()),
-        Some(Lenh::ThuClaudeBom { .. }) => chua_lam("thu-claude-bom"),
+        Some(Lenh::ThuClaudeBom { mcp_gia: Some(ref dau), .. }) => {
+            let ma = productplanner::bom::thu_claude::mcp_gia(dau, &mut std::io::stdin().lock(), &mut std::io::stdout().lock());
+            ExitCode::from(ma as u8)
+        }
+        Some(Lenh::ThuClaudeBom { nhanh, mcp_gia: None }) => {
+            let p = Paths::tu_exe(cli.data.clone(), cli.out.clone());
+            let ma = productplanner::bom::thu_claude::chay_thu(&productplanner::he_thong::HeThongThat, nhanh, &p.out,
+                                                              &mut std::io::stdout().lock());
+            ExitCode::from(ma as u8)
+        }
+        Some(Lenh::ThuBomThat { ref mau }) => match mo_paths(&cli) {
+            Ok(p) => ExitCode::from(productplanner::bom::that::chay(&p.data.join("productplanner.db"), mau,
+                                                                   &mut std::io::stdout().lock()) as u8),
+            Err(ma) => ma,
+        },
         Some(Lenh::DocExcel { file, out, chi_gia_tri }) => match doc_excel(&file, &out, chi_gia_tri) {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
