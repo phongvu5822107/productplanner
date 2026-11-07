@@ -3,6 +3,7 @@
 
 pub mod bom;
 pub mod ca;
+pub mod he_thong_env;
 pub mod he_thong_gia;
 pub mod http;
 pub mod mau_excel;

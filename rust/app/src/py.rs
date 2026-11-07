@@ -891,3 +891,59 @@ pub fn hoac<'a>(v: &'a Value, mac_dinh: &'a Value) -> &'a Value {
     };
     if that { v } else { mac_dinh }
 }
+
+/// `base64.b64decode(v, validate=True)` (binascii strict_mode, Python ≥ 3.11): chỉ chuỗi ASCII
+/// đúng bảng chữ base64 chuẩn; không có '=' đầu, '=' giữa chừng, dữ liệu sau phần đệm, thiếu đệm.
+/// None = mọi lỗi Python ném ở đây (binascii.Error / ValueError / TypeError).
+pub fn b64decode_chat(v: &Value) -> Option<Vec<u8>> {
+    let Value::String(s) = v else { return None };
+    let b = s.as_bytes();
+    if !s.is_ascii() || b.first() == Some(&b'=') {
+        return None;
+    }
+    let mut ra = Vec::with_capacity(b.len() / 4 * 3);
+    let (mut quad, mut trai, mut dem, mut da_dem) = (0u8, 0u8, 0u8, false);
+    for (i, &c) in b.iter().enumerate() {
+        if c == b'=' {
+            da_dem = true;
+            if quad == 0 {
+                return None;
+            }
+            if quad >= 2 {
+                dem += 1;
+                if quad + dem >= 4 {
+                    return (i + 1 == b.len()).then_some(ra);
+                }
+            }
+            continue;
+        }
+        let x = match c {
+            b'A'..=b'Z' => c - b'A',
+            b'a'..=b'z' => c - b'a' + 26,
+            b'0'..=b'9' => c - b'0' + 52,
+            b'+' => 62,
+            b'/' => 63,
+            _ => return None,
+        };
+        if da_dem {
+            return None;
+        }
+        dem = 0;
+        match quad {
+            0 => (quad, trai) = (1, x),
+            1 => {
+                ra.push((trai << 2) | (x >> 4));
+                (quad, trai) = (2, x & 0x0f);
+            }
+            2 => {
+                ra.push((trai << 4) | (x >> 2));
+                (quad, trai) = (3, x & 0x03);
+            }
+            _ => {
+                ra.push((trai << 6) | x);
+                (quad, trai) = (0, 0);
+            }
+        }
+    }
+    (quad == 0).then_some(ra)
+}

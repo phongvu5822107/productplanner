@@ -17,7 +17,7 @@ use std::time::{Duration, Instant};
 use serde_json::{Value, json};
 
 use crate::so_db::{self, KHOA_GIO};
-use crate::{so_json, so_xlsx};
+use crate::{so_json, so_xlsx, xlsx};
 
 /// DB phụ bản Rust chưa nối (Python tự tạo cạnh DB chính): chưa so. Từ Task 20 bản Rust nối
 /// đủ (`todo.db`, `bom.db`, `dat_hang.db`) — rỗng.
@@ -27,7 +27,7 @@ pub const DB_CHUA_NOI: &[&str] = &[];
 const HEADER_BO: &[&str] = &["date", "server", "content-length", "connection", "keep-alive", "transfer-encoding"];
 
 /// Khoá hợp lệ của một dòng corpus — khoá lạ là gõ sai, báo lỗi thay vì lặng lẽ bỏ qua.
-const KHOA_CA: &[&str] = &["ten", "route", "payload", "ghi", "truoc", "mien", "headers", "get", "ghi_chu"];
+const KHOA_CA: &[&str] = &["ten", "route", "payload", "ghi", "truoc", "mien", "headers", "get", "ghi_chu", "cho"];
 
 /// Tối đa số dòng khác in cho một ca.
 const IN_TOI_DA: usize = 40;
@@ -103,6 +103,39 @@ pub struct YeuCau {
     pub payload: Value,
     /// Đè header mặc định; giá trị rỗng = bỏ header đó.
     pub headers: Vec<(String, String)>,
+    /// Sau yêu cầu này, chờ việc nền của mỗi bên xong rồi so trả lời cuối của `cho.route`.
+    pub cho: Option<Cho>,
+}
+
+/// `"cho": {"route": "bom_status", "con_tro": "/buoc", "ket_thuc": ["xong", "loi", "huy"],
+/// "mien": ["/giay"]}` — hỏi `route` (POST {}) mỗi 200 ms, tối đa 120 s, tới khi giá trị chữ ở
+/// JSON Pointer `con_tro` nằm trong `ket_thuc`; rồi so trả lời cuối hai bên (bỏ `mien`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Cho {
+    pub route: String,
+    pub con_tro: String,
+    pub ket_thuc: Vec<String>,
+    pub mien: Vec<String>,
+}
+
+fn ds_chu(v: Option<&Value>, ten: &str, dong: usize) -> Result<Vec<String>, String> {
+    v.and_then(Value::as_array).into_iter().flatten()
+        .map(|x| x.as_str().map(String::from).ok_or_else(|| format!("dòng {dong}: \"{ten}\" phải là chuỗi")))
+        .collect()
+}
+
+fn doc_cho(v: Option<&Value>, dong: usize) -> Result<Option<Cho>, String> {
+    let Some(v) = v else { return Ok(None) };
+    let m = v.as_object().ok_or_else(|| format!("dòng {dong}: \"cho\" phải là object"))?;
+    if let Some(k) = m.keys().find(|k| !["route", "con_tro", "ket_thuc", "mien"].contains(&k.as_str())) {
+        return Err(format!("dòng {dong}: \"cho\" có khoá lạ {k:?}"));
+    }
+    let chu = |k: &str| m.get(k).and_then(Value::as_str).map(String::from).ok_or_else(|| format!("dòng {dong}: \"cho\" thiếu {k}"));
+    let ket_thuc = ds_chu(m.get("ket_thuc"), "ket_thuc", dong)?;
+    if ket_thuc.is_empty() {
+        return Err(format!("dòng {dong}: \"cho\" cần ket_thuc"));
+    }
+    Ok(Some(Cho { route: chu("route")?, con_tro: chu("con_tro")?, ket_thuc, mien: ds_chu(m.get("mien"), "mien", dong)? }))
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -153,8 +186,11 @@ pub fn doc_corpus(chu: &str) -> Result<Vec<Ca>, String> {
                 route: r.clone(),
                 payload: m.get("payload").cloned().unwrap_or_else(|| json!({})),
                 headers,
+                cho: doc_cho(m.get("cho"), so)?,
             }),
-            (None, Some(Value::String(g))) if m.get("payload").is_none() => Loai::Tinh { get: g.clone(), headers },
+            (None, Some(Value::String(g))) if m.get("payload").is_none() && m.get("cho").is_none() => {
+                Loai::Tinh { get: g.clone(), headers }
+            }
             _ => return Err(format!("dòng {so} ({ten}): cần đúng một trong \"route\" / \"get\" (ca tĩnh không có payload)")),
         };
         let ghi = match m.get("ghi") {
@@ -167,10 +203,14 @@ pub fn doc_corpus(chu: &str) -> Result<Vec<Ca>, String> {
             let tm = t.as_object().ok_or_else(|| format!("dòng {so}: phần tử \"truoc\" phải là object"))?;
             let route = tm.get("route").and_then(Value::as_str)
                 .ok_or_else(|| format!("dòng {so}: \"truoc\" thiếu route"))?.to_string();
+            if let Some(k) = tm.keys().find(|k| !["route", "payload", "headers", "cho"].contains(&k.as_str())) {
+                return Err(format!("dòng {so}: \"truoc\" có khoá lạ {k:?}"));
+            }
             truoc.push(YeuCau {
                 route,
                 payload: tm.get("payload").cloned().unwrap_or_else(|| json!({})),
                 headers: doc_headers(tm.get("headers"), so)?,
+                cho: doc_cho(tm.get("cho"), so)?,
             });
         }
         if !truoc.is_empty() && !ghi {
@@ -382,6 +422,17 @@ pub fn so_out(a: &Path, b: &Path) -> Vec<String> {
     let mut k = Vec::new();
     for n in fa.union(&fb) {
         match (fa.contains(n), fb.contains(n)) {
+            (true, true) if n.starts_with("BOM_") && n.to_ascii_lowercase().ends_with(".xlsx") => {
+                let khac = match (xlsx::doc(&a.join(n)), xlsx::doc(&b.join(n))) {
+                    (Ok(mut x), Ok(mut y)) => {
+                        bo_gio_bom(&mut x);
+                        bo_gio_bom(&mut y);
+                        so_xlsx::so_sach(&x, &y)
+                    }
+                    (x, y) => vec![format!("không đọc được: py={:?} rs={:?}", x.err(), y.err())],
+                };
+                k.extend(khac.into_iter().map(|d| format!("{n}: {d}")));
+            }
             (true, true) if n.to_ascii_lowercase().ends_with(".xlsx") => {
                 k.extend(so_xlsx::so_xlsx(&a.join(n), &b.join(n)).into_iter().map(|d| format!("{n}: {d}")));
             }
@@ -395,6 +446,23 @@ pub fn so_out(a: &Path, b: &Path) -> Vec<String> {
         }
     }
     k
+}
+
+/// File kết quả BOM: ô "Thời điểm" (dd/mm/YYYY HH:MM) và "Thời gian chạy" (N giây) ở sheet
+/// "Tóm tắt" phụ thuộc giờ chạy — hai bản chạy lệch nhau vài trăm ms, nên chỉ so khuôn (chữ số → 0).
+pub fn bo_gio_bom(s: &mut xlsx::Sach) {
+    for t in s.trang.iter_mut().filter(|t| t.ten == "Tóm tắt") {
+        let hang: Vec<u32> = t.o.iter()
+            .filter(|((_, c), o)| *c == 1 && matches!(&o.gia_tri, xlsx::GiaTri::Chu(x) if x == "Thời điểm" || x == "Thời gian chạy"))
+            .map(|((r, _), _)| *r).collect();
+        for r in hang {
+            if let Some(o) = t.o.get_mut(&(r, 2))
+                && let xlsx::GiaTri::Chu(x) = &o.gia_tri
+            {
+                o.gia_tri = xlsx::GiaTri::Chu(x.chars().map(|c| if c.is_ascii_digit() { '0' } else { c }).collect());
+            }
+        }
+    }
 }
 
 // --- server ------------------------------------------------------------------------------
@@ -533,13 +601,16 @@ impl Cap {
         let log = m.tam.join("log");
         fs::create_dir_all(&log).map_err(|e| e.to_string())?;
         let nhan: String = nhan.chars().map(|c| if c.is_alphanumeric() { c } else { '_' }).collect();
+        // Claude giả tất định cho khung BOM (rust/parity/gia/claude_gia.py) — cả hai bên.
+        let claude = serde_json::to_string(&json!([&m.t.py, m.repo.join("rust/parity/gia/claude_gia.py").to_string_lossy()]))
+            .map_err(|e| e.to_string())?;
         let mut lp = Command::new(&m.t.py);
         lp.arg(m.repo.join("rust/parity/py_server.py")).arg(m.t.cong_py.to_string())
-            .arg(&dir_py.data).arg(&dir_py.out).current_dir(m.repo).env("PYTHONIOENCODING", "utf-8");
+            .arg(&dir_py.data).arg(&dir_py.out).current_dir(m.repo).env("PYTHONIOENCODING", "utf-8").env("PP_CLAUDE", &claude);
         let py = MayChu::khoi_dong("Python", lp, m.t.cong_py, log.join(format!("{nhan}-py.log")))?;
         let mut lr = Command::new(m.rs_exe);
         lr.arg("--data").arg(&dir_rs.data).arg("--out").arg(&dir_rs.out)
-            .arg("--port").arg(m.t.cong_rs.to_string()).arg("server").current_dir(m.repo);
+            .arg("--port").arg(m.t.cong_rs.to_string()).arg("server").current_dir(m.repo).env("PP_CLAUDE", &claude);
         let rs = MayChu::khoi_dong("Rust", lr, m.t.cong_rs, log.join(format!("{nhan}-rs.log")))?;
         let ben = |d: &ThuMucBen, cong: u16| {
             let mut thay = Vec::new();
@@ -663,6 +734,31 @@ fn so_cap(a: Result<TraLoi, String>, b: Result<TraLoi, String>, mien: &[String],
     }
 }
 
+/// Hỏi `c.route` tới khi giá trị ở `c.con_tro` nằm trong `c.ket_thuc` (≤ 120 s); trả lời cuối.
+fn cho_xong(c: &Cho, cong: u16, bien: &Bien) -> Result<TraLoi, String> {
+    let het = Instant::now() + Duration::from_secs(120);
+    let y = YeuCau { route: c.route.clone(), payload: json!({}), headers: Vec::new(), cho: None };
+    loop {
+        let r = gui_api(&y, cong, bien)?;
+        let v: Value = serde_json::from_slice(&r.than).unwrap_or(Value::Null);
+        let x = v.pointer(&c.con_tro).and_then(Value::as_str).unwrap_or_default().to_string();
+        if c.ket_thuc.contains(&x) {
+            return Ok(r);
+        }
+        if Instant::now() > het {
+            return Err(format!("chờ {} {} quá 120 s (đang {x:?})", c.route, c.con_tro));
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+}
+
+/// `cho` của một yêu cầu: chờ cả hai bên rồi so trả lời cuối.
+fn so_cho(y: &YeuCau, cap: &Cap, bien: &Bien) -> Vec<String> {
+    let Some(c) = &y.cho else { return Vec::new() };
+    let (d, _) = so_cap(cho_xong(c, cap.ben_py.cong, bien), cho_xong(c, cap.ben_rs.cong, bien), &c.mien, cap);
+    d.into_iter().map(|x| format!("chờ {} sau {}: {x}", c.route, y.route)).collect()
+}
+
 /// Chạy `truoc` rồi ca chính; trả (chỗ khác, mã HTTP bên Python của từng yêu cầu).
 fn chay_ca(ca: &Ca, cap: &Cap, bien: &Bien) -> (Vec<String>, Vec<Option<u16>>) {
     let (cp, cr) = (cap.ben_py.cong, cap.ben_rs.cong);
@@ -670,10 +766,15 @@ fn chay_ca(ca: &Ca, cap: &Cap, bien: &Bien) -> (Vec<String>, Vec<Option<u16>>) {
     for (i, y) in ca.truoc.iter().enumerate() {
         let (d, m) = so_cap(gui_api(y, cp, bien), gui_api(y, cr, bien), &[], cap);
         k.extend(d.into_iter().map(|x| format!("trước[{i}] {}: {x}", y.route)));
+        k.extend(so_cho(y, cap, bien).into_iter().map(|x| format!("trước[{i}] {x}")));
         ma.push(m);
     }
     let (d, m) = match &ca.loai {
-        Loai::Api(y) => so_cap(gui_api(y, cp, bien), gui_api(y, cr, bien), &ca.mien, cap),
+        Loai::Api(y) => {
+            let (mut d, m) = so_cap(gui_api(y, cp, bien), gui_api(y, cr, bien), &ca.mien, cap);
+            d.extend(so_cho(y, cap, bien));
+            (d, m)
+        }
         Loai::Tinh { get, headers } => so_cap(gui_get(get, headers, cp, bien), gui_get(get, headers, cr, bien), &ca.mien, cap),
     };
     k.extend(d);
@@ -746,6 +847,9 @@ fn doi_may(ca: &Ca) -> bool {
 fn ly_do_bo(m: &Moi, ca: &Ca) -> Option<&'static str> {
     if doi_may(ca) && m.co_tailscale {
         return Some("máy có lệnh tailscale — ca này sẽ bật/tắt Tailscale thật");
+    }
+    if cfg!(windows) && matches!(&ca.loai, Loai::Api(y) if y.route == "bom_claude_login" && y.headers.is_empty()) {
+        return Some("Windows — ca này mở cửa sổ đăng nhập Claude thật");
     }
     m.bien.thieu(ca)
 }
@@ -960,6 +1064,19 @@ mod tests {
         assert!(doc_corpus(r#"{"ten":"a","route":"meta","mein":[]}"#).unwrap_err().contains("khoá lạ"));
         assert!(doc_corpus(r#"{"ten":"a","route":"meta","get":"/"}"#).is_err());
         assert!(doc_corpus(r#"{"ten":"a","route":"meta","truoc":[{"route":"meta"}]}"#).is_err());
+    }
+
+    #[test]
+    fn doc_cho_truoc_va_chinh() {
+        let c = doc_corpus(r#"{"ten":"a","route":"bom_cancel","ghi":true,"truoc":[{"route":"bom_start","payload":{"chu":"x"},"cho":{"route":"bom_status","con_tro":"/buoc","ket_thuc":["cham"]}}],"cho":{"route":"bom_status","con_tro":"/buoc","ket_thuc":["xong","huy"],"mien":["/giay"]}}"#).unwrap();
+        let Loai::Api(y) = &c[0].loai else { panic!() };
+        assert_eq!(y.cho.as_ref().unwrap().ket_thuc, ["xong", "huy"]);
+        assert_eq!(y.cho.as_ref().unwrap().mien, ["/giay"]);
+        assert_eq!(c[0].truoc[0].cho.as_ref().unwrap().ket_thuc, ["cham"]);
+        assert!(doc_corpus(r#"{"ten":"a","route":"x","cho":{"route":"s","con_tro":"/b"}}"#).unwrap_err().contains("ket_thuc"));
+        assert!(doc_corpus(r#"{"ten":"a","route":"x","cho":{"route":"s","con_tro":"/b","ket_thuc":["x"],"la":1}}"#).is_err());
+        assert!(doc_corpus(r#"{"ten":"a","get":"/","cho":{"route":"s","con_tro":"/b","ket_thuc":["x"]}}"#).is_err());
+        assert!(doc_corpus(r#"{"ten":"a","route":"x","ghi":true,"truoc":[{"route":"y","choo":1}]}"#).is_err());
     }
 
     #[test]

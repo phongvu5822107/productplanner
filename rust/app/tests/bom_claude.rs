@@ -10,55 +10,12 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
+use common::he_thong_env::HeThongEnv;
 use common::he_thong_gia::{HeThongGia, LanGoi};
 use productplanner::bom::claude::{self, GoiClaude, LoiChay};
 use productplanner::bom::khuon;
-use productplanner::he_thong::{ChayOpt, HeThong, HeThongThat, KetQuaLenh, TienTrinh, list2cmdline};
+use productplanner::he_thong::list2cmdline;
 use serde_json::{Value, json};
-
-/// Hệ thống thật, nhưng `bien` đọc bảng riêng và tiến trình con nhận thêm biến môi trường.
-struct HeThongEnv {
-    bien: Mutex<HashMap<String, String>>,
-    env_con: Mutex<Vec<(String, String)>>,
-}
-
-impl HeThongEnv {
-    fn them(&self, opt: &ChayOpt) -> ChayOpt {
-        let mut o = opt.clone();
-        o.env.extend(self.env_con.lock().unwrap().iter().cloned());
-        o
-    }
-}
-
-impl HeThong for HeThongEnv {
-    fn bay_gio(&self) -> chrono::NaiveDateTime {
-        HeThongThat.bay_gio()
-    }
-    fn chay(&self, l: &[String], opt: &ChayOpt) -> std::io::Result<KetQuaLenh> {
-        HeThongThat.chay(l, &self.them(opt))
-    }
-    fn mo(&self, l: &[String], opt: &ChayOpt) -> std::io::Result<Box<dyn TienTrinh>> {
-        HeThongThat.mo(l, &self.them(opt))
-    }
-    fn mo_tho(&self, d: &str) -> std::io::Result<()> {
-        HeThongThat.mo_tho(d)
-    }
-    fn mo_mac_dinh(&self, p: &Path) -> std::io::Result<()> {
-        HeThongThat.mo_mac_dinh(p)
-    }
-    fn mo_console_moi(&self, l: &[String]) -> std::io::Result<()> {
-        HeThongThat.mo_console_moi(l)
-    }
-    fn bien(&self, ten: &str) -> Option<String> {
-        self.bien.lock().unwrap().get(ten).cloned()
-    }
-    fn tim_lenh(&self, ten: &str) -> Option<PathBuf> {
-        HeThongThat.tim_lenh(ten)
-    }
-    fn la_windows(&self) -> bool {
-        false
-    }
-}
 
 fn gia() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/bom/claude_gia.py")

@@ -332,7 +332,7 @@ fn ten_cuoi(p: &str) -> &str {
 }
 
 /// `PurePath(p).suffix` (Python 3.13: "a." và ".xlsx" không có đuôi).
-fn hau_to(p: &str) -> String {
+pub fn hau_to(p: &str) -> String {
     let ten: Vec<char> = ten_cuoi(p).chars().collect();
     match ten.iter().rposition(|c| *c == '.') {
         Some(i) if i > 0 && i < ten.len() - 1 => ten[i..].iter().collect(),

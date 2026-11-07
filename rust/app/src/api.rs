@@ -19,6 +19,8 @@ use crate::he_thong::HeThong;
 use crate::paths::Paths;
 use crate::py::{self, PyLoi};
 use crate::dat_hang::{kho as dh_kho, tinh as dh_tinh, xuat as dh_xuat};
+use crate::bom::{chay as bom_chay, cham as bom_cham, claude as bom_claude, kho as bom_kho, khop as bom_khop,
+                 ung_vien as bom_ung_vien};
 use crate::{history, overview, pl, search, stock, tailscale, todo, ui_settings};
 
 /// Hook đưa cửa sổ lên trước (desktop); Err = câu lỗi trả cho bên gọi /api/focus.
@@ -177,6 +179,206 @@ fn do_bom_open(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
         Err(e) if matches!(e.kieu, "ValueError" | "RuntimeError") => Ok(json!({"error": e.cau})),
         Err(e) => Err(e.into()),
     }
+}
+
+// --- Khung Bốc BOM: chỉ dùng trên máy chạy tool (server chặn qua tai_may) ---------------------
+
+/// `_can_bom`: chưa nối được bom.db → {"error": "Không mở được bom.db (…)"}.
+fn can_bom<'a>(ctx: &'a Ctx) -> Result<Result<&'a Connection, Value>, Fail> {
+    let conn = ctx.conn()?;
+    if bom_kho::available(conn) {
+        return Ok(Ok(conn));
+    }
+    let lan_cuoi = khoa(&ctx.app.bom_path).clone();
+    let p = bom_kho::duong_dan(&ctx.app.paths.data, lan_cuoi.as_deref());
+    Ok(Err(json!({"error": format!("Không mở được bom.db ({})", py::path_str(&p))})))
+}
+
+fn do_bom_check(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    Ok(obj(bom_claude::kiem_tra(ctx.app.he.as_ref(), Duration::from_secs(20))))
+}
+
+/// Mở cửa sổ `claude auth login` trên máy chạy tool — chỉ tại máy (LOCAL_ONLY).
+fn do_bom_claude_login(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    Ok(obj(bom_claude::mo_dang_nhap(ctx.app.he.as_ref())))
+}
+
+fn loi_sql(e: rusqlite::Error) -> Fail {
+    PyLoi::tu_chuoi(&db::loi_sqlite(e)).into()
+}
+
+fn do_bom_start(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = match can_bom(ctx)? {
+        Ok(c) => c,
+        Err(v) => return Ok(v),
+    };
+    let duong: std::collections::HashMap<String, String> = conn.prepare("PRAGMA database_list").map_err(loi_sql)?
+        .query_map([], |r| Ok((r.get::<_, String>(1)?, r.get::<_, String>(2)?))).map_err(loi_sql)?
+        .collect::<Result<_, _>>().map_err(loi_sql)?;
+    let du_lieu = match p_get(p, "du_lieu_b64")? {
+        Value::Null => None,
+        v => match py::b64decode_chat(&v) {
+            Some(b) => Some(b),
+            None => return Ok(json!({"error": "Dữ liệu file hỏng"})),
+        },
+    };
+    let (ten_file, chu) = (p_get(p, "ten_file")?, p_get(p, "chu")?);
+    let cham_toan_bo = search::la_truthy(&p_get(p, "cham_toan_bo")?);
+    let (model, effort) = (p_get_or(p, "model", json!("sonnet"))?, p_get_or(p, "effort", json!("medium"))?);
+    let dung_claude = search::la_truthy(&p_get_or(p, "dung_claude", json!(true))?);
+    let ts = bom_chay::ThamSo { ten_file: &ten_file, du_lieu, chu: &chu, cham_toan_bo, model: &model, effort: &effort, dung_claude };
+    let duong_dan = |k: &str| std::path::PathBuf::from(duong.get(k).cloned().unwrap_or_default());
+    match bom_chay::bat_dau(ctx.app.he.clone(), &ctx.app.paths.out, &duong_dan("main"), &duong_dan("bom"), ts) {
+        Ok(id) => Ok(json!({"run_id": id})),
+        Err(bom_chay::LoiBatDau::DangChay) => Ok(json!({"error": "Đang bốc BOM khác — chờ xong hoặc bấm Huỷ."})),
+        Err(bom_chay::LoiBatDau::Sai(m)) => Ok(json!({"error": m})),
+        Err(bom_chay::LoiBatDau::Py(e)) => Err(e.into()),
+    }
+}
+
+fn do_bom_status(_: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    Ok(obj(bom_chay::trang_thai()))
+}
+
+fn do_bom_cancel(_: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    Ok(json!({"ok": bom_chay::huy()}))
+}
+
+/// `_ten_ma`: model của mã — chỉ khi `sku` là int (bool cũng là int).
+fn ten_ma(conn: &Connection, sku: &Value) -> Result<Value, Fail> {
+    let id = match sku {
+        Value::Bool(b) => i64::from(*b),
+        Value::Number(n) if !n.is_f64() => {
+            n.as_i64().ok_or_else(|| PyLoi::new("OverflowError", "Python int too large to convert to SQLite INTEGER"))?
+        }
+        _ => return Ok(Value::Null),
+    };
+    let mut st = conn.prepare("SELECT model FROM products WHERE sku_id=?").map_err(loi_sql)?;
+    let r = st.query_map([id], db::dong_map).map_err(loi_sql)?.next().transpose().map_err(loi_sql)?;
+    Ok(r.map_or(Value::Null, |m| m.get("model").cloned().unwrap_or(Value::Null)))
+}
+
+/// `_bai_day_du`: thêm tên mã (bài ghi_nho) và bài cũ (khi là "sửa bài cũ") để khung hiện cũ → mới.
+fn bai_day_du(conn: &Connection, mut b: Map<String, Value>) -> Result<Value, Fail> {
+    if b.get("kind").and_then(Value::as_str) == Some("ghi_nho") {
+        let t = ten_ma(conn, b.get("gia_tri").unwrap_or(&Value::Null))?;
+        b.insert("ten_ma".into(), t);
+    }
+    let tc = b.get("thay_cho").cloned().unwrap_or(Value::Null);
+    if search::la_truthy(&tc) {
+        let mut st = conn.prepare("SELECT kind, gia_tri FROM bom.lessons WHERE id=?").map_err(loi_sql)?;
+        let tham = search::tham_so_sql(&tc, 1)?;
+        let cu = st.query_map([tham], db::dong_map).map_err(loi_sql)?.next().transpose().map_err(loi_sql)?;
+        if let Some(cu) = cu {
+            let gt: Value = serde_json::from_str(&py::str_json(&cu["gia_tri"]))
+                .map_err(|e| PyLoi::new("JSONDecodeError", e.to_string()))?;
+            let ten = if cu["kind"] == "ghi_nho" { ten_ma(conn, &gt)? } else { Value::Null };
+            b.insert("cu".into(), json!({"gia_tri": gt, "ten_ma": ten}));
+        }
+    }
+    Ok(Value::Object(b))
+}
+
+/// `b if "error" in b else _bai_day_du(conn, b)`.
+fn tra_bai(conn: &Connection, b: Value) -> Result<Value, Fail> {
+    match b {
+        Value::Object(m) if !m.contains_key("error") => bai_day_du(conn, m),
+        khac => Ok(khac),
+    }
+}
+
+fn do_bom_lessons(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = match can_bom(ctx)? {
+        Ok(c) => c,
+        Err(v) => return Ok(v),
+    };
+    let items = bom_kho::danh_sach_theo(conn, &p_get(p, "status")?)?.into_iter().map(|b| bai_day_du(conn, b))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(json!({"items": items}))
+}
+
+fn do_bom_lesson_decide(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = match can_bom(ctx)? {
+        Ok(c) => c,
+        Err(v) => return Ok(v),
+    };
+    let id = p_req(p, "id")?;
+    let b = bom_kho::quyet(conn, &id, search::la_truthy(&p_req(p, "duyet")?))?;
+    tra_bai(conn, b)
+}
+
+fn do_bom_lesson_toggle(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = match can_bom(ctx)? {
+        Ok(c) => c,
+        Err(v) => return Ok(v),
+    };
+    let id = p_req(p, "id")?;
+    let b = bom_kho::bat_tat(conn, &id, search::la_truthy(&p_req(p, "bat")?))?;
+    tra_bai(conn, b)
+}
+
+fn do_bom_history(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    let conn = match can_bom(ctx)? {
+        Ok(c) => c,
+        Err(v) => return Ok(v),
+    };
+    Ok(json!({"items": bom_kho::lich_su(conn, 10)?}))
+}
+
+fn do_bom_history_delete(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = match can_bom(ctx)? {
+        Ok(c) => c,
+        Err(v) => return Ok(v),
+    };
+    let ids = if search::la_truthy(&p_get(p, "tat_ca")?) { None } else { Some(vec![py::int_json(&p_req(p, "id")?)?]) };
+    bom_chay::bo_lan(ids.as_deref());
+    let ids_v: Option<Vec<Value>> = ids.map(|v| v.into_iter().map(|i| json!(i)).collect());
+    Ok(json!({"ok": true, "xoa": bom_kho::xoa_run(conn, ids_v.as_deref())?}))
+}
+
+fn do_bom_lesson_delete(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = match can_bom(ctx)? {
+        Ok(c) => c,
+        Err(v) => return Ok(v),
+    };
+    Ok(bom_kho::xoa_bai_hoc(conn, py::int_json(&p_req(p, "id")?)?)?)
+}
+
+/// `str(v or "").strip()`.
+fn chu_gon(v: &Value) -> String {
+    py::strip(&if search::la_truthy(v) { py::str_json(v) } else { String::new() }).to_string()
+}
+
+fn do_bom_lesson_add(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = match can_bom(ctx)? {
+        Ok(c) => c,
+        Err(v) => return Ok(v),
+    };
+    let (kind, khoa_bh, gt) = (p_get(p, "kind")?, chu_gon(&p_get(p, "khoa")?), p_get(p, "gia_tri")?);
+    let Some(kind) = kind.as_str().filter(|k| bom_kho::KINDS.contains(k)) else {
+        return Ok(json!({"error": format!("Loại bài học lạ: {}", py::repr_json(&kind))}));
+    };
+    let b = json!({"loai": kind, "khoa": khoa_bh, "gia_tri": gt});
+    if let Some(sai) = bom_cham::kiem_bai_hoc(&b, &bom_khop::DanhMuc::tu_db(conn)?)? {
+        return Ok(json!({"error": format!("Bài học không hợp lệ: {sai}")}));
+    }
+    match bom_kho::them_tay(conn, kind, &khoa_bh, &gt)? {
+        Value::Object(m) => bai_day_du(conn, m),
+        khac => Ok(khac),
+    }
+}
+
+fn do_bom_codes(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let conn = match can_bom(ctx)? {
+        Ok(c) => c,
+        Err(v) => return Ok(v),
+    };
+    let q = chu_gon(&p_get(p, "q")?);
+    if q.is_empty() {
+        return Ok(json!({"items": []}));
+    }
+    let dm = bom_khop::DanhMuc::tu_db(conn)?;
+    Ok(json!({"items": bom_ung_vien::tim_ma(&dm, &Value::Null, &json!(q), &Value::Null, false, 10)?}))
 }
 
 // --- Khung Đặt hàng: chỉ dùng trên máy chạy tool (server chặn qua tai_may) ------------------
@@ -779,21 +981,21 @@ static ROUTES: [(&str, Route); 53] = [
     ("todo_log_delete", do_todo_log_delete),
     ("todo_for_sku", do_todo_for_sku),
     ("todo_summary", do_todo_summary),
-    ("bom_check", chua_lam),
-    ("bom_claude_login", chua_lam),
-    ("bom_start", chua_lam),
-    ("bom_status", chua_lam),
-    ("bom_cancel", chua_lam),
-    ("bom_lessons", chua_lam),
-    ("bom_lesson_decide", chua_lam),
-    ("bom_lesson_toggle", chua_lam),
-    ("bom_history", chua_lam),
+    ("bom_check", do_bom_check),
+    ("bom_claude_login", do_bom_claude_login),
+    ("bom_start", do_bom_start),
+    ("bom_status", do_bom_status),
+    ("bom_cancel", do_bom_cancel),
+    ("bom_lessons", do_bom_lessons),
+    ("bom_lesson_decide", do_bom_lesson_decide),
+    ("bom_lesson_toggle", do_bom_lesson_toggle),
+    ("bom_history", do_bom_history),
     ("bom_open", do_bom_open),
-    ("bom_history_delete", chua_lam),
-    ("bom_lesson_delete", chua_lam),
-    ("bom_lesson_add", chua_lam),
+    ("bom_history_delete", do_bom_history_delete),
+    ("bom_lesson_delete", do_bom_lesson_delete),
+    ("bom_lesson_add", do_bom_lesson_add),
     ("bom_learn", chua_lam),
-    ("bom_codes", chua_lam),
+    ("bom_codes", do_bom_codes),
     ("dat_hang_review", do_dat_hang_review),
     ("dat_hang_xuat", do_dat_hang_xuat),
     ("dat_hang_lich_su", do_dat_hang_lich_su),

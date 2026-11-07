@@ -8,3 +8,5 @@ pub mod ung_vien;
 pub mod claude;
 pub mod mcp_tra;
 pub mod cham;
+pub mod xuat;
+pub mod chay;

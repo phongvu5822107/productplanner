@@ -168,10 +168,15 @@ pub fn loi_os(e: &std::io::Error, ten: &str) -> String {
 
 /// Thư mục tạm duy nhất (= tempfile.mkdtemp).
 fn thu_muc_tam() -> std::io::Result<PathBuf> {
+    mkdtemp("pp-clone-")
+}
+
+/// `tempfile.mkdtemp(prefix=tien_to)`: thư mục mới, tên chưa ai dùng, trong thư mục tạm.
+pub(crate) fn mkdtemp(tien_to: &str) -> std::io::Result<PathBuf> {
     let goc = std::env::temp_dir();
     for n in 0..1000u32 {
         let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
-        let d = goc.join(format!("pp-clone-{}-{t}-{n}", std::process::id()));
+        let d = goc.join(format!("{tien_to}{}-{t}-{n}", std::process::id()));
         match std::fs::create_dir(&d) {
             Ok(()) => return Ok(d),
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,

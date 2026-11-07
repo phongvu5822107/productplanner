@@ -77,7 +77,7 @@ pub fn loi_nhan(dong: &[DongVao], kq: &[KetQua], stt_lo: &[i64], dm: &DanhMuc, b
 }
 
 /// `x.get(k)` (x phải là dict, không thì AttributeError như Python).
-fn lay<'a>(x: &'a Value, k: &str) -> Result<&'a Value, PyLoi> {
+pub(crate) fn lay<'a>(x: &'a Value, k: &str) -> Result<&'a Value, PyLoi> {
     match x {
         Value::Object(m) => Ok(m.get(k).unwrap_or(&Value::Null)),
         khac => Err(PyLoi::new("AttributeError", format!("'{}' object has no attribute 'get'", py::ten_kieu(khac)))),
@@ -85,12 +85,12 @@ fn lay<'a>(x: &'a Value, k: &str) -> Result<&'a Value, PyLoi> {
 }
 
 /// `for x in v or []`.
-fn lap_hoac_rong(v: &Value) -> Result<Vec<Value>, PyLoi> {
+pub(crate) fn lap_hoac_rong(v: &Value) -> Result<Vec<Value>, PyLoi> {
     if la_truthy(v) { py::lap(v) } else { Ok(Vec::new()) }
 }
 
 /// `str(v or "")`.
-fn chu_hoac_rong(v: &Value) -> String {
+pub(crate) fn chu_hoac_rong(v: &Value) -> String {
     if la_truthy(v) { py::str_json(v) } else { String::new() }
 }
 

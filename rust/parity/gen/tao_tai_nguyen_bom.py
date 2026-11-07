@@ -6,6 +6,7 @@ không chép tay.
 Ghi:
   rust/app/src/bom/bai_hoc_san.json   [[kind, khoa, gia_tri], …] = app.bom.kho._NAP_SAN
   rust/app/src/bom/khuon.json         {"doc": KHUON_DOC, "cham": KHUON_CHAM}
+  rust/app/src/bom/loi_dan/*.md       chép nguyên app/bom/loi_dan/*.md (lời dặn Claude)
   rust/app/tests/fixtures/bom_kho/nap_san_golden.json
       {"lessons": các dòng bom.lessons sau kho.attach (trừ giờ), "khuon_doc"/"khuon_cham":
        json.dumps(…, ensure_ascii=False) như claude.py đưa vào --json-schema}
@@ -103,6 +104,10 @@ def main():
     ghi = lambda p, x: p.write_text(json.dumps(x, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")  # noqa: E731
     ghi(SRC / "bai_hoc_san.json", [list(x) for x in kho._NAP_SAN])
     ghi(SRC / "khuon.json", {"doc": KHUON_DOC, "cham": KHUON_CHAM})
+    # Lời dặn Claude (--system-prompt-file): bản Rust nhúng vào exe, ghi ra thư mục tạm lần chạy.
+    (SRC / "loi_dan").mkdir(exist_ok=True)
+    for f in sorted((GOC / "app" / "bom" / "loi_dan").glob("*.md")):
+        (SRC / "loi_dan" / f.name).write_bytes(f.read_bytes())
 
     tmp = pathlib.Path(tempfile.mkdtemp())
     try:

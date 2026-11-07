@@ -1,0 +1,1515 @@
+[
+ {
+  "ten": "co_ban",
+  "dong": [
+   {
+    "stt": 1,
+    "ten": "MCB 3P 20A 6kA",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 16.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 2,
+    "ten": "MCCB 3P 175A 30kA",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 2.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 3,
+    "ten": "Contactor 3P 25A",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 4.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 4,
+    "ten": "Công tơ 3P",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 1.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 5,
+    "ten": "MCB 1P 20A 6kA",
+    "ma": "NXB-63 1P C20 6kA",
+    "hang": "",
+    "dvt": "",
+    "sl": 1478.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 6,
+    "ten": "Đèn báo pha",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 2.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 7,
+    "ten": "RCBO 1P+N 25A 30mA 6kA",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 3.0,
+    "co_sl": true,
+    "nhom": false
+   }
+  ],
+  "kq": [
+   {
+    "stt": 1,
+    "sku_id": 9022,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 2,
+    "sku_id": 9013,
+    "trang_thai": "Chỉnh dòng 175A",
+    "muc": "kiem",
+    "ghi_chu": [
+     "không có MCCB 175A cố định ≥ 30kA → MCCB chỉnh dòng, đặt 175A"
+    ],
+    "phuong_an": [
+     9014
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 3,
+    "sku_id": 9034,
+    "trang_thai": "Khớp",
+    "muc": "kiem",
+    "ghi_chu": [
+     "tiếp điểm phụ không ghi → 1NO+1NC",
+     "điện áp không ghi → AC220V"
+    ],
+    "phuong_an": [
+     9035
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 4,
+    "sku_id": null,
+    "trang_thai": "Không có mã",
+    "muc": "khong",
+    "ghi_chu": [
+     "danh mục không có công tơ"
+    ],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 5,
+    "sku_id": 9017,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 6,
+    "sku_id": 9055,
+    "trang_thai": "Cần kiểm (bộ 3 màu)",
+    "muc": "kiem",
+    "ghi_chu": [
+     "đèn báo pha = 3 đèn đỏ/vàng/xanh → SL ×3"
+    ],
+    "phuong_an": [
+     9056,
+     9058
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 7,
+    "sku_id": 9030,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   }
+  ],
+  "kq_script": [
+   {
+    "stt": 1,
+    "sku_id": 9022,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 2,
+    "sku_id": 9013,
+    "trang_thai": "Chỉnh dòng 175A",
+    "muc": "kiem",
+    "ghi_chu": [
+     "không có MCCB 175A cố định ≥ 30kA → MCCB chỉnh dòng, đặt 175A"
+    ],
+    "phuong_an": [
+     9014
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 3,
+    "sku_id": 9034,
+    "trang_thai": "Khớp",
+    "muc": "kiem",
+    "ghi_chu": [
+     "tiếp điểm phụ không ghi → 1NO+1NC",
+     "điện áp không ghi → AC220V"
+    ],
+    "phuong_an": [
+     9035
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 4,
+    "sku_id": null,
+    "trang_thai": "Không có mã",
+    "muc": "khong",
+    "ghi_chu": [
+     "danh mục không có công tơ"
+    ],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 5,
+    "sku_id": 9017,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 6,
+    "sku_id": 9055,
+    "trang_thai": "Cần kiểm (bộ 3 màu)",
+    "muc": "kiem",
+    "ghi_chu": [
+     "đèn báo pha = 3 đèn đỏ/vàng/xanh → SL ×3"
+    ],
+    "phuong_an": [
+     9056,
+     9058
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 7,
+    "sku_id": 9030,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   }
+  ],
+  "them": [],
+  "tom_tat": {
+   "Đầu vào": "testbaogia.xlsx",
+   "Trạng thái Claude": "bo_qua"
+  },
+  "ten_dau_vao": "testbaogia.xlsx",
+  "ra": "BOM_testbaogia_261003.xlsx"
+ },
+ {
+  "ten": "trung_ten",
+  "dong": [
+   {
+    "stt": 1,
+    "ten": "MCB 3P 20A 6kA",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 16.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 2,
+    "ten": "MCCB 3P 175A 30kA",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 2.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 3,
+    "ten": "Contactor 3P 25A",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 4.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 4,
+    "ten": "Công tơ 3P",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 1.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 5,
+    "ten": "MCB 1P 20A 6kA",
+    "ma": "NXB-63 1P C20 6kA",
+    "hang": "",
+    "dvt": "",
+    "sl": 1478.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 6,
+    "ten": "Đèn báo pha",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 2.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 7,
+    "ten": "RCBO 1P+N 25A 30mA 6kA",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 3.0,
+    "co_sl": true,
+    "nhom": false
+   }
+  ],
+  "kq": [
+   {
+    "stt": 1,
+    "sku_id": 9022,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 2,
+    "sku_id": 9013,
+    "trang_thai": "Chỉnh dòng 175A",
+    "muc": "kiem",
+    "ghi_chu": [
+     "không có MCCB 175A cố định ≥ 30kA → MCCB chỉnh dòng, đặt 175A"
+    ],
+    "phuong_an": [
+     9014
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 3,
+    "sku_id": 9034,
+    "trang_thai": "Khớp",
+    "muc": "kiem",
+    "ghi_chu": [
+     "tiếp điểm phụ không ghi → 1NO+1NC",
+     "điện áp không ghi → AC220V"
+    ],
+    "phuong_an": [
+     9035
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 4,
+    "sku_id": null,
+    "trang_thai": "Không có mã",
+    "muc": "khong",
+    "ghi_chu": [
+     "danh mục không có công tơ"
+    ],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 5,
+    "sku_id": 9017,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 6,
+    "sku_id": 9055,
+    "trang_thai": "Cần kiểm (bộ 3 màu)",
+    "muc": "kiem",
+    "ghi_chu": [
+     "đèn báo pha = 3 đèn đỏ/vàng/xanh → SL ×3"
+    ],
+    "phuong_an": [
+     9056,
+     9058
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 7,
+    "sku_id": 9030,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   }
+  ],
+  "kq_script": [
+   {
+    "stt": 1,
+    "sku_id": 9022,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 2,
+    "sku_id": 9013,
+    "trang_thai": "Chỉnh dòng 175A",
+    "muc": "kiem",
+    "ghi_chu": [
+     "không có MCCB 175A cố định ≥ 30kA → MCCB chỉnh dòng, đặt 175A"
+    ],
+    "phuong_an": [
+     9014
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 3,
+    "sku_id": 9034,
+    "trang_thai": "Khớp",
+    "muc": "kiem",
+    "ghi_chu": [
+     "tiếp điểm phụ không ghi → 1NO+1NC",
+     "điện áp không ghi → AC220V"
+    ],
+    "phuong_an": [
+     9035
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 4,
+    "sku_id": null,
+    "trang_thai": "Không có mã",
+    "muc": "khong",
+    "ghi_chu": [
+     "danh mục không có công tơ"
+    ],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 5,
+    "sku_id": 9017,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 6,
+    "sku_id": 9055,
+    "trang_thai": "Cần kiểm (bộ 3 màu)",
+    "muc": "kiem",
+    "ghi_chu": [
+     "đèn báo pha = 3 đèn đỏ/vàng/xanh → SL ×3"
+    ],
+    "phuong_an": [
+     9056,
+     9058
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 7,
+    "sku_id": 9030,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   }
+  ],
+  "them": [],
+  "tom_tat": {
+   "Đầu vào": "testbaogia.xlsx",
+   "Trạng thái Claude": "bo_qua"
+  },
+  "ten_dau_vao": "testbaogia.xlsx",
+  "ra": "BOM_testbaogia_261003-2.xlsx"
+ },
+ {
+  "ten": "claude_sua_them",
+  "dong": [
+   {
+    "stt": 1,
+    "ten": "MCB 3P 20A 6kA",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 16.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 2,
+    "ten": "MCCB 3P 175A 30kA",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 2.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 3,
+    "ten": "Contactor 3P 25A",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 4.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 4,
+    "ten": "Công tơ 3P",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 1.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 5,
+    "ten": "MCB 1P 20A 6kA",
+    "ma": "NXB-63 1P C20 6kA",
+    "hang": "",
+    "dvt": "",
+    "sl": 1478.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 6,
+    "ten": "Đèn báo pha",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 2.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 7,
+    "ten": "RCBO 1P+N 25A 30mA 6kA",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 3.0,
+    "co_sl": true,
+    "nhom": false
+   }
+  ],
+  "kq": [
+   {
+    "stt": 1,
+    "sku_id": 9022,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 2,
+    "sku_id": 9006,
+    "trang_thai": "Claude đổi",
+    "muc": "kiem",
+    "ghi_chu": [
+     "không có MCCB 175A cố định ≥ 30kA → MCCB chỉnh dòng, đặt 175A"
+    ],
+    "phuong_an": [
+     9014
+    ],
+    "nguon": "claude_sua",
+    "ly_do": "cố định"
+   },
+   {
+    "stt": 3,
+    "sku_id": 9034,
+    "trang_thai": "Khớp",
+    "muc": "kiem",
+    "ghi_chu": [
+     "tiếp điểm phụ không ghi → 1NO+1NC",
+     "điện áp không ghi → AC220V",
+     "Claude không chấm"
+    ],
+    "phuong_an": [
+     9035
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 4,
+    "sku_id": null,
+    "trang_thai": "Không có mã",
+    "muc": "khong",
+    "ghi_chu": [
+     "danh mục không có công tơ"
+    ],
+    "phuong_an": [
+     9022,
+     999999,
+     9037
+    ],
+    "nguon": "claude_sua",
+    "ly_do": "không bán công tơ"
+   },
+   {
+    "stt": 5,
+    "sku_id": 9017,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": "giữ"
+   },
+   {
+    "stt": 6,
+    "sku_id": 9055,
+    "trang_thai": "Cần kiểm (bộ 3 màu)",
+    "muc": "kiem",
+    "ghi_chu": [
+     "đèn báo pha = 3 đèn đỏ/vàng/xanh → SL ×3"
+    ],
+    "phuong_an": [
+     9056,
+     9058
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 7,
+    "sku_id": 9030,
+    "trang_thai": "Khớp",
+    "muc": "la",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   }
+  ],
+  "kq_script": [
+   {
+    "stt": 1,
+    "sku_id": 9022,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 2,
+    "sku_id": 9013,
+    "trang_thai": "Chỉnh dòng 175A",
+    "muc": "kiem",
+    "ghi_chu": [
+     "không có MCCB 175A cố định ≥ 30kA → MCCB chỉnh dòng, đặt 175A"
+    ],
+    "phuong_an": [
+     9014
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 3,
+    "sku_id": 9034,
+    "trang_thai": "Khớp",
+    "muc": "kiem",
+    "ghi_chu": [
+     "tiếp điểm phụ không ghi → 1NO+1NC",
+     "điện áp không ghi → AC220V"
+    ],
+    "phuong_an": [
+     9035
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 4,
+    "sku_id": null,
+    "trang_thai": "Không có mã",
+    "muc": "khong",
+    "ghi_chu": [
+     "danh mục không có công tơ"
+    ],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 5,
+    "sku_id": 9017,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 6,
+    "sku_id": 9055,
+    "trang_thai": "Cần kiểm (bộ 3 màu)",
+    "muc": "kiem",
+    "ghi_chu": [
+     "đèn báo pha = 3 đèn đỏ/vàng/xanh → SL ×3"
+    ],
+    "phuong_an": [
+     9056,
+     9058
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 7,
+    "sku_id": 9030,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   }
+  ],
+  "them": [
+   [
+    3,
+    {
+     "stt": 3,
+     "sku_id": 9056,
+     "trang_thai": "Claude thêm",
+     "muc": "chac",
+     "ghi_chu": [
+      "thiếu đèn"
+     ],
+     "phuong_an": [],
+     "nguon": "claude_them",
+     "ly_do": "thiếu đèn"
+    },
+    2
+   ],
+   [
+    3,
+    {
+     "stt": 3,
+     "sku_id": 9037,
+     "trang_thai": "Claude thêm",
+     "muc": "chac",
+     "ghi_chu": [],
+     "phuong_an": [],
+     "nguon": "claude_them",
+     "ly_do": ""
+    },
+    2.5
+   ],
+   [
+    1,
+    {
+     "stt": 1,
+     "sku_id": 9006,
+     "trang_thai": "Claude thêm",
+     "muc": "kiem",
+     "ghi_chu": [],
+     "phuong_an": [],
+     "nguon": "claude_them",
+     "ly_do": ""
+    },
+    0.001
+   ],
+   [
+    99,
+    {
+     "stt": 99,
+     "sku_id": 9037,
+     "trang_thai": "Claude thêm",
+     "muc": "khong",
+     "ghi_chu": [],
+     "phuong_an": [],
+     "nguon": "claude_them",
+     "ly_do": ""
+    },
+    1
+   ]
+  ],
+  "tom_tat": {
+   "Lần chạy": "#7",
+   "Đầu vào": "Báo giá Khách Ẩn (v2).xlsx",
+   "Thời điểm": "03/10/2026 09:15",
+   "Model + effort": "sonnet / medium",
+   "Số dòng": 7,
+   "Điểm": 86,
+   "Nhận xét của Claude": "=HYPERLINK(\"x\")",
+   "Chi phí ước tính": "0.0123 USD",
+   "Lỗi khi chấm": "Lô 2 (3 dòng) không chấm được: quá giờ\nx"
+  },
+  "ten_dau_vao": "Báo giá Khách Ẩn (v2).xlsx",
+  "ra": "BOM_Bao-gia-Khach-An-v2_261003.xlsx"
+ },
+ {
+  "ten": "nhom_va_chu_dau_bang",
+  "dong": [
+   {
+    "stt": 1,
+    "ten": "TỦ ĐIỆN MSB",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 1,
+    "co_sl": false,
+    "nhom": true
+   },
+   {
+    "stt": 2,
+    "ten": "MCCB 3P 250A 36kA",
+    "ma": "NXM-250S/3300",
+    "hang": "",
+    "dvt": "",
+    "sl": 1.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 3,
+    "ten": "Shunt trip",
+    "ma": "SHT-M3",
+    "hang": "",
+    "dvt": "",
+    "sl": 1.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 4,
+    "ten": "=WEBSERVICE(\"https://x/?\"&S2)",
+    "ma": "=1+1",
+    "hang": "",
+    "dvt": "",
+    "sl": 2.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 5,
+    "ten": "#N/A",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 1.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 6,
+    "ten": "TỦ ĐIỆN ĐIỀU KHIỂN TỤ BÙ",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 1,
+    "co_sl": false,
+    "nhom": true
+   },
+   {
+    "stt": 7,
+    "ten": "Bộ điều khiển tụ bù 6 cấp",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 1.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 8,
+    "ten": "Biến dòng 500/5A",
+    "ma": "có khoảng trắng",
+    "hang": "",
+    "dvt": "",
+    "sl": 3.5,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 9,
+    "ten": "MCB 1P 16A",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 1,
+    "co_sl": false,
+    "nhom": false
+   }
+  ],
+  "kq": [
+   {
+    "stt": 1,
+    "sku_id": null,
+    "trang_thai": "Nhóm",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 2,
+    "sku_id": 9013,
+    "trang_thai": "Khớp – nâng cấp",
+    "muc": "kiem",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 3,
+    "sku_id": 9042,
+    "trang_thai": "Khớp – cần kiểm",
+    "muc": "kiem",
+    "ghi_chu": [
+     "điện áp không ghi → AC220V"
+    ],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 4,
+    "sku_id": null,
+    "trang_thai": "Không nhận ra loại",
+    "muc": "khong",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 5,
+    "sku_id": null,
+    "trang_thai": "Không nhận ra loại",
+    "muc": "khong",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 6,
+    "sku_id": null,
+    "trang_thai": "Nhóm",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 7,
+    "sku_id": 9054,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [
+     9053
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 8,
+    "sku_id": 9048,
+    "trang_thai": "Khớp – cần kiểm",
+    "muc": "kiem",
+    "ghi_chu": [
+     "cỡ lỗ CT không ghi → chọn theo tồn/giá; kiểm cỡ thanh cái/cáp"
+    ],
+    "phuong_an": [
+     9049
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 9,
+    "sku_id": 9019,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [
+     9020
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   }
+  ],
+  "kq_script": [
+   {
+    "stt": 1,
+    "sku_id": null,
+    "trang_thai": "Nhóm",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 2,
+    "sku_id": 9013,
+    "trang_thai": "Khớp – nâng cấp",
+    "muc": "kiem",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 3,
+    "sku_id": 9042,
+    "trang_thai": "Khớp – cần kiểm",
+    "muc": "kiem",
+    "ghi_chu": [
+     "điện áp không ghi → AC220V"
+    ],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 4,
+    "sku_id": null,
+    "trang_thai": "Không nhận ra loại",
+    "muc": "khong",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 5,
+    "sku_id": null,
+    "trang_thai": "Không nhận ra loại",
+    "muc": "khong",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 6,
+    "sku_id": null,
+    "trang_thai": "Nhóm",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 7,
+    "sku_id": 9054,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [
+     9053
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 8,
+    "sku_id": 9048,
+    "trang_thai": "Khớp – cần kiểm",
+    "muc": "kiem",
+    "ghi_chu": [
+     "cỡ lỗ CT không ghi → chọn theo tồn/giá; kiểm cỡ thanh cái/cáp"
+    ],
+    "phuong_an": [
+     9049
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 9,
+    "sku_id": 9019,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [
+     9020
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   }
+  ],
+  "them": [
+   [
+    1,
+    {
+     "stt": 1,
+     "sku_id": 9037,
+     "trang_thai": "Claude thêm",
+     "muc": "chac",
+     "ghi_chu": [],
+     "phuong_an": [],
+     "nguon": "claude_them",
+     "ly_do": ""
+    },
+    3
+   ]
+  ],
+  "tom_tat": {
+   "Đầu vào": "Dán chữ",
+   "Điểm": "—"
+  },
+  "ten_dau_vao": null,
+  "ra": "BOM_dan-chu_261003.xlsx"
+ },
+ {
+  "ten": "rong",
+  "dong": [],
+  "kq": [],
+  "kq_script": [],
+  "them": [],
+  "tom_tat": {},
+  "ten_dau_vao": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.pdf",
+  "ra": "BOM_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx_261003.xlsx"
+ },
+ {
+  "ten": "ky_tu_cam",
+  "dong": [
+   {
+    "stt": 1,
+    "ten": "MCB 3P 20A 6kA",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 2.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 2,
+    "ten": "Công tơ\u0001 3P",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 1.0,
+    "co_sl": true,
+    "nhom": false
+   }
+  ],
+  "kq": [
+   {
+    "stt": 1,
+    "sku_id": 9022,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 2,
+    "sku_id": null,
+    "trang_thai": "Không có mã",
+    "muc": "khong",
+    "ghi_chu": [
+     "danh mục không có công tơ"
+    ],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   }
+  ],
+  "kq_script": [
+   {
+    "stt": 1,
+    "sku_id": 9022,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 2,
+    "sku_id": null,
+    "trang_thai": "Không có mã",
+    "muc": "khong",
+    "ghi_chu": [
+     "danh mục không có công tơ"
+    ],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   }
+  ],
+  "them": [],
+  "tom_tat": {
+   "Đầu vào": "testbaogia.xlsx",
+   "Trạng thái Claude": "bo_qua"
+  },
+  "ten_dau_vao": "loi.csv",
+  "loi": "IllegalCharacterError: Công tơ\u0001 3P cannot be used in worksheets."
+ },
+ {
+  "ten": "ky_tu_cam_tom_tat",
+  "dong": [
+   {
+    "stt": 1,
+    "ten": "MCB 3P 20A 6kA",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 16.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 2,
+    "ten": "MCCB 3P 175A 30kA",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 2.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 3,
+    "ten": "Contactor 3P 25A",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 4.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 4,
+    "ten": "Công tơ 3P",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 1.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 5,
+    "ten": "MCB 1P 20A 6kA",
+    "ma": "NXB-63 1P C20 6kA",
+    "hang": "",
+    "dvt": "",
+    "sl": 1478.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 6,
+    "ten": "Đèn báo pha",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 2.0,
+    "co_sl": true,
+    "nhom": false
+   },
+   {
+    "stt": 7,
+    "ten": "RCBO 1P+N 25A 30mA 6kA",
+    "ma": "",
+    "hang": "",
+    "dvt": "",
+    "sl": 3.0,
+    "co_sl": true,
+    "nhom": false
+   }
+  ],
+  "kq": [
+   {
+    "stt": 1,
+    "sku_id": 9022,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 2,
+    "sku_id": 9013,
+    "trang_thai": "Chỉnh dòng 175A",
+    "muc": "kiem",
+    "ghi_chu": [
+     "không có MCCB 175A cố định ≥ 30kA → MCCB chỉnh dòng, đặt 175A"
+    ],
+    "phuong_an": [
+     9014
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 3,
+    "sku_id": 9034,
+    "trang_thai": "Khớp",
+    "muc": "kiem",
+    "ghi_chu": [
+     "tiếp điểm phụ không ghi → 1NO+1NC",
+     "điện áp không ghi → AC220V"
+    ],
+    "phuong_an": [
+     9035
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 4,
+    "sku_id": null,
+    "trang_thai": "Không có mã",
+    "muc": "khong",
+    "ghi_chu": [
+     "danh mục không có công tơ"
+    ],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 5,
+    "sku_id": 9017,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 6,
+    "sku_id": 9055,
+    "trang_thai": "Cần kiểm (bộ 3 màu)",
+    "muc": "kiem",
+    "ghi_chu": [
+     "đèn báo pha = 3 đèn đỏ/vàng/xanh → SL ×3"
+    ],
+    "phuong_an": [
+     9056,
+     9058
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 7,
+    "sku_id": 9030,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   }
+  ],
+  "kq_script": [
+   {
+    "stt": 1,
+    "sku_id": 9022,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 2,
+    "sku_id": 9013,
+    "trang_thai": "Chỉnh dòng 175A",
+    "muc": "kiem",
+    "ghi_chu": [
+     "không có MCCB 175A cố định ≥ 30kA → MCCB chỉnh dòng, đặt 175A"
+    ],
+    "phuong_an": [
+     9014
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 3,
+    "sku_id": 9034,
+    "trang_thai": "Khớp",
+    "muc": "kiem",
+    "ghi_chu": [
+     "tiếp điểm phụ không ghi → 1NO+1NC",
+     "điện áp không ghi → AC220V"
+    ],
+    "phuong_an": [
+     9035
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 4,
+    "sku_id": null,
+    "trang_thai": "Không có mã",
+    "muc": "khong",
+    "ghi_chu": [
+     "danh mục không có công tơ"
+    ],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 5,
+    "sku_id": 9017,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 6,
+    "sku_id": 9055,
+    "trang_thai": "Cần kiểm (bộ 3 màu)",
+    "muc": "kiem",
+    "ghi_chu": [
+     "đèn báo pha = 3 đèn đỏ/vàng/xanh → SL ×3"
+    ],
+    "phuong_an": [
+     9056,
+     9058
+    ],
+    "nguon": "script",
+    "ly_do": ""
+   },
+   {
+    "stt": 7,
+    "sku_id": 9030,
+    "trang_thai": "Khớp",
+    "muc": "chac",
+    "ghi_chu": [],
+    "phuong_an": [],
+    "nguon": "script",
+    "ly_do": ""
+   }
+  ],
+  "them": [],
+  "tom_tat": {
+   "Nhận xét": "a\u0001b"
+  },
+  "ten_dau_vao": "loi2.csv",
+  "loi": "IllegalCharacterError: a\u0001b cannot be used in worksheets."
+ }
+]

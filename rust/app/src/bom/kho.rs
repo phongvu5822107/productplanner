@@ -207,6 +207,17 @@ pub fn danh_sach(conn: &Connection, status: Option<&str>) -> Result<Vec<Map<Stri
     rows.into_iter().map(dict).collect()
 }
 
+/// `danh_sach(conn, status)` với status nguyên kiểu API gửi: `if status` của Python; số / bool
+/// bind thẳng (không trùng trạng thái nào), list / dict → ProgrammingError như sqlite3.
+pub fn danh_sach_theo(conn: &Connection, status: &Value) -> Result<Vec<Map<String, Value>>, PyLoi> {
+    let rows = if crate::search::la_truthy(status) {
+        cac_dong(conn, "SELECT * FROM bom.lessons WHERE status=? ORDER BY id", vec![ts(status, 1)?])?
+    } else {
+        cac_dong(conn, "SELECT * FROM bom.lessons ORDER BY id", vec![])?
+    };
+    rows.into_iter().map(dict).collect()
+}
+
 /// `_mot`: một bài học theo id (id như Python nhận từ API — bind nguyên kiểu).
 fn mot(conn: &Connection, id: &Value) -> Result<Option<Map<String, Value>>, PyLoi> {
     let r = cac_dong(conn, "SELECT * FROM bom.lessons WHERE id=?", vec![ts(id, 1)?])?;

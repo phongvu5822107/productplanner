@@ -65,12 +65,18 @@ thoát 0 khi không khác. Không có `--nhom` = mọi nhóm. `--giu` giữ thư
 outputs, log hai bên); `--rs <file>` chọn file chạy Rust (qua `cargo run` thì tự build
 `ProductPlanner` cùng profile). So mọi DB trong data (`productplanner.db`, `todo.db`,
 `bom.db`, `dat_hang.db`); DB nào bản Rust chưa nối thì thêm vào `DB_CHUA_NOI` trong
-`parity/src/chay.rs`.
+`parity/src/chay.rs`. Hai bên chạy với Claude GIẢ tất định (`parity/gia/claude_gia.py`, đặt
+qua `PP_CLAUDE`): trả lời chỉ phụ thuộc lời nhắn (hai bản gửi trùng từng byte), không mạng.
+File kết quả BOM: ô "Thời điểm" / "Thời gian chạy" của sheet Tóm tắt chỉ so khuôn (chữ số → 0).
 
-Dòng corpus: `{"ten", "route", "payload", "ghi", "truoc": [{"route", "payload"}],
-"mien": ["/items/*/x"], "headers": {"Host": "…"}}` hoặc ca tĩnh `{"ten", "get": "/…"}`;
+Dòng corpus: `{"ten", "route", "payload", "ghi", "truoc": [{"route", "payload", "cho"}],
+"mien": ["/items/*/x"], "headers": {"Host": "…"}, "cho"}` hoặc ca tĩnh `{"ten", "get": "/…"}`;
 biến `{excel}`, `{asset}` (một file thật trong `web/assets`), `{cong}`, `{ngay}` /
-`{ngay+N}` / `{ngay-N}` (hôm nay theo giờ máy ± N ngày).
+`{ngay+N}` / `{ngay-N}` (hôm nay theo giờ máy ± N ngày). `"cho": {"route": "bom_status",
+"con_tro": "/buoc", "ket_thuc": ["xong", "loi", "huy"], "mien": ["/giay"]}` sau một yêu cầu:
+hỏi `route` mỗi 200 ms (tối đa 120 s) tới khi giá trị ở con trỏ JSON nằm trong `ket_thuc`,
+rồi so trả lời cuối hai bên — cho việc chạy nền (bốc BOM). `parity/corpus/p4_bom.jsonl`
+sinh bằng `python3 rust/parity/gen/tao_corpus_p4_bom.py`.
 
 ### Khác biệt đã biết với bản Python
 
@@ -157,14 +163,17 @@ New-Item -ItemType Directory -Force "$p\data" | Out-Null
 Copy-Item data\*.db* "$p\data\"
 Copy-Item "..\Product Master Database.xlsx" "$p\m.xlsx"
 cd rust
-cargo run --release -q -p pp-parity -- --nhom p1,p2_viec,p2_tailscale,p3_dat_hang,p3_pl --du-lieu "$p\data" --excel "$p\m.xlsx"
+cargo run --release -q -p pp-parity -- --nhom p1,p2_viec,p2_tailscale,p3_dat_hang,p3_pl,p4_bom --du-lieu "$p\data" --excel "$p\m.xlsx"
 cd ..
 ```
 
 Kỳ vọng: dòng cuối `… ca, 0 khác` (mỗi task sau thêm nhóm corpus của nó vào `--nhom`).
 Máy có cài Tailscale: các ca `tailscale_on`/`tailscale_off` được **bỏ qua** (dòng `BỎ`,
 cuối có `9 bỏ qua`) — bộ so khớp không bao giờ bật/tắt Tailscale thật; chỉ
-`tailscale_status` (đọc trạng thái) chạy. Bộ so khớp chỉ **chép** từ `$p\data` ra thư
+`tailscale_status` (đọc trạng thái) chạy. Trên Windows ca `bom_claude_login` (không qua
+Tailscale) cũng **bỏ qua** — nó mở cửa sổ đăng nhập Claude thật. Nhóm `p4_bom` dùng Claude
+giả, không gọi Claude thật; bom.db chép từ `$p\data` nên số lần chạy / id bài học khác máy
+thử, hai bên vẫn phải trả lời như nhau. Bộ so khớp chỉ **chép** từ `$p\data` ra thư
 mục tạm riêng của nó (không mở, không ghi `$p\data`) và xoá thư mục tạm đó khi xong.
 Xong thì mở lại bản Python như thường.
 
