@@ -202,3 +202,31 @@ fn crate_cua_so_chi_trong_win_rs() {
     let la: Vec<&String> = dung.iter().filter(|p| p.as_str() != "desktop/win.rs").collect();
     assert!(la.is_empty(), "crate cửa sổ ngoài desktop/win.rs: {la:?}");
 }
+
+/// Windows không checkout được file mang tên thiết bị (`nul.csv`, `con.txt`, `aux`…),
+/// có ký tự `<>:"|?*` hoặc kết thúc bằng dấu chấm/khoảng trắng — `git pull` trên máy
+/// người dùng báo "invalid path" và dừng giữa chừng. Mọi file trong git phải tránh.
+#[test]
+fn ten_file_checkout_duoc_tren_windows() {
+    let goc = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let ra = std::process::Command::new("git")
+        .args(["ls-files", "-z"])
+        .current_dir(&goc)
+        .output()
+        .expect("chạy git ls-files");
+    let ten_thiet_bi = Regex::new(r"(?i)^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$").unwrap();
+    let mut sai = Vec::new();
+    for p in String::from_utf8_lossy(&ra.stdout).split('\0').filter(|p| !p.is_empty()) {
+        for phan in p.split('/') {
+            if ten_thiet_bi.is_match(phan)
+                || phan.chars().any(|c| "<>:\"|?*\\".contains(c) || (c as u32) < 32)
+                || phan.ends_with('.')
+                || phan.ends_with(' ')
+            {
+                sai.push(p.to_string());
+                break;
+            }
+        }
+    }
+    assert!(sai.is_empty(), "tên file Windows không checkout được: {sai:?}");
+}

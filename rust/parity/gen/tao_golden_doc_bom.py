@@ -113,7 +113,7 @@ def files():
     ds.append(tho("bom_hong.csv", b"\xef\xbb\xbfTEN,SL\n\xff,1\n"))
     ds.append(tho("hong_sau_8192.csv", b"TEN,SL\n" + b"a,1\n" * 2300 + b"\xe1\x41,2\n"))
     ds.append(tho("tach_khuc.csv", b"TEN,SL\n" + b"x" * (8192 - 8) + "Ố,1\n".encode() + b"b,\xff\n"))
-    ds.append(tho("nul.csv", b"TEN,SL\nA\x00B,1\n"))
+    ds.append(tho("byte_nul.csv", b"TEN,SL\nA\x00B,1\n"))
     ds.append(tho("chi_xuong_dong.csv", b"\n\n\r\n"))
     ds.append(tho("rong.csv", b""))
     ds.append(tho("khong_phai_xlsx.xlsx", b"day khong phai zip"))
