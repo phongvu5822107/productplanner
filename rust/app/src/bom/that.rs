@@ -62,7 +62,11 @@ pub fn doc_chint(mau: &Path) -> KetQua {
 /// Danh mục thật (chỉ đọc) + bài học nạp sẵn trong bom.db tạm (TestKhopThat.setUp).
 fn danh_muc(db: &Path, tam: &Path) -> Result<(Connection, DanhMuc, BaiHoc), String> {
     let uri = format!("file:{}?immutable=1", db.to_string_lossy());
-    let conn = Connection::open_with_flags(uri, OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI)
+    // Cờ mở như sqlite3.connect(uri=True) của Python: ĐỌC-GHI + TẠO. `immutable=1` đã giữ
+    // DB thật không bị ghi; còn ATTACH thừa hưởng cờ của kết nối chính — mở READ_ONLY thì
+    // không tạo được bom.db tạm ("unable to open database").
+    let conn = Connection::open_with_flags(
+        uri, OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_CREATE | OpenFlags::SQLITE_OPEN_URI)
         .map_err(|e| e.to_string())?;
     let a = kho::attach(&conn, &tam.join("bom.db"));
     if a.get("ok") != Some(&Value::Bool(true)) {
@@ -150,4 +154,26 @@ pub fn chay(db: &Path, mau: &Path, ra: &mut dyn Write) -> i32 {
         let _ = writeln!(ra, "{dong}");
     }
     i32::from(hong > 0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Lỗi gặp trên dữ liệu thật 08/11: kết nối chính mở READ_ONLY nên ATTACH bom.db tạm hỏng.
+    #[test]
+    fn danh_muc_noi_duoc_bom_tam_va_khong_ghi_db() {
+        let goc = crate::clone::mkdtemp("pp-test-that-").unwrap();
+        let db = goc.join("productplanner.db");
+        drop(crate::db::open_db(&db).unwrap());
+        let truoc = std::fs::read(&db).unwrap();
+        let tam = goc.join("tam");
+        std::fs::create_dir_all(&tam).unwrap();
+        let kq = danh_muc(&db, &tam);
+        assert!(kq.is_ok(), "{:?}", kq.err());
+        drop(kq);
+        assert!(tam.join("bom.db").exists());
+        assert_eq!(std::fs::read(&db).unwrap(), truoc, "DB chính không được đổi");
+        let _ = std::fs::remove_dir_all(&goc);
+    }
 }
