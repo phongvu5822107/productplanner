@@ -1,13 +1,12 @@
 # ─── Dữ liệu ───────────────────────────────────────────────
-# Excel là nguồn chân lý. Xoá DB đi thì lần clone sau dựng lại đủ.
-# Thứ duy nhất không tái tạo được là lịch sử cell_changes — backup
-# thứ đó bằng cách copy data/productplanner.db, không phải bằng git.
+# Excel là nguồn chân lý: xoá productplanner.db thì lần clone sau dựng lại danh mục.
+# Lịch sử thay đổi, todo.db, bom.db, dat_hang.db thì không dựng lại được — sao lưu
+# bằng cách chép thư mục data/, không phải bằng git.
 data/
 
 # ─── Mọi file database, ở BẤT KỲ đâu trong repo ────────────
-# Không chỉ data/: test, script thử, bản sao lưu đều có thể sinh .db ngoài
-# data/. Danh mục, giá, tồn kho không bao giờ lên git — test dùng danh mục
-# mockup (tests/fixtures/bom/danh_muc_mau.json, mã và giá bịa).
+# Danh mục, giá, tồn kho không bao giờ lên git — test dùng dữ liệu bịa trong
+# rust/tests/fixtures/.
 *.db
 *.db-shm
 *.db-wal
@@ -17,30 +16,25 @@ data/
 *.bak
 
 # ─── Kết quả xuất ra ───────────────────────────────────────
-# File .xlsx sinh ra từ nút Xuất. Tái tạo được bất cứ lúc nào bằng
-# cách tra lại và bấm Xuất; commit chúng là làm repo phình bằng
-# binary mà diff không nói được gì.
+# File .xlsx sinh ra từ các nút Xuất; tái tạo được bất cứ lúc nào.
 outputs/
 
-# ─── Bản build cũ, giữ trên đĩa để lùi về nhưng không version ──
-# Từ nay đường lùi thật sự là lịch sử git của web/ và frontend/.
-web-spatial/
-web-legacy/
-
-# ─── Python ────────────────────────────────────────────────
-__pycache__/
-*.py[cod]
-*.egg-info/
-.venv/
-venv/
-.pytest_cache/
+# ─── Rust ──────────────────────────────────────────────────
+# Bản build của rust/ và file chạy build.bat chép ra gốc.
+/rust/target/
+/ProductPlanner.exe
 
 # ─── Node ──────────────────────────────────────────────────
 node_modules/
 *.tsbuildinfo
 npm-debug.log*
 
-# ─── Rác hệ điều hành / trình soạn thảo ────────────────────
+# ─── Chỉ có trên máy, không lên git ────────────────────────
+# pythonbackend/: backend Python cũ, giữ để tham khảo. to_delete/: chờ xoá tay.
+/pythonbackend/
+/to_delete/
+
+# ─── Rác hệ điều hành / trình soạn thảo / file tạm ─────────
 Thumbs.db
 desktop.ini
 Desktop.ini
@@ -49,13 +43,5 @@ Desktop.ini
 *~
 .idea/
 .vscode/
-
-# ─── File tạm ──────────────────────────────────────────────
 *.tmp
 ~$*.xlsx
-ma_khong_khop.txt
-
-# ─── Rust ──────────────────────────────────────────────────
-# Bản build của rust/ và file chạy build.bat chép ra gốc repo.
-/rust/target/
-/ProductPlanner.exe

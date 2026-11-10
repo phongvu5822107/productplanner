@@ -121,7 +121,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setBootError(null)
     const boot = async () => {
       // Không có __ppSettings nghĩa là trang do Vite dev phục vụ, không phải
-      // server Python — nạp setting qua API trước khi render. Bản chạy thật
+      // server của app — nạp setting qua API trước khi render. Bản chạy thật
       // không đi đường này.
       if (!hasInitialSettings()) {
         try {

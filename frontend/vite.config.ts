@@ -3,9 +3,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath, URL } from 'node:url'
 
-// Build ra thẳng ../web — thư mục mà server Python phục vụ.
-// base: './' để mọi đường dẫn asset là tương đối; app chạy từ 127.0.0.1 với
-// cổng thay đổi mỗi lần khởi động, đường dẫn tuyệt đối không có lợi ích gì.
+// Build ra thẳng ../web — thư mục mà ProductPlanner.exe phục vụ.
+// base: './' để mọi đường dẫn asset là tương đối.
 export default defineConfig({
   plugins: [react()],
   base: './',
@@ -34,8 +33,8 @@ export default defineConfig({
   },
   server: {
     port: 5199,
-    // Chuyển tiếp /api sang tool Python đang chạy (`python -m app.server`).
-    // Cổng cố định 8760 — khớp PORT trong app/server.py.
+    // Chuyển tiếp /api sang app đang chạy (hoặc `ProductPlanner.exe server`).
+    // Cổng cố định 8760 — khớp PORT trong rust/src/server.rs.
     proxy: { '/api': { target: 'http://127.0.0.1:8760', changeOrigin: true } },
   },
   test: {

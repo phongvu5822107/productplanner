@@ -1,5 +1,5 @@
 #!/bin/sh
-# Kiểm biên dịch phần mã Windows (cfg(windows)) ngay trên Linux:
+# Kiểm biên dịch phần mã Windows (cfg(windows): cửa sổ, khay, console) ngay trên Linux:
 #   ./kiem-windows.sh [đối số thêm cho cargo check]
 # `cargo check` không link, nên SQLite (bundled, C) chỉ cần "biên dịch" ra object
 # rỗng: trình biên dịch giả dưới đây chuyển lệnh dò họ trình biên dịch (-E) cho

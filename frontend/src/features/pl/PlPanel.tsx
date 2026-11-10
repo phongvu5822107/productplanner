@@ -8,7 +8,7 @@
  *  Tính lại — file xuất luôn khớp bảng đang thấy. Xuất gửi lại ĐÚNG các dòng đã
  *  tính; mọi con số trong file do server tính lại từ DB.
  *
- *  Chưa mở khung thì không gọi gì. Xem spec docs/superpowers/specs/2026-10-24-pl-design.md. */
+ *  Chưa mở khung thì không gọi gì. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '@/app/store'
 import {

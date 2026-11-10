@@ -2112,17 +2112,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4a6394b9e965e73d0a289ee54f589087e2c676aedf60885baf52c76b771e4958"
 
 [[package]]
-name = "pp-parity"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "quick-xml",
- "rusqlite",
- "serde_json",
- "zip",
-]
-
-[[package]]
 name = "precomputed-hash"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2200,7 +2189,6 @@ dependencies = [
  "fancy-regex",
  "indexmap",
  "muda",
- "pp-parity",
  "quick-xml",
  "regex",
  "rusqlite",

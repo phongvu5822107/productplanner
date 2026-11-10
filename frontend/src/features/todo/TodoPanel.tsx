@@ -92,7 +92,7 @@ export function TodoPanel({ preset, onPresetDone, onOpenSku, escLocked = false, 
       setError(null)
       setTodoSummary(r.summary)   // nút Việc ở thanh đáy và ô Tổng quan đọc số này
       // Lần đầu mở sau khi nhập TodoList.txt: server trả kết quả đúng một lần. App chạy
-      // bằng pythonw không có console, nên đây là chỗ duy nhất người dùng thấy nó.
+      // không có console, nên đây là chỗ duy nhất người dùng thấy nó.
       const n = r.import_note
       if (n) {
         pushToast({

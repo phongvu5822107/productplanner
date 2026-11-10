@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 /** Điểm ngắt DUY NHẤT của chế độ hẹp (điện thoại). CSS dùng đúng con số này
- *  trong `@media (max-width: 700px)` — test Python canh hai bên khớp nhau. */
+ *  trong `@media (max-width: 700px)` — test quét nguồn (rust/tests/giao_dien.rs) canh hai bên khớp nhau. */
 export const NARROW_QUERY = '(max-width: 700px)'
 
 function hep(): boolean {

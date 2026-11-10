@@ -1,4 +1,4 @@
-/** Client cho API JSON của server Python.
+/** Client cho API JSON của server (backend Rust).
  *
  *  Mọi endpoint đều là POST tới /api/<tên>. Lỗi được chuẩn hoá thành một loại
  *  Error duy nhất: giao diện chỉ cần bắt `ApiError`, không phải phân biệt giữa

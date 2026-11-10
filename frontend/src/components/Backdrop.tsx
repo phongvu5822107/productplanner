@@ -7,8 +7,8 @@
  *      bg__vig     vignette, tối bốn góc để mắt dồn vào giữa
  *
  *  Nền video (sakura.mp4, công tắc Động/Tĩnh) đã bỏ 21/10/2026: 576KB nạp mỗi
- *  lần mở app và giải mã liên tục chỉ để nhìn qua một lớp mờ. Test Python
- *  `test_nen_chi_con_anh_tinh` chặn nó quay lại.
+ *  lần mở app và giải mã liên tục chỉ để nhìn qua một lớp mờ. Test
+ *  `test_nen_chi_con_anh_tinh` (rust/tests/giao_dien.rs) chặn nó quay lại.
  *
  *  **Vì sao làm mờ ở ĐÂY chứ không phải trên panel.** `backdrop-filter` trên
  *  `.panel` không chạy: `.drum__rig` có `transform-style: preserve-3d` nên nó
