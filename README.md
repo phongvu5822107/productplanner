@@ -4,6 +4,10 @@ Clone sheet `Master_Data` của `Product Master Database.xlsx` sang SQLite, ghi 
 thêm/xoá và thay đổi ở các cột quan trọng, tra cứu nhanh toàn bộ danh mục — kèm các khung
 Tồn kho, Việc, BOM, Đặt hàng, P&L.
 
+**Hiện trạng (11/11/2026):** app chỉ gồm backend Rust + giao diện React. Đã chuyển hẳn từ
+bản Python ngày 10/11/2026, kiểm trên dữ liệu thật. **Mã Python cũ đã gỡ khỏi project, không
+còn chạy được và không dùng tiếp** — chỉ còn trong lịch sử git (commit `7543b32` trở về trước).
+
 | Phần | Công nghệ | Chỗ |
 |---|---|---|
 | Backend | Rust — một file chạy `ProductPlanner.exe`: cửa sổ WebView2 + icon khay + server HTTP `127.0.0.1:8760` | `rust/` |
@@ -141,7 +145,7 @@ Lúc app còn chạy, phần ghi gần nhất nằm trong file `-wal` — copy r
 **Khôi phục:** thoát hẳn rồi chép đè trở lại.
 
 Bản này chỉ mở `productplanner.db` phiên bản 6 (bản hiện tại). DB sao lưu từ phiên bản cũ
-hơn phải được nâng cấp bằng bản Python cũ một lần.
+hơn không mở được nữa (trước đây nâng cấp bằng bản Python, nay đã gỡ).
 
 ---
 
@@ -159,7 +163,6 @@ productplanner/
 ├── web/                 giao diện đã build — exe phục vụ thư mục này
 ├── data/                DB — không vào git
 ├── outputs/             file đã xuất — không vào git
-├── pythonbackend/       backend Python cũ, chỉ để tham khảo — không vào git
 └── to_delete/           file chờ xoá — không vào git
 ```
 
@@ -217,4 +220,5 @@ LibreOffice.
 Backend được viết lại 1-1 từ bản Python (11/2026) và đã đối chiếu trên dữ liệu thật trước
 khi chuyển. Module `rust/src/py/` giữ các quy tắc định dạng số/chữ của bản cũ để dữ liệu cũ
 (mã băm dòng, nhật ký thay đổi) vẫn khớp — đừng "dọn" nó. Chú thích trong mã nhắc `app/…py`,
-`tests/test_…py`, `rust/parity/…` là file của bản cũ, giờ nằm trong `pythonbackend/`.
+`tests/test_…py`, `rust/parity/…` (và thông báo lỗi nhắc `pythonbackend/`) là file của bản
+cũ — không còn trong project, chỉ xem được trong lịch sử git.
