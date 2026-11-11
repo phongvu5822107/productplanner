@@ -24,7 +24,7 @@ use tao::dpi::LogicalSize;
 use tao::event::{Event, StartCause, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoop, EventLoopBuilder, EventLoopProxy};
 use tao::platform::run_return::EventLoopExtRunReturn;
-use tao::platform::windows::WindowExtWindows;
+use tao::platform::windows::{WindowBuilderExtWindows, WindowExtWindows};
 use tao::window::{Window, WindowBuilder};
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow};
@@ -302,6 +302,8 @@ impl HeCuaSo for HeWry {
             .with_title(tieu_de)
             .with_visible(false)
             .with_min_inner_size(LogicalSize::new(MIN_SIZE.0 as f64, MIN_SIZE.1 as f64))
+            .with_window_icon(tao::window::Icon::from_rgba(crate::desktop::tray::ICON_256.to_vec(), 256, 256).ok())
+            .with_taskbar_icon(tao::window::Icon::from_rgba(crate::desktop::tray::ICON_256.to_vec(), 256, 256).ok())
             .build(&*el)
             .map_err(|e| e.to_string())?;
         let hwnd = window.hwnd();

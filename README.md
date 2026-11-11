@@ -156,6 +156,7 @@ productplanner/
 ├── ProductPlanner.exe   bản chạy — build.bat tạo ra, không vào git
 ├── build.bat            build exe
 ├── assets/              file app đọc lúc chạy: mẫu phiếu Đặt hàng, lời dặn Claude cho BOM
+│                        + icon.ico: icon của exe (nhúng lúc build; đổi icon thì thay file rồi build lại)
 ├── rust/                backend
 │   ├── src/             mã nguồn
 │   └── tests/           test + dữ liệu mẫu (fixtures/)

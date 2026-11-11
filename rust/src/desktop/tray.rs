@@ -214,6 +214,11 @@ fn to_elip(anh: &mut [u8], n: i32, (x0, y0, x1, y1): (i32, i32, i32, i32), mau: 
     }
 }
 
+/// Icon của app (hộp hồng, nền trong) — RGBA từng dòng, sinh từ `assets/icon.png`. Bản 64 cho
+/// khay, bản 256 cho cửa sổ / taskbar; icon của file exe là `assets/icon.ico` (xem `build.rs`).
+pub const ICON_64: &[u8] = include_bytes!("icon_64.rgba");
+pub const ICON_256: &[u8] = include_bytes!("icon_256.rgba");
+
 /// `make_image`: icon tròn màu hoa anh đào `size`×`size`, RGBA từng dòng — đúng từng điểm ảnh
 /// bản Pillow vẽ (test so với golden).
 pub fn make_image(size: u32) -> Vec<u8> {
@@ -427,7 +432,7 @@ pub fn create(cb: GoiLaiKhay, tc: &TuyChon) -> Option<Tray> {
             }
         },
     };
-    let (anh, co) = tc.anh.clone().unwrap_or_else(|| (make_image(CO_ANH), CO_ANH));
+    let (anh, co) = tc.anh.clone().unwrap_or_else(|| (ICON_64.to_vec(), 64));
     if co == 0 || anh.len() as u64 != co as u64 * co as u64 * 4 {
         bao_loi(tc, &format!("ảnh icon phải là RGBA {co}×{co}"));
         return None;
