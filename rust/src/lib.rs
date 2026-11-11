@@ -6,7 +6,7 @@
 //! nhờ vậy dữ liệu cũ (row_hash, nhật ký thay đổi) vẫn khớp.
 //!
 //! Đường dẫn `app/…`, `scripts/…`, `tests/test_….py`, `rust/parity/…` trong chú thích là
-//! file của bản Python cũ — giờ nằm trong `pythonbackend/` (chỉ có trên máy, không vào git).
+//! file của bản Python cũ — đã gỡ khỏi project, chỉ còn trong lịch sử git (commit 7543b32 trở về trước).
 //! Golden trong `tests/fixtures/` sinh từ bản đó một lần và từ nay là mốc cố định.
 pub mod api;
 pub mod bom;

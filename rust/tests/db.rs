@@ -1,5 +1,5 @@
 //! `db` — port phần còn áp dụng của tests/test_db_migrate.py (spec §9.1: bản Rust chỉ
-//! mở / tạo DB v6; nâng cấp v1→v5 là việc của bản Python cũ trong pythonbackend/) + schema
+//! mở / tạo DB v6; nâng cấp v1→v5 là việc của bản Python cũ, đã gỡ) + schema
 //! giống hệt bản Python + chuẩn hoá mã giống hệt.
 use std::path::{Path, PathBuf};
 
@@ -158,7 +158,7 @@ fn tu_choi_db_cu_hon_v6() {
     drop(conn);
     let loi = db::open_db(&p).unwrap_err();
     assert!(matches!(loi, DbLoi::CuHon(5)), "{loi:?}");
-    assert!(loi.to_string().contains("pythonbackend"), "{loi}");
+    assert!(loi.to_string().contains("không mở được"), "{loi}");
     // Không đụng gì: vẫn là v5, không sao lưu.
     assert_eq!(db::get_setting(&db::connect(&p).unwrap(), "db_version").as_deref(), Some("5"));
     assert!(bak(t.path()).is_empty());

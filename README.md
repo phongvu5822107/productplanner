@@ -221,5 +221,5 @@ LibreOffice.
 Backend được viết lại 1-1 từ bản Python (11/2026) và đã đối chiếu trên dữ liệu thật trước
 khi chuyển. Module `rust/src/py/` giữ các quy tắc định dạng số/chữ của bản cũ để dữ liệu cũ
 (mã băm dòng, nhật ký thay đổi) vẫn khớp — đừng "dọn" nó. Chú thích trong mã nhắc `app/…py`,
-`tests/test_…py`, `rust/parity/…` (và thông báo lỗi nhắc `pythonbackend/`) là file của bản
+`tests/test_…py`, `rust/parity/…` là file của bản
 cũ — không còn trong project, chỉ xem được trong lịch sử git.

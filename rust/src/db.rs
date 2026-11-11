@@ -3,8 +3,8 @@
 //! Module duy nhất biết cấu trúc bảng. Câu CREATE (`sql/schema_v6.sql`) lấy NGUYÊN từ DB
 //! do bản Python cũ tạo, nên DB có sẵn và DB tạo mới có cùng sqlite_master.
 //!
-//! Chỉ mở DB v6 (và tạo mới). DB cũ hơn → nâng cấp bằng bản Python cũ (pythonbackend/)
-//! một lần. Phần sao lưu `.bak` giữ lại cho lần nâng schema sau.
+//! Chỉ mở DB v6 (và tạo mới). DB cũ hơn → báo lỗi, không mở (bản Python từng nâng cấp
+//! đã gỡ khỏi project). Phần sao lưu `.bak` giữ lại cho lần nâng schema sau.
 use std::path::{Path, PathBuf};
 
 use rusqlite::Connection;
@@ -30,8 +30,8 @@ impl std::fmt::Display for DbLoi {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             DbLoi::MoiHon(v) => write!(f, "DB phiên bản {v} mới hơn bản code này ({SCHEMA_VERSION}) — cập nhật Product Planner"),
-            DbLoi::CuHon(v) => write!(f, "DB phiên bản {v} cũ hơn bản này ({SCHEMA_VERSION}) — nâng cấp bằng bản Python cũ \
-                                          (pythonbackend/) một lần, rồi mở lại"),
+            DbLoi::CuHon(v) => write!(f, "DB phiên bản {v} cũ hơn bản này ({SCHEMA_VERSION}) — bản này không mở được; \
+                                          dùng bản sao lưu DB phiên bản {SCHEMA_VERSION}"),
             DbLoi::Sqlite(e) => write!(f, "{e}"),
             DbLoi::Io(e) => write!(f, "{e}"),
         }
