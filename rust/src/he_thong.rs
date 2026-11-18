@@ -151,7 +151,9 @@ fn dung_lenh(lenh: &[String], opt: &ChayOpt) -> std::io::Result<Command> {
             .collect::<Vec<_>>().join(" ");
         c.args(["/D", "/S", "/C"]).raw_arg(format!("\"{dong}\""));
     }
-    if let Some(d) = &opt.cwd {
+    // `cwd || undefined` của FlowDeck 1.0: ô "Thư mục làm việc" để trống gửi chuỗi rỗng, nghĩa
+    // là dùng thư mục hiện tại — đặt "" thì Windows báo "os error 123" cho mọi lệnh.
+    if let Some(d) = opt.cwd.as_ref().filter(|d| !d.as_os_str().is_empty()) {
         c.current_dir(d);
     }
     for (k, v) in &opt.env {

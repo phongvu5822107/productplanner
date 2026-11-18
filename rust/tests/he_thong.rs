@@ -49,6 +49,19 @@ fn chay_lay_ma_va_hai_ong() {
     assert!(!kq.het_gio);
 }
 
+/// Node App/Python/AHK để trống ô "Thư mục làm việc" gửi `cwd: ""`. Như `cwd || undefined`
+/// của FlowDeck 1.0 (runCommandImpl): chuỗi rỗng = không đặt thư mục làm việc. Trước đây
+/// Windows trả "os error 123" cho mọi exe; cả `chay` lẫn `mo` (stream của engine) đều phải chạy.
+#[test]
+fn cwd_rong_thi_dung_thu_muc_hien_tai() {
+    let opt = ChayOpt { cwd: Some("".into()), ..Default::default() };
+    let kq = HeThongThat.chay(&con("lines"), &opt).unwrap();
+    assert_eq!(kq.ma, Some(0), "{}", String::from_utf8_lossy(&kq.stderr));
+    let mut p = HeThongThat.mo(&con("lines"), &opt).unwrap();
+    let kq = p.cho_xong(Duration::from_secs(30), &AtomicBool::new(false)).unwrap();
+    assert_eq!(kq.ma, Some(0));
+}
+
 #[test]
 fn chay_ghi_stdin_lon() {
     // Lớn hơn bộ đệm ống (64 KiB): ghi stdin không được chặn việc đọc stdout.
