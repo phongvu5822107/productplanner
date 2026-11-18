@@ -281,6 +281,20 @@ fn test_anh_claude_doc() {
 }
 
 #[test]
+fn huy_theo_run_id_khong_huy_nham_lan_moi() {
+    let t = bom_case();
+    t.gia(json!({"kieu": "ngu", "giay": 60}));
+    let (run, code) = t.bat_dau(json!({"ten_file": "a.csv", "du_lieu_b64": b64(CSV_CO_KIEM.as_bytes())}));
+    assert_eq!(code, 200, "{run}");
+    t.cho_buoc(&["cham"], Duration::from_secs(30));
+    let id = run["run_id"].as_i64().unwrap();
+    assert_eq!(t.goi("bom_cancel", json!({"run_id": id + 1})).0, json!({"ok": false}));
+    assert_eq!(t.goi("bom_status", json!({})).0["buoc"], "cham");
+    assert_eq!(t.goi("bom_cancel", json!({"run_id": id})).0, json!({"ok": true}));
+    assert_eq!(t.cho()["buoc"], "huy");
+}
+
+#[test]
 fn test_huy_khong_ghi_file() {
     let t = bom_case();
     t.gia(json!({"kieu": "ngu", "giay": 60}));

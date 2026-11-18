@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import type { BomEffort, BomModel } from '@/services/types'
 import { BomSwitch } from './BomSwitch'
 import { docBase64, TOI_DA } from './docFile'
+import {docTrangThai,useNoiDung} from '@/services/trangThai'
 
 export { TOI_DA }
 
@@ -35,8 +36,8 @@ export function BomInput({ busy, claude, onClaude, model, effort, onModel, onEff
   const [file, setFile] = useState<{ ten: string; b64: string } | null>(null)
   const [doc, setDoc] = useState(false)
   const [loi, setLoi] = useState<string | null>(null)
-  const [dan, setDan] = useState(false)
-  const [chu, setChu] = useState('')
+  const [dan, setDan] = useState(()=>!!docTrangThai()?.bom)
+  const [chu, setChu] = useNoiDung('bom')
   const [toanBo, setToanBo] = useState(false)
   const [tren, setTren] = useState(false)
 

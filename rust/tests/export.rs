@@ -310,7 +310,7 @@ fn mo_explorer_va_file_tren_windows_qua_he_thong() {
     let he = HeThongGia::moi();
     export::open_in_explorer(&n.paths, &he, &ten).unwrap();
     export::open_file(&n.paths, &he, &ten).unwrap();
-    let dd = n.paths.out.join(ten.as_str().unwrap()).canonicalize().unwrap();
+    let dd = productplanner::paths::bo_verbatim(n.paths.out.join(ten.as_str().unwrap()).canonicalize().unwrap());
     assert_eq!(he.da_goi(), [LanGoi::MoTho(format!("explorer /select,\"{}\"", dd.display())), LanGoi::MoMacDinh(dd.clone())]);
     // Không phải Windows: báo đường dẫn, không gọi gì.
     let linux = HeThongGia { windows: false, ..HeThongGia::moi() };

@@ -1,0 +1,74 @@
+[
+  {
+    "kind": "all",
+    "days": [],
+    "cron": "15 9 * * *",
+    "weekdays": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  {
+    "kind": "weekdays",
+    "days": [],
+    "cron": "15 9 * * 1-5",
+    "weekdays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "kind": "weekend",
+    "days": [],
+    "cron": "15 9 * * 0,6",
+    "weekdays": [
+      0,
+      6
+    ]
+  },
+  {
+    "kind": "custom",
+    "days": [
+      "5",
+      "1",
+      "3",
+      "1"
+    ],
+    "cron": "15 9 * * 1,3,5",
+    "weekdays": [
+      1,
+      3,
+      5
+    ]
+  },
+  {
+    "kind": "custom",
+    "days": [
+      "6",
+      "0"
+    ],
+    "cron": "15 9 * * 0,6",
+    "weekdays": [
+      0,
+      6
+    ]
+  },
+  {
+    "kind": "custom",
+    "days": [
+      "2"
+    ],
+    "cron": "15 9 * * 2",
+    "weekdays": [
+      2
+    ]
+  }
+]

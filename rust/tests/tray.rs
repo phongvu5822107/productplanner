@@ -120,6 +120,7 @@ impl Goi {
     fn cb(self: &Arc<Self>) -> GoiLaiKhay {
         let (a, b, c) = (self.clone(), self.clone(), self.clone());
         GoiLaiKhay {
+            flow: None,
             on_open: Arc::new(move || {
                 a.mo.fetch_add(1, Ordering::SeqCst);
                 Ok(())
@@ -207,6 +208,28 @@ fn test_menu_hai_muc_mo_la_mac_dinh() {
 }
 
 #[test]
+fn menu_co_dong_trang_thai_flowdeck_va_tu_khoi_dong() {
+    #[path = "common/mod.rs"] mod common;
+    use productplanner::{server,paths::Paths,flow::{engine,model::Workflow}};
+    use serde_json::json;
+    let t=tempfile::tempdir().unwrap();
+    let h=server::build(0,Paths::tai(t.path(),None,None),Arc::new(common::HeThongGia::moi()),false).unwrap();
+    let goi=Arc::new(Goi::default());let mut cb=goi.cb();cb.flow=Some(Arc::downgrade(&h.app));
+    let x=tao_voi(Kieu::Chay,HAI_GIAY,goi,cb);let icon=x.icon();
+    assert_eq!(icon.menu.len(),4);
+    assert!(!icon.menu[1].enabled);
+    let state=icon.menu[1].dong.as_ref().unwrap();
+    assert_eq!(state().0,"FlowDeck: rảnh");
+    let wf=Workflow::tu_json(&json!({"name":"Chờ", "nodes":[{"id":"d","data":{"type":"delay","config":{"ms":10000}}}],"edges":[]})).unwrap();
+    let id=engine::bat_dau(&h.app,engine::YeuCau{wf,trigger:"test".into(),tu_node:None,mot_node:false,prev_dau:String::new()});
+    assert_eq!(state().0,"FlowDeck: đang chạy Chờ");
+    (icon.menu[2].hanh_dong)();
+    assert!(cho(||h.app.he.tu_khoi_dong(),MOT_GIAY));
+    assert_eq!((icon.menu[2].dong.as_ref().unwrap())().1,Some(true));
+    engine::dung(&h.app,&id);server::stop(&h);
+}
+
+#[test]
 fn test_bam_mo_va_thoat_goi_dung_callback() {
     let x = tao(Kieu::Chay, HAI_GIAY);
     let icon = x.icon();
@@ -228,6 +251,7 @@ fn test_callback_khong_chay_tren_luong_cua_pystray() {
     let luong: Arc<Mutex<Vec<ThreadId>>> = Arc::default();
     let (c1, c2, l) = (cho_co.clone(), cho_co.clone(), luong.clone());
     let cb = GoiLaiKhay {
+        flow: None,
         on_open: Arc::new(move || {
             l.lock().unwrap().push(thread::current().id());
             c1.cho(HAI_GIAY);

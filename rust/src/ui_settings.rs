@@ -13,7 +13,7 @@ pub const WINDOW_KEY: &str = "ui.window";
 pub const EXPORT_COLS_KEY: &str = "ui.exportCols";
 
 /// Khoá → các giá trị được nhận (khung BOM: model + effort gửi `claude -p`).
-const ENUM: [(&str, &[&str]); 3] = [
+const ENUM: [(&str, &[&str]); 4] = [("ui.app", &["planner", "flowdeck"]),
     ("ui.theme", &["light", "dark"]),
     ("ui.bomModel", &["haiku", "sonnet", "opus"]),
     ("ui.bomEffort", &["low", "medium", "high", "xhigh", "max"]),
@@ -29,7 +29,7 @@ const WINDOW_FIELDS: [(&str, bool); 5] = [("x", false), ("y", false), ("width", 
 pub const MIN_WINDOW_SIDE: i64 = 200;
 
 /// Mọi khoá giao diện ghi được (thứ tự không quan trọng — Python là frozenset).
-pub const FRONTEND_KEYS: [&str; 9] = ["ui.theme", "ui.bomModel", "ui.bomEffort", "ui.panelOp", "ui.bgBlur", "ui.bomClaude",
+pub const FRONTEND_KEYS: [&str; 10] = ["ui.app", "ui.theme", "ui.bomModel", "ui.bomEffort", "ui.panelOp", "ui.bgBlur", "ui.bomClaude",
                                        "ui.dhNguoiDeNghi", "ui.drum", EXPORT_COLS_KEY];
 
 pub fn la_khoa(key: &str) -> bool {

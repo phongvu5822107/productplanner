@@ -3,9 +3,10 @@
 //! `os.environ[...] = …` của test Python).
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::AtomicBool;
 use std::sync::Mutex;
 
-use productplanner::he_thong::{ChayOpt, HeThong, HeThongThat, KetQuaLenh, TienTrinh};
+use productplanner::he_thong::{ChayOpt, HeThong, HeThongThat, KetQuaLenh, Luong, TienTrinh};
 
 /// Hệ thống thật, nhưng `bien` đọc bảng riêng và tiến trình con nhận thêm biến môi trường.
 pub struct HeThongEnv {
@@ -22,11 +23,16 @@ impl HeThongEnv {
 }
 
 impl HeThong for HeThongEnv {
+    fn thong_bao(&self, tieu_de: &str, noi_dung: &str) { HeThongThat.thong_bao(tieu_de,noi_dung); }
     fn bay_gio(&self) -> chrono::NaiveDateTime {
         HeThongThat.bay_gio()
     }
     fn chay(&self, l: &[String], opt: &ChayOpt) -> std::io::Result<KetQuaLenh> {
         HeThongThat.chay(l, &self.them(opt))
+    }
+    fn chay_dong(&self, l: &[String], opt: &ChayOpt, huy: &AtomicBool,
+                 khi_dong: &mut dyn FnMut(Luong, &str)) -> std::io::Result<KetQuaLenh> {
+        HeThongThat.chay_dong(l, &self.them(opt), huy, khi_dong)
     }
     fn mo(&self, l: &[String], opt: &ChayOpt) -> std::io::Result<Box<dyn TienTrinh>> {
         HeThongThat.mo(l, &self.them(opt))

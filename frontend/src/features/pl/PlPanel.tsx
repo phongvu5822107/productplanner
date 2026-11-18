@@ -12,9 +12,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '@/app/store'
 import {
-  BangNhap, donDongBang, dongTrongBang, slHopLe, type CotNhap, type DongBang,
+  BangNhap, donDongBang, slHopLe, type CotNhap, type DongBang,
 } from '@/components/BangNhap'
 import { api, ApiError } from '@/services/api'
+import {docTrangThai,capNhatTrangThai} from '@/services/trangThai'
 import { num, when } from '@/services/format'
 import type { PlDongVao, PlKetQua } from '@/services/types'
 import './pl.css'
@@ -45,7 +46,8 @@ const XUAT_TRONG: Xuat = { dang: false, file: null, loi: null }
 
 export function PlPanel({ active: _active }: { active: boolean }) {
   const { status, dataVersion, pushToast } = useApp()
-  const [nhap, setNhap] = useState<DongBang[]>([dongTrongBang(COTS)])
+  const [nhap, setNhap] = useState<DongBang[]>(()=>donDongBang((docTrangThai()?.pl??'').split('\n').map(line=>{const [ma='',sl='',gia='']=line.split('\t');return {ma,sl,gia}}),COTS))
+  useEffect(()=>{capNhatTrangThai({pl:nhap.filter(r=>r.ma||r.sl||r.gia).map(r=>[r.ma,r.sl,r.gia].join('\t')).join('\n')})},[nhap])
   const gui = useMemo(() => thanhDong(nhap), [nhap])
   const [kq, setKq] = useState<PlKetQua | null>(null)
   /** Các dòng của lần Tính đang hiện — Xuất gửi lại đúng chúng. */

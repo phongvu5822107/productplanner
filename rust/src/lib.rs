@@ -18,6 +18,7 @@ pub mod db;
 pub mod desktop;
 pub mod excel;
 pub mod export;
+pub mod flow;
 pub mod he_thong;
 pub mod history;
 pub mod overview;

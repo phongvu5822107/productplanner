@@ -124,7 +124,10 @@ fn test_kiem_tra_chua_cai() {
     let kt = claude::kiem_tra(&c.he, Duration::from_secs(20));
     assert_eq!(kt["trang_thai"], "chua_cai");
     // câu như str(ClaudeLoi) của Python: "Không chạy được Claude Code: [Errno 2] No such file or directory: '…'"
+    #[cfg(not(windows))]
     assert_eq!(kt["chi_tiet"], format!("Không chạy được Claude Code: [Errno 2] No such file or directory: '{}'", khong.display()));
+    #[cfg(windows)]
+    assert!(kt["chi_tiet"].as_str().unwrap().starts_with("Không chạy được Claude Code: [WinError 2]"), "{kt:?}");
 }
 
 #[test]

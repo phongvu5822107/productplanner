@@ -84,7 +84,16 @@ pub fn trang_thai() -> Map<String, Value> {
 
 /// Bấm Huỷ: chỉ khi đang có lần chạy chưa xong.
 pub fn huy() -> bool {
+    huy_lan(None)
+}
+
+/// Node tự động chỉ được hủy đúng lần nó đã khởi động. Kiểm id và bật cờ dưới
+/// cùng khóa với bat_dau: một BOM mới không thể chen vào giữa hai thao tác.
+pub fn huy_lan(run_id: Option<i64>) -> bool {
     let c = khoa();
+    if run_id.is_some_and(|id| c.tt.run_id != Some(id)) {
+        return false;
+    }
     if !con_song(&c) || XONG.contains(&c.tt.buoc.as_str()) {
         return false;
     }

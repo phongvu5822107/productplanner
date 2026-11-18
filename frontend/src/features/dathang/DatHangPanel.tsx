@@ -14,6 +14,7 @@ import { Pill } from '@/components/Bits'
 import { api, ApiError } from '@/services/api'
 import { num, when } from '@/services/format'
 import { load, save } from '@/services/storage'
+import {docTrangThai,capNhatTrangThai} from '@/services/trangThai'
 import type { DhDen, DhDong, DhFiles, DhLan, DhReview, DhSua } from '@/services/types'
 import { donDong, NhapMa, thanhChu, type DongNhap } from './NhapMa'
 import './dathang.css'
@@ -48,8 +49,9 @@ function hieuLuc(x: DhDong, s: Sua | undefined, thang: number) {
 
 export function DatHangPanel({ active }: { active: boolean }) {
   const { status, dataVersion, pushToast } = useApp()
-  const [nhap, setNhap] = useState<DongNhap[]>([{ ma: '', sl: '' }])
+  const [nhap, setNhap] = useState<DongNhap[]>(()=>donDong((docTrangThai()?.datHang??'').split('\n').map(line=>{const [ma='',sl='']=line.split('\t');return {ma,sl}})))
   const text = useMemo(() => thanhChu(nhap), [nhap])
+  useEffect(()=>{capNhatTrangThai({datHang:text})},[text])
   const [thang, setThang] = useState(thangSau)
   const [nguoi, setNguoi] = useState(() => load<string>('dhNguoiDeNghi', ''))
   const [kq, setKq] = useState<DhReview | null>(null)

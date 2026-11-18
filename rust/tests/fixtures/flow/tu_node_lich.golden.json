@@ -1,0 +1,130 @@
+{
+  "workflow": {
+    "id": "tu_node_lich",
+    "name": "tu_node_lich",
+    "nodes": [
+      {
+        "id": "s",
+        "data": {
+          "type": "start",
+          "label": "Bắt đầu",
+          "config": {}
+        }
+      },
+      {
+        "id": "skip",
+        "data": {
+          "type": "python",
+          "label": "skip",
+          "config": {
+            "scriptPath": "<FIX>/scripts/echo.py",
+            "args": "\"KHÔNG ĐƯỢC CHẠY\""
+          }
+        }
+      },
+      {
+        "id": "sched",
+        "data": {
+          "type": "schedule",
+          "label": "Lịch buổi sáng",
+          "config": {}
+        }
+      },
+      {
+        "id": "a",
+        "data": {
+          "type": "python",
+          "label": "a",
+          "config": {
+            "scriptPath": "<FIX>/scripts/echo.py",
+            "args": "\"Chạy từ lịch\""
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "s-skip",
+        "source": "s",
+        "target": "skip"
+      },
+      {
+        "id": "skip-sched",
+        "source": "skip",
+        "target": "sched"
+      },
+      {
+        "id": "sched-a",
+        "source": "sched",
+        "target": "a"
+      }
+    ]
+  },
+  "trigger": "schedule:Lịch buổi sáng",
+  "startNodeId": "sched",
+  "spawns": [
+    {
+      "command": "python",
+      "args": [
+        "<FIX>/scripts/echo.py",
+        "Chạy từ lịch"
+      ],
+      "cwd": "<FIX>/scripts",
+      "env": {
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "shell": false,
+      "unsetEnv": [],
+      "code": 0,
+      "stdout": "Chạy từ lịch\r\n",
+      "stderr": ""
+    }
+  ],
+  "logs": [
+    {
+      "level": "info",
+      "message": "▶ Bắt đầu chạy workflow \"tu_node_lich\" (schedule:Lịch buổi sáng)"
+    },
+    {
+      "nodeId": "sched",
+      "level": "info",
+      "message": "● Lịch buổi sáng"
+    },
+    {
+      "nodeId": "a",
+      "level": "info",
+      "message": "→ Chạy Python: python <FIX>/scripts/echo.py Chạy từ lịch"
+    },
+    {
+      "nodeId": "a",
+      "level": "out",
+      "message": "[Python] Chạy từ lịch"
+    },
+    {
+      "level": "info",
+      "message": "■ Hoàn tất workflow \"tu_node_lich\""
+    }
+  ],
+  "statuses": [
+    {
+      "nodeId": "sched",
+      "status": "running"
+    },
+    {
+      "nodeId": "sched",
+      "status": "success",
+      "output": ""
+    },
+    {
+      "nodeId": "a",
+      "status": "running"
+    },
+    {
+      "nodeId": "a",
+      "status": "success",
+      "output": "Chạy từ lịch"
+    }
+  ],
+  "final": "success"
+}

@@ -786,6 +786,17 @@ fn o<T>() -> O<T> {
     Arc::new(Mutex::new(None))
 }
 
+#[test]
+fn hidden_khong_co_khay_thi_hien_va_co_khay_giu_an() {
+    for has_tray in [false,true] {
+        let t=MoCuaSoTest::moi();
+        t.app.flow.hidden.store(true,Ordering::SeqCst);
+        let k=if has_tray {Some(Arc::new(KhayGia::default()))}else{None};
+        let result=t.mo(move |_,p| assert!(p.khoi_dong_an()),Mo{khay:k,..Mo::default()});
+        assert_eq!(result.phien.dang_an(),has_tray);
+    }
+}
+
 fn lay<T: Clone>(o: &O<T>) -> T {
     o.lock().unwrap().clone().expect("cảnh chưa ghi kết quả")
 }
@@ -1206,7 +1217,7 @@ fn test_dong_cua_so_thi_ngat_tailscale_truoc_khi_tat_server() {
     let t = MainTest::moi();
     let thu_tu = Mutex::new(Vec::new());
     let port = t.port;
-    let ts = |_: &AppState| thu_tu.lock().unwrap().push(desktop::probe(port, Duration::from_secs(SO_SECS)));
+    let ts = |_: &AppState| thu_tu.lock().unwrap().push(desktop::probe(port, desktop::PROBE_HET_GIO));
     assert_eq!(t.main(Thay { tailscale_dong: Some(&ts), ..Default::default() }), 0);
     assert_eq!(*thu_tu.lock().unwrap(), [ThamDo::DangChay, ThamDo::Trong]);
 }
@@ -1216,7 +1227,7 @@ fn test_ngat_tailscale_hong_van_thoat_binh_thuong() {
     let t = MainTest::moi();
     let hong: &dyn Fn(&AppState) = &|_| panic!("tailscale boom");
     assert_eq!(t.main(Thay { tailscale_dong: Some(hong), ..Default::default() }), 0);
-    assert_eq!(desktop::probe(t.port, Duration::from_millis(500)), ThamDo::Trong);
+    assert_eq!(desktop::probe(t.port, desktop::PROBE_HET_GIO), ThamDo::Trong);
 }
 
 /// Thoát hẳn khi đang bốc BOM: huỷ cả cây tiến trình Claude, rồi mới tắt server.
@@ -1232,7 +1243,7 @@ fn test_thoat_thi_dung_lan_boc_bom_truoc_khi_tat_server() {
     assert_eq!(t.main(Thay { bom_dung: Some(hong), ..Default::default() }), 0);
     assert_eq!(*luc_bom.lock().unwrap(), Some(ThamDo::DangChay));
     assert_eq!(t.calls()[1..], [Goi::TsDong, Goi::TsDong]);
-    assert_eq!(desktop::probe(t.port, Duration::from_millis(500)), ThamDo::Trong);
+    assert_eq!(desktop::probe(t.port, desktop::PROBE_HET_GIO), ThamDo::Trong);
 }
 
 #[test]
@@ -1258,7 +1269,7 @@ fn test_cong_trong_thi_mo_cua_so_va_tat_server_khi_dong() {
     let t = MainTest::moi();
     assert_eq!(t.main(Thay::default()), 0);
     assert_eq!(t.calls()[0], Goi::Mo(format!("http://127.0.0.1:{}/", t.port), win(160, 90, 1600, 900, false), false));
-    assert_eq!(desktop::probe(t.port, Duration::from_millis(500)), ThamDo::Trong);
+    assert_eq!(desktop::probe(t.port, desktop::PROBE_HET_GIO), ThamDo::Trong);
 }
 
 #[test]
@@ -1306,7 +1317,7 @@ fn test_mo_cua_so_hong_thi_bao_tat_server_thoat_2() {
     assert_eq!(t.calls(), [Goi::ThongBao("Product Planner".into())]);
     assert_eq!(t.text(), desktop::MSG_WEBVIEW2.replace("{err}", "WebView2 not found"));
     assert!(t.text().ends_with("Chi tiết: WebView2 not found"), "{}", t.text());
-    assert_eq!(desktop::probe(t.port, Duration::from_millis(500)), ThamDo::Trong);
+    assert_eq!(desktop::probe(t.port, desktop::PROBE_HET_GIO), ThamDo::Trong);
 }
 
 #[test]
@@ -1342,7 +1353,7 @@ fn probe_va_focus_server_rust_that() {
     server::set_focus_hook(&h.app, None);
     server::stop(&h);
     luong.join().unwrap();
-    assert_eq!(desktop::probe(port, Duration::from_millis(500)), ThamDo::Trong);
+    assert_eq!(desktop::probe(port, desktop::PROBE_HET_GIO), ThamDo::Trong);
 }
 
 /// Lỗi mở DB (không phải cổng bận): bản Python ném lên (pythonw thoát im lặng); bản Rust báo
@@ -1354,7 +1365,7 @@ fn build_loi_db_thi_bao_va_thoat_1() {
     assert_eq!(t.main(Thay::default()), 1);
     assert_eq!(t.calls(), [Goi::ThongBao("Product Planner".into())]);
     assert!(!t.text().is_empty());
-    assert_eq!(desktop::probe(t.port, Duration::from_millis(500)), ThamDo::Trong);
+    assert_eq!(desktop::probe(t.port, desktop::PROBE_HET_GIO), ThamDo::Trong);
 }
 
 /// Trả lời kiểu chunked / không có Content-Length vẫn đọc được; trả lời không phải HTTP là

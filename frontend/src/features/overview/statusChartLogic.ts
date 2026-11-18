@@ -1,4 +1,4 @@
-/** Phần logic thuần của biểu đồ Trạng thái — tách khỏi JSX để test trực tiếp. */
+/** Phần logic thuần của biểu đồ Trạng thái — tên riêng để Windows không nhầm với StatusChart.tsx. */
 import {
   BatteryLow, Briefcase, CheckCircle, Hourglass, Minus, Moon, Question,
   ShoppingCart, Skull, Stack,

@@ -25,7 +25,7 @@ pub const MAX_TRUNG: u32 = 999;
 /// mục chết ngay ở bước so khớp. `\n?\z` = `$` của Python (khớp cả trước dấu xuống
 /// dòng cuối chuỗi).
 pub static TEN_HOP_LE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^(ketqua-\d{6}|BOM_[A-Za-z0-9-]{1,40}_\d{6}|DNMH_TrinhChieu_\d{6}|DNMH_TrinhKy_\d{6}|check_ERP_\d{6}|PL_\d{6})(-\d{1,3})?\.xlsx\n?\z").unwrap()
+    Regex::new(r"^(ketqua-\d{6}|BOM_[A-Za-z0-9-]{1,40}_\d{6}|DNMH_TrinhChieu_\d{6}|DNMH_TrinhKy_\d{6}|check_ERP_\d{6}|PL_\d{6})(-\d{1,3})?\.xlsx\n?\z|^flowdeck_[A-Za-z0-9-]{1,40}_\d{6}(-\d{1,3})?\.json\z").unwrap()
 });
 
 /// `_ten_trong`: tên file chưa bị dùng, tạo bằng cờ 'x' nên nguyên tử — hai request

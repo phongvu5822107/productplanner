@@ -8,6 +8,12 @@ fn loi(key: &str, v: Value) -> String {
     u::validate(key, &v).unwrap_err()
 }
 
+#[test]
+fn ui_app_chi_nhan_hai_gia_tri() {
+    for value in [json!("planner"),json!("flowdeck")] {assert_eq!(u::validate("ui.app",&value).unwrap(),value);}
+    for value in [json!("other"),json!(false),json!(5)] {assert!(u::validate("ui.app",&value).is_err());}
+}
+
 fn conn() -> rusqlite::Connection {
     db::open_db(Path::new(":memory:")).unwrap()
 }

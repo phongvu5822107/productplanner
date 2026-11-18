@@ -1,7 +1,8 @@
 //! Bất biến quét mã nguồn của bản Rust (KT3, KT4, XU3).
 //!
 //! - Route ↔ `frontend/src/services/api.ts` (= TestApiClient.test_client_va_backend_khop_
-//!   danh_sach_endpoint của tests/test_giao_dien.py, đọc `api::routes()`).
+//!   danh_sach_endpoint của tests/test_giao_dien.py, đọc `api::routes()`); route `flow_*` ↔
+//!   `frontend-flowdeck/src/services/api.ts`.
 //! - TestBaoVeFileGoc của tests/test_api.py viết lại theo API đọc/ghi Excel của bản Rust:
 //!   đọc là `excel::Workbook::mo` (chỉ mở file để đọc), ghi là `excel::ghi` (`SachMoi`,
 //!   `ghi_zip`, `.luu(…)`) — file .xlsx của người dùng không bao giờ bị ghi.
@@ -56,16 +57,31 @@ fn file_dung(r: &Regex) -> BTreeSet<String> {
 
 // --- KT3 ------------------------------------------------------------------------------------
 
-/// Mọi route của `api::routes()` có hàm gọi trong api.ts, và api.ts không gọi route lạ.
+/// Mọi route của `api::routes()` có hàm gọi trong api.ts của giao diện sở hữu nó, và không
+/// api.ts nào gọi route lạ. Route `flow_*` thuộc FlowDeck (`frontend-flowdeck/`), phần còn lại
+/// thuộc Product Planner (`frontend/`) — hai giao diện tách hẳn: Product Planner không gọi
+/// route FlowDeck.
 #[test]
 fn moi_route_co_ham_goi_trong_api_ts() {
     let routes: BTreeSet<String> = productplanner::api::routes().iter().map(|(t, _)| t.to_string()).collect();
-    let api_ts = doc(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../frontend/src/services/api.ts"));
-    let called: BTreeSet<String> = re(r#"post<[^>]*>\(\s*['"](\w+)['"]"#).captures_iter(&api_ts).map(|c| c[1].to_string()).collect();
-    let chua: Vec<&String> = routes.difference(&called).collect();
-    assert!(chua.is_empty(), "client chưa dùng endpoint: {chua:?}");
-    let la: Vec<&String> = called.difference(&routes).collect();
+    let goi = |tep: &str| -> BTreeSet<String> {
+        let api_ts = doc(&Path::new(env!("CARGO_MANIFEST_DIR")).join(tep));
+        re(r#"post<[^>]*>\(\s*['"](\w+)['"]"#).captures_iter(&api_ts).map(|c| c[1].to_string()).collect()
+    };
+    let planner = goi("../frontend/src/services/api.ts");
+    let flowdeck = goi("../frontend-flowdeck/src/services/api.ts");
+    let (cua_flow, cua_planner): (BTreeSet<String>, BTreeSet<String>) =
+        routes.iter().cloned().partition(|r| r.starts_with("flow_"));
+    assert!(!cua_flow.is_empty() && !cua_planner.is_empty());
+
+    let chua: Vec<&String> = cua_planner.difference(&planner).collect();
+    assert!(chua.is_empty(), "client Product Planner chưa dùng endpoint: {chua:?}");
+    let chua: Vec<&String> = cua_flow.difference(&flowdeck).collect();
+    assert!(chua.is_empty(), "client FlowDeck chưa dùng endpoint: {chua:?}");
+    let la: Vec<&String> = planner.union(&flowdeck).filter(|r| !routes.contains(*r)).collect();
     assert!(la.is_empty(), "client gọi endpoint không tồn tại: {la:?}");
+    let lan: Vec<&String> = planner.intersection(&cua_flow).collect();
+    assert!(lan.is_empty(), "Product Planner không được gọi route FlowDeck: {lan:?}");
 }
 
 // --- XU3: file .xlsx của người dùng không bao giờ bị ghi ------------------------------------

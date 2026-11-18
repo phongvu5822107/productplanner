@@ -3,6 +3,8 @@ import {
   ArrowsClockwise, ListBullets, MagnifyingGlass, Moon, Sun, X,
 } from '@phosphor-icons/react'
 import { TailscaleSwitch } from '@/components/TailscaleSwitch'
+import {AppSwitch} from '@/components/AppSwitch'
+import {laTaiMay,luuCuon} from '@/services/trangThai'
 import { count } from '@/services/format'
 import { useApp } from './store'
 import './shell.css'
@@ -49,8 +51,8 @@ export function AppShell({
         <div className="top__row">
           <div className="mark">
             <span className="mark__g" aria-hidden="true">花</span>
-            <span className="mark__n">
-              Product Planner <span>/ {status ? count(status.total) : '…'} SKU</span>
+            <span className={laTaiMay() ? 'mark__n mark__n--app' : 'mark__n'}>
+              {laTaiMay()?<AppSwitch hienTai="planner" truocKhiDi={luuCuon}/>:<>Product Planner</>} <span>/ {status ? count(status.total) : '…'} SKU</span>
             </span>
           </div>
 

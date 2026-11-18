@@ -1,0 +1,130 @@
+{
+  "workflow": {
+    "id": "delay",
+    "name": "delay",
+    "nodes": [
+      {
+        "id": "s",
+        "data": {
+          "type": "start",
+          "label": "Bắt đầu",
+          "config": {}
+        }
+      },
+      {
+        "id": "d",
+        "data": {
+          "type": "delay",
+          "label": "Chờ một giây",
+          "config": {
+            "ms": 1000
+          }
+        }
+      },
+      {
+        "id": "a",
+        "data": {
+          "type": "python",
+          "label": "a",
+          "config": {
+            "scriptPath": "<FIX>/scripts/echo.py",
+            "args": "\"Sau chờ\""
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "s-d",
+        "source": "s",
+        "target": "d"
+      },
+      {
+        "id": "d-a",
+        "source": "d",
+        "target": "a"
+      }
+    ]
+  },
+  "trigger": "manual",
+  "startNodeId": null,
+  "spawns": [
+    {
+      "command": "python",
+      "args": [
+        "<FIX>/scripts/echo.py",
+        "Sau chờ"
+      ],
+      "cwd": "<FIX>/scripts",
+      "env": {
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "shell": false,
+      "unsetEnv": [],
+      "code": 0,
+      "stdout": "Sau chờ\r\n",
+      "stderr": ""
+    }
+  ],
+  "logs": [
+    {
+      "level": "info",
+      "message": "▶ Bắt đầu chạy workflow \"delay\" (manual)"
+    },
+    {
+      "nodeId": "s",
+      "level": "info",
+      "message": "● Bắt đầu"
+    },
+    {
+      "nodeId": "d",
+      "level": "info",
+      "message": "⏱ Chờ 1000 ms"
+    },
+    {
+      "nodeId": "a",
+      "level": "info",
+      "message": "→ Chạy Python: python <FIX>/scripts/echo.py Sau chờ"
+    },
+    {
+      "nodeId": "a",
+      "level": "out",
+      "message": "[Python] Sau chờ"
+    },
+    {
+      "level": "info",
+      "message": "■ Hoàn tất workflow \"delay\""
+    }
+  ],
+  "statuses": [
+    {
+      "nodeId": "s",
+      "status": "running"
+    },
+    {
+      "nodeId": "s",
+      "status": "success",
+      "output": ""
+    },
+    {
+      "nodeId": "d",
+      "status": "running"
+    },
+    {
+      "nodeId": "d",
+      "status": "success",
+      "output": ""
+    },
+    {
+      "nodeId": "a",
+      "status": "running"
+    },
+    {
+      "nodeId": "a",
+      "status": "success",
+      "output": "Sau chờ"
+    }
+  ],
+  "final": "success"
+}

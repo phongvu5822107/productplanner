@@ -28,7 +28,8 @@ impl Goc {
     }
 
     fn log(&self) -> String {
-        std::fs::read_to_string(self.paths.data.join("clone.log")).unwrap_or_default()
+        // Python mở file text với universal newlines; Windows ghi CRLF.
+        std::fs::read_to_string(self.paths.data.join("clone.log")).unwrap_or_default().replace("\r\n", "\n")
     }
 
     fn chay(&self) -> i32 {

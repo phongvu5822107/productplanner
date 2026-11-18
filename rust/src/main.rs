@@ -18,6 +18,9 @@ struct Cli {
     /// Có console + DevTools (F12)
     #[arg(long, global = true)]
     debug: bool,
+    /// Khởi động ẩn trong khay hệ thống
+    #[arg(long, global = true)]
+    hidden: bool,
     /// Thư mục dữ liệu (mặc định: data/ cạnh exe)
     #[arg(long, global = true, value_name = "DIR")]
     data: Option<PathBuf>,
@@ -33,6 +36,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Lenh {
+    /// Nhập dữ liệu FlowDeck cũ vào flow.db (giữ nguyên thư mục nguồn)
+    NhapFlowdeck { thu_muc: Option<PathBuf> },
     /// Chạy server không cửa sổ (cho `npm run dev`)
     Server,
     /// Clone Excel → DB một lần, ghi data/clone.log (cho lịch Task Scheduler)
@@ -129,13 +134,47 @@ fn mo_paths(cli: &Cli) -> Paths {
     Paths::tu_exe(cli.data.clone(), cli.out.clone())
 }
 
+fn nhap_flowdeck(cli: &Cli, thu_muc: Option<&std::path::Path>) -> ExitCode {
+    use productplanner::{desktop, flow, he_thong::{HeThong, HeThongThat}};
+    if cli.port != Some(0) && desktop::probe(cli.port.unwrap_or(productplanner::server::PORT), std::time::Duration::from_secs(2)) != desktop::ThamDo::Trong {
+        eprintln!("Thoát hẳn app rồi chạy lại.");
+        return ExitCode::from(1);
+    }
+    let result = (|| -> Result<flow::nhap::KetQuaNhap, String> {
+        let source = thu_muc.map(std::path::Path::to_path_buf).or_else(|| HeThongThat.bien("APPDATA").map(|p| PathBuf::from(p).join("FlowDeck/data")))
+            .ok_or("Không tìm thấy APPDATA; hãy chỉ định thư mục FlowDeck.")?;
+        if !source.is_dir() { return Err(format!("Không thấy thư mục FlowDeck: {}", source.display())); }
+        let paths = mo_paths(cli);
+        std::fs::create_dir_all(&paths.data).map_err(|e| e.to_string())?;
+        // Chỉ mở flow.db. Không mở hoặc nâng cấp DB Product Planner trong lệnh nhập.
+        let conn = rusqlite::Connection::open_in_memory().map_err(|e| e.to_string())?;
+        let attached = flow::store::attach(&conn, &paths.data.join("flow.db"));
+        if let Some(error) = attached.get("error") { return Err(error.as_str().unwrap_or("Không mở được flow.db").into()); }
+        flow::nhap::nhap(&conn, &source, &HeThongThat)
+    })();
+    match result {
+        Ok(kq) => {
+            println!("Đã nhập: {} workflow, {} lịch, {} lần chạy.", kq.workflow, kq.lich, kq.run);
+            for name in kq.bo_qua { println!("Bỏ qua: {name}"); }
+            for name in kq.can_sua { println!("Cần sửa: {name}"); }
+            ExitCode::SUCCESS
+        }
+        Err(error) => { eprintln!("{error}"); ExitCode::from(2) }
+    }
+}
+
 /// Không lệnh con trên Windows: cửa sổ desktop (`--debug`: console + DevTools F12).
 fn chay_desktop(cli: &Cli) -> ExitCode {
     use productplanner::desktop;
     let p = mo_paths(cli);
     let opts = desktop::TuyChon { debug: cli.debug, port: cli.port.unwrap_or(productplanner::server::PORT), paths: p,
                                   he: Arc::new(productplanner::he_thong::HeThongThat), mac_dinh: cli.data.is_none() };
-    let ma = desktop::main(opts, &desktop::MO_CUA_SO, &desktop::THONG_BAO, &desktop::TAILSCALE_DONG, &desktop::BOM_DUNG);
+    let hidden = cli.hidden;
+    let mo = move |app: &Arc<productplanner::api::AppState>, url: &str, geo: &desktop::HinhHoc, debug: bool| {
+        app.flow.hidden.store(hidden, std::sync::atomic::Ordering::SeqCst);
+        desktop::mo_cua_so_that(app,url,geo,debug)
+    };
+    let ma = desktop::main(opts, &mo, &desktop::THONG_BAO, &desktop::TAILSCALE_DONG, &desktop::BOM_DUNG);
     ExitCode::from(ma as u8)
 }
 
@@ -222,6 +261,7 @@ fn main() -> ExitCode {
     }
     match cli.lenh {
         None if cfg!(windows) => chay_desktop(&cli),
+        Some(Lenh::NhapFlowdeck { ref thu_muc }) => nhap_flowdeck(&cli, thu_muc.as_deref()),
         None | Some(Lenh::Server) => chay_server(&cli),
         Some(Lenh::Clone { force, ref nguon }) => {
             let ma = productplanner::clone_daily::chay_theo_lich(&mo_paths(&cli), &productplanner::he_thong::HeThongThat,

@@ -24,6 +24,8 @@ import { useNarrow } from '@/services/useNarrow'
 import type { SearchFilters, TaskSku } from '@/services/types'
 import { useSearch } from '@/features/search/useSearch'
 import { useTick } from '@/features/search/useTick'
+import {docTrangThai,capNhatTrangThai,khoiPhucCuon} from '@/services/trangThai'
+import {api} from '@/services/api'
 
 function Cockpit() {
   const { meta, overview, booting, bootError, retryBoot, dataVersion } = useApp()
@@ -50,11 +52,15 @@ function Cockpit() {
       ? { sku_ids: [...tickLookup.picked] }
       : { models: lk.codes })
   }, [xp, tickLookup, lk.codes])
-  const [multi, setMulti] = useState(false)
-  const [at, setAt] = useState<FaceId>('overview')
+  const [multi, setMulti] = useState(()=>!!docTrangThai()?.traNhieuMa)
+  const [at, setAt] = useState<FaceId>(()=>docTrangThai()?.khung??'overview')
   const [openSku, setOpenSku] = useState<number | null>(null)
   const [issue, setIssue] = useState<IssueKind | null>(null)
-  const wasActive = useRef(false)
+  const wasActive = useRef(s.active)
+  const restoredCard=useRef(docTrangThai()?.cardSku)
+  useEffect(()=>{let alive=true;const id=Number(restoredCard.current);if(id>0)void api.product(id).then(r=>{if(alive&&r.product)setOpenSku(id)}).catch(()=>{});return()=>{alive=false}},[])
+  useEffect(()=>{capNhatTrangThai({khung:at,cardSku:openSku===null?null:String(openSku)})},[at,openSku])
+  useEffect(()=>{if(booting)return;const frame=requestAnimationFrame(khoiPhucCuon);const timer=setTimeout(khoiPhucCuon,250);return()=>{cancelAnimationFrame(frame);clearTimeout(timer)}},[booting])
 
   const spin = useCallback((id: FaceId) => setAt(id), [])
 

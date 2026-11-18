@@ -8,6 +8,7 @@ import { narrowNow, offNarrow, onNarrow, setNarrow } from './narrow'
 
 afterEach(() => {
   cleanup()
+  sessionStorage.clear()
   setNarrow(false)
   resetBackClose()
   seedSettings({})
@@ -34,3 +35,13 @@ window.matchMedia = ((q: string) => ({
   dispatchEvent() { return false },
 })) as unknown as typeof window.matchMedia
 Element.prototype.scrollIntoView = vi.fn()
+class SessionStorage implements Storage {
+  private data=new Map<string,string>()
+  get length(){return this.data.size}
+  clear(){this.data.clear()}
+  getItem(key:string){return this.data.get(key)??null}
+  setItem(key:string,value:string){this.data.set(key,String(value))}
+  removeItem(key:string){this.data.delete(key)}
+  key(index:number){return [...this.data.keys()][index]??null}
+}
+Object.defineProperty(globalThis,'sessionStorage',{value:new SessionStorage(),configurable:true})

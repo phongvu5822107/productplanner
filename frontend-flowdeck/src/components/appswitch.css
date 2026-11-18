@@ -1,0 +1,6 @@
+.app-switch{position:relative;display:inline-block;font:inherit;color:inherit;z-index:100}
+.app-switch>button{color:inherit;background:transparent;border:0;cursor:pointer;font:inherit;font-weight:600;padding:4px}
+.app-switch [role=menu]{position:absolute;left:0;top:calc(100% + 8px);min-width:190px;padding:5px;border:1px solid #64748b66;border-radius:8px;background:var(--panel,#fff);color:var(--text,#172033);box-shadow:0 8px 28px #0003}
+.app-switch [role=menuitemradio]{display:block;width:100%;text-align:left;border:0;background:transparent;color:inherit;padding:10px 12px;border-radius:4px;font:inherit;cursor:pointer}
+.app-switch [role=menuitemradio]:hover,.app-switch [role=menuitemradio]:focus-visible{background:#94a3b833;outline:2px solid #3b82f6}
+.app-switch p{padding:4px 8px;font-size:12px;color:#b91c1c}

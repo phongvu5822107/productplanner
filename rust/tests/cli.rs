@@ -15,6 +15,45 @@ fn cli_co_du_lenh_con() {
     }
 }
 
+#[test]
+fn nhap_flowdeck_cli_khong_dung_db_chinh() {
+    let t = tempfile::tempdir().unwrap();
+    let source = t.path().join("source");
+    let data = t.path().join("data");
+    std::fs::create_dir_all(source.join("workflows")).unwrap();
+    std::fs::create_dir_all(&data).unwrap();
+    let dbs=["productplanner.db","todo.db","bom.db","dat_hang.db"];
+    for db in dbs {std::fs::write(data.join(db), format!("unchanged {db}")).unwrap();}
+    std::fs::write(source.join("workflows/a.json"), r#"{"id":"a","name":"A","nodes":[],"edges":[]}"#).unwrap();
+    let run = |source: &std::path::Path| Command::new(env!("CARGO_BIN_EXE_ProductPlanner"))
+        .arg("--data").arg(&data).args(["--port", "0", "nhap-flowdeck"]).arg(source).output().unwrap();
+    let out = run(&source);
+    assert_eq!(out.status.code(), Some(0), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(data.join("flow.db").is_file());
+    for db in dbs {assert_eq!(std::fs::read(data.join(db)).unwrap(),format!("unchanged {db}").as_bytes());}
+    assert_eq!(run(&t.path().join("missing")).status.code(), Some(2));
+}
+
+#[test]
+fn nhap_flowdeck_tu_choi_khi_app_dang_chay(){
+    use std::io::{Read,Write};
+    let t=tempfile::tempdir().unwrap();
+    let socket=std::net::TcpListener::bind(("127.0.0.1",0)).unwrap();
+    let port=socket.local_addr().unwrap().port();
+    let server=std::thread::spawn(move||{
+        let (mut client,_)=socket.accept().unwrap();
+        client.set_read_timeout(Some(std::time::Duration::from_secs(5))).unwrap();
+        let mut buf=[0;1024];assert!(client.read(&mut buf).unwrap()>0);
+        let body=serde_json::json!({"app":productplanner::server::APP_SIGNATURE}).to_string();
+        write!(client,"HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",body.len(),body).unwrap();
+    });
+    let out=Command::new(env!("CARGO_BIN_EXE_ProductPlanner")).arg("--data").arg(t.path().join("data"))
+        .args(["--port",&port.to_string(),"nhap-flowdeck"]).arg(t.path()).output().unwrap();
+    server.join().unwrap();
+    assert_eq!(out.status.code(),Some(1));assert!(String::from_utf8_lossy(&out.stderr).contains("Thoát hẳn app"));
+    assert!(!t.path().join("data").exists());
+}
+
 /// `ProductPlanner server` dừng bằng Ctrl+C (SIGINT) thì đóng DB như `finally: stop(httpd)`
 /// của `server.serve()`: không còn `-wal`, chép riêng file `.db` vẫn đủ dữ liệu.
 #[cfg(unix)]

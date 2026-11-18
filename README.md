@@ -11,13 +11,15 @@ còn chạy được và không dùng tiếp** — chỉ còn trong lịch sử 
 | Phần | Công nghệ | Chỗ |
 |---|---|---|
 | Backend | Rust — một file chạy `ProductPlanner.exe`: cửa sổ WebView2 + icon khay + server HTTP `127.0.0.1:8760` | `rust/` |
-| Giao diện | React + TypeScript (Vite) | `frontend/` (mã nguồn) → `web/` (bản build, app đọc từ đây) |
+| Giao diện Product Planner | React + TypeScript (Vite) | `frontend/` → `web/` |
+| Giao diện FlowDeck | React 18 + ReactFlow 11 + TypeScript (Vite) | `frontend-flowdeck/` → `web-flowdeck/`, đường dẫn `/flowdeck/` |
 | Dữ liệu | SQLite + file xuất — chỉ nằm trên máy, không vào git | `data/`, `outputs/` |
 
 - **File Excel là dữ liệu gốc. Tool chỉ đọc, không bao giờ ghi vào nó.**
 - Chạy hoàn toàn trên máy, không gửi dữ liệu đi đâu — **trừ khung BOM khi bấm Bốc BOM có bật
   "Dùng Claude"**: dòng BOM, ứng viên (mã, thông số, tồn, giá List) và ảnh/PDF được gửi lên
-  Claude bằng tài khoản Claude đã đăng nhập trên máy.
+  Claude bằng tài khoản Claude đã đăng nhập trên máy. Node Claude Code trong FlowDeck cũng
+  gửi prompt và dữ liệu mà workflow cung cấp cho Claude; node Python/App/AHK chạy lệnh đã cấu hình.
 
 ---
 
@@ -44,15 +46,40 @@ Cần [Rust](https://rustup.rs) (toolchain ≥ 1.97) và Visual Studio C++ Build
 `ProductPlanner.exe` ở gốc thư mục (không vào git). **Thoát hẳn app trước khi build** —
 Windows không ghi đè được exe đang chạy.
 
-Build lại khi `rust/` đổi (ví dụ sau `git pull`). `web/` và `assets/` được đọc từ đĩa lúc
-chạy: đổi hai thư mục này không cần build lại exe.
+Build lại khi `rust/` đổi (ví dụ sau `git pull`). `web/`, `web-flowdeck/` và `assets/` được
+đọc từ đĩa lúc chạy; hai giao diện có lệnh build riêng ở mục Phát triển.
+
+## FlowDeck
+
+Dropdown tên ứng dụng ở góc trên bên trái chuyển giữa **Product Planner** và **FlowDeck**.
+FlowDeck tự lưu workflow trước khi chuyển; mỗi giao diện khôi phục phần đang làm từ phiên
+cửa sổ. Engine, lịch và lịch sử chạy nằm trong cùng tiến trình nên chuyển trang không dừng workflow.
+FlowDeck và mọi API `flow_*` chỉ truy cập tại máy, không mở qua Tailscale.
+
+Kéo node từ Palette, nối cạnh và cấu hình trong Inspector. Có Python, AutoHotkey, ứng dụng,
+Claude Code, chờ, điều kiện, thông báo và sáu node Product Planner. Trong bảng Workflow,
+bật **chạy nền** để nhận các sự kiện clone hoặc việc đến hạn; node Bắt đầu chọn sự kiện ở
+**Chạy khi**. Nhắc việc quá hạn/đến hạn kiểm lần đầu từ 08:00 mỗi ngày. Lịch sử giữ 200 run
+gần nhất, mỗi run tối đa 20.000 dòng log (log quá lớn được cắt có thông báo).
+
+**Nhập FlowDeck cũ:** thoát hẳn ProductPlanner, sao lưu `data/` và `%APPDATA%\FlowDeck\data`,
+rồi chạy `ProductPlanner.exe nhap-flowdeck`. Có thể thêm đường dẫn thư mục data cũ làm
+tham số. Lệnh chỉ ghi `flow.db`, không sửa dữ liệu nguồn hay bốn DB nghiệp vụ. Chạy lại bỏ
+qua các ID đã nhập. Node Codex/Macro hiện “Không còn hỗ trợ”; sửa các workflow trong danh
+sách `can_sua` trước khi dùng. Kênh email và thiết lập SMTP không được chuyển sang.
+
+**Cắt chuyển từng workflow:** tắt các lịch vừa nhập ở app mới, tắt lịch tương ứng bên cũ rồi
+mới bật bên mới. Theo dõi hai lần chạy và so log. Với lịch clone, gỡ tác vụ **ProductPlanner Clone**
+cũ trong Task Scheduler khi chuyển sang lịch trong app. Dùng ổn định một tuần trước khi gỡ
+FlowDeck cũ; giữ bản dữ liệu cũ ít nhất một tháng. Checklist và chỗ ghi bằng chứng:
+[`docs/flowdeck-cutover.md`](docs/flowdeck-cutover.md).
 
 ---
 
 ## Clone dữ liệu
 
-App **không tự clone**. Dữ liệu chỉ đổi khi bấm nút **Clone** (thanh trên cùng) hoặc khi lịch
-tự động chạy. Excel đang mở cũng clone được — tool copy file ra chỗ tạm rồi đọc bản copy.
+Dữ liệu đổi khi bấm nút **Clone**, chạy node Clone Master Data hoặc lịch clone đến giờ.
+Excel đang mở cũng clone được — tool copy file ra chỗ tạm rồi đọc bản copy.
 
 | Trạng thái | Nghĩa |
 |---|---|
@@ -65,11 +92,15 @@ Thêm cột mới / đổi tên cột phụ: clone vẫn chạy, cột lạ hi�
 xoá khỏi Excel: SKU không bị xoá khỏi DB, chỉ ẩn khỏi mọi tra cứu và file xuất; đưa lại thì
 tự hiện. Hai dòng cùng mã: dòng trên thắng, dòng dưới bị bỏ qua kèm cảnh báo.
 
-**Clone tự động** bằng Task Scheduler (8h–16h, cách 2 tiếng) — tạo lịch trong **cmd**:
+**Clone tự động** qua workflow **Clone định kỳ** trong FlowDeck, lúc 8h, 10h, 12h,
+14h và 16h. Workflow và lịch **Clone 8h–16h** được tạo đúng một lần; xóa rồi sẽ không
+tự tạo lại. Chỉ chạy khi app đang bật, không chạy bù giờ đã lỡ. Bật **Tự khởi động cùng
+Windows** trong tab Lịch hoặc menu khay để app chạy ẩn khi đăng nhập. Thu về khay vẫn chạy lịch;
+**Thoát hẳn**, tắt máy hoặc app không mở được vì cổng 8760 bị chiếm thì lịch không chạy.
+Lệnh `ProductPlanner.exe clone` vẫn dùng được để chạy tay.
 
-```bat
-schtasks /Create /TN "ProductPlanner Clone" /TR "\"C:\Users\user\Desktop\Product Agentic\productplanner\ProductPlanner.exe\" clone" /SC DAILY /ST 08:00 /RI 120 /DU 08:01 /F
-```
+Nếu còn tác vụ **ProductPlanner Clone** trong Task Scheduler, chuyển lịch theo hướng dẫn
+cắt chuyển bên dưới để tránh hai bên clone cùng lúc.
 
 Mã thoát của lệnh `clone`: `0` xong hoặc không đổi · `1` cần xem lại (hoặc không mở được DB) ·
 `2` lỗi. Mỗi lần chạy ghi một dòng vào `data/clone.log` (tự cắt khi quá 512 KB). Nút Clone
@@ -137,6 +168,7 @@ Từ xa chỉ dùng được tại máy** (server trả 403).
 | Việc và nhật ký | `data/todo.db` | **Không** |
 | Lần bốc BOM, bài học | `data/bom.db` | **Không** |
 | Lần xuất phiếu đặt hàng | `data/dat_hang.db` | **Không** |
+| Workflow, lịch, lịch sử chạy và cài đặt FlowDeck | `data/flow.db` | **Không** |
 | Nhật ký clone tự động | `data/clone.log` | — |
 | File đã xuất | `outputs/`: `ketqua-`, `BOM_<tên>_`, `DNMH_TrinhChieu_`, `DNMH_TrinhKy_`, `check_ERP_`, `PL_` + `YYMMDD.xlsx` (trùng tên thì thêm `-2`, `-3`, không ghi đè) | — |
 
@@ -162,6 +194,8 @@ productplanner/
 │   └── tests/           test + dữ liệu mẫu (fixtures/)
 ├── frontend/            mã nguồn giao diện
 ├── web/                 giao diện đã build — exe phục vụ thư mục này
+├── frontend-flowdeck/   mã nguồn FlowDeck (bộ phụ thuộc riêng)
+├── web-flowdeck/        giao diện FlowDeck đã build
 ├── data/                DB — không vào git
 ├── outputs/             file đã xuất — không vào git
 └── to_delete/           file chờ xoá — không vào git
@@ -175,7 +209,10 @@ Việc đúng một lần, lúc `todo.db` được tạo lần đầu.
 
 ```
 ProductPlanner.exe                    mở cửa sổ app
-ProductPlanner.exe clone [--force]    clone một lần rồi thoát (cho Task Scheduler)
+ProductPlanner.exe clone [--force]    clone một lần rồi thoát
+ProductPlanner.exe --hidden          khởi động ẩn ở khay
+ProductPlanner.exe nhap-flowdeck ["<thư mục data cũ>"]
+                                      nhập workflow, lịch, lịch sử từ FlowDeck cũ
 ProductPlanner.exe server             chỉ chạy server, không cửa sổ
 ProductPlanner.exe thu-claude-bom     thử gọi Claude thật cho khung BOM, ghi kết quả vào outputs/
 ProductPlanner.exe lam-sach-mau "<mẫu TRÌNH CHIẾU>.xlsx" "<mẫu TRÌNH KÝ>.xlsx"
@@ -195,6 +232,9 @@ cd rust && cargo test                  # backend
 cd frontend && npm ci && npm test      # giao diện (Node 20+)
 cd frontend && npm run build           # build giao diện → web/ (commit cả web/)
 cd frontend && npm run dev             # cổng 5199; /api chuyển về app đang chạy ở cổng 8760
+cd frontend-flowdeck && npm ci && npm test
+cd frontend-flowdeck && npm run build   # → web-flowdeck/ (commit cả bản build)
+cd frontend-flowdeck && npm run dev     # cổng 5198; /api → 8760
 ```
 
 Không sửa tay file trong `web/` — lần build sau ghi đè hết. Bộ test backend chạy trên Linux

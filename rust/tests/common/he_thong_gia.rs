@@ -6,11 +6,12 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use productplanner::he_thong::{ChayOpt, HeThong, KetQuaLenh, TienTrinh};
+use productplanner::he_thong::{ChayOpt, HeThong, KetQuaLenh, Luong, TienTrinh};
 
 /// Một lần gọi ra ngoài đã ghi lại.
 #[derive(Clone, Debug, PartialEq)]
 pub enum LanGoi {
+    ThongBao(String, String),
     Chay(Vec<String>, ChayOptGhi),
     Mo(Vec<String>, ChayOptGhi),
     MoTho(String),
@@ -29,18 +30,23 @@ pub struct ChayOptGhi {
     pub console_moi: bool,
     pub stdin: Option<Vec<u8>>,
     pub cwd: Option<PathBuf>,
+    pub env: Vec<(String, String)>,
+    pub bo_env: Vec<String>,
+    pub qua_shell: bool,
 }
 
 impl From<&ChayOpt> for ChayOptGhi {
     fn from(o: &ChayOpt) -> Self {
         ChayOptGhi { het_gio: o.het_gio, an_cua_so: o.an_cua_so, nhom_rieng: o.nhom_rieng,
-                     console_moi: o.console_moi, stdin: o.stdin.clone(), cwd: o.cwd.clone() }
+                     console_moi: o.console_moi, stdin: o.stdin.clone(), cwd: o.cwd.clone(),
+                     env: o.env.clone(), bo_env: o.bo_env.clone(), qua_shell: o.qua_shell }
     }
 }
 
 type TraLoi = dyn Fn(&[String], &ChayOpt) -> std::io::Result<KetQuaLenh> + Send + Sync;
 
 pub struct HeThongGia {
+    pub autostart: AtomicBool,
     pub gio: Mutex<chrono::NaiveDateTime>,
     pub da_goi: Arc<Mutex<Vec<LanGoi>>>,
     /// Kết quả trả lần lượt cho `chay`/`mo`; hết hàng đợi thì gọi `tra_loi`.
@@ -57,6 +63,7 @@ impl HeThongGia {
     /// Giờ cố định 2026-11-05 09:30:00, mọi lệnh thành công không in gì.
     pub fn moi() -> HeThongGia {
         HeThongGia {
+            autostart: AtomicBool::new(false),
             gio: Mutex::new(chrono::NaiveDate::from_ymd_opt(2026, 11, 5).unwrap().and_hms_opt(9, 30, 0).unwrap()),
             da_goi: Arc::new(Mutex::new(Vec::new())),
             hang: Mutex::new(VecDeque::new()),
@@ -107,6 +114,9 @@ impl TienTrinh for TienTrinhGia {
 }
 
 impl HeThong for HeThongGia {
+    fn tu_khoi_dong(&self) -> bool { self.autostart.load(std::sync::atomic::Ordering::SeqCst) }
+    fn dat_tu_khoi_dong(&self, bat: bool) -> Result<(),String> { self.autostart.store(bat,std::sync::atomic::Ordering::SeqCst); Ok(()) }
+    fn thong_bao(&self, tieu_de: &str, noi_dung: &str) { self.da_goi.lock().unwrap().push(LanGoi::ThongBao(tieu_de.into(),noi_dung.into())); }
     fn bay_gio(&self) -> chrono::NaiveDateTime {
         *self.gio.lock().unwrap()
     }
@@ -114,6 +124,17 @@ impl HeThong for HeThongGia {
     fn chay(&self, lenh: &[String], opt: &ChayOpt) -> std::io::Result<KetQuaLenh> {
         self.da_goi.lock().unwrap().push(LanGoi::Chay(lenh.to_vec(), opt.into()));
         self.ket_qua(lenh, opt)
+    }
+
+    fn chay_dong(&self, lenh: &[String], opt: &ChayOpt, _huy: &AtomicBool,
+                 khi_dong: &mut dyn FnMut(Luong, &str)) -> std::io::Result<KetQuaLenh> {
+        let kq = self.chay(lenh, opt)?;
+        for (luong, data) in [(Luong::Out, &kq.stdout), (Luong::Err, &kq.stderr)] {
+            for dong in String::from_utf8_lossy(data).lines() {
+                khi_dong(luong, &dong.replace('\r', ""));
+            }
+        }
+        Ok(kq)
     }
 
     fn mo(&self, lenh: &[String], opt: &ChayOpt) -> std::io::Result<Box<dyn TienTrinh>> {

@@ -1,0 +1,153 @@
+{
+  "workflow": {
+    "id": "hai_nhanh_khong_order",
+    "name": "hai_nhanh_khong_order",
+    "nodes": [
+      {
+        "id": "s",
+        "data": {
+          "type": "start",
+          "label": "Bắt đầu",
+          "config": {}
+        }
+      },
+      {
+        "id": "a",
+        "data": {
+          "type": "python",
+          "label": "a",
+          "config": {
+            "scriptPath": "<FIX>/scripts/echo.py",
+            "args": "\"nhánh A\""
+          }
+        }
+      },
+      {
+        "id": "b",
+        "data": {
+          "type": "python",
+          "label": "b",
+          "config": {
+            "scriptPath": "<FIX>/scripts/echo.py",
+            "args": "\"nhánh B\""
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "s-a",
+        "source": "s",
+        "target": "a"
+      },
+      {
+        "id": "s-b",
+        "source": "s",
+        "target": "b"
+      }
+    ]
+  },
+  "trigger": "manual",
+  "startNodeId": null,
+  "spawns": [
+    {
+      "command": "python",
+      "args": [
+        "<FIX>/scripts/echo.py",
+        "nhánh A"
+      ],
+      "cwd": "<FIX>/scripts",
+      "env": {
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "shell": false,
+      "unsetEnv": [],
+      "code": 0,
+      "stdout": "nhánh A\r\n",
+      "stderr": ""
+    },
+    {
+      "command": "python",
+      "args": [
+        "<FIX>/scripts/echo.py",
+        "nhánh B"
+      ],
+      "cwd": "<FIX>/scripts",
+      "env": {
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "shell": false,
+      "unsetEnv": [],
+      "code": 0,
+      "stdout": "nhánh B\r\n",
+      "stderr": ""
+    }
+  ],
+  "logs": [
+    {
+      "level": "info",
+      "message": "▶ Bắt đầu chạy workflow \"hai_nhanh_khong_order\" (manual)"
+    },
+    {
+      "nodeId": "s",
+      "level": "info",
+      "message": "● Bắt đầu"
+    },
+    {
+      "nodeId": "a",
+      "level": "info",
+      "message": "→ Chạy Python: python <FIX>/scripts/echo.py nhánh A"
+    },
+    {
+      "nodeId": "a",
+      "level": "out",
+      "message": "[Python] nhánh A"
+    },
+    {
+      "nodeId": "b",
+      "level": "info",
+      "message": "→ Chạy Python: python <FIX>/scripts/echo.py nhánh B"
+    },
+    {
+      "nodeId": "b",
+      "level": "out",
+      "message": "[Python] nhánh B"
+    },
+    {
+      "level": "info",
+      "message": "■ Hoàn tất workflow \"hai_nhanh_khong_order\""
+    }
+  ],
+  "statuses": [
+    {
+      "nodeId": "s",
+      "status": "running"
+    },
+    {
+      "nodeId": "s",
+      "status": "success",
+      "output": ""
+    },
+    {
+      "nodeId": "a",
+      "status": "running"
+    },
+    {
+      "nodeId": "a",
+      "status": "success",
+      "output": "nhánh A"
+    },
+    {
+      "nodeId": "b",
+      "status": "running"
+    },
+    {
+      "nodeId": "b",
+      "status": "success",
+      "output": "nhánh B"
+    }
+  ],
+  "final": "success"
+}

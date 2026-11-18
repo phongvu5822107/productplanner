@@ -340,12 +340,12 @@ impl HeCuaSo for HeWry {
                                                       tailscale_dong: self.tailscale_dong }));
         // SAFETY: du_lieu sống tới khi gỡ subclass bên dưới.
         unsafe { SetWindowSubclass(w.hwnd(), Some(tat_may_proc), ID_TAT_MAY, du_lieu as usize) };
-        if self.maximized.get() {
+        if self.maximized.get() && !phien.khoi_dong_an() {
             // Hiện thẳng ở trạng thái phóng to (cỡ thường đã đặt lúc tạo) — không nháy cỡ thường.
             // SAFETY: hàm Win32 không con trỏ.
             unsafe { ShowWindow(w.hwnd(), SW_SHOWMAXIMIZED) };
         }
-        w.window.set_visible(true);
+        w.window.set_visible(!phien.khoi_dong_an());
         std::thread::spawn(kem);
         let (p, w2) = (phien.clone(), w.clone());
         let mut cu = w.trang_thai();

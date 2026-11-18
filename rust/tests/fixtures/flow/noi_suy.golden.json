@@ -1,0 +1,155 @@
+{
+  "workflow": {
+    "id": "noi_suy",
+    "name": "noi_suy",
+    "nodes": [
+      {
+        "id": "s",
+        "data": {
+          "type": "start",
+          "label": "Bắt đầu",
+          "config": {}
+        }
+      },
+      {
+        "id": "a",
+        "data": {
+          "type": "python",
+          "label": "Tên có dấu",
+          "config": {
+            "scriptPath": "<FIX>/scripts/echo.py",
+            "args": "\"Xin chào\""
+          }
+        }
+      },
+      {
+        "id": "b",
+        "data": {
+          "type": "python",
+          "label": "Đọc nội suy",
+          "config": {
+            "scriptPath": "<FIX>/scripts/echo.py",
+            "args": "\"{{prev}}\" \"{{Tên có dấu}}\" \"{{node:Tên có dấu}}\""
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "s-a",
+        "source": "s",
+        "target": "a"
+      },
+      {
+        "id": "a-b",
+        "source": "a",
+        "target": "b"
+      }
+    ]
+  },
+  "trigger": "manual",
+  "startNodeId": null,
+  "spawns": [
+    {
+      "command": "python",
+      "args": [
+        "<FIX>/scripts/echo.py",
+        "Xin chào"
+      ],
+      "cwd": "<FIX>/scripts",
+      "env": {
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "shell": false,
+      "unsetEnv": [],
+      "code": 0,
+      "stdout": "Xin chào\r\n",
+      "stderr": ""
+    },
+    {
+      "command": "python",
+      "args": [
+        "<FIX>/scripts/echo.py",
+        "Xin chào",
+        "Xin chào",
+        "Xin chào"
+      ],
+      "cwd": "<FIX>/scripts",
+      "env": {
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "shell": false,
+      "unsetEnv": [],
+      "code": 0,
+      "stdout": "Xin chào | Xin chào | Xin chào\r\n",
+      "stderr": ""
+    }
+  ],
+  "logs": [
+    {
+      "level": "info",
+      "message": "▶ Bắt đầu chạy workflow \"noi_suy\" (manual)"
+    },
+    {
+      "nodeId": "s",
+      "level": "info",
+      "message": "● Bắt đầu"
+    },
+    {
+      "nodeId": "a",
+      "level": "info",
+      "message": "→ Chạy Python: python <FIX>/scripts/echo.py Xin chào"
+    },
+    {
+      "nodeId": "a",
+      "level": "out",
+      "message": "[Python] Xin chào"
+    },
+    {
+      "nodeId": "b",
+      "level": "info",
+      "message": "→ Chạy Python: python <FIX>/scripts/echo.py Xin chào Xin chào Xin chào"
+    },
+    {
+      "nodeId": "b",
+      "level": "out",
+      "message": "[Python] Xin chào | Xin chào | Xin chào"
+    },
+    {
+      "level": "info",
+      "message": "■ Hoàn tất workflow \"noi_suy\""
+    }
+  ],
+  "statuses": [
+    {
+      "nodeId": "s",
+      "status": "running"
+    },
+    {
+      "nodeId": "s",
+      "status": "success",
+      "output": ""
+    },
+    {
+      "nodeId": "a",
+      "status": "running"
+    },
+    {
+      "nodeId": "a",
+      "status": "success",
+      "output": "Xin chào"
+    },
+    {
+      "nodeId": "b",
+      "status": "running"
+    },
+    {
+      "nodeId": "b",
+      "status": "success",
+      "output": "Xin chào | Xin chào | Xin chào"
+    }
+  ],
+  "final": "success"
+}

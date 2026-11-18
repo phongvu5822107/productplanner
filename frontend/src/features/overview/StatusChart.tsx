@@ -6,7 +6,7 @@
 import { useState } from 'react'
 import { count, money, num } from '@/services/format'
 import type { SearchFilters, StatusSlice } from '@/services/types'
-import { AN, iconOf, locCua, MIN_ICON, NHAN_TRONG, phanTram, tachAn } from './statusChart'
+import { AN, iconOf, locCua, MIN_ICON, NHAN_TRONG, phanTram, tachAn } from './statusChartLogic'
 
 export function StatusChart({ rows: tatCa, onPick }: {
   rows: StatusSlice[]

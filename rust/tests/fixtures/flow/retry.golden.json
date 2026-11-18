@@ -1,0 +1,163 @@
+{
+  "workflow": {
+    "id": "retry",
+    "name": "retry",
+    "nodes": [
+      {
+        "id": "s",
+        "data": {
+          "type": "start",
+          "label": "Bắt đầu",
+          "config": {}
+        }
+      },
+      {
+        "id": "a",
+        "data": {
+          "type": "python",
+          "label": "Thử lại",
+          "config": {
+            "scriptPath": "<FIX>/scripts/retry.py",
+            "retries": 2,
+            "retryDelay": 0
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "s-a",
+        "source": "s",
+        "target": "a"
+      }
+    ]
+  },
+  "trigger": "manual",
+  "startNodeId": null,
+  "spawns": [
+    {
+      "command": "python",
+      "args": [
+        "<FIX>/scripts/retry.py"
+      ],
+      "cwd": "<FIX>/scripts",
+      "env": {
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "shell": false,
+      "unsetEnv": [],
+      "code": 9,
+      "stdout": "Lần thử 1\r\n",
+      "stderr": ""
+    },
+    {
+      "command": "python",
+      "args": [
+        "<FIX>/scripts/retry.py"
+      ],
+      "cwd": "<FIX>/scripts",
+      "env": {
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "shell": false,
+      "unsetEnv": [],
+      "code": 9,
+      "stdout": "Lần thử 2\r\n",
+      "stderr": ""
+    },
+    {
+      "command": "python",
+      "args": [
+        "<FIX>/scripts/retry.py"
+      ],
+      "cwd": "<FIX>/scripts",
+      "env": {
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "shell": false,
+      "unsetEnv": [],
+      "code": 0,
+      "stdout": "Lần thử 3\r\n",
+      "stderr": ""
+    }
+  ],
+  "logs": [
+    {
+      "level": "info",
+      "message": "▶ Bắt đầu chạy workflow \"retry\" (manual)"
+    },
+    {
+      "nodeId": "s",
+      "level": "info",
+      "message": "● Bắt đầu"
+    },
+    {
+      "nodeId": "a",
+      "level": "info",
+      "message": "→ Chạy Python (lần 1/3): python <FIX>/scripts/retry.py"
+    },
+    {
+      "nodeId": "a",
+      "level": "out",
+      "message": "[Python] Lần thử 1"
+    },
+    {
+      "nodeId": "a",
+      "level": "err",
+      "message": "↻ Thất bại (mã 9), thử lại sau 0 ms…"
+    },
+    {
+      "nodeId": "a",
+      "level": "info",
+      "message": "→ Chạy Python (lần 2/3): python <FIX>/scripts/retry.py"
+    },
+    {
+      "nodeId": "a",
+      "level": "out",
+      "message": "[Python] Lần thử 2"
+    },
+    {
+      "nodeId": "a",
+      "level": "err",
+      "message": "↻ Thất bại (mã 9), thử lại sau 0 ms…"
+    },
+    {
+      "nodeId": "a",
+      "level": "info",
+      "message": "→ Chạy Python (lần 3/3): python <FIX>/scripts/retry.py"
+    },
+    {
+      "nodeId": "a",
+      "level": "out",
+      "message": "[Python] Lần thử 3"
+    },
+    {
+      "level": "info",
+      "message": "■ Hoàn tất workflow \"retry\""
+    }
+  ],
+  "statuses": [
+    {
+      "nodeId": "s",
+      "status": "running"
+    },
+    {
+      "nodeId": "s",
+      "status": "success",
+      "output": ""
+    },
+    {
+      "nodeId": "a",
+      "status": "running"
+    },
+    {
+      "nodeId": "a",
+      "status": "success",
+      "output": "Lần thử 3"
+    }
+  ],
+  "final": "success"
+}

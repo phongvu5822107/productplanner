@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { iconOf, locCua, phanTram, tachAn } from '@/features/overview/statusChart'
+import { iconOf, locCua, phanTram, tachAn } from '@/features/overview/statusChartLogic'
 
 describe('icon trạng thái', () => {
   it('theo tên, không phân biệt hoa thường và khoảng trắng', () => {

@@ -1,0 +1,103 @@
+{
+  "workflow": {
+    "id": "app_shell",
+    "name": "app_shell",
+    "nodes": [
+      {
+        "id": "s",
+        "data": {
+          "type": "start",
+          "label": "Bắt đầu",
+          "config": {}
+        }
+      },
+      {
+        "id": "a",
+        "data": {
+          "type": "app",
+          "label": "Shell tiếng Việt",
+          "config": {
+            "useShell": true,
+            "command": "python shell.py",
+            "cwd": "<FIX>/scripts",
+            "env": "PYTHONUTF8=1\nPYTHONIOENCODING=utf-8"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "s-a",
+        "source": "s",
+        "target": "a"
+      }
+    ]
+  },
+  "trigger": "manual",
+  "startNodeId": null,
+  "spawns": [
+    {
+      "command": "cmd.exe",
+      "args": [
+        "/c",
+        "python shell.py"
+      ],
+      "cwd": "<FIX>/scripts",
+      "env": {
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "shell": false,
+      "unsetEnv": [],
+      "code": 0,
+      "stdout": "Tiếng Việt từ shell\r\n",
+      "stderr": ""
+    }
+  ],
+  "logs": [
+    {
+      "level": "info",
+      "message": "▶ Bắt đầu chạy workflow \"app_shell\" (manual)"
+    },
+    {
+      "nodeId": "s",
+      "level": "info",
+      "message": "● Bắt đầu"
+    },
+    {
+      "nodeId": "a",
+      "level": "info",
+      "message": "→ Chạy App: cmd.exe /c python shell.py"
+    },
+    {
+      "nodeId": "a",
+      "level": "out",
+      "message": "[App] Tiếng Việt từ shell"
+    },
+    {
+      "level": "info",
+      "message": "■ Hoàn tất workflow \"app_shell\""
+    }
+  ],
+  "statuses": [
+    {
+      "nodeId": "s",
+      "status": "running"
+    },
+    {
+      "nodeId": "s",
+      "status": "success",
+      "output": ""
+    },
+    {
+      "nodeId": "a",
+      "status": "running"
+    },
+    {
+      "nodeId": "a",
+      "status": "success",
+      "output": "Tiếng Việt từ shell"
+    }
+  ],
+  "final": "success"
+}

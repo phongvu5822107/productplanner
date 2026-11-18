@@ -1,0 +1,120 @@
+{
+  "workflow": {
+    "id": "loi_dung",
+    "name": "loi_dung",
+    "nodes": [
+      {
+        "id": "s",
+        "data": {
+          "type": "start",
+          "label": "Bắt đầu",
+          "config": {}
+        }
+      },
+      {
+        "id": "bad",
+        "data": {
+          "type": "python",
+          "label": "Lỗi chủ đích",
+          "config": {
+            "scriptPath": "<FIX>/scripts/fail.py"
+          }
+        }
+      },
+      {
+        "id": "after",
+        "data": {
+          "type": "python",
+          "label": "after",
+          "config": {
+            "scriptPath": "<FIX>/scripts/echo.py",
+            "args": "\"Vẫn chạy\""
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "s-bad",
+        "source": "s",
+        "target": "bad"
+      },
+      {
+        "id": "bad-after",
+        "source": "bad",
+        "target": "after"
+      }
+    ]
+  },
+  "trigger": "manual",
+  "startNodeId": null,
+  "spawns": [
+    {
+      "command": "python",
+      "args": [
+        "<FIX>/scripts/fail.py"
+      ],
+      "cwd": "<FIX>/scripts",
+      "env": {
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "shell": false,
+      "unsetEnv": [],
+      "code": 7,
+      "stdout": "",
+      "stderr": "Lỗi chủ đích\r\n"
+    }
+  ],
+  "logs": [
+    {
+      "level": "info",
+      "message": "▶ Bắt đầu chạy workflow \"loi_dung\" (manual)"
+    },
+    {
+      "nodeId": "s",
+      "level": "info",
+      "message": "● Bắt đầu"
+    },
+    {
+      "nodeId": "bad",
+      "level": "info",
+      "message": "→ Chạy Python: python <FIX>/scripts/fail.py"
+    },
+    {
+      "nodeId": "bad",
+      "level": "err",
+      "message": "[Python] Lỗi chủ đích"
+    },
+    {
+      "nodeId": "bad",
+      "level": "error",
+      "message": "✖ Tiến trình thoát với mã 7"
+    },
+    {
+      "level": "info",
+      "message": "■ Hoàn tất workflow \"loi_dung\""
+    }
+  ],
+  "statuses": [
+    {
+      "nodeId": "s",
+      "status": "running"
+    },
+    {
+      "nodeId": "s",
+      "status": "success",
+      "output": ""
+    },
+    {
+      "nodeId": "bad",
+      "status": "running"
+    },
+    {
+      "nodeId": "bad",
+      "status": "error",
+      "message": "Tiến trình thoát với mã 7"
+    }
+  ],
+  "final": "error"
+}

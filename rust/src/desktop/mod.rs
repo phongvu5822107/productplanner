@@ -190,6 +190,7 @@ pub trait Khay: Send + Sync {
 /// khay.
 #[derive(Clone)]
 pub struct GoiLaiKhay {
+    pub flow: Option<std::sync::Weak<AppState>>,
     /// Mở Product Planner (bấm icon).
     pub on_open: Arc<dyn Fn() -> Result<(), String> + Send + Sync>,
     /// Thoát hẳn.
@@ -746,6 +747,8 @@ pub struct Phien {
 }
 
 impl Phien {
+    pub fn khoi_dong_an(&self) -> bool { self.app.flow.hidden.load(Ordering::SeqCst) }
+    pub fn dang_an(&self) -> bool { self.an.load(Ordering::SeqCst) }
     /// Các hình học đã chụp lúc `closing` (cho test).
     pub fn anh_chup(&self) -> Vec<HinhHoc> {
         khoa(&self.chup).clone()
@@ -855,6 +858,7 @@ impl Phien {
     fn goi_lai(self: &Arc<Self>) -> GoiLaiKhay {
         let (a, b, c) = (Arc::downgrade(self), Arc::downgrade(self), Arc::downgrade(self));
         GoiLaiKhay {
+            flow: Some(Arc::downgrade(&self.app)),
             on_open: Arc::new(move || a.upgrade().map_or(Ok(()), |p| p.focus())),
             on_quit: Arc::new(move || {
                 if let Some(p) = b.upgrade() {
@@ -881,6 +885,9 @@ impl Phien {
             Ok(k) => *khoa(&self.khay) = k,
             Err(e) => (self.noi.bao_loi)(&format!("Không có icon khay: {e}")),
         }
+        if self.khoi_dong_an() && (khoa(&self.khay).is_none() || self.khay_chet.load(Ordering::SeqCst)) {
+            if let Err(e) = self.focus() { (self.noi.bao_loi)(&e); }
+        }
     }
 }
 
@@ -900,7 +907,7 @@ pub fn mo_cua_so(he: &dyn HeCuaSo, app: &Arc<AppState>, url: &str, geometry: &Hi
         app: app.clone(),
         tracker,
         chup: Mutex::new(Vec::new()),
-        an: AtomicBool::new(false),
+        an: AtomicBool::new(app.flow.hidden.load(Ordering::SeqCst)),
         dang_thoat: AtomicBool::new(false),
         khay: Mutex::new(None),
         khay_chet: AtomicBool::new(false),
@@ -966,6 +973,14 @@ pub fn mo_cua_so_that(app: &Arc<AppState>, url: &str, geometry: &HinhHoc, debug:
 /// `open_window` mặc định của `main`.
 pub const MO_CUA_SO: fn(&Arc<AppState>, &str, &HinhHoc, bool) -> Result<(), String> = mo_cua_so_that;
 
+/// Trang mở đầu của cửa sổ: `/flowdeck/` khi lần trước đang ở FlowDeck (`ui.app`) VÀ bản
+/// build `web-flowdeck/` có thật — thiếu nó thì `/flowdeck/` là trang 404 không có dropdown
+/// để quay lại, và lần mở sau lại rơi vào đúng trang đó.
+pub fn duong_mo_dau(app: &AppState) -> &'static str {
+    let flowdeck = app.run_locked(|c| ui_settings::read_all(c).ok().and_then(|m|m.get("ui.app").cloned())) == Some(json!("flowdeck"));
+    if flowdeck && app.paths.web_flowdeck.join("index.html").is_file() { "/flowdeck/" } else { "/" }
+}
+
 /// `try: f() except Exception: pass` — lỗi ở bước dọn không được chặn việc thoát.
 fn nuot(f: impl FnOnce()) {
     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f));
@@ -1014,9 +1029,12 @@ pub fn main(opts: TuyChon, mo_cua_so: &MoCuaSoFn, thong_bao: &dyn Fn(&str, &str)
         }
     };
     let h2 = h.clone();
+    if h.app.he.tu_khoi_dong() {
+        if let Err(e) = h.app.he.dat_tu_khoi_dong(true) { eprintln!("Không cập nhật được tự khởi động: {e}"); }
+    }
     std::thread::spawn(move || server::run(&h2));
 
-    let url = format!("http://127.0.0.1:{port}/");
+    let url = format!("http://127.0.0.1:{port}{}",duong_mo_dau(&h.app));
     let geometry = HinhHoc { x: 160, y: 90, width: DEFAULT_SIZE.0, height: DEFAULT_SIZE.1, maximized: false };
     if let Err(e) = mo_cua_so(&h.app, &url, &geometry, opts.debug) {
         thong_bao(TITLE, &MSG_WEBVIEW2.replace("{err}", &e));

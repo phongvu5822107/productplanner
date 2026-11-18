@@ -29,6 +29,8 @@ pub type FocusHook = Box<dyn Fn() -> Result<(), String> + Send + Sync>;
 /// Trạng thái chung của server: một kết nối DB sau một Mutex (= `_LOCK` + `_CONN`);
 /// `None` sau khi `server::stop` đóng DB (= `_CONN = None`).
 pub struct AppState {
+    pub flow: crate::flow::TrangThaiFlow,
+    tu_than: std::sync::Weak<AppState>,
     pub paths: Paths,
     pub he: Arc<dyn HeThong>,
     pub db: Mutex<Option<Connection>>,
@@ -41,6 +43,7 @@ pub struct AppState {
     pub dh_path: Mutex<Option<std::path::PathBuf>>,
     /// bom.db của lần attach gần nhất (= `bom.kho._last_path`).
     pub bom_path: Mutex<Option<std::path::PathBuf>>,
+    pub flow_path: Mutex<Option<std::path::PathBuf>>,
     cham: Mutex<Option<(String, Duration)>>,
 }
 
@@ -50,10 +53,12 @@ fn khoa<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 
 impl AppState {
     pub fn moi(paths: Paths, he: Arc<dyn HeThong>, conn: Connection) -> Arc<AppState> {
-        Arc::new(AppState { paths, he, db: Mutex::new(Some(conn)), focus_hook: Mutex::new(None),
+        Arc::new_cyclic(|tu_than| AppState { flow: Default::default(), tu_than:tu_than.clone(), paths, he, db: Mutex::new(Some(conn)), focus_hook: Mutex::new(None),
                             dang_dong: AtomicBool::new(false), todo_path: Mutex::new(None), dh_path: Mutex::new(None),
-                            bom_path: Mutex::new(None), cham: Mutex::new(None) })
+                            bom_path: Mutex::new(None), flow_path: Mutex::new(None), cham: Mutex::new(None) })
     }
+
+    pub fn arc(&self) -> Arc<AppState> { self.tu_than.upgrade().expect("AppState còn sống") }
 
     /// `run_locked(fn)`: chạy dưới đúng khoá mà mọi request đang dùng. Gọi sau khi DB đã
     /// đóng là lỗi lập trình (Python: AttributeError trên `_CONN = None`) → panic.
@@ -78,11 +83,14 @@ impl AppState {
         if LOCAL_ONLY.contains(&name) {
             return handle(&mut Ctx { conn: None, app: self }, name, payload);
         }
-        let c = khoa(&self.db);
-        let Some(c) = c.as_ref() else {
+        let guard = khoa(&self.db);
+        let Some(c) = guard.as_ref() else {
             return (json!({"error": "DB đã đóng: server đã dừng"}), 500);
         };
-        handle(&mut Ctx { conn: Some(c), app: self }, name, payload)
+        let result=handle(&mut Ctx { conn: Some(c), app: self }, name, payload);
+        drop(guard);
+        if name=="clone_now" {crate::flow::su_kien::sau_clone(&self.arc(),&result.0,result.1);}
+        result
     }
 
     /// Chỉ cho test: route `ten` chờ `d` trước khi chạy (= vá ROUTES bằng hàm chậm).
@@ -240,8 +248,12 @@ fn do_bom_status(_: &mut Ctx, _: &Value) -> Result<Value, Fail> {
     Ok(obj(bom_chay::trang_thai()))
 }
 
-fn do_bom_cancel(_: &mut Ctx, _: &Value) -> Result<Value, Fail> {
-    Ok(json!({"ok": bom_chay::huy()}))
+fn do_bom_cancel(_: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let id = p_get(p, "run_id")?;
+    if !id.is_null() && id.as_i64().is_none() {
+        return Err(PyLoi::new("ValueError", "run_id phải là số nguyên").into());
+    }
+    Ok(json!({"ok": bom_chay::huy_lan(id.as_i64())}))
 }
 
 /// `_ten_ma`: model của mã — chỉ khi `sku` là int (bool cũng là int).
@@ -973,8 +985,34 @@ fn do_ui_settings_set(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
     bat_value(ui_settings::apply(conn, &values, false).map(|v| json!({"values": v})))
 }
 
-/// Đủ 53 route, đúng thứ tự `api.ROUTES`.
-static ROUTES: [(&str, Route); 53] = [
+/// 25 route `flow_*` của FlowDeck (`flow/api.rs`), rồi đủ 53 route Product Planner đúng thứ
+/// tự `api.ROUTES` của bản Python.
+static ROUTES: &[(&str, Route)] = &[
+    ("flow_schedule_list",crate::flow::api::flow_schedule_list),
+    ("flow_schedule_save",crate::flow::api::flow_schedule_save),
+    ("flow_schedule_delete",crate::flow::api::flow_schedule_delete),
+    ("flow_wf_list", crate::flow::api::flow_wf_list),
+    ("flow_wf_get", crate::flow::api::flow_wf_get),
+    ("flow_wf_save", crate::flow::api::flow_wf_save),
+    ("flow_wf_delete", crate::flow::api::flow_wf_delete),
+    ("flow_wf_duplicate", crate::flow::api::flow_wf_duplicate),
+    ("flow_wf_rename", crate::flow::api::flow_wf_rename),
+    ("flow_wf_set_active", crate::flow::api::flow_wf_set_active),
+    ("flow_run", crate::flow::api::flow_run),
+    ("flow_run_by_id", crate::flow::api::flow_run_by_id),
+    ("flow_run_node", crate::flow::api::flow_run_node),
+    ("flow_stop", crate::flow::api::flow_stop),
+    ("flow_poll", crate::flow::api::flow_poll),
+    ("flow_wf_export", crate::flow::api::flow_wf_export),
+    ("flow_wf_import", crate::flow::api::flow_wf_import),
+    ("flow_autostart_get", crate::flow::api::flow_autostart_get),
+    ("flow_autostart_set", crate::flow::api::flow_autostart_set),
+    ("flow_pick_file", crate::flow::api::flow_pick_file),
+    ("flow_pick_folder", crate::flow::api::flow_pick_folder),
+    ("flow_system_info", crate::flow::api::flow_system_info),
+    ("flow_history_list", crate::flow::api::flow_history_list),
+    ("flow_history_get", crate::flow::api::flow_history_get),
+    ("flow_history_clear", crate::flow::api::flow_history_clear),
     ("meta", meta),
     ("status", status),
     ("search", do_search),
@@ -1037,10 +1075,14 @@ pub fn routes() -> &'static [(&'static str, Route)] {
 /// Route chỉ-máy-tính KHÔNG đụng DB: server chặn khi request đi qua `tailscale serve`
 /// (403) và chạy ngoài khoá.
 pub const LOCAL_ONLY: &[&str] = &["tailscale_status", "tailscale_on", "tailscale_off", "bom_check", "bom_claude_login",
-                                  "open_export"];
+                                  "open_export", "flow_stop", "flow_poll", "flow_autostart_get", "flow_autostart_set", "flow_pick_file", "flow_pick_folder", "flow_system_info"];
 
 /// Route chỉ-máy-tính CÓ đụng DB: chặn như LOCAL_ONLY rồi chạy dưới khoá.
 pub const LOCAL_DB: &[&str] = &["set_source", "export",
+    "flow_wf_export", "flow_wf_import",
+    "flow_schedule_list", "flow_schedule_save", "flow_schedule_delete",
+    "flow_wf_list", "flow_wf_get", "flow_wf_save", "flow_wf_delete", "flow_wf_duplicate", "flow_wf_rename", "flow_wf_set_active",
+    "flow_run", "flow_run_by_id", "flow_run_node", "flow_history_list", "flow_history_get", "flow_history_clear",
     "bom_start", "bom_status", "bom_cancel", "bom_lessons", "bom_lesson_decide", "bom_lesson_toggle", "bom_history",
     "bom_open", "bom_history_delete", "bom_lesson_delete", "bom_lesson_add", "bom_learn", "bom_codes",
     "dat_hang_review", "dat_hang_xuat", "dat_hang_lich_su", "dat_hang_mo", "dat_hang_xoa_lan",

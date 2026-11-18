@@ -243,6 +243,8 @@ pub type HanhDong = Arc<dyn Fn() + Send + Sync>;
 /// Một mục menu khay (= `pystray.MenuItem`).
 #[derive(Clone)]
 pub struct MucMenu {
+    pub enabled: bool,
+    pub dong: Option<Arc<dyn Fn() -> (String,Option<bool>) + Send + Sync>>,
     pub chu: &'static str,
     pub hanh_dong: HanhDong,
     /// Mục chạy khi bấm icon.
@@ -438,14 +440,25 @@ pub fn create(cb: GoiLaiKhay, tc: &TuyChon) -> Option<Tray> {
         return None;
     }
     let on_quit = cb.on_quit.clone();
-    let menu = vec![
-        MucMenu { chu: MUC_MO, hanh_dong: rieng(cb.on_open.clone(), tc.bao_loi.clone()), mac_dinh: true },
+    let mut menu = vec![
+        MucMenu { enabled:true, dong:None, chu: MUC_MO, hanh_dong: rieng(cb.on_open.clone(), tc.bao_loi.clone()), mac_dinh: true },
         MucMenu { chu: MUC_THOAT, hanh_dong: rieng(Arc::new(move || {
                       on_quit();
                       Ok(())
                   }), tc.bao_loi.clone()),
-                  mac_dinh: false },
+                  mac_dinh: false, enabled:true, dong:None },
     ];
+    if let Some(weak) = cb.flow {
+        let (a,b,c) = (weak.clone(),weak.clone(),weak);
+        menu.insert(1,MucMenu {chu:"FlowDeck: rảnh",enabled:false,mac_dinh:false,hanh_dong:Arc::new(||{}),dong:Some(Arc::new(move || {
+            let running = a.upgrade().map(|app| crate::flow::engine::dang_chay(&app)).unwrap_or_default();
+            let names=running.iter().filter_map(|v|v["workflowName"].as_str()).collect::<Vec<_>>().join(", ");
+            (if names.is_empty(){"FlowDeck: rảnh".into()}else{format!("FlowDeck: đang chạy {names}")},None)
+        }))});
+        menu.insert(2,MucMenu {chu:"Tự khởi động cùng Windows",enabled:true,mac_dinh:false,
+            hanh_dong:rieng(Arc::new(move || {if let Some(app)=b.upgrade(){app.he.dat_tu_khoi_dong(!app.he.tu_khoi_dong())?;}Ok(())}),tc.bao_loi.clone()),
+            dong:Some(Arc::new(move ||("Tự khởi động cùng Windows".into(),Some(c.upgrade().is_some_and(|app|app.he.tu_khoi_dong())))))});
+    }
     let icon = match catch_unwind(AssertUnwindSafe(|| thu_vien.tao_icon("productplanner", &anh, co, TITLE, menu))) {
         Ok(Ok(i)) => i,
         Ok(Err(e)) => {
@@ -493,16 +506,22 @@ pub fn tao_khay(cb: GoiLaiKhay) -> Result<Option<Box<dyn Khay>>, String> {
 // Khay thật trên Windows: tray-icon + vòng thông điệp Win32 trên luồng khay
 // ---------------------------------------------------------------------------
 
+/// Thông báo nền không chặn worker. Bản server không có khay chỉ ghi stderr.
+pub fn thong_bao(title:&str,text:&str){
+    #[cfg(windows)] if that::day_thong_bao(title,text){return;}
+    super::ghi_thong_bao(&mut std::io::stderr(),title,text);
+}
+
 #[cfg(windows)]
 mod that {
     use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
     use std::sync::{Arc, Mutex, Once};
 
-    use tray_icon::menu::{Menu, MenuEvent, MenuId, MenuItem};
+    use tray_icon::menu::{Menu, MenuEvent, MenuId, MenuItem, CheckMenuItem};
     use tray_icon::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
     use windows_sys::Win32::System::Threading::GetCurrentThreadId;
     use windows_sys::Win32::UI::WindowsAndMessaging::{DispatchMessageW, GetMessageW, MSG, PM_NOREMOVE, PeekMessageW,
-                                                       PostThreadMessageW, TranslateMessage, WM_QUIT};
+                                                       PostThreadMessageW, TranslateMessage, WM_QUIT, SetTimer, KillTimer};
 
     use super::{HanhDong, Icon, MucMenu, ThuVien, khoa};
 
@@ -516,6 +535,27 @@ mod that {
 
     static BANG: Mutex<Option<Bang>> = Mutex::new(None);
     static GAN: Once = Once::new();
+    const GUID_KHAY:u128=0x8b8cce4c_358e_4d2b_892f_91d854b63b72;
+    static CO_KHAY:AtomicBool=AtomicBool::new(false);
+    static THONG_BAO:Mutex<std::collections::VecDeque<(String,String)>>=Mutex::new(std::collections::VecDeque::new());
+    pub(super) fn day_thong_bao(title:&str,text:&str)->bool{
+        if !CO_KHAY.load(Ordering::Acquire){return false;}
+        let mut q=khoa(&THONG_BAO);if q.len()>=32{q.pop_front();}
+        q.push_back((title.chars().take(63).collect(),text.chars().take(255).collect()));true
+    }
+    fn ghi_utf16<const N:usize>(out:&mut [u16;N],s:&str){
+        let mut i=0;for ch in s.chars(){if ch=='\0'{continue;}let mut b=[0;2];let u=ch.encode_utf16(&mut b);if i+u.len()>=N{break;}out[i..i+u.len()].copy_from_slice(u);i+=u.len();}
+    }
+    struct KhayDangChay;
+    impl Drop for KhayDangChay {fn drop(&mut self){CO_KHAY.store(false,Ordering::Release);khoa(&THONG_BAO).clear();}}
+    fn hien_thong_bao(hwnd:windows_sys::Win32::Foundation::HWND,title:&str,text:&str){
+        use windows_sys::Win32::UI::Shell::{NOTIFYICONDATAW,Shell_NotifyIconW,NIM_MODIFY,NIF_GUID,NIF_INFO,NIIF_INFO};
+        // GUID nhận diện đúng icon đang có; không tạo icon thứ hai hay cửa sổ hộp thoại.
+        let mut n:NOTIFYICONDATAW=unsafe{std::mem::zeroed()};n.cbSize=std::mem::size_of::<NOTIFYICONDATAW>() as u32;
+        n.hWnd=hwnd;n.guidItem=windows_sys::core::GUID::from_u128(GUID_KHAY);n.uFlags=NIF_GUID|NIF_INFO;n.dwInfoFlags=NIIF_INFO;
+        ghi_utf16(&mut n.szInfoTitle,title);ghi_utf16(&mut n.szInfo,text);
+        if unsafe{Shell_NotifyIconW(NIM_MODIFY,&n)}==0{super::super::ghi_thong_bao(&mut std::io::stderr(),title,text);}
+    }
 
     fn gan_xu_ly() {
         GAN.call_once(|| {
@@ -574,10 +614,21 @@ mod that {
             let menu = Menu::new();
             let mut muc = Vec::new();
             let mut mac_dinh = None;
+            let mut text_items = Vec::new();
+            let mut check_items = Vec::new();
             for m in &self.menu {
-                let item = MenuItem::new(m.chu, true, None);
-                menu.append(&item).map_err(|e| e.to_string())?;
-                muc.push((item.id().clone(), m.hanh_dong.clone()));
+                let (label,checked)=m.dong.as_ref().map(|f|f()).unwrap_or((m.chu.into(),None));
+                if let Some(checked)=checked {
+                    let item=CheckMenuItem::new(label,m.enabled,checked,None);
+                    menu.append(&item).map_err(|e|e.to_string())?;
+                    muc.push((item.id().clone(),m.hanh_dong.clone()));
+                    if let Some(f)=&m.dong {check_items.push((item,f.clone()));}
+                } else {
+                    let item = MenuItem::new(label, m.enabled, None);
+                    menu.append(&item).map_err(|e| e.to_string())?;
+                    muc.push((item.id().clone(), m.hanh_dong.clone()));
+                    if let Some(f)=&m.dong {text_items.push((item,f.clone()));}
+                }
                 if m.mac_dinh {
                     mac_dinh = Some(m.hanh_dong.clone());
                 }
@@ -585,6 +636,7 @@ mod that {
             *khoa(&BANG) = Some(Bang { muc, mac_dinh });
             let anh = tray_icon::Icon::from_rgba(self.anh.clone(), self.co, self.co).map_err(|e| e.to_string())?;
             let khay = TrayIconBuilder::new()
+                .with_guid(GUID_KHAY)
                 .with_tooltip(&self.tieu_de)
                 .with_icon(anh)
                 .with_menu(Box::new(menu))
@@ -592,7 +644,10 @@ mod that {
                 .build()
                 .map_err(|e| e.to_string())?;
             // tray-icon hiện icon ngay khi dựng (Explorer khởi động lại thì nó tự đăng ký lại).
+            CO_KHAY.store(true,Ordering::Release);let _guard=KhayDangChay;
             setup();
+            let timer=unsafe {SetTimer(std::ptr::null_mut(),0,1000,None)};
+            let mut thong_bao_cu=std::time::Instant::now()-std::time::Duration::from_secs(6);
             loop {
                 let r = unsafe { GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) };
                 if r == 0 || r == -1 {
@@ -602,7 +657,13 @@ mod that {
                     TranslateMessage(&msg);
                     DispatchMessageW(&msg);
                 }
+                for (item,f) in &text_items { item.set_text(f().0); }
+                for (item,f) in &check_items { let (label,checked)=f();item.set_text(label);item.set_checked(checked.unwrap_or(false)); }
+                if thong_bao_cu.elapsed()>=std::time::Duration::from_secs(6){
+                    if let Some((title,text))=khoa(&THONG_BAO).pop_front(){hien_thong_bao(khay.window_handle(),&title,&text);thong_bao_cu=std::time::Instant::now();}
+                }
             }
+            if timer!=0 {unsafe {KillTimer(std::ptr::null_mut(),timer);}}
             *khoa(&BANG) = None;
             drop(khay); // gỡ icon + huỷ cửa sổ ẩn — trên đúng luồng đã tạo
             Ok(())
@@ -620,5 +681,8 @@ mod that {
                 unsafe { PostThreadMessageW(id, WM_QUIT, 0, 0) };
             }
         }
+    }
+    #[cfg(test)] mod test_thong_bao {
+        #[test] fn cat_utf16_khong_cat_doi_emoji(){let mut b=[0;4];super::ghi_utf16(&mut b,"A😀Z");assert_eq!(String::from_utf16(&b[..3]).unwrap(),"A😀");assert_eq!(b[3],0);}
     }
 }

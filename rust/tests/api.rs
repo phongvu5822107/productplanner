@@ -10,7 +10,7 @@ use std::sync::Arc;
 use common::mau_excel::{STOCK_HEADERS, Wb, chu, cot, make_workbook, sku, sku_hang, so};
 use productplanner::api::{self, AppState};
 use productplanner::clone::{self, CloneOpts};
-use productplanner::he_thong::HeThongThat;
+use productplanner::he_thong::{HeThong, HeThongThat};
 use productplanner::paths::Paths;
 use productplanner::{db, todo, ui_settings};
 use serde_json::{Value, json};
@@ -23,9 +23,13 @@ struct Ca {
 
 impl Ca {
     fn moi(rows: &[common::mau_excel::Dong], o: &Wb) -> Ca {
+        Self::voi_he(rows, o, Arc::new(HeThongThat))
+    }
+
+    fn voi_he(rows: &[common::mau_excel::Dong], o: &Wb, he: Arc<dyn HeThong>) -> Ca {
         let t = tempfile::tempdir().unwrap();
         let paths = Paths::tai(t.path(), Some(t.path().join("data")), Some(t.path().join("outputs")));
-        let app = AppState::moi(paths, Arc::new(HeThongThat), db::open_db(Path::new(":memory:")).unwrap());
+        let app = AppState::moi(paths, he, db::open_db(Path::new(":memory:")).unwrap());
         let ca = Ca { xlsx: t.path().join("master.xlsx"), app, t };
         ca.clone(rows, o);
         ca
@@ -144,12 +148,13 @@ fn test_mo_thu_muc_bao_loi_ro_rang_thay_vi_no() {
 
 // --- Bảng route ----------------------------------------------------------------------------
 
-/// Bảng route: 53 tên, không trùng; mọi route "chỉ tại máy" có trong bảng. (Route ↔ `api.ts`
-/// của giao diện: `quet_nguon.rs`.)
+/// Bảng route: 53 route Product Planner + 25 route `flow_*` của FlowDeck, không trùng; mọi
+/// route "chỉ tại máy" có trong bảng. (Route ↔ `api.ts` của hai giao diện: `quet_nguon.rs`.)
 #[test]
 fn bang_route_khong_trung_va_du_route_tai_may() {
     let rs: Vec<&str> = api::routes().iter().map(|(t, _)| *t).collect();
-    assert_eq!(rs.len(), 53);
+    let flow = rs.iter().filter(|t| t.starts_with("flow_")).count();
+    assert_eq!((rs.len() - flow, flow), (53, 25), "(route Product Planner, route FlowDeck)");
     let khac: std::collections::BTreeSet<&str> = rs.iter().copied().collect();
     assert_eq!(khac.len(), rs.len(), "route trùng tên");
     for t in api::LOCAL_ONLY.iter().chain(api::LOCAL_DB) {
@@ -328,7 +333,8 @@ fn set_source_va_clone_now() {
 
 #[test]
 fn export_va_open_export_qua_route() {
-    let ca = Ca::moi(&[sku("TG-001", &[])], &Wb::default());
+    let he = common::HeThongGia { windows: false, ..common::HeThongGia::moi() };
+    let ca = Ca::voi_he(&[sku("TG-001", &[])], &Wb::default(), Arc::new(he));
     let r = ca.call("export", json!({"models": ["TG-001"]}));
     assert_eq!((r["rows"].clone(), r["missing"].clone()), (json!(1), json!(0)));
     // Linux: không phải Windows → RuntimeError → 500 (Python chỉ bắt ValueError ở đây).

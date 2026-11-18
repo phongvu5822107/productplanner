@@ -297,10 +297,19 @@ fn test_cong_chia_se_bang_cong_server() {
 
 #[test]
 fn test_ba_route_chi_dung_tai_may() {
-    // Ngoài ba route Tailscale: bom_check, bom_claude_login và open_export — không đụng DB.
+    // Ngoài ba route Tailscale: bom_check, bom_claude_login, open_export và bảy route FlowDeck
+    // không đụng DB (dừng run, poll sự kiện, tự khởi động, hộp thoại chọn file/thư mục, thông
+    // tin máy). Các route flow_* còn lại nằm trong LOCAL_DB.
     let mut lo: Vec<&str> = api::LOCAL_ONLY.to_vec();
     lo.sort();
-    assert_eq!(lo, ["bom_check", "bom_claude_login", "open_export", "tailscale_off", "tailscale_on", "tailscale_status"]);
+    assert_eq!(lo, ["bom_check", "bom_claude_login",
+                    "flow_autostart_get", "flow_autostart_set", "flow_pick_file", "flow_pick_folder", "flow_poll",
+                    "flow_stop", "flow_system_info",
+                    "open_export", "tailscale_off", "tailscale_on", "tailscale_status"]);
+    // Workflow chạy được lệnh tuỳ ý trên máy: không route flow_* nào được lọt ra ngoài hai danh sách.
+    for (ten, _) in api::routes().iter().filter(|(t, _)| t.starts_with("flow_")) {
+        assert!(api::LOCAL_ONLY.contains(ten) || api::LOCAL_DB.contains(ten), "{ten} chưa khai báo chỉ-tại-máy");
+    }
     // Đổi đường dẫn Excel và ghi file xuất ra đĩa máy chủ: chỉ tại máy.
     assert!(api::LOCAL_DB.contains(&"set_source") && api::LOCAL_DB.contains(&"export"));
     assert!(api::LOCAL_ONLY.iter().all(|r| !api::LOCAL_DB.contains(r)));

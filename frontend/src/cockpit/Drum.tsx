@@ -1,3 +1,4 @@
+import {docTrangThai,capNhatTrangThai} from '@/services/trangThai'
 /** Trống xoay N mặt.
  *
  *  Mắt người dùng nằm ở TÂM vòng cung, không phải ở ngoài nhìn vào. Đây là
@@ -71,7 +72,8 @@ export function Drum({ faces, at, onSpin }: Props) {
   // Bung mặt trước ra full-bleed. Đây là một CHẾ ĐỘ, không phải trạng thái của
   // riêng một mặt: đổi khung thì trống vẫn xoay như thường rồi mặt mới bung
   // ra ở đúng chỗ mặt cũ vừa rời đi.
-  const [blown, setBlown] = useState(false)
+  const [blown, setBlown] = useState(()=>docTrangThai()?.bung??false)
+  useEffect(()=>{capNhatTrangThai({bung:blown})},[blown])
 
   // Màn hẹp (điện thoại): luôn phẳng. KHÔNG ghi vào `blown` — kéo cửa sổ hẹp
   // rồi nới lại thì trạng thái bung/thu của máy tính còn nguyên như trước.

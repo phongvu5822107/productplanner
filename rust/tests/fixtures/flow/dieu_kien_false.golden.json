@@ -1,0 +1,150 @@
+{
+  "workflow": {
+    "id": "dieu_kien_false",
+    "name": "dieu_kien_false",
+    "nodes": [
+      {
+        "id": "s",
+        "data": {
+          "type": "start",
+          "label": "Bắt đầu",
+          "config": {}
+        }
+      },
+      {
+        "id": "c",
+        "data": {
+          "type": "condition",
+          "label": "Điều kiện",
+          "config": {
+            "left": "Đã xong",
+            "op": "equals",
+            "right": "lỗi"
+          }
+        }
+      },
+      {
+        "id": "yes",
+        "data": {
+          "type": "python",
+          "label": "yes",
+          "config": {
+            "scriptPath": "<FIX>/scripts/echo.py",
+            "args": "\"TRUE\""
+          }
+        }
+      },
+      {
+        "id": "no",
+        "data": {
+          "type": "python",
+          "label": "no",
+          "config": {
+            "scriptPath": "<FIX>/scripts/echo.py",
+            "args": "\"FALSE\""
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "s-c",
+        "source": "s",
+        "target": "c"
+      },
+      {
+        "id": "c-yes",
+        "source": "c",
+        "target": "yes",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "c-no",
+        "source": "c",
+        "target": "no",
+        "sourceHandle": "false"
+      }
+    ]
+  },
+  "trigger": "manual",
+  "startNodeId": null,
+  "spawns": [
+    {
+      "command": "python",
+      "args": [
+        "<FIX>/scripts/echo.py",
+        "FALSE"
+      ],
+      "cwd": "<FIX>/scripts",
+      "env": {
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "shell": false,
+      "unsetEnv": [],
+      "code": 0,
+      "stdout": "FALSE\r\n",
+      "stderr": ""
+    }
+  ],
+  "logs": [
+    {
+      "level": "info",
+      "message": "▶ Bắt đầu chạy workflow \"dieu_kien_false\" (manual)"
+    },
+    {
+      "nodeId": "s",
+      "level": "info",
+      "message": "● Bắt đầu"
+    },
+    {
+      "nodeId": "c",
+      "level": "info",
+      "message": "◆ Điều kiện: \"Đã xong\" bằng đúng \"lỗi\" → FALSE"
+    },
+    {
+      "nodeId": "no",
+      "level": "info",
+      "message": "→ Chạy Python: python <FIX>/scripts/echo.py FALSE"
+    },
+    {
+      "nodeId": "no",
+      "level": "out",
+      "message": "[Python] FALSE"
+    },
+    {
+      "level": "info",
+      "message": "■ Hoàn tất workflow \"dieu_kien_false\""
+    }
+  ],
+  "statuses": [
+    {
+      "nodeId": "s",
+      "status": "running"
+    },
+    {
+      "nodeId": "s",
+      "status": "success",
+      "output": ""
+    },
+    {
+      "nodeId": "c",
+      "status": "running"
+    },
+    {
+      "nodeId": "c",
+      "status": "success",
+      "output": "→ FALSE"
+    },
+    {
+      "nodeId": "no",
+      "status": "running"
+    },
+    {
+      "nodeId": "no",
+      "status": "success",
+      "output": "FALSE"
+    }
+  ],
+  "final": "success"
+}

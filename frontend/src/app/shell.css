@@ -85,6 +85,10 @@
 
 @media (max-width: 900px) {
   .mark__n { display: none; }
+  /* Tại máy, chữ Product Planner là dropdown sang FlowDeck: cửa sổ hẹp vẫn phải bấm được,
+     chỉ ẩn phần đếm SKU. Từ xa / điện thoại không có dropdown nên vẫn ẩn như cũ. */
+  .mark__n--app { display: inline; }
+  .mark__n--app > span { display: none; }
 }
 
 /* Chế độ tra nhiều mã: ô tìm kiếm nở thành vùng dán nhiều dòng. */

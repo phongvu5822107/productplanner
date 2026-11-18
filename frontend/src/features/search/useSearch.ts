@@ -6,14 +6,16 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, ApiError } from '@/services/api'
+import {docTrangThai,capNhatTrangThai} from '@/services/trangThai'
 import type { Product, SearchFilters, SortDir } from '@/services/types'
 
 export const PAGE = 60
 
 export function useSearch(dataVersion: number) {
-  const [query, setQuery] = useState('')
-  const [debQuery, setDebQuery] = useState('')
-  const [filters, setFilters] = useState<SearchFilters>({})
+  const [query, setQuery] = useState(()=>docTrangThai()?.tuKhoa??'')
+  const [debQuery, setDebQuery] = useState(()=>docTrangThai()?.tuKhoa.trim()??'')
+  const [filters, setFilters] = useState<SearchFilters>(()=>docTrangThai()?.loc??{})
+  useEffect(()=>{capNhatTrangThai({tuKhoa:query,loc:{...filters}})},[query,filters])
   const [order, setOrder] = useState('model')
   const [direction, setDirection] = useState<SortDir>('asc')
 

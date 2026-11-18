@@ -4,7 +4,8 @@
  *  và trả về bao nhiêu cũng được; tra nhiều mã là đối chiếu một danh sách đã
  *  biết trước, và câu trả lời quan trọng nhất là "mã nào KHÔNG có".
  */
-import { useCallback, useState } from 'react'
+import { useCallback, useState, useEffect } from 'react'
+import {docTrangThai,capNhatTrangThai} from '@/services/trangThai'
 import { api, ApiError } from '@/services/api'
 import type { LookupResult } from '@/services/types'
 
@@ -22,7 +23,8 @@ export function splitCodes(raw: string): string[] {
 }
 
 export function useLookup() {
-  const [text, setText] = useState('')
+  const [text, setText] = useState(()=>docTrangThai()?.traNhieuMa??'')
+  useEffect(()=>{capNhatTrangThai({traNhieuMa:text})},[text])
   const [result, setResult] = useState<LookupResult | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)

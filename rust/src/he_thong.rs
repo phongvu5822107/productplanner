@@ -1,6 +1,7 @@
 //! Mọi thứ chạm ra ngoài tiến trình — lệnh ngoài (tailscale, claude, explorer,
 //! cmd.exe, taskkill), đồng hồ, biến môi trường — đi qua trait `HeThong`, để test
 //! giả lập được như test Python monkeypatch `subprocess.run` / `datetime.now`.
+use std::collections::VecDeque;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
@@ -12,6 +13,12 @@ use std::time::{Duration, Instant};
 pub const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 pub const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
 pub const CREATE_NEW_CONSOLE: u32 = 0x0000_0010;
+
+/// Giới hạn số byte UTF-8 của một dòng callback, kể cả dấu `…`.
+pub const DONG_TOI_DA: usize = 64 * 1024;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Luong { Out, Err }
 
 #[derive(Clone, Debug, Default)]
 pub struct ChayOpt {
@@ -26,6 +33,10 @@ pub struct ChayOpt {
     pub stdin: Option<Vec<u8>>,
     pub cwd: Option<PathBuf>,
     pub env: Vec<(String, String)>,
+    /// Gỡ sau khi thêm `env`, kể cả biến được kế thừa từ tiến trình cha.
+    pub bo_env: Vec<String>,
+    /// Windows: chạy qua cmd.exe /c, dùng cho shim .cmd.
+    pub qua_shell: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -46,6 +57,11 @@ pub trait TienTrinh: Send {
 }
 
 pub trait HeThong: Send + Sync {
+    fn tu_khoi_dong(&self) -> bool { false }
+    fn dat_tu_khoi_dong(&self, _bat: bool) -> Result<(), String> { Err("Chỉ có trên Windows.".into()) }
+    fn chon_tep(&self, _loc: &[(String, Vec<String>)]) -> Option<PathBuf> { None }
+    fn chon_thu_muc(&self) -> Option<PathBuf> { None }
+    fn thong_bao(&self, tieu_de: &str, noi_dung: &str);
     /// `datetime.now()` — giờ máy cục bộ.
     fn bay_gio(&self) -> chrono::NaiveDateTime;
     /// `date.today()`.
@@ -54,6 +70,9 @@ pub trait HeThong: Send + Sync {
     }
     /// `subprocess.run(lenh, capture_output=True, timeout=…)`.
     fn chay(&self, lenh: &[String], opt: &ChayOpt) -> std::io::Result<KetQuaLenh>;
+    /// Phát từng dòng ngay khi đọc được; stdout trả về giữ tối đa 1 MiB cuối.
+    fn chay_dong(&self, lenh: &[String], opt: &ChayOpt, huy: &AtomicBool,
+                 khi_dong: &mut dyn FnMut(Luong, &str)) -> std::io::Result<KetQuaLenh>;
     /// `subprocess.Popen(lenh, stdout=PIPE, stderr=PIPE, …)`.
     fn mo(&self, lenh: &[String], opt: &ChayOpt) -> std::io::Result<Box<dyn TienTrinh>>;
     /// `subprocess.Popen(chuỗi thô)` — Windows truyền nguyên chuỗi cho CreateProcess
@@ -73,6 +92,10 @@ pub trait HeThong: Send + Sync {
 
 /// Hệ thống thật.
 pub struct HeThongThat;
+
+#[cfg(windows)]
+#[path = "he_thong_windows.rs"]
+mod windows;
 
 /// `subprocess.list2cmdline`: dòng lệnh Windows từ danh sách đối số (quy tắc MS C runtime).
 pub fn list2cmdline(seq: &[String]) -> String {
@@ -114,11 +137,28 @@ fn dung_lenh(lenh: &[String], opt: &ChayOpt) -> std::io::Result<Command> {
     let (dau, con) = lenh.split_first().ok_or_else(|| std::io::Error::other("lệnh rỗng"))?;
     let mut c = Command::new(dau);
     c.args(con);
+    #[cfg(windows)]
+    if opt.qua_shell {
+        use std::os::windows::process::CommandExt;
+        c = Command::new("cmd.exe");
+        // /S bỏ cặp ngoặc kép ngoài; mỗi đối số bên trong được bọc để các ký tự
+        // như & không trở thành toán tử shell (đường dẫn shim thường có dấu cách).
+        let dong = lenh.iter().enumerate().map(|(i, s)| {
+            if i == 0 && !s.is_empty() && !s.chars().any(|c| c.is_whitespace() || "&|<>^()%!\"".contains(c)) {
+                s.clone()
+            } else { format!("\"{}\"", s.replace('"', "\"\"")) }
+        })
+            .collect::<Vec<_>>().join(" ");
+        c.args(["/D", "/S", "/C"]).raw_arg(format!("\"{dong}\""));
+    }
     if let Some(d) = &opt.cwd {
         c.current_dir(d);
     }
     for (k, v) in &opt.env {
         c.env(k, v);
+    }
+    for k in &opt.bo_env {
+        c.env_remove(k);
     }
     #[cfg(windows)]
     {
@@ -165,6 +205,100 @@ fn giet_ca_cay(child: &mut Child) {
 
 struct TienTrinhThat {
     child: Child,
+}
+
+fn mo_con(lenh: &[String], opt: &ChayOpt) -> std::io::Result<Child> {
+    let mut c = dung_lenh(lenh, opt)?;
+    c.stdin(if opt.stdin.is_some() { Stdio::piped() } else { Stdio::null() });
+    c.stdout(Stdio::piped()).stderr(Stdio::piped());
+    let mut child = c.spawn()?;
+    if let (Some(d), Some(mut si)) = (opt.stdin.clone(), child.stdin.take()) {
+        // Ghi song song để stdin đầy không chặn việc đọc stdout/stderr.
+        std::thread::spawn(move || { let _ = si.write_all(&d); });
+    }
+    Ok(child)
+}
+
+#[derive(Default)]
+struct DongDangDoc {
+    bytes: Vec<u8>,
+    bi_cat: bool,
+}
+
+impl DongDangDoc {
+    fn phat(&mut self, luong: Luong, khi_dong: &mut dyn FnMut(Luong, &str)) {
+        let mut dong = String::from_utf8_lossy(&self.bytes).into_owned();
+        if self.bi_cat || dong.len() > DONG_TOI_DA {
+            let mut cuoi = (DONG_TOI_DA - '…'.len_utf8()).min(dong.len());
+            while !dong.is_char_boundary(cuoi) { cuoi -= 1; }
+            dong.truncate(cuoi);
+            dong.push('…');
+        }
+        khi_dong(luong, &dong);
+        self.bytes.clear();
+        self.bi_cat = false;
+    }
+
+    fn nhan(&mut self, luong: Luong, data: &[u8], khi_dong: &mut dyn FnMut(Luong, &str)) {
+        for &byte in data {
+            match byte {
+                b'\r' => {},
+                b'\n' => self.phat(luong, khi_dong),
+                _ if self.bytes.len() < DONG_TOI_DA => self.bytes.push(byte),
+                _ => self.bi_cat = true,
+            }
+        }
+    }
+
+    fn ket_thuc(&mut self, luong: Luong, khi_dong: &mut dyn FnMut(Luong, &str)) {
+        if !self.bytes.is_empty() || self.bi_cat { self.phat(luong, khi_dong); }
+    }
+}
+
+enum TinDoc {
+    DuLieu(Luong, Vec<u8>),
+    Xong(Luong, std::io::Result<()>),
+}
+
+#[derive(Default)]
+struct LuongDangDoc {
+    out: VecDeque<u8>,
+    err: VecDeque<u8>,
+    dong_out: DongDangDoc,
+    dong_err: DongDangDoc,
+    so_ong: usize,
+}
+
+impl LuongDangDoc {
+    fn nhan(&mut self, tin: TinDoc, khi_dong: &mut dyn FnMut(Luong, &str)) -> std::io::Result<()> {
+        match tin {
+            TinDoc::DuLieu(Luong::Out, data) => {
+                self.out.extend(data.iter().copied());
+                let du = self.out.len().saturating_sub(1024 * 1024);
+                self.out.drain(..du);
+                self.dong_out.nhan(Luong::Out, &data, khi_dong);
+            }
+            TinDoc::DuLieu(Luong::Err, data) => {
+                self.err.extend(data.iter().copied());
+                let du = self.err.len().saturating_sub(1024 * 1024);
+                self.err.drain(..du);
+                self.dong_err.nhan(Luong::Err, &data, khi_dong);
+            }
+            TinDoc::Xong(luong, kq) => {
+                kq?;
+                match luong {
+                    Luong::Out => self.dong_out.ket_thuc(luong, khi_dong),
+                    Luong::Err => self.dong_err.ket_thuc(luong, khi_dong),
+                }
+                self.so_ong += 1;
+            }
+        }
+        Ok(())
+    }
+
+    fn ket_qua(self, ma: Option<i32>, het_gio: bool) -> KetQuaLenh {
+        KetQuaLenh { ma, stdout: self.out.into_iter().collect(), stderr: self.err.into_iter().collect(), het_gio }
+    }
 }
 
 impl TienTrinh for TienTrinhThat {
@@ -243,6 +377,19 @@ impl TienTrinh for TienTrinhThat {
 const MAI_MAI: Duration = Duration::from_secs(60 * 60 * 24 * 365);
 
 impl HeThong for HeThongThat {
+    #[cfg(windows)]
+    fn tu_khoi_dong(&self) -> bool { windows::bat() }
+    #[cfg(windows)]
+    fn dat_tu_khoi_dong(&self, bat: bool) -> Result<(),String> { windows::dat(bat) }
+    #[cfg(windows)]
+    fn chon_tep(&self, loc: &[(String,Vec<String>)]) -> Option<PathBuf> {
+        let mut dialog = rfd::FileDialog::new();
+        for (name,extensions) in loc { dialog = dialog.add_filter(name,extensions); }
+        dialog.pick_file()
+    }
+    #[cfg(windows)]
+    fn chon_thu_muc(&self) -> Option<PathBuf> { rfd::FileDialog::new().pick_folder() }
+    fn thong_bao(&self, tieu_de: &str, noi_dung: &str) { crate::desktop::tray::thong_bao(tieu_de, noi_dung); }
     fn bay_gio(&self) -> chrono::NaiveDateTime {
         chrono::Local::now().naive_local()
     }
@@ -252,19 +399,65 @@ impl HeThong for HeThongThat {
         p.cho_xong(opt.het_gio.unwrap_or(MAI_MAI), &AtomicBool::new(false))
     }
 
-    fn mo(&self, l: &[String], opt: &ChayOpt) -> std::io::Result<Box<dyn TienTrinh>> {
-        let mut c = dung_lenh(l, opt)?;
-        c.stdin(if opt.stdin.is_some() { Stdio::piped() } else { Stdio::null() });
-        c.stdout(Stdio::piped()).stderr(Stdio::piped());
-        let mut child = c.spawn()?;
-        if let (Some(d), Some(mut si)) = (opt.stdin.clone(), child.stdin.take()) {
-            // Ghi trong luồng riêng: tiến trình con chưa đọc hết mà ống đầy thì
-            // write chặn — không được chặn việc đọc stdout/stderr.
+    fn chay_dong(&self, l: &[String], opt: &ChayOpt, huy: &AtomicBool,
+                 khi_dong: &mut dyn FnMut(Luong, &str)) -> std::io::Result<KetQuaLenh> {
+        let mut child = mo_con(l, opt)?;
+        // Hàng đợi có giới hạn: callback chậm không làm bộ nhớ tăng theo stdout.
+        let (tx, rx) = mpsc::sync_channel(16);
+        let ong: [(Luong, Box<dyn Read + Send>); 2] = [
+            (Luong::Out, Box::new(child.stdout.take().unwrap())),
+            (Luong::Err, Box::new(child.stderr.take().unwrap())),
+        ];
+        for (luong, mut ong) in ong {
+            let tx = tx.clone();
             std::thread::spawn(move || {
-                let _ = si.write_all(&d);
+                let mut buf = [0; 8192];
+                loop {
+                    match ong.read(&mut buf) {
+                        Ok(0) => { let _ = tx.send(TinDoc::Xong(luong, Ok(()))); break; }
+                        Ok(n) => if tx.send(TinDoc::DuLieu(luong, buf[..n].to_vec())).is_err() { break; },
+                        Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {},
+                        Err(e) => { let _ = tx.send(TinDoc::Xong(luong, Err(e))); break; }
+                    }
+                }
             });
         }
-        Ok(Box::new(TienTrinhThat { child }))
+        drop(tx);
+        let han = Instant::now() + opt.het_gio.unwrap_or(MAI_MAI);
+        let mut doc = LuongDangDoc::default();
+        let mut trang_thai = None;
+        loop {
+            let bi_huy = huy.load(Ordering::SeqCst);
+            if bi_huy || Instant::now() >= han {
+                giet_ca_cay(&mut child);
+                let _ = child.wait();
+                let han_doc = Instant::now() + Duration::from_secs(2);
+                while doc.so_ong < 2 {
+                    match rx.recv_timeout(han_doc.saturating_duration_since(Instant::now())) {
+                        Ok(tin) => doc.nhan(tin, khi_dong)?,
+                        Err(_) => break,
+                    }
+                }
+                return Ok(doc.ket_qua(None, !bi_huy));
+            }
+            if trang_thai.is_none() { trang_thai = child.try_wait()?; }
+            if let Some(status) = trang_thai {
+                if doc.so_ong == 2 { return Ok(doc.ket_qua(status.code(), false)); }
+            }
+            match rx.recv_timeout(Duration::from_millis(20)) {
+                Ok(tin) => if let Err(e) = doc.nhan(tin, khi_dong) {
+                    giet_ca_cay(&mut child);
+                    let _ = child.wait();
+                    return Err(e);
+                },
+                Err(mpsc::RecvTimeoutError::Timeout) => {},
+                Err(mpsc::RecvTimeoutError::Disconnected) => std::thread::sleep(Duration::from_millis(20)),
+            }
+        }
+    }
+
+    fn mo(&self, l: &[String], opt: &ChayOpt) -> std::io::Result<Box<dyn TienTrinh>> {
+        Ok(Box::new(TienTrinhThat { child: mo_con(l, opt)? }))
     }
 
     fn mo_tho(&self, dong_lenh: &str) -> std::io::Result<()> {

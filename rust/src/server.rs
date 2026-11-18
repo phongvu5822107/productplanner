@@ -134,6 +134,11 @@ pub fn build(port: u16, paths: Paths, he: Arc<dyn HeThong>, mac_dinh: bool) -> R
     if let Some(e) = kq.get("error").and_then(|v| v.as_str()) {
         canh_bao.push(format!("Không mở được dat_hang.db ({}): {e}", py::path_str(&duong_dh.to_string_lossy())));
     }
+    let duong_flow = paths.data.join("flow.db");
+    let kq = crate::flow::store::attach(&conn, &duong_flow);
+    if let Some(e) = kq.get("error").and_then(|v| v.as_str()) {
+        canh_bao.push(format!("Không mở được flow.db ({}): {e}", py::path_str(&duong_flow.to_string_lossy())));
+    }
     for c in &canh_bao {
         eprintln!("{c}");
     }
@@ -141,6 +146,7 @@ pub fn build(port: u16, paths: Paths, he: Arc<dyn HeThong>, mac_dinh: bool) -> R
     *app.todo_path.lock().unwrap_or_else(|e| e.into_inner()) = Some(duong);
     *app.dh_path.lock().unwrap_or_else(|e| e.into_inner()) = Some(duong_dh);
     *app.bom_path.lock().unwrap_or_else(|e| e.into_inner()) = Some(duong_bom);
+    *app.flow_path.lock().unwrap_or_else(|e| e.into_inner()) = Some(duong_flow);
     let (tat, _) = tokio::sync::watch::channel(false);
     Ok(ServerHandle {
         addr,
@@ -157,7 +163,19 @@ pub fn build(port: u16, paths: Paths, he: Arc<dyn HeThong>, mac_dinh: bool) -> R
 pub fn run(h: &ServerHandle) {
     // Báo "đang chạy" TRƯỚC khi lấy listener: stop thấy listener đã bị lấy thì luôn chờ run xong.
     h.dang_chay.store(true, Ordering::SeqCst);
-    let Some(l) = h.listener.lock().unwrap_or_else(|e| e.into_inner()).take() else { return };
+    let Some(l) = h.listener.lock().unwrap_or_else(|e| e.into_inner()).take() else {
+        let (m, cv) = &h.xong;
+        *m.lock().unwrap_or_else(|e| e.into_inner()) = true;
+        cv.notify_all();
+        return;
+    };
+    {
+        let mut slot=h.app.flow.luong_lich.lock().unwrap_or_else(|e|e.into_inner());
+        if !h.app.flow.dung_lich.load(Ordering::SeqCst) {
+            let app=h.app.clone();let stop=app.flow.dung_lich.clone();
+            *slot=Some(std::thread::spawn(move||crate::flow::scheduler::chay_nen(app,stop)));
+        }
+    }
     let chung = Arc::new(ChungServer { app: h.app.clone(), port: h.addr.port() });
     let mut rx = h.tat.subscribe();
     let rt = tokio::runtime::Builder::new_multi_thread().enable_all().build().expect("tokio runtime");
@@ -179,6 +197,9 @@ pub fn run(h: &ServerHandle) {
 /// Dừng nhận request mới, CHỜ request đang dở xong (lần ghi setting cuối lúc cửa sổ đóng
 /// không bị cắt ngang), rồi đóng DB. Kết nối keep-alive rảnh không làm treo.
 pub fn stop(h: &ServerHandle) {
+    h.app.dang_dong.store(true,Ordering::SeqCst);
+    h.app.flow.dung_lich.store(true,Ordering::SeqCst);
+    if let Some(thread)=h.app.flow.luong_lich.lock().unwrap_or_else(|e|e.into_inner()).take(){let _=thread.join();}
     // send_replace: lưu giá trị cả khi `run` chưa kịp subscribe (send thì bỏ qua khi chưa có
     // receiver → run không bao giờ thấy lệnh tắt, stop chờ mãi).
     h.tat.send_replace(true);
@@ -190,6 +211,7 @@ pub fn stop(h: &ServerHandle) {
             xong = cv.wait(xong).unwrap_or_else(|e| e.into_inner());
         }
     }
+    crate::flow::engine::dung_het(&h.app);
     h.app.dong_db();
 }
 
@@ -312,10 +334,17 @@ fn phuc_vu_get(st: &ChungServer, duong: &str, h: &HeaderMap) -> Response {
         return chu_tra(403, KHONG_PHAI_APP);
     }
     let mut path = duong.split('?').next().unwrap_or("/").to_string();
+    let flowdeck = path == "/flowdeck" || path.starts_with("/flowdeck/");
+    if flowdeck && !tai_may_get(h, st.port) { return chu_tra(403, CHI_TAI_MAY); }
+    if path == "/flowdeck" {
+        return Response::builder().status(301).header(header::LOCATION, "/flowdeck/")
+            .header(header::CACHE_CONTROL, "no-store").body(Body::empty()).unwrap();
+    }
+    if flowdeck { path = path.trim_start_matches("/flowdeck").to_owned(); }
     if path == "/" {
         path = "/index.html".into();
     }
-    let web = &st.app.paths.web;
+    let web = if flowdeck { &st.app.paths.web_flowdeck } else { &st.app.paths.web };
     let root = paths::resolve(web);
     let mut target = paths::resolve(&web.join(path.trim_start_matches('/')));
     // Chặn thoát ra ngoài web/ — so theo thành phần đường dẫn (không theo tiền tố chuỗi:
@@ -344,6 +373,13 @@ fn phuc_vu_get(st: &ChungServer, duong: &str, h: &HeaderMap) -> Response {
         than = nhung_setting(&st.app, &String::from_utf8_lossy(&than)).into_bytes();
     }
     tra_loi(200, than, &ctype, cache)
+}
+
+fn tai_may_get(h: &HeaderMap, port: u16) -> bool {
+    let local = [format!("127.0.0.1:{port}"), format!("localhost:{port}")];
+    h_get(h, "host").is_some_and(|host| local.iter().any(|s| s == host))
+        && ["tailscale-user-login", "x-forwarded-for", "x-forwarded-host", "x-forwarded-proto"]
+            .iter().all(|name| !h.contains_key(*name))
 }
 
 fn phuc_vu_post(st: &ChungServer, duong: &str, h: &HeaderMap, than: Bytes) -> Response {

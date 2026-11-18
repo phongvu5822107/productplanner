@@ -1,0 +1,1050 @@
+{
+  "interpolate": [
+    {
+      "id": "interpolate-01",
+      "args": [
+        "",
+        {
+          "prev": "Trước đó",
+          "byLabel": {
+            "tên node": "Đã xong",
+            "trùng": "node"
+          },
+          "vars": {
+            "tên": "Việt Nam",
+            "trùng": "var",
+            "x": "\"nháy\""
+          }
+        }
+      ],
+      "result": ""
+    },
+    {
+      "id": "interpolate-02",
+      "args": [
+        "Tiếng Việt",
+        {
+          "prev": "Trước đó",
+          "byLabel": {
+            "tên node": "Đã xong",
+            "trùng": "node"
+          },
+          "vars": {
+            "tên": "Việt Nam",
+            "trùng": "var",
+            "x": "\"nháy\""
+          }
+        }
+      ],
+      "result": "Tiếng Việt"
+    },
+    {
+      "id": "interpolate-03",
+      "args": [
+        "{{prev}}",
+        {
+          "prev": "Trước đó",
+          "byLabel": {
+            "tên node": "Đã xong",
+            "trùng": "node"
+          },
+          "vars": {
+            "tên": "Việt Nam",
+            "trùng": "var",
+            "x": "\"nháy\""
+          }
+        }
+      ],
+      "result": "Trước đó"
+    },
+    {
+      "id": "interpolate-04",
+      "args": [
+        "{{Tên node}}",
+        {
+          "prev": "Trước đó",
+          "byLabel": {
+            "tên node": "Đã xong",
+            "trùng": "node"
+          },
+          "vars": {
+            "tên": "Việt Nam",
+            "trùng": "var",
+            "x": "\"nháy\""
+          }
+        }
+      ],
+      "result": "Đã xong"
+    },
+    {
+      "id": "interpolate-05",
+      "args": [
+        "{{node:TÊN NODE}}",
+        {
+          "prev": "Trước đó",
+          "byLabel": {
+            "tên node": "Đã xong",
+            "trùng": "node"
+          },
+          "vars": {
+            "tên": "Việt Nam",
+            "trùng": "var",
+            "x": "\"nháy\""
+          }
+        }
+      ],
+      "result": "Đã xong"
+    },
+    {
+      "id": "interpolate-06",
+      "args": [
+        "{{var:tên}}",
+        {
+          "prev": "Trước đó",
+          "byLabel": {
+            "tên node": "Đã xong",
+            "trùng": "node"
+          },
+          "vars": {
+            "tên": "Việt Nam",
+            "trùng": "var",
+            "x": "\"nháy\""
+          }
+        }
+      ],
+      "result": "Việt Nam"
+    },
+    {
+      "id": "interpolate-07",
+      "args": [
+        "{{trùng}}",
+        {
+          "prev": "Trước đó",
+          "byLabel": {
+            "tên node": "Đã xong",
+            "trùng": "node"
+          },
+          "vars": {
+            "tên": "Việt Nam",
+            "trùng": "var",
+            "x": "\"nháy\""
+          }
+        }
+      ],
+      "result": "node"
+    },
+    {
+      "id": "interpolate-08",
+      "args": [
+        "{{missing}}",
+        {
+          "prev": "Trước đó",
+          "byLabel": {
+            "tên node": "Đã xong",
+            "trùng": "node"
+          },
+          "vars": {
+            "tên": "Việt Nam",
+            "trùng": "var",
+            "x": "\"nháy\""
+          }
+        }
+      ],
+      "result": ""
+    },
+    {
+      "id": "interpolate-09",
+      "args": [
+        "'\"{{x}}\"'",
+        {
+          "prev": "Trước đó",
+          "byLabel": {
+            "tên node": "Đã xong",
+            "trùng": "node"
+          },
+          "vars": {
+            "tên": "Việt Nam",
+            "trùng": "var",
+            "x": "\"nháy\""
+          }
+        }
+      ],
+      "result": "'\"\"nháy\"\"'"
+    }
+  ],
+  "splitArgs": [
+    {
+      "id": "splitArgs-01",
+      "args": [
+        ""
+      ],
+      "result": []
+    },
+    {
+      "id": "splitArgs-02",
+      "args": [
+        "a b"
+      ],
+      "result": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "splitArgs-03",
+      "args": [
+        "\"Tiếng Việt\" c"
+      ],
+      "result": [
+        "Tiếng Việt",
+        "c"
+      ]
+    },
+    {
+      "id": "splitArgs-04",
+      "args": [
+        "'a \"b\"' \"c 'd'\""
+      ],
+      "result": [
+        "a \"b\"",
+        "c 'd'"
+      ]
+    },
+    {
+      "id": "splitArgs-05",
+      "args": [
+        "\"\" ''"
+      ],
+      "result": [
+        "",
+        ""
+      ]
+    },
+    {
+      "id": "splitArgs-06",
+      "args": [
+        "a\tb\nc"
+      ],
+      "result": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "splitArgs-07",
+      "args": [
+        "\"chưa đóng"
+      ],
+      "result": [
+        "\"chưa",
+        "đóng"
+      ]
+    },
+    {
+      "id": "splitArgs-08",
+      "args": [
+        "a=\"b c\""
+      ],
+      "result": [
+        "a=\"b",
+        "c\""
+      ]
+    }
+  ],
+  "parseEnv": [
+    {
+      "id": "parseEnv-01",
+      "args": [
+        ""
+      ],
+      "result": {}
+    },
+    {
+      "id": "parseEnv-02",
+      "args": [
+        "A=1"
+      ],
+      "result": {
+        "A": "1"
+      }
+    },
+    {
+      "id": "parseEnv-03",
+      "args": [
+        " TÊN = Việt Nam "
+      ],
+      "result": {
+        "TÊN": "Việt Nam"
+      }
+    },
+    {
+      "id": "parseEnv-04",
+      "args": [
+        "A=\"nháy 'lồng'\""
+      ],
+      "result": {
+        "A": "\"nháy 'lồng'\""
+      }
+    },
+    {
+      "id": "parseEnv-05",
+      "args": [
+        "A=x=y"
+      ],
+      "result": {
+        "A": "x=y"
+      }
+    },
+    {
+      "id": "parseEnv-06",
+      "args": [
+        "BAD\n=ignored\nB=2"
+      ],
+      "result": {
+        "B": "2"
+      }
+    },
+    {
+      "id": "parseEnv-07",
+      "args": [
+        "A=1\nA=2"
+      ],
+      "result": {
+        "A": "2"
+      }
+    },
+    {
+      "id": "parseEnv-08",
+      "args": [
+        "EMPTY=\nCR=ok\r\n"
+      ],
+      "result": {
+        "EMPTY": "",
+        "CR": "ok"
+      }
+    }
+  ],
+  "buildCommandForNode": [
+    {
+      "id": "buildCommandForNode-01",
+      "args": [
+        {
+          "id": "x",
+          "data": {
+            "type": "python",
+            "label": "x",
+            "config": {}
+          }
+        }
+      ],
+      "result": {
+        "command": "python",
+        "args": [],
+        "env": {
+          "PYTHONUTF8": "1",
+          "PYTHONIOENCODING": "utf-8"
+        },
+        "label": "Python"
+      }
+    },
+    {
+      "id": "buildCommandForNode-02",
+      "args": [
+        {
+          "id": "x",
+          "data": {
+            "type": "python",
+            "label": "x",
+            "config": {
+              "scriptPath": "<FIX>/scripts/echo.py",
+              "args": "\"Tiếng Việt\"",
+              "env": "A=1"
+            }
+          }
+        }
+      ],
+      "result": {
+        "command": "python",
+        "args": [
+          "<FIX>/scripts/echo.py",
+          "Tiếng Việt"
+        ],
+        "cwd": "<FIX>/scripts",
+        "env": {
+          "PYTHONUTF8": "1",
+          "PYTHONIOENCODING": "utf-8",
+          "A": "1"
+        },
+        "label": "Python"
+      }
+    },
+    {
+      "id": "buildCommandForNode-03",
+      "args": [
+        {
+          "id": "x",
+          "data": {
+            "type": "python",
+            "label": "x",
+            "config": {
+              "interpreter": "custom-python",
+              "scriptPath": "a.py",
+              "cwd": ""
+            }
+          }
+        }
+      ],
+      "result": {
+        "command": "custom-python",
+        "args": [
+          "a.py"
+        ],
+        "cwd": ".",
+        "env": {
+          "PYTHONUTF8": "1",
+          "PYTHONIOENCODING": "utf-8"
+        },
+        "label": "Python"
+      }
+    },
+    {
+      "id": "buildCommandForNode-04",
+      "args": [
+        {
+          "id": "x",
+          "data": {
+            "type": "app",
+            "label": "x",
+            "config": {
+              "command": "echo",
+              "args": "\"nháy 'lồng'\""
+            }
+          }
+        }
+      ],
+      "result": {
+        "command": "echo",
+        "args": [
+          "nháy 'lồng'"
+        ],
+        "env": {},
+        "label": "App"
+      }
+    },
+    {
+      "id": "buildCommandForNode-05",
+      "args": [
+        {
+          "id": "x",
+          "data": {
+            "type": "app",
+            "label": "x",
+            "config": {
+              "useShell": true,
+              "command": "echo Xin chào"
+            }
+          }
+        }
+      ],
+      "result": {
+        "command": "cmd.exe",
+        "args": [
+          "/c",
+          "echo Xin chào"
+        ],
+        "env": {},
+        "label": "App"
+      }
+    },
+    {
+      "id": "buildCommandForNode-06",
+      "args": [
+        {
+          "id": "x",
+          "data": {
+            "type": "ahk",
+            "label": "x",
+            "config": {
+              "ahkPath": "AutoHotkey64.exe",
+              "scriptPath": "<FIX>/a.ahk"
+            }
+          }
+        }
+      ],
+      "result": {
+        "command": "AutoHotkey64.exe",
+        "args": [
+          "<FIX>/a.ahk"
+        ],
+        "cwd": "<FIX>",
+        "env": {},
+        "label": "AHK"
+      }
+    },
+    {
+      "id": "buildCommandForNode-07",
+      "args": [
+        {
+          "id": "x",
+          "data": {
+            "type": "claude",
+            "label": "x",
+            "config": {
+              "prompt": "Đọc \"mã\"",
+              "forceSubscription": true
+            }
+          }
+        }
+      ],
+      "result": {
+        "command": "claude",
+        "args": [
+          "-p",
+          "--output-format",
+          "text",
+          "--permission-mode",
+          "acceptEdits",
+          "Đọc \"mã\""
+        ],
+        "env": {},
+        "shell": true,
+        "unsetEnv": [
+          "ANTHROPIC_API_KEY"
+        ],
+        "label": "Claude"
+      }
+    },
+    {
+      "id": "buildCommandForNode-08",
+      "args": [
+        {
+          "id": "x",
+          "data": {
+            "type": "codex",
+            "label": "x",
+            "config": {
+              "prompt": "Kiểm tra",
+              "cwd": "<FIX>",
+              "json": true
+            }
+          }
+        }
+      ],
+      "result": {
+        "command": "codex",
+        "args": [
+          "exec",
+          "--sandbox",
+          "read-only",
+          "--ask-for-approval",
+          "never",
+          "--cd",
+          "<FIX>",
+          "--json",
+          "Kiểm tra"
+        ],
+        "cwd": "<FIX>",
+        "env": {},
+        "shell": true,
+        "label": "Codex"
+      }
+    },
+    {
+      "id": "buildCommandForNode-09",
+      "args": [
+        {
+          "id": "x",
+          "data": {
+            "type": "codex",
+            "label": "x",
+            "config": {
+              "prompt": ""
+            }
+          }
+        }
+      ],
+      "error": "Chưa nhập prompt cho Codex CLI."
+    },
+    {
+      "id": "buildCommandForNode-10",
+      "args": [
+        {
+          "id": "x",
+          "data": {
+            "type": "start",
+            "label": "x",
+            "config": {}
+          }
+        }
+      ],
+      "result": null
+    }
+  ],
+  "evalConditionConfig": [
+    {
+      "id": "evalConditionConfig-01",
+      "args": [
+        {
+          "left": "",
+          "op": "is_empty"
+        }
+      ],
+      "result": {
+        "result": true,
+        "summary": "◆ Điều kiện: \"\" rỗng → TRUE"
+      }
+    },
+    {
+      "id": "evalConditionConfig-02",
+      "args": [
+        {
+          "left": "ĐÃ XONG",
+          "op": "contains",
+          "right": "xong"
+        }
+      ],
+      "result": {
+        "result": true,
+        "summary": "◆ Điều kiện: \"ĐÃ XONG\" có chứa \"xong\" → TRUE"
+      }
+    },
+    {
+      "id": "evalConditionConfig-03",
+      "args": [
+        {
+          "left": "\"a 'b'\"",
+          "op": "equals",
+          "right": "\"a 'b'\""
+        }
+      ],
+      "result": {
+        "result": true,
+        "summary": "◆ Điều kiện: \"\"a 'b'\"\" bằng đúng \"\"a 'b'\"\" → TRUE"
+      }
+    },
+    {
+      "id": "evalConditionConfig-04",
+      "args": [
+        {
+          "left": "10",
+          "op": "gt",
+          "right": "2 * 4"
+        }
+      ],
+      "result": {
+        "result": true,
+        "summary": "◆ Điều kiện: \"10\" lớn hơn \"2 * 4\" → TRUE"
+      }
+    },
+    {
+      "id": "evalConditionConfig-05",
+      "args": [
+        {
+          "left": "abc\nOK",
+          "op": "equals",
+          "right": "OK"
+        }
+      ],
+      "result": {
+        "result": true,
+        "summary": "◆ Điều kiện: \"abc⏎OK\" bằng đúng \"OK\" → TRUE"
+      }
+    },
+    {
+      "id": "evalConditionConfig-06",
+      "args": [
+        {
+          "left": "abc",
+          "op": "regex",
+          "right": "[["
+        }
+      ],
+      "result": {
+        "result": false,
+        "summary": "◆ Điều kiện: \"abc\" khớp regex \"[[\" → FALSE",
+        "warning": "Mẫu regex không hợp lệ: \"[[\"."
+      }
+    },
+    {
+      "id": "evalConditionConfig-07",
+      "args": [
+        {
+          "left": "x",
+          "op": "unknown",
+          "right": ""
+        }
+      ],
+      "result": {
+        "result": false,
+        "summary": "◆ Điều kiện: \"x\" unknown \"\" → FALSE",
+        "warning": "Phép so sánh không hợp lệ: \"unknown\"."
+      }
+    },
+    {
+      "id": "evalConditionConfig-08",
+      "args": [
+        {
+          "left": "Đã xong",
+          "op": "equals",
+          "right": "đã xong",
+          "caseSensitive": true
+        }
+      ],
+      "result": {
+        "result": false,
+        "summary": "◆ Điều kiện: \"Đã xong\" bằng đúng \"đã xong\" → FALSE"
+      }
+    }
+  ],
+  "evalCondition": [
+    {
+      "id": "evalCondition-01",
+      "args": [
+        ""
+      ],
+      "result": true
+    },
+    {
+      "id": "evalCondition-02",
+      "args": [
+        "true"
+      ],
+      "result": true
+    },
+    {
+      "id": "evalCondition-03",
+      "args": [
+        "false"
+      ],
+      "result": false
+    },
+    {
+      "id": "evalCondition-04",
+      "args": [
+        "2 * 3 > 5"
+      ],
+      "result": true
+    },
+    {
+      "id": "evalCondition-05",
+      "args": [
+        "\"Đã xong\".includes(\"xong\")"
+      ],
+      "result": true
+    },
+    {
+      "id": "evalCondition-06",
+      "args": [
+        "\"a 'b'\" == \"a 'b'\""
+      ],
+      "result": true
+    },
+    {
+      "id": "evalCondition-07",
+      "args": [
+        "process.exit(1)"
+      ],
+      "result": false
+    },
+    {
+      "id": "evalCondition-08",
+      "args": [
+        "1; true"
+      ],
+      "result": false
+    },
+    {
+      "id": "evalCondition-09",
+      "args": [
+        "(1 + 2"
+      ],
+      "result": false
+    }
+  ],
+  "migrateExpression": [
+    {
+      "id": "migrateExpression-01",
+      "args": [
+        ""
+      ],
+      "result": null
+    },
+    {
+      "id": "migrateExpression-02",
+      "args": [
+        "{{prev}}.includes(\"xong\")"
+      ],
+      "result": {
+        "left": "{{prev}}",
+        "op": "contains",
+        "right": "xong",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "migrateExpression-03",
+      "args": [
+        "{{Tên có dấu}} == \"Việt Nam\""
+      ],
+      "result": {
+        "left": "{{Tên có dấu}}",
+        "op": "equals",
+        "right": "Việt Nam",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "migrateExpression-04",
+      "args": [
+        "{{prev}} != '\"nháy\"'"
+      ],
+      "result": {
+        "left": "{{prev}}",
+        "op": "not_equals",
+        "right": "\"nháy\"",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "migrateExpression-05",
+      "args": [
+        "{{prev}} >= 10"
+      ],
+      "result": {
+        "left": "{{prev}}",
+        "op": "gte",
+        "right": "10",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "migrateExpression-06",
+      "args": [
+        "{{prev}} < 3"
+      ],
+      "result": {
+        "left": "{{prev}}",
+        "op": "lt",
+        "right": "3",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "migrateExpression-07",
+      "args": [
+        "1 == 1 && 2 > 1"
+      ],
+      "result": null
+    },
+    {
+      "id": "migrateExpression-08",
+      "args": [
+        null
+      ],
+      "result": null
+    }
+  ],
+  "shouldRunScheduleToday": [
+    {
+      "id": "shouldRunScheduleToday-01",
+      "args": [
+        {},
+        "2026-11-13T12:00:00"
+      ],
+      "result": true
+    },
+    {
+      "id": "shouldRunScheduleToday-02",
+      "args": [
+        {
+          "mode": ""
+        },
+        "2026-11-13T12:00:00"
+      ],
+      "result": true
+    },
+    {
+      "id": "shouldRunScheduleToday-03",
+      "args": [
+        {
+          "mode": "sequence",
+          "sequenceCadence": "daily"
+        },
+        "2026-11-13T12:00:00"
+      ],
+      "result": true
+    },
+    {
+      "id": "shouldRunScheduleToday-04",
+      "args": [
+        {
+          "mode": "sequence",
+          "sequenceCadence": "every-days",
+          "sequenceStartDate": "2026-11-11",
+          "sequenceEveryDays": 2
+        },
+        "2026-11-13T12:00:00"
+      ],
+      "result": true
+    },
+    {
+      "id": "shouldRunScheduleToday-05",
+      "args": [
+        {
+          "mode": "sequence",
+          "sequenceCadence": "every-days",
+          "sequenceStartDate": "2026-11-12",
+          "sequenceEveryDays": 2
+        },
+        "2026-11-13T12:00:00"
+      ],
+      "result": false
+    },
+    {
+      "id": "shouldRunScheduleToday-06",
+      "args": [
+        {
+          "mode": "sequence",
+          "sequenceCadence": "every-days",
+          "sequenceStartDate": "2026-11-14",
+          "sequenceEveryDays": 2
+        },
+        "2026-11-13T12:00:00"
+      ],
+      "result": false
+    },
+    {
+      "id": "shouldRunScheduleToday-07",
+      "args": [
+        {
+          "mode": "sequence",
+          "sequenceCadence": "every-days",
+          "sequenceStartDate": "Tiếng \"Việt\""
+        },
+        "2026-11-13T12:00:00"
+      ],
+      "result": true
+    },
+    {
+      "id": "shouldRunScheduleToday-08",
+      "args": [
+        {
+          "mode": "sequence",
+          "sequenceCadence": "every-days",
+          "sequenceStartDate": "",
+          "sequenceEveryDays": 0
+        },
+        "2026-11-13T12:00:00"
+      ],
+      "result": true
+    }
+  ],
+  "parseOnceTarget": [
+    {
+      "id": "parseOnceTarget-01",
+      "args": [
+        {}
+      ],
+      "result": null
+    },
+    {
+      "id": "parseOnceTarget-02",
+      "args": [
+        {
+          "onceDate": "",
+          "onceTime": ""
+        }
+      ],
+      "result": null
+    },
+    {
+      "id": "parseOnceTarget-03",
+      "args": [
+        {
+          "onceDate": "2026-11-13",
+          "onceTime": "9:05"
+        }
+      ],
+      "result": {
+        "date": "2026-11-13T09:05:00",
+        "year": 2026,
+        "month": 11,
+        "day": 13,
+        "hour": 9,
+        "minute": 5
+      }
+    },
+    {
+      "id": "parseOnceTarget-04",
+      "args": [
+        {
+          "onceDate": "2026-11-13",
+          "onceTime": "23:59"
+        }
+      ],
+      "result": {
+        "date": "2026-11-13T23:59:00",
+        "year": 2026,
+        "month": 11,
+        "day": 13,
+        "hour": 23,
+        "minute": 59
+      }
+    },
+    {
+      "id": "parseOnceTarget-05",
+      "args": [
+        {
+          "onceDate": "2026-02-30",
+          "onceTime": "12:00"
+        }
+      ],
+      "result": {
+        "date": "2026-03-02T12:00:00",
+        "year": 2026,
+        "month": 2,
+        "day": 30,
+        "hour": 12,
+        "minute": 0
+      }
+    },
+    {
+      "id": "parseOnceTarget-06",
+      "args": [
+        {
+          "onceDate": "2026-11-13",
+          "onceTime": "25:99"
+        }
+      ],
+      "result": {
+        "date": "2026-11-14T02:39:00",
+        "year": 2026,
+        "month": 11,
+        "day": 13,
+        "hour": 25,
+        "minute": 99
+      }
+    },
+    {
+      "id": "parseOnceTarget-07",
+      "args": [
+        {
+          "onceDate": "Tiếng Việt",
+          "onceTime": "12:00"
+        }
+      ],
+      "result": null
+    },
+    {
+      "id": "parseOnceTarget-08",
+      "args": [
+        {
+          "onceDate": "2026-11-13",
+          "onceTime": "\"9 '05'\""
+        }
+      ],
+      "result": null
+    }
+  ]
+}

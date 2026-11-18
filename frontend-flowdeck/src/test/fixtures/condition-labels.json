@@ -1,0 +1,17 @@
+{
+  "OP_LABELS": {
+    "contains": "có chứa",
+    "not_contains": "không chứa",
+    "equals": "bằng đúng",
+    "not_equals": "khác",
+    "starts_with": "bắt đầu bằng",
+    "ends_with": "kết thúc bằng",
+    "regex": "khớp regex",
+    "is_empty": "rỗng",
+    "is_not_empty": "không rỗng",
+    "gt": "lớn hơn",
+    "gte": "lớn hơn hoặc bằng",
+    "lt": "nhỏ hơn",
+    "lte": "nhỏ hơn hoặc bằng"
+  }
+}
