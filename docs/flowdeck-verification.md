@@ -2,7 +2,8 @@
 
 Phần triển khai P4 đã có trong working tree trên nhánh `flow-p1`: sáu node `pp_*`,
 node Claude, bốn trigger sự kiện, workflow Clone định kỳ và hướng dẫn vận hành.
-Chưa thay exe đang dùng, chưa chuyển lịch thật; Task 23 chưa hoàn tất.
+Đây là kết quả kiểm trước khi cắt chuyển; cắt chuyển (Task 23) đã hoàn tất ngày 18/11/2026,
+xem [flowdeck-cutover.md](flowdeck-cutover.md).
 
 ## Thay đổi đã kiểm chứng
 

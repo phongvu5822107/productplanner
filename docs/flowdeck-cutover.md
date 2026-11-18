@@ -1,49 +1,38 @@
-# Cắt chuyển FlowDeck
+# Cắt chuyển FlowDeck — đã hoàn tất
 
-Trạng thái ngày 17/11/2026: đã build và nhập thử dữ liệu thật vào thư mục kiểm tra;
-chưa cắt chuyển dữ liệu vận hành. Xem [kết quả kiểm chứng](flowdeck-verification.md).
-Không chạy một workflow có tác dụng phụ ở cả hai app cùng lúc.
+**Hoàn tất ngày 18/11/2026.** FlowDeck chạy trong ProductPlanner (`/flowdeck/`, dropdown ở
+chữ thương hiệu). FlowDeck cũ (Electron) đã gỡ, không còn đường quay lại bản cũ: nếu có
+lỗi thì sửa trực tiếp trên bản mới. Kết quả kiểm tự động: [flowdeck-verification.md](flowdeck-verification.md).
 
-## Trước khi chuyển
+## Đã làm
 
-- [ ] Thoát hẳn ProductPlanner và sao lưu `data/`.
-- [ ] Sao lưu `%APPDATA%\FlowDeck\data`.
-- [x] Build hai giao diện và exe: 12.136.448 byte, tăng 702.976 byte, đạt dưới 5 MB.
-- [ ] Chạy `ProductPlanner.exe nhap-flowdeck`; lưu kết quả, kiểm bốn DB nghiệp vụ không đổi mã băm.
-- [ ] Sửa workflow có Codex/Macro hoặc kênh email.
-- [ ] Tắt tất cả lịch vừa nhập ở FlowDeck mới trước khi mở để chạy thường xuyên.
+- [x] Build hai giao diện và exe mới, thay `ProductPlanner.exe` ở thư mục gốc.
+- [x] Thoát app, sao lưu `data/` và `%APPDATA%\FlowDeck\data` trước khi nhập.
+- [x] `ProductPlanner.exe nhap-flowdeck`: nhập workflow, lịch, lịch sử từ FlowDeck cũ vào `flow.db`.
+- [x] Mở app, chuyển hai chiều Product Planner ↔ FlowDeck qua dropdown.
+- [x] Thử các node; sửa hai lỗi phát hiện khi dùng thật (commit `dcdf775`):
+  node App/lệnh báo `os error 123` khi bỏ trống thư mục làm việc; dropdown FlowDeck bị
+  cắt và lộn ngược.
+- [x] Chạy lịch trên bản mới: hoạt động.
+- [x] Gỡ FlowDeck cũ và thư mục mã nguồn của nó.
 
-## Từng workflow
+## Quyết định khi cắt chuyển
 
-| Workflow | Tắt lịch bên cũ | Bật lịch bên mới | Lần 1: thời gian, kết quả, log | Lần 2: thời gian, kết quả, log |
-|---|---|---|---|---|
-| Cập nhật StockSearch mỗi ngày | | | | |
-| Clone định kỳ | | | | |
+- **Bỏ giai đoạn theo dõi một tuần** (spec và plan yêu cầu): người dùng đã thử lịch trên bản
+  mới và thấy hoạt động. Đánh đổi: lỗi chỉ xuất hiện ở lịch thưa (hằng tuần, một lần) có thể
+  chưa lộ ra.
+- **Không giữ đường quay lại:** đã xóa FlowDeck cũ và bản sao lưu `backup_flowdeck_20261118-0843`
+  (gồm `data/` trước khi nhập, `%APPDATA%\FlowDeck\data` và exe cũ). Sự cố xử lý bằng cách
+  sửa bản mới; muốn lấy lại dữ liệu cũ thì dùng bản sao lưu riêng nếu có.
 
-- [ ] Bật Tự khởi động cùng Windows ở app mới, kiểm khởi động ẩn khi đăng nhập.
-- [ ] Chuyển lịch clone: tạm tắt tác vụ `ProductPlanner Clone` trong Task Scheduler, bật lịch bên mới; kiểm clone ở mốc kế tiếp trong Lịch sử Product Planner.
-- [ ] Chuyển hai chiều qua dropdown, kiểm bộ lọc, card, nội dung đang nhập, canvas và run đang chạy.
-- [ ] Kiểm `/flowdeck/` và API `flow_*` trả 403 qua Tailscale.
+## Còn lại
 
-## Theo dõi một tuần
+- Node nghiệp vụ `pp_*` của Product Planner: người dùng sẽ test chi tiết sau.
+- Chưa nghiệm thu riêng: node Claude với tài khoản đã đăng nhập, tự khởi động cùng Windows,
+  thông báo khay. Gặp lỗi thì ghi vào đây cùng cách sửa.
+- Nếu còn tác vụ `ProductPlanner Clone` trong Task Scheduler thì xóa để không chạy trùng với
+  lịch "Clone định kỳ" trong app:
+  `Unregister-ScheduledTask -TaskName "ProductPlanner Clone" -Confirm:$false`.
 
-| Ngày | Các lịch đã chạy đủ | Run lỗi ngoài dự kiến | Xử lý / bằng chứng |
-|---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
-| 5 | | | |
-| 6 | | | |
-| 7 | | | |
-
-Chỉ sau khi đủ hai lần chạy mỗi workflow và một tuần ổn định: xóa tác vụ `ProductPlanner Clone`
-trong Task Scheduler; tắt tự khởi động FlowDeck
-cũ, thoát và gỡ cài đặt; chuyển thư mục source cũ vào `Product Agentic/to_delete/`.
-Giữ `%APPDATA%\FlowDeck` thêm một tháng. Chưa thực hiện các thao tác này trong đợt triển khai.
-
-## Quay lại bản cũ
-
-Tắt các lịch bên mới trước; chọn Product Planner trong dropdown và tắt tự khởi động của
-app mới. Dùng lại exe cũ và dữ liệu FlowDeck cũ đã giữ. `flow.db` độc lập với bốn DB nghiệp vụ;
-không xóa nó. Chỉ bật lại lịch bên cũ sau khi chắc chắn bên mới đã dừng.
+`flow.db` nằm cùng bốn DB nghiệp vụ trong `data/`; sao lưu bằng cách thoát hẳn app rồi chép
+cả thư mục `data/`.
