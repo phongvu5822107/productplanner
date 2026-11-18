@@ -228,7 +228,7 @@ export const NODE_DEFS: Record<string,NodeDef> = {
     "icon": "🚀",
     "color": "#ec4899",
     "category": "Hành động",
-    "description": "Mở app, chạy .exe hoặc lệnh shell.",
+    "description": "Mở app, file, thư mục, link như nhấp đúp; hoặc chạy .exe / lệnh shell.",
     "inputs": 1,
     "outputs": 1,
     "defaultConfig": {
@@ -244,7 +244,7 @@ export const NODE_DEFS: Record<string,NodeDef> = {
     "fields": [
       {
         "key": "command",
-        "label": "Lệnh / đường dẫn app",
+        "label": "Lệnh / đường dẫn app, file, thư mục",
         "type": "file_or_text",
         "required": true,
         "filters": [
@@ -258,8 +258,8 @@ export const NODE_DEFS: Record<string,NodeDef> = {
             ]
           }
         ],
-        "placeholder": "vd: notepad.exe hoặc C:\\\\app.exe",
-        "help": "Tên chương trình hoặc đường dẫn tới file cần chạy. Bắt buộc.\nVí dụ: notepad.exe để mở Notepad; hoặc C:\\Tools\\backup.exe."
+        "placeholder": "vd: C:\\\\Báo cáo.xlsx, C:\\\\app.exe hoặc notepad",
+        "help": "Bắt buộc. File tài liệu (.xlsx, .pdf, .lnk…), thư mục hoặc link https:// được mở như nhấp đúp: Windows chọn app mặc định, node xong ngay, không có output và bỏ qua Tham số.\nFile .exe, .bat, .cmd hoặc lệnh như notepad, python thì được chạy: chờ chạy xong, output đưa vào {{prev}}."
       },
       {
         "key": "args",

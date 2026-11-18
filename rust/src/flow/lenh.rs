@@ -49,3 +49,24 @@ pub fn lenh_cho_node(kind: &str, cfg: &Map<String,Value>, he: &dyn HeThong) -> R
     args.insert(0,command);
     Ok(Some(Lenh{lenh:args,opt,nhan}))
 }
+
+/// Đuôi file Windows chạy được như chương trình (CreateProcess / cmd cho .bat, .cmd).
+const DUOI_CHAY: [&str; 4] = ["exe", "com", "bat", "cmd"];
+
+/// Node App không qua shell: thứ cần mở **như nhấp đúp trong Explorer** (ShellExecute) thay vì
+/// chạy như chương trình — thư mục có thật, file có đuôi không phải chương trình (`.xlsx`,
+/// `.pdf`, `.lnk`…) hoặc URL. Trả về đích đã bỏ ngoặc kép; `None` = chạy như cũ (exe, `.bat`,
+/// lệnh trên PATH như `python`, `notepad`).
+pub struct NhapDup { pub dich: String, pub la_url: bool }
+pub fn dich_nhap_dup(cfg: &Map<String,Value>) -> Option<NhapDup> {
+    if cfg.get("useShell").and_then(Value::as_bool) == Some(true) { return None; }
+    let dich = cfg.get("command").and_then(Value::as_str)?.trim();
+    let dich = dich.strip_prefix('"').and_then(|d| d.strip_suffix('"')).unwrap_or(dich).trim();
+    if dich.is_empty() { return None; }
+    let la_url = dich.split_once(':').is_some_and(|(scheme, con)| scheme.len() > 1
+        && scheme.chars().all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c))
+        && (con.starts_with("//") || scheme.eq_ignore_ascii_case("mailto")));
+    if la_url || std::path::Path::new(dich).is_dir() { return Some(NhapDup { dich: dich.into(), la_url }); }
+    let duoi = std::path::Path::new(dich).extension()?.to_str()?.to_ascii_lowercase();
+    (!DUOI_CHAY.contains(&duoi.as_str())).then(|| NhapDup { dich: dich.into(), la_url: false })
+}

@@ -81,6 +81,18 @@ impl Run<'_>{
             "delay"=>{let ms=cfg.get("ms").and_then(Value::as_u64).filter(|n|*n>0).unwrap_or(1000);self.log(Some(&id),"info",&format!("⏱ Chờ {ms} ms"));pause(self.huy,ms);Ok(String::new())},
             "condition"=>{let v=condition::eval_node(&cfg)?;handle=Some(if v.ket_qua{"true"}else{"false"}.into());if let Some(w)=v.warning{self.log(Some(&id),"error",&w);}self.log(Some(&id),"info",&v.tom_tat);Ok(String::new())},
             "notify"=>{super::notify::chay_node(self.app,&cfg,self.id,&id,&mut |level,message|self.log(Some(&id),level,message))?;Ok(String::new())},
+            "app" if super::lenh::dich_nhap_dup(&cfg).is_some()=>{
+                // Như nhấp đúp trong Explorer: Windows chọn app mặc định, node xong ngay khi
+                // Windows nhận lệnh mở (không chờ, không output, nút Dừng không đóng app đó).
+                let super::lenh::NhapDup{dich,la_url}=super::lenh::dich_nhap_dup(&cfg).ok_or("Chưa cấu hình lệnh/đường dẫn cho node này.")?;
+                if !la_url&&!std::path::Path::new(&dich).exists(){return Err(format!("Không tìm thấy file hoặc thư mục: {dich}"));}
+                self.log(Some(&id),"info",&format!("→ Mở (như nhấp đúp): {dich}"));
+                if cfg.get("args").and_then(Value::as_str).is_some_and(|a|!a.trim().is_empty()){
+                    self.log(Some(&id),"info","Mở như nhấp đúp nên bỏ qua tham số. Cần truyền tham số thì ghi đường dẫn app (.exe) vào ô Lệnh.");
+                }
+                self.app.he.mo_mac_dinh(std::path::Path::new(&dich)).map_err(|e|format!("Không mở được {dich}: {e}"))?;
+                Ok(String::new())
+            },
             "python"|"ahk"|"app"|"claude"=>{
                 let cmd=lenh_cho_node(&node.kind,&cfg,self.app.he.as_ref())?.ok_or("Chưa cấu hình lệnh/đường dẫn cho node này.")?;
                 if cmd.lenh.first().is_none_or(String::is_empty){return Err("Chưa cấu hình lệnh/đường dẫn cho node này.".into());}

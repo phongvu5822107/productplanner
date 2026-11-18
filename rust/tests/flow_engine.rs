@@ -102,3 +102,51 @@ fn nhanh_hoi_tu_chi_di_moi_canh_mot_lan() {
     let calls:Vec<_>=he.da_goi().into_iter().filter_map(|c|if let common::LanGoi::Chay(l,_)=c{Some(l[0].clone())}else{None}).collect();
     assert_eq!(calls,["a","c","d","b","c"]);
 }
+
+/// Node App (không qua shell) với file tài liệu / thư mục / URL: mở như nhấp đúp trong Explorer
+/// (`mo_mac_dinh` = ShellExecute), không chạy như chương trình — trước đây `.xlsx` báo
+/// "%1 is not a valid Win32 application (os error 193)".
+#[test]
+fn app_mo_tai_lieu_thu_muc_url_nhu_nhap_dup(){
+    let (t,app,he)=app();
+    let thu_muc=t.path().join("Thư mục có dấu cách");std::fs::create_dir(&thu_muc).unwrap();
+    let excel=t.path().join("Product Master Database.xlsx");std::fs::write(&excel,"x").unwrap();
+    let node=|id:&str,command:String,args:&str|json!({"id":id,"data":{"type":"app","label":id,"config":{"command":command,"args":args,"cwd":""}}});
+    let nodes=vec![
+        node("xlsx",excel.to_string_lossy().into(),"--bo-qua"),
+        node("ngoac",format!("\"{}\"",excel.to_string_lossy()),""),
+        node("thu_muc",thu_muc.to_string_lossy().into(),""),
+        node("url","https://example.com/a b".into(),""),
+        node("chua_co",t.path().join("chưa tạo.pdf").to_string_lossy().into(),""),
+    ];
+    let edges:Vec<_>=nodes.windows(2).map(|w|json!({"source":w[0]["id"],"target":w[1]["id"]})).collect();
+    let mut q=request(json!({"name":"mo","nodes":nodes,"edges":edges}));q.tu_node=Some("xlsx".into());
+    let run=wait(&app,&engine::bat_dau(&app,q));
+    let logs=run["logs"].to_string();
+    let goi=he.da_goi();
+    let mo:Vec<_>=goi.iter().filter_map(|c|if let common::LanGoi::MoMacDinh(p)=c{Some(p.to_string_lossy().into_owned())}else{None}).collect();
+    assert_eq!(mo,[excel.to_string_lossy().into_owned(),excel.to_string_lossy().into_owned(),thu_muc.to_string_lossy().into_owned(),"https://example.com/a b".into()],"{logs}");
+    assert!(!goi.iter().any(|c|matches!(c,common::LanGoi::Chay(..)|common::LanGoi::Mo(..))),"không được chạy như chương trình: {goi:?}");
+    assert!(logs.contains("Mở (như nhấp đúp)"),"{logs}");
+    assert!(logs.contains("bỏ qua tham số"),"{logs}");
+    // File có đuôi tài liệu nhưng không tồn tại: báo lỗi rõ ràng, không gọi Windows.
+    assert_eq!(run["status"],"error");assert!(logs.contains("Không tìm thấy"),"{logs}");
+}
+
+/// Exe / lệnh trên PATH vẫn chạy như chương trình (chờ xong, lấy output cho {{prev}}).
+#[test]
+fn app_exe_va_lenh_path_van_chay_nhu_chuong_trinh(){
+    let (t,app,he)=app();
+    let exe=t.path().join("tool.exe");std::fs::write(&exe,"x").unwrap();
+    let nodes=vec![
+        json!({"id":"a","data":{"type":"app","label":"a","config":{"command":exe.to_string_lossy(),"args":"x"}}}),
+        json!({"id":"b","data":{"type":"app","label":"b","config":{"command":"notepad","args":""}}}),
+        json!({"id":"c","data":{"type":"app","label":"c","config":{"command":"chay.bat","args":""}}}),
+    ];
+    let mut q=request(json!({"name":"exe","nodes":nodes,"edges":[{"source":"a","target":"b"},{"source":"b","target":"c"}]}));q.tu_node=Some("a".into());
+    wait(&app,&engine::bat_dau(&app,q));
+    let goi=he.da_goi();
+    assert!(!goi.iter().any(|c|matches!(c,common::LanGoi::MoMacDinh(_))),"{goi:?}");
+    let chay=goi.iter().filter(|c|matches!(c,common::LanGoi::Chay(..)|common::LanGoi::Mo(..))).count();
+    assert_eq!(chay,3,"{goi:?}");
+}
