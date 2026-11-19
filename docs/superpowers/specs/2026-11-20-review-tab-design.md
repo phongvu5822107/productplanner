@@ -65,6 +65,37 @@ Người dùng chọn cách 1 (20/11/2026).
   tìm kiếm. Mặt Kết quả chỉ còn kết quả tìm kiếm thường (bỏ chế độ "Nhiều mã").
 - Khung đã lưu là `dathang` hoặc `pl` (phiên cũ) → mở `review`.
 
+### Chọn khung trên điện thoại (quyết định 20/11/2026)
+
+Sáu tab không vừa thanh đáy ở 360px ("Tổng quan" cần 57px, mỗi tab chỉ còn ~46px). Người dùng
+chọn: **dồn các tab vào một nút bật danh sách**.
+
+```
+            ┌──────────────────────┐
+            │ Tổng quan            │
+            │ Kết quả         128  │
+            │ Lịch sử              │
+            │ Tồn kho        1.204 │
+            │ Việc              2  │  ← số cảnh báo giữ màu như tab hiện nay
+            │ ✓ Review             │
+            └──────────────────────┘
+ ┌──────────────────────────────┐ ┌──┐
+ │ Review ▾                   • │ │⤢ │   ← thanh đáy: nút chọn khung + nút chỉnh cỡ
+ └──────────────────────────────┘ └──┘
+```
+
+- Cửa sổ hẹp (≤ 700px, điểm ngắt của `useNarrow`): thanh đáy chỉ còn **một nút chọn khung**
+  chiếm hết chỗ cạnh nút chỉnh cỡ, cao ≥ 44px. Nút ghi tên khung đang mở, số đếm của khung đó
+  (nếu có) và ▾.
+- Bấm nút → danh sách bật lên **phía trên** nút (thanh nằm ở đáy màn hình), liệt kê mọi khung
+  theo thứ tự trống; mỗi dòng cao ≥ 44px, có số đếm và màu cảnh báo như tab hiện nay; khung đang
+  mở có dấu ✓. Chọn một dòng → xoay tới khung đó và đóng danh sách.
+- Đóng khi bấm ra ngoài, phím Esc (focus về nút), hoặc nút Back của điện thoại (`useBackClose`,
+  như các tấm khác trên điện thoại).
+- Đề xuất của Claude: khi một khung **khác** khung đang mở có số cảnh báo (Việc cần xử lý), nút
+  hiện một chấm màu cảnh báo, để không mất tín hiệu mà tab "Việc 2" đang cho thấy.
+- Máy tính: thanh tab giữ nguyên.
+
 ### Khung Review
 
 ```
