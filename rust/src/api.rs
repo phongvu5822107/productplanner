@@ -844,8 +844,17 @@ fn do_search(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
 
 fn do_lookup_many(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
     let conn = ctx.conn()?;
-    let models = p_get(p, "models")?;
-    Ok(obj(search::lookup_many(conn, &py::lap(py::hoac(&models, &json!([])))?)?))
+    let models = py::lap(py::hoac(&p_get(p, "models")?, &json!([])))?;
+    // `sl` (khung Review): SL của từng dòng, cùng thứ tự với `models`. Không gửi = tra như cũ.
+    let sl = p_get(p, "sl")?;
+    if sl.is_null() {
+        return Ok(obj(search::lookup_many(conn, &models)?));
+    }
+    let sl = py::lap(&sl)?;
+    if sl.len() != models.len() {
+        return Ok(json!({"error": "sl phải có cùng số phần tử với models"}));
+    }
+    Ok(obj(search::lookup_many_sl(conn, &models, &sl)?))
 }
 
 fn do_facets(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {

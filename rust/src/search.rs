@@ -280,6 +280,54 @@ pub fn lookup_many(conn: &Connection, models: &[Value]) -> Result<Map<String, Va
     Ok(ra)
 }
 
+/// Một ô SL của Review: trống / null → 1; số > 0 → giữ; chữ đọc như SL của Đặt hàng
+/// (`1,478` · `1.478` · `12.5`). `None` = không đọc được (gồm ≤ 0).
+fn sl_review(v: &Value) -> Option<f64> {
+    match v {
+        Value::Null => Some(1.0),
+        Value::Number(n) => n.as_f64().filter(|x| x.is_finite() && *x > 0.0),
+        Value::String(s) if py::strip(s).is_empty() => Some(1.0),
+        Value::String(s) => crate::dat_hang::tinh::sl(s),
+        _ => None,
+    }
+}
+
+/// `lookup_many` kèm SL của từng dòng nhập (khung Review): `sl[i]` là SL của `models[i]`.
+/// Mỗi phần tử `rows` có thêm `sl` (tổng SL đọc được của mọi dòng cùng mã chuẩn hoá),
+/// `gop` (số dòng nhập) và `sl_loi` (có dòng SL không đọc được — dòng đó không cộng).
+/// Phần còn lại y hệt `lookup_many`.
+pub fn lookup_many_sl(conn: &Connection, models: &[Value], sl: &[Value]) -> Result<Map<String, Value>, String> {
+    let mut ra = lookup_many(conn, models)?;
+    let mut gom: HashMap<String, (f64, i64, bool)> = HashMap::new();
+    for (m, s) in models.iter().zip(sl) {
+        if m.is_null() {
+            continue;
+        }
+        let norm = db::normalize_model(py::strip(&py::str_json(m)));
+        if norm.is_empty() {
+            continue;
+        }
+        let g = gom.entry(norm).or_insert((0.0, 0, false));
+        g.1 += 1;
+        match sl_review(s) {
+            Some(x) => g.0 += x,
+            None => g.2 = true,
+        }
+    }
+    if let Some(Value::Array(rows)) = ra.get_mut("rows") {
+        for row in rows.iter_mut() {
+            let norm = db::normalize_model(row["input"].as_str().unwrap_or_default());
+            let (tong, gop, loi) = gom.get(&norm).copied().unwrap_or((0.0, 0, false));
+            if let Value::Object(o) = row {
+                o.insert("sl".into(), py::so_thuc(tong));
+                o.insert("gop".into(), json!(gop));
+                o.insert("sl_loi".into(), json!(loi));
+            }
+        }
+    }
+    Ok(ra)
+}
+
 /// `facets.distinct`: giá trị khác nhau của một cột (SKU đang có) kèm số đếm, nhiều trước.
 fn distinct(conn: &Connection, col: &str) -> Result<Value, String> {
     let mut st = conn.prepare(&format!(

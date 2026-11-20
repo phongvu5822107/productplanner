@@ -191,6 +191,19 @@ fn test_route_ton_tai() {
 }
 
 #[test]
+fn test_route_nhan_sl() {
+    let (r, code) = ca_tra().goi("lookup_many", json!({"models": ["TGM1NE-160L"], "sl": ["4"]}));
+    assert_eq!(code, 200, "{r}");
+    assert_eq!(r["rows"][0]["sl"].as_f64(), Some(4.0));
+}
+
+#[test]
+fn test_route_sl_lech_do_dai_bao_loi() {
+    let (r, _) = ca_tra().goi("lookup_many", json!({"models": ["A", "B"], "sl": ["1"]}));
+    assert_eq!(r["error"], "sl phải có cùng số phần tử với models");
+}
+
+#[test]
 fn test_route_thieu_tham_so_khong_no() {
     let (r, code) = ca_tra().goi("lookup_many", json!({}));
     assert_eq!(code, 200);

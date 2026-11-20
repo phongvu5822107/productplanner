@@ -554,3 +554,59 @@ fn golden_tra_master_mau() {
         assert_eq!(search::fts_query(x[0].as_str().unwrap()), x[1].as_str().unwrap(), "fts_query({})", x[0]);
     }
 }
+
+// --- lookup_many_sl: Review gửi kèm SL của từng dòng nhập ------------------------------------
+
+fn tra_sl(c: &Ca, models: Value, sl: Value) -> Dict {
+    search::lookup_many_sl(&c.conn, models.as_array().unwrap(), sl.as_array().unwrap()).unwrap()
+}
+
+#[test]
+fn lookup_sl_cong_dong_trung_va_mac_dinh_1() {
+    let c = ca_tra();
+    let r = tra_sl(&c, json!(["TGM1NE-160L", "tgm1ne-160l ", "TGM1NE-250L", "KHONG"]), json!(["10", "5", "", null]));
+    let rows = r["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 3);
+    assert_eq!((rows[0]["sl"].as_f64(), rows[0]["gop"].clone()), (Some(15.0), json!(2)));
+    assert_eq!((rows[1]["sl"].as_f64(), rows[1]["gop"].clone()), (Some(1.0), json!(1)));
+    assert!(rows[2]["product"].is_null());
+    assert_eq!((rows[2]["input"].clone(), rows[2]["sl"].as_f64()), (json!("KHONG"), Some(1.0)));
+    assert!(rows.iter().all(|x| x["sl_loi"] == false));
+    assert_eq!(r["duplicates"], json!(["tgm1ne-160l"]));
+}
+
+#[test]
+fn lookup_sl_chu_sai_to_loi_khong_cong() {
+    let c = ca_tra();
+    let r = tra_sl(&c, json!(["TGM1NE-160L", "TGM1NE-160L"]), json!(["abc", "3"]));
+    let x = &r["rows"][0];
+    assert_eq!((x["sl"].as_f64(), x["gop"].clone(), x["sl_loi"].clone()), (Some(3.0), json!(2), json!(true)));
+    let r = tra_sl(&c, json!(["TGM1NE-250L"]), json!(["0"]));
+    let x = &r["rows"][0];
+    assert_eq!((x["sl"].as_f64(), x["sl_loi"].clone()), (Some(0.0), json!(true)));
+}
+
+#[test]
+fn lookup_sl_dinh_dang_so() {
+    let c = ca_tra();
+    for (sl, mong) in [(json!("1,478"), 1478.0), (json!("12.5"), 12.5), (json!(4), 4.0)] {
+        let r = tra_sl(&c, json!(["TGM1NE-160L"]), json!([sl.clone()]));
+        assert_eq!(r["rows"][0]["sl"].as_f64(), Some(mong), "{sl}");
+        assert_eq!(r["rows"][0]["sl_loi"], false, "{sl}");
+    }
+}
+
+#[test]
+fn lookup_sl_con_lai_giong_lookup_many() {
+    let c = ca_tra();
+    let models = json!(["TGM1NE-160L", "tgm1ne-160l", "KHONG", "", null, "TGM1NE-250L"]);
+    let mut co_sl = tra_sl(&c, models.clone(), json!(["1", "2", "3", "4", "5", "6"]));
+    for row in co_sl["rows"].as_array_mut().unwrap() {
+        let o = row.as_object_mut().unwrap();
+        for k in ["sl", "gop", "sl_loi"] {
+            assert!(o.shift_remove(k).is_some(), "thiếu {k}");
+        }
+    }
+    let goc = search::lookup_many(&c.conn, models.as_array().unwrap()).unwrap();
+    assert_eq!(Value::Object(co_sl), Value::Object(goc));
+}
