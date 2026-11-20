@@ -19,7 +19,7 @@ use productplanner::{db, ui_settings};
 use serde_json::{Value, json};
 
 /// A: khả dụng 10 + 5 − 3 = 12 < 20 → Thiếu, đặt 8. D: khả dụng 1 ≥ 1 → Đủ.
-const TEXT: &str = "A\t20\nD 1\nx-moi 2\nX-MOI 3\nchỉ chữ";
+const TEXT: &str = "A\t20\nD 1\nx-moi 2\nX-MOI 3\nY 0";
 
 struct Nen {
     t: tempfile::TempDir,
@@ -195,7 +195,7 @@ fn test_chan_dong_tick_sl_khong_duong() {
 #[test]
 fn test_khong_co_gi_de_xuat() {
     let n = nen();
-    for text in ["D 1", "", "chỉ chữ"] {
+    for text in ["D 1", "", "Y 0"] {
         let (body, code) = n.xuat(json!({"text": text}));
         assert_eq!(code, 400, "{text}: {body}");
     }

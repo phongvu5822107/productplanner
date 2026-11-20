@@ -31,6 +31,13 @@ fn la_so_dung_rieng(s: &str) -> bool {
         && it.all(|c| py::thap_phan(c).is_some() || c == '.' || c == ',')
 }
 
+/// Chữ "giống số": có chữ số và chỉ gồm chữ số, dấu + - . , e E (0 · -5 · 1e3 · 1.2.3). Chữ cuối
+/// dòng giống số mà không phải SL hợp lệ là gõ sai SL — báo lỗi, không coi cả dòng là mã.
+fn giong_so(s: &str) -> bool {
+    s.chars().any(|c| py::thap_phan(c).is_some())
+        && s.chars().all(|c| py::thap_phan(c).is_some() || "+-.,eE".contains(c))
+}
+
 /// `_sl`: số lượng đứng riêng (1475 · 1,478 · 1.478 · 12.5), > 0.
 pub(crate) fn sl(text: &str) -> Option<f64> {
     let s = py::strip(text);
@@ -70,8 +77,10 @@ fn dau60(s: &str) -> String {
 }
 
 /// Danh sách dán → (dòng, lỗi). Mỗi dòng một mã. Có tab: ô ĐẦU là mã (trống là thiếu mã),
-/// ô cuối có số là SL. Không tab: chữ cuối dòng là SL. Dòng trống bỏ qua, không tính số
-/// thứ tự; dòng thiếu mã, thiếu SL hoặc SL ≤ 0 bị bỏ kèm lỗi "Dòng n: …".
+/// ô cuối có số là SL, các ô sau mã đều trống → SL 1. Không tab: chữ cuối dòng là SL; chữ cuối
+/// không giống số → cả dòng là mã, SL 1. Dòng trống bỏ qua, không tính số thứ tự; dòng thiếu
+/// mã, có ô SL mà không đọc được, hoặc chữ cuối giống số mà không phải SL > 0 bị bỏ kèm lỗi
+/// "Dòng n: …".
 pub fn tach_dong(text: &str) -> (Vec<Dong>, Vec<String>) {
     let (mut dong, mut loi, mut n) = (Vec::new(), Vec::new(), 0i64);
     for tho in py::splitlines(text) {
@@ -82,11 +91,14 @@ pub fn tach_dong(text: &str) -> (Vec<Dong>, Vec<String>) {
         n += 1;
         let (ma, so) = if tho.contains('\t') {
             let o: Vec<&str> = tho.split('\t').map(py::strip).collect();
-            (o[0].to_string(), o[1..].iter().rev().find_map(|x| sl(x)))
+            let so = if o[1..].iter().all(|x| x.is_empty()) { Some(1.0) } else { o[1..].iter().rev().find_map(|x| sl(x)) };
+            (o[0].to_string(), so)
         } else {
-            match tach_phai(gon_tho) {
-                (ma, Some(cuoi)) => (ma.to_string(), sl(cuoi)),
-                (ma, None) => (ma.to_string(), None),
+            let (ma, cuoi) = tach_phai(gon_tho);
+            match cuoi.and_then(sl) {
+                Some(x) => (ma.to_string(), Some(x)),
+                None if giong_so(cuoi.unwrap_or(ma)) => (ma.to_string(), None),
+                None => (gon_tho.to_string(), Some(1.0)),
             }
         };
         if ma.is_empty() {

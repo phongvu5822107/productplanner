@@ -62,21 +62,48 @@ fn test_tab_va_so_cuoi_dong() {
 #[test]
 fn test_sl_khong_hop_le_bao_loi_bo_dong() {
     let (dong, loi) = tinh::tach_dong("Y 0\nchỉ chữ\nSZB0-10\nZ\t5");
-    assert_eq!(dong.iter().map(|d| d.ma.as_str()).collect::<Vec<_>>(), ["Z"]);
-    assert_eq!(loi.len(), 3);
-    assert!(loi[0].starts_with("Dòng 1:"));
-    assert!(loi[2].starts_with("Dòng 3:"));
+    // Chữ cuối không giống số → cả dòng là mã, SL 1; "0" giống số mà ≤ 0 → lỗi.
+    assert_eq!(tom(&dong), [(2, "chỉ chữ".into(), 1.0), (3, "SZB0-10".into(), 1.0), (4, "Z".into(), 5.0)]);
+    assert_eq!(loi.len(), 1, "{loi:?}");
+    assert!(loi[0].starts_with("Dòng 1:"), "{}", loi[0]);
 }
 
 /// Khung nhập là bảng Model · SL: mỗi dòng gửi lên đúng dạng "model\tsl".
 #[test]
 fn test_thieu_model_bao_thieu_ma_khong_doc_sl_thanh_ma() {
     let (dong, loi) = tinh::tach_dong("\t20\nA\t\n\t\nB\t5");
-    // "\t" một mình là dòng trống: bỏ qua, không tính số thứ tự.
-    assert_eq!(tom(&dong), [(3, "B".into(), 5.0)]);
-    assert_eq!(loi.len(), 2);
-    assert!(loi[0].starts_with("Dòng 1: thiếu mã"), "{}", loi[0]);
-    assert!(loi[1].starts_with("Dòng 2: thiếu số lượng"), "{}", loi[1]);
+    // "\t" một mình là dòng trống: bỏ qua, không tính số thứ tự. "A\t" (ô SL trống) → SL 1.
+    assert_eq!(tom(&dong), [(2, "A".into(), 1.0), (3, "B".into(), 5.0)]);
+    assert_eq!(loi, ["Dòng 1: thiếu mã — \"20\""]);
+}
+
+/// Review gửi "mã\t" cho dòng để trống SL; dán tay chỉ có mã (kể cả mã có dấu cách) → SL 1.
+#[test]
+fn test_chi_ma_la_sl_1() {
+    let (dong, loi) = tinh::tach_dong("SZB0-10\nTGM1NE-160L/3300 160A\nA\t\nB\t \t");
+    assert!(loi.is_empty(), "{loi:?}");
+    assert_eq!(tom(&dong), [(1, "SZB0-10".into(), 1.0), (2, "TGM1NE-160L/3300 160A".into(), 1.0), (3, "A".into(), 1.0),
+                            (4, "B".into(), 1.0)]);
+}
+
+/// Chữ cuối GIỐNG SỐ mà không phải SL hợp lệ (0, âm, 1e3, cả dòng là số) → vẫn báo lỗi, không thành mã.
+#[test]
+fn test_chu_cuoi_giong_so_van_loi() {
+    let (dong, loi) = tinh::tach_dong("Y 0\nB -5\nC 1e3\n4");
+    assert!(dong.is_empty(), "{:?}", tom(&dong));
+    assert_eq!(loi.len(), 4, "{loi:?}");
+    for (i, l) in loi.iter().enumerate() {
+        assert!(l.starts_with(&format!("Dòng {}: thiếu số lượng hợp lệ", i + 1)), "{l}");
+    }
+}
+
+/// Dán cả dòng tiêu đề Excel: ô SL có chữ → lỗi dòng 1, không thành mã "Model".
+#[test]
+fn tieu_de_excel_la_loi_dong_1() {
+    let (dong, loi) = tinh::tach_dong("Model\tSL\nA\t5");
+    assert_eq!(tom(&dong), [(2, "A".into(), 5.0)]);
+    assert_eq!(loi.len(), 1, "{loi:?}");
+    assert!(loi[0].starts_with("Dòng 1:"), "{}", loi[0]);
 }
 
 #[test]
@@ -320,7 +347,7 @@ fn test_server_build_attach_canh_db() {
 // --- test_dat_hang_api.py: TestReview, mở file, setting, chỉ tại máy ---------------------------
 
 /// A: khả dụng 10 + 5 − 3 = 12 < 20 → Thiếu, đặt 8. D: khả dụng 1 ≥ 1 → Đủ.
-const TEXT: &str = "A\t20\nD 1\nx-moi 2\nX-MOI 3\nchỉ chữ";
+const TEXT: &str = "A\t20\nD 1\nx-moi 2\nX-MOI 3\nY 0";
 
 struct Nen {
     _t: tempfile::TempDir,
