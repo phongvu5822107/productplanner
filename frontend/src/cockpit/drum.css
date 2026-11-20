@@ -256,31 +256,57 @@
    Chế độ hẹp (điện thoại) — cùng điểm ngắt với useNarrow().
    -------------------------------------------------------------------------
    Drum.tsx đã ép `is-blown` nên trống phẳng; ở đây chỉ còn việc chặn mọi
-   thứ 3D tràn ra ngoài (trước đây trang rộng 2.549px) và biến thanh điều
-   hướng thành tab đáy chia đều, cao 44px, chừa thanh home iPhone. */
+   thứ 3D tràn ra ngoài (trước đây trang rộng 2.549px) và thay dãy tab bằng
+   một nút chọn khung (ChonKhung) cao 44px, chừa thanh home iPhone. */
 @media (max-width: 700px) {
   .drum__stage { perspective: none; overflow: hidden; padding: 0 8px; }
   .drum__rig.is-blown .panel__bd { padding-inline: 12px; }
 
+  /* Chân trang nổi trên các mặt (danh sách chọn khung bật lên đè lên trống) nhưng dưới
+     thẻ SKU và các tấm phủ. */
   .drum__foot {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 6px;
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    position: relative; z-index: 20;
   }
   .drum__foot > :first-child { display: none; }
-  /* NĂM tab chia đều. Ở 360px mỗi tab chỉ còn ~56px mà "Tổng quan" (nhãn dài nhất)
-     cần ~57px ở cỡ chữ 11px — nên không đệm ngang, không viền (trạng thái "đang mở"
-     đi bằng viền trong `box-shadow`, không chiếm chỗ), khe 3px. Test dien-thoai
-     canh phép tính này theo đúng các số ở đây. */
-  .drum__nav { flex-wrap: nowrap; gap: 3px; min-width: 0; }
-  .dnav {
-    flex: 1 1 0; min-width: 0;
-    flex-direction: column; justify-content: center; gap: 1px;
-    height: 44px; padding: 0;
-    border: 0; border-radius: 12px;
-    font-size: 11px; line-height: 1.15;
+  /* Một nút chọn khung chiếm hết chỗ còn lại; danh sách bật lên phía trên. */
+  .drum__nav { min-width: 0; }
+  .chon { position: relative; flex: 1; min-width: 0; display: flex; }
+  .chon__nut {
+    flex: 1; min-width: 0; min-height: 44px;
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 14px;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--glass); color: var(--tx-2);
+    font-family: inherit; font-size: 13px;
+    cursor: pointer; white-space: nowrap;
   }
-  .dnav.is-on { box-shadow: inset 0 0 0 1px var(--sakura); }
-  .dnav b { font-size: 10px; }
+  .chon__nut[aria-expanded="true"] { color: var(--sakura); border-color: var(--sakura); }
+  .chon__nut b, .chon__muc b { font-family: var(--mono); font-size: 11px; font-weight: 400; opacity: .72; }
+  .chon__cham { width: 7px; height: 7px; border-radius: 50%; }
+  .chon__cham--warn { background: var(--warn); }
+  .chon__cham--err  { background: var(--err); }
+  .chon__mui { margin-left: auto; opacity: .6; }
+  .chon__ds {
+    position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 30;
+    display: flex; flex-direction: column; gap: 2px;
+    max-height: 60vh; overflow-y: auto; padding: 5px;
+    border: 1px solid var(--line-2); border-radius: var(--r);
+    background: var(--raise); color: var(--tx); box-shadow: var(--shadow);
+  }
+  .chon__muc {
+    min-height: 44px;
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 12px;
+    border: 0; border-radius: 8px;
+    background: transparent; color: inherit;
+    font-family: inherit; font-size: 14px; text-align: left;
+    cursor: pointer;
+  }
+  .chon__muc:hover, .chon__muc:focus-visible { background: var(--sakura-dim); }
+  .chon__muc[aria-current="true"] { color: var(--sakura); }
+  .chon__muc[aria-current="true"]::after { content: "✓"; content: "✓" / ""; margin-left: auto; }
   .dial__btn { width: 44px; height: 44px; border-radius: 12px; }
 }

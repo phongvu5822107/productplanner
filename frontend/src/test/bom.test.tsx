@@ -8,7 +8,7 @@ import { ToastRegion } from '@/components/Toasts'
 import { BomPanel, DANG_NHAP } from '@/features/bom/BomPanel'
 import * as fx from './fixtures'
 import { installServer, type FakeServer } from './server'
-import { setNarrow } from './narrow'
+import { mucChonKhung, nutChonKhung, setNarrow } from './narrow'
 import type { BomStatus } from '@/services/types'
 import { seedSettings } from '@/services/storage'
 
@@ -47,8 +47,11 @@ describe('BOM: chỉ trên máy tính', () => {
     await user.click(within(nav).getByRole('button', { name: 'BOM' }))
     expect(within(nav).getByRole('button', { name: 'BOM' })).toHaveAttribute('aria-current', 'true')
     act(() => setNarrow(true))
-    expect(ten()).toEqual(['Tổng quan', 'Kết quả', 'Lịch sử', 'Tồn kho', 'Việc'])
-    expect(within(nav).getByRole('button', { name: /^Tổng quan/ })).toHaveAttribute('aria-current', 'true')
+    // Màn hẹp: dãy tab thành một nút chọn khung; danh sách mở ra mới thấy các khung.
+    expect(nutChonKhung().textContent).toMatch(/^Tổng quan/)
+    await user.click(nutChonKhung())
+    expect(mucChonKhung().map((b) => b.textContent?.replace(/\d+$/, ''))).toEqual(['Tổng quan', 'Kết quả', 'Lịch sử', 'Tồn kho', 'Việc'])
+    expect(mucChonKhung()[0]).toHaveAttribute('aria-current', 'true')
   })
 
   it('mở app không gọi route BOM nào khi chưa tới khung BOM', async () => {

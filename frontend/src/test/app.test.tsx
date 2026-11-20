@@ -9,7 +9,7 @@ import { load, save, seedSettings } from '@/services/storage'
 import { installServer, type FakeServer } from './server'
 import { Drum, type Face as DrumFace } from '@/cockpit/Drum'
 import { act } from '@testing-library/react'
-import { setNarrow } from './narrow'
+import { chonKhung, nutChonKhung, setNarrow } from './narrow'
 
 let srv: FakeServer
 beforeEach(() => { srv = installServer() })
@@ -1709,15 +1709,15 @@ describe('Điện thoại: chế độ phẳng (≤ 700px)', () => {
     }
   })
 
-  it('bấm tab khác thì đổi khung; bấm tab đang mở thì không làm gì', async () => {
+  it('chọn khung khác thì đổi khung; chọn khung đang mở thì không làm gì', async () => {
     setNarrow(true)
     const user = await boot()
-    await user.click(nav(/^Tổng quan$/))
+    await chonKhung(user, /^Tổng quan$/)
     expect(blown()).toBe(true)
-    expect(nav(/^Tổng quan$/)).not.toHaveAttribute('aria-expanded')
+    expect(nutChonKhung().textContent).toMatch(/^Tổng quan/)
 
-    await user.click(nav(/^Lịch sử/))
-    expect(nav(/^Lịch sử/)).toHaveAttribute('aria-current', 'true')
+    await chonKhung(user, /^Lịch sử/)
+    expect(nutChonKhung().textContent).toMatch(/^Lịch sử/)
     expect(faceOf(/Lịch sử clone/)).not.toHaveAttribute('inert')
     expect(faceOf(/Tổng quan/)).toHaveAttribute('inert')
   })
@@ -1771,7 +1771,7 @@ describe('Điện thoại: tấm Lọc', () => {
   it('panel chỉ còn nút "Lọc"; mở ra tấm có đủ sáu ô, một cột', async () => {
     setNarrow(true)
     const user = await boot()
-    await user.click(nav(/^Kết quả/))
+    await chonKhung(user, /^Kết quả/)
     const p = panel(/Kết quả/)
     expect(within(p).queryByLabelText('Lọc theo hãng')).toBeNull()
     await user.click(within(p).getByRole('button', { name: /^Lọc$/ }))
@@ -1782,7 +1782,7 @@ describe('Điện thoại: tấm Lọc', () => {
   it('đếm n bộ lọc đang bật (không tính Sắp) và lọc thật sự gửi lên API', async () => {
     setNarrow(true)
     const user = await boot()
-    await user.click(nav(/^Kết quả/))
+    await chonKhung(user, /^Kết quả/)
     await user.click(within(panel(/Kết quả/)).getByRole('button', { name: /^Lọc/ }))
     const tam = screen.getByRole('dialog', { name: 'Bộ lọc' })
     await user.selectOptions(within(tam).getByLabelText('Lọc theo hãng'), 'Tengen')
@@ -1799,7 +1799,7 @@ describe('Điện thoại: tấm Lọc', () => {
   it('nút Back của điện thoại đóng tấm Lọc', async () => {
     setNarrow(true)
     const user = await boot()
-    await user.click(nav(/^Tồn kho/))
+    await chonKhung(user, /^Tồn kho/)
     await user.click(within(panel(/Tồn kho/)).getByRole('button', { name: /^Lọc/ }))
     expect(screen.getByRole('dialog', { name: 'Bộ lọc' })).toBeInTheDocument()
     act(() => { window.dispatchEvent(new PopStateEvent('popstate', { state: null })) })

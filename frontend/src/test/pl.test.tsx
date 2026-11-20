@@ -7,7 +7,7 @@ import { AppProvider } from '@/app/store'
 import { ToastRegion } from '@/components/Toasts'
 import { PlPanel } from '@/features/pl/PlPanel'
 import { installServer, type FakeServer } from './server'
-import { setNarrow } from './narrow'
+import { mucChonKhung, nutChonKhung, setNarrow } from './narrow'
 
 let srv: FakeServer
 beforeEach(() => { srv = installServer() })
@@ -124,7 +124,10 @@ describe('P&L: chỉ trên máy tính', () => {
     expect(within(nav).getByRole('button', { name: 'P&L' })).toHaveAttribute('aria-current', 'true')
     expect(srv.names().filter((n) => n.startsWith('pl_'))).toEqual([])
     act(() => setNarrow(true))
-    expect(ten()).not.toContain('P&L')
-    expect(within(nav).getByRole('button', { name: /^Tổng quan/ })).toHaveAttribute('aria-current', 'true')
+    // Màn hẹp: dãy tab thành một nút chọn khung; danh sách mở ra mới thấy các khung.
+    expect(nutChonKhung().textContent).toMatch(/^Tổng quan/)
+    await user.click(nutChonKhung())
+    expect(mucChonKhung().map((b) => b.textContent?.replace(/\d+$/, ''))).not.toContain('P&L')
+    expect(mucChonKhung()[0]).toHaveAttribute('aria-current', 'true')
   })
 })

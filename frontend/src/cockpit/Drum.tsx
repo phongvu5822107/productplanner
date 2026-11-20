@@ -29,6 +29,7 @@ import {docTrangThai,capNhatTrangThai} from '@/services/trangThai'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNarrow } from '@/services/useNarrow'
 import { SizeDial } from './SizeDial'
+import { ChonKhung } from './ChonKhung'
 import './drum.css'
 
 export type FaceId = string
@@ -167,7 +168,8 @@ export function Drum({ faces, at, onSpin }: Props) {
       <div className="drum__foot">
         <span />
         <nav className="drum__nav" aria-label="Chuyển khung">
-          {faces.map((f, i) => (
+          {/* Màn hẹp: một nút chọn khung thay cho dãy tab (không đủ chỗ cho sáu nhãn). */}
+          {narrow ? <ChonKhung faces={faces} cur={cur} onChon={goTo} /> : faces.map((f, i) => (
             <button
               key={f.id}
               type="button"

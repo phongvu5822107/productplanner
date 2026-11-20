@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { act, render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { StrictMode, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
@@ -138,7 +138,7 @@ describe('useBackClose', () => {
 })
 
 
-describe('Điện thoại: tab đáy năm khung', () => {
+describe('Điện thoại: nút chọn khung', () => {
   const NAV = 'Chuyển khung'
   const DRUM_CSS = readFileSync(join(process.cwd(), 'src', 'cockpit', 'drum.css'), 'utf-8')
   /** Khối `@media (max-width: 700px) { … }` đầu tiên — cùng điểm ngắt với useNarrow(). */
@@ -148,62 +148,84 @@ describe('Điện thoại: tab đáy năm khung', () => {
     return DRUM_CSS.slice(i)
   }
 
-  it('năm nút, mỗi nút một khung, bấm Việc thì sang Việc', async () => {
+  async function moApp() {
     installServer()
     act(() => setNarrow(true))
     const user = userEvent.setup()
     render(<App />)
     await screen.findByRole('button', { name: /^Clone$/i })
     const nav = within(screen.getByRole('navigation', { name: NAV }))
-    const nut = nav.getAllByRole('button')
-    expect(nut.map((b) => b.textContent?.replace(/\d+$/, ''))).toEqual(
-      ['Tổng quan', 'Kết quả', 'Lịch sử', 'Tồn kho', 'Việc'])
-    await user.click(nut[4])
-    expect(nut[4]).toHaveAttribute('aria-current', 'true')
-    // Màn hẹp đã phẳng sẵn: không nút nào có nghĩa "bung/thu".
-    expect(nut[4]).not.toHaveAttribute('aria-expanded')
+    const nut = nav.getByRole('button')
+    /** Các dòng của danh sách (mọi nút trong nav trừ nút mở). */
+    const muc = () => nav.getAllByRole('button').filter((b) => b !== nut)
+    return { user, nav, nut, muc }
+  }
+  const nhan = (b: HTMLElement) => b.textContent?.replace(/\d+$/, '')
+
+  it('nut_chon_khung_mo_danh_sach_cac_khung', async () => {
+    const { user, nav, nut, muc } = await moApp()
+    expect(nav.getAllByRole('button')).toHaveLength(1)
+    expect(nut.textContent).toMatch(/^Tổng quan/)
+    expect(nut).toHaveAttribute('aria-expanded', 'false')
+    await user.click(nut)
+    expect(nut).toHaveAttribute('aria-expanded', 'true')
+    expect(muc().map(nhan)).toEqual(['Tổng quan', 'Kết quả', 'Lịch sử', 'Tồn kho', 'Việc'])
+    expect(muc()[0]).toHaveAttribute('aria-current', 'true')
+    await user.click(muc()[4])
+    expect(muc()).toHaveLength(0)
+    expect(nut).toHaveAttribute('aria-expanded', 'false')
+    expect(nut.textContent).toMatch(/^Việc/)
+    await user.click(nut)
+    expect(muc()[4]).toHaveAttribute('aria-current', 'true')
+    expect(muc()[0]).not.toHaveAttribute('aria-current')
   })
 
-  it('tab chia đều (flex 1 1 0, min-width 0, không width cố định), cao ≥ 44px', () => {
-    const khoi = /\.dnav\s*\{([^}]*)\}/.exec(khoiHep())
-    expect(khoi, 'không thấy .dnav trong khối màn hẹp').not.toBeNull()
-    const css = khoi![1]
-    expect(css).toMatch(/flex:\s*1\s+1\s+0\b/)
-    expect(css).toMatch(/min-width:\s*0\b/)
-    expect(css).not.toMatch(/(^|[;\s])width\s*:/)
-    const h = /height:\s*([\d.]+)px/.exec(css)
-    expect(h, 'không thấy height của .dnav').not.toBeNull()
-    expect(+h![1]).toBeGreaterThanOrEqual(44)
+  it('esc_va_bam_ngoai_dong_danh_sach', async () => {
+    const { user, nut, muc } = await moApp()
+    await user.click(nut)
+    expect(muc().length).toBeGreaterThan(0)
+    await user.keyboard('{Escape}')
+    expect(muc()).toHaveLength(0)
+    expect(nut).toHaveAttribute('aria-expanded', 'false')
+    expect(nut).toHaveFocus()
+    await user.click(nut)
+    expect(muc().length).toBeGreaterThan(0)
+    await user.click(document.body)
+    expect(muc()).toHaveLength(0)
+    expect(nut.textContent).toMatch(/^Tổng quan/)
   })
 
-  it('đủ chỗ cho nhãn dài nhất ở bề ngang 360px: năm tab không tràn chữ sang tab bên', () => {
-    // jsdom không đo được bề ngang, nên canh bằng số học trên chính CSS. Hằng số
-    // duy nhất đo ngoài đời: "Tổng quan" (nhãn dài nhất) rộng 57,0px ở cỡ chữ 11px
-    // — đo bằng Chromium với Be Vietnam Pro 400 nhúng cục bộ — tức 57/11 px mỗi px cỡ chữ.
-    const PX_MOI_CO = 57.0 / 11
+  it('back_dong_danh_sach', async () => {
+    const { user, nut, muc } = await moApp()
+    await user.click(nut)
+    expect(muc().length).toBeGreaterThan(0)
+    pop()
+    expect(muc()).toHaveLength(0)
+    expect(nut).toHaveAttribute('aria-expanded', 'false')
+    expect(nut.textContent).toMatch(/^Tổng quan/)
+  })
+
+  it('cham_canh_bao_khi_khung_khac_co_canh_bao', async () => {
+    // Server giả mặc định có 2 việc cần xử lý → khung Việc mang cảnh báo.
+    const { user, nut, muc } = await moApp()
+    await waitFor(() => expect(nut).toHaveAccessibleName(/có cảnh báo/))
+    await user.click(nut)
+    await user.click(muc().find((b) => nhan(b) === 'Việc')!)
+    expect(nut.textContent).toMatch(/^Việc/)
+    expect(nut).not.toHaveAccessibleName(/có cảnh báo/)
+  })
+
+  it('chon_du_cao_va_chiem_het_cho', () => {
     const khoi = khoiHep()
-    const lay = (sel: string, prop: RegExp) => {
+    const luat = (sel: string) => {
       const b = new RegExp(`${sel}\\s*\\{([^}]*)\\}`).exec(khoi)
       expect(b, `không thấy ${sel} trong khối màn hẹp`).not.toBeNull()
-      const m = prop.exec(b![1])
-      expect(m, `không thấy ${prop} trong ${sel}`).not.toBeNull()
-      return +m![1]
+      return b![1]
     }
-    const man = 360
-    const dem = lay('\\.drum__foot', /padding:\s*[\d.]+px\s+([\d.]+)px/) * 2
-    const khe = lay('\\.drum__foot', /(?:^|[;\s])gap:\s*([\d.]+)px/)
-    const dial = lay('\\.dial__btn', /width:\s*([\d.]+)px/)
-    const gapTab = lay('\\.drum__nav', /gap:\s*([\d.]+)px/)
-    const co = lay('\\.dnav', /font-size:\s*([\d.]+)px/)
-    const dnav = /\.dnav\s*\{([^}]*)\}/.exec(khoi)![1]
-    const viền = /border:\s*0\s*;/.test(dnav) ? 0 : 2
-    const đệm = +(/padding:\s*0\s+([\d.]+)px/.exec(dnav)?.[1] ?? (/padding:\s*0\s*;/.test(dnav) ? 0 : NaN)) * 2
-    expect(Number.isNaN(đệm), 'không đọc được padding ngang của .dnav').toBe(false)
-
-    const rongNav = man - dem - dial - khe
-    const rongTab = (rongNav - 4 * gapTab) / 5
-    const chua = rongTab - viền - đệm
-    expect(PX_MOI_CO * co, `tab ${rongTab.toFixed(1)}px, chứa chữ ${chua.toFixed(1)}px`)
-      .toBeLessThanOrEqual(chua + 1)   // 1px: bên lề chữ của "T" và "n"
+    const cao = (css: string) => +(/min-height:\s*([\d.]+)px/.exec(css)?.[1] ?? NaN)
+    const nut = luat('\\.chon__nut')
+    expect(nut).toMatch(/(^|[;\s])(flex:\s*1\b|width:\s*100%)/)
+    expect(cao(nut)).toBeGreaterThanOrEqual(44)
+    expect(cao(luat('\\.chon__muc'))).toBeGreaterThanOrEqual(44)
   })
 })
