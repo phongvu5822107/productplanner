@@ -7,6 +7,7 @@ import { count, when } from '@/services/format'
 import { changeLabel, runSummary } from '@/services/runStatus'
 import type { Run, RunDetail } from '@/services/types'
 import './history.css'
+import { Panel } from '@/components/Panel'
 
 export function HistoryPanel() {
   const { dataVersion } = useApp()
@@ -33,7 +34,7 @@ export function HistoryPanel() {
   }, [open])
 
   return (
-    <section className="panel">
+    <Panel>
       <div className="panel__hd">
         <div className="panel__top">
           <h2 className="panel__t">Lịch sử clone</h2>
@@ -109,6 +110,6 @@ export function HistoryPanel() {
           )
         })}
       </div>
-    </section>
+    </Panel>
   )
 }

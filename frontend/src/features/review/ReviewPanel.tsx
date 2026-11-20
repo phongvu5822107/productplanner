@@ -23,6 +23,7 @@ import { useNarrow } from '@/services/useNarrow'
 import { chuDatHang, choTra, coMa, COTS, docNhap, luuNhap, thanhDong } from './nhap'
 import { TraKetQua } from './TraKetQua'
 import './review.css'
+import { Panel } from '@/components/Panel'
 
 type Nut = Exclude<NutReview, ''>
 const NUT: [Nut, string][] = [['review', 'Review'], ['pl', 'P&L'], ['dathang', 'Đặt hàng']]
@@ -92,7 +93,7 @@ export function ReviewPanel({ active, onOpen, onExport }: Props) {
   ))
 
   return (
-    <section className="panel rvp">
+    <Panel className="rvp">
       <div className="panel__hd">
         <div className="panel__top">
           <h2 className="panel__t">Review</h2>
@@ -133,6 +134,6 @@ export function ReviewPanel({ active, onOpen, onExport }: Props) {
           <DatHangKetQua key={`d${xoa}`} lenh={lenh.dathang} text={text} thang={thang} nguoi={nguoi} />
         </div>
       </div>
-    </section>
+    </Panel>
   )
 }

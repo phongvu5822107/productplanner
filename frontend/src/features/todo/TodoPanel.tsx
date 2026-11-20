@@ -18,6 +18,7 @@ import { NHIP, TaskCard } from './TaskCard'
 import { TaskForm, type TaskFormValues } from './TaskForm'
 import { TaskSheet } from './TaskSheet'
 import './todo.css'
+import { Panel } from '@/components/Panel'
 
 const DEBOUNCE = 250
 
@@ -247,7 +248,7 @@ export function TodoPanel({ preset, onPresetDone, onOpenSku, escLocked = false, 
   const timKiem = !!filters.q || filters.status !== 'open' || !!filters.priority || !!filters.group
 
   return (
-    <section className="panel">
+    <Panel>
       <div className="panel__hd">
         <div className="panel__top">
           <h2 className="panel__t">Việc</h2>
@@ -314,6 +315,6 @@ export function TodoPanel({ preset, onPresetDone, onOpenSku, escLocked = false, 
         <TaskSheet taskId={openId} onClose={() => setOpenId(null)} onOpenSku={onOpenSku}
                    onChanged={() => void load()} escLocked={escLocked} />
       )}
-    </section>
+    </Panel>
   )
 }

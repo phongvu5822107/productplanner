@@ -7,6 +7,7 @@ import { brandVar } from '@/services/brands'
 import { count, num } from '@/services/format'
 import type { Product, SearchFilters, SortDir } from '@/services/types'
 import type { useTick } from './useTick'
+import { Panel } from '@/components/Panel'
 
 /** Thông số gọn cho cột giữa: các cặp "khoá: giá trị" nối bằng " · ", bỏ phần
  *  Tiêu chuẩn (dài và gần như mã nào cũng giống nhau). */
@@ -43,7 +44,7 @@ export function ResultsPanel({
   // Điện thoại không xuất file — và tick chỉ phục vụ xuất, nên cũng bỏ.
   const narrow = useNarrow()
   return (
-    <section className="panel">
+    <Panel>
       <div className="panel__hd">
         {/* Hàng trên: tiêu đề và nút. Hàng dưới: NĂM ô lọc, không gì khác.
             Để tiêu đề chung lưới với ô lọc thì nó ăn mất hai cột và năm ô bị
@@ -126,6 +127,6 @@ export function ResultsPanel({
           </>
         )}
       </div>
-    </section>
+    </Panel>
   )
 }

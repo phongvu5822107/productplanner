@@ -1,0 +1,68 @@
+/* Trang trí panel theo thiết kế (spec 2026-11-21). Chỉ dùng token: màu do file
+   public/designs/<id>.css quyết định, Cơ bản không có trang trí nào.
+
+   Thứ tự lớp trong .panel: hoạ tiết (0) < chữ (.panel__hd, .panel__bd: 1) < khung kim loại
+   ở mép (2) < vệt sáng ::before (3) < lớp phủ mặt bên ::after (4). Mọi lớp trang trí tan
+   theo --panel-op bằng opacity trên CHÍNH nó — không bao giờ trên .panel (chữ sẽ nhoè).
+   Không phần tử absolute nào trong thân panel dựa vào .panel làm khung chứa (đã rà:
+   .btile, .bom__steps li, .qc, .qc__tile, .bsw__track đều tự định vị), nên đặt
+   position: relative ở đây không xê dịch gì. Lớp phủ mở từ trong panel (FilterBar,
+   TaskSheet) đi qua portal, không bị nhốt dưới z-index này. */
+
+.panel__hd { position: relative; z-index: 1; }
+.panel__bd { position: relative; z-index: 1; }
+
+.orn {
+  position: absolute; z-index: 0;
+  pointer-events: none; overflow: visible;
+  opacity: var(--panel-op);
+}
+.orn--canh-hoa { right: 2px; top: 1px; width: 150px; height: 50px; }
+.orn--canh-roi { right: 8px; top: 4px; width: 120px; height: 44px; }
+.orn--banh-rang, .orn--thien-van { right: 8px; top: 0; width: 120px; height: 60px; }
+.orn .br { fill: none; stroke: var(--orn); stroke-linecap: round; }
+.orn .pt { fill: var(--orn-2); stroke: var(--orn); stroke-width: .5; }
+.orn .ctr { fill: var(--orn); }
+.orn .gr { fill: url(#pp-dong); stroke: var(--orn); stroke-width: .6; fill-rule: evenodd; }
+.orn .hub { fill: none; stroke: var(--orn); stroke-width: .8; }
+.orn .tick { stroke-width: 2.4; stroke-dasharray: .8 3.2; }
+
+/* Nhóm quay (bánh răng, vòng thiên văn): chỉ mặt trước, mặc định đứng yên. File thiết kế
+   có chuyển động "cơ khí" bật animation-play-state: running. */
+.orn .spin { transform-box: fill-box; transform-origin: center; }
+.face.is-front .orn .spin {
+  animation: pp-quay calc(var(--rim-s) * var(--k, 1)) linear infinite;
+  animation-play-state: paused;
+}
+.face.is-front .orn .spin.ccw { animation-direction: reverse; }
+@keyframes pp-quay { to { transform: rotate(360deg); } }
+
+/* Khung kim loại và đinh tán (Steampunk). */
+.bezel, .rivets {
+  position: absolute; inset: 0; z-index: 2;
+  pointer-events: none; border-radius: var(--r-lg);
+  opacity: var(--panel-op);
+}
+.bezel {
+  padding: 2.5px;
+  background: linear-gradient(135deg, var(--bezel-3), var(--bezel-2) 16%, var(--bezel-1) 32%, var(--bezel-2) 46%,
+    var(--bezel-3) 54%, var(--bezel-4) 70%, var(--bezel-1) 86%, var(--bezel-2));
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  -webkit-mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-clip: content-box, border-box;
+  mask-composite: exclude;
+}
+.rivets {
+  --rv: radial-gradient(circle, var(--rivet-1) 0 1px, var(--rivet-2) 1.6px 2.5px, var(--rivet-3) 3px, transparent 3.5px);
+  background:
+    var(--rv) 4px 4px / 10px 10px no-repeat,
+    var(--rv) calc(100% - 4px) 4px / 10px 10px no-repeat,
+    var(--rv) 4px calc(100% - 4px) / 10px 10px no-repeat,
+    var(--rv) calc(100% - 4px) calc(100% - 4px) / 10px 10px no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orn .spin { animation: none !important; }
+}

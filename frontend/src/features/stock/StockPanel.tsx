@@ -14,6 +14,7 @@ import { brandVar } from '@/services/brands'
 import { count, num } from '@/services/format'
 import type { SearchFilters, SortDir, StockItem, StockOrder } from '@/services/types'
 import './stock.css'
+import { Panel } from '@/components/Panel'
 
 const PAGE = 40
 const DEBOUNCE = 250
@@ -121,7 +122,7 @@ export function StockPanel({ onOpen, preset, onPresetDone }: {
   const empty = !loading && !error && items.length === 0
 
   return (
-    <section className="panel">
+    <Panel>
       <div className="panel__hd">
         {/* Cùng cấu trúc với khung Kết quả: hàng trên là tiêu đề cộng điều
             khiển phụ, hàng dưới đúng năm ô lọc. Ô lọc chữ đứng ở chỗ hai nút
@@ -214,6 +215,6 @@ export function StockPanel({ onOpen, preset, onPresetDone }: {
           </>
         )}
       </div>
-    </section>
+    </Panel>
   )
 }

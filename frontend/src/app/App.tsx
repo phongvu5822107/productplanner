@@ -5,6 +5,7 @@ import { Boundary } from '@/components/Boundary'
 import { ErrorState, Spinner } from '@/components/Bits'
 import { ToastRegion } from '@/components/Toasts'
 import { Backdrop } from '@/components/Backdrop'
+import { DinhNghiaSvg } from '@/components/KhungTrangTri'
 import { Drum, type Face, type FaceId } from '@/cockpit/Drum'
 import { OverviewPanel } from '@/features/overview/OverviewPanel'
 import { IssueSheet, type IssueKind } from '@/features/issues/IssueSheet'
@@ -182,6 +183,7 @@ function Cockpit() {
 export function App() {
   return (
     <AppProvider>
+      <DinhNghiaSvg />
       <Backdrop />
       <Cockpit />
       <ToastRegion />

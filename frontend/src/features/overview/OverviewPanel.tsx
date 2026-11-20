@@ -11,6 +11,7 @@ import { runSummary } from '@/services/runStatus'
 import type { SearchFilters } from '@/services/types'
 import { StatusChart } from './StatusChart'
 import './overview.css'
+import { Panel } from '@/components/Panel'
 
 export function OverviewPanel({ onOpenIssue, onStatus, onOpenTodo }: {
   onOpenIssue: (kind: 'price' | 'dup') => void
@@ -23,10 +24,10 @@ export function OverviewPanel({ onOpenIssue, onStatus, onOpenTodo }: {
 
   if (!overview) {
     return (
-      <section className="panel">
+      <Panel>
         <div className="panel__hd"><h2 className="panel__t">Tổng quan</h2></div>
         <div className="panel__bd"><Spinner /></div>
-      </section>
+      </Panel>
     )
   }
 
@@ -35,7 +36,7 @@ export function OverviewPanel({ onOpenIssue, onStatus, onOpenTodo }: {
   const top = miss.by_brand[0]
 
   return (
-    <section className="panel">
+    <Panel>
       <div className="panel__hd">
         <h2 className="panel__t">Tổng quan</h2>
         <span className="panel__sub">
@@ -128,6 +129,6 @@ export function OverviewPanel({ onOpenIssue, onStatus, onOpenTodo }: {
           </div>
         </div>
       </div>
-    </section>
+    </Panel>
   )
 }
