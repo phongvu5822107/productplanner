@@ -329,7 +329,7 @@ export function DatHangKetQua({ lenh, text, thang, nguoi, active = false, onDang
         )}
 
         <div className="dh__act">
-          {cu && <span className="dh__nho dh__cu">Danh sách đã đổi — bấm Review lại trước khi Xuất.</span>}
+          {cu && <span className="dh__nho dh__cu">Danh sách đã đổi — bấm Đặt hàng lại trước khi Xuất.</span>}
           {sai.length > 0 && <ul className="dh__sai">{sai.map((s) => <li key={s}>{s}</li>)}</ul>}
           <button type="button" className="btn btn--go dh__go" disabled={!duocXuat}
                   onClick={() => void bamXuat()}>{xuat.dang ? 'Đang xuất…' : nhanXuat}</button>

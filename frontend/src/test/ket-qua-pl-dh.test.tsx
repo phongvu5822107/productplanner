@@ -26,7 +26,7 @@ describe('Kết quả P&L', () => {
     expect(srv.last('pl_tinh')).toEqual({ dong: A })
     expect(screen.getByRole('button', { name: 'Xuất Excel' })).toBeEnabled()
     r.rerender(ve(1, [{ ...A[0], sl: '3' }]))   // sửa bảng nhập, chưa bấm Tính
-    expect(screen.getByText('Đã sửa — bấm Tính lại')).toBeInTheDocument()
+    expect(screen.getByText('Đã sửa — bấm P&L để tính lại')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Xuất Excel' })).toBeDisabled()
     expect(lan('pl_tinh')).toBe(1)
   })

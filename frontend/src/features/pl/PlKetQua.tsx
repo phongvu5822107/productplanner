@@ -80,6 +80,16 @@ export function PlKetQua({ lenh, dong, onDang }: Props) {
     if (daTinh) void chay(daTinh)
   }, [dataVersion, daTinh, chay])
 
+  /** Bỏ kết quả và hộp file vừa xuất; bảng nhập giữ nguyên (xoá nó là "Xoá hết"). */
+  const xoaReview = () => {
+    lan.current += 1            // câu trả lời của lần Tính đang bay (nếu có) bị bỏ
+    setKq(null)
+    setDaTinh(null)
+    setLoi(null)
+    setDang(false)
+    setXuat(XUAT_TRONG)
+  }
+
   const cu = daTinh !== null && JSON.stringify(daTinh) !== JSON.stringify(dong)
   const coTinh = kq?.dong.some((x) => x.trang_thai === 'tinh') ?? false
   const duocXuat = kq !== null && daTinh !== null && !cu && !dang && !xuat.dang && coTinh
@@ -109,7 +119,12 @@ export function PlKetQua({ lenh, dong, onDang }: Props) {
 
       {kq && t && (
         <div className={`pl__kq${cu ? ' is-cu' : ''}`}>
-          {cu && <p className="pl__cu">Đã sửa — bấm Tính lại</p>}
+          <div className="pl__row">
+            <span>{`${kq.dong.length} dòng`}</span>
+            {kq.chua_tinh > 0 && <span className="pl__nho">{`${kq.chua_tinh} dòng chưa tính`}</span>}
+            <button type="button" className="btn pl__btn" onClick={xoaReview}>Xoá review</button>
+          </div>
+          {cu && <p className="pl__cu">Đã sửa — bấm P&amp;L để tính lại</p>}
           <div className="pl__wrap">
             <table className="pl__t" aria-label="Kết quả P&L">
               <thead>
@@ -159,7 +174,6 @@ export function PlKetQua({ lenh, dong, onDang }: Props) {
             </table>
           </div>
           <div className="pl__row">
-            {kq.chua_tinh > 0 && <span className="pl__nho">{`${kq.chua_tinh} dòng chưa tính`}</span>}
             <button type="button" className="btn btn--go pl__go" disabled={!duocXuat}
                     onClick={() => void bamXuat()}>{xuat.dang ? 'Đang xuất…' : 'Xuất Excel'}</button>
           </div>

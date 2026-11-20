@@ -212,7 +212,7 @@ describe('Đặt hàng: xuất', () => {
     await review(user)
     await user.type(screen.getByLabelText('Model báo giá dòng 6'), 'X')
     expect(screen.getByRole('button', { name: /^Xuất/ })).toBeDisabled()
-    expect(screen.getByText(/Danh sách đã đổi/)).toBeInTheDocument()
+    expect(screen.getByText(/Danh sách đã đổi — bấm Đặt hàng lại trước khi Xuất/)).toBeInTheDocument()
   })
 
   it('xoá một lần xuất (hỏi lại trước), rồi xoá tất cả — gửi đúng id / tat_ca', async () => {

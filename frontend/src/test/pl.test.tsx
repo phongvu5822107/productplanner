@@ -68,12 +68,30 @@ describe('P&L: Tính', () => {
     const user = await mo()
     const bang = await tinh(user)
     await user.type(screen.getByLabelText('SL báo giá dòng 1'), '0')
-    expect(screen.getByText('Đã sửa — bấm Tính lại')).toBeInTheDocument()
+    expect(screen.getByText('Đã sửa — bấm P&L để tính lại')).toBeInTheDocument()
     expect(bang.closest('.pl__kq')).toHaveClass('is-cu')
     expect(screen.getByRole('button', { name: 'Xuất Excel' })).toBeDisabled()
     await user.click(screen.getByRole('button', { name: 'P&L' }))
-    await waitFor(() => expect(screen.queryByText('Đã sửa — bấm Tính lại')).toBeNull())
+    await waitFor(() => expect(screen.queryByText('Đã sửa — bấm P&L để tính lại')).toBeNull())
     expect(screen.getByRole('button', { name: 'Xuất Excel' })).toBeEnabled()
+  })
+})
+
+describe('P&L: Xoá review', () => {
+  it('bỏ bảng P&L và hộp file vừa xuất, giữ bảng nhập; bấm P&L lại thì tính lại', async () => {
+    const user = await mo()
+    await tinh(user)
+    await user.click(screen.getByRole('button', { name: 'Xuất Excel' }))
+    await screen.findByRole('region', { name: 'Kết quả xuất' })
+    const truoc = srv.names().filter((n) => n === 'pl_tinh').length
+    await user.click(screen.getByRole('button', { name: 'Xoá review' }))
+    expect(screen.queryByRole('table', { name: 'Kết quả P&L' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Kết quả xuất' })).toBeNull()
+    expect(screen.getByLabelText('Model báo giá dòng 1')).toHaveValue('TGB1N-63 2P C63')
+    expect(srv.names().filter((n) => n === 'pl_tinh').length).toBe(truoc)
+    await user.click(screen.getByRole('button', { name: 'P&L' }))
+    await screen.findByRole('table', { name: 'Kết quả P&L' })
+    expect(srv.names().filter((n) => n === 'pl_tinh').length).toBe(truoc + 1)
   })
 })
 
