@@ -15,6 +15,6 @@ test('phim_esc_dong_menu_va_tra_focus',()=>{
  fireEvent.keyDown(screen.getByRole('menu'),{key:'Escape'});expect(screen.queryByRole('menu')).toBeNull();expect(button).toHaveFocus();
 });
 test('khoi_phuc_tu_khoa_bo_loc_khung_va_noi_dung',()=>{
- state.capNhatTrangThai({tuKhoa:'MCCB',loc:{brand:'CHINT'},khung:'bom',bom:'BOM đang dán',pl:'A\t2\t10',datHang:'B\t3',traNhieuMa:'A\nB',bung:true});
- expect(state.docTrangThai()).toMatchObject({tuKhoa:'MCCB',loc:{brand:'CHINT'},khung:'bom',bom:'BOM đang dán',bung:true});
+ state.capNhatTrangThai({tuKhoa:'MCCB',loc:{brand:'CHINT'},khung:'bom',bom:'BOM đang dán',review:'A\t2\t10',reviewNut:'pl',bung:true});
+ expect(state.docTrangThai()).toMatchObject({tuKhoa:'MCCB',loc:{brand:'CHINT'},khung:'bom',bom:'BOM đang dán',review:'A\t2\t10',reviewNut:'pl',bung:true});
 });

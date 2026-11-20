@@ -1,11 +1,11 @@
-/** Khung Đặt hàng: dán → Review → chọn gợi ý → sửa SL / tick → Xuất (server giả). */
+/** Nút Đặt hàng của khung Review: dán → Đặt hàng → chọn gợi ý → sửa SL / tick → Xuất (server giả). */
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { App } from '@/app/App'
 import { AppProvider } from '@/app/store'
 import { ToastRegion } from '@/components/Toasts'
-import { DatHangPanel } from '@/features/dathang/DatHangPanel'
+import { ReviewPanel } from '@/features/review/ReviewPanel'
 import { seedSettings } from '@/services/storage'
 import * as fx from './fixtures'
 import { installServer, type FakeServer } from './server'
@@ -14,9 +14,9 @@ import { setNarrow } from './narrow'
 let srv: FakeServer
 beforeEach(() => { srv = installServer() })
 
-/** Dán 2 cột từ Excel vào ô Model dòng 1. Dòng cuối không có SL. */
+/** Dán 2 cột từ Excel vào ô Model dòng 1 của bảng nhập Review. Dòng cuối không có SL. */
 const DAN = 'TGB1N-63 2P C63\t20\nSZB0-10\t1\nTGR1-18 12-18A\t20\nSZB0-10\t0\nchỉ chữ\r\n'
-/** Chữ khung gửi lên: mỗi dòng của bảng là "model\tsl". */
+/** Chữ gửi lên: mỗi dòng có nội dung của bảng là "model\tsl". */
 const TEXT = 'TGB1N-63 2P C63\t20\nSZB0-10\t1\nTGR1-18 12-18A\t20\nSZB0-10\t0\nchỉ chữ\t'
 const THANG_SAU = (new Date().getMonth() + 1) % 12 + 1
 
@@ -25,11 +25,11 @@ async function mo() {
   const user = userEvent.setup()
   render(
     <AppProvider>
-      <DatHangPanel active />
+      <ReviewPanel active onOpen={() => {}} onExport={() => {}} />
       <ToastRegion />
     </AppProvider>,
   )
-  await screen.findByText(/15\/10 · plan T11 · 35 dòng/)
+  await screen.findByRole('button', { name: 'Đặt hàng' })
   return user
 }
 
@@ -39,32 +39,36 @@ async function dan(user: ReturnType<typeof userEvent.setup>, o: HTMLElement, chu
 }
 
 async function review(user: ReturnType<typeof userEvent.setup>, chu = DAN) {
-  await dan(user, screen.getByLabelText('Model dòng 1'), chu)
-  await user.click(screen.getByRole('button', { name: 'Review' }))
+  await dan(user, screen.getByLabelText('Model báo giá dòng 1'), chu)
+  await user.click(screen.getByRole('button', { name: 'Đặt hàng' }))
   await screen.findByRole('table', { name: 'Kết quả review' })
 }
 
-const giaTri = (cot: 'Model' | 'SL') =>
-  within(screen.getByRole('group', { name: 'Danh sách mã + SL' }))
-    .getAllByLabelText(new RegExp(`^${cot} dòng \\d+$`)).map((o) => (o as HTMLInputElement).value)
+const giaTri = () => within(screen.getByRole('group', { name: 'Danh sách mã' }))
+  .getAllByLabelText(/^Model báo giá dòng \d+$/).map((o) => (o as HTMLInputElement).value)
 
 const dong = (ma: string) => screen.getByRole('row', { name: new RegExp(ma.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })
 
 describe('Đặt hàng: chỉ trên máy tính', () => {
-  it('mặt "Đặt hàng" đứng sau BOM, trước P&L; màn hẹp thì không có', async () => {
+  it('nút Đặt hàng nằm trong khung Review trên máy tính; màn hẹp thì không có', async () => {
+    const user = userEvent.setup()
     render(<App />)
     const nav = await screen.findByRole('navigation', { name: 'Chuyển khung' })
-    const ten = () => within(nav).getAllByRole('button').map((b) => b.textContent?.replace(/\d+$/, ''))
-    expect(ten()).toEqual(['Tổng quan', 'Kết quả', 'Lịch sử', 'Tồn kho', 'Việc', 'BOM', 'Đặt hàng', 'P&L'])
+    expect(within(nav).queryByRole('button', { name: 'Đặt hàng' })).toBeNull()   // không còn là một mặt riêng
+    await user.click(within(nav).getByRole('button', { name: 'Review' }))
+    const khung = screen.getByRole('heading', { name: 'Review' }).closest('.panel') as HTMLElement
+    expect(within(khung).getByRole('button', { name: 'Đặt hàng' })).toBeInTheDocument()
+    expect(within(khung).getByLabelText('Tháng plan')).toBeInTheDocument()
     act(() => setNarrow(true))
-    expect(ten()).not.toContain('Đặt hàng')
+    await waitFor(() => expect(within(khung).queryByRole('button', { name: 'Đặt hàng' })).toBeNull())
+    expect(within(khung).queryByLabelText('Tháng plan')).toBeNull()
   })
 
   it('clone xong thì review lại cùng danh sách, giữ gợi ý đã chọn', async () => {
     const user = userEvent.setup()
     render(<App />)
     const nav = await screen.findByRole('navigation', { name: 'Chuyển khung' })
-    await user.click(within(nav).getByRole('button', { name: 'Đặt hàng' }))
+    await user.click(within(nav).getByRole('button', { name: 'Review' }))
     await review(user)
     await user.selectOptions(screen.getByLabelText('Gợi ý cho TGR1-18 12-18A'), 'TGR1-18 12-18')
     await waitFor(() => expect(srv.names().filter((n) => n === 'dat_hang_review')).toHaveLength(2))
@@ -81,80 +85,17 @@ describe('Đặt hàng: chỉ trên máy tính', () => {
   })
 })
 
-describe('Đặt hàng: nhập mã (bảng Model · SL)', () => {
-  it('mặc định một dòng, hai ô trống; chưa có mã thì không Review được', async () => {
-    await mo()
-    expect(giaTri('Model')).toEqual([''])
-    expect(giaTri('SL')).toEqual([''])
-    expect(screen.getByRole('button', { name: 'Review' })).toBeDisabled()
-  })
-
-  it('dán cột Model → đủ số dòng + một dòng trống; dán cột SL điền đúng các dòng đó', async () => {
-    const user = await mo()
-    await dan(user, screen.getByLabelText('Model dòng 1'), 'A\r\nB\r\nC\r\n')
-    expect(giaTri('Model')).toEqual(['A', 'B', 'C', ''])
-    expect(giaTri('SL')).toEqual(['', '', '', ''])
-    await dan(user, screen.getByLabelText('SL dòng 1'), '20\n1,000\n5')
-    expect(giaTri('Model')).toEqual(['A', 'B', 'C', ''])
-    expect(giaTri('SL')).toEqual(['20', '1,000', '5', ''])
-  })
-
-  it('dán SL trước cũng tạo dòng; dán từ dòng giữa ghi đè từ dòng đó xuống', async () => {
-    const user = await mo()
-    await dan(user, screen.getByLabelText('SL dòng 1'), '7\n8')
-    expect(giaTri('SL')).toEqual(['7', '8', ''])
-    await dan(user, screen.getByLabelText('Model dòng 2'), 'X\nY\nZ')
-    expect(giaTri('Model')).toEqual(['', 'X', 'Y', 'Z', ''])
-    expect(giaTri('SL')).toEqual(['7', '8', '', '', ''])
-  })
-
-  it('dán 2 cột (có tab) vào ô Model điền luôn cột SL', async () => {
-    const user = await mo()
-    await dan(user, screen.getByLabelText('Model dòng 1'), 'A\t20\nB\t5\n')
-    expect(giaTri('Model')).toEqual(['A', 'B', ''])
-    expect(giaTri('SL')).toEqual(['20', '5', ''])
-  })
-
-  it('gõ vào dòng trống cuối thì có thêm một dòng trống; Enter xuống ô cùng cột', async () => {
-    const user = await mo()
-    await user.type(screen.getByLabelText('Model dòng 1'), 'A')
-    expect(giaTri('Model')).toEqual(['A', ''])
-    await user.type(screen.getByLabelText('SL dòng 1'), '3{Enter}')
-    expect(screen.getByLabelText('SL dòng 2')).toHaveFocus()
-    await user.keyboard('{ArrowUp}')
-    expect(screen.getByLabelText('SL dòng 1')).toHaveFocus()
-  })
-
-  it('xoá một dòng; Xoá hết về một dòng trống', async () => {
-    const user = await mo()
-    await dan(user, screen.getByLabelText('Model dòng 1'), 'A\t1\nB\t2\nC\t3')
-    await user.click(screen.getByRole('button', { name: 'Xoá dòng 2' }))
-    expect(giaTri('Model')).toEqual(['A', 'C', ''])
-    await user.click(screen.getByRole('button', { name: 'Xoá hết' }))
-    expect(giaTri('Model')).toEqual([''])
-    expect(giaTri('SL')).toEqual([''])
-  })
-
-  it('SL không phải số dương thì ô SL báo sai', async () => {
-    const user = await mo()
-    await dan(user, screen.getByLabelText('Model dòng 1'), 'A\tabc\nB\t0\nC\t1,478')
-    expect(screen.getByLabelText('SL dòng 1')).toHaveAttribute('aria-invalid', 'true')
-    expect(screen.getByLabelText('SL dòng 2')).toHaveAttribute('aria-invalid', 'true')
-    expect(screen.getByLabelText('SL dòng 3')).not.toHaveAttribute('aria-invalid', 'true')
-  })
-
-  it('Review gửi "model\\tsl" từng dòng, dồn dòng trống ở giữa để số dòng khớp lỗi', async () => {
-    const user = await mo()
-    await dan(user, screen.getByLabelText('Model dòng 1'), 'A\t1\nB\t2\nC\t3')
-    await user.clear(screen.getByLabelText('Model dòng 2'))
-    await user.clear(screen.getByLabelText('SL dòng 2'))
-    await user.click(screen.getByRole('button', { name: 'Review' }))
-    await waitFor(() => expect(srv.last('dat_hang_review')).toMatchObject({ text: 'A\t1\nC\t3' }))
-    expect(giaTri('Model')).toEqual(['A', 'C', ''])
-  })
-})
-
 describe('Đặt hàng: review', () => {
+  it('gửi "model\\tsl" từng dòng, dồn dòng trống ở giữa để số dòng khớp lỗi', async () => {
+    const user = await mo()
+    await dan(user, screen.getByLabelText('Model báo giá dòng 1'), 'A\t1\nB\t2\nC\t3')
+    await user.clear(screen.getByLabelText('Model báo giá dòng 2'))
+    await user.clear(screen.getByLabelText('SL báo giá dòng 2'))
+    await user.click(screen.getByRole('button', { name: 'Đặt hàng' }))
+    await waitFor(() => expect(srv.last('dat_hang_review')).toMatchObject({ text: 'A\t1\nC\t3' }))
+    expect(giaTri()).toEqual(['A', 'C', ''])
+  })
+
   it('dán → Review: gửi chữ + tháng plan, bảng có đèn, đếm, lỗi nhập, đặt lần trước', async () => {
     const user = await mo()
     expect(screen.getByLabelText('Người đề nghị')).toHaveValue('Phong')
@@ -269,7 +210,7 @@ describe('Đặt hàng: xuất', () => {
   it('đổi danh sách sau Review thì phải Review lại mới Xuất được', async () => {
     const user = await mo()
     await review(user)
-    await user.type(screen.getByLabelText('Model dòng 6'), 'X')
+    await user.type(screen.getByLabelText('Model báo giá dòng 6'), 'X')
     expect(screen.getByRole('button', { name: /^Xuất/ })).toBeDisabled()
     expect(screen.getByText(/Danh sách đã đổi/)).toBeInTheDocument()
   })
@@ -277,8 +218,9 @@ describe('Đặt hàng: xuất', () => {
   it('xoá một lần xuất (hỏi lại trước), rồi xoá tất cả — gửi đúng id / tat_ca', async () => {
     srv.dh.lichSu = [fx.dhLan({ id: 8, ngay_phieu: '2026-10-20', so_dong: 12 }), fx.dhLan()]
     const user = await mo()
+    await review(user)                    // Lịch sử xuất nạp ở lần bấm Đặt hàng đầu
     const ls = screen.getByRole('region', { name: 'Lịch sử đặt hàng' })
-    const lan8 = within(ls).getByText(/20\/10 · plan T11 · 12 dòng/).closest('li')!
+    const lan8 = (await within(ls).findByText(/20\/10 · plan T11 · 12 dòng/)).closest('li')!
     await user.click(within(lan8).getByRole('button', { name: 'Xoá' }))
     expect(within(lan8).getByText(/Xoá lần này\? File Excel vẫn giữ/)).toBeInTheDocument()
     expect(srv.names()).not.toContain('dat_hang_xoa_lan')
@@ -297,8 +239,8 @@ describe('Đặt hàng: xuất', () => {
     await user.click(screen.getByRole('button', { name: 'Xoá review' }))
     expect(screen.queryByRole('table', { name: 'Kết quả review' })).toBeNull()
     expect(screen.queryByRole('button', { name: /^Xuất/ })).toBeNull()
-    expect(giaTri('Model')[0]).toBe('TGB1N-63 2P C63')
-    await user.click(screen.getByRole('button', { name: 'Review' }))
+    expect(giaTri()[0]).toBe('TGB1N-63 2P C63')
+    await user.click(screen.getByRole('button', { name: 'Đặt hàng' }))
     await screen.findByRole('table', { name: 'Kết quả review' })
     expect(srv.last('dat_hang_review')).toMatchObject({ chon: {} })
   })
@@ -314,10 +256,13 @@ describe('Đặt hàng: xuất', () => {
     expect(within(screen.getByRole('region', { name: 'Lịch sử đặt hàng' })).getAllByRole('listitem')).toHaveLength(2)
   })
 
-  it('lịch sử: mở file của lần cũ', async () => {
+  it('lịch sử: chưa bấm Đặt hàng thì chưa nạp; bấm rồi mở được file của lần cũ', async () => {
     const user = await mo()
+    expect(screen.queryByRole('region', { name: 'Lịch sử đặt hàng' })).toBeNull()
+    expect(srv.names()).not.toContain('dat_hang_lich_su')
+    await review(user)
     const ls = screen.getByRole('region', { name: 'Lịch sử đặt hàng' })
-    expect(within(ls).getByText(/15\/10 · plan T11 · 35 dòng/)).toBeInTheDocument()
+    expect(await within(ls).findByText(/15\/10 · plan T11 · 35 dòng/)).toBeInTheDocument()
     await user.click(within(ls).getByRole('button', { name: 'Trình ký' }))
     await waitFor(() => expect(srv.last('dat_hang_mo')).toEqual({ file: 'DNMH_TrinhKy_261015.xlsx', kieu: 'file' }))
   })

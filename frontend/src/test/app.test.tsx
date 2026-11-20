@@ -87,13 +87,13 @@ describe('Xoay trống', () => {
     expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
   })
 
-  it('không xoay ra ngoài dãy tám mặt (máy tính có thêm BOM, Đặt hàng, P&L)', async () => {
+  it('không xoay ra ngoài dãy bảy mặt (máy tính có thêm BOM; Review đứng cuối)', async () => {
     const user = await boot()
     document.body.focus()
     await user.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}')
     expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
     await user.keyboard('{ArrowRight}'.repeat(9))
-    expect(nav(/^P&L$/)).toHaveAttribute('aria-current', 'true')
+    expect(nav(/^Review$/)).toHaveAttribute('aria-current', 'true')
   })
 
   it('năm mặt thì luật mờ bật: đứng ở Tổng quan, Tồn kho (cách 3) và Việc (cách 4) mờ hẳn', async () => {
@@ -518,126 +518,6 @@ describe('Lịch sử: bốn loại sự kiện', () => {
   })
 })
 
-describe('Tra nhiều mã', () => {
-  const box = () => screen.getByLabelText('Danh sách mã cần tra')
-
-  async function toMulti(user: ReturnType<typeof userEvent.setup>) {
-    await user.click(screen.getByRole('button', { name: /Tra nhiều mã cùng lúc/ }))
-    return box()
-  }
-
-  it('nút chuyển chế độ đổi ô tìm kiếm thành vùng dán', async () => {
-    const user = await boot()
-    expect(screen.getByLabelText('Tra cứu')).toBeInTheDocument()
-    await toMulti(user)
-    expect(screen.queryByLabelText('Tra cứu')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Về tra cứu một mã/ }))
-      .toHaveAttribute('aria-pressed', 'true')
-  })
-
-  it('vào chế độ nhiều mã thì xoay sang khung Nhiều mã', async () => {
-    const user = await boot()
-    await toMulti(user)
-    expect(nav(/^Nhiều mã/)).toHaveAttribute('aria-current', 'true')
-  })
-
-  it('đếm số mã đã dán trước khi tra', async () => {
-    const user = await boot()
-    await user.type(await toMulti(user), 'MV520G1-4T0.75B{Enter}TGM1NE-160L/3300 160A')
-    expect(screen.getByRole('button', { name: /^Tra 2$/ })).toBeInTheDocument()
-  })
-
-  it('mã không tìm thấy giữ ĐÚNG vị trí đã dán', async () => {
-    const user = await boot()
-    await user.type(await toMulti(user),
-      'KHONG-TON-TAI{Enter}MV520G1-4T0.75B{Enter}TGM1NE-160L/3300 160A')
-    await user.click(screen.getByRole('button', { name: /^Tra 3$/ }))
-
-    const p = panel(/Tra nhiều mã/)
-    await within(p).findByText('MV520G1-4T0.75B')
-    // Dán mã sai ở ĐẦU thì nó ở dòng đầu. Panel này là bản xem trước của file
-    // sắp xuất, nên thứ tự phải khớp với file — dòng thứ n là mã thứ n.
-    const rows = p.querySelectorAll('.lrow')
-    expect(rows[0]).toHaveTextContent('KHONG-TON-TAI')
-    expect(rows[0]).toHaveTextContent(/không tìm thấy/)
-    expect(rows[0]).toHaveClass('is-missing')
-    expect(rows[1]).toHaveTextContent('MV520G1-4T0.75B')
-  })
-
-  it('dòng tóm tắt ở đầu panel vẫn nói ngay có bao nhiêu mã hỏng', async () => {
-    const user = await boot()
-    await user.type(await toMulti(user), 'KHONG-TON-TAI{Enter}MV520G1-4T0.75B')
-    await user.click(screen.getByRole('button', { name: /^Tra 2$/ }))
-
-    const p = panel(/Tra nhiều mã/)
-    expect(await within(p).findByRole('button', { name: /1 mã không tìm thấy/ }))
-      .toBeInTheDocument()
-  })
-
-  it('dòng không tìm thấy không mở được card', async () => {
-    const user = await boot()
-    await user.type(await toMulti(user), 'KHONG-TON-TAI')
-    await user.click(screen.getByRole('button', { name: /^Tra 1$/ }))
-
-    const p = panel(/Tra nhiều mã/)
-    const dong = await within(p).findByText('KHONG-TON-TAI')
-    // Không có SKU nào để mở — nút phải disabled, không phải mở một card rỗng.
-    expect(dong.closest('.lrow')).toBeDisabled()
-  })
-
-  it('gửi đúng danh sách đã tách lên server', async () => {
-    const user = await boot()
-    await user.type(await toMulti(user), 'AAA{Enter}BBB, CCC;DDD')
-    await user.click(screen.getByRole('button', { name: /^Tra 4$/ }))
-    await waitFor(() =>
-      expect(srv.last('lookup_many')?.models).toEqual(['AAA', 'BBB', 'CCC', 'DDD']))
-  })
-
-  it('Ctrl+Enter chạy tra, Enter thường chỉ xuống dòng', async () => {
-    const user = await boot()
-    const b = await toMulti(user)
-    await user.type(b, 'MV520G1-4T0.75B{Enter}')
-    expect(srv.names()).not.toContain('lookup_many')
-    await user.type(b, '{Control>}{Enter}{/Control}')
-    await waitFor(() => expect(srv.names()).toContain('lookup_many'))
-  })
-
-  it('báo mã bị lặp trong chính danh sách đã dán', async () => {
-    const user = await boot()
-    await user.type(await toMulti(user), 'MV520G1-4T0.75B{Enter}mv520g1-4t0.75b')
-    await user.click(screen.getByRole('button', { name: /^Tra 2$/ }))
-    expect(await within(panel(/Tra nhiều mã/)).findByText(/bị lặp trong danh sách/))
-      .toBeInTheDocument()
-  })
-
-  it('bấm một dòng kết quả mở card', async () => {
-    const user = await boot()
-    await user.type(await toMulti(user), 'MV520G1-4T0.75B')
-    await user.click(screen.getByRole('button', { name: /^Tra 1$/ }))
-    await user.click(await within(panel(/Tra nhiều mã/)).findByText('MV520G1-4T0.75B'))
-    expect(await screen.findByRole('dialog')).toBeInTheDocument()
-  })
-
-  it('hàng lọc biến mất vì không còn ý nghĩa với danh sách mã cố định', async () => {
-    const user = await boot()
-    expect(fl(/Kết quả/, 'Lọc theo hãng')).toBeInTheDocument()
-    await toMulti(user)
-    // Khung Nhiều mã thay chỗ khung Kết quả, và nó không mang hàng lọc.
-    expect(within(panel(/Tra nhiều mã/)).queryByLabelText('Lọc theo hãng')).toBeNull()
-  })
-
-  it('quay về chế độ một mã thì dọn sạch kết quả cũ', async () => {
-    const user = await boot()
-    await user.type(await toMulti(user), 'MV520G1-4T0.75B')
-    await user.click(screen.getByRole('button', { name: /^Tra 1$/ }))
-    await within(panel(/Tra nhiều mã/)).findByText('MV520G1-4T0.75B')
-
-    await user.click(screen.getByRole('button', { name: /Về tra cứu một mã/ }))
-    expect(screen.getByLabelText('Tra cứu')).toHaveValue('')
-    expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
-  })
-})
-
 describe('Xoá kết quả', () => {
   it('nút Xoá chỉ hiện khi đang có gì để xoá', async () => {
     const user = await boot()
@@ -664,18 +544,6 @@ describe('Xoá kết quả', () => {
     await user.type(screen.getByLabelText('Tra cứu'), 'MV')
     await waitFor(() => expect(nav(/^Kết quả/)).toHaveAttribute('aria-current', 'true'))
     await user.click(within(panel(/Kết quả/)).getByRole('button', { name: /^Xoá$/ }))
-    expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
-  })
-
-  it('khung Nhiều mã cũng xoá được', async () => {
-    const user = await boot()
-    await user.click(screen.getByRole('button', { name: /Tra nhiều mã cùng lúc/ }))
-    await user.type(screen.getByLabelText('Danh sách mã cần tra'), 'MV520G1-4T0.75B')
-    await user.click(screen.getByRole('button', { name: /^Tra 1$/ }))
-    await within(panel(/Tra nhiều mã/)).findByText('MV520G1-4T0.75B')
-
-    await user.click(within(panel(/Tra nhiều mã/)).getByRole('button', { name: /^Xoá$/ }))
-    expect(screen.getByLabelText('Danh sách mã cần tra')).toHaveValue('')
     expect(nav(/^Tổng quan$/)).toHaveAttribute('aria-current', 'true')
   })
 
@@ -916,19 +784,6 @@ describe('Tick chọn', () => {
       expect(within(panel(/Kết quả/)).queryByText(/Đã chọn/)).not.toBeInTheDocument())
   })
 
-  it('dòng không tìm thấy không có ô tick', async () => {
-    const user = await boot()
-    await user.click(screen.getByRole('button', { name: /Tra nhiều mã cùng lúc/ }))
-    await user.type(screen.getByLabelText('Danh sách mã cần tra'),
-                    'KHONG-TON-TAI{Enter}MV520G1-4T0.75B')
-    await user.click(screen.getByRole('button', { name: /^Tra 2$/ }))
-
-    const p = panel(/Tra nhiều mã/)
-    await within(p).findByText('MV520G1-4T0.75B')
-    // Không có sku_id để gửi lên endpoint xuất, nên không tick được.
-    const o = within(p).getAllByRole('checkbox')
-    expect(o).toHaveLength(2)   // "Chọn tất cả" + đúng một dòng tìm thấy
-  })
 })
 
 describe('Xuất file', () => {
@@ -1163,28 +1018,6 @@ describe('Xuất file', () => {
       .toHaveAttribute('aria-pressed', 'true')
     expect(within(hop).getByRole('button', { name: /^Tổng$/ }))
       .toHaveAttribute('aria-pressed', 'true')
-  })
-
-  it('chế độ nhiều mã: Model vẫn khoá-bật, mã không tìm thấy luôn có chỗ ghi', async () => {
-    const user = await boot()
-    await user.click(screen.getByRole('button', { name: /Tra nhiều mã cùng lúc/ }))
-    await user.type(screen.getByLabelText('Danh sách mã cần tra'), 'MV520G1-4T0.75B')
-    await user.click(screen.getByRole('button', { name: /^Tra 1$/ }))
-    await within(panel(/Tra nhiều mã/)).findByText('MV520G1-4T0.75B')
-
-    await user.click(within(panel(/Tra nhiều mã/)).getByRole('button', { name: /^Xuất/ }))
-    const hop = await screen.findByRole('dialog', { name: 'Xuất file' })
-    await user.click(within(hop).getByRole('button', { name: /Tồn kho/ }))
-
-    // Chỉ bật Tồn kho, nhưng Model vẫn bật và vẫn khoá: không còn đường nào
-    // xuất ra một file không có chỗ ghi mã đã dán.
-    const o = within(hop).getByRole('button', { name: /^Model/ })
-    expect(o).toHaveAttribute('aria-pressed', 'true')
-    expect(o).toBeDisabled()
-    await user.click(within(hop).getByRole('button', { name: /^Xuất 4 cột/ }))
-    await waitFor(() =>
-      expect(srv.last('export')?.cols)
-        .toEqual(['model', 'stock_mb', 'stock_mn', 'stock_total']))
   })
 
   it('Esc đóng hộp thoại', async () => {
@@ -1827,18 +1660,6 @@ describe('Điện thoại: không Xuất, không tick; Back đóng card', () => 
     expect(within(p).queryAllByRole('checkbox')).toHaveLength(0)
     // Nút Xoá vẫn còn.
     expect(within(p).getByRole('button', { name: /^Xoá$/ })).toBeInTheDocument()
-  })
-
-  it('Tra nhiều mã: không có nút Xuất, không có ô tick', async () => {
-    setNarrow(true)
-    const user = await boot()
-    await user.click(screen.getByRole('button', { name: /Tra nhiều mã cùng lúc/ }))
-    await user.type(screen.getByLabelText('Danh sách mã cần tra'), 'MV520G1-4T0.75B')
-    await user.click(screen.getByRole('button', { name: /^Tra 1$/ }))
-    const p = panel(/Tra nhiều mã/)
-    await within(p).findByText('MV520G1-4T0.75B')
-    expect(within(p).queryByRole('button', { name: /^Xuất/ })).toBeNull()
-    expect(within(p).queryAllByRole('checkbox')).toHaveLength(0)
   })
 
   it('nút Back đóng card chi tiết', async () => {

@@ -1,13 +1,13 @@
-/** Khung P&L: dán Model · SL · Giá → Tính → bảng + tổng → sửa → Tính lại → Xuất (server giả). */
+/** Nút P&L của khung Review: dán Model · SL · Giá → P&L → bảng + tổng → sửa → bấm lại → Xuất (server giả). */
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { App } from '@/app/App'
 import { AppProvider } from '@/app/store'
 import { ToastRegion } from '@/components/Toasts'
-import { PlPanel } from '@/features/pl/PlPanel'
+import { ReviewPanel } from '@/features/review/ReviewPanel'
 import { installServer, type FakeServer } from './server'
-import { mucChonKhung, nutChonKhung, setNarrow } from './narrow'
+import { setNarrow } from './narrow'
 
 let srv: FakeServer
 beforeEach(() => { srv = installServer() })
@@ -24,7 +24,7 @@ async function mo() {
   const user = userEvent.setup()
   render(
     <AppProvider>
-      <PlPanel active />
+      <ReviewPanel active onOpen={() => {}} onExport={() => {}} />
       <ToastRegion />
     </AppProvider>,
   )
@@ -34,7 +34,7 @@ async function mo() {
 async function tinh(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByLabelText('Model báo giá dòng 1'))
   await user.paste(DAN)
-  await user.click(screen.getByRole('button', { name: 'Tính' }))
+  await user.click(screen.getByRole('button', { name: 'P&L' }))
   return screen.findByRole('table', { name: 'Kết quả P&L' })
 }
 
@@ -58,7 +58,7 @@ describe('P&L: Tính', () => {
     const user = await mo()
     await user.click(screen.getByLabelText('Model báo giá dòng 1'))
     await user.paste('A\t1\t2\n\t\t\nB\t3\t4')
-    await user.click(screen.getByRole('button', { name: 'Tính' }))
+    await user.click(screen.getByRole('button', { name: 'P&L' }))
     await waitFor(() => expect(srv.last('pl_tinh')).toEqual({
       dong: [{ ma: 'A', sl: '1', gia: '2' }, { ma: 'B', sl: '3', gia: '4' }] }))
     expect((screen.getByLabelText('Model báo giá dòng 2') as HTMLInputElement).value).toBe('B')
@@ -71,7 +71,7 @@ describe('P&L: Tính', () => {
     expect(screen.getByText('Đã sửa — bấm Tính lại')).toBeInTheDocument()
     expect(bang.closest('.pl__kq')).toHaveClass('is-cu')
     expect(screen.getByRole('button', { name: 'Xuất Excel' })).toBeDisabled()
-    await user.click(screen.getByRole('button', { name: 'Tính' }))
+    await user.click(screen.getByRole('button', { name: 'P&L' }))
     await waitFor(() => expect(screen.queryByText('Đã sửa — bấm Tính lại')).toBeNull())
     expect(screen.getByRole('button', { name: 'Xuất Excel' })).toBeEnabled()
   })
@@ -95,7 +95,7 @@ describe('P&L: Xuất', () => {
     const user = await mo()
     await user.click(screen.getByLabelText('Model báo giá dòng 1'))
     await user.paste('XYZ-123\t2\t10000\n')
-    await user.click(screen.getByRole('button', { name: 'Tính' }))
+    await user.click(screen.getByRole('button', { name: 'P&L' }))
     await screen.findByRole('table', { name: 'Kết quả P&L' })
     expect(screen.getByRole('button', { name: 'Xuất Excel' })).toBeDisabled()
   })
@@ -114,20 +114,16 @@ describe('P&L: Xuất', () => {
 })
 
 describe('P&L: chỉ trên máy tính', () => {
-  it('mặt "P&L" đứng sau Đặt hàng; màn hẹp thì không có; mở app không gọi pl_*', async () => {
+  it('nút P&L nằm trong khung Review trên máy tính; màn hẹp thì không có; mở app không gọi pl_*', async () => {
     const user = userEvent.setup()
     render(<App />)
     const nav = await screen.findByRole('navigation', { name: 'Chuyển khung' })
-    const ten = () => within(nav).getAllByRole('button').map((b) => b.textContent?.replace(/\d+$/, ''))
-    expect(ten()).toEqual(['Tổng quan', 'Kết quả', 'Lịch sử', 'Tồn kho', 'Việc', 'BOM', 'Đặt hàng', 'P&L'])
-    await user.click(within(nav).getByRole('button', { name: 'P&L' }))
-    expect(within(nav).getByRole('button', { name: 'P&L' })).toHaveAttribute('aria-current', 'true')
+    expect(within(nav).queryByRole('button', { name: 'P&L' })).toBeNull()   // không còn là một mặt riêng
+    await user.click(within(nav).getByRole('button', { name: 'Review' }))
+    const khung = screen.getByRole('heading', { name: 'Review' }).closest('.panel') as HTMLElement
+    expect(within(khung).getByRole('button', { name: 'P&L' })).toBeInTheDocument()
     expect(srv.names().filter((n) => n.startsWith('pl_'))).toEqual([])
     act(() => setNarrow(true))
-    // Màn hẹp: dãy tab thành một nút chọn khung; danh sách mở ra mới thấy các khung.
-    expect(nutChonKhung().textContent).toMatch(/^Tổng quan/)
-    await user.click(nutChonKhung())
-    expect(mucChonKhung().map((b) => b.textContent?.replace(/\d+$/, ''))).not.toContain('P&L')
-    expect(mucChonKhung()[0]).toHaveAttribute('aria-current', 'true')
+    await waitFor(() => expect(within(khung).queryByRole('button', { name: 'P&L' })).toBeNull())
   })
 })

@@ -63,7 +63,30 @@
 /* Có dòng SL không đọc được: dòng đó không được cộng — tô đỏ để người nhập sửa. */
 .rv__sl.is-loi { color: var(--err); background: var(--err-s); }
 
+/* Khung Review: bảng nhập, hàng tuỳ chọn (chỉ Đặt hàng dùng), ba nút; kết quả ở dưới. */
+.rvp__bd { display: flex; flex-direction: column; gap: 10px; }
+/* Không co con nào: .panel__bd cao cố định và tự cuộn dọc (như khung Đặt hàng cũ). */
+.rvp__bd > * { flex: none; }
+.rvp__vao { display: flex; flex-direction: column; gap: 8px; }
+.rvp__opt { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rvp__sel { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--tx-2); }
+.rvp__sel select, .rvp__nguoi {
+  height: 29px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--raise); color: var(--tx); font: inherit; font-size: 12px;
+}
+.rvp__nguoi { width: 180px; }
+.rvp__nguoi:focus { outline: none; border-color: var(--sakura); }
+.rvp__nut { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rvp__go { min-width: 84px; }
+
 @media (max-width: 700px) {
+  /* Bảng nhập trên điện thoại: thu cột số để cột Model còn chỗ (360px → ~110px), ô cao
+     và chữ 16px (dưới 16px iPhone tự phóng to trang khi gõ). */
+  .rvp .bn { --bn-stt: 22px; --bn-sl: 56px; --bn-gia: 92px; --bn-x: 34px; }
+  .rvp .bn__o { height: 40px; font-size: 16px; padding: 0 6px; }
+  .rvp .bn__x { width: 32px; height: 32px; }
+  .rvp__go { flex: 1; height: 44px; }
+
   .rv__t { font-size: 11px; }
   .rv__t td, .rv__t th { padding: 6px 4px; }
   .rv__s { max-width: 140px; }

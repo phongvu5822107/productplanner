@@ -43,14 +43,14 @@ describe('BOM: chỉ trên máy tính', () => {
     render(<App />)
     const nav = await screen.findByRole('navigation', { name: 'Chuyển khung' })
     const ten = () => within(nav).getAllByRole('button').map((b) => b.textContent?.replace(/\d+$/, ''))
-    expect(ten()).toEqual(['Tổng quan', 'Kết quả', 'Lịch sử', 'Tồn kho', 'Việc', 'BOM', 'Đặt hàng', 'P&L'])
+    expect(ten()).toEqual(['Tổng quan', 'Kết quả', 'Lịch sử', 'Tồn kho', 'Việc', 'BOM', 'Review'])
     await user.click(within(nav).getByRole('button', { name: 'BOM' }))
     expect(within(nav).getByRole('button', { name: 'BOM' })).toHaveAttribute('aria-current', 'true')
     act(() => setNarrow(true))
     // Màn hẹp: dãy tab thành một nút chọn khung; danh sách mở ra mới thấy các khung.
     expect(nutChonKhung().textContent).toMatch(/^Tổng quan/)
     await user.click(nutChonKhung())
-    expect(mucChonKhung().map((b) => b.textContent?.replace(/\d+$/, ''))).toEqual(['Tổng quan', 'Kết quả', 'Lịch sử', 'Tồn kho', 'Việc'])
+    expect(mucChonKhung().map((b) => b.textContent?.replace(/\d+$/, ''))).toEqual(['Tổng quan', 'Kết quả', 'Lịch sử', 'Tồn kho', 'Việc', 'Review'])
     expect(mucChonKhung()[0]).toHaveAttribute('aria-current', 'true')
   })
 

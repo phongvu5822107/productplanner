@@ -94,7 +94,9 @@ export interface BangNhapProps {
 export function BangNhap({ cots, rows, onChange, nhanBang, ghep, huongDan, onXoaHet }: BangNhapProps) {
   const hop = useRef<HTMLDivElement>(null)
   const n = rows.filter((d) => !trong(d)).length
-  const luoi = { gridTemplateColumns: `34px ${cots.map((c) => (c.so ? '120px' : 'minmax(0, 1fr)')).join(' ')} 30px` }
+  // Độ rộng cột lấy từ biến CSS (--bn-stt, --bn-<key>, --bn-x), mặc định như cũ: khung nào cần
+  // (điện thoại) thì thu cột số lại trong CSS của mình.
+  const luoi = { gridTemplateColumns: `var(--bn-stt, 34px) ${cots.map((c) => (c.so ? `var(--bn-${c.key}, 120px)` : 'minmax(0, 1fr)')).join(' ')} var(--bn-x, 30px)` }
 
   const sua = (i: number, key: string, v: string) =>
     onChange(chuaDongCuoiBang(rows.map((d, j) => (j === i ? { ...d, [key]: v } : d)), cots))

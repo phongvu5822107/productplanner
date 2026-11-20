@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { App } from '@/app/App'
 import { useNarrow } from '@/services/useNarrow'
 import { useBackClose } from '@/services/useBackClose'
-import { setNarrow } from './narrow'
+import { chonKhung, setNarrow } from './narrow'
 import { installServer } from './server'
 
 function Hep() {
@@ -169,7 +169,7 @@ describe('Điện thoại: nút chọn khung', () => {
     expect(nut).toHaveAttribute('aria-expanded', 'false')
     await user.click(nut)
     expect(nut).toHaveAttribute('aria-expanded', 'true')
-    expect(muc().map(nhan)).toEqual(['Tổng quan', 'Kết quả', 'Lịch sử', 'Tồn kho', 'Việc'])
+    expect(muc().map(nhan)).toEqual(['Tổng quan', 'Kết quả', 'Lịch sử', 'Tồn kho', 'Việc', 'Review'])
     expect(muc()[0]).toHaveAttribute('aria-current', 'true')
     await user.click(muc()[4])
     expect(muc()).toHaveLength(0)
@@ -227,5 +227,50 @@ describe('Điện thoại: nút chọn khung', () => {
     expect(nut).toMatch(/(^|[;\s])(flex:\s*1\b|width:\s*100%)/)
     expect(cao(nut)).toBeGreaterThanOrEqual(44)
     expect(cao(luat('\\.chon__muc'))).toBeGreaterThanOrEqual(44)
+  })
+})
+
+describe('Điện thoại: bảng nhập của khung Review', () => {
+  const REVIEW_CSS = readFileSync(join(process.cwd(), 'src', 'features', 'review', 'review.css'), 'utf-8')
+
+  async function moReview() {
+    installServer()
+    act(() => setNarrow(true))
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByRole('navigation', { name: 'Chuyển khung' })
+    await chonKhung(user, /^Review/)
+    return user
+  }
+
+  it('bang_nhap_review_dung_duoc_tren_dien_thoai', async () => {
+    const user = await moReview()
+    await user.click(screen.getByLabelText('Model báo giá dòng 1'))
+    await user.paste('MV520G1-4T0.75B\t2\n')
+    await user.click(screen.getByRole('button', { name: 'Review' }))
+    const bang = await screen.findByRole('table', { name: 'Kết quả Review' })
+    expect(within(bang).getByText('MV520G1-4T0.75B')).toBeInTheDocument()
+  })
+
+  it('cot_model_con_du_cho_o_360px', async () => {
+    // jsdom không dàn trang: lấy lưới cột của bảng nhập (style inline) rồi thay các biến
+    // --bn-* bằng giá trị trong khối hẹp của review.css; phần còn lại là cột Model.
+    await moReview()
+    const luoi = (document.querySelector('.rvp .bn__dong') as HTMLElement).style.gridTemplateColumns
+    const hep = REVIEW_CSS.slice(REVIEW_CSS.indexOf('@media (max-width: 700px) {'))
+    const bien = (ten: string) => {
+      const m = new RegExp(`${ten}:\\s*([\\d.]+)px`).exec(hep)
+      return m ? +m[1] : null
+    }
+    let codinh = 0
+    for (const cot of luoi.split(/\s+(?![^(]*\))/)) {
+      const v = /^var\((--[\w-]+),\s*([\d.]+)px\)$/.exec(cot)
+      const px = /^([\d.]+)px$/.exec(cot)
+      if (v) codinh += bien(v[1]) ?? +v[2]
+      else if (px) codinh += +px[1]
+      else expect(cot).toBe('minmax(0, 1fr)')
+    }
+    // 360px trừ lề trống (2 × 8), lề panel (2 × 12), viền panel và bảng (2 × 2).
+    expect(360 - 16 - 24 - 4 - codinh).toBeGreaterThanOrEqual(100)
   })
 })

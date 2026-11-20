@@ -9,8 +9,6 @@ import { Drum, type Face, type FaceId } from '@/cockpit/Drum'
 import { OverviewPanel } from '@/features/overview/OverviewPanel'
 import { IssueSheet, type IssueKind } from '@/features/issues/IssueSheet'
 import { ResultsPanel } from '@/features/search/ResultsPanel'
-import { LookupPanel } from '@/features/search/LookupPanel'
-import { useLookup } from '@/features/search/useLookup'
 import { ProductCard } from '@/features/search/ProductCard'
 import { ExportDialog } from '@/features/search/ExportDialog'
 import { useExport } from '@/features/search/useExport'
@@ -18,8 +16,7 @@ import { HistoryPanel } from '@/features/history/HistoryPanel'
 import { StockPanel, type StockPreset } from '@/features/stock/StockPanel'
 import { TodoPanel, type TodoPreset } from '@/features/todo/TodoPanel'
 import { BomPanel } from '@/features/bom/BomPanel'
-import { DatHangPanel } from '@/features/dathang/DatHangPanel'
-import { PlPanel } from '@/features/pl/PlPanel'
+import { ReviewPanel } from '@/features/review/ReviewPanel'
 import { useNarrow } from '@/services/useNarrow'
 import type { SearchFilters, TaskSku } from '@/services/types'
 import { useSearch } from '@/features/search/useSearch'
@@ -30,12 +27,10 @@ import {api} from '@/services/api'
 function Cockpit() {
   const { meta, overview, booting, bootError, retryBoot, dataVersion } = useApp()
   const s = useSearch(dataVersion)
-  const lk = useLookup()
   // Khoá reset gói mọi thứ làm đổi TẬP kết quả. Đổi bất kỳ thứ nào trong đó
   // là tick cũ trỏ tới những dòng không còn trên màn hình nữa.
   const tickSearch = useTick(
     `${s.debQuery}|${JSON.stringify(s.filters)}|${s.order}|${s.direction}`)
-  const tickLookup = useTick(lk.text)
   const xp = useExport()
 
   // Đã tick thì xuất đúng những dòng đó; chưa tick thì gửi TRUY VẤN để backend
@@ -47,12 +42,6 @@ function Cockpit() {
       : { query: s.debQuery, filters: s.filters, order: s.order, direction: s.direction })
   }, [xp, tickSearch, s.debQuery, s.filters, s.order, s.direction])
 
-  const exportLookup = useCallback(() => {
-    xp.ask(tickLookup.count > 0
-      ? { sku_ids: [...tickLookup.picked] }
-      : { models: lk.codes })
-  }, [xp, tickLookup, lk.codes])
-  const [multi, setMulti] = useState(()=>!!docTrangThai()?.traNhieuMa)
   const [at, setAt] = useState<FaceId>(()=>docTrangThai()?.khung??'overview')
   const [openSku, setOpenSku] = useState<number | null>(null)
   const [issue, setIssue] = useState<IssueKind | null>(null)
@@ -64,12 +53,12 @@ function Cockpit() {
 
   const spin = useCallback((id: FaceId) => setAt(id), [])
 
-  // Khung BOM, Đặt hàng và P&L chỉ có trên máy tính (gọi Claude bằng gói của chủ
-  // máy, ghi file vào outputs/ của máy). Đang ở một trong ba mà cửa sổ hẹp lại
-  // thì về mặt đầu.
+  // Khung BOM chỉ có trên máy tính (gọi Claude bằng gói của chủ máy). Đang ở BOM mà
+  // cửa sổ hẹp lại thì về mặt đầu. Khung Review có cả trên điện thoại (P&L, Đặt hàng
+  // bên trong nó tự ẩn).
   const narrow = useNarrow()
   useEffect(() => {
-    if (narrow && (at === 'bom' || at === 'dathang' || at === 'pl')) setAt('overview')
+    if (narrow && at === 'bom') setAt('overview')
   }, [narrow, at])
 
   // Bấm một dòng biểu đồ Trạng thái: xoay sang Tồn kho và giao cho nó bộ
@@ -101,45 +90,24 @@ function Cockpit() {
   // Trống tự xoay theo việc đang làm: bắt đầu tìm thì sang Kết quả, xoá hết
   // thì về Tổng quan. Người dùng không phải coi việc xoay là một bước riêng.
   useEffect(() => {
-    if (multi) return
     if (s.active && !wasActive.current) setAt('results')
     if (!s.active && wasActive.current) setAt('overview')
     wasActive.current = s.active
-  }, [s.active, multi])
-
-  // Đổi chế độ thì xoay về khung tương ứng và dọn kết quả của chế độ kia, để
-  // không còn số đếm cũ nằm lại trên thanh điều hướng.
-  const toggleMulti = useCallback((on: boolean) => {
-    setMulti(on)
-    setAt(on ? 'results' : 'overview')
-    if (on) s.setQuery('')
-    else lk.clear()
-  }, [s, lk])
-
-  const runLookup = useCallback(() => { setAt('results'); void lk.run() }, [lk])
+  }, [s.active])
 
   // Nút Xoá trong panel kết quả. Xoá xong thì về Tổng quan, vì khung Kết quả
   // rỗng không còn gì để nhìn.
   const clearResults = useCallback(() => {
-    if (multi) lk.clear()
-    else s.reset()
+    s.reset()
     setAt('overview')
-  }, [multi, lk, s])
+  }, [s])
 
   const need = overview?.todo?.need ?? 0
   const faces: Face[] = [
     { id: 'overview', label: 'Tổng quan',
       node: <OverviewPanel onOpenIssue={setIssue} onStatus={openStatus} onOpenTodo={openTodo} /> },
-    { id: 'results',
-      label: multi ? 'Nhiều mã' : 'Kết quả',
-      count: multi ? (lk.result?.items.length ?? lk.codes.length) : s.total,
-      node: multi ? (
-        <LookupPanel
-          codes={lk.codes} result={lk.result} loading={lk.loading}
-          error={lk.error} onRun={runLookup} onOpen={setOpenSku}
-          onClear={clearResults} onExport={exportLookup} tick={tickLookup}
-        />
-      ) : (
+    { id: 'results', label: 'Kết quả', count: s.total,
+      node: (
         <ResultsPanel
           query={s.debQuery} active={s.active} items={s.items} total={s.total}
           loading={s.loading} more={s.more} error={s.error}
@@ -161,9 +129,10 @@ function Cockpit() {
                        preset={todoPreset} onPresetDone={todoDone} active={at === 'todo'} /> },
     ...(narrow ? [] : [
       { id: 'bom', label: 'BOM', node: <BomPanel active={at === 'bom'} /> },
-      { id: 'dathang', label: 'Đặt hàng', node: <DatHangPanel active={at === 'dathang'} /> },
-      { id: 'pl', label: 'P&L', node: <PlPanel active={at === 'pl'} /> },
     ]),
+    // Tra nhiều mã + P&L + Đặt hàng chung một bảng nhập; có cả trên điện thoại.
+    { id: 'review', label: 'Review',
+      node: <ReviewPanel active={at === 'review'} onOpen={setOpenSku} onExport={xp.ask} /> },
   ]
 
   // AppShell luôn render, kể cả khi boot hỏng. Một lỗi nạp dữ liệu không được
@@ -171,12 +140,7 @@ function Cockpit() {
   // dùng cần để thoát khỏi tình trạng lỗi.
   return (
     <>
-      <AppShell
-        multi={multi} onMulti={toggleMulti}
-        codes={lk.text} onCodes={lk.setText}
-        codeCount={lk.codes.length} onRunLookup={runLookup}
-        query={s.query} onQuery={s.setQuery}
-      >
+      <AppShell query={s.query} onQuery={s.setQuery}>
         {booting && <Spinner label="Đang khởi động" />}
         {!booting && bootError && (
           <ErrorState

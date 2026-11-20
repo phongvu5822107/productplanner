@@ -1,14 +1,22 @@
 /** Gắn mã sản phẩm vào việc: gợi ý từ danh mục, hoặc dán nhiều mã một lúc.
  *
- *  Dán nhiều mã tách giống ô Tra nhiều mã (xuống dòng, phẩy, chấm phẩy, tab)
- *  và đi qua cùng `lookup_many` — mã nào không thấy được báo lại chứ không
- *  nuốt im lặng.
+ *  Dán nhiều mã tách theo xuống dòng, phẩy, chấm phẩy, tab và đi qua `lookup_many`
+ *  — mã nào không thấy được báo lại chứ không nuốt im lặng.
  */
 import { useEffect, useRef, useState } from 'react'
 import { X } from '@phosphor-icons/react'
 import { api, ApiError } from '@/services/api'
-import { splitCodes } from '@/features/search/useLookup'
 import type { Product, TaskSku } from '@/services/types'
+
+/** Tách chuỗi dán vào thành danh sách mã: xuống dòng, phẩy, chấm phẩy, tab — dán từ Excel
+ *  ra tab, từ email hay ra phẩy, gõ tay ra xuống dòng. Không tách theo khoảng trắng: mã
+ *  thật có khoảng trắng bên trong ("TGM1NE-160L/3300 160A"). */
+function splitCodes(raw: string): string[] {
+  return raw
+    .split(/[\r\n,;\t]+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+}
 
 const DEBOUNCE = 250
 
