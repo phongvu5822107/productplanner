@@ -31,6 +31,7 @@ import { useNarrow } from '@/services/useNarrow'
 import { SizeDial } from './SizeDial'
 import { ChonKhung } from './ChonKhung'
 import { LopChuyenDong } from './LopChuyenDong'
+import { LAN_DAU, MUC_LAN, MUC_LAN_MAC_DINH, buocLan, type MucLan, type TrangThaiLan } from './lanChuot'
 import { DESIGNS, trongLuongIcon, type DesignId } from '@/design/designs'
 import { IconNut, type IconDef } from '@/design/icons'
 import './drum.css'
@@ -68,9 +69,17 @@ interface Props {
   /** Thiết kế đang dùng — nét icon và lớp chuyển động mặt trước. Nhận qua prop (không
    *  qua context) để Drum vẫn dựng được một mình, ngoài AppProvider. */
   design?: DesignId
+  /** Mức tốc độ lăn chuột đổi mặt (Cài đặt) */
+  wheelSpeed?: MucLan
+  /** Có thì Cài đặt hiện mục Thiết kế; trả false nếu không tải được */
+  onDesign?: (id: DesignId) => Promise<boolean>
+  /** Có thì Cài đặt hiện thanh tốc độ lăn (máy tính) */
+  onWheelSpeed?: (m: MucLan, o?: { flush?: boolean }) => void
 }
 
-export function Drum({ faces, at, onSpin, design = 'coban' }: Props) {
+export function Drum({
+  faces, at, onSpin, design = 'coban', wheelSpeed = MUC_LAN_MAC_DINH, onDesign, onWheelSpeed,
+}: Props) {
   const tk = DESIGNS[design]
   const rig = useRef<HTMLDivElement>(null)
 
@@ -78,6 +87,12 @@ export function Drum({ faces, at, onSpin, design = 'coban' }: Props) {
   // panel bò theo chuột chậm nửa giây. Tắt riêng khoảng thời gian đó; chuyển
   // động lúc xoay trống giữ nguyên.
   const [sizing, setSizing] = useState(false)
+
+  // Xoay bằng lăn chuột dùng thời gian xoay của mức đang chọn (nhanh hơn .6s); bấm nút,
+  // bấm mặt bên, phím ←/→ trả về .6s. Cộng dồn và mốc nghỉ của lăn nằm trong ref: chúng
+  // không vẽ gì, và listener được gắn lại mỗi lần render.
+  const [quick, setQuick] = useState(false)
+  const lan = useRef<TrangThaiLan>(LAN_DAU)
 
   // Bung mặt trước ra full-bleed. Đây là một CHẾ ĐỘ, không phải trạng thái của
   // riêng một mặt: đổi khung thì trống vẫn xoay như thường rồi mặt mới bung
@@ -110,12 +125,38 @@ export function Drum({ faces, at, onSpin, design = 'coban' }: Props) {
       const el = e.target as HTMLElement | null
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' ||
                  el.tagName === 'SELECT' || el.isContentEditable)) return
-      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(cur - 1) }
-      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(cur + 1) }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); setQuick(false); goTo(cur - 1) }
+      if (e.key === 'ArrowRight') { e.preventDefault(); setQuick(false); goTo(cur + 1) }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [cur, goTo])
+
+  // Lăn chuột đổi mặt (spec "Lăn chuột đổi tab"). Nghe trên window vì thanh chọn, hai mặt
+  // bên, khoảng nền và thanh trên cùng đều nhận lăn. Bỏ qua — để trình duyệt cuộn như
+  // thường — khi: màn hẹp; có lớp nổi aria-modal (card SKU, tấm lọc, tấm cảnh báo, hộp
+  // xuất…: mọi lớp nổi của app đều mang aria-modal="true"); con trỏ trong Cài đặt; con trỏ
+  // trong mặt trước (danh sách của panel đang mở phải cuộn được). Tới mặt đầu/cuối thì
+  // đứng, không vòng lại.
+  useEffect(() => {
+    if (narrow) return
+    function onWheel(e: WheelEvent) {
+      if (document.querySelector('[aria-modal="true"]')) return
+      const el = e.target instanceof Element ? e.target : null
+      if (el?.closest('.dial')) return
+      if (el && rig.current?.querySelector('.face.is-front')?.contains(el)) return
+      e.preventDefault()
+      const r = buocLan(lan.current, e, wheelSpeed, performance.now())
+      lan.current = r.s
+      if (r.buoc === 0) return
+      const j = cur + r.buoc
+      if (j < 0 || j >= faces.length) return
+      setQuick(true)
+      goTo(j)
+    }
+    window.addEventListener('wheel', onWheel, { passive: false })
+    return () => window.removeEventListener('wheel', onWheel)
+  }, [narrow, cur, faces.length, goTo, wheelSpeed])
 
   // Bấm vào một mặt bên thì xoay nó ra trước. Bỏ qua khi cú bấm rơi vào một
   // phần tử tương tác bên trong: người dùng bấm một dòng trong danh sách là
@@ -123,6 +164,7 @@ export function Drum({ faces, at, onSpin, design = 'coban' }: Props) {
   const onFaceClick = useCallback((i: number, e: React.MouseEvent) => {
     if (i === cur) return
     if ((e.target as HTMLElement).closest('button, a, input, select, [role="button"]')) return
+    setQuick(false)
     goTo(i)
   }, [cur, goTo])
 
@@ -131,6 +173,7 @@ export function Drum({ faces, at, onSpin, design = 'coban' }: Props) {
   // Màn hẹp thì đã phẳng sẵn, không có gì để bung/thu: bấm khung đang mở
   // không làm gì.
   const onNav = useCallback((i: number) => {
+    setQuick(false)
     if (i !== cur) { goTo(i); return }
     if (!narrow) setBlown((v) => !v)
   }, [cur, goTo, narrow])
@@ -142,7 +185,11 @@ export function Drum({ faces, at, onSpin, design = 'coban' }: Props) {
         ref={rig}
         style={{ ['--spin' as string]: `calc(${cur} * var(--ANG))` }}
       >
-        <div className={`drum__rig ${sizing ? 'is-sizing' : ''} ${flat ? 'is-blown' : ''}`}>
+        <div
+          className={`drum__rig ${sizing ? 'is-sizing' : ''} ${flat ? 'is-blown' : ''}`}
+          data-quick={quick ? '1' : '0'}
+          style={{ ['--wheel-t' as string]: `${MUC_LAN[wheelSpeed].xoay}s` }}
+        >
           {faces.map((f, i) => {
             const dist = Math.abs(i - cur)
             return (
@@ -198,7 +245,8 @@ export function Drum({ faces, at, onSpin, design = 'coban' }: Props) {
             </button>
           ))}
         </nav>
-        <SizeDial onSizing={setSizing} flat={narrow} />
+        <SizeDial onSizing={setSizing} flat={narrow} design={design} wheelSpeed={wheelSpeed}
+                  onDesign={onDesign} onWheelSpeed={onWheelSpeed} />
       </div>
     </div>
   )

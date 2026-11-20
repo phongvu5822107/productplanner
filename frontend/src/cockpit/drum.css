@@ -28,6 +28,11 @@
    lúc pointerdown và gỡ lúc pointerup. Xoay trống vẫn giữ nguyên .6s. */
 .drum__rig.is-sizing .face { transition: none; }
 
+/* Xoay bằng lăn chuột: thời gian xoay theo mức tốc độ trong Cài đặt (Drum ghi --wheel-t).
+   Chỉ đổi thời lượng; tắt transition (đang kéo thanh, giảm chuyển động) vẫn thắng vì
+   transition-property: none. */
+.drum__rig[data-quick="1"] .face { transition-duration: var(--wheel-t, .6s), .28s; }
+
 /* Xem chú thích đầu Drum.tsx. R = P là điều kiện để mặt trước vẽ ở tỉ lệ 1:1. */
 /* Cả năm mặt cùng một kích thước. Trước đây mặt giữa rộng hơn hai mặt bên,
    nên panel phải bù trừ left để nằm đúng tâm; giờ không còn gì để bù. */

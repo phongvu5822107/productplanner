@@ -1,4 +1,7 @@
-/** Chỉnh hình học trống xoay ngay trên giao diện.
+/** Cài đặt giao diện: thiết kế, tốc độ lăn chuột, hình học trống xoay, độ trong và làm mờ.
+ *
+ *  Thiết kế và tốc độ lăn là state của AppProvider (Drum chuyển xuống qua prop); phần
+ *  còn lại vẫn do component này giữ như trước.
  *
  *  Bốn thanh trượt ghi thẳng vào biến CSS trên thẻ <html>. Inline style thắng
  *  mọi khai báo trong stylesheet, kể cả trong media query — nên người đã tự
@@ -11,6 +14,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Sliders, X } from '@phosphor-icons/react'
 import { flushSettings, load, save } from '@/services/storage'
+import { DESIGNS, NHOM_CAI_DAT, THIET_KE_MAC_DINH, type DesignId } from '@/design/designs'
+import { MUC_LAN, MUC_LAN_MAC_DINH, laMucLan, type MucLan } from './lanChuot'
 import {
   angRange, defaults, fit, hRange, pRange, wRange, type Geo,
 } from './geometry'
@@ -70,13 +75,21 @@ function clearCss(): void {
   for (const n of ['--W', '--H', '--P', '--ANG']) el.removeProperty(n)
 }
 
-/** `flat`: màn hẹp, trống đã phẳng — bốn thanh hình học 3D vô nghĩa nên ẩn,
- *  chỉ giữ Trong suốt, Làm mờ, Nền. Hình học đã lưu vẫn được áp (vô hại khi
- *  phẳng) và nút Mặc định KHÔNG xoá nó: đó là cấu hình của máy tính, setting
- *  lưu phía server dùng chung mọi thiết bị. */
-export function SizeDial({ onSizing, flat = false }: {
+/** `flat`: màn hẹp, trống đã phẳng — bốn thanh hình học 3D và thanh tốc độ lăn vô nghĩa
+ *  nên ẩn, chỉ giữ Thiết kế, Trong suốt, Làm mờ. Hình học và tốc độ lăn đã lưu vẫn còn
+ *  và nút Mặc định KHÔNG đụng tới chúng: đó là cấu hình của máy tính, setting lưu phía
+ *  server dùng chung mọi thiết bị.
+ *
+ *  `onDesign`/`onWheelSpeed` vắng (Drum dựng một mình) thì mục tương ứng không hiện. */
+export function SizeDial({
+  onSizing, flat = false, design = THIET_KE_MAC_DINH, wheelSpeed = MUC_LAN_MAC_DINH, onDesign, onWheelSpeed,
+}: {
   onSizing: (on: boolean) => void
   flat?: boolean
+  design?: DesignId
+  wheelSpeed?: MucLan
+  onDesign?: (id: DesignId) => Promise<boolean>
+  onWheelSpeed?: (m: MucLan, o?: { flush?: boolean }) => void
 }) {
   const [open, setOpen] = useState(false)
   const [geo, setGeo] = useState<Partial<Geo> | null>(() => load<Partial<Geo> | null>(KEY, null))
@@ -144,12 +157,19 @@ export function SizeDial({ onSizing, flat = false }: {
   const commitOp = useCallback((next: number) => { setOp(next); save(OP_KEY, next) }, [])
   const commitBlur = useCallback((next: number) => { setBlur(next); save(BLUR_KEY, next) }, [])
 
+  const coLan = !!onWheelSpeed && !flat
+  const tkMacDinh = !onDesign || design === THIET_KE_MAC_DINH
+  const lanMacDinh = !coLan || wheelSpeed === MUC_LAN_MAC_DINH
+
   const reset = useCallback(() => {
     setOp(null); setBlur(null)
     save(OP_KEY, null); save(BLUR_KEY, null)
     if (!flat) { setGeo(null); save(KEY, null); clearCss() }
+    // Chỉ gọi khi đang khác mặc định: đổi thiết kế là tải một file CSS.
+    if (!tkMacDinh) void onDesign?.(THIET_KE_MAC_DINH)
+    if (!lanMacDinh) onWheelSpeed?.(MUC_LAN_MAC_DINH, { flush: true })
     flushSettings()
-  }, [flat])
+  }, [flat, tkMacDinh, lanMacDinh, onDesign, onWheelSpeed])
 
   // Đổi W thì kéo P và ANG về vùng hợp lệ của W mới — `fit` lo việc đó, nên
   // chỉ cần gửi W mới vào là đủ.
@@ -166,8 +186,11 @@ export function SizeDial({ onSizing, flat = false }: {
   const def = defaults(live.W)
   // Chỉ chạm mỗi thanh Trong suốt cũng là đã rời mặc định — nếu không, nút
   // Mặc định nằm im và không có cách nào lấy lại nền đục.
-  const isDefault = (flat || !geo) && op === null && blur === null
-  const ten = flat ? 'Nền và độ trong' : 'Hình học khung'
+  const isDefault = (flat || !geo) && op === null && blur === null && tkMacDinh && lanMacDinh
+  const ten = 'Cài đặt'
+  const goiY = isDefault ? 'Đang dùng mặc định'
+    : flat ? 'Mặc định: Kính hoa, đục, không mờ'
+    : `Mặc định: Kính hoa, lăn mức ${MUC_LAN_MAC_DINH}, ${def.P}px · ${def.ANG}°`
 
   return (
     <div className="dial" ref={box}>
@@ -180,6 +203,35 @@ export function SizeDial({ onSizing, flat = false }: {
               <X size={11} weight="bold" />
             </button>
           </div>
+
+          {onDesign && (
+            <div className="dial__tk" role="group" aria-labelledby="dial-tk">
+              <p className="dial__muc" id="dial-tk">Thiết kế</p>
+              {NHOM_CAI_DAT.map(({ nhom, ids }) => (
+                <div className="dial__grp" key={nhom || 'le'}>
+                  <span className="dial__nhom">{nhom}</span>
+                  <div className="dial__seg">
+                    {ids.map((id) => (
+                      <button type="button" key={id} aria-pressed={design === id}
+                              onClick={() => { if (id !== design) void onDesign(id) }}>
+                        <span className={`swt swt--${id}`} aria-hidden="true" />
+                        {DESIGNS[id].ten}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {coLan && (
+            <Row id="lan" label="Lăn chuột đổi tab" unit="" wide
+                 min={1} max={5} step={1} value={wheelSpeed}
+                 onChange={(v) => { if (laMucLan(v)) onWheelSpeed?.(v) }}
+                 hien={(v) => MUC_LAN[v as MucLan]?.ten ?? ''}
+                 onSizing={() => {}} onRelease={flushSettings} />
+          )}
+          {(onDesign || coLan) && <div className="dial__sep" />}
 
           {!flat && <>
           <Row id="w" label="Rộng" unit="px"
@@ -209,9 +261,7 @@ export function SizeDial({ onSizing, flat = false }: {
                onChange={commitBlur} onSizing={onSizing} onRelease={flushSettings} />
 
           <div className="dial__ft">
-            <span className="dial__hint">
-              {isDefault ? 'Đang dùng mặc định' : flat ? 'Mặc định: đục, không mờ' : `Mặc định: ${def.P}px · ${def.ANG}°`}
-            </span>
+            <span className="dial__hint">{goiY}</span>
             <button type="button" className="dial__reset" onClick={reset} disabled={isDefault}>
               Mặc định
             </button>
@@ -223,8 +273,8 @@ export function SizeDial({ onSizing, flat = false }: {
         type="button" className={`dial__btn ${open ? 'is-on' : ''}`}
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label={flat ? 'Chỉnh nền và độ trong' : 'Chỉnh hình học khung'}
-        title={flat ? 'Chỉnh nền và độ trong' : 'Chỉnh hình học khung'}
+        aria-label="Cài đặt"
+        title="Cài đặt"
       >
         <Sliders size={15} />
       </button>
@@ -243,9 +293,13 @@ interface RowProps {
   onChange: (v: number) => void
   onSizing: (on: boolean) => void
   onRelease: () => void
+  /** Chữ hiện bên phải thay cho số + đơn vị (thanh tốc độ lăn hiện tên mức) */
+  hien?: (v: number) => string
+  /** Cột nhãn rộng hơn cho nhãn dài */
+  wide?: boolean
 }
 
-function Row({ id, label, unit, min, max, step, value, onChange, onSizing, onRelease }: RowProps) {
+function Row({ id, label, unit, min, max, step, value, onChange, onSizing, onRelease, hien, wide }: RowProps) {
   // Giá trị hiển thị phải kẹp trong [min, max] hiện hành: khi người dùng đổi
   // một thanh khác, khoảng của thanh này co lại và giá trị cũ có thể rơi ra
   // ngoài. Không kẹp thì thumb dính vào mép mà số lại hiện giá trị khác.
@@ -254,7 +308,7 @@ function Row({ id, label, unit, min, max, step, value, onChange, onSizing, onRel
   const stuck = max - min < step
 
   return (
-    <label className="dial__row" htmlFor={`dial-${id}`}>
+    <label className={`dial__row ${wide ? 'dial__row--rong' : ''}`} htmlFor={`dial-${id}`}>
       <span className="dial__lb">{label}</span>
       <input
         id={`dial-${id}`} type="range"
@@ -266,7 +320,7 @@ function Row({ id, label, unit, min, max, step, value, onChange, onSizing, onRel
         onBlur={onRelease}
         onChange={(e) => onChange(Number(e.target.value))}
       />
-      <span className="dial__px" aria-live="polite">{shown} {unit}</span>
+      <span className="dial__px" aria-live="polite">{hien ? hien(v) : `${shown} ${unit}`}</span>
     </label>
   )
 }

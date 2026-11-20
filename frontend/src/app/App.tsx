@@ -27,7 +27,8 @@ import {docTrangThai,capNhatTrangThai,khoiPhucCuon} from '@/services/trangThai'
 import {api} from '@/services/api'
 
 function Cockpit() {
-  const { meta, overview, booting, bootError, retryBoot, dataVersion, design } = useApp()
+  const { meta, overview, booting, bootError, retryBoot, dataVersion, design, setDesign,
+          wheelSpeed, setWheelSpeed } = useApp()
   const s = useSearch(dataVersion)
   // Khoá reset gói mọi thứ làm đổi TẬP kết quả. Đổi bất kỳ thứ nào trong đó
   // là tick cũ trỏ tới những dòng không còn trên màn hình nữa.
@@ -152,7 +153,8 @@ function Cockpit() {
         )}
         {!booting && !bootError && (
           <Boundary fallback={(msg, reset) => <ErrorState message={msg} onRetry={reset} />}>
-            <Drum faces={faces} at={at} onSpin={spin} design={design} />
+            <Drum faces={faces} at={at} onSpin={spin} design={design} wheelSpeed={wheelSpeed}
+                  onDesign={setDesign} onWheelSpeed={setWheelSpeed} />
           </Boundary>
         )}
       </AppShell>

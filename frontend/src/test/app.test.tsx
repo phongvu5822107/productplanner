@@ -637,7 +637,7 @@ describe('Thanh trong suốt', () => {
   const op = () => document.documentElement.style.getPropertyValue('--panel-op')
 
   async function openDial(user: ReturnType<typeof userEvent.setup>) {
-    await user.click(screen.getByRole('button', { name: /Chỉnh hình học khung/ }))
+    await user.click(screen.getByRole('button', { name: 'Cài đặt' }))
     return screen.getByLabelText(/^Trong suốt/) as HTMLInputElement
   }
 
@@ -717,14 +717,14 @@ describe('Nền vườn hoa', () => {
 
   it('không còn công tắc Động / Tĩnh trong bảng chỉnh', async () => {
     const user = await boot()
-    await user.click(screen.getByRole('button', { name: /Chỉnh hình học khung/ }))
+    await user.click(screen.getByRole('button', { name: 'Cài đặt' }))
     expect(screen.queryByRole('button', { name: /Đổi nền sang/ })).toBeNull()
     expect(screen.getByLabelText(/^Làm mờ/)).toBeInTheDocument()
   })
 
   it('thanh Làm mờ ghi --bg-blur, mặc định không ghi gì', async () => {
     const user = await boot()
-    await user.click(screen.getByRole('button', { name: /Chỉnh hình học khung/ }))
+    await user.click(screen.getByRole('button', { name: 'Cài đặt' }))
     const el = document.documentElement.style
     expect(el.getPropertyValue('--bg-blur')).toBe('')
 
@@ -735,7 +735,7 @@ describe('Nền vườn hoa', () => {
 
   it('nút Mặc định trả cả độ mờ về', async () => {
     const user = await boot()
-    await user.click(screen.getByRole('button', { name: /Chỉnh hình học khung/ }))
+    await user.click(screen.getByRole('button', { name: 'Cài đặt' }))
     fireEvent.change(screen.getByLabelText(/^Làm mờ/), { target: { value: '20' } })
     await user.click(screen.getByRole('button', { name: /^Mặc định$/ }))
     expect(document.documentElement.style.getPropertyValue('--bg-blur')).toBe('')
@@ -1060,7 +1060,7 @@ describe('Lưu setting phía server', () => {
 
   it('đang kéo thì gom, 250ms sau gửi một lần', async () => {
     const user = await boot()
-    await user.click(screen.getByRole('button', { name: /Chỉnh hình học khung/ }))
+    await user.click(screen.getByRole('button', { name: 'Cài đặt' }))
     const slider = screen.getByLabelText(/^Trong suốt/)
     fireEvent.change(slider, { target: { value: '70' } })
     fireEvent.change(slider, { target: { value: '60' } })
@@ -1072,7 +1072,7 @@ describe('Lưu setting phía server', () => {
 
   it('thả chuột là gửi ngay, kèm khoá đang chờ', async () => {
     const user = await boot()
-    await user.click(screen.getByRole('button', { name: /Chỉnh hình học khung/ }))
+    await user.click(screen.getByRole('button', { name: 'Cài đặt' }))
     fireEvent.change(screen.getByLabelText(/^Làm mờ/), { target: { value: '8' } })
     const slider = screen.getByLabelText(/^Trong suốt/)
     fireEvent.change(slider, { target: { value: '65' } })
@@ -1082,7 +1082,7 @@ describe('Lưu setting phía server', () => {
 
   it('nút Mặc định gửi null cho ba khoá', async () => {
     const user = await boot()
-    await user.click(screen.getByRole('button', { name: /Chỉnh hình học khung/ }))
+    await user.click(screen.getByRole('button', { name: 'Cài đặt' }))
     fireEvent.change(screen.getByLabelText(/^Trong suốt/), { target: { value: '65' } })
     fireEvent.pointerUp(screen.getByLabelText(/^Trong suốt/))
     await user.click(screen.getByRole('button', { name: /^Mặc định$/ }))
@@ -1558,9 +1558,9 @@ describe('Điện thoại: chế độ phẳng (≤ 700px)', () => {
   it('không có chỉnh hình học 3D — chỉ còn Trong suốt, Làm mờ', async () => {
     setNarrow(true)
     const user = await boot()
-    expect(screen.queryByRole('button', { name: 'Chỉnh hình học khung' })).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Chỉnh nền và độ trong' }))
-    const pop = screen.getByRole('group', { name: 'Nền và độ trong' })
+    expect(screen.getAllByRole('button', { name: 'Cài đặt' })).toHaveLength(1)
+    await user.click(screen.getByRole('button', { name: 'Cài đặt' }))
+    const pop = screen.getByRole('group', { name: 'Cài đặt' })
     for (const t of ['Rộng', 'Cao', 'Khoảng cách', 'Góc']) {
       expect(within(pop).queryByText(t)).toBeNull()
     }
@@ -1573,7 +1573,7 @@ describe('Điện thoại: chế độ phẳng (≤ 700px)', () => {
     seedSettings({ 'ui.drum': { W: 700, H: 500, P: 1600, ANG: 30 }, 'ui.panelOp': 40 })
     setNarrow(true)
     const user = await boot()
-    await user.click(screen.getByRole('button', { name: 'Chỉnh nền và độ trong' }))
+    await user.click(screen.getByRole('button', { name: 'Cài đặt' }))
     await user.click(screen.getByRole('button', { name: 'Mặc định' }))
     expect(load('drum', null)).toEqual({ W: 700, H: 500, P: 1600, ANG: 30 })
     expect(load('panelOp', null)).toBeNull()
@@ -1593,9 +1593,11 @@ describe('Điện thoại: chế độ phẳng (≤ 700px)', () => {
     await user.click(nav(/^Tổng quan$/))
     expect(blown()).toBe(true)
     act(() => setNarrow(true))
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Chỉnh nền và độ trong' })).toBeInTheDocument())
+    // Màn hẹp: thanh chỉ còn một nút chọn khung; máy tính: bảy nút.
+    const soNut = () => within(screen.getByRole('navigation', { name: 'Chuyển khung' })).getAllByRole('button').length
+    await waitFor(() => expect(soNut()).toBe(1))
     act(() => setNarrow(false))
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Chỉnh hình học khung' })).toBeInTheDocument())
+    await waitFor(() => expect(soNut()).toBe(7))
     expect(blown()).toBe(true)
   })
 })

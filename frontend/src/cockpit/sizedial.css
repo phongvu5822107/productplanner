@@ -1,4 +1,4 @@
-/* Nút chỉnh hình học, nằm ở hàng đáy trang cạnh thanh điều hướng.
+/* Nút Cài đặt, nằm ở hàng đáy trang cạnh thanh điều hướng.
  *
  *  Trước đây nó nổi trong `.drum__stage`, tức là đè lên cảnh 3D — ở kích
  *  thước panel lớn thì panel bên phải trườn ra dưới nó. Đáy trang cũng là nơi
@@ -32,7 +32,7 @@
   right: 0;
   bottom: calc(100% + 8px);
   z-index: 40;
-  width: 292px;
+  width: 304px;
   padding: 11px 13px 10px;
   background: linear-gradient(168deg, var(--panel-a), var(--panel-b));
   border: 1px solid var(--line-2);
@@ -70,6 +70,44 @@
 }
 
 .dial__lb { font-size: 11.5px; color: var(--tx-2); }
+/* Nhãn dài ("Lăn chuột đổi tab") và chữ bên phải là tên mức ("Rất nhanh"). */
+.dial__row--rong { grid-template-columns: 112px 1fr 64px; }
+
+/* Mục Thiết kế: nhóm (Sakura, Steampunk, rồi Cơ bản đứng riêng), mỗi lựa chọn là một nút
+   có ô màu xem trước. Màu ô lấy token --sw-<id>-* (có bản tối trong tokens.css). */
+.dial__tk { display: grid; gap: 7px; margin-bottom: 9px; }
+.dial__muc {
+  margin: 0; font-size: 10px; font-weight: 500; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--tx-3);
+}
+.dial__grp { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 8px; }
+.dial__nhom { font-size: 10.5px; color: var(--tx-3); }
+.dial__seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.dial__seg button {
+  display: flex; flex-direction: column; align-items: stretch; gap: 5px;
+  padding: 6px 6px 7px;
+  border: 1px solid var(--line-2); border-radius: 10px;
+  background: var(--raise-2); color: var(--tx-2);
+  font: inherit; font-size: 11px; text-align: center;
+  cursor: pointer;
+  transition: border-color .16s var(--ease), color .16s var(--ease), background .16s var(--ease);
+}
+.dial__seg button:hover { border-color: var(--sakura); }
+.dial__seg button[aria-pressed="true"] {
+  border-color: var(--sakura); color: var(--sakura); background: var(--sakura-dim); font-weight: 600;
+}
+.swt {
+  display: block; height: 22px; border-radius: 6px;
+  border: 1px solid var(--swl);
+  background: linear-gradient(160deg, var(--swa), var(--swb));
+}
+.swt--kinh     { --swa: var(--sw-kinh-a);     --swb: var(--sw-kinh-b);     --swl: var(--sw-kinh-line); }
+.swt--hoanghon { --swa: var(--sw-hoanghon-a); --swb: var(--sw-hoanghon-b); --swl: var(--sw-hoanghon-line); }
+.swt--dongthau { --swa: var(--sw-dongthau-a); --swb: var(--sw-dongthau-b); --swl: var(--sw-dongthau-line); }
+.swt--anhtrang { --swa: var(--sw-anhtrang-a); --swb: var(--sw-anhtrang-b); --swl: var(--sw-anhtrang-line); }
+.swt--coban    { --swa: var(--sw-coban-a);    --swb: var(--sw-coban-b);    --swl: var(--sw-coban-line); }
+/* Steampunk: viền ô dày như khung kim loại. */
+.swt--dongthau, .swt--anhtrang { border-width: 2px; }
 
 /* Ngăn bốn thanh hình học với thanh Trong suốt. Bốn thanh trên co giãn khoảng
    kéo của nhau; thanh dưới thì không đụng gì tới ba bất đẳng thức. */
@@ -106,6 +144,7 @@
 }
 
 .dial__hint {
+  min-width: 0;
   font-size: 10.5px;
   color: var(--tx-3);
   font-variant-numeric: tabular-nums;
