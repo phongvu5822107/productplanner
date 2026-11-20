@@ -5,12 +5,16 @@
  *  lần gõ vào ô tìm kiếm render lại cả app, kể cả canvas 3D.
  */
 import {
-  createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
+  createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState,
   type ReactNode,
 } from 'react'
 import { api, ApiError } from '@/services/api'
 import { hasInitialSettings, load, onSettingsSaveError, save, seedSettings } from '@/services/storage'
 import type { Facets, Meta, Overview, Status, Theme, TodoSummary } from '@/services/types'
+import { DESIGNS, docThietKe, type DesignId } from '@/design/designs'
+import { kichHoatThietKe, taiThietKe, thietKeKhoiDong } from '@/design/loader'
+import { ThietKeCtx } from '@/design/context'
+import { docMucLan, type MucLan } from '@/cockpit/lanChuot'
 
 export interface Toast {
   id: number
@@ -24,6 +28,13 @@ export interface Toast {
 interface Ctx {
   theme: Theme
   setTheme: (t: Theme) => void
+  /** Thiết kế đang dùng (đã tải xong file CSS của nó). */
+  design: DesignId
+  /** Tải file thiết kế rồi mới đổi; `false` khi tải lỗi hoặc đã có lần chọn mới hơn. */
+  setDesign: (id: DesignId) => Promise<boolean>
+  /** Mức tốc độ lăn chuột đổi khung, 1–5. */
+  wheelSpeed: MucLan
+  setWheelSpeed: (m: MucLan, o?: { flush?: boolean }) => void
 
   meta: Meta | null
   status: Status | null
@@ -60,6 +71,8 @@ export function useApp(): Ctx {
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => load<Theme>('theme', 'light'))
+  const [design, setDesignState] = useState<DesignId>(() => thietKeKhoiDong())
+  const [wheelSpeed, setWheelSpeedState] = useState<MucLan>(() => docMucLan())
 
   const [meta, setMeta] = useState<Meta | null>(null)
   const [status, setStatus] = useState<Status | null>(null)
@@ -86,6 +99,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     save('theme', t, { flush: true })
   }, [])
 
+  // -- thiết kế: data-design lên <html> TRƯỚC khi vẽ, cùng lượt với hoạ tiết ------
+  useLayoutEffect(() => { kichHoatThietKe(design) }, [design])
+
+  const setWheelSpeed = useCallback((m: MucLan, o?: { flush?: boolean }) => {
+    setWheelSpeedState(m)
+    save('wheelSpeed', m, o)
+  }, [])
+
   const pushToast = useCallback((t: Omit<Toast, 'id'>) => {
     const id = ++toastId.current
     setToasts((list) => [...list, { ...t, id }])
@@ -108,6 +129,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setToasts((list) => list.filter((x) => x.id !== id))
   }, [])
 
+  // Chỉ lần chọn mới nhất được đổi thiết kế: bấm hai cái liền nhau mà cái đầu tải
+  // xong sau thì nó không được đè lên lựa chọn sau.
+  const luotChon = useRef(0)
+  const setDesign = useCallback(async (id: DesignId) => {
+    const luot = ++luotChon.current
+    const ok = await taiThietKe(id)
+    if (luot !== luotChon.current) return false
+    if (!ok) {
+      pushToast({ text: `Không tải được thiết kế ${DESIGNS[id].ten}`, tone: 'err' })
+      return false
+    }
+    setDesignState(id)
+    save('design', id, { flush: true })
+    return true
+  }, [pushToast])
+
   useEffect(() => {
     onSettingsSaveError((detail) =>
       pushToast({ text: 'Không lưu được setting', tone: 'warn', detail }))
@@ -128,6 +165,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
           const { values } = await api.uiSettings()
           seedSettings(values)
           setThemeState(load<Theme>('theme', 'light'))
+          setWheelSpeedState(docMucLan())
+          const d = docThietKe()
+          void taiThietKe(d).then((ok) => { if (ok && alive) setDesignState(d) })
         } catch {
           seedSettings({})
         }
@@ -191,16 +231,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Ctx>(() => ({
     theme, setTheme,
+    design, setDesign, wheelSpeed, setWheelSpeed,
     meta, status, facets, overview,
     booting, bootError, retryBoot,
     cloning, cloneNow,
     toasts, pushToast, dropToast,
     dataVersion, setTodoSummary,
   }), [
-    theme, setTheme, meta, status, facets, overview,
+    theme, setTheme, design, setDesign, wheelSpeed, setWheelSpeed, meta, status, facets, overview,
     booting, bootError, retryBoot, cloning, cloneNow,
     toasts, pushToast, dropToast, dataVersion, setTodoSummary,
   ])
 
-  return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>
+  return (
+    <AppCtx.Provider value={value}>
+      <ThietKeCtx.Provider value={design}>{children}</ThietKeCtx.Provider>
+    </AppCtx.Provider>
+  )
 }
