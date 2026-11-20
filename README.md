@@ -2,7 +2,7 @@
 
 Clone sheet `Master_Data` của `Product Master Database.xlsx` sang SQLite, ghi lại model
 thêm/xoá và thay đổi ở các cột quan trọng, tra cứu nhanh toàn bộ danh mục — kèm các khung
-Tồn kho, Việc, BOM, Đặt hàng, P&L.
+Tồn kho, Việc, BOM và Review (tra nhiều mã + P&L + Đặt hàng trên một bảng nhập).
 
 **Hiện trạng (11/11/2026):** app chỉ gồm backend Rust + giao diện React. Đã chuyển hẳn từ
 bản Python ngày 10/11/2026, kiểm trên dữ liệu thật. **Mã Python cũ đã gỡ khỏi project, không
@@ -116,35 +116,33 @@ Invoke-RestMethod http://127.0.0.1:8760/api/set_source -Method Post -ContentType
 
 ---
 
-## Một màn hình, tám khung
+## Một màn hình, bảy khung
 
-Không có menu: tám khung nằm trên một "trống xoay". Chuyển khung bằng cách bấm khung bên
+Không có menu: bảy khung nằm trên một "trống xoay". Chuyển khung bằng cách bấm khung bên
 cạnh, bấm nút ở thanh đáy, hoặc phím `←` `→`; bấm nút của khung đang mở để bung nó ra kín
 màn hình. Trống tự xoay theo việc đang làm: gõ tìm kiếm → sang Kết quả, xoá hết từ khoá → về
 Tổng quan.
 
-Thanh trên cùng: ô tìm kiếm · nút **Tra nhiều mã** · công tắc **Từ xa** (Tailscale) · nền
-sáng/tối · **Clone**.
+Thanh trên cùng: ô tìm kiếm · công tắc **Từ xa** (Tailscale) · nền sáng/tối · **Clone**.
 
 | Khung | Làm gì |
 |---|---|
 | **Tổng quan** | Mở app là ở đây: giá trị tồn kho (Giá NK × tổng SL tồn) chung và theo hãng, số Việc cần xử lý, cảnh báo *Chưa có Giá List* / *Trùng mã*, biểu đồ Trạng thái tồn kho, lần clone gần nhất |
-| **Kết quả** | Danh sách mã + tên · thông số · Giá List; sáu ô lọc (hãng, nhóm, series, trạng thái, ô trống, sắp xếp); bấm dòng mở card chi tiết (giá, đóng gói, lịch sử, việc liên quan, icon copy từng mục). **Tra nhiều mã**: dán tối đa 500 mã, giữ đúng thứ tự dán, mã không thấy vẫn nằm đúng chỗ. **Xuất** `.xlsx` có bảng chọn cột |
+| **Kết quả** | Danh sách mã + tên · thông số · Giá List; sáu ô lọc (hãng, nhóm, series, trạng thái, ô trống, sắp xếp); bấm dòng mở card chi tiết (giá, đóng gói, lịch sử, việc liên quan, icon copy từng mục). **Xuất** `.xlsx` có bảng chọn cột |
 | **Lịch sử** | Mọi lần clone và sự kiện của từng lần: thêm / xoá model, đổi giá trị ở **bảy cột theo dõi** (FOB, % chi phí nhập khẩu, bốn cột % chi phí bán hàng, hệ số giá List), đổi tham số ở dòng 2 (tỷ giá, % chiết khấu) |
 | **Tồn kho** | SKU đang có tồn: Hãng · Model · MB · MN · Tổng. Thay đổi tồn ghi vào bảng riêng, xem trong card của từng SKU |
 | **Việc** | Việc có trạng thái, ưu tiên, hạn chót, ngày nhắc, nhật ký tiến độ, mã gắn kèm. Nhắc chỉ trong app: Quá hạn · Đến hạn · Sắp hạn (≤ 3 ngày) · Lâu không đụng (≥ 14 ngày). Xoá là xoá thật |
 | **BOM** | BOM của khách (Excel, CSV, dán chữ; ảnh/PDF cần Claude; ≤ 20 MB) → bốc mã Tengen tương ứng → `BOM_*.xlsx` có giá và tồn. Luật trong code + **bài học đã duyệt** làm phần chính; bật **Dùng Claude** thì Claude chấm lại dòng chưa chắc và đề xuất bài học chờ duyệt |
-| **Đặt hàng** | Dán Model · SL theo sale plan → **Review** (tồn, đang về, KD giữ, bán 3 tháng; đèn Đủ / Thiếu / Mã mới) → xuất phiếu Đề nghị mua hàng TRÌNH CHIẾU + TRÌNH KÝ, và `check_ERP` khi có mã mới |
-| **P&L** | Dán Model · SL · Giá báo → thành tiền, giá vốn, VAT 8%, profit; xuất `PL_*.xlsx` bằng công thức. Không lưu gì |
+| **Review** | Một bảng nhập Model · SL · Giá đang báo (dán từ Excel) cho ba nút; SL trống = 1. **Review** (tra nhiều mã): tối đa 500 mã, giữ đúng thứ tự, mã không thấy vẫn nằm đúng chỗ, mã trùng gộp và cộng SL; cột Giá List, Tồn MB / MN / Tổng, SL; bấm dòng mở card; **Xuất** `.xlsx` có bảng chọn cột. **P&L**: Giá trống lấy Giá List → thành tiền, giá vốn, VAT 8%, profit; xuất `PL_*.xlsx` bằng công thức, không lưu gì. **Đặt hàng** theo sale plan: tồn, đang về, KD giữ, bán 3 tháng; mức cần = Plan + 10% bảo hành (làm tròn lên), đèn Đủ khi khả dụng ≥ mức cần, SL đề xuất = mức cần − khả dụng (mã mới = mức cần) → xuất phiếu Đề nghị mua hàng TRÌNH CHIẾU + TRÌNH KÝ, và `check_ERP` khi có mã mới |
 
 **Tìm kiếm** không phân biệt dấu, hoa/thường; dấu câu coi như dấu cách — dán nguyên tên mã từ
-catalogue là ra. **BOM, Đặt hàng, P&L chỉ có trên máy tính.**
+catalogue là ra. **BOM chỉ có trên máy tính; trong Review, nút P&L, Đặt hàng (và Plan tháng,
+Người đề nghị) chỉ có tại máy, cửa sổ không hẹp.**
 
 **Khung BOM với Claude** (không bắt buộc): cài Claude Code ≥ 2.1.259, đăng nhập bằng tài khoản
 Claude (`claude auth login`, không dùng API key), rồi bấm **Kiểm tra** trong khung.
 
-**Phím tắt:** `/` nhảy vào ô tìm kiếm · `←` `→` xoay trống · `Ctrl+Enter` tra danh sách mã ·
-`Esc` đóng lớp đang mở.
+**Phím tắt:** `/` nhảy vào ô tìm kiếm · `←` `→` xoay trống · `Esc` đóng lớp đang mở.
 
 ## Từ xa và điện thoại
 
@@ -154,9 +152,10 @@ khoản. Cần cài và đăng nhập Tailscale trước, bật MagicDNS + HTTPS
 **Tắt công tắc (hoặc Thoát hẳn khi đang chia sẻ) là `tailscale down`** — Tailscale trên máy
 này ngắt hẳn.
 
-Màn hình ≤ 700px tự chuyển bố cục điện thoại: một khung lấp màn, tab đáy năm nút. Từ xa dùng
-được tra cứu, Lịch sử, Tồn kho, Việc và nút Clone; **Xuất file, BOM, Đặt hàng, P&L và công tắc
-Từ xa chỉ dùng được tại máy** (server trả 403).
+Màn hình ≤ 700px tự chuyển bố cục điện thoại: một khung lấp màn; nút chọn khung ở đáy mở danh
+sách khung bật lên phía trên. Từ xa dùng được tra cứu, Lịch sử, Tồn kho, Việc, nút Review của
+khung Review và nút Clone; **Xuất file, BOM, P&L, Đặt hàng và công tắc Từ xa chỉ dùng được tại
+máy** (server trả 403).
 
 ---
 
@@ -249,11 +248,11 @@ LibreOffice.
 | Route API (`POST /api/<tên>`), route chỉ-tại-máy | `rust/src/api.rs` |
 | Server, kiểm Host / Origin / Content-Type, phục vụ `web/` | `rust/src/server.rs` |
 | Cấu trúc DB | `rust/src/db.rs`, `rust/src/sql/schema_v6.sql` |
-| Tìm kiếm, tra nhiều mã · Lịch sử · Tồn kho · Tổng quan | `rust/src/search.rs`, `history.rs`, `stock.rs`, `overview.rs` |
+| Tìm kiếm, tra nhiều mã (nút Review) · Lịch sử · Tồn kho · Tổng quan | `rust/src/search.rs`, `history.rs`, `stock.rs`, `overview.rs` |
 | Đọc / ghi Excel, nút Xuất | `rust/src/excel/`, `rust/src/export.rs` |
 | Khung Việc (ngưỡng nhắc, phân nhóm) | `rust/src/todo.rs` |
 | Khung BOM: khớp mã · gọi Claude · bài học cài sẵn | `rust/src/bom/khop.rs`, `claude.rs`, `bai_hoc_san.json`; lời dặn: `assets/bom/loi_dan/` |
-| Khung Đặt hàng · P&L | `rust/src/dat_hang/`, `rust/src/pl.rs`; mẫu phiếu: `assets/dat_hang/mau/` |
+| Khung Review: Đặt hàng · P&L | `rust/src/dat_hang/`, `rust/src/pl.rs`; mẫu phiếu: `assets/dat_hang/mau/`; giao diện: `frontend/src/features/review/` |
 | Cửa sổ, khay, một-bản-chạy | `rust/src/desktop/` |
 | Tailscale | `rust/src/tailscale.rs` |
 | Giao diện | `frontend/src/` (xem `frontend/README.md`) |

@@ -234,7 +234,7 @@ fn test_ca_nam_panel_cung_mot_be_rong() {
 
 #[test]
 fn test_nut_xoa_ket_qua_ton_tai_o_ca_hai_khung() {
-    for name in ["features/search/ResultsPanel.tsx", "features/search/LookupPanel.tsx"] {
+    for name in ["features/search/ResultsPanel.tsx", "features/review/TraKetQua.tsx"] {
         let s = doc(&src().join(name));
         assert!(s.contains("onClear"), "{name}");
         assert!(s.contains("panel__clear"), "{name}");
