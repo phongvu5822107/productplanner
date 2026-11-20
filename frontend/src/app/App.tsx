@@ -7,6 +7,7 @@ import { ToastRegion } from '@/components/Toasts'
 import { Backdrop } from '@/components/Backdrop'
 import { DinhNghiaSvg } from '@/components/KhungTrangTri'
 import { Drum, type Face, type FaceId } from '@/cockpit/Drum'
+import { ICON_KHUNG } from '@/design/icons'
 import { OverviewPanel } from '@/features/overview/OverviewPanel'
 import { IssueSheet, type IssueKind } from '@/features/issues/IssueSheet'
 import { ResultsPanel } from '@/features/search/ResultsPanel'
@@ -26,7 +27,7 @@ import {docTrangThai,capNhatTrangThai,khoiPhucCuon} from '@/services/trangThai'
 import {api} from '@/services/api'
 
 function Cockpit() {
-  const { meta, overview, booting, bootError, retryBoot, dataVersion } = useApp()
+  const { meta, overview, booting, bootError, retryBoot, dataVersion, design } = useApp()
   const s = useSearch(dataVersion)
   // Khoá reset gói mọi thứ làm đổi TẬP kết quả. Đổi bất kỳ thứ nào trong đó
   // là tick cũ trỏ tới những dòng không còn trên màn hình nữa.
@@ -105,9 +106,9 @@ function Cockpit() {
 
   const need = overview?.todo?.need ?? 0
   const faces: Face[] = [
-    { id: 'overview', label: 'Tổng quan',
+    { id: 'overview', icon: ICON_KHUNG.overview, label: 'Tổng quan',
       node: <OverviewPanel onOpenIssue={setIssue} onStatus={openStatus} onOpenTodo={openTodo} /> },
-    { id: 'results', label: 'Kết quả', count: s.total,
+    { id: 'results', icon: ICON_KHUNG.results, label: 'Kết quả', count: s.total,
       node: (
         <ResultsPanel
           query={s.debQuery} active={s.active} items={s.items} total={s.total}
@@ -119,20 +120,20 @@ function Cockpit() {
           onSort={(o, d) => { s.setOrder(o); s.setDirection(d) }}
         />
       ) },
-    { id: 'history', label: 'Lịch sử',
+    { id: 'history', icon: ICON_KHUNG.history, label: 'Lịch sử',
       node: <HistoryPanel /> },
-    { id: 'stock', label: 'Tồn kho', count: overview?.stock?.skus ?? 0,
+    { id: 'stock', icon: ICON_KHUNG.stock, label: 'Tồn kho', count: overview?.stock?.skus ?? 0,
       node: <StockPanel onOpen={setOpenSku} preset={stockPreset} onPresetDone={presetDone} /> },
     // Số trên nút là việc CẦN XỬ LÝ (quá hạn + đến hạn); 0 thì không hiện số.
-    { id: 'todo', label: 'Việc', count: need > 0 ? need : undefined,
+    { id: 'todo', icon: ICON_KHUNG.todo, label: 'Việc', count: need > 0 ? need : undefined,
       tone: need > 0 ? 'warn' : undefined,
       node: <TodoPanel onOpenSku={setOpenSku} escLocked={openSku !== null}
                        preset={todoPreset} onPresetDone={todoDone} active={at === 'todo'} /> },
     ...(narrow ? [] : [
-      { id: 'bom', label: 'BOM', node: <BomPanel active={at === 'bom'} /> },
+      { id: 'bom', icon: ICON_KHUNG.bom, label: 'BOM', node: <BomPanel active={at === 'bom'} /> },
     ]),
     // Tra nhiều mã + P&L + Đặt hàng chung một bảng nhập; có cả trên điện thoại.
-    { id: 'review', label: 'Review',
+    { id: 'review', icon: ICON_KHUNG.review, label: 'Review',
       node: <ReviewPanel active={at === 'review'} onOpen={setOpenSku} onExport={xp.ask} /> },
   ]
 
@@ -151,7 +152,7 @@ function Cockpit() {
         )}
         {!booting && !bootError && (
           <Boundary fallback={(msg, reset) => <ErrorState message={msg} onRetry={reset} />}>
-            <Drum faces={faces} at={at} onSpin={spin} />
+            <Drum faces={faces} at={at} onSpin={spin} design={design} />
           </Boundary>
         )}
       </AppShell>

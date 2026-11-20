@@ -10,14 +10,19 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useBackClose } from '@/services/useBackClose'
 import type { Face } from './Drum'
+import { DESIGNS, trongLuongIcon, type DesignId } from '@/design/designs'
+import { IconNut } from '@/design/icons'
 
 interface Props {
   faces: Face[]
   cur: number
   onChon: (i: number) => void
+  /** Thiết kế đang dùng — nét icon */
+  design?: DesignId
 }
 
-export function ChonKhung({ faces, cur, onChon }: Props) {
+export function ChonKhung({ faces, cur, onChon, design = 'coban' }: Props) {
+  const kieu = DESIGNS[design].icon
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const nut = useRef<HTMLButtonElement>(null)
@@ -68,6 +73,7 @@ export function ChonKhung({ faces, cur, onChon }: Props) {
         aria-controls={open ? id : undefined}
         onClick={() => setOpen((v) => !v)}
       >
+        <IconNut icon={f?.icon} size={16} w={trongLuongIcon(kieu, true)} />
         {f?.label}
         {f?.count !== undefined && (
           <b className={f.tone ? `dnav__n--${f.tone}` : undefined}>{f.count}</b>
@@ -90,6 +96,7 @@ export function ChonKhung({ faces, cur, onChon }: Props) {
               aria-current={i === cur ? 'true' : undefined}
               onClick={() => chon(i)}
             >
+              <IconNut icon={x.icon} size={16} w={trongLuongIcon(kieu, i === cur)} />
               {x.label}
               {x.count !== undefined && (
                 <b className={x.tone ? `dnav__n--${x.tone}` : undefined}>{x.count}</b>

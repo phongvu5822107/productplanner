@@ -8,6 +8,7 @@ import { changeLabel, runSummary } from '@/services/runStatus'
 import type { Run, RunDetail } from '@/services/types'
 import './history.css'
 import { Panel } from '@/components/Panel'
+import { IconKhung } from '@/design/icons'
 
 export function HistoryPanel() {
   const { dataVersion } = useApp()
@@ -37,6 +38,7 @@ export function HistoryPanel() {
     <Panel>
       <div className="panel__hd">
         <div className="panel__top">
+          <IconKhung id="history" />
           <h2 className="panel__t">Lịch sử clone</h2>
           <span className="panel__n">{count(runs.length)}</span>
         </div>

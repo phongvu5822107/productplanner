@@ -24,6 +24,7 @@ import { chuDatHang, choTra, coMa, COTS, docNhap, luuNhap, thanhDong } from './n
 import { TraKetQua } from './TraKetQua'
 import './review.css'
 import { Panel } from '@/components/Panel'
+import { IconKhung } from '@/design/icons'
 
 type Nut = Exclude<NutReview, ''>
 const NUT: [Nut, string][] = [['review', 'Review'], ['pl', 'P&L'], ['dathang', 'Đặt hàng']]
@@ -96,6 +97,7 @@ export function ReviewPanel({ active, onOpen, onExport }: Props) {
     <Panel className="rvp">
       <div className="panel__hd">
         <div className="panel__top">
+          <IconKhung id="review" />
           <h2 className="panel__t">Review</h2>
           <span className="panel__sub">{`Dữ liệu Master lúc ${when(status?.last_run?.finished_at)}`}</span>
         </div>

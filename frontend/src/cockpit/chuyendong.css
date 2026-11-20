@@ -1,0 +1,77 @@
+/* Lớp chuyển động của mặt trước (LopChuyenDong.tsx). Chỉ token: --rim-1/2/3 (dải màu),
+   --rim-s (một vòng), --rim-i (độ sáng), --panel-op (tan cùng khung panel), --r-lg (bo góc).
+   Nằm trong .face cạnh .panel; .panel là một stacking context (container query bật layout
+   containment) nên z-index 5/6 ở đây luôn trên toàn bộ panel. */
+
+@property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+.cd, .cd-quang, .cd-canh { position: absolute; pointer-events: none; }
+
+/* Vành 1.5px đúng mép panel: nền tô cả hộp, mặt nạ khoét bỏ phần ruột (content-box). */
+.cd {
+  inset: 0; z-index: 5;
+  border-radius: var(--r-lg); padding: 1.5px;
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  -webkit-mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-clip: content-box, border-box;
+  mask-composite: exclude;
+  opacity: calc(var(--rim-i) * var(--panel-op));
+}
+
+/* Kính hoa: vành tĩnh, mờ hơn (×.55) — cánh hoa mới là thứ chuyển động. */
+.cd--vien {
+  background: linear-gradient(135deg, var(--rim-1), var(--rim-2));
+  opacity: calc(var(--rim-i) * var(--panel-op) * .55);
+}
+
+/* Vệt sáng (sao chổi): dải conic xoay góc --a, một vòng = --rim-s. */
+.cd--vet {
+  background: conic-gradient(from var(--a), transparent 0% 58%,
+    color-mix(in srgb, var(--rim-1) 45%, transparent) 74%,
+    var(--rim-1) 86%, var(--rim-3) 92%, var(--rim-2) 95%, transparent 99%);
+  animation: pp-vet var(--rim-s) linear infinite;
+}
+@keyframes pp-vet { to { --a: 360deg; } }
+
+/* Quầng: bản sao của vệt trong lớp bọc bị làm mờ. Làm mờ ở lớp bọc (sau mặt nạ của vành)
+   nên quầng loang ra cả hai phía thay vì bị cắt theo dải vành. */
+.cd-quang {
+  inset: -14px; z-index: 5;
+  filter: blur(7px);
+  opacity: calc(var(--rim-i) * var(--panel-op) * .9);
+}
+.cd-quang > .cd { inset: 14px; padding: 3px; opacity: 1; }
+
+/* Cánh hoa chạy dọc mép (offset-path theo khung chứa = cả mặt), lệch pha 1/4 vòng.
+   offset-distance tĩnh 0/25/50/75% chỉ có tác dụng khi animation tắt (giảm chuyển động):
+   bốn cánh đứng rải bốn chỗ thay vì chồng lên nhau ở điểm đầu. */
+.cd-canh { inset: 0; z-index: 6; }
+.cd-canh i {
+  position: absolute; left: 0; top: 0;
+  width: 11px; height: 11px;
+  offset-path: inset(0 round var(--r-lg));
+  offset-rotate: auto 90deg;
+  offset-distance: 0%;
+  animation: pp-canh calc(var(--rim-s) * 1.5) linear infinite;
+  opacity: calc(var(--rim-i) * var(--panel-op));
+}
+.cd-canh i::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(160deg, var(--rim-3), var(--rim-1) 72%);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 19C3.5 14.5 2.2 7.6 6 2.2L10 5.4L14 2.2C17.8 7.6 16.5 14.5 10 19Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 19C3.5 14.5 2.2 7.6 6 2.2L10 5.4L14 2.2C17.8 7.6 16.5 14.5 10 19Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: pp-lac 2.2s ease-in-out infinite alternate;
+}
+.cd-canh i:nth-child(2) { width: 9px; height: 9px; offset-distance: 25%; animation-delay: calc(var(--rim-s) * -.375); }
+.cd-canh i:nth-child(3) { offset-distance: 50%; animation-delay: calc(var(--rim-s) * -.75); }
+.cd-canh i:nth-child(4) { width: 8px; height: 8px; offset-distance: 75%; animation-delay: calc(var(--rim-s) * -1.125); }
+.cd-canh i:nth-child(2)::before { animation-duration: 1.7s; }
+.cd-canh i:nth-child(4)::before { animation-duration: 2.6s; }
+@keyframes pp-canh { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes pp-lac { from { transform: rotate(-26deg) scale(1); } to { transform: rotate(26deg) scale(.84); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cd--vet, .cd-canh i, .cd-canh i::before { animation: none !important; }
+}

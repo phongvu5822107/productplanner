@@ -16,6 +16,7 @@ import { BomBaiHoc, BomPending } from './BomLessons'
 import { BomHistory } from './BomHistory'
 import './bom.css'
 import { Panel } from '@/components/Panel'
+import { IconKhung } from '@/design/icons'
 
 export const BOM_POLL_MS = 1000
 /** Sau khi mở cửa sổ `claude auth login`: tự Kiểm tra lại mỗi `pollMs` tới khi
@@ -178,6 +179,7 @@ export function BomPanel({ active }: { active: boolean }) {
     <Panel className="bom">
       <div className="panel__hd">
         <div className="panel__top">
+          <IconKhung id="bom" />
           <h2 className="panel__t">BOM</h2>
           <span className="bom__claude">
             {!claude ? <Pill tone="muted">Claude tắt</Pill> : dangKiem || !check ? <Pill tone="muted">Đang kiểm tra Claude…</Pill> : (

@@ -8,6 +8,7 @@ import { count, num } from '@/services/format'
 import type { Product, SearchFilters, SortDir } from '@/services/types'
 import type { useTick } from './useTick'
 import { Panel } from '@/components/Panel'
+import { IconKhung } from '@/design/icons'
 
 /** Thông số gọn cho cột giữa: các cặp "khoá: giá trị" nối bằng " · ", bỏ phần
  *  Tiêu chuẩn (dài và gần như mã nào cũng giống nhau). */
@@ -50,6 +51,7 @@ export function ResultsPanel({
             Để tiêu đề chung lưới với ô lọc thì nó ăn mất hai cột và năm ô bị
             cắt thành 3 + 2 — đúng chỗ bố cục lệch ở mọi bề rộng ≥ 710px. */}
         <div className="panel__top">
+          <IconKhung id="results" />
           <h2 className="panel__t">Kết quả</h2>
           <span className="panel__n">{count(total)}</span>
           <span className="panel__sub">{query ? `khớp “${query}”` : 'chưa tìm'}</span>

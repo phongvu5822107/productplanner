@@ -12,6 +12,7 @@ import type { SearchFilters } from '@/services/types'
 import { StatusChart } from './StatusChart'
 import './overview.css'
 import { Panel } from '@/components/Panel'
+import { IconKhung } from '@/design/icons'
 
 export function OverviewPanel({ onOpenIssue, onStatus, onOpenTodo }: {
   onOpenIssue: (kind: 'price' | 'dup') => void
@@ -25,7 +26,9 @@ export function OverviewPanel({ onOpenIssue, onStatus, onOpenTodo }: {
   if (!overview) {
     return (
       <Panel>
-        <div className="panel__hd"><h2 className="panel__t">Tổng quan</h2></div>
+        <div className="panel__hd">
+          <div className="panel__top"><IconKhung id="overview" /><h2 className="panel__t">Tổng quan</h2></div>
+        </div>
         <div className="panel__bd"><Spinner /></div>
       </Panel>
     )
@@ -38,7 +41,7 @@ export function OverviewPanel({ onOpenIssue, onStatus, onOpenTodo }: {
   return (
     <Panel>
       <div className="panel__hd">
-        <h2 className="panel__t">Tổng quan</h2>
+        <div className="panel__top"><IconKhung id="overview" /><h2 className="panel__t">Tổng quan</h2></div>
         <span className="panel__sub">
           {run ? `cập nhật ${when(run.started_at)}` : 'chưa clone lần nào'}
         </span>

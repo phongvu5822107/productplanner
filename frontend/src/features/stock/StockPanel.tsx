@@ -15,6 +15,7 @@ import { count, num } from '@/services/format'
 import type { SearchFilters, SortDir, StockItem, StockOrder } from '@/services/types'
 import './stock.css'
 import { Panel } from '@/components/Panel'
+import { IconKhung } from '@/design/icons'
 
 const PAGE = 40
 const DEBOUNCE = 250
@@ -128,6 +129,7 @@ export function StockPanel({ onOpen, preset, onPresetDone }: {
             khiển phụ, hàng dưới đúng năm ô lọc. Ô lọc chữ đứng ở chỗ hai nút
             Xuất/Xoá đứng bên Kết quả. */}
         <div className="panel__top">
+          <IconKhung id="stock" />
           <h2 className="panel__t">Tồn kho</h2>
           <span className="panel__n">{count(s?.skus ?? 0)}</span>
           <span className="panel__sub">

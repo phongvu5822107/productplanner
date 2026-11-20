@@ -30,6 +30,9 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNarrow } from '@/services/useNarrow'
 import { SizeDial } from './SizeDial'
 import { ChonKhung } from './ChonKhung'
+import { LopChuyenDong } from './LopChuyenDong'
+import { DESIGNS, trongLuongIcon, type DesignId } from '@/design/designs'
+import { IconNut, type IconDef } from '@/design/icons'
 import './drum.css'
 
 export type FaceId = string
@@ -41,6 +44,8 @@ export interface Face {
   /** Số đếm hiện cạnh nhãn; bỏ qua nếu không có */
   count?: number
   tone?: 'warn' | 'err'
+  /** Icon trên nút thanh chọn và dòng chọn khung (màn hẹp) */
+  icon?: IconDef
   node: ReactNode
 }
 
@@ -60,9 +65,13 @@ interface Props {
   faces: Face[]
   at: FaceId
   onSpin: (id: FaceId) => void
+  /** Thiết kế đang dùng — nét icon và lớp chuyển động mặt trước. Nhận qua prop (không
+   *  qua context) để Drum vẫn dựng được một mình, ngoài AppProvider. */
+  design?: DesignId
 }
 
-export function Drum({ faces, at, onSpin }: Props) {
+export function Drum({ faces, at, onSpin, design = 'coban' }: Props) {
+  const tk = DESIGNS[design]
   const rig = useRef<HTMLDivElement>(null)
 
   // Trong lúc kéo thanh trượt, `transition: transform .6s` trên .face làm
@@ -156,6 +165,8 @@ export function Drum({ faces, at, onSpin }: Props) {
                 onClick={(e) => onFaceClick(i, e)}
               >
                 {f.node}
+                {/* Chuyển động chỉ ở mặt trước và chỉ khi trống 3D: màn hẹp phẳng, không vẽ. */}
+                {dist === 0 && !narrow && <LopChuyenDong kieu={tk.chuyenDong} />}
               </div>
             )
           })}
@@ -169,7 +180,7 @@ export function Drum({ faces, at, onSpin }: Props) {
         <span />
         <nav className="drum__nav" aria-label="Chuyển khung">
           {/* Màn hẹp: một nút chọn khung thay cho dãy tab (không đủ chỗ cho sáu nhãn). */}
-          {narrow ? <ChonKhung faces={faces} cur={cur} onChon={goTo} /> : faces.map((f, i) => (
+          {narrow ? <ChonKhung faces={faces} cur={cur} onChon={goTo} design={design} /> : faces.map((f, i) => (
             <button
               key={f.id}
               type="button"
@@ -179,6 +190,7 @@ export function Drum({ faces, at, onSpin }: Props) {
               aria-current={i === cur ? 'true' : undefined}
               aria-expanded={i === cur && !narrow ? blown : undefined}
             >
+              <IconNut icon={f.icon} size={15} w={trongLuongIcon(tk.icon, i === cur)} />
               {f.label}
               {f.count !== undefined && (
                 <b className={f.tone ? `dnav__n--${f.tone}` : undefined}>{f.count}</b>

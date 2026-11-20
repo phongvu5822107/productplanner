@@ -19,6 +19,7 @@ import { TaskForm, type TaskFormValues } from './TaskForm'
 import { TaskSheet } from './TaskSheet'
 import './todo.css'
 import { Panel } from '@/components/Panel'
+import { IconKhung } from '@/design/icons'
 
 const DEBOUNCE = 250
 
@@ -251,6 +252,7 @@ export function TodoPanel({ preset, onPresetDone, onOpenSku, escLocked = false, 
     <Panel>
       <div className="panel__hd">
         <div className="panel__top">
+          <IconKhung id="todo" />
           <h2 className="panel__t">Việc</h2>
           <span className="panel__n">{summary?.open ?? 0}</span>
           <span className="panel__sub">{summary ? `${summary.need} cần xử lý` : ''}</span>
