@@ -1,0 +1,70 @@
+/* Kết quả nút Review: bảng tra nhiều mã có tồn và SL. Màu lấy từ tokens.css. */
+.rv { margin-top: 12px; }
+
+/* Hàng đầu: số mã, số đã hỏi, Xuất, Xoá — cùng kiểu nút panel__clear của khung Kết quả. */
+.rv__hd { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.rv__n { font-size: 12px; font-weight: 600; color: var(--tx); }
+.rv__sub { font-size: 11px; color: var(--tx-3); margin-right: auto; }
+
+/* Tóm tắt bấm được ở đầu: là <button> vì nó cuộn tới dòng không tìm thấy đầu tiên. */
+.rv__jump {
+  display: flex; align-items: center; gap: 7px; width: 100%;
+  margin-bottom: 11px; padding: 8px 11px;
+  border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
+  border-radius: 10px; background: var(--warn-s); color: var(--warn);
+  font-family: inherit; font-size: 11.5px; text-align: left;
+  cursor: pointer;
+  transition: border-color .16s var(--ease);
+}
+.rv__jump:hover { border-color: var(--warn); }
+.rv__jhint { margin-left: auto; color: var(--tx-3); font-size: 10.5px; }
+
+/* Bảng như bảng Tồn kho: `separate` để panel tan thì mỗi dòng thành card đục. */
+.rv__wrap { overflow-x: auto; }
+.rv__t {
+  width: 100%; font-size: 12px;
+  border-collapse: separate; border-spacing: 0 calc(5px * var(--lift));
+}
+.rv__t th {
+  text-align: left; font-weight: 500; font-size: 11px; color: var(--tx-3); padding: 4px 6px;
+  border-bottom: 1px solid var(--line); background: var(--float-bg); white-space: nowrap;
+}
+.rv__t th.n, .rv__t td.n { text-align: right; }
+.rv__t td {
+  padding: 6px; vertical-align: top; background: var(--float-bg); white-space: nowrap;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) calc(var(--panel-op) * 100%), transparent);
+}
+.rv__t th:first-child, .rv__t td:first-child {
+  border-radius: calc(8px * var(--lift)) 0 0 calc(8px * var(--lift));
+}
+.rv__t th:last-child, .rv__t td:last-child {
+  border-radius: 0 calc(8px * var(--lift)) calc(8px * var(--lift)) 0;
+}
+.rv__row { cursor: pointer; box-shadow: var(--float-shadow); }
+.rv__row:hover td, .rv__row:focus-visible td { background: var(--raise-2); }
+.rv__row:focus-visible { outline: none; }
+.rv__row.is-missing { cursor: default; opacity: .72; }
+
+.rv__tk { width: 22px; }
+.rv__tk input { width: 14px; height: 14px; cursor: pointer; accent-color: var(--sakura); }
+.rv__m {
+  display: flex; align-items: center; gap: 7px;
+  font-family: var(--mono); font-size: 11.5px; font-weight: 500; color: var(--tx);
+}
+.rv__m i { width: 6px; height: 6px; border-radius: 2px; background: var(--bc); flex: none; }
+.rv__s {
+  display: block; margin-top: 2px; max-width: 260px;
+  font-size: 10.5px; color: var(--tx-3);
+  overflow: hidden; text-overflow: ellipsis;
+}
+.rv__kt, .rv__warn { color: var(--warn); }
+.rv__tong { font-weight: 600; }
+.rv__sl { font-weight: 600; color: var(--tx); }
+/* Có dòng SL không đọc được: dòng đó không được cộng — tô đỏ để người nhập sửa. */
+.rv__sl.is-loi { color: var(--err); background: var(--err-s); }
+
+@media (max-width: 700px) {
+  .rv__t { font-size: 11px; }
+  .rv__t td, .rv__t th { padding: 6px 4px; }
+  .rv__s { max-width: 140px; }
+}

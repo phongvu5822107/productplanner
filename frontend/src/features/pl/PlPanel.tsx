@@ -11,9 +11,8 @@
  *  Chưa mở khung thì không gọi gì. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '@/app/store'
-import {
-  BangNhap, donDongBang, slHopLe, type CotNhap, type DongBang,
-} from '@/components/BangNhap'
+import { BangNhap, donDongBang, type DongBang } from '@/components/BangNhap'
+import { COTS, thanhDong } from '@/features/review/nhap'
 import { api, ApiError } from '@/services/api'
 import {docTrangThai,capNhatTrangThai} from '@/services/trangThai'
 import { num, when } from '@/services/format'
@@ -21,21 +20,6 @@ import type { PlDongVao, PlKetQua } from '@/services/types'
 import './pl.css'
 
 const loiChu = (e: unknown) => (e instanceof ApiError ? e.message : String(e))
-/** Giá copy từ ô định dạng tiền: bỏ ký hiệu tiền như server (app/pl.py: doc_gia). */
-const giaHopLe = (s: string) => slHopLe(s.replace(/₫|vnđ|vnd|đ/gi, ''))
-
-// Tên ô riêng ("Model báo giá dòng n"): bảng nhập Đặt hàng cùng nằm trên trống
-// cũng có "Model dòng n" / "SL dòng n".
-const COTS: CotNhap[] = [
-  { key: 'ma', nhan: 'Model', aria: 'Model báo giá', goiY: 'Dán từ Excel: Model · SL · Giá' },
-  { key: 'sl', nhan: 'SL', aria: 'SL báo giá', so: true, goiY: 'SL' },
-  { key: 'gia', nhan: 'Giá báo', so: true, goiY: 'Giá đang báo', hopLe: giaHopLe },
-]
-
-/** Các dòng gửi server: bỏ dòng trống, giữ thứ tự. */
-const thanhDong = (rows: DongBang[]): PlDongVao[] => rows
-  .map((d) => ({ ma: (d.ma ?? '').trim(), sl: (d.sl ?? '').trim(), gia: (d.gia ?? '').trim() }))
-  .filter((d) => d.ma || d.sl || d.gia)
 
 /** Tiền làm tròn tới đồng, phẩy ngăn hàng nghìn như Master. */
 const tien = (v: number | null) => (v === null ? '' : num(Math.round(v)))

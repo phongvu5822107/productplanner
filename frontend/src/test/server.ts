@@ -212,19 +212,35 @@ export function installServer(): FakeServer {
       stock_history: stockHist,
     }),
     lookup_many: (p) => {
-      const asked = ((p.models as string[]) ?? []).map((m) => String(m).trim()).filter(Boolean)
+      const khoa = (m: string) => m.toUpperCase().replace(/\s+/g, '')
+      const raw = ((p.models as unknown[]) ?? []).map((m) => String(m ?? '').trim())
+      const asked = raw.filter(Boolean)
+      // `sl` (khung Review): gom theo khoá chuẩn hoá; trống → 1, "1,478" → 1478; không đọc
+      // được hoặc ≤ 0 → sl_loi, không cộng — như lookup_many_sl của server thật.
+      const sl = Array.isArray(p.sl) ? (p.sl as unknown[]) : null
+      const gom = new Map<string, { sl: number; gop: number; sl_loi: boolean }>()
+      if (sl) raw.forEach((m, i) => {
+        if (!m) return
+        const g = gom.get(khoa(m)) ?? { sl: 0, gop: 0, sl_loi: false }
+        const s = sl[i]
+        const x = s === null || s === undefined || String(s).trim() === '' ? 1
+          : typeof s === 'number' ? s : Number(String(s).replace(/,/g, ''))
+        g.gop += 1
+        if (Number.isFinite(x) && x > 0) g.sl += x; else g.sl_loi = true
+        gom.set(khoa(m), g)
+      })
       const seen = new Set<string>(); const dupes: string[] = []; const uniq: string[] = []
       for (const m of asked) {
-        const k = m.toUpperCase().replace(/\s+/g, '')
+        const k = khoa(m)
         if (seen.has(k)) { dupes.push(m); continue }
         seen.add(k); uniq.push(m)
       }
       const rows: unknown[] = []; const found: unknown[] = []; const missing: string[] = []
       for (const m of uniq) {
-        const k = m.toUpperCase().replace(/\s+/g, '')
-        const hit = items.find((d) => String(d.model).toUpperCase().replace(/\s+/g, '') === k)
+        const k = khoa(m)
+        const hit = items.find((d) => khoa(String(d.model)) === k)
         // `rows` giữ ĐÚNG thứ tự đã dán, kể cả mã không tìm thấy.
-        rows.push({ input: m, product: hit ?? null })
+        rows.push({ input: m, product: hit ?? null, ...(sl ? gom.get(k) : {}) })
         if (hit) found.push({ input: m, product: hit }); else missing.push(m)
       }
       return { asked: uniq.length, rows, items: found, missing, duplicates: dupes, overflow: 0 }
