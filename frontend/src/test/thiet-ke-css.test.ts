@@ -120,6 +120,27 @@ describe('File thiết kế', () => {
   })
 })
 
+describe('Chữ nằm thẳng trên ảnh nền', () => {
+  it('chu_thuong_hieu_doc_duoc_tren_anh_steampunk', () => {
+    // Chữ "Product Planner / n SKU" ở góc trên trái không có nền riêng. Ảnh steampunk tối ở
+    // cả hai chế độ: chỗ đó đo được trung bình #151312, phân vị 90 #201d1e.
+    const NEN = '#201d1e'
+    const coBan = khoi(TOKENS, ':root')!
+    expect(coBan['--mark-tx']).toBe('var(--tx)')
+    expect(coBan['--mark-tx-2']).toBe('var(--tx-3)')
+    const shell = readFileSync(join(FE, 'src/app/shell.css'), 'utf-8')
+    expect(shell).toMatch(/\.mark__n\s*\{[^}]*color:\s*var\(--mark-tx\)/)
+    expect(shell).toMatch(/\.mark__n span\s*\{[^}]*color:\s*var\(--mark-tx-2\)/)
+    for (const id of ['dongthau', 'anhtrang'] as DesignId[]) {
+      const b = khoi(docFile(id), `:root[data-design="${id}"]`)!
+      for (const t of ['--mark-tx', '--mark-tx-2']) {
+        expect(b[t], `${id} ${t}`).toBeDefined()
+        expect(tuongPhan(b[t], NEN), `${id} ${t}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  })
+})
+
 describe('Token Cơ bản mới', () => {
   it('token_moi_co_gia_tri_co_ban', () => {
     const r = khoi(TOKENS, ':root')!

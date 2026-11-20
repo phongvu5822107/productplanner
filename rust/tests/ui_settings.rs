@@ -50,6 +50,46 @@ fn test_khong_con_khoa_bg_mode() {
 }
 
 #[test]
+fn test_design_chi_nhan_nam_thiet_ke() {
+    for id in ["kinh", "hoanghon", "dongthau", "anhtrang", "coban"] {
+        assert_eq!(u::validate("ui.design", &json!(id)).unwrap(), json!(id));
+    }
+    for bad in [json!("giay"), json!(""), json!("Kinh"), json!(1), json!(true)] {
+        assert!(u::validate("ui.design", &bad).is_err(), "{bad}");
+    }
+}
+
+/// Danh sách thiết kế của server phải khớp `DESIGN_IDS` của giao diện: thiếu một id thì
+/// chọn thiết kế đó không lưu được (server trả 400 cho cả lô setting đang chờ).
+#[test]
+fn test_design_khop_danh_sach_giao_dien() {
+    let ts = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../frontend/src/design/designs.ts")).unwrap();
+    let dong = ts.lines().find(|l| l.contains("export const DESIGN_IDS")).expect("thiếu DESIGN_IDS");
+    let ids: Vec<&str> = dong.split('\'').skip(1).step_by(2).collect();
+    assert_eq!(ids.len(), 5, "{dong}");
+    for id in ids {
+        assert!(u::validate("ui.design", &json!(id)).is_ok(), "server chưa nhận thiết kế {id}");
+    }
+}
+
+#[test]
+fn test_toc_do_lan_la_so_nguyen_1_den_5() {
+    for m in 1..=5 {
+        assert_eq!(u::validate("ui.wheelSpeed", &json!(m)).unwrap(), json!(m));
+    }
+    for bad in [json!(0), json!(6), json!(2.5), json!("4"), json!(true)] {
+        assert!(u::validate("ui.wheelSpeed", &bad).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn test_design_va_toc_do_lan_ghi_va_doc_lai() {
+    let c = conn();
+    ghi(&c, json!({"ui.design": "dongthau", "ui.wheelSpeed": 2})).unwrap();
+    assert_eq!(doc(&c), json!({"ui.design": "dongthau", "ui.wheelSpeed": 2}));
+}
+
+#[test]
 fn test_panel_op_trong_khoang_0_100() {
     assert_eq!(u::validate("ui.panelOp", &json!(55)).unwrap(), json!(55));
     for bad in [json!(-1), json!(101), json!("55"), json!(true), Value::Null] {

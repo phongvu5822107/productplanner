@@ -1,9 +1,11 @@
 /* Lớp chuyển động của mặt trước (LopChuyenDong.tsx). Chỉ token: --rim-1/2/3 (dải màu),
    --rim-s (một vòng), --rim-i (độ sáng), --panel-op (tan cùng khung panel), --r-lg (bo góc).
    Nằm trong .face cạnh .panel; .panel là một stacking context (container query bật layout
-   containment) nên z-index 5/6 ở đây luôn trên toàn bộ panel. */
+   containment) nên z-index 5/6 ở đây luôn trên toàn bộ panel.
 
-@property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+   Mọi keyframes chỉ đổi transform/opacity/offset-distance (rust/tests/mau_sac.rs): chạy
+   trên GPU hoặc chỉ dời vị trí, không vẽ lại gì mỗi khung hình — lớp này chạy suốt lúc
+   app mở. */
 
 .cd, .cd-quang, .cd-canh { position: absolute; pointer-events: none; }
 
@@ -26,14 +28,21 @@
   opacity: calc(var(--rim-i) * var(--panel-op) * .55);
 }
 
-/* Vệt sáng (sao chổi): dải conic xoay góc --a, một vòng = --rim-s. */
-.cd--vet {
-  background: conic-gradient(from var(--a), transparent 0% 58%,
+/* Vệt sáng (sao chổi), một vòng = --rim-s. Dải conic vẽ MỘT LẦN trên hình vuông đặt giữa
+   mặt, cạnh ≥ đường chéo của mặt (1.42 × cạnh dài) nên xoay tới đâu cũng phủ kín; mặt nạ
+   của .cd chỉ để lộ vành. Xoay ảnh conic quanh tâm đúng bằng dời góc bắt đầu của nó —
+   cùng hình với `conic-gradient(from <góc>)` của trang mẫu, nhưng GPU xoay, không vẽ lại. */
+.cd--vet { container-type: size; }
+.cd--vet > i {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(max(100cqw, 100cqh) * 1.42); aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(transparent 0% 58%,
     color-mix(in srgb, var(--rim-1) 45%, transparent) 74%,
     var(--rim-1) 86%, var(--rim-3) 92%, var(--rim-2) 95%, transparent 99%);
   animation: pp-vet var(--rim-s) linear infinite;
 }
-@keyframes pp-vet { to { --a: 360deg; } }
+@keyframes pp-vet { to { rotate: 360deg; } }
 
 /* Quầng: bản sao của vệt trong lớp bọc bị làm mờ. Làm mờ ở lớp bọc (sau mặt nạ của vành)
    nên quầng loang ra cả hai phía thay vì bị cắt theo dải vành. */
@@ -73,5 +82,5 @@
 @keyframes pp-lac { from { transform: rotate(-26deg) scale(1); } to { transform: rotate(26deg) scale(.84); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .cd--vet, .cd-canh i, .cd-canh i::before { animation: none !important; }
+  .cd--vet > i, .cd-canh i, .cd-canh i::before { animation: none !important; }
 }

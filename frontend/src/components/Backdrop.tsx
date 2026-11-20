@@ -1,9 +1,10 @@
-/** Nền: một vườn hoa anh đào (ảnh tĩnh), làm mờ theo thanh "Làm mờ", phủ vignette.
+/** Nền: ảnh tĩnh theo nhóm thiết kế (Sakura và Cơ bản: vườn anh đào; Steampunk: xưởng
+ *  đồng thau — `DESIGNS[id].nen`), làm mờ theo thanh "Làm mờ", phủ vignette.
  *
  *  Ba lớp, đúng thứ tự:
  *
- *      bg__media   ảnh sakura.webp, blur(--bg-blur) + nới mép bù blur
- *      bg__scrim   chỉ ở Sumi — phủ tối cho ảnh sáng khỏi chỏi nền tối
+ *      bg__media   ảnh nền của thiết kế, blur(--bg-blur) + nới mép bù blur
+ *      bg__scrim   lớp phủ màu --scrim (token theo thiết kế và nền sáng/tối)
  *      bg__vig     vignette, tối bốn góc để mắt dồn vào giữa
  *
  *  Nền video (sakura.mp4, công tắc Động/Tĩnh) đã bỏ 21/10/2026: 576KB nạp mỗi
@@ -16,14 +17,14 @@
  *  là không có tác dụng nào. Làm mờ chính lớp nền cho ra đúng cảm giác kính
  *  mờ, chạy được ở mọi nơi, và tốn đúng một lần lọc trên GPU.
  */
+import { useThietKe } from '@/design/context'
 import './backdrop.css'
 
-const STILL = 'bg/sakura.webp'
-
 export function Backdrop() {
+  const { nen } = useThietKe()
   return (
     <div className="bg" aria-hidden="true">
-      <img className="bg__media" src={STILL} alt="" />
+      <img className="bg__media" src={nen} alt="" />
       <div className="bg__scrim" />
       <div className="bg__vig" />
     </div>

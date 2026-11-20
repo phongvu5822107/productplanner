@@ -210,25 +210,29 @@
 /* Đèn ngủ của thanh chọn (spec 2026-11-21). Một công thức cho mọi thiết kế, chỉ đọc
    token: --lamp-on (0 = Cơ bản, nút như cũ; 1 = có đèn), --lamp/--lamp-core/--lamp-ink
    (màu đèn, lõi, chữ trên đèn), --lamp-i (độ sáng), --lamp-boost (quầng rộng hơn trên nền
-   sáng), --breath (nhịp thở, file thiết kế bật animation pp-tho). Mỗi màu là
-   color-mix(đèn x%, màu Cơ bản) với x tỉ lệ --lamp-on, nên ở 0 ra đúng màu cũ. */
-@property --breath { syntax: '<number>'; inherits: true; initial-value: 1; }
-@keyframes pp-tho { 0%, 100% { --breath: 1; } 50% { --breath: .55; } }
+   sáng). Mỗi màu là color-mix(đèn x%, màu Cơ bản) với x tỉ lệ --lamp-on, nên ở 0 ra đúng
+   màu cũ.
+
+   Quầng nằm ở lớp riêng ::after. Nhịp thở (file Kính hoa, Đồng thau bật pp-tho trên lớp đó)
+   chỉ đổi opacity 1 → .55 → 1: GPU làm, không vẽ lại bóng mỗi khung hình — đèn thở suốt lúc
+   app mở (rust/tests/mau_sac.rs chỉ cho keyframes đổi transform/opacity). Bóng ngoài không
+   bao giờ vẽ vào trong hộp nút nên lớp này không che chữ. */
+@keyframes pp-tho { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 
 .dnav {
   --lv: 0;
-  --L: calc(var(--lv) * var(--lamp-i) * var(--breath) * var(--lamp-on));
+  --L: calc(var(--lv) * var(--lamp-i) * var(--lamp-on));
   --lamp-glow:
     0 0 calc(24px * var(--L) * var(--lamp-boost)) calc(2px * var(--L))
       color-mix(in srgb, var(--lamp) calc(var(--L) * 80%), transparent),
     0 0 calc(56px * var(--L) * var(--lamp-boost)) calc(6px * var(--L))
       color-mix(in srgb, var(--lamp) calc(var(--L) * 38%), transparent);
+  position: relative;
   display: flex; align-items: center; gap: 6px;
   height: 30px; padding: 0 12px;
   border: 1px solid color-mix(in srgb, var(--lamp) calc(var(--lv) * var(--lamp-on) * 80%), var(--line));
   border-radius: 100px;
   background: var(--glass); color: var(--nav-tx);
-  box-shadow: var(--lamp-glow);
   font-family: inherit; font-size: 11.5px;
   cursor: pointer; white-space: nowrap;
   transition: color .18s var(--ease), border-color .18s var(--ease),
@@ -252,10 +256,14 @@
   font-weight: calc(400 + 200 * var(--lamp-on));
 }
 /* Nút của khung đang bung: viền đặc hơn để phân biệt "đang mở" với "đang mở
-   VÀ đã bung", vì cùng một nút bấm ra hai kết quả khác nhau. Giữ quầng đèn. */
+   VÀ đã bung", vì cùng một nút bấm ra hai kết quả khác nhau. Quầng ở ::after nên còn nguyên. */
 .dnav.is-blown {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lamp) calc(var(--lamp-on) * 80%), var(--sakura)),
-              var(--lamp-glow);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lamp) calc(var(--lamp-on) * 80%), var(--sakura));
+}
+.dnav::after, .chon__nut::after {
+  content: ''; position: absolute; inset: -1px;
+  border-radius: inherit; pointer-events: none;
+  box-shadow: var(--lamp-glow);
 }
 .dnav b {
   font-family: var(--mono); font-size: 10.5px; font-weight: 400; opacity: .72;
@@ -265,7 +273,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .face { transition: none; }
-  .dnav, .chon__nut { animation: none !important; }
+  .dnav::after, .chon__nut::after { animation: none !important; }
 }
 
 /* Nút Xuất/Xoá nằm ở hàng trên cùng tiêu đề, co theo chữ. */
@@ -323,7 +331,13 @@
      đúng màu Cơ bản của nút này (chữ --tx-2, viền --line, nền --glass). */
   .chon__nut {
     --lv: 1;
-    --L: calc(var(--lv) * var(--lamp-i) * var(--breath) * var(--lamp-on));
+    --L: calc(var(--lv) * var(--lamp-i) * var(--lamp-on));
+    --lamp-glow:
+      0 0 calc(24px * var(--L) * var(--lamp-boost)) calc(2px * var(--L))
+        color-mix(in srgb, var(--lamp) calc(var(--L) * 80%), transparent),
+      0 0 calc(56px * var(--L) * var(--lamp-boost)) calc(6px * var(--L))
+        color-mix(in srgb, var(--lamp) calc(var(--L) * 38%), transparent);
+    position: relative;
     flex: 1; min-width: 0; min-height: 44px;
     display: flex; align-items: center; gap: 6px;
     padding: 0 14px;
@@ -336,11 +350,6 @@
     color: color-mix(in srgb, var(--lamp-ink) calc(var(--lamp-on) * 100%), var(--tx-2));
     text-shadow: var(--lamp-halo);
     font-weight: calc(400 + 200 * var(--lamp-on));
-    box-shadow:
-      0 0 calc(24px * var(--L) * var(--lamp-boost)) calc(2px * var(--L))
-        color-mix(in srgb, var(--lamp) calc(var(--L) * 80%), transparent),
-      0 0 calc(56px * var(--L) * var(--lamp-boost)) calc(6px * var(--L))
-        color-mix(in srgb, var(--lamp) calc(var(--L) * 38%), transparent);
     font-family: inherit; font-size: 13px;
     cursor: pointer; white-space: nowrap;
   }

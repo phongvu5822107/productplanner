@@ -73,17 +73,17 @@ function HoaTietSvg({ kieu }: { kieu: HoaTiet }) {
       return (
         <svg className={cls} viewBox="0 0 120 60" aria-hidden="true" focusable="false">
           <g transform="translate(92 24)">
-            <g className="spin" style={{ ['--k' as string]: 1 }}>
+            <g className="orn__quay" style={{ ['--k' as string]: 1 }}>
               <path className="gr" d={BANH_LON} /><circle className="hub" r="11" /><circle className="hub" r="7.5" />
             </g>
           </g>
           <g transform="translate(65 39)">
-            <g className="spin ccw" style={{ ['--k' as string]: 0.64 }}>
+            <g className="orn__quay ccw" style={{ ['--k' as string]: 0.64 }}>
               <path className="gr" d={BANH_VUA} /><circle className="hub" r="6.5" />
             </g>
           </g>
           <g transform="translate(50 26)">
-            <g className="spin" style={{ ['--k' as string]: 0.43 }}><path className="gr" d={BANH_NHO} /></g>
+            <g className="orn__quay" style={{ ['--k' as string]: 0.43 }}><path className="gr" d={BANH_NHO} /></g>
           </g>
         </svg>
       )
@@ -91,16 +91,16 @@ function HoaTietSvg({ kieu }: { kieu: HoaTiet }) {
       return (
         <svg className={cls} viewBox="0 0 120 60" aria-hidden="true" focusable="false">
           <g transform="translate(92 28)">
-            <g className="spin" style={{ ['--k' as string]: 1.4 }}>
+            <g className="orn__quay" style={{ ['--k' as string]: 1.4 }}>
               <circle className="hub" r="24" /><circle className="hub tick" r="20.5" />
             </g>
-            <g className="spin ccw" style={{ ['--k' as string]: 2.2 }}>
+            <g className="orn__quay ccw" style={{ ['--k' as string]: 2.2 }}>
               <ellipse className="hub" rx="24" ry="8.5" transform="rotate(-24)" /><path className="hub" d={SAO} />
             </g>
             <circle className="ctr" r="1.8" />
           </g>
           <g transform="translate(52 40)">
-            <g className="spin" style={{ ['--k' as string]: 1 }}>
+            <g className="orn__quay" style={{ ['--k' as string]: 1 }}>
               <circle className="hub" r="10" /><path className="hub" d="M-10 0H10M0-10V10" />
             </g>
           </g>

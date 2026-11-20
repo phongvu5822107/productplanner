@@ -12,25 +12,29 @@ pub const PREFIX: &str = "ui.";
 pub const WINDOW_KEY: &str = "ui.window";
 pub const EXPORT_COLS_KEY: &str = "ui.exportCols";
 
-/// Khoá → các giá trị được nhận (khung BOM: model + effort gửi `claude -p`).
-const ENUM: [(&str, &[&str]); 4] = [("ui.app", &["planner", "flowdeck"]),
+/// Khoá → các giá trị được nhận (khung BOM: model + effort gửi `claude -p`; `ui.design`:
+/// năm thiết kế giao diện — phải khớp `DESIGN_IDS` trong frontend/src/design/designs.ts).
+const ENUM: [(&str, &[&str]); 5] = [("ui.app", &["planner", "flowdeck"]),
     ("ui.theme", &["light", "dark"]),
     ("ui.bomModel", &["haiku", "sonnet", "opus"]),
     ("ui.bomEffort", &["low", "medium", "high", "xhigh", "max"]),
+    ("ui.design", &["kinh", "hoanghon", "dongthau", "anhtrang", "coban"]),
 ];
 /// Công tắc bật/tắt (giá trị phải là bool thật).
 const BOOL: [&str; 1] = ["ui.bomClaude"];
 /// Chuỗi ngắn: khoá → số ký tự tối đa sau khi cắt hai đầu.
 const CHUOI: [(&str, usize); 1] = [("ui.dhNguoiDeNghi", 60)];
 const RANGE: [(&str, (i64, i64)); 2] = [("ui.panelOp", (0, 100)), ("ui.bgBlur", (0, 30))];
+/// Số nguyên trong khoảng (mức tốc độ lăn chuột đổi tab).
+const NGUYEN: [(&str, (i64, i64)); 1] = [("ui.wheelSpeed", (1, 5))];
 pub const DRUM_FIELDS: [&str; 4] = ["W", "H", "P", "ANG"];
 /// (trường, là bool?) theo đúng thứ tự Python kiểm.
 const WINDOW_FIELDS: [(&str, bool); 5] = [("x", false), ("y", false), ("width", false), ("height", false), ("maximized", true)];
 pub const MIN_WINDOW_SIDE: i64 = 200;
 
 /// Mọi khoá giao diện ghi được (thứ tự không quan trọng — Python là frozenset).
-pub const FRONTEND_KEYS: [&str; 10] = ["ui.app", "ui.theme", "ui.bomModel", "ui.bomEffort", "ui.panelOp", "ui.bgBlur", "ui.bomClaude",
-                                       "ui.dhNguoiDeNghi", "ui.drum", EXPORT_COLS_KEY];
+pub const FRONTEND_KEYS: [&str; 12] = ["ui.app", "ui.theme", "ui.bomModel", "ui.bomEffort", "ui.panelOp", "ui.bgBlur", "ui.bomClaude",
+                                       "ui.dhNguoiDeNghi", "ui.drum", EXPORT_COLS_KEY, "ui.design", "ui.wheelSpeed"];
 
 pub fn la_khoa(key: &str) -> bool {
     key == WINDOW_KEY || FRONTEND_KEYS.contains(&key)
@@ -85,6 +89,12 @@ pub fn validate(key: &str, value: &Value) -> Result<Value, String> {
         return match n {
             Some(n) => Ok(Value::Number(n.clone())),
             None => Err(format!("{key} phải là số trong [{lo}, {hi}], nhận {}", py::repr_json(value))),
+        };
+    }
+    if let Some((_, (lo, hi))) = NGUYEN.iter().find(|(k, _)| *k == key) {
+        return match value.as_i64().filter(|n| lo <= n && n <= hi) {
+            Some(_) => Ok(value.clone()),
+            _ => Err(format!("{key} phải là số nguyên trong [{lo}, {hi}], nhận {}", py::repr_json(value))),
         };
     }
     if key == "ui.drum" {

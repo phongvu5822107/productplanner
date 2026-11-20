@@ -358,9 +358,12 @@ fn keyframe_bodies(text: &str) -> Vec<String> {
 }
 
 /// Animate width/height/top/left buộc tính lại layout mỗi khung hình.
+///
+/// `offset-distance` (motion path) được phép: vị trí trên đường đi được áp như một phép
+/// biến hình, không đụng layout — cánh hoa của thiết kế Kính hoa chạy quanh mép panel bằng nó.
 #[test]
 fn test_chi_animate_transform_va_opacity() {
-    let cho_phep = ["transform", "opacity", "translate", "scale", "rotate"];
+    let cho_phep = ["transform", "opacity", "translate", "scale", "rotate", "offset-distance"];
     let r = re(r"(?:^|[;{\s])([a-z-]+)\s*:");
     let mut thay = false;
     for path in css_files() {

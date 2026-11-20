@@ -1,0 +1,96 @@
+/* Hoàng hôn — Sakura.
+ *
+ * Chỉ ĐỊNH NGHĨA LẠI token của tokens.css (giá trị lấy từ Phụ lục A của spec
+ * 2026-11-21-thiet-ke-giao-dien-design.md). Mọi luật kẹp dưới data-design, nên lúc
+ * đổi thiết kế, file cũ còn nằm trong trang cũng không có tác dụng. */
+
+:root[data-design="hoanghon"] {
+  color-scheme: light;
+  --panel-a: rgb(255 244 236 / var(--panel-op));
+  --panel-b: rgb(251 230 238 / var(--panel-op));
+  --panel-glow: none;
+  --panel-sun: radial-gradient(circle at 0% 0%, rgb(255 196 140 / calc(.4 * var(--panel-op))), transparent 58%);
+  --line-2: rgba(214, 104, 92, .36);
+  --line: rgba(214, 104, 92, .18);
+  --tx: #2b1418;
+  --tx-2: #5b393b;
+  --tx-3: #7a5557;
+  --sakura: #b93857;
+  --sakura-dim: rgba(191, 58, 90, .10);
+  --sakura-btn: #b0334f;
+  --sakura-ink: #ffffff;
+  --raise: #fffaf6;
+  --raise-2: #fdeee8;
+  --veil-1: rgba(255, 232, 222, .42);
+  --veil-2: rgba(255, 232, 222, .72);
+  --sheen: rgba(255, 255, 255, .6);
+  --shadow-rgb: 130 50 40;
+  --shadow-a: .2;
+  --orn: rgba(214, 96, 110, .55);
+  --orn-2: rgba(255, 178, 160, .95);
+  --rim-1: #ff9a7a;
+  --rim-2: #ff9cc4;
+  --rim-3: #ffe2b0;
+  --glass: rgba(255, 247, 242, .86);
+  --nav-tx: #5b393b;
+  --ink-0: #f0d9d2;
+  --line-3: rgba(214,104,92,.48);
+  --ink-1: rgb(251 230 238);
+  --ink-2: #fdeee8;
+  --ink-3: #fffaf6;
+  --lamp-on: 1;
+  --lamp: #ff8fb5;
+  --lamp-core: #ffe4ee;
+  --lamp-ink: #2a0c1a;
+  --lamp-i: .7;
+  --rim-s: 9s;
+  --rim-i: .85;
+  --title-font: var(--ui);
+  --title-size: 13px;
+  --title-weight: 600;
+}
+:root[data-design="hoanghon"][data-theme="dark"] {
+  color-scheme: dark;
+  --panel-a: rgb(50 26 38 / var(--panel-op));
+  --panel-b: rgb(22 15 34 / var(--panel-op));
+  --panel-glow: none;
+  --panel-sun: radial-gradient(circle at 0% 0%, rgb(255 150 100 / calc(.18 * var(--panel-op))), transparent 60%);
+  --line-2: rgba(255, 160, 140, .30);
+  --line: rgba(255, 160, 140, .14);
+  --tx: #fff0ea;
+  --tx-2: #dcc0bd;
+  --tx-3: #b4999c;
+  --sakura: #ff8aa0;
+  --sakura-dim: rgba(255, 138, 160, .15);
+  --sakura-btn: #ff8aa0;
+  --sakura-ink: #2a0a14;
+  --raise: #2f1c2e;
+  --raise-2: #3a2338;
+  --veil-1: rgba(10, 6, 14, .36);
+  --veil-2: rgba(10, 6, 14, .64);
+  --sheen: rgba(255, 190, 160, .05);
+  --shadow-rgb: 0 0 0;
+  --shadow-a: .6;
+  --orn: rgba(255, 150, 150, .55);
+  --orn-2: rgba(255, 200, 180, .75);
+  --rim-1: #ff9a7a;
+  --rim-2: #ff7fb0;
+  --rim-3: #ffd08a;
+  --glass: rgba(34, 18, 32, .80);
+  --nav-tx: #dcc0bd;
+  --ink-0: #0b0610;
+  --scrim: rgb(12 6 16 / .56);
+  --line-3: rgba(255,160,140,.42);
+  --ink-1: rgb(22 15 34);
+  --ink-2: #3a2338;
+  --ink-3: #2f1c2e;
+}
+/* Mặt đục (card, popover, tấm lọc, tấm cảnh báo): cùng số với nền, bỏ độ trong suốt. */
+:root[data-design="hoanghon"] :is(.card, .dial__pop, .fsheet, .isheet) {
+  --panel-a: rgb(255 244 236);
+  --panel-b: rgb(251 230 238);
+}
+:root[data-design="hoanghon"][data-theme="dark"] :is(.card, .dial__pop, .fsheet, .isheet) {
+  --panel-a: rgb(50 26 38);
+  --panel-b: rgb(22 15 34);
+}

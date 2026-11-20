@@ -24,7 +24,9 @@ Mỗi thiết kế có đủ bản nền sáng và nền tối. Lăn chuột đ�
 **Không làm.**
 - Không cho người dùng chỉnh từng chi tiết của thiết kế (màu viền, độ sáng đèn…). Bảng "Chỉnh mẫu" chỉ có trong trang mẫu.
 - Không đổi hình học trống xoay, công thức 3D, các thanh Rộng/Cao/Khoảng cách/Góc, chế độ bung.
-- Không đổi server Rust: thiết kế và tốc độ lăn là setting `ui.*` như các setting giao diện khác.
+- Thiết kế và tốc độ lăn là setting `ui.*` như các setting giao diện khác. (Bản đầu ghi "không đổi server Rust" — sai: server chỉ
+  nhận khoá `ui.*` có trong danh sách của `rust/src/ui_settings.rs`, nên thêm `ui.design` (năm id) và `ui.wheelSpeed` (số nguyên
+  1–5); phải chạy `build.bat`.)
 - Không đổi logo 花, không đổi bộ màu hãng, màu trạng thái, màu card Việc.
 - Không thêm "Giấy và đèn lồng", không giữ đèn "Vàng đèn lồng" và "Trắng ấm" của trang mẫu (không thiết kế nào dùng).
 - Không đổi giao diện FlowDeck; chỉ ProductPlanner.
@@ -170,15 +172,15 @@ Chỉ `Drum` biết mặt nào ở trước, nên `Drum` vẽ lớp chuyển đ�
 | Loại | Phần tử | Luật |
 |---|---|---|
 | `canh-hoa-troi` | Viền tĩnh mờ (vành 1.5px, dải `--rim-1`→`--rim-2`, độ sáng `--rim-i` × .55) và 4 cánh hoa 11/9/11/8px | Cánh đi dọc `offset-path: inset(0 round var(--r-lg))`, một vòng = `--rim-s` × 1.5, lệch pha 1/4 vòng; mỗi cánh lắc ±26° trong 2.2 s / 1.7 s / 2.6 s |
-| `vet-sang` | Vành 1.5px và bản sao làm mờ 7px trong lớp bọc (quầng) | `conic-gradient` xoay bằng `@property --a`, một vòng = `--rim-s`; dải màu như `.rim` dongsang của trang mẫu |
-| `co-khi` | Không phần tử mới | File thiết kế bật animation `rotate` cho các nhóm `.spin` trong hoạ tiết của mặt trước; bánh lớn `--rim-s`, bánh vừa × .64 quay ngược, bánh nhỏ × .43 |
+| `vet-sang` | Vành 1.5px và bản sao làm mờ 7px trong lớp bọc (quầng) | Dải `conic-gradient` (màu như `.rim` dongsang của trang mẫu) vẽ một lần trên hình vuông giữa mặt, cạnh 1.42 × cạnh dài, xoay bằng `rotate`, một vòng = `--rim-s` (bản đầu xoay `@property --a`; đổi cùng lý do với nhịp thở) |
+| `co-khi` | Không phần tử mới | File thiết kế bật animation `rotate` cho các nhóm `.orn__quay` trong hoạ tiết của mặt trước (không dùng tên `.spin`: đã có luật toàn cục của nút Clone); bánh lớn `--rim-s`, bánh vừa × .64 quay ngược, bánh nhỏ × .43 |
 
 Lớp chuyển động không có ở điện thoại (trống phẳng) — quyết định của người viết spec, để tiết kiệm pin. Mọi animation và
 `transition` của lớp này tắt khi `prefers-reduced-motion: reduce`.
 
 ### Đèn nút chọn panel
 
-Cơ chế ở `drum.css`, chạy theo token, với `--L = --lv × --lamp-i × --breath × --lamp-on` (Cơ bản có `--lamp-on: 0` nên không có quầng nào, kể cả khi rê chuột):
+Cơ chế ở `drum.css`, chạy theo token, với `--L = --lv × --lamp-i × --lamp-on` (Cơ bản có `--lamp-on: 0` nên không có quầng nào, kể cả khi rê chuột):
 
 - `.dnav`: `--lv: 0`. Nút đang chọn: `--lv: 1`. Rê chuột lên nút khác: `--lv: .62`.
 - Bóng: `0 0 calc(24px·L·boost) calc(2px·L) lamp(L·80%)`, `0 0 calc(56px·L·boost) calc(6px·L) lamp(L·38%)`.
@@ -187,7 +189,9 @@ Cơ chế ở `drum.css`, chạy theo token, với `--L = --lv × --lamp-i × --
   600 với `--lamp-halo`. Khi `--lamp-on: 0`: giữ đúng kiểu hiện nay (chữ và viền `--sakura`, nền `--sakura-dim`). Viết bằng
   `color-mix(… calc(var(--lamp-on) * N%) …)`, không cần luật riêng cho Cơ bản.
 - Rê chuột khi có đèn: nền trộn `--lamp-core` 55% (nền sáng) hoặc `--lamp` 16% (nền tối), chữ `--tx`. Không có đèn: giữ kiểu rê chuột hiện nay.
-- Nhịp thở: `@property --breath` (số, mặc định 1); file Kính hoa và Đồng thau bật animation 4.6 s, `1 → .55 → 1`.
+- Nhịp thở: quầng (hai lớp bóng trên) nằm ở lớp `::after` của nút; file Kính hoa và Đồng thau bật animation 4.6 s đổi
+  opacity của lớp đó `1 → .55 → 1`. (Bản đầu của spec dùng `@property --breath`; đổi vì `rust/tests/mau_sac.rs` chỉ cho
+  keyframes đổi transform/opacity — vẽ lại bóng mỗi khung hình suốt lúc app mở là tốn.)
 - Điện thoại: nút `ChonKhung` mang kiểu "đang chọn" (luôn sáng vì nó chính là panel đang mở).
 - Màu đèn (ghi trong file thiết kế): Hồng anh đào `#ff8fb5` / lõi `#ffe4ee` / chữ `#2a0c1a`; Edison `#ff9b3d` / `#ffe0ad`
   / `#2a1404`; Ánh trăng `#a9c8f0` / `#f4f8ff` / `#0e1a2a`.

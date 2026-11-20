@@ -34,6 +34,9 @@
   --tx: #221a10;
   --tx-2: #4f3f2a;
   --tx-3: #6b5840;
+  /* Ảnh nền tối ở cả nền sáng: chữ thương hiệu góc trên trái (không có nền riêng) dùng chữ sáng. */
+  --mark-tx: #f1e7d4;
+  --mark-tx-2: #a8957a;
   --sakura: #8a5410;
   --sakura-dim: rgba(138, 84, 16, .12);
   --sakura-btn: #7a4a0e;
@@ -127,7 +130,7 @@
   --panel-a: rgb(31 27 23);
   --panel-b: rgb(18 16 14);
 }
-/* Nhịp thở của đèn nút chọn panel (keyframes pp-tho nằm ở drum.css). */
-:root[data-design="dongthau"] :is(.dnav, .chon__nut) { animation: pp-tho 4.6s ease-in-out infinite; }
+/* Nhịp thở của đèn nút chọn panel: lớp quầng ::after (keyframes pp-tho nằm ở drum.css). */
+:root[data-design="dongthau"] :is(.dnav, .chon__nut)::after { animation: pp-tho 4.6s ease-in-out infinite; }
 /* Bánh răng quay ở mặt trước (máy tính); điện thoại không có chuyển động. */
-:root[data-design="dongthau"] .drum:not(.is-narrow) .face.is-front .orn .spin { animation-play-state: running; }
+:root[data-design="dongthau"] .drum:not(.is-narrow) .face.is-front .orn .orn__quay { animation-play-state: running; }

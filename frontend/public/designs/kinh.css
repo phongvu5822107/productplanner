@@ -94,5 +94,5 @@
   --panel-a: rgb(46 21 37);
   --panel-b: rgb(25 12 24);
 }
-/* Nhịp thở của đèn nút chọn panel (keyframes pp-tho nằm ở drum.css). */
-:root[data-design="kinh"] :is(.dnav, .chon__nut) { animation: pp-tho 4.6s ease-in-out infinite; }
+/* Nhịp thở của đèn nút chọn panel: lớp quầng ::after (keyframes pp-tho nằm ở drum.css). */
+:root[data-design="kinh"] :is(.dnav, .chon__nut)::after { animation: pp-tho 4.6s ease-in-out infinite; }

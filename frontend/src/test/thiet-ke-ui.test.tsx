@@ -1,6 +1,6 @@
 /** Thiết kế trên giao diện: vỏ panel, hoạ tiết, khung kim loại (Task 3), icon, đèn,
  *  chuyển động (Task 4), ảnh nền (Task 7). */
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -48,7 +48,7 @@ describe('Vỏ panel và hoạ tiết', () => {
         else expect(p.querySelector('.orn'), id).toBeNull()
         expect(!!p.querySelector('.bezel') && !!p.querySelector('.rivets'), id).toBe(khung)
       }
-      if (id === 'dongthau') expect(panels()[0].querySelectorAll('.orn--banh-rang .spin')).toHaveLength(3)
+      if (id === 'dongthau') expect(panels()[0].querySelectorAll('.orn--banh-rang .orn__quay')).toHaveLength(3)
       unmount()
     }
   })
@@ -65,6 +65,29 @@ describe('Vỏ panel và hoạ tiết', () => {
     const i = drum.indexOf('.panel {')
     const khoi = drum.slice(i, drum.indexOf('}', i))
     expect(khoi).not.toMatch(/(^|[^-])opacity\s*:/)
+  })
+
+  it('lop_trang_tri_khong_trung_lop_toan_cuc', async () => {
+    // `.spin` của nút Clone (shell.css) từng lọt vào nhóm bánh răng: mọi mặt bên quay 900ms.
+    // Mọi tên lớp dùng trong hoạ tiết và khung chỉ được có luật trong khung.css.
+    const ten = new Set<string>()
+    for (const id of ['kinh', 'hoanghon', 'dongthau', 'anhtrang']) {
+      const r = await boot(id)
+      for (const el of document.querySelectorAll('.face .orn, .face .orn *, .face .bezel, .face .rivets')) {
+        for (const c of el.classList) ten.add(c)
+      }
+      r.unmount()
+    }
+    expect(ten.size).toBeGreaterThan(5)
+    const khac = (readdirSync(SRC, { recursive: true }) as string[])
+      .filter((f) => f.endsWith('.css') && !f.endsWith('khung.css'))
+    expect(khac.length).toBeGreaterThan(10)
+    for (const f of khac) {
+      const sach = read(f).replace(/\/\*[\s\S]*?\*\//g, '')
+      for (const c of ten) {
+        expect(sach, `${f} có luật cho .${c}`).not.toMatch(new RegExp(`\\.${c.replace(/[-]/g, '\\-')}(?![\\w-])`))
+      }
+    }
   })
 
   it('trang_tri_khong_bat_chuot', async () => {
@@ -155,6 +178,8 @@ describe('Icon, đèn và chuyển động', () => {
     r = await boot('hoanghon')
     expect(matTruoc().querySelector('.cd-quang')).not.toBeNull()
     expect(matTruoc().querySelector('.cd--vet')).not.toBeNull()
+    // Vành và quầng đều có lớp xoay bên trong.
+    expect(matTruoc().querySelectorAll('.cd--vet > i')).toHaveLength(2)
     expect(document.querySelector('.cd-canh')).toBeNull()
     expect(document.querySelectorAll('.face:not(.is-front) :is(.cd, .cd-canh, .cd-quang)')).toHaveLength(0)
     r.unmount()
@@ -183,10 +208,35 @@ describe('Icon, đèn và chuyển động', () => {
     for (const [, sel, body] of khoi) {
       expect(body, sel.trim()).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i)
     }
-    expect(drum).toMatch(/@property\s+--breath\s*\{/)
-    expect(drum).toMatch(/@keyframes\s+pp-tho\s*\{/)
-    expect(drum).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^@]*\.dnav,\s*\.chon__nut\s*\{\s*animation:\s*none\s*!important/)
+    // Nhịp thở chỉ đổi opacity của lớp quầng (::after) — không vẽ lại bóng mỗi khung hình
+    // (rust/tests/mau_sac.rs: keyframes chỉ được animate transform/opacity).
+    const tho = /@keyframes\s+pp-tho\s*\{((?:[^{}]*\{[^}]*\})*)\s*\}/.exec(drum)
+    expect(tho, '@keyframes pp-tho').not.toBeNull()
+    expect(tho![1]).toMatch(/opacity:\s*\.55/)
+    expect(tho![1]).not.toMatch(/--breath/)
+    expect(drum).toMatch(/\.dnav::after,\s*\.chon__nut::after\s*\{[^}]*box-shadow:\s*var\(--lamp-glow\)/)
+    expect(drum).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^@]*\.dnav::after,\s*\.chon__nut::after\s*\{\s*animation:\s*none\s*!important/)
     const cd = read('cockpit/chuyendong.css')
+    // Vệt sáng xoay bằng transform (rotate), không animate biến góc.
+    expect(cd).toMatch(/@keyframes\s+pp-vet\s*\{\s*to\s*\{\s*rotate:\s*360deg/)
+    expect(cd).not.toMatch(/@property\s+--a\b/)
     expect(cd).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^@]*animation:\s*none/)
+  })
+})
+
+describe('Ảnh nền theo thiết kế', () => {
+  it('nen_theo_nhom_thiet_ke', async () => {
+    const ca: [string, string][] = [
+      ['kinh', 'bg/sakura.webp'], ['hoanghon', 'bg/sakura.webp'],
+      ['dongthau', 'bg/steampunk.webp'], ['anhtrang', 'bg/steampunk.webp'],
+      ['coban', 'bg/sakura.webp'],
+    ]
+    for (const [id, nen] of ca) {
+      const r = await boot(id)
+      const img = document.querySelector('img.bg__media')
+      expect(img?.getAttribute('src'), id).toBe(nen)
+      expect(img).toHaveAttribute('alt', '')
+      r.unmount()
+    }
   })
 })

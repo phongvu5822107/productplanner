@@ -119,15 +119,16 @@ Invoke-RestMethod http://127.0.0.1:8760/api/set_source -Method Post -ContentType
 ## Một màn hình, bảy khung
 
 Không có menu: bảy khung nằm trên một "trống xoay". Chuyển khung bằng cách bấm khung bên
-cạnh, bấm nút ở thanh đáy, hoặc phím `←` `→`; bấm nút của khung đang mở để bung nó ra kín
-màn hình. Trống tự xoay theo việc đang làm: gõ tìm kiếm → sang Kết quả, xoá hết từ khoá → về
+cạnh, bấm nút ở thanh đáy, phím `←` `→`, hoặc **lăn chuột** trên thanh đáy, hai khung bên hay
+khoảng nền (lăn trong khung đang mở thì cuộn danh sách như thường); bấm nút của khung đang mở
+để bung nó ra kín màn hình. Trống tự xoay theo việc đang làm: gõ tìm kiếm → sang Kết quả, xoá hết từ khoá → về
 Tổng quan.
 
 Thanh trên cùng: ô tìm kiếm · công tắc **Từ xa** (Tailscale) · nền sáng/tối · **Clone**.
 
 | Khung | Làm gì |
 |---|---|
-| **Tổng quan** | Mở app là ở đây: giá trị tồn kho (Giá NK × tổng SL tồn) chung và theo hãng, số Việc cần xử lý, cảnh báo *Chưa có Giá List* / *Trùng mã*, biểu đồ Trạng thái tồn kho, lần clone gần nhất |
+| **Tổng quan** | Mở app là ở đây: giá trị tồn kho (Giá NK × tổng SL tồn) chung và theo hãng (bấm card hãng → Tồn kho lọc đúng hãng đó), số Việc cần xử lý, cảnh báo *Chưa có Giá List* / *Trùng mã*, biểu đồ Trạng thái tồn kho, lần clone gần nhất |
 | **Kết quả** | Danh sách mã + tên · thông số · Giá List; sáu ô lọc (hãng, nhóm, series, trạng thái, ô trống, sắp xếp); bấm dòng mở card chi tiết (giá, đóng gói, lịch sử, việc liên quan, icon copy từng mục). **Xuất** `.xlsx` có bảng chọn cột |
 | **Lịch sử** | Mọi lần clone và sự kiện của từng lần: thêm / xoá model, đổi giá trị ở **bảy cột theo dõi** (FOB, % chi phí nhập khẩu, bốn cột % chi phí bán hàng, hệ số giá List), đổi tham số ở dòng 2 (tỷ giá, % chiết khấu) |
 | **Tồn kho** | SKU đang có tồn: Hãng · Model · MB · MN · Tổng. Thay đổi tồn ghi vào bảng riêng, xem trong card của từng SKU |
@@ -143,6 +144,48 @@ Người đề nghị) chỉ có tại máy, cửa sổ không hẹp.**
 Claude (`claude auth login`, không dùng API key), rồi bấm **Kiểm tra** trong khung.
 
 **Phím tắt:** `/` nhảy vào ô tìm kiếm · `←` `→` xoay trống · `Esc` đóng lớp đang mở.
+
+## Thiết kế giao diện
+
+Nút **Cài đặt** (góc phải thanh đáy) chọn một trong năm thiết kế, mỗi cái có đủ nền sáng và tối:
+
+| Nhóm | Thiết kế | Nền | Điểm nhận ra |
+|---|---|---|---|
+| Sakura | **Kính hoa** (mặc định) | vườn anh đào | cành hoa góc panel, cánh hoa chạy quanh viền panel đang mở, đèn nút thở chậm |
+| Sakura | **Hoàng hôn** | vườn anh đào | cánh hoa rơi, vệt sáng chạy quanh viền |
+| Steampunk | **Đồng thau** | xưởng đồng thau | khung kim loại có đinh tán, bánh răng quay, chữ tiêu đề Playfair Display |
+| Steampunk | **Ánh trăng** | xưởng đồng thau | khung bạc, vòng thiên văn, vệt sáng chạy quanh viền |
+| | **Cơ bản** | vườn anh đào | như bản trước thiết kế: không hoạ tiết, không đèn, không chuyển động |
+
+Cùng trong Cài đặt: **Lăn chuột đổi tab** 5 mức (Chậm · Vừa · Nhanh · **Rất nhanh** (mặc định) ·
+Tức thì; ẩn trên điện thoại), bốn thanh hình học trống, Trong suốt, Làm mờ. **Mặc định** đưa về
+Kính hoa, mức 4, đục, không mờ, hình học mặc định (trên điện thoại không đụng hình học và tốc độ
+lăn — đó là cấu hình của máy tính). Thiết kế và mức lăn lưu như mọi setting giao diện
+(`ui.design`, `ui.wheelSpeed`), máy khác mở qua Tailscale thấy cùng thiết kế. Máy bật *giảm chuyển
+động* thì mọi chuyển động mới đứng yên.
+
+**Nơi đặt file:**
+
+- `frontend/src/design/designs.ts` — danh sách thiết kế: tên, nhóm, file CSS, ảnh nền, hoạ tiết,
+  kiểu chuyển động, có khung kim loại không, kiểu icon. Phần không phải màu nằm hết ở đây.
+- `frontend/public/designs/<id>.css` — toàn bộ màu của một thiết kế: chỉ ĐỊNH NGHĨA LẠI token
+  của `styles/tokens.css`, kẹp dưới `:root[data-design="<id>"]` (và `[data-theme="dark"]` cho
+  nền tối). App chỉ tải file của thiết kế đang chọn; file hỏng hay tải quá 1,5 s thì báo lỗi và
+  giữ thiết kế cũ (lúc mở app thì vẽ bằng Cơ bản).
+- Cơ chế (đèn nút, hoạ tiết, khung, lớp chuyển động) nằm trong CSS gốc, chạy theo token:
+  `cockpit/drum.css` (đèn), `components/khung.css` + `KhungTrangTri.tsx` (hoạ tiết, khung kim
+  loại), `cockpit/chuyendong.css` + `LopChuyenDong.tsx` (viền chuyển động), `design/icons.tsx`
+  (icon bảy khung).
+- Ảnh nền ở `frontend/public/bg/` (`sakura.webp`, `steampunk.webp`); phông Playfair Display ở
+  `frontend/public/fonts/` (giấy phép OFL kèm theo).
+
+**Thêm một thiết kế:** thêm một dòng vào `DESIGNS` (và vào `NHOM_CAI_DAT` để hiện trong Cài
+đặt) → tạo `public/designs/<id>.css` định nghĩa lại token cho nền sáng và tối, kể cả ba token
+ô màu xem trước `--sw-<id>-a/-b/-line` trong `tokens.css` (ảnh nền tối thì đặt cả `--mark-tx`,
+`--mark-tx-2` thành chữ sáng — chữ thương hiệu góc trên trái nằm thẳng trên ảnh) → thêm id vào
+danh sách `ui.design` của server (`rust/src/ui_settings.rs`, rồi `build.bat`; thiếu thì chọn
+thiết kế đó không lưu được) → `npm test` và `cargo test`: test kiểm file có đủ khối, chỉ đè token
+đã khai báo, chữ đạt tương phản 4,5:1, không gọi mạng, server nhận đủ id.
 
 ## Từ xa và điện thoại
 
@@ -191,7 +234,7 @@ productplanner/
 ├── rust/                backend
 │   ├── src/             mã nguồn
 │   └── tests/           test + dữ liệu mẫu (fixtures/)
-├── frontend/            mã nguồn giao diện
+├── frontend/            mã nguồn giao diện (thiết kế: xem "Thiết kế giao diện")
 ├── web/                 giao diện đã build — exe phục vụ thư mục này
 ├── frontend-flowdeck/   mã nguồn FlowDeck (bộ phụ thuộc riêng)
 ├── web-flowdeck/        giao diện FlowDeck đã build

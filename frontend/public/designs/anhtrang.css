@@ -34,6 +34,9 @@
   --tx: #161a22;
   --tx-2: #3b4352;
   --tx-3: #566071;
+  /* Ảnh nền tối ở cả nền sáng: chữ thương hiệu góc trên trái (không có nền riêng) dùng chữ sáng. */
+  --mark-tx: #e9eef5;
+  --mark-tx-2: #8f9aab;
   --sakura: #2c5f86;
   --sakura-dim: rgba(44, 95, 134, .12);
   --sakura-btn: #24506f;

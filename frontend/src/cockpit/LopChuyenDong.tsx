@@ -23,8 +23,8 @@ export function LopChuyenDong({ kieu }: { kieu: ChuyenDong | null }) {
     case 'vet-sang':
       return (
         <>
-          <span className="cd-quang" aria-hidden="true"><span className="cd cd--vet" aria-hidden="true" /></span>
-          <span className="cd cd--vet" aria-hidden="true" />
+          <span className="cd-quang" aria-hidden="true"><span className="cd cd--vet" aria-hidden="true"><i /></span></span>
+          <span className="cd cd--vet" aria-hidden="true"><i /></span>
         </>
       )
     default:

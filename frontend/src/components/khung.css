@@ -29,12 +29,12 @@
 
 /* Nhóm quay (bánh răng, vòng thiên văn): chỉ mặt trước, mặc định đứng yên. File thiết kế
    có chuyển động "cơ khí" bật animation-play-state: running. */
-.orn .spin { transform-box: fill-box; transform-origin: center; }
-.face.is-front .orn .spin {
+.orn .orn__quay { transform-box: fill-box; transform-origin: center; }
+.face.is-front .orn .orn__quay {
   animation: pp-quay calc(var(--rim-s) * var(--k, 1)) linear infinite;
   animation-play-state: paused;
 }
-.face.is-front .orn .spin.ccw { animation-direction: reverse; }
+.face.is-front .orn .orn__quay.ccw { animation-direction: reverse; }
 @keyframes pp-quay { to { transform: rotate(360deg); } }
 
 /* Khung kim loại và đinh tán (Steampunk). */
@@ -64,5 +64,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .orn .spin { animation: none !important; }
+  .orn .orn__quay { animation: none !important; }
 }

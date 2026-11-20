@@ -23,8 +23,8 @@
   background: var(--sakura-btn); color: var(--sakura-ink);
   font-size: 14px; font-weight: 700;
 }
-.mark__n { font-size: 13px; font-weight: 500; letter-spacing: -.2px; white-space: nowrap; }
-.mark__n span { color: var(--tx-3); font-weight: 400; }
+.mark__n { font-size: 13px; font-weight: 500; letter-spacing: -.2px; white-space: nowrap; color: var(--mark-tx); }
+.mark__n span { color: var(--mark-tx-2); font-weight: 400; }
 
 /* min-width:0 là bắt buộc: một flex item mặc định min-width:auto nên không co
    được dưới bề rộng nội dung, và nó đẩy hai nút bên phải ra khỏi khung. */

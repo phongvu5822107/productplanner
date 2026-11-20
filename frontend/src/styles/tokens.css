@@ -1,5 +1,11 @@
 /* Hệ token Sakura, hai bảng màu.
  *
+ * Đây là bảng của thiết kế **Cơ bản**. Bốn thiết kế còn lại (public/designs/<id>.css) chỉ
+ * ĐỊNH NGHĨA LẠI token ở đây dưới :root[data-design="<id>"] — không thêm token mới, không
+ * viết luật cho component. Token chỉ có nghĩa khi có thiết kế (--lamp-*, --rim-*, --orn*,
+ * --bezel-*, --rivet-*, --panel-glow/sun) mang giá trị "tắt" ở đây: --lamp-on: 0 cho đèn nút
+ * về đúng kiểu cũ, --panel-glow/sun: none. Xem README, mục "Thiết kế giao diện".
+ *
  * Quy tắc: mọi màu khai báo ở :root (Washi, nền sáng, mặc định);
  * [data-theme="dark"] chỉ ĐỊNH NGHĨA LẠI token, không thêm token mới.
  * Không component nào được viết mã màu thẳng — một mã màu cứng là một góc app
@@ -131,6 +137,10 @@
   --inset-a: .95;
   --scrim: transparent;
   --nav-tx: var(--tx-3);
+  /* Chữ thương hiệu "Product Planner / n SKU" nằm thẳng trên ảnh nền, không có nền riêng:
+     thiết kế có ảnh tối ở cả hai chế độ (Steampunk) đặt lại thành chữ sáng. */
+  --mark-tx: var(--tx);
+  --mark-tx-2: var(--tx-3);
   --orn: var(--sakura);
   --orn-2: var(--sakura-dim);
   --rim-1: #ff8fb3;
