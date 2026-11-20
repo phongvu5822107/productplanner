@@ -14,12 +14,17 @@ import './overview.css'
 import { Panel } from '@/components/Panel'
 import { IconKhung } from '@/design/icons'
 
-export function OverviewPanel({ onOpenIssue, onStatus, onOpenTodo }: {
+/** Hãng trống được server gom vào nhãn này (overview.rs): không có giá trị Hãng nào để lọc. */
+const CHUA_PHAN_LOAI = 'Chưa phân loại'
+
+export function OverviewPanel({ onOpenIssue, onStatus, onOpenTodo, onBrand }: {
   onOpenIssue: (kind: 'price' | 'dup') => void
   /** Bấm một dòng biểu đồ Trạng thái: mở Tồn kho với bộ lọc này. */
   onStatus: (f: SearchFilters) => void
   /** Bấm ô Việc: mở khung Việc, lọc nhóm Nhắc đáng nhìn nhất (không nhóm = mặc định). */
   onOpenTodo: (group?: 'need' | 'stale') => void
+  /** Bấm card hãng: mở Tồn kho lọc theo hãng đó (không có thì card chỉ để xem). */
+  onBrand?: (brand: string) => void
 }) {
   const { overview } = useApp()
 
@@ -60,18 +65,39 @@ export function OverviewPanel({ onOpenIssue, onStatus, onOpenTodo }: {
             </p>
           </div>
 
-          {brands.map((b) => (
-            <div className="btile btile--brand" key={b.brand}
-                 style={{ ['--bc' as string]: `var(${brandVar(b.brand)})` }}>
-              <p className="btile__k"><i aria-hidden="true" />{b.brand}</p>
-              <p className="btile__v mono">{count(b.total)} mã</p>
-              {/* Hãng không có ô tồn nào hiện '—', không phải '0 tỷ': ô trống
-                  và không đồng là hai thứ khác nhau. */}
-              <p className="btile__m mono" title={`${num(b.stock_value)} VNĐ`}>
-                {b.stock_value ? money(b.stock_value) : '—'}
-              </p>
-            </div>
-          ))}
+          {brands.map((b) => {
+            const style = { ['--bc' as string]: `var(${brandVar(b.brand)})` }
+            const than = (
+              <>
+                <span className="btile__k"><i aria-hidden="true" />{b.brand}</span>
+                <span className="btile__v mono">{count(b.total)} mã</span>
+                {/* Hãng không có ô tồn nào hiện '—', không phải '0 tỷ': ô trống
+                    và không đồng là hai thứ khác nhau. */}
+                <span className="btile__m mono" title={`${num(b.stock_value)} VNĐ`}>
+                  {b.stock_value ? money(b.stock_value) : '—'}
+                </span>
+              </>
+            )
+            const off = b.brand === CHUA_PHAN_LOAI
+            if (off || !onBrand) {
+              return (
+                <div className={`btile btile--brand${off ? ' btile--off' : ''}`} key={b.brand} style={style}>
+                  {than}
+                  {off && <span className="btile__no">không lọc được</span>}
+                </div>
+              )
+            }
+            // Bấm: sang Tồn kho, bộ lọc thay sạch bằng đúng hãng này (cơ chế preset của biểu đồ Trạng thái).
+            return (
+              <button type="button" className="btile btile--brand" key={b.brand} style={style}
+                      aria-label={`${b.brand}, ${count(b.total)} mã, ${
+                        b.stock_value ? money(b.stock_value) : 'chưa có ô tồn'}. Mở Tồn kho lọc theo hãng này`}
+                      onClick={() => onBrand(b.brand)}>
+                {than}
+                <span className="btile__go">Tồn kho →</span>
+              </button>
+            )
+          })}
 
           {/* Ẩn khi todo.db không mở được (overview.todo = null): Tổng quan vẫn chạy. */}
           {todo && (

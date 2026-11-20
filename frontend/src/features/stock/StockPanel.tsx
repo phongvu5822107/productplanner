@@ -121,6 +121,9 @@ export function StockPanel({ onOpen, preset, onPresetDone }: {
 
   const s = overview?.stock
   const empty = !loading && !error && items.length === 0
+  // Đang lọc (chữ hoặc ô lọc): ô số và dòng phụ nói về danh sách ĐÃ lọc, không phải cả kho.
+  const loc = q !== '' || Object.keys(filters).length > 0
+  const chiHang = q === '' && Object.keys(filters).length === 1 && !!filters.brand
 
   return (
     <Panel>
@@ -131,9 +134,11 @@ export function StockPanel({ onOpen, preset, onPresetDone }: {
         <div className="panel__top">
           <IconKhung id="stock" />
           <h2 className="panel__t">Tồn kho</h2>
-          <span className="panel__n">{count(s?.skus ?? 0)}</span>
+          <span className="panel__n">{count(loc ? total : s?.skus ?? 0)}</span>
           <span className="panel__sub">
-            {s ? `${count(s.skus)} SKU có hàng · Miền Bắc ${num(s.total_mb)} · Miền Nam ${num(s.total_mn)}` : ''}
+            {loc
+              ? chiHang ? `${filters.brand}: ${count(total)} mã có ô tồn` : `${count(total)} mã khớp bộ lọc`
+              : s ? `${count(s.skus)} SKU có hàng · Miền Bắc ${num(s.total_mb)} · Miền Nam ${num(s.total_mn)}` : ''}
           </span>
           {filters.stock === 'has' && (
             <button type="button" className="stk__chip"

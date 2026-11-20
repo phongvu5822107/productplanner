@@ -64,13 +64,15 @@ function Cockpit() {
     if (narrow && at === 'bom') setAt('overview')
   }, [narrow, at])
 
-  // Bấm một dòng biểu đồ Trạng thái: xoay sang Tồn kho và giao cho nó bộ
-  // lọc. `n` tăng để bấm lại đúng dòng cũ vẫn là một lệnh mới.
+  // Bấm một dòng biểu đồ Trạng thái hay một card hãng: xoay sang Tồn kho và giao
+  // cho nó bộ lọc (thay sạch chữ lọc và bộ lọc cũ). `n` tăng để bấm lại đúng dòng
+  // cũ vẫn là một lệnh mới.
   const [stockPreset, setStockPreset] = useState<StockPreset>()
-  const openStatus = useCallback((filters: SearchFilters) => {
+  const openStock = useCallback((filters: SearchFilters) => {
     setStockPreset((p) => ({ filters, n: (p?.n ?? 0) + 1 }))
     setAt('stock')
   }, [])
+  const openBrand = useCallback((brand: string) => openStock({ brand }), [openStock])
   const presetDone = useCallback(() => setStockPreset(undefined), [])
 
   // Lệnh mở khung Việc: ô Tổng quan (đặt nhóm Nhắc) và nút "Thêm việc cho mã này" của
@@ -108,7 +110,8 @@ function Cockpit() {
   const need = overview?.todo?.need ?? 0
   const faces: Face[] = [
     { id: 'overview', icon: ICON_KHUNG.overview, label: 'Tổng quan',
-      node: <OverviewPanel onOpenIssue={setIssue} onStatus={openStatus} onOpenTodo={openTodo} /> },
+      node: <OverviewPanel onOpenIssue={setIssue} onStatus={openStock} onOpenTodo={openTodo}
+                             onBrand={openBrand} /> },
     { id: 'results', icon: ICON_KHUNG.results, label: 'Kết quả', count: s.total,
       node: (
         <ResultsPanel

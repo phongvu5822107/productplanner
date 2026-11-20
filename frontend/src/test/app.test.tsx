@@ -10,6 +10,8 @@ import { installServer, type FakeServer } from './server'
 import { Drum, type Face as DrumFace } from '@/cockpit/Drum'
 import { act } from '@testing-library/react'
 import { chonKhung, nutChonKhung, setNarrow } from './narrow'
+import * as fx from './fixtures'
+import { count, money } from '@/services/format'
 
 let srv: FakeServer
 beforeEach(() => { srv = installServer() })
@@ -1687,5 +1689,77 @@ describe('Điện thoại: không Xuất, không tick; Back đóng card', () => 
     })
     expect(screen.queryByLabelText(/Chi tiết/)).toBeNull()
     expect(screen.getByRole('dialog', { name: 'Thiếu Giá List' })).toBeInTheDocument()
+  })
+})
+
+describe('Card hãng sang Tồn kho', () => {
+  const card = (hang: string) => within(panel(/Tổng quan/))
+    .getByRole('button', { name: new RegExp(`^${hang}, .*\\. Mở Tồn kho lọc theo hãng này$`) })
+  const hd = () => panel(/Tồn kho/).querySelector('.panel__hd')!
+  const so = () => hd().querySelector('.panel__n')?.textContent
+  const phu = () => hd().querySelector('.panel__sub')?.textContent
+
+  it('bam_card_hang_mo_ton_kho_da_loc', async () => {
+    const user = await boot()
+    const b = fx.overview.brands[0]
+    const nut = card(b.brand)
+    expect(nut).toHaveAccessibleName(
+      `${b.brand}, ${count(b.total)} mã, ${money(b.stock_value)}. Mở Tồn kho lọc theo hãng này`)
+    expect(within(nut).getByText('Tồn kho →')).toBeInTheDocument()
+    await user.click(nut)
+    expect(nav(/^Tồn kho/)).toHaveAttribute('aria-current', 'true')
+    await waitFor(() => expect(srv.last('stock')?.filters).toEqual({ brand: b.brand }))
+    expect(fl(/Tồn kho/, 'Lọc theo hãng')).toHaveValue(b.brand)
+  })
+
+  it('card_hang_thay_sach_loc_cu', async () => {
+    const user = await boot()
+    await user.click(nav(/^Tồn kho/))
+    await user.type(screen.getByLabelText('Lọc tồn kho'), 'abc')
+    await user.selectOptions(fl(/Tồn kho/, 'Lọc theo nhóm'), 'MCCB')
+    await waitFor(() => {
+      expect(srv.last('stock')?.filters).toEqual({ category: 'MCCB' })
+      expect(srv.last('stock')?.q).toBe('abc')
+    })
+    await user.click(nav(/^Tổng quan/))
+    await user.click(card('Shizuma'))
+    expect(screen.getByLabelText('Lọc tồn kho')).toHaveValue('')
+    // Quá DEBOUNCE: timer gõ dở không được bắn lại "abc".
+    await new Promise((r) => setTimeout(r, 400))
+    await waitFor(() => {
+      expect(srv.last('stock')?.filters).toEqual({ brand: 'Shizuma' })
+      expect(srv.last('stock')?.q).toBeUndefined()
+    })
+    expect(fl(/Tồn kho/, 'Lọc theo nhóm')).toHaveValue('')
+  })
+
+  it('tieu_de_ton_kho_hien_so_da_loc', async () => {
+    const user = await boot()
+    expect(so()).toBe(count(fx.overview.stock!.skus))
+    const phuCu = phu()
+    expect(phuCu).toMatch(/SKU có hàng/)
+    await user.click(card('Tengen'))
+    // Server giả có đúng một dòng tồn của Tengen.
+    await waitFor(() => expect(so()).toBe('1'))
+    expect(phu()).toBe('Tengen: 1 mã có ô tồn')
+    await user.selectOptions(fl(/Tồn kho/, 'Lọc theo nhóm'), 'MCCB')
+    await waitFor(() => expect(phu()).toBe('1 mã khớp bộ lọc'))
+    await user.selectOptions(fl(/Tồn kho/, 'Lọc theo nhóm'), '')
+    await user.selectOptions(fl(/Tồn kho/, 'Lọc theo hãng'), '')
+    await waitFor(() => expect(so()).toBe(count(fx.overview.stock!.skus)))
+    expect(phu()).toBe(phuCu)
+  })
+
+  it('chua_phan_loai_khong_bam_duoc', async () => {
+    srv.setOverview({ brands: [...fx.overview.brands, { brand: 'Chưa phân loại', total: 3, stock_value: 1_000_000 }] })
+    await boot()
+    const p = within(panel(/Tổng quan/))
+    expect(p.queryByRole('button', { name: /^Chưa phân loại/ })).toBeNull()
+    const o = p.getByText('Chưa phân loại').closest('.btile') as HTMLElement
+    expect(o.tagName).toBe('DIV')
+    expect(o).toHaveClass('btile--off')
+    expect(within(o).getByText('không lọc được')).toBeInTheDocument()
+    // Bốn hãng thật vẫn là nút.
+    expect(p.getAllByRole('button', { name: /Mở Tồn kho lọc theo hãng này$/ })).toHaveLength(fx.overview.brands.length)
   })
 })

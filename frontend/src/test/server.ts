@@ -8,7 +8,7 @@ import { vi } from 'vitest'
 import * as fx from './fixtures'
 import type {
   BomCheck, BomLesson, BomRun, BomStatus, DhLan, DhReview, PlDong, PlDongVao, PlKetQua,
-  Product, SortDir, StockChange, StockItem, Task, TaskGroup, TaskInput, TaskLog, TodoSummary,
+  Overview, Product, SortDir, StockChange, StockItem, Task, TaskGroup, TaskInput, TaskLog, TodoSummary,
 } from '@/services/types'
 
 export interface FakeServer {
@@ -31,6 +31,8 @@ export interface FakeServer {
   /** Ép `overview.todo` (null = todo.db không mở được). Mặc định: tính từ kho việc giả,
    *  như server tính từ todo.db — nên đổi việc là đổi cả số đếm của Tổng quan. */
   setOverviewTodo: (t: TodoSummary | null | undefined) => void
+  /** Đè vài trường của `overview` (ví dụ `brands`) cho các lời gọi sau. */
+  setOverview: (p: Partial<Overview>) => void
   /** Kết quả nhập TodoList.txt mà `todo_list` trả về ĐÚNG MỘT LẦN (như server). */
   setImportNote: (n: { imported: number; skipped: number } | null) => void
   /** Trả lời chậm `ms` cho mọi lời gọi `name` thoả `when` — để dựng cảnh
@@ -135,6 +137,7 @@ export function installServer(): FakeServer {
   }
   const chuaCo = { error: 'Không tìm thấy việc' }
   let todoOverview: TodoSummary | null | undefined
+  let overviewPatch: Partial<Overview> = {}
   let importNote: { imported: number; skipped: number } | null = null
 
   function sorted(order: string, dir: SortDir) {
@@ -157,7 +160,7 @@ export function installServer(): FakeServer {
     meta: () => fx.meta,
     status: () => fx.status,
     facets: () => fx.facets,
-    overview: () => ({ ...fx.overview, todo: todoOverview === undefined ? tomTat() : todoOverview }),
+    overview: () => ({ ...fx.overview, ...overviewPatch, todo: todoOverview === undefined ? tomTat() : todoOverview }),
     missing_price: (p) => {
       const off = (p.offset as number) ?? 0
       const lim = (p.limit as number) ?? 40
@@ -493,6 +496,7 @@ export function installServer(): FakeServer {
       logs = new Map(Object.entries(l).map(([id, rows]) => [Number(id), [...rows]]))
     },
     setOverviewTodo: (t) => { todoOverview = t },
+    setOverview: (p) => { overviewPatch = p },
     setImportNote: (n) => { importNote = n },
   }
 }
