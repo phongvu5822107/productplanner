@@ -1,0 +1,32 @@
+/* Vùng kết quả dùng chung cho ba nút của khung Review (Review · P&L · Đặt hàng), theo kiểu bảng
+   Đặt hàng: hàng tóm tắt + "Xoá review" ở đầu, cảnh báo, bảng, hàng Xuất ở cuối. Một chỗ định
+   kiểu cho cả ba để chúng không lệch nhau. Màu chỉ lấy từ styles/tokens.css. */
+.kq { display: flex; flex-direction: column; gap: 10px; }
+/* Không co con nào: .panel__bd cao cố định và tự cuộn dọc. */
+.kq > * { flex: none; }
+
+.kq__dem { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; }
+.kq__nho { font-size: 11px; color: var(--tx-3); }
+.kq__btn { height: 27px; padding: 0 10px; font-size: 11.5px; }
+
+.kq__warn {
+  margin: 0; padding: 8px 10px; font-size: 12px; border-radius: var(--r); overflow-wrap: anywhere;
+  color: var(--warn); background: var(--warn-s);
+}
+.kq__warn ul { margin: 4px 0 0; padding-left: 18px; }
+
+/* Bảng rộng cuộn ngang trong khung, không đẩy khung rộng ra. */
+.kq__wrap { overflow-x: auto; }
+.kq__t { width: 100%; font-size: 12px; border-collapse: collapse; }
+.kq__t th {
+  text-align: left; font-weight: 500; color: var(--tx-3); padding: 4px 6px; white-space: nowrap;
+  border-bottom: 1px solid var(--line); background: var(--float-bg);
+}
+.kq__t td {
+  padding: 5px 6px; vertical-align: middle; white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.kq__t .n { text-align: right; }
+
+.kq__act { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.kq__go { margin-left: auto; }

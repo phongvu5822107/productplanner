@@ -14,6 +14,7 @@ import { Pill } from '@/components/Bits'
 import { api, ApiError } from '@/services/api'
 import { num } from '@/services/format'
 import type { DhDen, DhDong, DhFiles, DhLan, DhReview, DhSua } from '@/services/types'
+import '@/components/ketqua.css'
 import './dathang.css'
 
 const loiChu = (e: unknown) => (e instanceof ApiError ? e.message : String(e))
@@ -209,28 +210,29 @@ export function DatHangKetQua({ lenh, text, thang, nguoi, active = false, onDang
   const dauTien = xuat.files ? FILE.map(([k]) => xuat.files![k]).find((f): f is string => !!f) : undefined
 
   return (
-    <>
+    <div className="kq">
     {loi && <p className="dh__loi" role="alert">{loi}</p>}
 
     {kq && (
       <>
         {kq.loi_nhap.length > 0 && (
-          <div className="dh__warn">
+          <div className="kq__warn">
             <b>{`Bỏ ${kq.loi_nhap.length} dòng không đọc được:`}</b>
             <ul>{kq.loi_nhap.map((l) => <li key={l}>{l}</li>)}</ul>
           </div>
         )}
-        {!kq.co_dang_ve && <p className="dh__warn">Master chưa có cột "Hàng đang về" — đang tính 0.</p>}
+        {!kq.co_dang_ve && <p className="kq__warn">Master chưa có cột "Hàng đang về" — đang tính 0.</p>}
         {!kq.co_giu && (
-          <p className="dh__warn">Chưa đọc được KD giữ hàng (sheet Stockuptodate) — đang tính 0.</p>
+          <p className="kq__warn">Chưa đọc được KD giữ hàng (sheet Stockuptodate) — đang tính 0.</p>
         )}
 
-        <div className="dh__dem">
+        <div className="kq__dem">
           <span>
             {`Đủ ${kq.dem.du} · Thiếu ${kq.dem.thieu} · Mã mới ${kq.dem.moi}`
               + (kq.dem.gop > 0 ? ` · gộp ${kq.dem.gop}` : '')}
           </span>
-          <button type="button" className="btn dh__btn" onClick={xoaReview}>Xoá review</button>
+          <button type="button" className="btn kq__btn" onClick={xoaReview}
+                  title="Bỏ kết quả Đặt hàng và mọi chỉnh sửa, giữ bảng nhập">Xoá review</button>
           <span className="dh__loc" role="group" aria-label="Lọc theo đèn">
             {LOC.map(([k, ten]) => (
               <button key={k} type="button" className={`btn dh__btn ${loc === k ? 'is-on' : ''}`}
@@ -240,8 +242,8 @@ export function DatHangKetQua({ lenh, text, thang, nguoi, active = false, onDang
         </div>
 
         {kq.dong.length === 0 ? <p className="dh__nho">Không có dòng nào đọc được.</p> : (
-          <div className="dh__wrap">
-            <table className="dh__t" aria-label="Kết quả review">
+          <div className="kq__wrap">
+            <table className="kq__t dh__t" aria-label="Kết quả review">
               <thead>
                 <tr>
                   <th aria-label="Vào phiếu" />
@@ -328,10 +330,10 @@ export function DatHangKetQua({ lenh, text, thang, nguoi, active = false, onDang
           </div>
         )}
 
-        <div className="dh__act">
+        <div className="kq__act">
           {cu && <span className="dh__nho dh__cu">Danh sách đã đổi — bấm Đặt hàng lại trước khi Xuất.</span>}
           {sai.length > 0 && <ul className="dh__sai">{sai.map((s) => <li key={s}>{s}</li>)}</ul>}
-          <button type="button" className="btn btn--go dh__go" disabled={!duocXuat}
+          <button type="button" className="btn btn--go kq__go" disabled={!duocXuat}
                   onClick={() => void bamXuat()}>{xuat.dang ? 'Đang xuất…' : nhanXuat}</button>
         </div>
       </>
@@ -399,6 +401,6 @@ export function DatHangKetQua({ lenh, text, thang, nguoi, active = false, onDang
         ))}
       </ul>
     </section>
-    </>
+    </div>
   )
 }

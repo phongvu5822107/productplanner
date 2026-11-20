@@ -234,11 +234,12 @@ fn test_ca_nam_panel_cung_mot_be_rong() {
 
 #[test]
 fn test_nut_xoa_ket_qua_ton_tai_o_ca_hai_khung() {
-    for name in ["features/search/ResultsPanel.tsx", "features/review/TraKetQua.tsx"] {
-        let s = doc(&src().join(name));
-        assert!(s.contains("onClear"), "{name}");
-        assert!(s.contains("panel__clear"), "{name}");
-    }
+    // Kết quả tìm kiếm: nút Xoá kiểu panel__clear trên đầu panel. Kết quả Review: nút
+    // "Xoá review" như kết quả P&L và Đặt hàng (khung chung components/ketqua.css).
+    let s = doc(&src().join("features/search/ResultsPanel.tsx"));
+    assert!(s.contains("onClear") && s.contains("panel__clear"), "ResultsPanel.tsx");
+    let s = doc(&src().join("features/review/TraKetQua.tsx"));
+    assert!(s.contains("onClear") && s.contains("Xoá review"), "TraKetQua.tsx");
 }
 
 /// opacity tạo composited layer riêng; trong ngữ cảnh 3D chữ bị nhoè.

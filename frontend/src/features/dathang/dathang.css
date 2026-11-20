@@ -1,47 +1,23 @@
-/* Khung Đặt hàng. Chỉ dùng token có trong styles/tokens.css. */
+/* Kết quả Đặt hàng (nút Đặt hàng của khung Review): phần riêng. Khung chung — tóm tắt, bảng,
+   hàng Xuất — ở components/ketqua.css. Chỉ dùng token có trong styles/tokens.css. */
 
-.dh__bd { display: flex; flex-direction: column; gap: 10px; }
-/* Không co con nào: .panel__bd cao cố định và tự cuộn dọc. Để mặc định
-   (flex-shrink 1) thì bảng — khối duy nhất có overflow — bị ép còn một dòng. */
-.dh__bd > * { flex: none; }
 .dh__btn { height: 27px; padding: 0 10px; font-size: 11.5px; }
 .dh__nho { font-size: 11px; color: var(--tx-3); }
-
-.dh__vao { display: flex; flex-direction: column; gap: 8px; }
-/* Bảng nhập Model · SL: components/BangNhap.tsx + bangnhap.css. */
 .dh__row { display: flex; align-items: center; gap: 10px; }
-.dh__nguoi:focus, .dh__so:focus, .dh__lydo:focus { outline: none; border-color: var(--sakura); }
-.dh__opt { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.dh__sel { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--tx-2); }
-.dh__sel select, .dh__nguoi, .dh__goiy {
+.dh__so:focus, .dh__lydo:focus { outline: none; border-color: var(--sakura); }
+.dh__goiy {
   height: 29px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--r);
   background: var(--raise); color: var(--tx); font: inherit; font-size: 12px;
 }
-.dh__nguoi { width: 180px; }
-.dh__go { margin-left: auto; }
 
-.dh__warn, .dh__loi {
+.dh__loi {
   margin: 0; padding: 8px 10px; font-size: 12px; border-radius: var(--r); overflow-wrap: anywhere;
+  color: var(--err); background: var(--err-s);
 }
-.dh__warn { color: var(--warn); background: var(--warn-s); }
-.dh__warn ul { margin: 4px 0 0; padding-left: 18px; }
-.dh__loi { color: var(--err); background: var(--err-s); }
 
-.dh__dem { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; }
 .dh__loc { display: inline-flex; gap: 5px; margin-left: auto; }
 
-/* Bảng rộng (17 cột): cuộn ngang trong khung, không đẩy khung rộng ra. */
-.dh__wrap { overflow-x: auto; }
-.dh__t { width: 100%; font-size: 12px; border-collapse: collapse; }
-.dh__t th {
-  text-align: left; font-weight: 500; color: var(--tx-3); padding: 4px 6px; white-space: nowrap;
-  border-bottom: 1px solid var(--line); background: var(--float-bg);
-}
-.dh__t td {
-  padding: 5px 6px; vertical-align: middle; white-space: nowrap;
-  border-bottom: 1px solid var(--line);
-}
-.dh__t .n { text-align: right; }
+/* Bảng (17 cột): khung chung components/ketqua.css (.kq__t); ở đây chỉ phần riêng. */
 /* Dòng Đủ chưa tick: chữ nhạt — không vào phiếu trừ khi người dùng tick. */
 .dh__r.is-mo td { color: var(--tx-3); }
 .dh__ma { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; white-space: normal; min-width: 160px; }
@@ -61,7 +37,6 @@
 .dh__so.is-bad { border-color: var(--err); background: var(--err-s); }
 .dh__lydo { width: 180px; font-family: inherit; }
 
-.dh__act { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .dh__cu { color: var(--warn); }
 .dh__sai { margin: 0; padding-left: 18px; font-size: 12px; color: var(--err); }
 

@@ -93,6 +93,20 @@ describe('Review: bảng kết quả tra mã', () => {
     expect(onOpen).toHaveBeenCalledWith(1)
   })
 
+  it('chon_tat_ca_o_dau_cot', async () => {
+    const { chay, user } = mo()
+    chay(1, HAI)
+    const t = await bang()
+    // Ô "Chọn tất cả" nằm ngay đầu cột tick của bảng (như bảng Đặt hàng), không còn hàng riêng.
+    const tatCa = within(within(t).getAllByRole('columnheader')[0]).getByRole('checkbox', { name: 'Chọn tất cả' })
+    const dong = ['Chọn MV520G1-4T0.75B', 'Chọn TGM1NE-160L/3300 160A']
+    await user.click(tatCa)
+    for (const ten of dong) expect(screen.getByRole('checkbox', { name: ten })).toBeChecked()
+    expect(tatCa).toBeChecked()
+    await user.click(tatCa)
+    for (const ten of dong) expect(screen.getByRole('checkbox', { name: ten })).not.toBeChecked()
+  })
+
   it('hep_khong_tick_khong_xuat', async () => {
     act(() => setNarrow(true))
     const { chay } = mo()
@@ -119,7 +133,7 @@ describe('Review: bảng kết quả tra mã', () => {
     const { chay, user } = mo()
     chay(1, HAI)
     await bang()
-    await user.click(screen.getByRole('button', { name: 'Xoá' }))
+    await user.click(screen.getByRole('button', { name: 'Xoá review' }))
     expect(screen.queryByRole('table', { name: 'Kết quả Review' })).toBeNull()
     expect(soLanTra()).toBe(1)
   })

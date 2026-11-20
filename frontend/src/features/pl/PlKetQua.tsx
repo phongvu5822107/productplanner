@@ -12,6 +12,7 @@ import { useApp } from '@/app/store'
 import { api, ApiError } from '@/services/api'
 import { num } from '@/services/format'
 import type { PlDongVao, PlKetQua as KetQua } from '@/services/types'
+import '@/components/ketqua.css'
 import './pl.css'
 
 const loiChu = (e: unknown) => (e instanceof ApiError ? e.message : String(e))
@@ -114,19 +115,20 @@ export function PlKetQua({ lenh, dong, onDang }: Props) {
   const vat = kq ? `VAT ${Math.round(kq.vat * 100)}%` : ''
 
   return (
-    <>
+    <div className="kq">
       {loi && <p className="pl__loi" role="alert">{loi}</p>}
 
       {kq && t && (
         <div className={`pl__kq${cu ? ' is-cu' : ''}`}>
-          <div className="pl__row">
+          <div className="kq__dem">
             <span>{`${kq.dong.length} dòng`}</span>
-            {kq.chua_tinh > 0 && <span className="pl__nho">{`${kq.chua_tinh} dòng chưa tính`}</span>}
-            <button type="button" className="btn pl__btn" onClick={xoaReview}>Xoá review</button>
+            {kq.chua_tinh > 0 && <span className="kq__nho">{`${kq.chua_tinh} dòng chưa tính`}</span>}
+            <button type="button" className="btn kq__btn" onClick={xoaReview}
+                    title="Bỏ kết quả P&L, giữ bảng nhập">Xoá review</button>
           </div>
           {cu && <p className="pl__cu">Đã sửa — bấm P&amp;L để tính lại</p>}
-          <div className="pl__wrap">
-            <table className="pl__t" aria-label="Kết quả P&L">
+          <div className="kq__wrap">
+            <table className="kq__t pl__t" aria-label="Kết quả P&L">
               <thead>
                 <tr>
                   <th className="n">STT</th>
@@ -173,8 +175,8 @@ export function PlKetQua({ lenh, dong, onDang }: Props) {
               </tfoot>
             </table>
           </div>
-          <div className="pl__row">
-            <button type="button" className="btn btn--go pl__go" disabled={!duocXuat}
+          <div className="kq__act">
+            <button type="button" className="btn btn--go kq__go" disabled={!duocXuat}
                     onClick={() => void bamXuat()}>{xuat.dang ? 'Đang xuất…' : 'Xuất Excel'}</button>
           </div>
         </div>
@@ -188,6 +190,6 @@ export function PlKetQua({ lenh, dong, onDang }: Props) {
           <button type="button" className="btn pl__btn" onClick={() => void mo(xuat.file!, 'thu_muc')}>Mở thư mục</button>
         </section>
       )}
-    </>
+    </div>
   )
 }

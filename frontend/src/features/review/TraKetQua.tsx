@@ -5,19 +5,22 @@
  *  KHÔNG tự tra lại. Mã trùng server đã gộp, SL cộng dồn; dòng có SL không đọc được tô đỏ.
  *
  *  Xuất y như khung Kết quả: đã tick thì đúng các dòng đó, chưa tick thì mọi mã của bảng
- *  đang hiện. Tick xoá sạch sau mỗi lần tra. Điện thoại không có tick và Xuất. */
+ *  đang hiện. Tick xoá sạch sau mỗi lần tra. Điện thoại không có tick và Xuất.
+ *
+ *  Bố cục chung với kết quả P&L và Đặt hàng (components/ketqua.css): tóm tắt + "Xoá review"
+ *  ở đầu, cảnh báo, bảng, nút Xuất ở cuối. */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Broom, DownloadSimple, Warning } from '@phosphor-icons/react'
+import { Warning } from '@phosphor-icons/react'
 import { useApp } from '@/app/store'
 import { ErrorState, Spinner } from '@/components/Bits'
-import { Empty, Note, TickAll } from '@/components/List'
+import { Empty } from '@/components/List'
 import type { ExportInput } from '@/features/search/useExport'
 import { useTick } from '@/features/search/useTick'
 import { api, ApiError } from '@/services/api'
-import { brandVar } from '@/services/brands'
 import { count, num } from '@/services/format'
 import type { LookupResult } from '@/services/types'
 import { useNarrow } from '@/services/useNarrow'
+import '@/components/ketqua.css'
 import './review.css'
 
 interface Props {
@@ -95,19 +98,12 @@ export function TraKetQua({ lenh, nhap, onOpen, onExport }: Props) {
   }
 
   return (
-    <div className="rv" ref={root}>
-      <div className="rv__hd">
-        {result && <b className="rv__n">{count(tong)} mã</b>}
-        {result && <span className="rv__sub">{`trên ${count(result.asked)} mã đã hỏi`}</span>}
-        {result && tong > 0 && !narrow && (
-          <button type="button" className="panel__clear" onClick={xuat} title="Xuất ra file Excel trong outputs/">
-            <DownloadSimple size={13} aria-hidden="true" />
-            Xuất {count(tick.count > 0 ? tick.count : tong)}
-          </button>
-        )}
-        <button type="button" className="panel__clear" onClick={onClear} title="Xoá kết quả Review">
-          <Broom size={13} aria-hidden="true" />
-          Xoá
+    <div className="rv kq" ref={root}>
+      <div className="kq__dem">
+        {result && <span>{`${count(tong)} mã`}</span>}
+        {result && <span className="kq__nho">{`trên ${count(result.asked)} mã đã hỏi`}</span>}
+        <button type="button" className="btn kq__btn" onClick={onClear} title="Bỏ kết quả Review, giữ bảng nhập">
+          Xoá review
         </button>
       </div>
 
@@ -125,100 +121,102 @@ export function TraKetQua({ lenh, nhap, onOpen, onExport }: Props) {
               <span className="rv__jhint">bấm để xem</span>
             </button>
           )}
+          {result.duplicates.length > 0 && (
+            <p className="kq__warn">
+              {count(result.duplicates.length)} mã bị lặp trong danh sách bạn nhập, mỗi mã chỉ tra
+              một lần và SL được cộng dồn: {result.duplicates.slice(0, 5).join(', ')}
+              {result.duplicates.length > 5 && '…'}
+            </p>
+          )}
+          {result.overflow > 0 && (
+            <p className="kq__warn">
+              Danh sách vượt 500 mã. {count(result.overflow)} mã cuối bị bỏ qua. Chia nhỏ ra rồi tra lại.
+            </p>
+          )}
 
           {tong === 0 ? (
             <Empty>Không mã nào trong danh sách khớp danh mục.</Empty>
           ) : (
-            <>
-              {/* Chỉ dòng tìm thấy mới tick được: dòng không tìm thấy không có sku_id để xuất. */}
-              {!narrow && <TickAll
-                total={result.items.length}
-                picked={tick.count}
-                onAll={() => tick.setAll(result.items.map((h) => h.product.sku_id))}
-                onClear={tick.clear}
-              />}
-              <div className="rv__wrap">
-                <table className="rv__t" aria-label="Kết quả Review">
-                  <thead>
-                    <tr>
-                      {!narrow && <th className="rv__tk"><span className="sr-only">Chọn</span></th>}
-                      <th>Mã</th>
-                      <th className="n">Giá List</th>
-                      <th className="n">Tồn MB</th>
-                      <th className="n">Tồn MN</th>
-                      <th className="n">Tồn tổng</th>
-                      <th className="n">SL</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {/* `rows`: MỌI mã theo đúng thứ tự đã nhập, kể cả mã không tìm thấy —
-                        bảng này là bản xem trước của file sắp xuất. */}
-                    {result.rows.map((r, i) => {
-                      const sl = (
-                        <td className={`n mono rv__sl${r.sl_loi ? ' is-loi' : ''}`}
-                            title={r.sl_loi ? 'Có dòng SL không đọc được — dòng đó không cộng' : undefined}>
-                          {r.sl === undefined ? '' : num(r.sl)}
-                        </td>
-                      )
-                      const p = r.product
-                      if (!p) {
-                        return (
-                          <tr key={`miss-${i}`} className="rv__row is-missing">
-                            {!narrow && <td className="rv__tk" />}
-                            <td className="rv__ma">
-                              <span className="rv__m">{r.input}</span>
-                              <span className="rv__s">không tìm thấy</span>
-                            </td>
-                            <td className="n rv__kt" colSpan={4}>không tìm thấy</td>
-                            {sl}
-                          </tr>
-                        )
-                      }
-                      const gia = p.list_price as number | null
+            <div className="kq__wrap rv__wrap">
+              <table className="kq__t rv__t" aria-label="Kết quả Review">
+                <thead>
+                  <tr>
+                    {/* Chỉ dòng tìm thấy mới tick được: dòng không tìm thấy không có sku_id để xuất. */}
+                    {!narrow && (
+                      <th className="rv__tk">
+                        <input type="checkbox" aria-label="Chọn tất cả"
+                               checked={tick.count > 0 && tick.count >= result.items.length}
+                               onChange={() => tick.setAll(result.items.map((h) => h.product.sku_id))} />
+                      </th>
+                    )}
+                    <th>Mã</th>
+                    <th className="n">Giá List</th>
+                    <th className="n">Tồn MB</th>
+                    <th className="n">Tồn MN</th>
+                    <th className="n">Tồn tổng</th>
+                    <th className="n">SL</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {/* `rows`: MỌI mã theo đúng thứ tự đã nhập, kể cả mã không tìm thấy —
+                      bảng này là bản xem trước của file sắp xuất. */}
+                  {result.rows.map((r, i) => {
+                    const sl = (
+                      <td className={`n mono rv__sl${r.sl_loi ? ' is-loi' : ''}`}
+                          title={r.sl_loi ? 'Có dòng SL không đọc được — dòng đó không cộng' : undefined}>
+                        {r.sl === undefined ? '' : num(r.sl)}
+                      </td>
+                    )
+                    const p = r.product
+                    if (!p) {
                       return (
-                        <tr key={p.sku_id} className="rv__row" tabIndex={0}
-                            onClick={() => onOpen(p.sku_id)}
-                            onKeyDown={(e) => { if (e.key === 'Enter') onOpen(p.sku_id) }}>
-                          {!narrow && (
-                            // Ô tick không mở card: chặn cú bấm trước khi tới dòng.
-                            <td className="rv__tk" onClick={(e) => e.stopPropagation()}>
-                              <input type="checkbox" checked={tick.picked.has(p.sku_id)}
-                                     onChange={() => tick.toggle(p.sku_id)} aria-label={`Chọn ${p.model}`} />
-                            </td>
-                          )}
+                        <tr key={`miss-${i}`} className="rv__row is-missing">
+                          {!narrow && <td className="rv__tk" />}
                           <td className="rv__ma">
-                            <span className="rv__m">
-                              <i aria-hidden="true" style={{ ['--bc' as string]: `var(${brandVar(p.brand as string)})` }} />
-                              {p.model}
-                            </span>
-                            <span className="rv__s">{(p.product_name as string) || (p.series as string)}</span>
+                            <span className="rv__m">{r.input}</span>
+                            <span className="rv__s">không tìm thấy</span>
                           </td>
-                          <td className={`n mono rv__g${gia ? '' : ' rv__warn'}`}>{gia ? num(gia) : 'chưa có giá'}</td>
-                          <td className="n mono rv__mb">{so(p.stock_mb)}</td>
-                          <td className="n mono rv__mn">{so(p.stock_mn)}</td>
-                          <td className="n mono rv__tong">{so(p.stock_total)}</td>
+                          <td className="n rv__kt" colSpan={4}>không tìm thấy</td>
                           {sl}
                         </tr>
                       )
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </>
+                    }
+                    const gia = p.list_price as number | null
+                    return (
+                      <tr key={p.sku_id} className="rv__row" tabIndex={0}
+                          onClick={() => onOpen(p.sku_id)}
+                          onKeyDown={(e) => { if (e.key === 'Enter') onOpen(p.sku_id) }}>
+                        {!narrow && (
+                          // Ô tick không mở card: chặn cú bấm trước khi tới dòng.
+                          <td className="rv__tk" onClick={(e) => e.stopPropagation()}>
+                            <input type="checkbox" checked={tick.picked.has(p.sku_id)}
+                                   onChange={() => tick.toggle(p.sku_id)} aria-label={`Chọn ${p.model}`} />
+                          </td>
+                        )}
+                        <td className="rv__ma">
+                          <span className="rv__m">{p.model}</span>
+                          <span className="rv__s">{(p.product_name as string) || (p.series as string)}</span>
+                        </td>
+                        <td className={`n mono rv__g${gia ? '' : ' rv__warn'}`}>{gia ? num(gia) : 'chưa có giá'}</td>
+                        <td className="n mono rv__mb">{so(p.stock_mb)}</td>
+                        <td className="n mono rv__mn">{so(p.stock_mn)}</td>
+                        <td className="n mono rv__tong">{so(p.stock_total)}</td>
+                        {sl}
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
           )}
 
-          {result.duplicates.length > 0 && (
-            <Note tone="warn">
-              {count(result.duplicates.length)} mã bị lặp trong danh sách bạn nhập, mỗi mã chỉ tra
-              một lần và SL được cộng dồn: {result.duplicates.slice(0, 5).join(', ')}
-              {result.duplicates.length > 5 && '…'}
-            </Note>
-          )}
-
-          {result.overflow > 0 && (
-            <Note tone="err">
-              Danh sách vượt 500 mã. {count(result.overflow)} mã cuối bị bỏ qua. Chia nhỏ ra rồi tra lại.
-            </Note>
+          {tong > 0 && !narrow && (
+            <div className="kq__act">
+              <button type="button" className="btn btn--go kq__go" onClick={xuat}
+                      title="Xuất ra file Excel trong outputs/">
+                Xuất {count(tick.count > 0 ? tick.count : tong)}
+              </button>
+            </div>
           )}
         </>
       )}

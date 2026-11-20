@@ -267,7 +267,7 @@ describe('Review: kết quả tra mã', () => {
     await moVaDan(user, 'MV520G1-4T0.75B\n')
     await user.click(nut('Review'))
     await banKetQua()
-    await user.click(within(khung()).getByRole('button', { name: /^Xoá$/ }))
+    await user.click(within(khung()).getByRole('button', { name: 'Xoá review' }))
     expect(screen.queryByRole('table', { name: 'Kết quả Review' })).toBeNull()
     expect(within(khung()).getByLabelText('Model báo giá dòng 1')).toHaveValue('MV520G1-4T0.75B')
   })
