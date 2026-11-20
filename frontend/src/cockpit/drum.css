@@ -89,7 +89,8 @@
   flex-direction: column;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(168deg, var(--panel-a), var(--panel-b));
+  /* Hai lớp trên cùng thuộc về thiết kế (ánh chiều, quầng đầu panel); Cơ bản để `none`. */
+  background: var(--panel-sun), var(--panel-glow), linear-gradient(168deg, var(--panel-a), var(--panel-b));
   /* Nền, viền VÀ bóng cùng loãng theo một nhịp. Ở --panel-op: 0 thì panel
      biến mất không còn dấu vết nào, và các card bên trong nổi bóng lên (xem
      --lift) thành những vật thể lơ lửng trên vườn hoa. Giữ lại bất kỳ mảnh
@@ -99,8 +100,8 @@
   border-radius: var(--r-lg);
   box-shadow:
     0 calc(18px * var(--panel-op)) calc(46px * var(--panel-op))
-      rgb(45 20 45 / calc(.16 * var(--panel-op))),
-    inset 0 1px 0 rgb(255 255 255 / calc(.95 * var(--panel-op)));
+      rgb(var(--shadow-rgb) / calc(var(--shadow-a) * var(--panel-op))),
+    inset 0 1px 0 rgb(var(--inset-rgb) / calc(var(--inset-a) * var(--panel-op)));
   /* Mốc cho container query của hàng tiêu đề: ô lọc phải co theo bề rộng
      PANEL, không theo bề rộng cửa sổ — panel bung full-bleed và panel trong
      trống 3D rộng khác nhau hẳn. */
@@ -109,8 +110,8 @@
 [data-theme='dark'] .panel {
   box-shadow:
     0 calc(22px * var(--panel-op)) calc(64px * var(--panel-op))
-      rgb(0 0 0 / calc(.62 * var(--panel-op))),
-    inset 0 1px 0 rgb(255 175 205 / calc(.09 * var(--panel-op)));
+      rgb(var(--shadow-rgb) / calc(var(--shadow-a) * var(--panel-op))),
+    inset 0 1px 0 rgb(var(--inset-rgb) / calc(var(--inset-a) * var(--panel-op)));
 }
 /* Vệt sáng chéo trên mặt panel. Cũng là khung, nên cũng tan theo --panel-op —
    để lại thì ở mức 0 có một vệt trắng lơ lửng không thuộc về cái gì.
@@ -160,7 +161,8 @@
                                      transparent calc(100% - var(--panel-op) * 100%));
 }
 .panel__t {
-  font-size: 12.5px; font-weight: 500; letter-spacing: -.15px; white-space: nowrap;
+  font-family: var(--title-font); font-size: var(--title-size); font-weight: var(--title-weight);
+  letter-spacing: -.15px; white-space: nowrap;
 }
 .panel__n {
   flex: none;

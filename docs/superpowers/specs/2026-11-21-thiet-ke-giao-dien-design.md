@@ -458,7 +458,7 @@ Lấy nguyên từ trang mẫu, đổi tên token mẫu sang tên của app. "(n
 | `--tx` | `#2b1418` | `#fff0ea` |
 | `--tx-2` | `#5b393b` | `#dcc0bd` |
 | `--tx-3` | `#7a5557` | `#b4999c` |
-| `--sakura` | `#bf3a5a` | `#ff8aa0` |
+| `--sakura` | `#b93857` (mẫu `#bf3a5a` chỉ đạt 4.45:1 trên `--panel-b`, sẫm đi 3%) | `#ff8aa0` |
 | `--sakura-dim` | `rgba(191, 58, 90, .10)` | `rgba(255, 138, 160, .15)` |
 | `--sakura-btn` | `#b0334f` | `#ff8aa0` |
 | `--sakura-ink` | `#ffffff` | `#2a0a14` |

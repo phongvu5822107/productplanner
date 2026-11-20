@@ -119,6 +119,51 @@
   --r-lg: 14px;
   --ease: cubic-bezier(.22, .61, .36, 1);
 
+  /* -- Thiết kế giao diện (spec 2026-11-21) -------------------------------------
+   * Giá trị ở đây là của Cơ bản. File public/designs/<id>.css chỉ ĐỊNH NGHĨA LẠI các
+   * token này, không thêm token mới — test thiet-ke-css canh điều đó. Cơ bản không có
+   * file, nên file thiết kế lỗi thì app tự về đúng bộ giá trị này. */
+  --panel-glow: none;
+  --panel-sun: none;
+  --shadow-rgb: 45 20 45;
+  --shadow-a: .16;
+  --inset-rgb: 255 255 255;
+  --inset-a: .95;
+  --scrim: transparent;
+  --nav-tx: var(--tx-3);
+  --orn: var(--sakura);
+  --orn-2: var(--sakura-dim);
+  --rim-1: #ff8fb3;
+  --rim-2: #ffd0a1;
+  --rim-3: #ffffff;
+  --rim-s: 10s;
+  --rim-i: .7;
+  --bezel-1: #6b4a14;
+  --bezel-2: #c9962f;
+  --bezel-3: #f6dc8f;
+  --bezel-4: #a87a2a;
+  --rivet-1: #fff3c4;
+  --rivet-2: #c9962f;
+  --rivet-3: #5a3c0e;
+  /* Đèn nút chọn panel. --lamp-on: 0 (Cơ bản) giữ nút đúng kiểu cũ; 1 = có đèn. */
+  --lamp: #ff8fb5;
+  --lamp-core: #ffe4ee;
+  --lamp-ink: #2a0c1a;
+  --lamp-on: 0;
+  --lamp-i: .75;
+  --lamp-boost: 1.35;
+  --lamp-halo: 0 0 1px rgb(255 255 255 / calc(.95 * var(--lamp-on))), 0 0 6px rgb(255 255 255 / calc(.7 * var(--lamp-on)));
+  --lamp-hover-bg: color-mix(in srgb, var(--lamp-core) 55%, var(--glass));
+  --title-font: var(--ui);
+  --title-size: 12.5px;
+  --title-weight: 500;
+  /* Ô màu xem trước trong Cài đặt: màu CỐ ĐỊNH của từng thiết kế, không theo thiết kế đang dùng. */
+  --sw-kinh-a: #fff6fa; --sw-kinh-b: #f8dbe8; --sw-kinh-line: #e3a3bd;
+  --sw-hoanghon-a: #fff2e8; --sw-hoanghon-b: #f9dbe5; --sw-hoanghon-line: #e7a497;
+  --sw-dongthau-a: #f6f0e4; --sw-dongthau-b: #e4d8bf; --sw-dongthau-line: #b8862e;
+  --sw-anhtrang-a: #f1f3f6; --sw-anhtrang-b: #dde3ea; --sw-anhtrang-line: #7d8a9c;
+  --sw-coban-a: #f4f1f8; --sw-coban-b: #ebe6f2; --sw-coban-line: #cdc5d9;
+
   /* -- Hình học trống xoay ----------------------------------------------
    * W    bề rộng panel, DÙNG CHUNG cho cả năm
    * H    chiều cao
@@ -219,6 +264,20 @@
   /* Màn không hoạt động phủ MÀU, không dùng opacity. Xem drum.css. */
   --veil-1: rgba(7, 5, 12, .34);
   --veil-2: rgba(7, 5, 12, .62);
+
+  /* Thiết kế: phần khác bản sáng của Cơ bản. */
+  --shadow-rgb: 0 0 0;
+  --shadow-a: .62;
+  --inset-rgb: 255 175 205;
+  --inset-a: .09;
+  --scrim: rgb(7 5 12 / .58);
+  --lamp-boost: 1;
+  --lamp-hover-bg: color-mix(in srgb, var(--lamp) 16%, var(--glass));
+  --sw-kinh-a: #2e1525; --sw-kinh-b: #190c18; --sw-kinh-line: #7a3a5c;
+  --sw-hoanghon-a: #321a26; --sw-hoanghon-b: #161022; --sw-hoanghon-line: #7a4a48;
+  --sw-dongthau-a: #221e1a; --sw-dongthau-b: #141210; --sw-dongthau-line: #c9962f;
+  --sw-anhtrang-a: #1a1d23; --sw-anhtrang-b: #0f1114; --sw-anhtrang-line: #8fa3bd;
+  --sw-coban-a: #181327; --sw-coban-b: #100d1b; --sw-coban-line: #3f3550;
 }
 
 /* Mặt ĐỤC bất kể thanh Trong suốt: card, popover chỉnh, tấm Lọc, lớp nổi.

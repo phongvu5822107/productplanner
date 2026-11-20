@@ -72,6 +72,13 @@ fn css() -> Vec<PathBuf> {
     v
 }
 
+/// File thiết kế giao diện: `frontend/public/designs/<id>.css` (spec 2026-11-21).
+fn css_thiet_ke() -> Vec<PathBuf> {
+    let v = rglob(&fe().join("public/designs"), ".css");
+    assert!(v.len() >= 4, "không thấy file thiết kế trong public/designs");
+    v
+}
+
 /// Bỏ `/* … */` và dòng `// …`.
 fn strip_comments(t: &str) -> String {
     let t = re(r"(?s)/\*.*?\*/").replace_all(t, "");
@@ -108,7 +115,7 @@ const XML_NS: [&str; 2] = ["http://www.w3.org/2000/svg", "http://www.w3.org/1999
 #[test]
 fn test_ma_nguon_khong_goi_ra_ngoai() {
     let r = re(r#"["'(](https?://[^"')\s]+)"#);
-    for p in code().into_iter().chain(css()) {
+    for p in code().into_iter().chain(css()).chain(css_thiet_ke()) {
         let t = strip_comments(&doc(&p));
         let urls: Vec<&str> = r.captures_iter(&t).map(|c| c.get(1).unwrap().as_str())
             .filter(|u| !XML_NS.iter().any(|ns| u.starts_with(ns))).collect();
@@ -303,7 +310,7 @@ fn test_asset_nen_nam_trong_git_va_khong_phinh() {
     let bg = fe().join("public/bg");
     let tracked: Vec<String> = git_ls(&["frontend/public/bg"]).split_whitespace().map(String::from).collect();
     // Trần rộng để còn chỗ đổi file, đủ chặt để chặn bản gốc (thêm file nền thì thêm dòng).
-    const TRAN: &[(&str, u64)] = &[("sakura.webp", 300_000)];
+    const TRAN: &[(&str, u64)] = &[("sakura.webp", 300_000), ("steampunk.webp", 300_000)];
     for &(t, gioi_han) in TRAN {
         let f = bg.join(t);
         assert!(f.is_file(), "thiếu {t}");
@@ -312,6 +319,67 @@ fn test_asset_nen_nam_trong_git_va_khong_phinh() {
                 co as f64 / 1000.0, gioi_han as f64 / 1000.0);
         assert!(tracked.contains(&format!("frontend/public/bg/{t}")), "{t} chưa được git theo dõi");
     }
+}
+
+/// Ảnh gốc PNG của nền Steampunk (2.3 MB) không vào git; chỉ bản WebP đã nén.
+#[test]
+fn test_anh_goc_png_khong_vao_git() {
+    let tracked = git_ls(&["frontend/public/bg"]);
+    assert!(!tracked.split_whitespace().any(|t| t.to_lowercase().ends_with(".png")), "git đang theo dõi ảnh PNG trong public/bg");
+}
+
+/// Mỗi file thiết kế chỉ chứa luật kẹp dưới `:root[data-design="<tên file>"]` (trừ @font-face):
+/// lúc đổi thiết kế, file cũ còn trong trang cũng không có tác dụng.
+#[test]
+fn test_file_thiet_ke_kep_duoi_data_design() {
+    for p in css_thiet_ke() {
+        let id = ten(&p).trim_end_matches(".css").to_string();
+        let dau = format!(":root[data-design=\"{id}\"]");
+        let t = bo_khoi_chu_thich(&doc(&p));
+        let mut sau = 0usize;
+        let mut tu = 0usize;
+        for (i, ch) in t.char_indices() {
+            match ch {
+                '{' => {
+                    if sau == 0 {
+                        let sel = t[tu..i].trim();
+                        if !sel.starts_with("@font-face") && !sel.starts_with("@keyframes") {
+                            for phan in sel.split(", :root").map(|x| x.trim()) {
+                                let phan = if phan.starts_with(":root") { phan.to_string() } else { format!(":root{phan}") };
+                                assert!(phan.starts_with(&dau), "{}: luật `{sel}` không kẹp dưới {dau}", ten(&p));
+                            }
+                        }
+                    }
+                    sau += 1;
+                }
+                '}' => {
+                    sau -= 1;
+                    if sau == 0 {
+                        tu = i + 1;
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+}
+
+/// Phông của file thiết kế nhúng cục bộ, file có thật, kèm giấy phép OFL.
+#[test]
+fn test_phong_thiet_ke_cuc_bo_va_ton_tai() {
+    let mut co_phong = false;
+    for p in css_thiet_ke() {
+        let t = strip_comments(&doc(&p));
+        assert!(!t.contains("@import"), "{}: không được @import", ten(&p));
+        for c in re(r"url\('([^']+)'\)").captures_iter(&t) {
+            let u = &c[1];
+            assert!(u.starts_with("/fonts/"), "{}: {u} không nằm trong /fonts/", ten(&p));
+            assert!(fe().join("public").join(u.trim_start_matches('/')).is_file(), "{}: thiếu {u}", ten(&p));
+            co_phong = true;
+        }
+    }
+    assert!(co_phong, "file thiết kế Steampunk phải khai báo phông tiêu đề");
+    assert!(fe().join("public/fonts/OFL-playfair-display.txt").is_file(), "thiếu giấy phép OFL của Playfair Display");
 }
 
 /// Nền là một ảnh tĩnh: không file mp4, không thẻ <video>, không công tắc Động/Tĩnh.

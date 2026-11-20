@@ -33,8 +33,7 @@
 
 /* Sumi: ảnh vườn hoa ban ngày dưới nền mực đen sẽ chỏi. Phủ tối kéo nó về
    cùng khoảng sáng với phần còn lại. Washi không cần gì. */
-.bg__scrim { position: absolute; inset: 0; background: transparent; }
-[data-theme='dark'] .bg__scrim { background: rgb(7 5 12 / .58); }
+.bg__scrim { position: absolute; inset: 0; background: var(--scrim); }
 
 /* Vignette chỉ ăn vào bốn GÓC. Bản trước bắt đầu tối từ 42% bán kính với
    opacity .82 — cộng với blur thì cả khung hình thành một mảng màu, không còn
