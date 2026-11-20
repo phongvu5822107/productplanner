@@ -68,7 +68,9 @@ export const api = {
     direction?: SortDir
   }) => post<SearchResult>('search', p),
 
-  lookupMany: (models: string[]) => post<LookupResult>('lookup_many', { models }),
+  /** `sl` (khung Review): SL của từng dòng, cùng thứ tự với `models`; không có thì tra như cũ. */
+  lookupMany: (models: string[], sl?: string[]) =>
+    post<LookupResult>('lookup_many', sl ? { models, sl } : { models }),
 
   product: (sku_id: number) =>
     post<{ product: Product; history: Change[]; stock_history: StockChange[] }>('product', { sku_id }),

@@ -76,7 +76,15 @@ export interface LookupResult {
   asked: number
   /** MỌI mã theo đúng thứ tự đã dán; `product` là null khi không tìm thấy.
    *  Đây là thứ tự của bảng xem trước VÀ của file xuất. */
-  rows: { input: string; product: Product | null }[]
+  rows: {
+    input: string
+    product: Product | null
+    /** Chỉ khi gửi kèm `sl` (khung Review): tổng SL đọc được của mọi dòng cùng mã,
+     *  số dòng đã gộp, và có dòng SL không đọc được (dòng đó không cộng). */
+    sl?: number
+    gop?: number
+    sl_loi?: boolean
+  }[]
   items: LookupHit[]
   missing: string[]
   duplicates: string[]
