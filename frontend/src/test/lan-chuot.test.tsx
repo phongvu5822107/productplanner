@@ -93,6 +93,14 @@ describe('Lăn chuột trong Drum', () => {
     expect(t.spun, 'mặt đầu lăn lùi').toEqual([])
     t.unmount()
 
+    // Ctrl + lăn là phóng to (WebView2 bật zoom), chụm hai ngón trên touchpad cũng ra
+    // wheel có ctrlKey: không được xoay trống, không được chặn trình duyệt.
+    t = dung()
+    expect(fireEvent.wheel(thanh(), { deltaY: 100, ctrlKey: true }), 'ctrl + lăn').toBe(true)
+    expect(fireEvent.wheel(mat(1), { deltaY: 100, metaKey: true }), 'meta + lăn').toBe(true)
+    expect(t.spun).toEqual([])
+    t.unmount()
+
     t = dung('f3')
     fireEvent.wheel(thanh(), { deltaY: 100 })
     expect(t.spun, 'mặt cuối lăn tới').toEqual([])

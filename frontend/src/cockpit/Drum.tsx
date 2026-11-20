@@ -136,11 +136,13 @@ export function Drum({
   // bên, khoảng nền và thanh trên cùng đều nhận lăn. Bỏ qua — để trình duyệt cuộn như
   // thường — khi: màn hẹp; có lớp nổi aria-modal (card SKU, tấm lọc, tấm cảnh báo, hộp
   // xuất…: mọi lớp nổi của app đều mang aria-modal="true"); con trỏ trong Cài đặt; con trỏ
-  // trong mặt trước (danh sách của panel đang mở phải cuộn được). Tới mặt đầu/cuối thì
-  // đứng, không vòng lại.
+  // trong mặt trước (danh sách của panel đang mở phải cuộn được); giữ Ctrl/⌘ (phóng to —
+  // chụm hai ngón trên touchpad cũng phát wheel có ctrlKey). Tới mặt đầu/cuối thì đứng,
+  // không vòng lại.
   useEffect(() => {
     if (narrow) return
     function onWheel(e: WheelEvent) {
+      if (e.ctrlKey || e.metaKey) return
       if (document.querySelector('[aria-modal="true"]')) return
       const el = e.target instanceof Element ? e.target : null
       if (el?.closest('.dial')) return
