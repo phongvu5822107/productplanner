@@ -54,7 +54,7 @@ fn master(conn: &Connection, norms: &[String]) -> rusqlite::Result<HashMap<Strin
     let mut ra = HashMap::new();
     for chunk in ds.chunks(400) {
         let holes = vec!["?"; chunk.len()].join(",");
-        let mut st = conn.prepare(&format!("SELECT model_norm, model, brand, cost_vnd FROM products \
+        let mut st = conn.prepare(&format!("SELECT model_norm, model, brand, cost_vnd, list_price FROM products \
                                             WHERE is_present = 1 AND model_norm IN ({holes}) ORDER BY sku_id DESC"))?;
         for r in st.query_map(params_from_iter(chunk), db::dong_map)? {
             let r = r?;
@@ -80,8 +80,14 @@ pub fn tinh(conn: &Connection, dong: &[Map<String, Value>]) -> Result<Map<String
         let ma_v = lay(x, "ma");
         let ma = if ma_v.is_null() { String::new() } else { py::str_json(&ma_v) };
         let (sl_chu, gia_chu) = (chu(&lay(x, "sl")), chu(&lay(x, "gia")));
-        let (mut sl, gia) = (doc(&lay(x, "sl"), false), doc_gia(&lay(x, "gia")));
+        let mut sl = doc(&lay(x, "sl"), false);
         let p = master.get(&db::normalize_model(py::strip(&ma)));
+        // Ô Giá trống → Giá List hiện tại của mã (nếu Master có và > 0); không có → "chưa giá".
+        let gia = if gia_chu.is_empty() {
+            p.and_then(|p| py::thuc(&p["list_price"])).filter(|g| *g > 0.0)
+        } else {
+            doc_gia(&lay(x, "gia"))
+        };
         let mut r = Map::new();
         for (k, v) in [("stt", json!(i + 1)), ("ma", json!(ma)), ("model", Value::Null), ("hang", Value::Null),
                        ("sl", py::so_tuy(sl)), ("gia", py::so_tuy(gia)), ("thanh_tien", Value::Null), ("gia_von", Value::Null),

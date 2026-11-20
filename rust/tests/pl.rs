@@ -33,7 +33,7 @@ fn dung_master(tmp: &Path) -> Connection {
     let x = tmp.join("master.xlsx");
     let mut h = cot(&BASIC_HEADERS);
     h.extend(cot(&COST_HEADERS));
-    make_workbook(&x, &[sku("A", &[(von(), so(40000.0))]), sku("B", &[(von(), so(1000.0))]), sku("C", &[])],
+    make_workbook(&x, &[sku("A", &[(von(), so(40000.0)), ("Giá List", so(55000.0))]), sku("B", &[(von(), so(1000.0))]), sku("C", &[])],
                   &Wb { headers: Some(h), ..Default::default() });
     let conn = db::open_db(&tmp.join("pp.db")).unwrap();
     let r = clone::run(&conn, &HeThongThat, &CloneOpts { source_path: Some(x), trigger: "test".into(), force: true,
@@ -88,17 +88,16 @@ fn test_tinh_dong_va_tong() {
 }
 
 #[test]
-fn test_sl_trong_la_1_co_sl_thieu_gia_khong_tinh() {
+fn test_sl_trong_la_1_gia_trong_lay_gia_list() {
     let c = ca();
-    let kq = c.tinh(&[d("A", "", "50000"), d("A", "3", "")]);
-    let (a, b) = (&kq["dong"][0], &kq["dong"][1]);
-    assert!(gan(&a["sl"], 1.0));
-    assert_eq!(a["trang_thai"], "tinh");
-    assert!(gan(&a["thanh_tien"], 50000.0));
-    assert_eq!((b["trang_thai"].clone(), b["ghi_chu"].clone()), (json!("chua_gia"), json!("Chưa có giá báo")));
-    assert!(gan(&b["sl"], 3.0));
-    assert!(b["thanh_tien"].is_null() && b["gia_von"].is_null() && b["thanh_tien_von"].is_null());
-    assert!(gan(&kq["tong"]["ban"], 50000.0) && gan(&kq["tong"]["von"], 40000.0));
+    let kq = c.tinh(&[d("A", "", "50000"), d("A", "3", ""), d("B", "2", "")]);
+    let (a, b, x) = (&kq["dong"][0], &kq["dong"][1], &kq["dong"][2]);
+    assert!(gan(&a["sl"], 1.0) && gan(&a["thanh_tien"], 50000.0));
+    assert_eq!(b["trang_thai"], "tinh");
+    assert!(gan(&b["gia"], 55000.0) && gan(&b["thanh_tien"], 165000.0) && gan(&b["thanh_tien_von"], 120000.0));
+    assert!(b["ghi_chu"].is_null());
+    assert_eq!((x["trang_thai"].clone(), x["ghi_chu"].clone()), (json!("chua_gia"), json!("Chưa có giá báo")));
+    assert!(gan(&kq["tong"]["ban"], 215000.0) && gan(&kq["tong"]["von"], 160000.0));
     assert_eq!(kq["chua_tinh"], 1);
 }
 
@@ -239,6 +238,15 @@ fn test_ten_file_va_trung_ten() {
         assert!(productplanner::export::TEN_HOP_LE.is_match(t));
         assert!(c.t.path().join("outputs").join(t).is_file());
     }
+}
+
+#[test]
+fn test_xuat_gia_trong_ghi_gia_list() {
+    let c = ca();
+    let (_, ten) = ghi(&c, &[d("A", "3", "")]);
+    let f = c.t.path().join("outputs").join(&ten);
+    assert_eq!(o(&f, "D5", false), OCell::Int(55000));
+    assert_eq!(o(&f, "E5", false), OCell::Chu("=C5*D5".into()));
 }
 
 #[test]
@@ -407,7 +415,7 @@ fn test_xuat_tao_file_gia_von_tu_db() {
 #[test]
 fn test_xuat_khong_dong_tinh_duoc() {
     let (t, app) = nen();
-    let (body, code) = app.goi("pl_xuat", &json!({"dong": [d("XYZ", "1", "5"), d("A", "3", "")]}));
+    let (body, code) = app.goi("pl_xuat", &json!({"dong": [d("XYZ", "1", "5"), d("B", "3", "")]}));
     assert_eq!(code, 400);
     assert_eq!(body["error"], "Không có dòng nào tính được để xuất");
     assert!(!out(&t).exists() || std::fs::read_dir(out(&t)).unwrap().next().is_none());
