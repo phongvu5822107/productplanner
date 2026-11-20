@@ -549,11 +549,11 @@ fn do_dat_hang_xuat(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
         let (mut ra, mut phieu, mut ma_moi) = (Vec::new(), Vec::new(), Vec::new());
         for x in kq["dong"].as_array().into_iter().flatten().filter_map(Value::as_object) {
             if x["den"] == "moi" {
-                // Mã chưa có trong Master: không vào phiếu, chỉ vào check_ERP với SL plan và cách
-                // viết của dòng nhập đầu tiên.
+                // Mã chưa có trong Master: không vào phiếu, chỉ vào check_ERP với SL đề xuất (Plan +
+                // bảo hành, như cột SL đặt trên màn hình) và cách viết của dòng nhập đầu tiên.
                 let stt0 = x["stt_nhap"][0].as_i64();
                 let ma = dong.iter().find(|d| Some(d.stt) == stt0).map(|d| d.ma.clone()).unwrap_or_default();
-                ma_moi.push(json!({"ma": ma, "sl": x["plan"]}).as_object().cloned().unwrap_or_default());
+                ma_moi.push(json!({"ma": ma, "sl": x["sl_dat"]}).as_object().cloned().unwrap_or_default());
                 let mut y = x.clone();
                 y.insert("trong_phieu".into(), Value::Bool(false));
                 y.insert("ly_do".into(), Value::Null);

@@ -114,6 +114,16 @@ pub fn tach_dong(text: &str) -> (Vec<Dong>, Vec<String>) {
     (dong, loi)
 }
 
+/// Bảo hành = 10% Plan, làm tròn LÊN (1 → 1 · 10 → 1 · 11 → 2 · 12.5 → 2). Plan lẻ: thương làm
+/// tròn tới 9 chữ số trước khi lấy trần, để sai số cộng float (30.000000000000004) không đội lên 1.
+pub fn bao_hanh(plan: f64) -> i64 {
+    if plan.fract() == 0.0 {
+        (plan as i64 + 9) / 10
+    } else {
+        ((plan / 10.0 * 1e9).round() / 1e9).ceil() as i64
+    }
+}
+
 /// Ba tháng trọn trước tháng của `ngay`, mới nhất trước: 20/10 → [9, 8, 7].
 pub fn thang_ban(ngay: NaiveDate) -> Vec<u32> {
     (1..4).map(|i| (ngay.month() as i64 - i - 1).rem_euclid(12) as u32 + 1).collect()
@@ -253,6 +263,11 @@ pub fn review(conn: &Connection, dong: &[Dong], ngay: NaiveDate, thang_plan: i64
         x.insert("ma_nhap".into(), json!(g.ma_nhap.join(" / ")));
         x.insert("stt_nhap".into(), json!(g.stt_nhap));
         x.insert("plan".into(), g.plan.json());
+        // Mức cần = Plan + 10% bảo hành: đèn và SL đề xuất tính theo mức này.
+        let bh = bao_hanh(g.plan.f());
+        let muc_can = g.plan.cong(So::I(bh));
+        x.insert("bao_hanh".into(), json!(bh));
+        x.insert("muc_can".into(), muc_can.json());
         x.insert("gop".into(), json!(g.stt_nhap.len()));
         x.insert("roi_master".into(), json!(g.roi_master));
         x.insert("goi_y".into(), json!([]));
@@ -263,7 +278,7 @@ pub fn review(conn: &Connection, dong: &[Dong], ngay: NaiveDate, thang_plan: i64
                 for (k, v) in [("sku_id", Value::Null), ("model", Value::Null), ("hang", Value::Null), ("ton", json!(0)),
                                ("dang_ve", json!(0)), ("giu", json!(0)), ("kha_dung", json!(0)),
                                ("ban", json!([null, null, null])), ("bq3", json!(0)), ("den", json!("moi")),
-                               ("plan_cao", json!(false)), ("sl_dat", g.plan.json())] {
+                               ("plan_cao", json!(false)), ("sl_dat", muc_can.json())] {
                     x.insert(k.into(), v);
                 }
                 x.insert("goi_y".into(), Value::Array(goi_y(conn, &g.ma_nhap[0], 5).map_err(sq)?));
@@ -292,12 +307,12 @@ pub fn review(conn: &Connection, dong: &[Dong], ngay: NaiveDate, thang_plan: i64
                 };
                 let (ton, ve, giu) = (so_cua(&p["stock_total"]), so_cua(&p["incoming_qty"]), so_cua(&p["reserved_qty"]));
                 let kd = ton.cong(ve).tru(giu);
-                den = if kd.f() >= g.plan.f() { "du" } else { "thieu" };
+                den = if kd.f() >= muc_can.f() { "du" } else { "thieu" };
                 for (k, v) in [("sku_id", p["sku_id"].clone()), ("model", p["model"].clone()), ("hang", p["brand"].clone()),
                                ("ton", ton.json()), ("dang_ve", ve.json()), ("giu", giu.json()), ("kha_dung", kd.json()),
                                ("ban", Value::Array(ban)), ("bq3", json!(bq3)), ("den", json!(den)),
                                ("plan_cao", json!(bq3 > 0 && g.plan.f() > 3.0 * bq3 as f64)),
-                               ("sl_dat", if den == "du" { json!(0) } else { g.plan.tru(kd).json() })] {
+                               ("sl_dat", if den == "du" { json!(0) } else { muc_can.tru(kd).json() })] {
                     x.insert(k.into(), v);
                 }
             }

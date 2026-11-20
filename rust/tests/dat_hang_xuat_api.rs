@@ -33,7 +33,8 @@ fn nen() -> Nen {
     let mut hdr = cot(&BASIC_HEADERS);
     hdr.extend(cot(&[(56, "SO T7"), (57, "SO T8"), (58, "SO T9"), (60, "Tổng tồn kho"), (61, "Hàng đang về")]));
     let rows = vec![sku("A", &[("Tổng tồn kho", so(10.0)), ("Hàng đang về", so(5.0)), ("SO T9", so(4.0))]),
-                    sku("D", &[("Tổng tồn kho", so(1.0))]), sku("TGR1-18 12-18", &[])];
+                    // D khả dụng 2 = Plan 1 + bảo hành 1: "D 1" là dòng Đủ (đúng biên ≥).
+                    sku("D", &[("Tổng tồn kho", so(2.0))]), sku("TGR1-18 12-18", &[])];
     let x = t.path().join("m.xlsx");
     make_workbook(&x, &rows, &Wb { headers: Some(hdr), stock_rows: Some(vec![("A".into(), so(3.0))]), ..Default::default() });
     clone::run(&conn, &HeThongThat, &CloneOpts { source_path: Some(x), trigger: "test".into(), force: true, ..Default::default() })
@@ -112,11 +113,11 @@ fn test_mac_dinh_chi_dong_thieu_vao_phieu_ma_moi_vao_check_erp() {
     }
     let h = sheet(&n, "DNMH_TrinhChieu_261020.xlsx");
     assert_eq!(so_dong(&h, 9), 1);
-    assert_eq!([o(&h, "B9"), o(&h, "G9"), o(&h, "H9"), o(&h, "I9"), o(&h, "K9")], [chu("A"), so_o(8.0), so_o(10.0), so_o(5.0), so_o(3.0)]);
+    assert_eq!([o(&h, "B9"), o(&h, "G9"), o(&h, "H9"), o(&h, "I9"), o(&h, "K9")], [chu("A"), so_o(10.0), so_o(10.0), so_o(5.0), so_o(3.0)]);
     assert_eq!(o(&h, "AG9"), chu("Theo sale plan tháng 11"));
     assert_eq!(so_dong(&sheet(&n, "DNMH_TrinhKy_261020.xlsx"), 7), 1);
     let erp = sheet(&n, "check_ERP_261020.xlsx");
-    assert_eq!(erp, vec![vec![chu("Mã"), chu("SL")], vec![chu("x-moi"), so_o(5.0)]]);
+    assert_eq!(erp, vec![vec![chu("Mã"), chu("SL")], vec![chu("x-moi"), so_o(6.0)]]); // mã mới: Plan 5 + bảo hành 1
 }
 
 #[test]
@@ -151,7 +152,7 @@ fn test_luu_lich_su_va_dat_lan_truoc() {
                                                     |r| r.get(0)).unwrap());
     assert_eq!(dem, 3);
     let (rv, _) = n.goi("dat_hang_review", json!({"text": TEXT}));
-    assert_eq!(rv["dat_lan_truoc"], json!({n.sku_id("A").to_string(): {"sl": 8.0, "ngay": "2026-10-20"}}));
+    assert_eq!(rv["dat_lan_truoc"], json!({n.sku_id("A").to_string(): {"sl": 10.0, "ngay": "2026-10-20"}}));
 }
 
 #[test]

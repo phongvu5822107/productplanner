@@ -164,9 +164,44 @@ impl CaReview {
 }
 
 #[test]
-fn test_du_khi_kha_dung_bang_plan() {
+fn test_bao_hanh_lam_tron_len() {
+    for (plan, bh) in [(1.0, 1), (5.0, 1), (10.0, 1), (11.0, 2), (20.0, 2), (12.5, 2), (0.5, 1), (100.0, 10)] {
+        assert_eq!(tinh::bao_hanh(plan), bh, "plan {plan}");
+    }
+}
+
+/// Mức cần = Plan + 10% bảo hành (làm tròn lên); A khả dụng 12, D khả dụng 1.
+#[test]
+fn test_muc_can_va_den_theo_bao_hanh() {
     let c = CaReview::moi();
-    let r = c.review("A\t12", None);
+    for (text, den, bh, can, dat) in [("A\t10", "du", 1, 11.0, 0.0), ("A\t11", "thieu", 2, 13.0, 1.0),
+                                      ("A\t20", "thieu", 2, 22.0, 10.0), ("D\t1", "thieu", 1, 2.0, 1.0),
+                                      ("XYZ\t8", "moi", 1, 9.0, 9.0), ("A", "du", 1, 2.0, 0.0)] {
+        let r = c.review(text, None);
+        let d = &r["dong"][0];
+        assert_eq!((d["den"].clone(), d["bao_hanh"].clone()), (json!(den), json!(bh)), "{text}: {d}");
+        assert!(so_bang(&d["muc_can"], can) && so_bang(&d["sl_dat"], dat), "{text}: {d}");
+    }
+}
+
+/// Biên: khả dụng đúng bằng mức cần là Đủ (E tồn 11; Plan 10 + bảo hành 1 = 11).
+#[test]
+fn test_kha_dung_bang_muc_can_la_du() {
+    let c = CaReview::moi();
+    let mut rows = c.rows.clone();
+    rows.push(sku("E", &[("Tổng tồn kho", so(11.0))]));
+    clone_vao(&c.conn, &c.t.path().join("m.xlsx"), &rows, hdr(), Some(vec![("A", 3.0)]));
+    let r = c.review("E\t10", None);
+    let d = &r["dong"][0];
+    assert!(so_bang(&d["kha_dung"], 11.0) && so_bang(&d["muc_can"], 11.0), "{d}");
+    assert_eq!(d["den"], "du");
+    assert!(so_bang(&d["sl_dat"], 0.0));
+}
+
+#[test]
+fn test_du_khi_kha_dung_du_muc_can() {
+    let c = CaReview::moi();
+    let r = c.review("A\t10", None);
     let d = &r["dong"][0];
     for (k, x) in [("ton", 10.0), ("dang_ve", 5.0), ("giu", 3.0), ("kha_dung", 12.0)] {
         assert!(so_bang(&d[k], x), "{k}: {}", d[k]);
@@ -184,7 +219,7 @@ fn test_thieu_sl_dat_la_phan_thieu_va_plan_cao() {
     let r = c.review("A\t20\nB\t20\nC\t9", None);
     let (a, b, cc) = (&r["dong"][0], &r["dong"][1], &r["dong"][2]);
     assert_eq!(a["den"], "thieu");
-    assert!(so_bang(&a["sl_dat"], 8.0));
+    assert!(so_bang(&a["sl_dat"], 10.0), "{a}"); // 20 + bảo hành 2 − khả dụng 12
     assert!(b["ban"][0].is_null() && so_bang(&b["ban"][1], 3.0) && so_bang(&b["ban"][2], 2.0), "{}", b["ban"]);
     assert_eq!(b["bq3"], 3); // ROUNDUP(AVERAGE(3,2)) như mẫu
     assert_eq!(b["plan_cao"], true); // 20 > 3 × 3
@@ -227,7 +262,7 @@ fn test_ma_da_roi_master_la_moi() {
     let r = c.review("D\t4", None);
     let d = &r["dong"][0];
     assert_eq!((d["den"].clone(), d["roi_master"].clone()), (json!("moi"), json!(true)));
-    assert!(so_bang(&d["sl_dat"], 4.0));
+    assert!(so_bang(&d["sl_dat"], 5.0), "{d}"); // mã mới: Plan 4 + bảo hành 1
 }
 
 #[test]
@@ -359,7 +394,8 @@ fn nen() -> Nen {
     let conn = db::open_db(&t.path().join("pp.db")).unwrap();
     kho::attach(&conn, &t.path().join("dat_hang.db"));
     let rows = vec![sku("A", &[("Tổng tồn kho", so(10.0)), ("Hàng đang về", so(5.0)), ("SO T9", so(4.0))]),
-                    sku("D", &[("Tổng tồn kho", so(1.0))]), sku("TGR1-18 12-18", &[])];
+                    // D khả dụng 2 = Plan 1 + bảo hành 1: "D 1" là dòng Đủ (đúng biên ≥).
+                    sku("D", &[("Tổng tồn kho", so(2.0))]), sku("TGR1-18 12-18", &[])];
     clone_vao(&conn, &t.path().join("m.xlsx"), &rows, hdr(), Some(vec![("A", 3.0)]));
     let he = HeThongGia::moi();
     he.dat_gio(ngay().and_hms_opt(9, 0, 0).unwrap());
@@ -392,7 +428,7 @@ fn test_den_loi_nhap_thang_plan_mac_dinh() {
     assert_eq!(body["dat_lan_truoc"], json!({}));
     let a = &body["dong"][0];
     assert_eq!(a["den"], "thieu");
-    assert!(so_bang(&a["kha_dung"], 12.0) && so_bang(&a["sl_dat"], 8.0), "{a}");
+    assert!(so_bang(&a["kha_dung"], 12.0) && so_bang(&a["sl_dat"], 10.0), "{a}"); // 20 + 2 − 12
 }
 
 #[test]
