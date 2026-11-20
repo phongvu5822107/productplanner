@@ -252,6 +252,35 @@ describe('Điện thoại: bảng nhập của khung Review', () => {
     expect(within(bang).getByText('MV520G1-4T0.75B')).toBeInTheDocument()
   })
 
+  it('ket_qua_review_thanh_the_khong_tran_ngang', async () => {
+    // jsdom không dàn trang: kiểm hợp đồng bố cục thẻ (như bảng Tồn kho trên điện thoại) —
+    // khối hẹp của review.css ẩn đầu cột, mỗi dòng là lưới 4 cột chia đều, và MỌI ô của dòng
+    // tìm thấy lẫn dòng không tìm thấy mang một lớp có vùng lưới riêng (hoặc ẩn) trong khối đó.
+    const user = await moReview()
+    await user.click(screen.getByLabelText('Model báo giá dòng 1'))
+    await user.paste('MV520G1-4T0.75B\t2\nKHONG\t1\n')
+    await user.click(screen.getByRole('button', { name: 'Review' }))
+    const bang = await screen.findByRole('table', { name: 'Kết quả Review' })
+    const hep = REVIEW_CSS.slice(REVIEW_CSS.indexOf('@media (max-width: 700px) {'))
+    const luat = (sel: string) => {
+      const m = new RegExp(`${sel.replace(/[.()]/g, (c) => `\\${c}`)}\\s*\\{([^}]*)\\}`).exec(hep)
+      return m?.[1] ?? ''
+    }
+    expect(luat('.rv__t thead')).toMatch(/display:\s*none/)
+    const hang = luat('.rv__t tr.rv__row')
+    expect(hang).toMatch(/display:\s*grid/)
+    expect(hang).toMatch(/grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/)
+    const [tim, khong, ...con] = within(bang).getAllByRole('row').slice(1)
+    expect(con).toHaveLength(0)
+    for (const d of [tim, khong]) {
+      for (const o of within(d).getAllByRole('cell')) {
+        const lop = [...o.classList].find((c) => /^rv__(ma|g|mb|mn|tong|sl|kt)$/.test(c))
+        expect(lop, o.outerHTML).toBeDefined()
+        expect(luat(`.rv__t td.${lop}`), lop).toMatch(/grid-area:\s*\w+|display:\s*none/)
+      }
+    }
+  })
+
   it('cot_model_con_du_cho_o_360px', async () => {
     // jsdom không dàn trang: lấy lưới cột của bảng nhập (style inline) rồi thay các biến
     // --bn-* bằng giá trị trong khối hẹp của review.css; phần còn lại là cột Model.

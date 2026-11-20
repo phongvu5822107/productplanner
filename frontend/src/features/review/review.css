@@ -87,7 +87,42 @@
   .rvp .bn__x { width: 32px; height: 32px; }
   .rvp__go { flex: 1; height: 44px; }
 
-  .rv__t { font-size: 11px; }
-  .rv__t td, .rv__t th { padding: 6px 4px; }
-  .rv__s { max-width: 140px; }
+  /* Kết quả trên điện thoại: bảng thành thẻ như bảng Tồn kho, không tràn ngang (giữ markup
+     <table>). Dòng trên: mã + Giá List; dòng dưới: Bắc · Nam · Tổng · SL, nhãn nhỏ phía trên
+     (đầu cột bị ẩn). Dòng không tìm thấy chỉ còn mã và SL. */
+  .rv__wrap { overflow-x: visible; }
+  .rv__t, .rv__t tbody { display: block; }
+  .rv__t thead { display: none; }
+  .rv__t tr.rv__row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas: "ma ma ma g" "mb mn tong sl";
+    gap: 4px 10px; align-items: end;
+    min-height: 44px; padding: 8px 10px;
+    margin-bottom: calc(6px * var(--lift));
+    background: var(--float-bg);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) calc(var(--panel-op) * 100%), transparent);
+    border-radius: calc(10px * var(--lift));
+  }
+  .rv__t tr.rv__row td {
+    padding: 0; background: none; border: 0; border-radius: 0; white-space: normal; font-size: 12.5px;
+  }
+  .rv__t tr.rv__row:hover td, .rv__t tr.rv__row:focus-visible td { background: none; }
+  .rv__t tr.rv__row:hover, .rv__t tr.rv__row:focus-visible { background: var(--raise-2); }
+  .rv__t td.rv__ma { grid-area: ma; min-width: 0; }
+  .rv__t td.rv__g { grid-area: g; }
+  .rv__t td.rv__mb { grid-area: mb; }
+  .rv__t td.rv__mn { grid-area: mn; }
+  .rv__t td.rv__tong { grid-area: tong; }
+  .rv__t td.rv__sl { grid-area: sl; }
+  .rv__t td.rv__kt { display: none; }
+  .rv__t td.rv__mb::before, .rv__t td.rv__mn::before, .rv__t td.rv__tong::before, .rv__t td.rv__sl::before {
+    display: block; font-family: var(--ui); font-size: 10px; font-weight: 400; color: var(--tx-3);
+  }
+  .rv__t td.rv__mb::before { content: 'Bắc'; }
+  .rv__t td.rv__mn::before { content: 'Nam'; }
+  .rv__t td.rv__tong::before { content: 'Tổng'; }
+  .rv__t td.rv__sl::before { content: 'SL'; }
+  .rv__m { overflow-wrap: anywhere; }
+  .rv__s { max-width: none; white-space: normal; }
 }

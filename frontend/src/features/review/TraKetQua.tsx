@@ -165,7 +165,7 @@ export function TraKetQua({ lenh, nhap, onOpen, onExport }: Props) {
                         return (
                           <tr key={`miss-${i}`} className="rv__row is-missing">
                             {!narrow && <td className="rv__tk" />}
-                            <td>
+                            <td className="rv__ma">
                               <span className="rv__m">{r.input}</span>
                               <span className="rv__s">không tìm thấy</span>
                             </td>
@@ -186,16 +186,16 @@ export function TraKetQua({ lenh, nhap, onOpen, onExport }: Props) {
                                      onChange={() => tick.toggle(p.sku_id)} aria-label={`Chọn ${p.model}`} />
                             </td>
                           )}
-                          <td>
+                          <td className="rv__ma">
                             <span className="rv__m">
                               <i aria-hidden="true" style={{ ['--bc' as string]: `var(${brandVar(p.brand as string)})` }} />
                               {p.model}
                             </span>
                             <span className="rv__s">{(p.product_name as string) || (p.series as string)}</span>
                           </td>
-                          <td className={`n mono${gia ? '' : ' rv__warn'}`}>{gia ? num(gia) : 'chưa có giá'}</td>
-                          <td className="n mono">{so(p.stock_mb)}</td>
-                          <td className="n mono">{so(p.stock_mn)}</td>
+                          <td className={`n mono rv__g${gia ? '' : ' rv__warn'}`}>{gia ? num(gia) : 'chưa có giá'}</td>
+                          <td className="n mono rv__mb">{so(p.stock_mb)}</td>
+                          <td className="n mono rv__mn">{so(p.stock_mn)}</td>
                           <td className="n mono rv__tong">{so(p.stock_total)}</td>
                           {sl}
                         </tr>
