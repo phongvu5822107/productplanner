@@ -76,6 +76,19 @@ describe('Review: khung và nút', () => {
     for (const t of ba) expect(nut(t)).toBeEnabled()
   })
 
+  it('ba_nut_nam_cung_hang_dem_dong', async () => {
+    const user = await boot()
+    await moReview(user)
+    const ba = ['Review', 'P&L', 'Đặt hàng']
+    // Bảng trống: hàng dưới bảng nhập là câu hướng dẫn dán; ba nút nằm bên phải hàng đó.
+    let hang = within(khung()).getByText(/^Dán 3 cột/).closest('.bn__row') as HTMLElement
+    for (const t of ba) expect(within(hang).getByRole('button', { name: t })).toBeInTheDocument()
+    await user.type(within(khung()).getByLabelText('Model báo giá dòng 1'), 'A')
+    hang = within(khung()).getByText('1 dòng').closest('.bn__row') as HTMLElement
+    expect(within(hang).getByRole('button', { name: 'Xoá hết' })).toBeInTheDocument()
+    for (const t of ba) expect(within(hang).getByRole('button', { name: t })).toBeEnabled()
+  })
+
   it('review_gui_models_va_sl', async () => {
     const user = await boot()
     await moVaDan(user, 'A\t10\nB\t\n')

@@ -76,7 +76,6 @@
 }
 .rvp__nguoi { width: 180px; }
 .rvp__nguoi:focus { outline: none; border-color: var(--sakura); }
-.rvp__nut { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .rvp__go { min-width: 84px; }
 
 @media (max-width: 700px) {
@@ -85,6 +84,8 @@
   .rvp .bn { --bn-stt: 22px; --bn-sl: 56px; --bn-gia: 92px; --bn-x: 34px; }
   .rvp .bn__o { height: 40px; font-size: 16px; padding: 0 6px; }
   .rvp .bn__x { width: 32px; height: 32px; }
+  /* Điện thoại: nút xuống dòng riêng dưới "N dòng · Xoá hết", rộng hết hàng. */
+  .rvp .bn__phai { flex: 1 0 100%; }
   .rvp__go { flex: 1; height: 44px; }
 
   /* Kết quả trên điện thoại: bảng thành thẻ như bảng Tồn kho, không tràn ngang (giữ markup

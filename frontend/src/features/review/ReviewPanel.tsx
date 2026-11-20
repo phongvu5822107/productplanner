@@ -84,6 +84,13 @@ export function ReviewPanel({ active, onOpen, onExport }: Props) {
     setXoa((x) => x + 1)
   }
 
+  // Ba nút nằm bên phải hàng "N dòng · Xoá hết" của bảng nhập.
+  const nut3 = NUT.filter(([n]) => coNut(n)).map(([n, ten]) => (
+    <button key={n} type="button" className={`btn rvp__go${hien === n ? ' is-on' : ''}`}
+            aria-current={hien === n ? 'true' : undefined} disabled={!co}
+            onClick={() => bam(n)}>{ten}</button>
+  ))
+
   return (
     <section className="panel rvp">
       <div className="panel__hd">
@@ -97,7 +104,7 @@ export function ReviewPanel({ active, onOpen, onExport }: Props) {
         <div className="rvp__vao">
           <BangNhap cots={COTS} rows={rows} onChange={setRows} nhanBang="Danh sách mã" ghep="trai-phai"
                     huongDan="Dán 3 cột Model · SL · Giá đang báo vào ô Model, hoặc dán từng cột"
-                    onXoaHet={xoaHet} />
+                    onXoaHet={xoaHet} benPhai={nut3} />
           {dayDu && (
             <div className="rvp__opt">
               <span className="rvp__sel">
@@ -113,13 +120,6 @@ export function ReviewPanel({ active, onOpen, onExport }: Props) {
               </span>
             </div>
           )}
-          <div className="rvp__nut">
-            {NUT.filter(([n]) => coNut(n)).map(([n, ten]) => (
-              <button key={n} type="button" className={`btn rvp__go${hien === n ? ' is-on' : ''}`}
-                      aria-current={hien === n ? 'true' : undefined} disabled={!co}
-                      onClick={() => bam(n)}>{ten}</button>
-            ))}
-          </div>
         </div>
 
         {/* Ba kết quả luôn mount để mỗi nút giữ kết quả lần chạy cuối; chỉ hiện của nút vừa bấm. */}

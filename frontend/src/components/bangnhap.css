@@ -27,6 +27,8 @@
   background: none; color: var(--tx-3); font: inherit; font-size: 14px; line-height: 1; cursor: pointer;
 }
 .bn__x:hover { color: var(--err); background: var(--err-s); }
-.bn__row { display: flex; align-items: center; gap: 10px; }
+.bn__row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+/* Nút của khung (vd. Review · P&L · Đặt hàng) căn phải cùng hàng đếm dòng. */
+.bn__phai { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .bn__nho { font-size: 11px; color: var(--tx-3); }
 .bn__btn { height: 27px; padding: 0 10px; font-size: 11.5px; }

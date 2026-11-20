@@ -9,7 +9,7 @@
  *  - 'dau-cuoi' (Đặt hàng): dán vào cột đầu thì ô đầu → cột đầu, ô cuối → cột
  *    cuối; dán vào cột khác thì ô cuối → cột đó.
  *  - 'trai-phai' (P&L): ô thứ k → cột (cột được dán + k), ô thừa bỏ. */
-import { useRef, type ClipboardEvent, type KeyboardEvent } from 'react'
+import { useRef, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react'
 import './bangnhap.css'
 
 export interface CotNhap {
@@ -89,9 +89,11 @@ export interface BangNhapProps {
   huongDan?: string
   /** Gọi thêm khi bấm Xoá hết (sau khi bảng về một dòng trống). */
   onXoaHet?: () => void
+  /** Đặt bên phải hàng "N dòng · Xoá hết" (vd. các nút chạy của khung). */
+  benPhai?: ReactNode
 }
 
-export function BangNhap({ cots, rows, onChange, nhanBang, ghep, huongDan, onXoaHet }: BangNhapProps) {
+export function BangNhap({ cots, rows, onChange, nhanBang, ghep, huongDan, onXoaHet, benPhai }: BangNhapProps) {
   const hop = useRef<HTMLDivElement>(null)
   const n = rows.filter((d) => !trong(d)).length
   // Độ rộng cột lấy từ biến CSS (--bn-stt, --bn-<key>, --bn-x), mặc định như cũ: khung nào cần
@@ -157,6 +159,7 @@ export function BangNhap({ cots, rows, onChange, nhanBang, ghep, huongDan, onXoa
           <button type="button" className="btn bn__btn"
                   onClick={() => { onChange([dongTrongBang(cots)]); onXoaHet?.() }}>Xoá hết</button>
         )}
+        {benPhai && <div className="bn__phai">{benPhai}</div>}
       </div>
     </div>
   )
