@@ -4,8 +4,9 @@ Clone sheet `Master_Data` của `Product Master Database.xlsx` sang SQLite, ghi 
 thêm/xoá và thay đổi ở các cột quan trọng, tra cứu nhanh toàn bộ danh mục — kèm các khung
 Tồn kho, Việc, BOM và Review (tra nhiều mã + P&L + Đặt hàng trên một bảng nhập).
 
-**Hiện trạng (11/11/2026):** app chỉ gồm backend Rust + giao diện React. Đã chuyển hẳn từ
-bản Python ngày 10/11/2026, kiểm trên dữ liệu thật. **Mã Python cũ đã gỡ khỏi project, không
+**Hiện trạng (21/11/2026):** app chỉ gồm backend Rust + giao diện React. Bản mới nhất thêm
+năm thiết kế giao diện chọn được trong **Cài đặt**, lăn chuột đổi khung và card hãng ở Tổng quan
+mở Tồn kho đã lọc. Đã chuyển hẳn từ bản Python ngày 10/11/2026, kiểm trên dữ liệu thật. **Mã Python cũ đã gỡ khỏi project, không
 còn chạy được và không dùng tiếp** — chỉ còn trong lịch sử git (commit `7543b32` trở về trước).
 
 | Phần | Công nghệ | Chỗ |
@@ -120,18 +121,20 @@ Invoke-RestMethod http://127.0.0.1:8760/api/set_source -Method Post -ContentType
 
 Không có menu: bảy khung nằm trên một "trống xoay". Chuyển khung bằng cách bấm khung bên
 cạnh, bấm nút ở thanh đáy, phím `←` `→`, hoặc **lăn chuột** trên thanh đáy, hai khung bên hay
-khoảng nền (lăn trong khung đang mở thì cuộn danh sách như thường); bấm nút của khung đang mở
-để bung nó ra kín màn hình. Trống tự xoay theo việc đang làm: gõ tìm kiếm → sang Kết quả, xoá hết từ khoá → về
+khoảng nền (lăn trong khung đang mở thì cuộn danh sách như thường; Ctrl + lăn vẫn là phóng to);
+bấm nút của khung đang mở để bung nó ra kín màn hình. Trống tự xoay theo việc đang làm: gõ tìm kiếm → sang Kết quả, xoá hết từ khoá → về
 Tổng quan.
 
 Thanh trên cùng: ô tìm kiếm · công tắc **Từ xa** (Tailscale) · nền sáng/tối · **Clone**.
+Thanh đáy: nút chọn khung (có icon, nút đang mở sáng như đèn ngủ) · nút **Cài đặt** (thiết kế,
+tốc độ lăn, hình học trống, độ trong, làm mờ — xem mục Thiết kế giao diện).
 
 | Khung | Làm gì |
 |---|---|
 | **Tổng quan** | Mở app là ở đây: giá trị tồn kho (Giá NK × tổng SL tồn) chung và theo hãng (bấm card hãng → Tồn kho lọc đúng hãng đó), số Việc cần xử lý, cảnh báo *Chưa có Giá List* / *Trùng mã*, biểu đồ Trạng thái tồn kho, lần clone gần nhất |
 | **Kết quả** | Danh sách mã + tên · thông số · Giá List; sáu ô lọc (hãng, nhóm, series, trạng thái, ô trống, sắp xếp); bấm dòng mở card chi tiết (giá, đóng gói, lịch sử, việc liên quan, icon copy từng mục). **Xuất** `.xlsx` có bảng chọn cột |
 | **Lịch sử** | Mọi lần clone và sự kiện của từng lần: thêm / xoá model, đổi giá trị ở **bảy cột theo dõi** (FOB, % chi phí nhập khẩu, bốn cột % chi phí bán hàng, hệ số giá List), đổi tham số ở dòng 2 (tỷ giá, % chiết khấu) |
-| **Tồn kho** | SKU đang có tồn: Hãng · Model · MB · MN · Tổng. Thay đổi tồn ghi vào bảng riêng, xem trong card của từng SKU |
+| **Tồn kho** | SKU đang có tồn: Hãng · Model · MB · MN · Tổng; ô lọc chữ và lọc theo hãng, nhóm… Đang lọc thì số trên tiêu đề là số mã đã lọc (vd. *Tengen: 40 mã có ô tồn*). Thay đổi tồn ghi vào bảng riêng, xem trong card của từng SKU |
 | **Việc** | Việc có trạng thái, ưu tiên, hạn chót, ngày nhắc, nhật ký tiến độ, mã gắn kèm. Nhắc chỉ trong app: Quá hạn · Đến hạn · Sắp hạn (≤ 3 ngày) · Lâu không đụng (≥ 14 ngày). Xoá là xoá thật |
 | **BOM** | BOM của khách (Excel, CSV, dán chữ; ảnh/PDF cần Claude; ≤ 20 MB) → bốc mã Tengen tương ứng → `BOM_*.xlsx` có giá và tồn. Luật trong code + **bài học đã duyệt** làm phần chính; bật **Dùng Claude** thì Claude chấm lại dòng chưa chắc và đề xuất bài học chờ duyệt |
 | **Review** | Một bảng nhập Model · SL · Giá đang báo (dán từ Excel) cho ba nút; SL trống = 1. **Review** (tra nhiều mã): tối đa 500 mã, giữ đúng thứ tự, mã không thấy vẫn nằm đúng chỗ, mã trùng gộp và cộng SL; cột Giá List, Tồn MB / MN / Tổng, SL; bấm dòng mở card; **Xuất** `.xlsx` có bảng chọn cột. **P&L**: Giá trống lấy Giá List → thành tiền, giá vốn, VAT 8%, profit; xuất `PL_*.xlsx` bằng công thức, không lưu gì. **Đặt hàng** theo sale plan: tồn, đang về, KD giữ, bán 3 tháng; mức cần = Plan + 10% bảo hành (làm tròn lên), đèn Đủ khi khả dụng ≥ mức cần, SL đề xuất = mức cần − khả dụng (mã mới = mức cần) → xuất phiếu Đề nghị mua hàng TRÌNH CHIẾU + TRÌNH KÝ, và `check_ERP` khi có mã mới |
@@ -143,7 +146,7 @@ Người đề nghị) chỉ có tại máy, cửa sổ không hẹp.**
 **Khung BOM với Claude** (không bắt buộc): cài Claude Code ≥ 2.1.259, đăng nhập bằng tài khoản
 Claude (`claude auth login`, không dùng API key), rồi bấm **Kiểm tra** trong khung.
 
-**Phím tắt:** `/` nhảy vào ô tìm kiếm · `←` `→` xoay trống · `Esc` đóng lớp đang mở.
+**Phím tắt:** `/` nhảy vào ô tìm kiếm · `←` `→` hoặc lăn chuột: xoay trống · `Esc` đóng lớp đang mở.
 
 ## Thiết kế giao diện
 
@@ -153,8 +156,8 @@ Nút **Cài đặt** (góc phải thanh đáy) chọn một trong năm thiết k
 |---|---|---|---|
 | Sakura | **Kính hoa** (mặc định) | vườn anh đào | cành hoa góc panel, cánh hoa chạy quanh viền panel đang mở, đèn nút thở chậm |
 | Sakura | **Hoàng hôn** | vườn anh đào | cánh hoa rơi, vệt sáng chạy quanh viền |
-| Steampunk | **Đồng thau** | xưởng đồng thau | khung kim loại có đinh tán, bánh răng quay, chữ tiêu đề Playfair Display |
-| Steampunk | **Ánh trăng** | xưởng đồng thau | khung bạc, vòng thiên văn, vệt sáng chạy quanh viền |
+| Steampunk | **Đồng thau** | xưởng đồng thau | khung kim loại có đinh tán, bánh răng quay, đèn nút thở chậm, chữ tiêu đề Playfair Display |
+| Steampunk | **Ánh trăng** | xưởng đồng thau | khung bạc, vòng thiên văn, vệt sáng chạy quanh viền, chữ tiêu đề Playfair Display |
 | | **Cơ bản** | vườn anh đào | như bản trước thiết kế: không hoạ tiết, không đèn, không chuyển động |
 
 Cùng trong Cài đặt: **Lăn chuột đổi tab** 5 mức (Chậm · Vừa · Nhanh · **Rất nhanh** (mặc định) ·
@@ -196,7 +199,8 @@ khoản. Cần cài và đăng nhập Tailscale trước, bật MagicDNS + HTTPS
 này ngắt hẳn.
 
 Màn hình ≤ 700px tự chuyển bố cục điện thoại: một khung lấp màn; nút chọn khung ở đáy mở danh
-sách khung bật lên phía trên. Từ xa dùng được tra cứu, Lịch sử, Tồn kho, Việc, nút Review của
+sách khung bật lên phía trên; không có lăn chuột đổi khung và lớp chuyển động; Cài đặt chỉ còn
+Thiết kế, Trong suốt, Làm mờ. Từ xa dùng được tra cứu, Lịch sử, Tồn kho, Việc, nút Review của
 khung Review và nút Clone; **Xuất file, BOM, P&L, Đặt hàng và công tắc Từ xa chỉ dùng được tại
 máy** (server trả 403).
 
@@ -298,6 +302,9 @@ LibreOffice.
 | Khung Review: Đặt hàng · P&L | `rust/src/dat_hang/`, `rust/src/pl.rs`; mẫu phiếu: `assets/dat_hang/mau/`; giao diện: `frontend/src/features/review/` |
 | Cửa sổ, khay, một-bản-chạy | `rust/src/desktop/` |
 | Tailscale | `rust/src/tailscale.rs` |
+| Setting giao diện được lưu (`ui.*`: khoá nào, giá trị nào hợp lệ) | `rust/src/ui_settings.rs` |
+| Thiết kế giao diện: danh sách · màu từng thiết kế · token gốc | `frontend/src/design/`, `frontend/public/designs/`, `frontend/src/styles/tokens.css` |
+| Trống xoay, thanh chọn, lăn chuột, Cài đặt | `frontend/src/cockpit/` |
 | Giao diện | `frontend/src/` (xem `frontend/README.md`) |
 
 Backend được viết lại 1-1 từ bản Python (11/2026) và đã đối chiếu trên dữ liệu thật trước
