@@ -11,7 +11,6 @@
 pub mod api;
 pub mod bom;
 pub mod clone;
-pub mod clone_daily;
 pub mod columns;
 pub mod dat_hang;
 pub mod db;

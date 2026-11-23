@@ -1,5 +1,5 @@
 //! Một file chạy, nhiều lệnh: không lệnh con là app cửa sổ (Windows) hoặc server (Linux);
-//! `server`, `clone`, `mcp-tra`, `lam-sach-mau`, `thu-claude-bom` là các lệnh con.
+//! `server`, `nhap-flowdeck`, `mcp-tra`, `lam-sach-mau`, `thu-claude-bom` là các lệnh con.
 //!
 //! Trên Windows exe là ứng dụng cửa sổ (không bật console khi double-click). Lệnh con và
 //! `--debug` tự gắn console — xem `console`.
@@ -40,15 +40,6 @@ enum Lenh {
     NhapFlowdeck { thu_muc: Option<PathBuf> },
     /// Chạy server không cửa sổ (cho `npm run dev`)
     Server,
-    /// Clone Excel → DB một lần, ghi data/clone.log (cho lịch Task Scheduler)
-    Clone {
-        /// Clone lại dù file Excel không đổi
-        #[arg(long)]
-        force: bool,
-        /// (phát triển) File Excel nguồn thay cho đường dẫn đã lưu trong cài đặt
-        #[arg(long, value_name = "FILE")]
-        nguon: Option<PathBuf>,
-    },
     /// Máy chủ MCP chỉ đọc cho Claude (khung BOM tự gọi)
     #[command(name = "mcp-tra")]
     McpTra {
@@ -263,11 +254,6 @@ fn main() -> ExitCode {
         None if cfg!(windows) => chay_desktop(&cli),
         Some(Lenh::NhapFlowdeck { ref thu_muc }) => nhap_flowdeck(&cli, thu_muc.as_deref()),
         None | Some(Lenh::Server) => chay_server(&cli),
-        Some(Lenh::Clone { force, ref nguon }) => {
-            let ma = productplanner::clone_daily::chay_theo_lich(&mo_paths(&cli), &productplanner::he_thong::HeThongThat,
-                                                                 nguon.as_deref(), force);
-            ExitCode::from(ma as u8)
-        }
         Some(Lenh::McpTra { ref args }) => {
             let ma = productplanner::bom::mcp_tra::main(args, &mut std::io::stdin().lock(), &mut std::io::stdout().lock(),
                                                        &mut std::io::stderr().lock());

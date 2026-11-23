@@ -2,15 +2,31 @@ import {test,expect,vi,afterEach} from 'vitest';
 import {render,screen,fireEvent,act,waitFor} from '@testing-library/react';
 import App from '../App';
 import type {NodeStatus} from '../services/types';
-const mocked=vi.hoisted(()=>({done:undefined as ((d:{runId:string;status:string})=>void)|undefined,status:undefined as ((s:NodeStatus)=>void)|undefined,save:vi.fn(async()=>({id:'wf'}))}));
+const mocked=vi.hoisted(()=>({legacy:false,done:undefined as ((d:{runId:string;status:string})=>void)|undefined,status:undefined as ((s:NodeStatus)=>void)|undefined,save:vi.fn(async()=>({id:'wf'}))}));
 vi.mock('../services/api',()=>({flow:{
   listWorkflows:async()=>[{id:'wf',name:'Luồng thử',active:false,updated_at:''}],listSchedules:async()=>[],
-  loadWorkflow:async()=>({id:'wf',name:'Luồng thử',active:true,nodes:[{id:'s',position:{x:0,y:0},type:'custom',data:{type:'start',label:'Bắt đầu test',config:{}}}],edges:[]}),
+  loadWorkflow:async()=>({id:'wf',name:'Luồng thử',active:true,nodes:[
+    {id:'s',position:{x:0,y:0},type:'custom',data:{type:'start',label:'Bắt đầu test',config:{}}},
+    ...(mocked.legacy ? [{id:'c',position:{x:200,y:0},type:'custom',data:{type:'pp_clone',label:'Clone cũ',config:{force:true}}}] : []),
+  ],edges:[]}),
   saveWorkflow:mocked.save,runWorkflow:async()=>({runId:'run'}),stopWorkflow:vi.fn(async()=>({ok:true})),
   onRunning:()=>()=>{},onLog:()=>()=>{},onInAppNotify:()=>()=>{},onStatus:(f:typeof mocked.status)=>{mocked.status=f;return()=>{}},onDone:(f:typeof mocked.done)=>{mocked.done=f;return()=>{}},
 }}));
-afterEach(()=>{vi.useRealTimers();mocked.save.mockClear();sessionStorage.clear();localStorage.clear()});
+afterEach(()=>{vi.useRealTimers();mocked.legacy=false;mocked.save.mockClear();sessionStorage.clear();localStorage.clear()});
 async function open(){render(<App/>);fireEvent.click(screen.getByRole('button',{name:/📁 Workflow/}));fireEvent.click(await screen.findByText('Luồng thử'));await screen.findByDisplayValue('Luồng thử');}
+test('mo_workflow_co_node_la_khong_trang',async()=>{
+  mocked.legacy=true;
+  await open();
+  expect(await screen.findByText('Không còn hỗ trợ')).toBeInTheDocument();
+  expect(screen.getByText('Bắt đầu test')).toBeInTheDocument();
+  vi.useFakeTimers();
+  fireEvent.change(screen.getByDisplayValue('Luồng thử'),{target:{value:'Giữ node cũ'}});
+  await act(async()=>{await vi.advanceTimersByTimeAsync(1200)});
+  expect(mocked.save).toHaveBeenCalledWith(expect.objectContaining({nodes:[
+    expect.objectContaining({id:'s'}),
+    expect.objectContaining({id:'c',data:expect.objectContaining({type:'pp_clone',config:{force:true}})}),
+  ]}));
+});
 test('bam_chay_doi_thanh_dung_roi_ve_lai',async()=>{
   await open();fireEvent.click(screen.getByRole('button',{name:'▶ Chạy'}));await screen.findByRole('button',{name:'⏹ Dừng'});
   await act(async()=>mocked.done?.({runId:'run',status:'success'}));expect(screen.getByRole('button',{name:'▶ Chạy'})).toBeVisible();

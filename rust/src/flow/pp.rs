@@ -2,7 +2,7 @@
 use std::{io::Read,path::Path,sync::atomic::{AtomicBool,Ordering},time::Duration};
 use serde_json::{Map,Value,json};
 use crate::api::AppState;
-pub const KIND_PP:[&str;6]=["pp_clone","pp_xuat","pp_bom","pp_dat_hang","pp_viec","pp_tra"];
+pub const KIND_PP:[&str;5]=["pp_xuat","pp_bom","pp_dat_hang","pp_viec","pp_tra"];
 
 fn goi(app:&AppState,ten:&str,p:&Value)->Result<Value,String>{
     let (r,code)=app.goi(ten,p);
@@ -16,7 +16,6 @@ fn path(app:&AppState,v:&Value)->Result<String,String>{
     let s=v.as_str().filter(|s|!s.is_empty()).ok_or("API không trả đường dẫn file.")?;
     Ok(crate::paths::bo_verbatim(app.paths.out.join(s)).to_string_lossy().into_owned())
 }
-pub fn trang_thai_clone(r:&Value)->&'static str{match r["status"].as_str(){Some("OK")=>"xong",Some("SKIPPED")=>"khong_doi",Some("NEEDS_REVIEW")=>"can_xem_lai",_=>"loi"}}
 fn base64(bytes:&[u8])->String{
     const ALPH:&[u8;64]=b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out=String::with_capacity(bytes.len().div_ceil(3)*4);
@@ -40,8 +39,6 @@ fn cho_bom(id:&Value,huy:&AtomicBool,goi:&mut dyn FnMut(&str,&Value)->Result<Val
 pub fn chay(app:&AppState,kind:&str,cfg:&Map<String,Value>,huy:&AtomicBool,log:&mut dyn FnMut(&str,&str))->Result<String,String>{
     if huy.load(Ordering::SeqCst){return Err("Đã dừng workflow.".into());}
     match kind {
-        "pp_clone"=>{let r=goi(app,"clone_now",&json!({"force":cfg.get("force").and_then(Value::as_bool).unwrap_or(false)}))?;
-            Ok(format!("{}\n{}",trang_thai_clone(&r["run"]),r["run"]))},
         "pp_tra"=>Ok(goi(app,"lookup_many",&json!({"models":danh_sach(cfg.get("models"))}))?.to_string()),
         "pp_xuat"=>{
             let mut filters=cfg.get("filters").and_then(Value::as_object).cloned().unwrap_or_default();

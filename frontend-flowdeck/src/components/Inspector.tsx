@@ -12,7 +12,7 @@ import { migrateExpression } from "../lib/conditionMigrate";
 // Node types whose fields can use {{...}} data placeholders.
 const SUPPORTS_DATA = new Set([
   "python", "ahk", "app", "claude", "notify", "condition",
-  "pp_clone", "pp_xuat", "pp_bom", "pp_dat_hang", "pp_viec", "pp_tra",
+  "pp_xuat", "pp_bom", "pp_dat_hang", "pp_viec", "pp_tra",
 ]);
 
 // The single "main" text field of each node that the Simple-mode data picker

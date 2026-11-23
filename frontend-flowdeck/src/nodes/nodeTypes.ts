@@ -629,9 +629,6 @@ function pp(type:string,label:string,icon:string,defaultConfig:Record<string,unk
     defaultConfig:{retries:0,retryDelay:1000,stopOnError:true,...defaultConfig},fields:[...fields,...retryFields]};
 }
 Object.assign(NODE_DEFS,{
-  pp_clone:pp('pp_clone','Clone Master Data','↻',{force:false},[
-    {key:'force',label:'Clone lại dù file không đổi',type:'checkbox'},
-  ]),
   pp_xuat:pp('pp_xuat','Xuất kết quả tra cứu','↗',{query:''},[
     {key:'query',label:'Từ khóa',type:'text'},
     ...[['brand','Hãng'],['category','Nhóm sản phẩm'],['series','Series'],['status','Trạng thái bán'],['missing','Cột chưa có giá trị'],['has','Cột đã có giá trị']].map(([key,label])=>({key:key!,label:label!,type:'text'})),
@@ -657,6 +654,6 @@ Object.assign(NODE_DEFS,{
     {key:'models',label:'Danh sách mã',type:'textarea',required:true,placeholder:'Mỗi dòng một Model'},
   ]),
 });
-export const PALETTE_ORDER=["start","schedule","python","ahk","app","claude","notify","delay","condition","pp_clone","pp_xuat","pp_bom","pp_dat_hang","pp_viec","pp_tra"];
+export const PALETTE_ORDER=["start","schedule","python","ahk","app","claude","notify","delay","condition","pp_xuat","pp_bom","pp_dat_hang","pp_viec","pp_tra"];
 export const DATA_HINT="Truyền dữ liệu: dùng ô \"Kèm theo dữ liệu từ bước khác?\" để lấy kết quả của bước trước hoặc một bước có tên. Người rành kỹ thuật có thể gõ trực tiếp {{prev}} / {{tên_node}} ở phần nâng cao.";
 export function categories(){const cats:Record<string,NodeDef[]>={};for(const key of PALETTE_ORDER){const def=NODE_DEFS[key];if(def)(cats[def.category]??=[]).push(def);}return cats;}

@@ -10,9 +10,17 @@ fn cli_co_du_lenh_con() {
     let ra = chay(&["--help"]);
     assert!(ra.status.success(), "--help thoát {:?}", ra.status);
     let chu = String::from_utf8_lossy(&ra.stdout);
-    for lenh in ["server", "clone", "mcp-tra", "lam-sach-mau", "thu-claude-bom"] {
+    for lenh in ["server", "mcp-tra", "lam-sach-mau", "thu-claude-bom"] {
         assert!(chu.contains(lenh), "--help thiếu lệnh {lenh}:\n{chu}");
     }
+}
+
+#[test]
+fn lenh_clone_khong_con() {
+    let tmp = tempfile::tempdir().unwrap();
+    let out = chay(&["--data", tmp.path().to_str().unwrap(), "clone"]);
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("unrecognized subcommand"));
 }
 
 #[test]
