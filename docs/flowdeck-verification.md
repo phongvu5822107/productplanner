@@ -5,6 +5,10 @@ node Claude, bốn trigger sự kiện, workflow Clone định kỳ và hướng
 Đây là kết quả kiểm trước khi cắt chuyển; cắt chuyển (Task 23) đã hoàn tất ngày 18/11/2026,
 xem [flowdeck-cutover.md](flowdeck-cutover.md).
 
+> **Cập nhật 23/11/2026:** workflow Clone định kỳ, lịch Clone 8h–16h và node `pp_clone` đã gỡ;
+> clone chỉ chạy khi bấm nút trong app (xem mục *Clone dữ liệu* trong [README](../README.md)).
+> Phần dưới giữ nguyên như lúc kiểm ngày 17/11.
+
 ## Thay đổi đã kiểm chứng
 
 - Sáu node nghiệp vụ dùng route Product Planner hiện có; kết quả đưa vào `{{prev}}`.

@@ -4,8 +4,10 @@ Clone sheet `Master_Data` của file Excel đã chọn sang SQLite, ghi lại mo
 thêm/xoá và thay đổi ở các cột quan trọng, tra cứu nhanh toàn bộ danh mục — kèm các khung
 Tồn kho, Việc, BOM và Review (tra nhiều mã + P&L + Đặt hàng trên một bảng nhập).
 
-**Hiện trạng (23/11/2026).** App dùng backend Rust và giao diện React. Chọn nguồn Excel và
-clone thủ công ngay trên thanh trên cùng. Trong **Cài đặt** có năm thiết kế, gồm **Cơ bản** với nền lưới.
+**Hiện trạng (23/11/2026).** App dùng backend Rust và giao diện React. Chọn file Excel nguồn và
+bấm Clone ngay trên thanh trên cùng; không còn clone định kỳ. Review và P&L giữ đúng thứ tự dòng
+nhập, không gộp mã trùng. **Cài đặt** có năm thiết kế: Kính hoa, Hoàng hôn, Vàng kim, Ánh trăng
+và Cơ bản (nền lưới).
 Đã chuyển hẳn từ bản Python ngày 10/11/2026, kiểm trên dữ liệu thật. **Mã Python cũ đã gỡ khỏi project, không
 còn chạy được và không dùng tiếp** — chỉ còn trong lịch sử git (commit `7543b32` trở về trước).
 
@@ -125,7 +127,7 @@ tốc độ lăn, hình học trống, độ trong, làm mờ — xem mục Thi�
 | **Tồn kho** | SKU đang có tồn: Hãng · Model · MB · MN · Tổng; ô lọc chữ và lọc theo hãng, nhóm… Đang lọc thì số trên tiêu đề là số mã đã lọc (vd. *Tengen: 40 mã có ô tồn*). Thay đổi tồn ghi vào bảng riêng, xem trong card của từng SKU |
 | **Việc** | Việc có trạng thái, ưu tiên, hạn chót, ngày nhắc, nhật ký tiến độ, mã gắn kèm. Nhắc chỉ trong app: Quá hạn · Đến hạn · Sắp hạn (≤ 3 ngày) · Lâu không đụng (≥ 14 ngày). Xoá là xoá thật |
 | **BOM** | BOM của khách (Excel, CSV, dán chữ; ảnh/PDF cần Claude; ≤ 20 MB) → bốc mã Tengen tương ứng → `BOM_*.xlsx` có giá và tồn. Luật trong code + **bài học đã duyệt** làm phần chính; bật **Dùng Claude** thì Claude chấm lại dòng chưa chắc và đề xuất bài học chờ duyệt |
-| **Review** | Một bảng nhập Model · SL · Giá đang báo (dán từ Excel) cho ba nút; SL trống = 1. **Review** (tra nhiều mã): tối đa 500 dòng, giữ đúng thứ tự, mã không thấy vẫn nằm đúng chỗ, mã trùng **không gộp** (mỗi dòng nhập một dòng kết quả với SL của chính dòng đó; file Xuất mỗi mã một dòng); cột Giá List, Tồn MB / MN / Tổng, SL; bấm dòng mở card; **Xuất** `.xlsx` có bảng chọn cột. **P&L**: Giá trống lấy Giá List → thành tiền, giá vốn, VAT 8%, profit; xuất `PL_*.xlsx` bằng công thức, không lưu gì. **Đặt hàng** theo sale plan: tồn, đang về, KD giữ, bán 3 tháng; mức cần = Plan + 10% bảo hành (làm tròn lên), đèn Đủ khi khả dụng ≥ mức cần, SL đề xuất = mức cần − khả dụng (mã mới = mức cần) → xuất phiếu Đề nghị mua hàng TRÌNH CHIẾU + TRÌNH KÝ, và `check_ERP` khi có mã mới |
+| **Review** | Một bảng nhập Model · SL · Giá đang báo (dán từ Excel) cho ba nút; SL trống = 1. **Review** (tra nhiều mã): tối đa 500 dòng, giữ đúng thứ tự, mã không thấy vẫn nằm đúng chỗ, mã trùng **không gộp** (mỗi dòng nhập một dòng kết quả với SL của chính dòng đó; file Xuất mỗi mã một dòng); cột Giá List, Tồn MB / MN / Tổng, SL; bấm dòng mở card; **Xuất** `.xlsx` có bảng chọn cột. **P&L**: Giá trống lấy Giá List → thành tiền, giá vốn, VAT 8%, profit; mã trùng không gộp, giữ thứ tự; xuất `PL_*.xlsx` bằng công thức, không lưu gì. **Đặt hàng** theo sale plan (mã trùng gộp lại, cộng SL): tồn, đang về, KD giữ, bán 3 tháng; mức cần = Plan + 10% bảo hành (làm tròn lên), đèn Đủ khi khả dụng ≥ mức cần, SL đề xuất = mức cần − khả dụng (mã mới = mức cần) → xuất phiếu Đề nghị mua hàng TRÌNH CHIẾU + TRÌNH KÝ, và `check_ERP` khi có mã mới. Ở cả ba kết quả, nút **Xuất** nằm cạnh **Xoá review** ngay đầu bảng |
 
 **Tìm kiếm** không phân biệt dấu, hoa/thường; dấu câu coi như dấu cách — dán nguyên tên mã từ
 catalogue là ra. **BOM chỉ có trên máy tính; trong Review, nút P&L, Đặt hàng (và Plan tháng,
@@ -147,6 +149,10 @@ Nút **Cài đặt** (góc phải thanh đáy) chọn một trong năm thiết k
 | Steampunk | **Vàng kim** | xưởng đồng thau | tông vàng kim: khung vàng có đinh tán, bánh răng quay, nút chính và đèn nút vàng, đèn thở chậm, chữ tiêu đề Playfair Display |
 | Steampunk | **Ánh trăng** | xưởng đồng thau | khung bạc, vòng thiên văn, vệt sáng chạy quanh viền, chữ tiêu đề Playfair Display |
 | | **Cơ bản** | lưới 24 px và 120 px | nền sáng 90%, nền tối 10% (độ sáng HSL); lưới đứng yên, giữ bóng panel và hiệu ứng xoay trống |
+
+Id của thiết kế (giá trị `ui.design`, tên file trong `public/designs/`): `kinh`, `hoanghon`,
+`dongthau`, `anhtrang`, `coban`. **Vàng kim** dùng id `dongthau` của tên cũ *Đồng thau* (đổi tên
+ngày 23/11/2026) để thiết kế đã lưu không bị mất.
 
 Cùng trong Cài đặt: **Lăn chuột đổi tab** 5 mức (Chậm · Vừa · Nhanh · **Rất nhanh** (mặc định) ·
 Tức thì; ẩn trên điện thoại), bốn thanh hình học trống, Trong suốt, Làm mờ. **Mặc định** đưa về
@@ -202,6 +208,7 @@ khung Review. Nút **Excel|Clone**, Xuất file, BOM, P&L, Đặt hàng và côn
 | Lần bốc BOM, bài học | `data/bom.db` | **Không** |
 | Lần xuất phiếu đặt hàng | `data/dat_hang.db` | **Không** |
 | Workflow, lịch, lịch sử chạy và cài đặt FlowDeck | `data/flow.db` | **Không** |
+| Bản sao `flow.db` trước khi gỡ clone định kỳ (tạo một lần khi nâng cấp) | `data/_backup/flow-<yyyymmdd-HHMMSS>.db` | Chỉ để khôi phục; xoá được khi FlowDeck đã chạy ổn |
 | File đã xuất | `outputs/`: `ketqua-`, `BOM_<tên>_`, `DNMH_TrinhChieu_`, `DNMH_TrinhKy_`, `check_ERP_`, `PL_` + `YYMMDD.xlsx` (trùng tên thì thêm `-2`, `-3`, không ghi đè) | — |
 
 **Sao lưu:** chuột phải icon khay → **Thoát hẳn**, rồi copy cả thư mục `data/` đi chỗ khác.
@@ -274,7 +281,7 @@ LibreOffice.
 | Muốn sửa | Mở |
 |---|---|
 | Cột đọc từ Excel, cột theo dõi lịch sử, tên cũ của cột | `rust/src/columns.rs` |
-| Kiểm file nguồn, clone, so sánh thay đổi | `rust/src/clone.rs` |
+| Chọn và kiểm file nguồn, clone, so sánh thay đổi | `rust/src/clone.rs` (route `source_pick` ở `api.rs`); nút **Excel\|Clone**: `frontend/src/components/NutClone.tsx` |
 | Route API (`POST /api/<tên>`), route chỉ-tại-máy | `rust/src/api.rs` |
 | Server, kiểm Host / Origin / Content-Type, phục vụ `web/` | `rust/src/server.rs` |
 | Cấu trúc DB | `rust/src/db.rs`, `rust/src/sql/schema_v6.sql` |

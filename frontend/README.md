@@ -19,7 +19,7 @@ npm test        # test Vitest (hành vi, hình học, điện thoại, thiết k
 | `src/app/` | khung app, store (setting, thiết kế đang dùng) |
 | `src/cockpit/` | trống xoay, thanh chọn khung, lăn chuột, Cài đặt |
 | `src/features/` | bảy khung và các lớp nổi |
-| `src/components/` | phần dùng chung (vỏ Panel, hoạ tiết, nền, bộ lọc) |
+| `src/components/` | phần dùng chung (vỏ Panel, hoạ tiết, nền ảnh hoặc lưới, bộ lọc, nút Excel\|Clone) |
 | `src/services/` | gọi API, lưu setting, định dạng số |
 | `src/design/` | danh sách thiết kế, nạp file thiết kế, icon khung |
 | `src/styles/tokens.css` | token màu gốc (thiết kế Cơ bản) |
