@@ -148,13 +148,13 @@ fn test_mo_thu_muc_bao_loi_ro_rang_thay_vi_no() {
 
 // --- Bảng route ----------------------------------------------------------------------------
 
-/// Bảng route: 53 route Product Planner + 25 route `flow_*` của FlowDeck, không trùng; mọi
+/// Bảng route: 54 route Product Planner + 25 route `flow_*` của FlowDeck, không trùng; mọi
 /// route "chỉ tại máy" có trong bảng. (Route ↔ `api.ts` của hai giao diện: `quet_nguon.rs`.)
 #[test]
 fn bang_route_khong_trung_va_du_route_tai_may() {
     let rs: Vec<&str> = api::routes().iter().map(|(t, _)| *t).collect();
     let flow = rs.iter().filter(|t| t.starts_with("flow_")).count();
-    assert_eq!((rs.len() - flow, flow), (53, 25), "(route Product Planner, route FlowDeck)");
+    assert_eq!((rs.len() - flow, flow), (54, 25), "(route Product Planner, route FlowDeck)");
     let khac: std::collections::BTreeSet<&str> = rs.iter().copied().collect();
     assert_eq!(khac.len(), rs.len(), "route trùng tên");
     for t in api::LOCAL_ONLY.iter().chain(api::LOCAL_DB) {

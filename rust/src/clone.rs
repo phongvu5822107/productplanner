@@ -210,6 +210,33 @@ fn open_readonly(path: &Path) -> Result<(Workbook, Option<PathBuf>), String> {
     }
 }
 
+/// Dùng chung cách mở file nguồn và đóng workbook trước khi dọn bản chép trên Windows.
+fn voi_workbook<T>(path: &Path, doc: impl FnOnce(&mut Workbook) -> Result<T, String>) -> Result<T, String> {
+    let (mut wb, tam) = open_readonly(path)?;
+    let ra = doc(&mut wb);
+    drop(wb);
+    if let Some(t) = tam {
+        let _ = std::fs::remove_dir_all(t);
+    }
+    ra
+}
+
+/// Kiểm cấu trúc nguồn trước khi lưu đường dẫn. Không đọc sheet tồn kho hay ghi vào DB.
+pub fn kiem_nguon(path: &Path) -> Result<(), String> {
+    let sheet = voi_workbook(path, |wb| wb.doc(c::SHEET_NAME, true).map_err(|e| e.loi_python()))
+        .map_err(|e| format!("Không mở được file: {e}"))?
+        .ok_or_else(|| format!("File không có sheet '{}'", c::SHEET_NAME))?;
+    let header = sheet.hang.get(c::ROW_HEADER - 1).map(Vec::as_slice).unwrap_or_default();
+    let block = sheet.hang.get(c::ROW_BLOCK_TITLE - 1).map(Vec::as_slice);
+    let mut thieu = c::map_headers(header, block).blocking();
+    if thieu.is_empty() {
+        return Ok(());
+    }
+    thieu.sort_by_key(|k| *k != "model");
+    let nhan: Vec<_> = thieu.iter().map(|k| c::core_by_key(k).expect("cột bắt buộc thuộc CORE").label).collect();
+    Err(format!("Sheet {} thiếu cột {}", c::SHEET_NAME, nhan.join(", ")))
+}
+
 /// Dòng dữ liệu: (số dòng Excel, giá trị các ô).
 pub type DongDuLieu = (usize, Vec<OCell>);
 /// Tham số dòng 2: {cột 1-based: giá trị} (bỏ ô trống).
@@ -255,8 +282,7 @@ fn doc_giu(wb: &mut Workbook) -> Result<Option<Giu>, String> {
 /// `read_workbook`: read_sheet + KD giữ hàng — một lần mở file cho cả hai sheet.
 /// Err = `"<Kiểu>: <câu>"` của ngoại lệ Python tương ứng.
 pub fn read_workbook(path: &Path) -> Result<(HeaderMap, Vec<DongDuLieu>, ThamSo, Option<Giu>), String> {
-    let (mut wb, tam) = open_readonly(path)?;
-    let ra = (|| {
+    voi_workbook(path, |wb| {
         if !wb.sheetnames().iter().any(|t| t == c::SHEET_NAME) {
             return Err(format!("RuntimeError: File không có sheet '{}'", c::SHEET_NAME));
         }
@@ -280,14 +306,9 @@ pub fn read_workbook(path: &Path) -> Result<(HeaderMap, Vec<DongDuLieu>, ThamSo,
                 data_rows.push((idx, row));
             }
         }
-        let giu = doc_giu(&mut wb)?;
+        let giu = doc_giu(wb)?;
         Ok((c::map_headers(&header_row, Some(&block_title_row)), data_rows, params, giu))
-    })();
-    drop(wb);
-    if let Some(t) = tam {
-        let _ = std::fs::remove_dir_all(t);
-    }
-    ra
+    })
 }
 
 // ---------------------------------------------------------------------------

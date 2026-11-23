@@ -960,6 +960,17 @@ fn set_source(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
     Ok(json!({"source_path": db::get_setting(conn, "source_path")}))
 }
 
+fn source_pick(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    let loc = [("Excel".into(), vec!["xlsx".into(), "xlsm".into()])];
+    let Some(path) = ctx.app.he.chon_tep(&loc) else {
+        return Ok(json!({"path": null}));
+    };
+    Ok(match clone::kiem_nguon(&path) {
+        Ok(()) => json!({"path": path, "ok": true}),
+        Err(error) => json!({"path": path, "ok": false, "error": error}),
+    })
+}
+
 /// ValueError (người dùng gửi sai: cột lạ, mã không phải số…) → {"error"} 400.
 fn bat_value(r: Result<Value, PyLoi>) -> Result<Value, Fail> {
     match r {
@@ -994,8 +1005,7 @@ fn do_ui_settings_set(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
     bat_value(ui_settings::apply(conn, &values, false).map(|v| json!({"values": v})))
 }
 
-/// 25 route `flow_*` của FlowDeck (`flow/api.rs`), rồi đủ 53 route Product Planner đúng thứ
-/// tự `api.ROUTES` của bản Python.
+/// Các route `flow_*` của FlowDeck (`flow/api.rs`), sau đó đến các route Product Planner.
 static ROUTES: &[(&str, Route)] = &[
     ("flow_schedule_list",crate::flow::api::flow_schedule_list),
     ("flow_schedule_save",crate::flow::api::flow_schedule_save),
@@ -1035,6 +1045,7 @@ static ROUTES: &[(&str, Route)] = &[
     ("runs", runs),
     ("run_detail", run_detail),
     ("clone_now", clone_now),
+    ("source_pick", source_pick),
     ("set_source", set_source),
     ("export", do_export),
     ("open_export", do_open_export),
@@ -1084,7 +1095,7 @@ pub fn routes() -> &'static [(&'static str, Route)] {
 /// Route chỉ-máy-tính KHÔNG đụng DB: server chặn khi request đi qua `tailscale serve`
 /// (403) và chạy ngoài khoá.
 pub const LOCAL_ONLY: &[&str] = &["tailscale_status", "tailscale_on", "tailscale_off", "bom_check", "bom_claude_login",
-                                  "open_export", "flow_stop", "flow_poll", "flow_autostart_get", "flow_autostart_set", "flow_pick_file", "flow_pick_folder", "flow_system_info"];
+                                  "open_export", "source_pick", "flow_stop", "flow_poll", "flow_autostart_get", "flow_autostart_set", "flow_pick_file", "flow_pick_folder", "flow_system_info"];
 
 /// Route chỉ-máy-tính CÓ đụng DB: chặn như LOCAL_ONLY rồi chạy dưới khoá.
 pub const LOCAL_DB: &[&str] = &["set_source", "export",
@@ -1110,6 +1121,8 @@ pub fn handle(ctx: &mut Ctx, name: &str, payload: &Value) -> (Value, u16) {
     let p = py::hoac(payload, &json!({})).clone();
     let kq = std::panic::catch_unwind(AssertUnwindSafe(|| f(ctx, &p)));
     match kq {
+        // File không đúng cấu trúc vẫn là một kết quả chọn file hợp lệ.
+        Ok(Ok(v)) if name == "source_pick" => (v, 200),
         Ok(Ok(v)) => {
             // {"error": ...} khác rỗng là lỗi do người dùng gửi sai → 400.
             let loi = v.as_object().and_then(|o| o.get("error")).is_some_and(search::la_truthy);

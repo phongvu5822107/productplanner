@@ -11,6 +11,7 @@ use productplanner::he_thong::{ChayOpt, HeThong, KetQuaLenh, Luong, TienTrinh};
 /// Một lần gọi ra ngoài đã ghi lại.
 #[derive(Clone, Debug, PartialEq)]
 pub enum LanGoi {
+    ChonTep(Vec<(String, Vec<String>)>),
     ThongBao(String, String),
     Chay(Vec<String>, ChayOptGhi),
     Mo(Vec<String>, ChayOptGhi),
@@ -46,6 +47,7 @@ impl From<&ChayOpt> for ChayOptGhi {
 type TraLoi = dyn Fn(&[String], &ChayOpt) -> std::io::Result<KetQuaLenh> + Send + Sync;
 
 pub struct HeThongGia {
+    pub tep_chon: Mutex<Option<PathBuf>>,
     pub autostart: AtomicBool,
     pub gio: Mutex<chrono::NaiveDateTime>,
     pub da_goi: Arc<Mutex<Vec<LanGoi>>>,
@@ -63,6 +65,7 @@ impl HeThongGia {
     /// Giờ cố định 2026-11-05 09:30:00, mọi lệnh thành công không in gì.
     pub fn moi() -> HeThongGia {
         HeThongGia {
+            tep_chon: Mutex::new(None),
             autostart: AtomicBool::new(false),
             gio: Mutex::new(chrono::NaiveDate::from_ymd_opt(2026, 11, 5).unwrap().and_hms_opt(9, 30, 0).unwrap()),
             da_goi: Arc::new(Mutex::new(Vec::new())),
@@ -114,6 +117,10 @@ impl TienTrinh for TienTrinhGia {
 }
 
 impl HeThong for HeThongGia {
+    fn chon_tep(&self, loc: &[(String, Vec<String>)]) -> Option<PathBuf> {
+        self.da_goi.lock().unwrap().push(LanGoi::ChonTep(loc.to_vec()));
+        self.tep_chon.lock().unwrap().clone()
+    }
     fn tu_khoi_dong(&self) -> bool { self.autostart.load(std::sync::atomic::Ordering::SeqCst) }
     fn dat_tu_khoi_dong(&self, bat: bool) -> Result<(),String> { self.autostart.store(bat,std::sync::atomic::Ordering::SeqCst); Ok(()) }
     fn thong_bao(&self, tieu_de: &str, noi_dung: &str) { self.da_goi.lock().unwrap().push(LanGoi::ThongBao(tieu_de.into(),noi_dung.into())); }
