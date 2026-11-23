@@ -20,8 +20,7 @@ const nhan = (b: HTMLElement) => b.textContent?.replace(/\d+$/, '')
 async function boot() {
   const user = userEvent.setup()
   render(<App />)
-  await screen.findByRole('button', { name: /^Clone$/i })
-  await screen.findByRole('navigation', { name: NAV })   // nút Clone có trước khi boot xong
+  await screen.findByRole('navigation', { name: NAV })
   return user
 }
 

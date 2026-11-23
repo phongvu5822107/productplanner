@@ -30,8 +30,8 @@ lỗi thì sửa trực tiếp trên bản mới. Kết quả kiểm tự độn
 - Node nghiệp vụ `pp_*` của Product Planner: người dùng sẽ test chi tiết sau.
 - Chưa nghiệm thu riêng: node Claude với tài khoản đã đăng nhập, tự khởi động cùng Windows,
   thông báo khay. Gặp lỗi thì ghi vào đây cùng cách sửa.
-- Nếu còn tác vụ `ProductPlanner Clone` trong Task Scheduler thì xóa để không chạy trùng với
-  lịch "Clone định kỳ" trong app:
+- Từ bản 23/11/2026, người dùng cập nhật danh mục bằng nút Clone tại máy.
+  Nếu còn tác vụ `ProductPlanner Clone` trong Task Scheduler, gỡ bằng lệnh sau.
   `Unregister-ScheduledTask -TaskName "ProductPlanner Clone" -Confirm:$false`.
 
 `flow.db` nằm cùng bốn DB nghiệp vụ trong `data/`; sao lưu bằng cách thoát hẳn app rồi chép

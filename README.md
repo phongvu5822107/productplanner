@@ -1,12 +1,12 @@
 # Product Planner
 
-Clone sheet `Master_Data` của `Product Master Database.xlsx` sang SQLite, ghi lại model
+Clone sheet `Master_Data` của file Excel đã chọn sang SQLite, ghi lại model
 thêm/xoá và thay đổi ở các cột quan trọng, tra cứu nhanh toàn bộ danh mục — kèm các khung
 Tồn kho, Việc, BOM và Review (tra nhiều mã + P&L + Đặt hàng trên một bảng nhập).
 
-**Hiện trạng (21/11/2026):** app chỉ gồm backend Rust + giao diện React. Bản mới nhất thêm
-năm thiết kế giao diện chọn được trong **Cài đặt**, lăn chuột đổi khung và card hãng ở Tổng quan
-mở Tồn kho đã lọc. Đã chuyển hẳn từ bản Python ngày 10/11/2026, kiểm trên dữ liệu thật. **Mã Python cũ đã gỡ khỏi project, không
+**Hiện trạng (23/11/2026).** App dùng backend Rust và giao diện React. Chọn nguồn Excel và
+clone thủ công ngay trên thanh trên cùng. Trong **Cài đặt** có năm thiết kế, gồm **Cơ bản** với nền lưới.
+Đã chuyển hẳn từ bản Python ngày 10/11/2026, kiểm trên dữ liệu thật. **Mã Python cũ đã gỡ khỏi project, không
 còn chạy được và không dùng tiếp** — chỉ còn trong lịch sử git (commit `7543b32` trở về trước).
 
 | Phần | Công nghệ | Chỗ |
@@ -58,7 +58,7 @@ cửa sổ. Engine, lịch và lịch sử chạy nằm trong cùng tiến trìn
 FlowDeck và mọi API `flow_*` chỉ truy cập tại máy, không mở qua Tailscale.
 
 Kéo node từ Palette, nối cạnh và cấu hình trong Inspector. Có Python, AutoHotkey, ứng dụng,
-Claude Code, chờ, điều kiện, thông báo và sáu node Product Planner. Trong bảng Workflow,
+Claude Code, chờ, điều kiện, thông báo và năm node Product Planner. Trong bảng Workflow,
 bật **chạy nền** để nhận các sự kiện clone hoặc việc đến hạn; node Bắt đầu chọn sự kiện ở
 **Chạy khi**. Nhắc việc quá hạn/đến hạn kiểm lần đầu từ 08:00 mỗi ngày. Lịch sử giữ 200 run
 gần nhất, mỗi run tối đa 20.000 dòng log (log quá lớn được cắt có thông báo).
@@ -70,8 +70,7 @@ qua các ID đã nhập. Node Codex/Macro hiện “Không còn hỗ trợ”; s
 sách `can_sua` trước khi dùng. Kênh email và thiết lập SMTP không được chuyển sang.
 
 **Cắt chuyển từng workflow:** tắt các lịch vừa nhập ở app mới, tắt lịch tương ứng bên cũ rồi
-mới bật bên mới. Theo dõi hai lần chạy và so log. Với lịch clone, gỡ tác vụ **ProductPlanner Clone**
-cũ trong Task Scheduler khi chuyển sang lịch trong app. Dùng ổn định một tuần trước khi gỡ
+mới bật bên mới. Theo dõi hai lần chạy và so log. Dùng ổn định một tuần trước khi gỡ
 FlowDeck cũ; giữ bản dữ liệu cũ ít nhất một tháng. Checklist và chỗ ghi bằng chứng:
 [`docs/flowdeck-cutover.md`](docs/flowdeck-cutover.md).
 
@@ -79,8 +78,10 @@ FlowDeck cũ; giữ bản dữ liệu cũ ít nhất một tháng. Checklist và
 
 ## Clone dữ liệu
 
-Dữ liệu đổi khi bấm nút **Clone**, chạy node Clone Master Data hoặc lịch clone đến giờ.
-Excel đang mở cũng clone được — tool copy file ra chỗ tạm rồi đọc bản copy.
+Bấm ngăn **Excel** cạnh nút **Clone** để chọn file nguồn `.xlsx` hoặc `.xlsm` ngay trên máy.
+File có thể mang tên bất kỳ và phải có sheet `Master_Data` với hai cột bắt buộc `Model`, `Hãng`.
+App kiểm tra file trước khi lưu đường dẫn. Nếu huỷ hoặc file sai cấu trúc, nguồn cũ được giữ lại.
+Bấm **Clone** khi muốn cập nhật dữ liệu. Có thể để file đang mở trong Excel.
 
 | Trạng thái | Nghĩa |
 |---|---|
@@ -93,26 +94,13 @@ Thêm cột mới / đổi tên cột phụ: clone vẫn chạy, cột lạ hi�
 xoá khỏi Excel: SKU không bị xoá khỏi DB, chỉ ẩn khỏi mọi tra cứu và file xuất; đưa lại thì
 tự hiện. Hai dòng cùng mã: dòng trên thắng, dòng dưới bị bỏ qua kèm cảnh báo.
 
-**Clone tự động** qua workflow **Clone định kỳ** trong FlowDeck, lúc 8h, 10h, 12h,
-14h và 16h. Workflow và lịch **Clone 8h–16h** được tạo đúng một lần; xóa rồi sẽ không
-tự tạo lại. Chỉ chạy khi app đang bật, không chạy bù giờ đã lỡ. Bật **Tự khởi động cùng
-Windows** trong tab Lịch hoặc menu khay để app chạy ẩn khi đăng nhập. Thu về khay vẫn chạy lịch;
-**Thoát hẳn**, tắt máy hoặc app không mở được vì cổng 8760 bị chiếm thì lịch không chạy.
-Lệnh `ProductPlanner.exe clone` vẫn dùng được để chạy tay.
-
-Nếu còn tác vụ **ProductPlanner Clone** trong Task Scheduler, chuyển lịch theo hướng dẫn
-cắt chuyển bên dưới để tránh hai bên clone cùng lúc.
-
-Mã thoát của lệnh `clone`: `0` xong hoặc không đổi · `1` cần xem lại (hoặc không mở được DB) ·
-`2` lỗi. Mỗi lần chạy ghi một dòng vào `data/clone.log` (tự cắt khi quá 512 KB). Nút Clone
-**không** ghi vào `clone.log` — nguồn sự thật về mọi lần clone là khung **Lịch sử**.
-
-**Đổi đường dẫn file Excel** (lưu trong DB, không có nút trong giao diện) — PowerShell, lúc
-app đang mở:
+Kết quả từng lần clone nằm trong khung **Lịch sử**. Khi nâng cấp, app sao lưu FlowDeck
+vào `data/_backup/flow-<yyyymmdd-HHMMSS>.db` trước khi gỡ workflow clone mặc định.
+Workflow tự tạo còn dùng node clone được tắt để bạn có thể mở và chỉnh sửa.
+Nếu máy từng cài tác vụ **ProductPlanner Clone** trong Windows Task Scheduler, gỡ tác vụ bằng lệnh sau.
 
 ```powershell
-$b = [Text.Encoding]::UTF8.GetBytes((@{ source_path = 'C:\đường\dẫn\Product Master Database.xlsx' } | ConvertTo-Json))
-Invoke-RestMethod http://127.0.0.1:8760/api/set_source -Method Post -ContentType 'application/json' -Body $b
+schtasks /Delete /TN "ProductPlanner Clone" /F
 ```
 
 ---
@@ -125,7 +113,7 @@ khoảng nền (lăn trong khung đang mở thì cuộn danh sách như thườn
 bấm nút của khung đang mở để bung nó ra kín màn hình. Trống tự xoay theo việc đang làm: gõ tìm kiếm → sang Kết quả, xoá hết từ khoá → về
 Tổng quan.
 
-Thanh trên cùng: ô tìm kiếm · công tắc **Từ xa** (Tailscale) · nền sáng/tối · **Clone**.
+Thanh trên cùng có ô tìm kiếm, công tắc **Từ xa** (Tailscale), nền sáng/tối và nút **Excel|Clone** (chỉ tại máy).
 Thanh đáy: nút chọn khung (có icon, nút đang mở sáng như đèn ngủ) · nút **Cài đặt** (thiết kế,
 tốc độ lăn, hình học trống, độ trong, làm mờ — xem mục Thiết kế giao diện).
 
@@ -158,7 +146,7 @@ Nút **Cài đặt** (góc phải thanh đáy) chọn một trong năm thiết k
 | Sakura | **Hoàng hôn** | vườn anh đào | cánh hoa rơi, vệt sáng chạy quanh viền |
 | Steampunk | **Đồng thau** | xưởng đồng thau | khung kim loại có đinh tán, bánh răng quay, đèn nút thở chậm, chữ tiêu đề Playfair Display |
 | Steampunk | **Ánh trăng** | xưởng đồng thau | khung bạc, vòng thiên văn, vệt sáng chạy quanh viền, chữ tiêu đề Playfair Display |
-| | **Cơ bản** | vườn anh đào | như bản trước thiết kế: không hoạ tiết, không đèn, không chuyển động |
+| | **Cơ bản** | lưới 24 px và 120 px | lưới đứng yên ở cả nền sáng và tối, giữ bóng panel và hiệu ứng xoay trống |
 
 Cùng trong Cài đặt: **Lăn chuột đổi tab** 5 mức (Chậm · Vừa · Nhanh · **Rất nhanh** (mặc định) ·
 Tức thì; ẩn trên điện thoại), bốn thanh hình học trống, Trong suốt, Làm mờ. **Mặc định** đưa về
@@ -201,8 +189,7 @@ này ngắt hẳn.
 Màn hình ≤ 700px tự chuyển bố cục điện thoại: một khung lấp màn; nút chọn khung ở đáy mở danh
 sách khung bật lên phía trên; không có lăn chuột đổi khung và lớp chuyển động; Cài đặt chỉ còn
 Thiết kế, Trong suốt, Làm mờ. Từ xa dùng được tra cứu, Lịch sử, Tồn kho, Việc, nút Review của
-khung Review và nút Clone; **Xuất file, BOM, P&L, Đặt hàng và công tắc Từ xa chỉ dùng được tại
-máy** (server trả 403).
+khung Review. Nút **Excel|Clone**, Xuất file, BOM, P&L, Đặt hàng và công tắc Từ xa chỉ hiện tại máy.
 
 ---
 
@@ -215,7 +202,6 @@ máy** (server trả 403).
 | Lần bốc BOM, bài học | `data/bom.db` | **Không** |
 | Lần xuất phiếu đặt hàng | `data/dat_hang.db` | **Không** |
 | Workflow, lịch, lịch sử chạy và cài đặt FlowDeck | `data/flow.db` | **Không** |
-| Nhật ký clone tự động | `data/clone.log` | — |
 | File đã xuất | `outputs/`: `ketqua-`, `BOM_<tên>_`, `DNMH_TrinhChieu_`, `DNMH_TrinhKy_`, `check_ERP_`, `PL_` + `YYMMDD.xlsx` (trùng tên thì thêm `-2`, `-3`, không ghi đè) | — |
 
 **Sao lưu:** chuột phải icon khay → **Thoát hẳn**, rồi copy cả thư mục `data/` đi chỗ khác.
@@ -255,7 +241,6 @@ Việc đúng một lần, lúc `todo.db` được tạo lần đầu.
 
 ```
 ProductPlanner.exe                    mở cửa sổ app
-ProductPlanner.exe clone [--force]    clone một lần rồi thoát
 ProductPlanner.exe --hidden          khởi động ẩn ở khay
 ProductPlanner.exe nhap-flowdeck ["<thư mục data cũ>"]
                                       nhập workflow, lịch, lịch sử từ FlowDeck cũ
@@ -265,9 +250,7 @@ ProductPlanner.exe lam-sach-mau "<mẫu TRÌNH CHIẾU>.xlsx" "<mẫu TRÌNH KÝ
                                       tạo lại hai file mẫu trong assets/ khi phòng ban đổi mẫu phiếu
 ```
 
-Tuỳ chọn chung: `--debug`, `--data <thư mục>`, `--out <thư mục>`, `--port <cổng>`. Exe không
-gắn console, nên muốn đọc mã thoát trong PowerShell:
-`(Start-Process .\ProductPlanner.exe clone -Wait -PassThru).ExitCode`.
+Các tuỳ chọn chung gồm `--debug`, `--data <thư mục>`, `--out <thư mục>` và `--port <cổng>`.
 
 ---
 
@@ -291,7 +274,7 @@ LibreOffice.
 | Muốn sửa | Mở |
 |---|---|
 | Cột đọc từ Excel, cột theo dõi lịch sử, tên cũ của cột | `rust/src/columns.rs` |
-| Clone, so sánh thay đổi | `rust/src/clone.rs`; lệnh `clone`: `clone_daily.rs` |
+| Kiểm file nguồn, clone, so sánh thay đổi | `rust/src/clone.rs` |
 | Route API (`POST /api/<tên>`), route chỉ-tại-máy | `rust/src/api.rs` |
 | Server, kiểm Host / Origin / Content-Type, phục vụ `web/` | `rust/src/server.rs` |
 | Cấu trúc DB | `rust/src/db.rs`, `rust/src/sql/schema_v6.sql` |
