@@ -233,6 +233,8 @@ export function DatHangKetQua({ lenh, text, thang, nguoi, active = false, onDang
           </span>
           <button type="button" className="btn kq__btn" onClick={xoaReview}
                   title="Bỏ kết quả Đặt hàng và mọi chỉnh sửa, giữ bảng nhập">Xoá review</button>
+          <button type="button" className="btn kq__btn" disabled={!duocXuat}
+                  onClick={() => void bamXuat()}>{xuat.dang ? 'Đang xuất…' : nhanXuat}</button>
           <span className="dh__loc" role="group" aria-label="Lọc theo đèn">
             {LOC.map(([k, ten]) => (
               <button key={k} type="button" className={`btn dh__btn ${loc === k ? 'is-on' : ''}`}
@@ -330,12 +332,12 @@ export function DatHangKetQua({ lenh, text, thang, nguoi, active = false, onDang
           </div>
         )}
 
-        <div className="kq__act">
-          {cu && <span className="dh__nho dh__cu">Danh sách đã đổi — bấm Đặt hàng lại trước khi Xuất.</span>}
-          {sai.length > 0 && <ul className="dh__sai">{sai.map((s) => <li key={s}>{s}</li>)}</ul>}
-          <button type="button" className="btn btn--go kq__go" disabled={!duocXuat}
-                  onClick={() => void bamXuat()}>{xuat.dang ? 'Đang xuất…' : nhanXuat}</button>
-        </div>
+        {(cu || sai.length > 0) && (
+          <div className="kq__act">
+            {cu && <span className="dh__nho dh__cu">Danh sách đã đổi — bấm Đặt hàng lại trước khi Xuất.</span>}
+            {sai.length > 0 && <ul className="dh__sai">{sai.map((s) => <li key={s}>{s}</li>)}</ul>}
+          </div>
+        )}
       </>
     )}
 

@@ -2,13 +2,14 @@
  *
  *  Mỗi lần `lenh` tăng là một lần bấm Review: tra đúng cặp mã + SL của bảng nhập lúc đó và
  *  giữ cặp ấy — clone xong thì tra lại đúng cặp ấy (dữ liệu Master đổi), sửa bảng nhập thì
- *  KHÔNG tự tra lại. Mã trùng server đã gộp, SL cộng dồn; dòng có SL không đọc được tô đỏ.
+ *  KHÔNG tự tra lại. Mã trùng KHÔNG gộp: mỗi dòng nhập một dòng kết quả, đúng thứ tự và SL
+ *  đã nhập; dòng có SL không đọc được tô đỏ.
  *
  *  Xuất y như khung Kết quả: đã tick thì đúng các dòng đó, chưa tick thì mọi mã của bảng
  *  đang hiện. Tick xoá sạch sau mỗi lần tra. Điện thoại không có tick và Xuất.
  *
  *  Bố cục chung với kết quả P&L và Đặt hàng (components/ketqua.css): tóm tắt + "Xoá review"
- *  ở đầu, cảnh báo, bảng, nút Xuất ở cuối. */
+ *  và nút Xuất cùng một hàng ở đầu, cảnh báo, bảng. */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Warning } from '@phosphor-icons/react'
 import { useApp } from '@/app/store'
@@ -92,6 +93,9 @@ export function TraKetQua({ lenh, nhap, onOpen, onExport }: Props) {
   if (!loading && !error && !result) return null
 
   const tong = result ? result.items.length + result.missing.length : 0
+  /** Mã khác nhau của bảng (mã trùng chỉ một dòng trong file xuất). */
+  const soXuat = result ? new Set(result.rows.map((r) => r.product ? `s${r.product.sku_id}` : `m${r.input.toUpperCase()}`)).size : 0
+  const soSku = result ? new Set(result.items.map((h) => h.product.sku_id)).size : 0
   const xuat = () => {
     if (!result) return
     onExport(tick.count > 0 ? { sku_ids: [...tick.picked] } : { models: result.rows.map((r) => r.input) })
@@ -105,6 +109,11 @@ export function TraKetQua({ lenh, nhap, onOpen, onExport }: Props) {
         <button type="button" className="btn kq__btn" onClick={onClear} title="Bỏ kết quả Review, giữ bảng nhập">
           Xoá review
         </button>
+        {result && tong > 0 && !narrow && (
+          <button type="button" className="btn kq__btn" onClick={xuat} title="Xuất ra file Excel trong outputs/">
+            Xuất {count(tick.count > 0 ? tick.count : soXuat)}
+          </button>
+        )}
       </div>
 
       {loading && <Spinner label="Đang tra" />}
@@ -145,7 +154,7 @@ export function TraKetQua({ lenh, nhap, onOpen, onExport }: Props) {
                     {!narrow && (
                       <th className="rv__tk">
                         <input type="checkbox" aria-label="Chọn tất cả"
-                               checked={tick.count > 0 && tick.count >= result.items.length}
+                               checked={tick.count > 0 && tick.count >= soSku}
                                onChange={() => tick.setAll(result.items.map((h) => h.product.sku_id))} />
                       </th>
                     )}
@@ -163,7 +172,7 @@ export function TraKetQua({ lenh, nhap, onOpen, onExport }: Props) {
                   {result.rows.map((r, i) => {
                     const sl = (
                       <td className={`n mono rv__sl${r.sl_loi ? ' is-loi' : ''}`}
-                          title={r.sl_loi ? 'Có dòng SL không đọc được — dòng đó không cộng' : undefined}>
+                          title={r.sl_loi ? 'SL không đọc được' : undefined}>
                         {r.sl === undefined ? '' : num(r.sl)}
                       </td>
                     )
@@ -183,7 +192,7 @@ export function TraKetQua({ lenh, nhap, onOpen, onExport }: Props) {
                     }
                     const gia = p.list_price as number | null
                     return (
-                      <tr key={p.sku_id} className="rv__row" tabIndex={0}
+                      <tr key={`${p.sku_id}-${i}`} className="rv__row" tabIndex={0}
                           onClick={() => onOpen(p.sku_id)}
                           onKeyDown={(e) => { if (e.key === 'Enter') onOpen(p.sku_id) }}>
                         {!narrow && (
@@ -210,14 +219,6 @@ export function TraKetQua({ lenh, nhap, onOpen, onExport }: Props) {
             </div>
           )}
 
-          {tong > 0 && !narrow && (
-            <div className="kq__act">
-              <button type="button" className="btn btn--go kq__go" onClick={xuat}
-                      title="Xuất ra file Excel trong outputs/">
-                Xuất {count(tick.count > 0 ? tick.count : tong)}
-              </button>
-            </div>
-          )}
         </>
       )}
     </div>

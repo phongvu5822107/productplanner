@@ -125,6 +125,8 @@ export function PlKetQua({ lenh, dong, onDang }: Props) {
             {kq.chua_tinh > 0 && <span className="kq__nho">{`${kq.chua_tinh} dòng chưa tính`}</span>}
             <button type="button" className="btn kq__btn" onClick={xoaReview}
                     title="Bỏ kết quả P&L, giữ bảng nhập">Xoá review</button>
+            <button type="button" className="btn kq__btn" disabled={!duocXuat}
+                    onClick={() => void bamXuat()}>{xuat.dang ? 'Đang xuất…' : 'Xuất Excel'}</button>
           </div>
           {cu && <p className="pl__cu">Đã sửa — bấm P&amp;L để tính lại</p>}
           <div className="kq__wrap">
@@ -174,10 +176,6 @@ export function PlKetQua({ lenh, dong, onDang }: Props) {
                   <td colSpan={2} className="mono">{phanTram(t.pct)}</td></tr>
               </tfoot>
             </table>
-          </div>
-          <div className="kq__act">
-            <button type="button" className="btn btn--go kq__go" disabled={!duocXuat}
-                    onClick={() => void bamXuat()}>{xuat.dang ? 'Đang xuất…' : 'Xuất Excel'}</button>
           </div>
         </div>
       )}

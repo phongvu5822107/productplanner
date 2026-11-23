@@ -562,28 +562,41 @@ fn tra_sl(c: &Ca, models: Value, sl: Value) -> Dict {
 }
 
 #[test]
-fn lookup_sl_cong_dong_trung_va_mac_dinh_1() {
+fn lookup_sl_khong_gop_giu_thu_tu_va_mac_dinh_1() {
     let c = ca_tra();
-    let r = tra_sl(&c, json!(["TGM1NE-160L", "tgm1ne-160l ", "TGM1NE-250L", "KHONG"]), json!(["10", "5", "", null]));
+    let r = tra_sl(&c, json!(["TGM1NE-250L", "TGM1NE-160L", "tgm1ne-160l ", "KHONG", "TGM1NE-250L"]),
+                   json!(["7", "10", "5", "", null]));
     let rows = r["rows"].as_array().unwrap();
-    assert_eq!(rows.len(), 3);
-    assert_eq!((rows[0]["sl"].as_f64(), rows[0]["gop"].clone()), (Some(15.0), json!(2)));
-    assert_eq!((rows[1]["sl"].as_f64(), rows[1]["gop"].clone()), (Some(1.0), json!(1)));
-    assert!(rows[2]["product"].is_null());
-    assert_eq!((rows[2]["input"].clone(), rows[2]["sl"].as_f64()), (json!("KHONG"), Some(1.0)));
-    assert!(rows.iter().all(|x| x["sl_loi"] == false));
-    assert_eq!(r["duplicates"], json!(["tgm1ne-160l"]));
+    let vao: Vec<_> = rows.iter().map(|x| (x["input"].as_str().unwrap().to_string(), x["sl"].as_f64().unwrap())).collect();
+    assert_eq!(vao, vec![("TGM1NE-250L".into(), 7.0), ("TGM1NE-160L".into(), 10.0), ("tgm1ne-160l".into(), 5.0),
+                         ("KHONG".into(), 1.0), ("TGM1NE-250L".into(), 1.0)]);
+    assert!(rows[0]["product"].is_object() && rows[2]["product"].is_object() && rows[3]["product"].is_null());
+    assert_eq!(rows[1]["product"]["sku_id"], rows[2]["product"]["sku_id"]);
+    assert!(rows.iter().all(|x| x["gop"] == json!(1) && x["sl_loi"] == false));
+    assert_eq!((r["asked"].clone(), r["items"].as_array().unwrap().len(), r["missing"].clone()),
+               (json!(5), 4, json!(["KHONG"])));
+    assert_eq!(r["duplicates"], json!([]));
 }
 
 #[test]
-fn lookup_sl_chu_sai_to_loi_khong_cong() {
+fn lookup_sl_chu_sai_to_loi_tung_dong() {
     let c = ca_tra();
     let r = tra_sl(&c, json!(["TGM1NE-160L", "TGM1NE-160L"]), json!(["abc", "3"]));
-    let x = &r["rows"][0];
-    assert_eq!((x["sl"].as_f64(), x["gop"].clone(), x["sl_loi"].clone()), (Some(3.0), json!(2), json!(true)));
+    let (x, y) = (&r["rows"][0], &r["rows"][1]);
+    assert_eq!((x["sl"].as_f64(), x["sl_loi"].clone()), (Some(0.0), json!(true)));
+    assert_eq!((y["sl"].as_f64(), y["sl_loi"].clone()), (Some(3.0), json!(false)));
     let r = tra_sl(&c, json!(["TGM1NE-250L"]), json!(["0"]));
     let x = &r["rows"][0];
     assert_eq!((x["sl"].as_f64(), x["sl_loi"].clone()), (Some(0.0), json!(true)));
+}
+
+#[test]
+fn lookup_sl_qua_500_dong_thi_cat() {
+    let c = ca_tra();
+    let m: Vec<Value> = (0..503).map(|_| json!("TGM1NE-160L")).collect();
+    let s: Vec<Value> = (0..503).map(|_| json!("1")).collect();
+    let r = search::lookup_many_sl(&c.conn, &m, &s).unwrap();
+    assert_eq!((r["rows"].as_array().unwrap().len(), r["overflow"].clone()), (500, json!(3)));
 }
 
 #[test]
@@ -597,10 +610,10 @@ fn lookup_sl_dinh_dang_so() {
 }
 
 #[test]
-fn lookup_sl_con_lai_giong_lookup_many() {
+fn lookup_sl_khong_trung_thi_giong_lookup_many() {
     let c = ca_tra();
-    let models = json!(["TGM1NE-160L", "tgm1ne-160l", "KHONG", "", null, "TGM1NE-250L"]);
-    let mut co_sl = tra_sl(&c, models.clone(), json!(["1", "2", "3", "4", "5", "6"]));
+    let models = json!(["TGM1NE-160L", "KHONG", "", null, "TGM1NE-250L"]);
+    let mut co_sl = tra_sl(&c, models.clone(), json!(["1", "2", "3", "4", "5"]));
     for row in co_sl["rows"].as_array_mut().unwrap() {
         let o = row.as_object_mut().unwrap();
         for k in ["sl", "gop", "sl_loi"] {

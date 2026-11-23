@@ -293,38 +293,52 @@ fn sl_review(v: &Value) -> Option<f64> {
 }
 
 /// `lookup_many` kèm SL của từng dòng nhập (khung Review): `sl[i]` là SL của `models[i]`.
-/// Mỗi phần tử `rows` có thêm `sl` (tổng SL đọc được của mọi dòng cùng mã chuẩn hoá),
-/// `gop` (số dòng nhập) và `sl_loi` (có dòng SL không đọc được — dòng đó không cộng).
-/// Phần còn lại y hệt `lookup_many`.
+/// KHÔNG gộp mã trùng: mỗi dòng nhập (có mã) là một phần tử `rows`, đúng thứ tự nhập, với
+/// `sl` của chính dòng đó, `gop` = 1 và `sl_loi` (SL không đọc được). `items`/`missing` cũng
+/// theo từng dòng; `asked` = số dòng; `duplicates` luôn rỗng; quá `MAX_LOOKUP` dòng thì cắt.
+/// Mọi nơi khác (Việc, Xuất, FlowDeck) vẫn dùng `lookup_many` có gộp.
 pub fn lookup_many_sl(conn: &Connection, models: &[Value], sl: &[Value]) -> Result<Map<String, Value>, String> {
-    let mut ra = lookup_many(conn, models)?;
-    let mut gom: HashMap<String, (f64, i64, bool)> = HashMap::new();
+    let mut dong: Vec<(String, String, Option<f64>)> = Vec::new();
     for (m, s) in models.iter().zip(sl) {
         if m.is_null() {
             continue;
         }
-        let norm = db::normalize_model(py::strip(&py::str_json(m)));
+        let original = py::strip(&py::str_json(m)).to_string();
+        let norm = db::normalize_model(&original);
         if norm.is_empty() {
             continue;
         }
-        let g = gom.entry(norm).or_insert((0.0, 0, false));
-        g.1 += 1;
-        match sl_review(s) {
-            Some(x) => g.0 += x,
-            None => g.2 = true,
+        dong.push((original, norm, sl_review(s)));
+    }
+    let overflow = dong.len().saturating_sub(MAX_LOOKUP);
+    dong.truncate(MAX_LOOKUP);
+
+    let hoi: Vec<Value> = dong.iter().map(|(o, _, _)| Value::String(o.clone())).collect();
+    let goc = lookup_many(conn, &hoi)?;
+    let mut sp: HashMap<String, Value> = HashMap::new();
+    for row in goc.get("rows").and_then(Value::as_array).into_iter().flatten() {
+        let norm = db::normalize_model(row["input"].as_str().unwrap_or_default());
+        sp.insert(norm, row["product"].clone());
+    }
+
+    let (mut rows, mut items, mut missing) = (Vec::new(), Vec::new(), Vec::new());
+    for (original, norm, so) in &dong {
+        let product = sp.get(norm).cloned().unwrap_or(Value::Null);
+        rows.push(json!({"input": original, "product": product.clone(), "sl": py::so_thuc(so.unwrap_or(0.0)),
+                         "gop": 1, "sl_loi": so.is_none()}));
+        if product.is_null() {
+            missing.push(Value::String(original.clone()));
+        } else {
+            items.push(json!({"input": original, "product": product}));
         }
     }
-    if let Some(Value::Array(rows)) = ra.get_mut("rows") {
-        for row in rows.iter_mut() {
-            let norm = db::normalize_model(row["input"].as_str().unwrap_or_default());
-            let (tong, gop, loi) = gom.get(&norm).copied().unwrap_or((0.0, 0, false));
-            if let Value::Object(o) = row {
-                o.insert("sl".into(), py::so_thuc(tong));
-                o.insert("gop".into(), json!(gop));
-                o.insert("sl_loi".into(), json!(loi));
-            }
-        }
-    }
+    let mut ra = Map::new();
+    ra.insert("asked".into(), json!(dong.len()));
+    ra.insert("rows".into(), Value::Array(rows));
+    ra.insert("items".into(), Value::Array(items));
+    ra.insert("missing".into(), Value::Array(missing));
+    ra.insert("duplicates".into(), json!([]));
+    ra.insert("overflow".into(), json!(overflow));
     Ok(ra)
 }
 

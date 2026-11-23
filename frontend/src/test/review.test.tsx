@@ -228,11 +228,13 @@ describe('Review: kết quả tra mã', () => {
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
 
-  it('ma_lap_bao_ghi_chu', async () => {
+  it('ma_lap_giu_hai_dong_khong_bao_gop', async () => {
     const user = await boot()
     await moVaDan(user, 'MV520G1-4T0.75B\nmv520g1-4t0.75b\n')
     await user.click(nut('Review'))
-    expect(await within(khung()).findByText(/bị lặp trong danh sách/)).toBeInTheDocument()
+    const t = await banKetQua()
+    expect(within(t).getAllByRole('row').slice(1)).toHaveLength(2)
+    expect(within(khung()).queryByText(/bị lặp trong danh sách/)).toBeNull()
   })
 
   it('dong_khong_tim_thay_khong_co_o_tick', async () => {

@@ -45,20 +45,34 @@ function o(t: HTMLElement, d: HTMLElement, ten: string) {
 const soLanTra = () => srv.names().filter((n) => n === 'lookup_many').length
 
 describe('Review: bảng kết quả tra mã', () => {
-  it('bang_co_ton_va_sl_cong_dong_trung', async () => {
+  it('bang_co_ton_va_ma_trung_khong_gop_giu_thu_tu', async () => {
     const { chay } = mo()
     expect(soLanTra()).toBe(0)                 // lenh 0: không tự tra
     const nhap = { models: ['MV520G1-4T0.75B', 'mv520g1-4t0.75b', 'KHONG'], sl: ['10', '5', ''] }
     chay(1, nhap)
     const t = await bang()
     expect(srv.last('lookup_many')).toEqual(nhap)
-    const [a, k, ...con] = dong(t)
+    const [a, b, k, ...con] = dong(t)
     expect(con).toHaveLength(0)
-    expect(['Tồn MB', 'Tồn MN', 'Tồn tổng', 'SL'].map((c) => o(t, a, c).textContent)).toEqual(['6', '2', '8', '15'])
+    expect(['Tồn MB', 'Tồn MN', 'Tồn tổng', 'SL'].map((c) => o(t, a, c).textContent)).toEqual(['6', '2', '8', '10'])
+    expect(o(t, b, 'SL').textContent).toBe('5')
     expect(o(t, a, 'Giá List')).toHaveTextContent('3,163,000')
     expect(k).toHaveTextContent('KHONG')
     expect(k).toHaveTextContent('không tìm thấy')
-    expect(screen.getByText(/bị lặp trong danh sách/)).toBeInTheDocument()
+    expect(within(k).getAllByRole('cell').at(-1)?.textContent).toBe('1')   // ô SL là ô cuối (dòng thiếu có colSpan)
+    expect(screen.queryByText(/bị lặp trong danh sách/)).toBeNull()
+  })
+
+  it('xuat_nam_cung_hang_xoa_review_dem_ma_khac_nhau', async () => {
+    const { chay } = mo()
+    chay(1, { models: ['MV520G1-4T0.75B', 'mv520g1-4t0.75b', 'KHONG'], sl: ['1', '2', ''] })
+    await bang()
+    const xoa = screen.getByRole('button', { name: 'Xoá review' })
+    const xuat = screen.getByRole('button', { name: /^Xuất/ })
+    expect(xuat.parentElement).toBe(xoa.parentElement)
+    expect(xuat).toHaveClass('btn', 'kq__btn')
+    expect(xuat).not.toHaveClass('btn--go')
+    expect(xuat).toHaveTextContent('Xuất 2')
   })
 
   it('sl_sai_to_loi', async () => {

@@ -95,6 +95,18 @@ describe('P&L: Xoá review', () => {
   })
 })
 
+describe('P&L: vị trí nút Xuất', () => {
+  it('xuat_nam_cung_hang_xoa_review_kieu_giong_nhau', async () => {
+    const user = await mo()
+    await tinh(user)
+    const xoa = screen.getByRole('button', { name: 'Xoá review' })
+    const xuat = screen.getByRole('button', { name: 'Xuất Excel' })
+    expect(xuat.parentElement).toBe(xoa.parentElement)
+    expect(xuat).toHaveClass('btn', 'kq__btn')
+    expect(xuat).not.toHaveClass('btn--go')
+  })
+})
+
 describe('P&L: Xuất', () => {
   it('gửi đúng dòng đã tính, hiện tên file, Mở file / Mở thư mục', async () => {
     const user = await mo()
