@@ -20,7 +20,7 @@ export interface Design {
   /** Đường dẫn tương đối của file thiết kế; null = Cơ bản (không có file). */
   css: string | null
   /** Ảnh nền, tương đối với trang. */
-  nen: string
+  nen: string | null
   hoaTiet: HoaTiet | null
   /** Chuyển động chỉ chạy ở mặt trước của trống, không có ở điện thoại. */
   chuyenDong: ChuyenDong | null
@@ -40,7 +40,7 @@ export const DESIGNS: Record<DesignId, Design> = {
               hoaTiet: 'banh-rang', chuyenDong: 'co-khi', khungKimLoai: true, icon: 'duotone' },
   anhtrang: { id: 'anhtrang', ten: 'Ánh trăng', nhom: 'Steampunk', css: 'designs/anhtrang.css', nen: STEAMPUNK,
               hoaTiet: 'thien-van', chuyenDong: 'vet-sang', khungKimLoai: true, icon: 'regular' },
-  coban: { id: 'coban', ten: 'Cơ bản', nhom: null, css: null, nen: SAKURA,
+  coban: { id: 'coban', ten: 'Cơ bản', nhom: null, css: null, nen: null,
            hoaTiet: null, chuyenDong: null, khungKimLoai: false, icon: 'regular' },
 }
 

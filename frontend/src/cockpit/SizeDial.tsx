@@ -259,6 +259,7 @@ export function SizeDial({
           <Row id="blur" label="Làm mờ" unit="px"
                min={0} max={30} step={2} value={blur ?? BLUR_DEFAULT}
                onChange={commitBlur} onSizing={onSizing} onRelease={flushSettings} />
+          {design === 'coban' && <span className="dial__hint">Không áp dụng cho nền lưới</span>}
 
           <div className="dial__ft">
             <span className="dial__hint">{goiY}</span>

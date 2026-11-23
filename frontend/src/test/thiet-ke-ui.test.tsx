@@ -2,7 +2,7 @@
  *  chuyển động (Task 4), ảnh nền (Task 7). */
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { App } from '@/app/App'
@@ -229,14 +229,39 @@ describe('Ảnh nền theo thiết kế', () => {
     const ca: [string, string][] = [
       ['kinh', 'bg/sakura.webp'], ['hoanghon', 'bg/sakura.webp'],
       ['dongthau', 'bg/steampunk.webp'], ['anhtrang', 'bg/steampunk.webp'],
-      ['coban', 'bg/sakura.webp'],
     ]
     for (const [id, nen] of ca) {
       const r = await boot(id)
       const img = document.querySelector('img.bg__media')
       expect(img?.getAttribute('src'), id).toBe(nen)
       expect(img).toHaveAttribute('alt', '')
+      expect(document.querySelector('.bg__grid')).toBeNull()
       r.unmount()
     }
+  })
+
+  it('co_ban_ve_luoi_khong_anh', async () => {
+    const { container } = await boot('coban')
+    const bg = container.querySelector('.bg')!
+    expect(bg.querySelector('img')).toBeNull()
+    for (const lop of ['.bg__grid', '.bg__scrim', '.bg__vig']) {
+      expect(bg.querySelector(lop)).toBeInTheDocument()
+    }
+  })
+
+  it('doi_tu_co_ban_sang_kinh_het_luoi_va_ghi_chu_lam_mo', async () => {
+    const { container } = await boot('coban')
+    const bg = container.querySelector('.bg')!
+    fireEvent.click(screen.getByRole('button', { name: 'Cài đặt' }))
+    const ghiChu = 'Không áp dụng cho nền lưới'
+    expect(screen.getByText(ghiChu)).toBeInTheDocument()
+    expect(bg.querySelector('.bg__grid')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Kính hoa' }))
+    await act(async () => {
+      document.querySelector('link[data-design-css="kinh"]')!.dispatchEvent(new Event('load'))
+    })
+    expect(bg.querySelector('img')).toHaveAttribute('src', 'bg/sakura.webp')
+    expect(bg.querySelector('.bg__grid')).toBeNull()
+    expect(screen.queryByText(ghiChu)).toBeNull()
   })
 })

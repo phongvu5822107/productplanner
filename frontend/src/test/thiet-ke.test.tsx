@@ -32,7 +32,7 @@ describe('Danh mục thiết kế', () => {
       hoaTiet: 'banh-rang', chuyenDong: 'co-khi', khungKimLoai: true, icon: 'duotone' })
     expect(DESIGNS.anhtrang).toMatchObject({ ten: 'Ánh trăng', nhom: 'Steampunk', css: 'designs/anhtrang.css', nen: 'bg/steampunk.webp',
       hoaTiet: 'thien-van', chuyenDong: 'vet-sang', khungKimLoai: true, icon: 'regular' })
-    expect(DESIGNS.coban).toMatchObject({ ten: 'Cơ bản', nhom: null, css: null, nen: 'bg/sakura.webp',
+    expect(DESIGNS.coban).toMatchObject({ ten: 'Cơ bản', nhom: null, css: null, nen: null,
       hoaTiet: null, chuyenDong: null, khungKimLoai: false, icon: 'regular' })
     expect(trongLuongIcon('dac-khi-chon', true)).toBe('fill')
     expect(trongLuongIcon('dac-khi-chon', false)).toBe('regular')

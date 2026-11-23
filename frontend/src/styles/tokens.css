@@ -69,6 +69,9 @@
   --line-3: rgba(45, 20, 45, .36);
 
   --tx:   #191420;
+  --grid-1: color-mix(in srgb, var(--tx) 6%, transparent);
+  --grid-2: color-mix(in srgb, var(--tx) 11%, transparent);
+  --press-shade: black;
   --tx-2: #4a4257;
   --tx-3: #635a70;
 
@@ -231,6 +234,8 @@
   --line-3: rgba(255, 175, 205, .36);
 
   --tx:   #f6f0f3;
+  --grid-1: color-mix(in srgb, var(--tx) 5%, transparent);
+  --grid-2: color-mix(in srgb, var(--tx) 9%, transparent);
   --tx-2: #c0b4be;
   --tx-3: #978b9c;
 

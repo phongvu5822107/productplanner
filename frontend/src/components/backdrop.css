@@ -16,6 +16,15 @@
  *  `object-fit: cover` để khung 16:9 phủ kín mọi tỉ lệ cửa sổ mà không kéo méo.
  *  Nền méo thì mắt nhận ra ngay cả khi đã mờ. */
 .bg { --bg-bleed: calc(2 * var(--bg-blur)); }
+.bg__grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(var(--grid-2) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-2) 1px, transparent 1px),
+    linear-gradient(var(--grid-1) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-1) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+}
 .bg__media {
   position: absolute;
   /* PHẢI khai báo width/height tường minh.

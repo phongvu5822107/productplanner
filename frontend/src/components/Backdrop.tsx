@@ -1,4 +1,4 @@
-/** Nền: ảnh tĩnh theo nhóm thiết kế (Sakura và Cơ bản: vườn anh đào; Steampunk: xưởng
+/** Nền: ảnh tĩnh theo nhóm thiết kế (Sakura: vườn anh đào; Steampunk: xưởng
  *  đồng thau — `DESIGNS[id].nen`), làm mờ theo thanh "Làm mờ", phủ vignette.
  *
  *  Ba lớp, đúng thứ tự:
@@ -24,7 +24,7 @@ export function Backdrop() {
   const { nen } = useThietKe()
   return (
     <div className="bg" aria-hidden="true">
-      <img className="bg__media" src={nen} alt="" />
+      {nen ? <img className="bg__media" src={nen} alt="" /> : <div className="bg__grid" />}
       <div className="bg__scrim" />
       <div className="bg__vig" />
     </div>

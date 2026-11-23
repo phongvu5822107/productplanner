@@ -181,6 +181,23 @@ fn test_client_bat_ca_ba_loai_loi() {
     assert!(s.contains("res.ok"), "phải kiểm tra mã HTTP, không chỉ trường error");
 }
 
+#[test]
+fn test_luoi_chi_dung_token() {
+    let css = strip_comments(&doc(&src().join("components/backdrop.css")));
+    let luoi = khoi(&css, ".bg__grid {", "}");
+    let bien: BTreeSet<_> = re(r"var\((--[\w-]+)\)").captures_iter(luoi)
+        .map(|c| c[1].to_owned()).collect();
+    assert_eq!(bien, BTreeSet::from(["--grid-1".into(), "--grid-2".into()]));
+    assert!(!re(r"filter\s*:|animation[\w-]*\s*:").is_match(luoi));
+    let tokens = strip_comments(&doc(&src().join("styles/tokens.css")));
+    for bang in [":root {", "[data-theme='dark'] {"] {
+        let mau = khoi(&tokens, bang, "}");
+        for ten in ["--grid-1:", "--grid-2:"] {
+            assert!(mau.contains(ten), "thiếu {ten} trong {bang}");
+        }
+    }
+}
+
 // --- TestBaoVeFileExcel: products là gương của Excel, chỉ đọc -----------------------------
 
 #[test]
