@@ -17,7 +17,7 @@ fn nhap_khong_mat_du_lieu_khong_ghi_nguon_va_khong_nhan_doi(){
     assert_eq!(fs::read_to_string(t.path().join("workflows/a.json")).unwrap(),wf);
     let again=nhap::nhap(&c,t.path(),&he).unwrap();assert_eq!((again.workflow,again.lich,again.run),(0,0,0));
     assert!(nhap::nhap(&c,&t.path().join("missing"),&he).is_err());
-    assert_eq!(c.query_row("SELECT count(*) FROM flow.setting WHERE key != 'da_tao_clone_dinh_ky'",[],|r|r.get::<_,i64>(0)).unwrap(),0);
+    assert_eq!(c.query_row("SELECT count(*) FROM flow.setting WHERE key != 'da_go_clone_dinh_ky'",[],|r|r.get::<_,i64>(0)).unwrap(),0);
 }
 
 #[test]

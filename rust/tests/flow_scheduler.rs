@@ -36,7 +36,6 @@ fn nhieu_node_cung_lich() {
 fn nhip_khong_ban_bu_khong_lap_va_once_tu_tat(){
     use productplanner::{api::AppState,flow::{store,scheduler::NhipLich},paths::Paths,he_thong::HeThongThat};
     let t=tempfile::tempdir().unwrap();let c=rusqlite::Connection::open_in_memory().unwrap();store::attach(&c,std::path::Path::new(":memory:"));
-    c.execute_batch("DELETE FROM flow.workflow; DELETE FROM flow.schedule").unwrap();
     store::wf_save(&c,&json!({"id":"w","name":"W","nodes":[{"id":"s","data":{"type":"schedule","config":{"scheduleId":"l"}}}],"edges":[]}),"now").unwrap();
     store::lich_save(&c,&json!({"id":"l","name":"L","enabled":true,"cron":"0 8 * * *"})).unwrap();
     let app=AppState::moi(Paths::tai(t.path(),None,None),std::sync::Arc::new(HeThongThat),c);let mut n=NhipLich::default();

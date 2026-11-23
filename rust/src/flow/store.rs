@@ -15,35 +15,100 @@ fn loi(e: impl std::fmt::Display) -> String { e.to_string() }
 pub fn available(c: &Connection) -> bool {
     c.query_row("SELECT value FROM flow.meta WHERE key='schema_version'", [], |r| r.get::<_,String>(0)).is_ok()
 }
+const CO_GO_CLONE: &str = "da_go_clone_dinh_ky";
+
 pub fn attach(c: &Connection, p: &Path) -> Map<String, Value> {
     let result = (|| -> Result<(), String> {
-        if !available(c){c.execute("ATTACH DATABASE ? AS flow", [p.to_string_lossy().as_ref()]).map_err(loi)?;}
-        if let Err(e) = c.execute_batch(include_str!("sql/flow_v1.sql")) {
+        if !available(c) {
+            c.execute("ATTACH DATABASE ? AS flow", [p.to_string_lossy().as_ref()]).map_err(loi)?;
+        }
+        let schema = (|| -> rusqlite::Result<()> {
+            let tx = c.unchecked_transaction()?;
+            let moi: bool = tx.query_row("SELECT NOT EXISTS(SELECT 1 FROM flow.sqlite_schema)", [], |r| r.get(0))?;
+            tx.execute_batch(include_str!("sql/flow_v1.sql"))?;
+            if moi {
+                // DB mới chưa từng có seed. Đặt cờ cùng lúc tạo bảng.
+                tx.execute("INSERT INTO flow.setting VALUES (?, '1')", [CO_GO_CLONE])?;
+            }
+            tx.commit()
+        })();
+        if let Err(e) = schema {
             let _ = c.execute_batch("DETACH DATABASE flow");
             return Err(loi(e));
         }
-        let gio=crate::he_thong::HeThong::bay_gio(&crate::he_thong::HeThongThat).format("%Y-%m-%dT%H:%M:%S").to_string();
-        tao_mac_dinh(c,&gio)?;
+        let gio = crate::he_thong::HeThong::bay_gio(&crate::he_thong::HeThongThat).format("%Y-%m-%dT%H:%M:%S").to_string();
+        if let Err(e) = go_clone_dinh_ky(c, p, &gio) {
+            eprintln!("Chưa gỡ clone định kỳ; sẽ thử lại lần mở sau: {e}");
+        }
         Ok(())
     })();
     match result { Ok(()) => json!({"ok":true}), Err(e) => json!({"error":e}) }.as_object().unwrap().clone()
 }
-/// Khởi tạo cùng một giao dịch: xóa workflow sau này không làm nó tự xuất hiện lại.
-pub fn tao_mac_dinh(c:&Connection,gio:&str)->Result<bool,String>{
-    c.execute_batch("SAVEPOINT flow_defaults").map_err(loi)?;
-    let result=(||{
-        if setting_get(c,"da_tao_clone_dinh_ky").is_some(){return Ok(false);}
-        let lich=lich_save(c,&json!({"name":"Clone 8h–16h","mode":"cron","cron":"0 8-16/2 * * *","enabled":true}))?;
-        wf_save(c,&json!({"name":"Clone định kỳ","active":true,"nodes":[
-            {"id":"schedule","type":"custom","position":{"x":0,"y":120},"data":{"type":"schedule","label":"Clone 8h–16h","config":{"scheduleId":lich}}},
-            {"id":"clone","type":"custom","position":{"x":280,"y":120},"data":{"type":"pp_clone","label":"Clone Master Data","config":{"force":false,"stopOnError":false}}},
-            {"id":"check","type":"custom","position":{"x":560,"y":120},"data":{"type":"condition","label":"Cần xem lại?","config":{"left":"{{prev}}","op":"regex","right":"^(can_xem_lai|loi)$"}}},
-            {"id":"notify","type":"custom","position":{"x":840,"y":40},"data":{"type":"notify","label":"Báo clone","config":{"inApp":true,"toast":true,"title":"Clone cần xem lại","message":"{{prev}}","level":"warning"}}}
-        ],"edges":[{"id":"s-c","source":"schedule","target":"clone"},{"id":"c-if","source":"clone","target":"check"},{"id":"if-n","source":"check","sourceHandle":"true","target":"notify"}]}),gio)?;
-        setting_set(c,"da_tao_clone_dinh_ky","1")?;Ok(true)
-    })();
-    if result.is_err(){let _=c.execute_batch("ROLLBACK TO flow_defaults");}
-    c.execute_batch("RELEASE flow_defaults").map_err(loi)?;result
+
+/// Chỉ sửa DB đã sao lưu. SQLite lấy cả các thay đổi đã commit trong WAL.
+pub fn go_clone_dinh_ky(c: &Connection, flow_db: &Path, gio: &str) -> Result<bool, String> {
+    let da_go = |c: &Connection| c.query_row("SELECT EXISTS(SELECT 1 FROM flow.setting WHERE key=?)",
+        [CO_GO_CLONE], |r| r.get::<_, bool>(0)).map_err(loi);
+    if da_go(c)? {
+        return Ok(false);
+    }
+
+    let phien_ban = |c: &Connection| c.query_row("PRAGMA flow.data_version", [], |r| r.get::<_, i64>(0)).map_err(loi);
+    let truoc = phien_ban(c)?;
+    let luc = chrono::NaiveDateTime::parse_from_str(gio, "%Y-%m-%dT%H:%M:%S").map_err(loi)?;
+    let thu_muc = flow_db.with_file_name("_backup");
+    std::fs::create_dir_all(&thu_muc).map_err(loi)?;
+    let ban_sao = thu_muc.join(format!("flow-{}.db", luc.format("%Y%m%d-%H%M%S")));
+    c.execute("VACUUM flow INTO ?", [ban_sao.to_string_lossy().as_ref()]).map_err(loi)?;
+
+    // VACUUM INTO chạy ngoài giao dịch. Nếu một kết nối vừa sửa DB, cần bản sao mới.
+    let tx = rusqlite::Transaction::new_unchecked(c, rusqlite::TransactionBehavior::Immediate).map_err(loi)?;
+    if da_go(&tx)? {
+        return Ok(false);
+    }
+    if phien_ban(&tx)? != truoc {
+        return Err("flow.db đã thay đổi trong lúc sao lưu".into());
+    }
+    let co_clone = tx.prepare(
+        "SELECT id, name FROM flow.workflow w WHERE EXISTS (
+            SELECT 1 FROM json_each(w.graph_json, '$.nodes') n
+            WHERE json_extract(n.value, '$.data.type') = 'pp_clone'
+        )"
+    ).map_err(loi)?.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
+        .map_err(loi)?.collect::<Result<Vec<_>, _>>().map_err(loi)?;
+    let mut thong_bao = Vec::new();
+    for (id, ten) in co_clone {
+        if ten == "Clone định kỳ" {
+            tx.execute("DELETE FROM flow.run_log WHERE run_id IN (SELECT id FROM flow.run WHERE workflow_id=?)", [&id]).map_err(loi)?;
+            tx.execute("DELETE FROM flow.run WHERE workflow_id=?", [&id]).map_err(loi)?;
+            wf_delete(&tx, &id)?;
+        } else {
+            wf_set_active(&tx, &id, false)?;
+            thong_bao.push(format!("Đã tắt workflow có node pp_clone: {ten}"));
+        }
+    }
+    for lich in lich_list(&tx)? {
+        if lich["name"] != "Clone 8h–16h" {
+            continue;
+        }
+        let id = lich["id"].as_str().ok_or("Lịch Clone 8h–16h thiếu id")?;
+        let con_dung: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM flow.workflow w WHERE w.id = ?2 OR EXISTS (
+                SELECT 1 FROM json_each(w.graph_json, '$.nodes') n
+                WHERE json_extract(n.value, '$.data.config.scheduleId') = ?1
+            ))", params![id, lich["workflowId"].as_str()], |r| r.get(0)).map_err(loi)?;
+        if con_dung {
+            thong_bao.push(format!("Giữ lịch Clone 8h–16h ({id}) vì vẫn có workflow sử dụng"));
+        } else {
+            lich_delete(&tx, id)?;
+        }
+    }
+    setting_set(&tx, CO_GO_CLONE, "1")?;
+    tx.commit().map_err(loi)?;
+    for dong in thong_bao {
+        eprintln!("{dong}");
+    }
+    Ok(true)
 }
 pub fn wf_list(c: &Connection) -> Result<Vec<Value>, String> {
     c.prepare("SELECT id,name,active,updated_at FROM flow.workflow ORDER BY updated_at DESC,id").map_err(loi)?

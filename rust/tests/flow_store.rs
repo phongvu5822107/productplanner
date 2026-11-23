@@ -5,8 +5,6 @@ use serde_json::json;
 fn setup() -> Connection {
     let c = Connection::open_in_memory().unwrap();
     assert_eq!(attach(&c, std::path::Path::new(":memory:"))["ok"], true);
-    // Các test CRUD có dữ liệu riêng; seed được kiểm riêng trong flow_mac_dinh.
-    c.execute_batch("DELETE FROM flow.workflow; DELETE FROM flow.schedule").unwrap();
     c
 }
 
