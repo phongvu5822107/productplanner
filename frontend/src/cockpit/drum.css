@@ -213,7 +213,7 @@
    sáng). Mỗi màu là color-mix(đèn x%, màu Cơ bản) với x tỉ lệ --lamp-on, nên ở 0 ra đúng
    màu cũ.
 
-   Quầng nằm ở lớp riêng ::after. Nhịp thở (file Kính hoa, Đồng thau bật pp-tho trên lớp đó)
+   Quầng nằm ở lớp riêng ::after. Nhịp thở (file Kính hoa, Vàng kim bật pp-tho trên lớp đó)
    chỉ đổi opacity 1 → .55 → 1: GPU làm, không vẽ lại bóng mỗi khung hình — đèn thở suốt lúc
    app mở (rust/tests/mau_sac.rs chỉ cho keyframes đổi transform/opacity). Bóng ngoài không
    bao giờ vẽ vào trong hộp nút nên lớp này không che chữ. */

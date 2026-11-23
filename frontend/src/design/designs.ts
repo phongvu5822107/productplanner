@@ -36,7 +36,7 @@ export const DESIGNS: Record<DesignId, Design> = {
           hoaTiet: 'canh-hoa', chuyenDong: 'canh-hoa-troi', khungKimLoai: false, icon: 'dac-khi-chon' },
   hoanghon: { id: 'hoanghon', ten: 'Hoàng hôn', nhom: 'Sakura', css: 'designs/hoanghon.css', nen: SAKURA,
               hoaTiet: 'canh-roi', chuyenDong: 'vet-sang', khungKimLoai: false, icon: 'regular' },
-  dongthau: { id: 'dongthau', ten: 'Đồng thau', nhom: 'Steampunk', css: 'designs/dongthau.css', nen: STEAMPUNK,
+  dongthau: { id: 'dongthau', ten: 'Vàng kim', nhom: 'Steampunk', css: 'designs/dongthau.css', nen: STEAMPUNK,
               hoaTiet: 'banh-rang', chuyenDong: 'co-khi', khungKimLoai: true, icon: 'duotone' },
   anhtrang: { id: 'anhtrang', ten: 'Ánh trăng', nhom: 'Steampunk', css: 'designs/anhtrang.css', nen: STEAMPUNK,
               hoaTiet: 'thien-van', chuyenDong: 'vet-sang', khungKimLoai: true, icon: 'regular' },

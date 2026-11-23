@@ -143,10 +143,10 @@ Nút **Cài đặt** (góc phải thanh đáy) chọn một trong năm thiết k
 | Nhóm | Thiết kế | Nền | Điểm nhận ra |
 |---|---|---|---|
 | Sakura | **Kính hoa** (mặc định) | vườn anh đào | cành hoa góc panel, cánh hoa chạy quanh viền panel đang mở, đèn nút thở chậm |
-| Sakura | **Hoàng hôn** | vườn anh đào | cánh hoa rơi, vệt sáng chạy quanh viền |
-| Steampunk | **Đồng thau** | xưởng đồng thau | khung kim loại có đinh tán, bánh răng quay, đèn nút thở chậm, chữ tiêu đề Playfair Display |
+| Sakura | **Hoàng hôn** | vườn anh đào | tông cam hoàng hôn (chữ nhấn, đèn nút, vệt sáng đều cam), cánh hoa rơi, vệt sáng chạy quanh viền |
+| Steampunk | **Vàng kim** | xưởng đồng thau | tông vàng kim: khung vàng có đinh tán, bánh răng quay, nút chính và đèn nút vàng, đèn thở chậm, chữ tiêu đề Playfair Display |
 | Steampunk | **Ánh trăng** | xưởng đồng thau | khung bạc, vòng thiên văn, vệt sáng chạy quanh viền, chữ tiêu đề Playfair Display |
-| | **Cơ bản** | lưới 24 px và 120 px | lưới đứng yên ở cả nền sáng và tối, giữ bóng panel và hiệu ứng xoay trống |
+| | **Cơ bản** | lưới 24 px và 120 px | nền sáng 90%, nền tối 10% (độ sáng HSL); lưới đứng yên, giữ bóng panel và hiệu ứng xoay trống |
 
 Cùng trong Cài đặt: **Lăn chuột đổi tab** 5 mức (Chậm · Vừa · Nhanh · **Rất nhanh** (mặc định) ·
 Tức thì; ẩn trên điện thoại), bốn thanh hình học trống, Trong suốt, Làm mờ. **Mặc định** đưa về

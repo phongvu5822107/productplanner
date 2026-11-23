@@ -28,7 +28,7 @@ describe('Danh mục thiết kế', () => {
       hoaTiet: 'canh-hoa', chuyenDong: 'canh-hoa-troi', khungKimLoai: false, icon: 'dac-khi-chon' })
     expect(DESIGNS.hoanghon).toMatchObject({ ten: 'Hoàng hôn', nhom: 'Sakura', css: 'designs/hoanghon.css', nen: 'bg/sakura.webp',
       hoaTiet: 'canh-roi', chuyenDong: 'vet-sang', khungKimLoai: false, icon: 'regular' })
-    expect(DESIGNS.dongthau).toMatchObject({ ten: 'Đồng thau', nhom: 'Steampunk', css: 'designs/dongthau.css', nen: 'bg/steampunk.webp',
+    expect(DESIGNS.dongthau).toMatchObject({ ten: 'Vàng kim', nhom: 'Steampunk', css: 'designs/dongthau.css', nen: 'bg/steampunk.webp',
       hoaTiet: 'banh-rang', chuyenDong: 'co-khi', khungKimLoai: true, icon: 'duotone' })
     expect(DESIGNS.anhtrang).toMatchObject({ ten: 'Ánh trăng', nhom: 'Steampunk', css: 'designs/anhtrang.css', nen: 'bg/steampunk.webp',
       hoaTiet: 'thien-van', chuyenDong: 'vet-sang', khungKimLoai: true, icon: 'regular' })

@@ -156,7 +156,10 @@ describe('Token Cơ bản mới', () => {
     expect(r['--title-weight']).toBe('500')
     expect(r['--panel-glow']).toBe('none')
     const toi = khoi(TOKENS, "[data-theme='dark']")!
-    expect(toi['--scrim']).toBe('rgb(7 5 12 / .58)')
+    // Nền Cơ bản: sáng 90%, tối 10% (HSL). Lớp phủ tối cùng màu nền nên không kéo nền tối đi.
+    expect(r['--ink-0']).toBe('#e4e0eb')
+    expect(toi['--ink-0']).toBe('#150f24')
+    expect(toi['--scrim']).toBe('rgb(21 15 36 / .58)')
     expect(toi['--lamp-boost']).toBe('1')
   })
 })

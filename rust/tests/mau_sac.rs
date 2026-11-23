@@ -145,7 +145,7 @@ fn test_nen_sang_la_mac_dinh() {
     assert!(i < j);
     let root = &css[i..j];
     assert!(root.contains("color-scheme: light"));
-    assert!(root.contains("--ink-0: #d5cee0"), ":root phải mang bảng màu Washi");
+    assert!(root.contains("--ink-0: #e4e0eb"), ":root phải mang bảng màu Washi");
 }
 
 /// Nút Clone là nút được bấm nhiều nhất trong app.

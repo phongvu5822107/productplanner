@@ -6,7 +6,7 @@
  *
  *  - canh-hoa-troi (Kính hoa): viền tĩnh mờ + 4 cánh hoa chạy quanh mép.
  *  - vet-sang (Hoàng hôn, Ánh trăng): vệt sáng chạy quanh mép, kèm quầng làm mờ.
- *  - co-khi (Đồng thau): không thêm gì — bánh răng trong hoạ tiết quay (file thiết kế bật).
+ *  - co-khi (Vàng kim): không thêm gì — bánh răng trong hoạ tiết quay (file thiết kế bật).
  *  - null (Cơ bản): không có. */
 import type { ChuyenDong } from '@/design/designs'
 import './chuyendong.css'

@@ -179,7 +179,7 @@ function CoCaiDat({ d0 = 'kinh', w0 = 4, onDesign, onWheelSpeed }: {
           onWheelSpeed={(m, o) => { if (o) onWheelSpeed(m, o); else onWheelSpeed(m); setW(m) }} />
   )
 }
-const TEN_TK = ['Kính hoa', 'Hoàng hôn', 'Đồng thau', 'Ánh trăng', 'Cơ bản']
+const TEN_TK = ['Kính hoa', 'Hoàng hôn', 'Vàng kim', 'Ánh trăng', 'Cơ bản']
 
 describe('Cài đặt', () => {
   it('cai_dat_co_thiet_ke_va_toc_do', async () => {
@@ -201,7 +201,7 @@ describe('Cài đặt', () => {
     expect(nut.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'false', 'false'])
     await user.click(nut[2])
     expect(onDesign).toHaveBeenCalledWith('dongthau')
-    expect(pop.getByRole('button', { name: 'Đồng thau' })).toHaveAttribute('aria-pressed', 'true')
+    expect(pop.getByRole('button', { name: 'Vàng kim' })).toHaveAttribute('aria-pressed', 'true')
 
     const lan = pop.getByLabelText(/^Lăn chuột đổi tab/) as HTMLInputElement
     expect([lan.min, lan.max, lan.step, lan.value]).toEqual(['1', '5', '1', '4'])

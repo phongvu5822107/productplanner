@@ -21,7 +21,8 @@
   color-scheme: light;
 
   /* -- Washi: nền sáng (mặc định) --------------------------------------------------- */
-  --ink-0: #d5cee0;
+  /* Nền Cơ bản sáng, HSL 262° 22% 90% */
+  --ink-0: #e4e0eb;
   --ink-1: #e6e1ee;
   --ink-2: #f2eff7;
   --ink-3: #ffffff;
@@ -172,8 +173,8 @@
   --title-weight: 500;
   /* Ô màu xem trước trong Cài đặt: màu CỐ ĐỊNH của từng thiết kế, không theo thiết kế đang dùng. */
   --sw-kinh-a: #fff6fa; --sw-kinh-b: #f8dbe8; --sw-kinh-line: #e3a3bd;
-  --sw-hoanghon-a: #fff2e8; --sw-hoanghon-b: #f9dbe5; --sw-hoanghon-line: #e7a497;
-  --sw-dongthau-a: #f6f0e4; --sw-dongthau-b: #e4d8bf; --sw-dongthau-line: #b8862e;
+  --sw-hoanghon-a: #fff3e8; --sw-hoanghon-b: #fbe4d6; --sw-hoanghon-line: #eda27f;
+  --sw-dongthau-a: #fcf8e8; --sw-dongthau-b: #f2e8c6; --sw-dongthau-line: #d4af37;
   --sw-anhtrang-a: #f1f3f6; --sw-anhtrang-b: #dde3ea; --sw-anhtrang-line: #7d8a9c;
   --sw-coban-a: #f4f1f8; --sw-coban-b: #ebe6f2; --sw-coban-line: #cdc5d9;
 
@@ -215,7 +216,8 @@
   color-scheme: dark;
 
   /* -- Sumi: nền tối ---------------------------------------------------- */
-  --ink-0: #07050c;
+  /* Nền Cơ bản tối, HSL 257° 41% 10% */
+  --ink-0: #150f24;
   --ink-1: #0f0c17;
   --ink-2: #171325;
   --ink-3: #211b34;
@@ -285,12 +287,13 @@
   --shadow-a: .62;
   --inset-rgb: 255 175 205;
   --inset-a: .09;
-  --scrim: rgb(7 5 12 / .58);
+  /* Lớp phủ cùng màu --ink-0 nên nền giữ đúng 10%, lớp phủ chỉ làm dịu lưới */
+  --scrim: rgb(21 15 36 / .58);
   --lamp-boost: 1;
   --lamp-hover-bg: color-mix(in srgb, var(--lamp) 16%, var(--glass));
   --sw-kinh-a: #2e1525; --sw-kinh-b: #190c18; --sw-kinh-line: #7a3a5c;
-  --sw-hoanghon-a: #321a26; --sw-hoanghon-b: #161022; --sw-hoanghon-line: #7a4a48;
-  --sw-dongthau-a: #221e1a; --sw-dongthau-b: #141210; --sw-dongthau-line: #c9962f;
+  --sw-hoanghon-a: #361e1e; --sw-hoanghon-b: #180f1c; --sw-hoanghon-line: #8a4f3c;
+  --sw-dongthau-a: #211d12; --sw-dongthau-b: #13110a; --sw-dongthau-line: #e6bf3e;
   --sw-anhtrang-a: #1a1d23; --sw-anhtrang-b: #0f1114; --sw-anhtrang-line: #8fa3bd;
   --sw-coban-a: #181327; --sw-coban-b: #100d1b; --sw-coban-line: #3f3550;
 }
