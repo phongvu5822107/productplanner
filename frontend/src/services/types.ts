@@ -17,6 +17,8 @@ export interface Meta {
   fts: boolean
 }
 
+export type SourcePickResult = { path: string | null; ok?: boolean; error?: string }
+
 export type RunStatus = 'OK' | 'SKIPPED' | 'NEEDS_REVIEW' | 'FAILED' | 'RUNNING'
 
 export interface Run {

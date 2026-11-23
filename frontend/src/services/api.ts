@@ -5,7 +5,7 @@
  *  lỗi mạng, HTTP 500 và JSON hỏng — ba thứ đó với người dùng là một.
  */
 import type {
-  CloneResult, Duplicates, ExportResult, Facets, Meta, MissingPage, Overview, Product,
+  CloneResult, Duplicates, ExportResult, Facets, Meta, MissingPage, Overview, Product, SourcePickResult,
   LookupResult, RunDetail, Run, SearchFilters, SearchResult, SortDir, Status, Change, UiSettings,
   StockList, StockOrder, StockChange, TailscaleState,
   Task, TaskInput, TaskLog, TodoFilters, TodoList, TodoSummary,
@@ -42,7 +42,9 @@ async function post<T>(name: string, payload: unknown = {}): Promise<T> {
   }
 
   const err = (data as { error?: string } | null)?.error
-  if (err) throw new ApiError(err, res.status)
+  if (err && !(name === 'source_pick' && res.ok && (data as SourcePickResult).ok === false)) {
+    throw new ApiError(err, res.status)
+  }
   if (!res.ok) throw new ApiError(`Lỗi HTTP ${res.status}`, res.status)
   return data as T
 }
@@ -79,6 +81,7 @@ export const api = {
   runs: () => post<{ items: Run[] }>('runs'),
   runDetail: (run_id: number) => post<RunDetail>('run_detail', { run_id }),
   cloneNow: (force = false) => post<CloneResult>('clone_now', { force }),
+  sourcePick: () => post<SourcePickResult>('source_pick'),
 
   exportFile: (p: {
     sku_ids?: number[]

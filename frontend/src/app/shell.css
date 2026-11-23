@@ -77,6 +77,27 @@
   background: var(--sakura-btn); filter: brightness(1.08); border-color: var(--sakura-btn);
 }
 
+.split { display: inline-flex; flex: none; border-radius: var(--r); }
+.split .btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.split .btn:last-child {
+  margin-left: -1px;
+  border-top-left-radius: 0; border-bottom-left-radius: 0;
+}
+.split .btn[aria-disabled="true"] { cursor: default; }
+.split .btn.is-down,
+.split .btn:active:not([aria-disabled="true"]) {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / .28);
+  filter: none;
+  transition: none;
+}
+.split .btn:first-child:is(.is-down, :active:not([aria-disabled="true"])) {
+  background: color-mix(in srgb, var(--glass) 92%, var(--press-shade));
+}
+.split .btn:last-child:is(.is-down, :active:not([aria-disabled="true"])) {
+  background: color-mix(in srgb, var(--sakura-btn) 92%, var(--press-shade));
+}
+
 .spin { animation: spin 900ms linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }

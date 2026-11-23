@@ -47,6 +47,8 @@ interface Ctx {
 
   cloning: boolean
   cloneNow: () => Promise<void>
+  picking: boolean
+  pickSource: () => Promise<void>
 
   toasts: Toast[]
   pushToast: (t: Omit<Toast, 'id'>) => void
@@ -84,6 +86,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [bootNonce, setBootNonce] = useState(0)
 
   const [cloning, setCloning] = useState(false)
+  const [picking, setPicking] = useState(false)
+  const busy = useRef<'clone' | 'pick' | null>(null)
   const [dataVersion, setDataVersion] = useState(0)
   const [toasts, setToasts] = useState<Toast[]>([])
   const toastId = useRef(0)
@@ -192,6 +196,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // -- clone ----------------------------------------------------------------
   const cloneNow = useCallback(async () => {
+    if (busy.current) return
+    busy.current = 'clone'
     setCloning(true)
     try {
       const { run } = await api.cloneNow()
@@ -226,6 +232,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // Nút phải sống lại kể cả khi clone hỏng — nếu không người dùng phải
       // tải lại trang mới thử được lần nữa.
       setCloning(false)
+      busy.current = null
+    }
+  }, [pushToast])
+
+  const pickSource = useCallback(async () => {
+    if (busy.current) return
+    busy.current = 'pick'
+    setPicking(true)
+    try {
+      const result = await api.sourcePick()
+      if (result.path === null) return
+      if (result.ok === false) {
+        pushToast({ text: result.error ?? 'Không đọc được file Excel', tone: 'warn' })
+        return
+      }
+      await api.setSource(result.path)
+      setMeta((current) => current ? { ...current, source_path: result.path! } : current)
+      pushToast({ text: `Nguồn clone: ${result.path.split(/[\\/]/).pop()}`, tone: 'ok' })
+    } catch (error: unknown) {
+      pushToast({ text: error instanceof ApiError ? error.message : String(error), tone: 'warn' })
+    } finally {
+      setPicking(false)
+      busy.current = null
     }
   }, [pushToast])
 
@@ -234,12 +263,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     design, setDesign, wheelSpeed, setWheelSpeed,
     meta, status, facets, overview,
     booting, bootError, retryBoot,
-    cloning, cloneNow,
+    cloning, cloneNow, picking, pickSource,
     toasts, pushToast, dropToast,
     dataVersion, setTodoSummary,
   }), [
     theme, setTheme, design, setDesign, wheelSpeed, setWheelSpeed, meta, status, facets, overview,
-    booting, bootError, retryBoot, cloning, cloneNow,
+    booting, bootError, retryBoot, cloning, cloneNow, picking, pickSource,
     toasts, pushToast, dropToast, dataVersion, setTodoSummary,
   ])
 

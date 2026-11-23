@@ -20,6 +20,7 @@ export interface FakeServer {
   tailscale: { on: boolean; url: string; problem: string | null }
   setProducts: (list: Product[]) => void
   cloneResult: (status: string, extra?: Record<string, unknown>) => void
+  source: { path: string; pick: { path: string | null; ok?: boolean; error?: string } }
   setUiSettings: (v: Record<string, unknown>) => void
   setRunDetailChanges: (list: unknown[]) => void
   setStock: (items: StockItem[]) => void
@@ -79,6 +80,7 @@ export function installServer(): FakeServer {
   const tailscale = { on: false, url: 'https://may-nha.tail1234.ts.net', problem: null as string | null }
   let items = [...fx.products]
   let clone: Record<string, unknown> = { status: 'OK', run_id: 5 }
+  const source: FakeServer['source'] = { path: fx.meta.source_path, pick: { path: null } }
   let ui: Record<string, unknown> = {}
   let dups = fx.duplicates
   let runChanges: unknown[] | null = null
@@ -157,7 +159,7 @@ export function installServer(): FakeServer {
   }
 
   const H: Record<string, (p: Record<string, unknown>) => unknown> = {
-    meta: () => fx.meta,
+    meta: () => ({ ...fx.meta, source_path: source.path }),
     status: () => fx.status,
     facets: () => fx.facets,
     overview: () => ({ ...fx.overview, ...overviewPatch, todo: todoOverview === undefined ? tomTat() : todoOverview }),
@@ -362,7 +364,11 @@ export function installServer(): FakeServer {
       warnings: [], schema: [],
     }),
     clone_now: () => ({ run: clone }),
-    set_source: (p) => ({ source_path: p.source_path }),
+    source_pick: () => source.pick,
+    set_source: (p) => {
+      source.path = String(p.source_path)
+      return { source_path: source.path }
+    },
     // Đếm dòng ở đây để test khẳng định được "xuất TOÀN BỘ khớp" chứ không
     // phải 60 dòng đang hiện — bản thật cũng chạy lại truy vấn không giới hạn.
     export: (p) => {
@@ -468,7 +474,7 @@ export function installServer(): FakeServer {
     // chỉ là câu trả lời về muộn, và có thể đã cũ khi tới nơi.
     const out = fn(payload)
     // Như api.handle: {"error": ...} là lỗi người dùng → HTTP 400.
-    const status = (out as { error?: string } | null)?.error ? 400 : 200
+    const status = name !== 'source_pick' && (out as { error?: string } | null)?.error ? 400 : 200
     const body = JSON.stringify(out)
     const cham = slows.find((s) => s.name === name && s.when(payload))
     if (cham) await new Promise((r) => setTimeout(r, cham.ms))
@@ -476,6 +482,7 @@ export function installServer(): FakeServer {
   }))
 
   return {
+    source,
     bom,
     dh,
     calls,

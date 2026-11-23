@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { ArrowsClockwise, MagnifyingGlass, Moon, Sun, X } from '@phosphor-icons/react'
+import { MagnifyingGlass, Moon, Sun, X } from '@phosphor-icons/react'
+import { NutClone } from '@/components/NutClone'
 import { TailscaleSwitch } from '@/components/TailscaleSwitch'
 import {AppSwitch} from '@/components/AppSwitch'
 import {laTaiMay,luuCuon} from '@/services/trangThai'
@@ -14,7 +15,7 @@ interface Props {
 }
 
 export function AppShell({ query, onQuery, children }: Props) {
-  const { status, theme, setTheme, cloning, cloneNow } = useApp()
+  const { status, theme, setTheme } = useApp()
   const input = useRef<HTMLInputElement>(null)
 
   // Phím `/` nhảy vào ô tìm kiếm. Bỏ qua khi con trỏ đang trong một ô nhập
@@ -71,12 +72,7 @@ export function AppShell({ query, onQuery, children }: Props) {
             {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
           </button>
 
-          {/* aria-label giữ tên nút khi màn hẹp chỉ còn icon (chữ bị ẩn bằng CSS). */}
-          <button type="button" className="btn btn--go btn--clone" onClick={() => void cloneNow()}
-                  disabled={cloning} aria-label={cloning ? 'Đang clone…' : 'Clone'}>
-            <ArrowsClockwise size={14} weight="bold" className={cloning ? 'spin' : ''} />
-            <span className="btn__t">{cloning ? 'Đang clone…' : 'Clone'}</span>
-          </button>
+          {laTaiMay() && <NutClone />}
         </div>
 
       </header>
