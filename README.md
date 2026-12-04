@@ -4,10 +4,10 @@ Clone sheet `Master_Data` của file Excel đã chọn sang SQLite, ghi lại mo
 thêm/xoá và thay đổi ở các cột quan trọng, tra cứu nhanh toàn bộ danh mục — kèm các khung
 Tồn kho, Việc, BOM và Review (tra nhiều mã + P&L + Đặt hàng trên một bảng nhập).
 
-**Hiện trạng (23/11/2026).** App dùng backend Rust và giao diện React. Chọn file Excel nguồn và
+**Hiện trạng (04/12/2026).** App dùng backend Rust và giao diện React. Chọn file Excel nguồn và
 bấm Clone ngay trên thanh trên cùng; không còn clone định kỳ. Review và P&L giữ đúng thứ tự dòng
 nhập, không gộp mã trùng. **Cài đặt** có năm thiết kế: Kính hoa, Hoàng hôn, Vàng kim, Ánh trăng
-và Cơ bản (nền lưới).
+và Cơ bản (nền lưới). Số tồn kho lấy từ **MISA CRM** từ 04/12/2026 (xem *Nguồn số tồn* ở mục Clone dữ liệu).
 Đã chuyển hẳn từ bản Python ngày 10/11/2026, kiểm trên dữ liệu thật. **Mã Python cũ đã gỡ khỏi project, không
 còn chạy được và không dùng tiếp** — chỉ còn trong lịch sử git (commit `7543b32` trở về trước).
 
@@ -76,6 +76,12 @@ mới bật bên mới. Theo dõi hai lần chạy và so log. Dùng ổn địn
 FlowDeck cũ; giữ bản dữ liệu cũ ít nhất một tháng. Checklist và chỗ ghi bằng chứng:
 [`docs/flowdeck-cutover.md`](docs/flowdeck-cutover.md).
 
+**Workflow tồn kho MISA — `Clone định kỳ` (đang dựng, 04/12/2026).** Tên có chữ "Clone" nhưng không phải nút Clone của
+Product Planner: workflow chạy máy bơm tồn kho (`fetch_misa_stock.py` → `sync_spreadsheets.py` + `sync_database.py`, thư mục
+`Product Agentic\Auto\automation_erp\`), lịch `Clone 8h–16h` mỗi 2 giờ. Node đã có nhưng chưa nối. Cách cấu hình (node
+Python `stopOnError = false`, điều kiện `{{node:<nhãn>}}` chứa `KET QUA: OK`, lịch trong 12 giờ sau lúc đăng nhập MISA,
+node nào chạy script nào): README của `automation_erp`, mục 5.
+
 ---
 
 ## Clone dữ liệu
@@ -95,6 +101,11 @@ Bấm **Clone** khi muốn cập nhật dữ liệu. Có thể để file đang 
 Thêm cột mới / đổi tên cột phụ: clone vẫn chạy, cột lạ hiện ở cuối card chi tiết. Dòng bị
 xoá khỏi Excel: SKU không bị xoá khỏi DB, chỉ ẩn khỏi mọi tra cứu và file xuất; đưa lại thì
 tự hiện. Hai dòng cùng mã: dòng trên thắng, dòng dưới bị bỏ qua kèm cảnh báo.
+
+**Nguồn số tồn.** Ba cột `Miền Bắc` · `Miền Nam` · `Tổng tồn kho` của `Master_Data` là công thức đọc pivot của sheet
+`Stockuptodate` trong file Excel nguồn. Từ 04/12/2026 sheet này do máy bơm tồn kho **MISA CRM** ghi
+(`Product Agentic\Auto\automation_erp\sync_database.py`); trước đó là ERP Odoo (đã ngừng 26/11/2026). App không tự clone:
+số mới vào app sau khi máy bơm chạy xong **và** bấm Clone.
 
 Kết quả từng lần clone nằm trong khung **Lịch sử**. Khi nâng cấp, app sao lưu FlowDeck
 vào `data/_backup/flow-<yyyymmdd-HHMMSS>.db` trước khi gỡ workflow clone mặc định.
