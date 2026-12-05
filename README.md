@@ -76,11 +76,12 @@ mới bật bên mới. Theo dõi hai lần chạy và so log. Dùng ổn địn
 FlowDeck cũ; giữ bản dữ liệu cũ ít nhất một tháng. Checklist và chỗ ghi bằng chứng:
 [`docs/flowdeck-cutover.md`](docs/flowdeck-cutover.md).
 
-**Workflow tồn kho MISA — `Clone định kỳ` (đang dựng, 04/12/2026).** Tên có chữ "Clone" nhưng không phải nút Clone của
-Product Planner: workflow chạy máy bơm tồn kho (`fetch_misa_stock.py` → `sync_spreadsheets.py` + `sync_database.py`, thư mục
-`Product Agentic\Auto\automation_erp\`), lịch `Clone 8h–16h` mỗi 2 giờ. Node đã có nhưng chưa nối. Cách cấu hình (node
-Python `stopOnError = false`, điều kiện `{{node:<nhãn>}}` chứa `KET QUA: OK`, lịch trong 12 giờ sau lúc đăng nhập MISA,
-node nào chạy script nào): README của `automation_erp`, mục 5.
+**Workflow tồn kho MISA — `Clone định kỳ` (chạy tự động từ 04/12/2026 16:00).** Tên có chữ "Clone" nhưng không phải
+nút Clone của Product Planner: workflow chạy máy bơm tồn kho (`fetch_misa_stock.py` → `sync_spreadsheets.py` rồi
+`sync_database.py`, thư mục `Product Agentic\Auto\automation_erp\`), lịch `Clone 8h–16h`: T2–T6 lúc 8, 10, 12, 14,
+16 giờ; mỗi bước có thông báo Đã / Chưa cập nhật. Sau khi chạy vẫn bấm **Clone** để Product Planner lấy số mới.
+Cấu hình, điều kiện để chạy đúng (đăng nhập MISA trước 8h, master đóng trong Excel) và cách engine xử lý node lỗi:
+README của `automation_erp`, mục 5.
 
 ---
 
