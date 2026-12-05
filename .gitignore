@@ -45,3 +45,23 @@ Desktop.ini
 .vscode/
 *.tmp
 ~$*.xlsx
+
+# ─── Bí mật / thông tin đăng nhập (phòng xa) ─────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+credentials*.json
+secrets*.json
+*.cookie
+cookies*.json
+
+# ─── Log / build / công cụ cục bộ ────────────────────────────────────────
+*.log
+frontend/dist/
+frontend-flowdeck/dist/
+.claude/
