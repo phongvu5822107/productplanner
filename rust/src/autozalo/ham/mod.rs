@@ -1,10 +1,14 @@
 //! Bộ điều phối hàm zca-js đã port: tên hàm → `FnHam`. Hàm có trong danh mục mà chưa port → `ChuaPort`
-//! (không tạo lệnh CDP nào). Hàm Đọc nhóm A (Task 11) đã port; nhóm B thêm ở Task 12.
+//! (không tạo lệnh CDP nào). P1 port 20 hàm Đọc (nhóm A Task 11, nhóm B Task 12); 53 hàm Đọc còn lại chưa port.
 pub mod ban_be;
+pub mod binh_chon;
 pub mod chung;
 pub mod ho_so;
+pub mod hoi_thoai;
+pub mod kinh_doanh;
 pub mod nhom;
 pub mod phien_ham;
+pub mod sticker;
 
 use serde_json::Value;
 
@@ -49,7 +53,27 @@ const BANG: &[(&str, FnHam)] = &[
     ("getGroupInfo", nhom::get_group_info),
     ("getGroupMembersInfo", nhom::get_group_members_info),
     ("lastOnline", ho_so::last_online),
+    ("getSettings", ho_so::get_settings),
+    ("getStickers", sticker::get_stickers),
+    ("getStickersDetail", sticker::get_stickers_detail),
+    ("getLabels", hoi_thoai::get_labels),
+    ("getPinConversations", hoi_thoai::get_pin_conversations),
+    ("getArchivedChatList", hoi_thoai::get_archived_chat_list),
+    ("getMute", ho_so::get_mute),
+    ("getUnreadMark", hoi_thoai::get_unread_mark),
+    ("getQuickMessageList", kinh_doanh::get_quick_message_list),
+    ("getListBoard", binh_chon::get_list_board),
 ];
+
+/// `JSON.parse(x)` của JS trên giá trị JSON `x`: chuỗi thì parse (chính xác, số lớn không làm tròn); null / số /
+/// boolean qua `String(x)` vẫn là chính nó; thiếu, mảng, đối tượng → JSON.parse ném lỗi → lỗi giải mã.
+pub(crate) fn parse_kieu_js(v: Option<&Value>) -> Result<Value, LoiZalo> {
+    match v {
+        Some(Value::String(s)) => serde_json::from_str(s).map_err(|_| LoiZalo::GiaiMa),
+        Some(v @ (Value::Null | Value::Bool(_) | Value::Number(_))) => Ok(v.clone()),
+        _ => Err(LoiZalo::GiaiMa),
+    }
+}
 
 /// `AvatarSize.Small` của zca-js.
 pub(crate) const ANH_NHO: i64 = 120;

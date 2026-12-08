@@ -1,0 +1,39 @@
+{
+ "ham": "getQuickMessageList",
+ "tham_so": [],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://quick-message.zalo.test/api/quickmessage/list?zpw_ver=701&zpw_type=30&params=Vt1x7QLlQaW5q10%2FRjV4rg4Y5XI%2FKgr46QURpKE2jSoJgSLV%2B9uBkmmbDwf7zksfo53sp%2Bp8wolpfj0QcltvTsVU%2BXjGhCg9q5NDMaDG%2Fl7XWl%2F7a%2FYaB3yNUH3BkXz91hS2RrvjzNUOxj%2BXuwm%2Bqg%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"version\":0,\"lang\":0,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66u9ovbXIIXnH7qLY/Z3+5ERMmGRdZ4q8Crwr4LWkY+h4/kv+dHD3GnVSnwr+g/NdeJH/iGhFebgAY6R5N4EeDXyD0cm3pufzyh3wa12QOio+YEJjGAbPHqaOOy0zkGxCnCpDgnbtasoGRSa0SYglCAZ0q8NxYaJkLB20OhKWgR+95OOzhImKb82PuMPppNA7Lvg6bG2uyo/FgfckdcZeMqwlksG1GCBol6I/aOwaKX/2hBUIAjOTzM79phjQDpegPxhpfuUcfPeQ5wMZNzXTisfllsnDPR6ESFlKLNSmuE/D+NvFmOynKZQdt7sm4O97agOhUESnn8GUFvXIxo46eC\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "cursor": 0,
+    "version": 1000000000114,
+    "items": [
+     {
+      "id": 1,
+      "keyword": "chao",
+      "type": 0,
+      "createdTime": 1000000000115,
+      "lastModified": 1000000000116,
+      "message": {
+       "title": "Xin chào, cảm ơn bạn đã liên hệ",
+       "params": null
+      },
+      "media": null
+     }
+    ]
+   }
+  }
+ ]
+}

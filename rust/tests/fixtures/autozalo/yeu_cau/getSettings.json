@@ -1,0 +1,35 @@
+{
+ "ham": "getSettings",
+ "tham_so": [],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://wpa.chat.zalo.me/api/setting/me?zpw_ver=701&zpw_type=30&params=SqrbrfyeIowQ%2FAf6fWLUZg%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67LENXoEBU5a1Jql3y7KSfKPU/uOlvxOEs0UN9xMjy2O9MGSvHYUx1+Nsaw0VnXKnMspfyUaskxGbxTkMnl1XllHlUXilNQbCx7lYUQwzwtrfjMW3cmpbeSu3ljpI6dps8ky+TFqBwscAGLtlohzlYsRae+quBCOwtBwCOqyayWzpf+Ek3nFU10hRi/V7oNtDBB7jeasRdDP8P63piz4ZB+uYtFxhkZs1A6BkCHJbChRBoOW++vZUkpGpKvs0HgK5ATTIkjZxQ9jVgtSvnnLmGd1bVvSeTct/B9k0rqJW4WlXx5Sr9tNMOwZP5pPbFmrrcVa0QDAknnHsamooq4cEDwMd9RdtlQB7tiRcfVkUgyi1B4LT//LJTY/9d2t/l+K5LVtJLK/vFguhYH8zf9VFGS\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "view_birthday": 1,
+    "online_status": true,
+    "seen_status": 1,
+    "receive_message": 1,
+    "accept_stranger_call": 3,
+    "add_friend_via_phone": 1,
+    "add_friend_via_qr": 1,
+    "add_friend_via_group": 1,
+    "add_friend_via_contact": 1,
+    "display_on_recommend_friend": 0,
+    "archivedChatStatus": 0,
+    "quickMessageStatus": 1
+   }
+  }
+ ]
+}

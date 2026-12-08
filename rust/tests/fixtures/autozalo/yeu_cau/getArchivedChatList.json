@@ -1,0 +1,30 @@
+{
+ "ham": "getArchivedChatList",
+ "tham_so": [],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://label.zalo.test/api/archivedchat/list?zpw_ver=701&zpw_type=30&params=pLZc6Og7ttX%2BuXkeT811%2BrBKYwFvYifUW8tt0BW41Ur2xBjvg%2FZ2u1QJOWZL1UuEldlmwkXmW1U1InYzUCHTNbb%2F7uVMn9mtI%2B6jrri1lvUUvs3QrJT7ppKlmuzE49bY",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"version\":1,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGx+482UxFzIAFmb7ohqjgxqyzWQL1HzHCJwUbWmE9lSy8cNJwIAB3t9HPf0CnErPTLgunjScyxe+fUFCaA0sVmB0mkVW2TedXoDwmc3EfMoU=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "items": [
+     {
+      "id": "1000000000000000019",
+      "type": 1
+     }
+    ],
+    "version": 1000000000108
+   }
+  }
+ ]
+}

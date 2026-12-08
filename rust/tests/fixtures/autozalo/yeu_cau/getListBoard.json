@@ -1,0 +1,106 @@
+{
+ "ham": "getListBoard",
+ "tham_so": [
+  "options",
+  "groupId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "options": {},
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group-board.zalo.test/api/board/list?zpw_ver=701&zpw_type=30&params=fGcM4yHXXQfiecvpnYlZM88o6SgHm7cIiRLItUqJM4tpEENMgTuyg36o5mfRbHh5LOznlFQdApOTW59H%2BbOL5WGp4CwebaiS5DBOEjc5wnoug95DRP4B5BUEIUBw8TV9ZGkL4bhjKlyNpwdkHW82flp3vrTLpS%2BUTp1ZiBZWYYl66BgYMmWdXqdsTBwHy%2BufeGk5gRueTNMln7eW6elnZiaffRq8Ldj4%2FuhDgamLOio%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"group_id\":\"1000000000000000019\",\"board_type\":0,\"page\":1,\"count\":20,\"last_id\":0,\"last_type\":0,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGvnvdinGFTgo9Nv9fE6psg1ArOMZMpbrLg5USGIW85cZb57Ittw09TtKVlSxrTuKcpMXyP68ZtEo83F/8PNG0jFpImy4xZwqFgBgpHbSvkb+PpqqX22zJUdjXg6JYuO0VaEYAuydCw6QHlfJwovtn2jgVm4UGEwzWnzTPywLTl9vJON8dvHv9o4eT6VM9df64PdmLahCinvCS9T6aQe3lNcRt3Jli2EBVmuFE4pTYqRDJzVhiJyAeEODDFzuLd9LcZhwUsjdqP/C0K+7huMCKP4GympNBCR6SfKIwJu3nRu9d4tcmr+8i3/LzHk7vxEti9czpngmC6wsuoNN/Dl3iiusrxABL+dYTlJzEnBqSsFfFoEqq+abAU6aV/2O3Yw05qoRNvs0VXMsgHEBUThg0Jqdpt45PageYkdWnt5kCylpcJcUWnywoWfXgsqQ7Z8dJ7vP/x9bhiPwvAUp4LcTPaUkxrD5n8BaPCHBkmhgYX5nppAJvQBBlZ9DYNAdMMngxwM2in+ARmjhhsFGk1WGBztY9R19YNz3zyKB5hgNMLSNrGvzpcueL7xKzZaCuwIz+MT7Y0DAVUPXQvgXNUrT6uQCa2nYDUpjx1CiSsO8h/X4+oLDZLK31uuE4srC+LCqFheR1bzxcVjZ9uHfybXb4h4SYoMx36eE4QC9KPv06N0buXUdZC1L8l6lIZJ2LndQQcATbSihBpcwb28kbxdZhYlFJ966Ax/S5chudxdLBSTv6BPyebDgOshghZNeahjO+IuO1xF7NN1TQK7gcKUBVnnZNOrn+vGM9QcH1zyOTzhBy9jkUhKAv0WI+yXJP8n4BdVr4IpKL7TbGKIXHz5MqO1JiVkN8yPjntkj+2aEQUlJTGPjLcN8lrln60LZCB3z3QM9MxBL6yrIEV5nCU2XLcCJ9zWh2R6kp2+3UKFWQ+F3/0DYDe8rsJR7/2qLoNJd4\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "items": [
+     {
+      "boardType": 1,
+      "data": {
+       "id": "1000000000000000117",
+       "type": 0,
+       "color": -16777216,
+       "emoji": "",
+       "startTime": -1,
+       "duration": -1,
+       "params": {
+        "title": "Ghi chú <che>",
+        "extra": ""
+       },
+       "creatorId": "8123456789012345678",
+       "editorId": "8123456789012345678",
+       "createTime": 1000000000118,
+       "editTime": 1000000000119,
+       "repeat": 0
+      }
+     },
+     {
+      "boardType": 2,
+      "data": {
+       "id": "1000000000000000120",
+       "params": {
+        "msgId": "7161991069879535952",
+        "client_msg_id": "1000000000121",
+        "title": "<che>"
+       },
+       "creatorId": "8123456789012345678"
+      }
+     },
+     {
+      "boardType": 3,
+      "data": {
+       "poll_id": 1000000122,
+       "question": "Ăn trưa ở đâu?",
+       "params": "{\"giu\":\"chuỗi\"}"
+      }
+     },
+     {
+      "boardType": 1,
+      "data": {
+       "id": "1000000000000000123",
+       "params": {
+        "title": "đã là đối tượng"
+       }
+      }
+     }
+    ],
+    "count": 4
+   }
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "page": null,
+     "count": 5
+    },
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group-board.zalo.test/api/board/list?zpw_ver=701&zpw_type=30&params=fGcM4yHXXQfiecvpnYlZM88o6SgHm7cIiRLItUqJM4tpEENMgTuyg36o5mfRbHh5LOznlFQdApOTW59H%2BbOL5X0g59YlBJuB4ECUS5P9ThwjZu14m0ZHiwecap58IQ8C2a4czzBdh0YIVXLG3bjniCwVfRZ2RxWtE643A0XPyDxMOosT08aB5Vk8uhAePV%2FNLg9QXP%2B2Zwn5Yp2H0H46NpYmzswtU9kTTjp6hOty0LM%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"group_id\":\"1000000000000000019\",\"board_type\":0,\"page\":1,\"count\":5,\"last_id\":0,\"last_type\":0,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGZAfmSU5SrLtEl1XNPe0nqCsLfyZCi46gFm4gUnkyinw=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "items": [],
+    "count": 0
+   }
+  }
+ ]
+}

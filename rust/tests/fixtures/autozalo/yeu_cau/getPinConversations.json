@@ -1,0 +1,28 @@
+{
+ "ham": "getPinConversations",
+ "tham_so": [],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://conversation.zalo.test/api/pinconvers/list?zpw_ver=701&zpw_type=30&params=nshA8TkQ%2BraJPlCGUK2%2FesrsAH8Ftgm0YN3BN0dJsPoMCuKIYtWv0hq85ZJwLHn1tYIHUVvB9upe060lue028XcBMgt%2BRYPa9iTXquFXjTJY5giNeh4ydMhHz49GuqyV",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64My55bHbOZDSBaC40T1UixHh3lUBTw3RlBOc9kYEKsGp5cl/C1oik0HKtjynuhzVM7R5+2Na5HLCDpGfwy9VMObbgKlhPhSva/pPfrOV5hBjiMZXWL8BSSbn2j1YAt2s7O9tCmou6XcFfBxEe/dIAf\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "conversations": [
+     "g1000000000000000019",
+     "u8123456789012345678"
+    ],
+    "version": 1000000000107
+   }
+  }
+ ]
+}

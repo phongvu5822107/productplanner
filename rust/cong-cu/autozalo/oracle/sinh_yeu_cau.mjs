@@ -43,12 +43,24 @@ const serviceMap = new Proxy({}, {
   },
 });
 
+const thamSoGiaiMa = (yc) => {
+  const p = yc.body != null ? new URLSearchParams(yc.body).get("params") : new URL(yc.url).searchParams.get("params");
+  return p == null ? null : u.decodeAES(KHOA, p);
+};
+
+// Mỗi yêu cầu: ghi {url, method, body, tham_so_giai_ma}; `traLoi(yc)` của ca chọn {du_lieu} (thành công) hoặc {loi}
+// (lỗi lớp trong); phản hồi mã hoá bằng khoá phiên như Zalo.
 let yeuCau = [];
-let phanHoi = null;
+let traLoi = null;
 const fetchGia = async (url, opts = {}) => {
-  yeuCau.push({ url, method: opts.method ?? "GET", body: opts.body == null ? null : String(opts.body) });
-  if (phanHoi == null) throw new Error("yêu cầu ngoài dự kiến: " + url);
-  return new Response(phanHoi, { status: 200 });
+  const yc = { url, method: opts.method ?? "GET", body: opts.body == null ? null : String(opts.body) };
+  yc.tham_so_giai_ma = thamSoGiaiMa(yc);
+  const tl = traLoi?.(yc);
+  if (tl == null) throw new Error("yêu cầu ngoài dự kiến: " + url);
+  const trong = tl.du_lieu != null ? `{"error_code":0,"error_message":"","data":${tl.du_lieu}}` : JSON.stringify(tl.loi);
+  yc.phan_hoi = { status: 200, text: JSON.stringify({ error_code: 0, error_message: "", data: u.encodeAES(KHOA, trong) }) };
+  yeuCau.push({ yc, tl });
+  return new Response(yc.phan_hoi.text, { status: 200 });
 };
 
 const ctx = createContext(30, 701);
@@ -120,6 +132,76 @@ const NHOM = {
   },
 };
 
+// Nhóm B (Task 12). Phép biến đổi `ket_qua(cacDuLieu, parse)` chép từ zca-js (getStickers lấy sticker_id, getLabels /
+// getUnreadMark / getListBoard parse chuỗi JSON lồng, getStickersDetail gom các lần thành công).
+const CHI_TIET_STICKER = (id, cate) => `{"id":${id},"cateId":${cate},"type":7,"text":"","uri":"","fkey":"","status":1,` +
+  `"stickerUrl":"https://zalo.test/<che>","stickerSpriteUrl":"https://zalo.test/<che>","stickerWebpUrl":null,` +
+  `"totalFrames":24,"duration":2000,"effectId":0,"checksum":"<che>","ext":1,"source":1,"fss":null,"fssInfo":null,` +
+  `"version":0,"extInfo":null}`;
+const BANG_TIN = `{"items":[` +
+  `{"boardType":1,"data":{"id":"1000000000000000117","type":0,"color":-16777216,"emoji":"","startTime":-1,` +
+  `"duration":-1,"params":"{\\"title\\":\\"Ghi chú <che>\\",\\"extra\\":\\"\\"}","creatorId":"${UID}",` +
+  `"editorId":"${UID}","createTime":1000000000118,"editTime":1000000000119,"repeat":0}},` +
+  `{"boardType":2,"data":{"id":"1000000000000000120","params":"{\\"msgId\\":7161991069879535952,` +
+  `\\"client_msg_id\\":\\"1000000000121\\",\\"title\\":\\"<che>\\"}","creatorId":"${UID}"}},` +
+  `{"boardType":3,"data":{"poll_id":1000000122,"question":"Ăn trưa ở đâu?","params":"{\\"giu\\":\\"chuỗi\\"}"}},` +
+  `{"boardType":1,"data":{"id":"1000000000000000123","params":{"title":"đã là đối tượng"}}}` +
+  `],"count":4}`;
+NHOM.b = {
+  getSettings: [{ dau_vao: {}, du_lieu: `{"view_birthday":1,"online_status":true,"seen_status":1,"receive_message":1,` +
+    `"accept_stranger_call":3,"add_friend_via_phone":1,"add_friend_via_qr":1,"add_friend_via_group":1,` +
+    `"add_friend_via_contact":1,"display_on_recommend_friend":0,"archivedChatStatus":0,"quickMessageStatus":1}` }],
+  getStickers: [
+    { dau_vao: { keyword: "xin chào" }, du_lieu: mauTho("getStickers.json"),
+      ket_qua: (ds, parse) => { const d = parse(ds[0]); return d.sugg_sticker ? d.sugg_sticker.map((x) => x.sticker_id) : []; } },
+    { dau_vao: { keyword: "hihi" }, du_lieu: `{"expired_time":43200,"sugg_sticker":null,"sugg_guggy":null,"sugg_gif":null}`,
+      ket_qua: (ds, parse) => { const d = parse(ds[0]); return d.sugg_sticker ? d.sugg_sticker.map((x) => x.sticker_id) : []; } },
+  ],
+  getStickersDetail: [
+    { dau_vao: { stickerIds: 25682 }, du_lieu: CHI_TIET_STICKER(25682, 10606), ket_qua: (ds, parse) => ds.map(parse) },
+    { // zca-js bỏ qua sticker lỗi (Promise.allSettled): sid 1 lỗi → chỉ còn hai
+      dau_vao: { stickerIds: [25682, 1, 23037] },
+      tra_loi: (yc) => {
+        const sid = JSON.parse(yc.tham_so_giai_ma).sid;
+        return sid === 1 ? { loi: { error_code: 112, error_message: "Sticker không tồn tại" } }
+          : { du_lieu: CHI_TIET_STICKER(sid, sid === 25682 ? 10606 : 10398) };
+      },
+      ket_qua: (ds, parse) => ds.map(parse) },
+  ],
+  getLabels: [{
+    dau_vao: {},
+    du_lieu: `{"labelData":"[{\\"id\\":1,\\"text\\":\\"Khách hàng\\",\\"textKey\\":\\"khach_hang\\",` +
+      `\\"conversations\\":[\\"g1000000000000000019\\",\\"${UID}\\"],\\"color\\":\\"#FF6905\\",` +
+      `\\"offset\\":1,\\"emoji\\":\\"\\",\\"createTime\\":1000000000105,\\"so_lon_thu\\":7161991069879535952}]",` +
+      `"version":3,"lastUpdateTime":1000000000106}`,
+    ket_qua: (ds, parse) => { const d = parse(ds[0]); return { labelData: parse(d.labelData), version: d.version, lastUpdateTime: d.lastUpdateTime }; },
+  }],
+  getPinConversations: [{ dau_vao: {}, du_lieu: `{"conversations":["g1000000000000000019","u${UID}"],"version":1000000000107}` }],
+  getArchivedChatList: [{ dau_vao: {}, du_lieu: `{"items":[{"id":"1000000000000000019","type":1}],"version":1000000000108}` }],
+  getMute: [{ dau_vao: {}, du_lieu: `{"chatEntries":[{"id":"100000000000000094","duration":-1,"startTime":1000000109,` +
+    `"systemTime":1000000110,"currentTime":1000000000111,"muteMode":3}],"groupChatEntries":[]}` }],
+  getUnreadMark: [
+    { dau_vao: {},
+      du_lieu: `{"data":"{\\"convsGroup\\":[{\\"id\\":1000000000000000019,\\"cliMsgId\\":1000000000112,` +
+        `\\"fromUid\\":0,\\"ts\\":1000000000113}],\\"convsUser\\":[]}","status":0}`,
+      ket_qua: (ds, parse) => { const d = parse(ds[0]); return typeof d.data === "string" ? { data: parse(d.data), status: d.status } : d; } },
+    { dau_vao: {}, du_lieu: `{"data":{"convsGroup":[],"convsUser":[{"id":100000000000000094,"cliMsgId":1,"fromUid":0,"ts":2}]},"status":0}`,
+      ket_qua: (ds, parse) => { const d = parse(ds[0]); return typeof d.data === "string" ? { data: parse(d.data), status: d.status } : d; } },
+  ],
+  getQuickMessageList: [{ dau_vao: {}, du_lieu: `{"cursor":0,"version":1000000000114,"items":[{"id":1,"keyword":"chao",` +
+    `"type":0,"createdTime":1000000000115,"lastModified":1000000000116,"message":{"title":"Xin chào, cảm ơn bạn đã liên hệ",` +
+    `"params":null},"media":null}]}` }],
+  getListBoard: [
+    { dau_vao: { options: {}, groupId: "1000000000000000019" }, du_lieu: BANG_TIN,
+      ket_qua: (ds, parse) => {
+        const d = parse(ds[0]);
+        d.items.forEach((it) => { if (it.boardType != 3 && typeof it.data.params === "string") it.data.params = parse(it.data.params); });
+        return d;
+      } },
+    { dau_vao: { options: { page: null, count: 5 }, groupId: "1000000000000000019" }, du_lieu: `{"items":[],"count":0}` },
+  ],
+};
+
 /** Tên tham số theo thứ tự trong chữ ký ở danh mục (tách ở dấu phẩy ngoài cùng). */
 function tenThamSo(ham) {
   const chuKy = DANH_MUC.ham.find((h) => h.ten === ham)?.tham_so;
@@ -136,11 +218,6 @@ function tenThamSo(ham) {
   return phan.map((p) => p.trim()).filter(Boolean).map((p) => p.match(/^[A-Za-z_$][\w$]*/)[0]);
 }
 
-const thamSoGiaiMa = (yc) => {
-  const p = yc.body != null ? new URLSearchParams(yc.body).get("params") : new URL(yc.url).searchParams.get("params");
-  return p == null ? null : u.decodeAES(KHOA, p);
-};
-
 const nhom = process.argv[2] ?? "a";
 const thuMuc = path.join(FIXTURE, "yeu_cau");
 fs.mkdirSync(thuMuc, { recursive: true });
@@ -149,34 +226,29 @@ for (const [ham, cacCa] of Object.entries(NHOM[nhom])) {
   const ra = [];
   for (const ca of cacCa) {
     yeuCau = [];
-    let trong = null;
-    if (ca.du_lieu != null) trong = `{"error_code":0,"error_message":"","data":${ca.du_lieu}}`;
-    else if (ca.loi != null) trong = JSON.stringify(ca.loi);
-    phanHoi = trong == null ? null : JSON.stringify({ error_code: 0, error_message: "", data: u.encodeAES(KHOA, trong) });
+    traLoi = ca.tra_loi ?? (() => (ca.du_lieu != null ? { du_lieu: ca.du_lieu } : ca.loi != null ? { loi: ca.loi } : null));
     let kq, loi = null;
     try {
       kq = await api[ham](...ten.map((t) => ca.dau_vao[t]));
     } catch (e) {
       loi = e;
     }
-    const muc = { dau_vao: ca.dau_vao };
-    if (yeuCau.length > 1) throw new Error(`${ham}: ${yeuCau.length} yêu cầu`);
-    if (yeuCau.length === 1) {
-      Object.assign(muc, yeuCau[0], { tham_so_giai_ma: thamSoGiaiMa(yeuCau[0]), phan_hoi: { status: 200, text: phanHoi } });
-    } else {
-      Object.assign(muc, { url: null, method: null, body: null, tham_so_giai_ma: null, phan_hoi: null });
-    }
-    if (ca.loi != null) {
-      if (loi == null || loi.code !== ca.loi.error_code) throw new Error(`${ham}: zca-js không báo lỗi ${ca.loi.error_code}`);
+    const muc = { dau_vao: ca.dau_vao, yeu_cau: yeuCau.map(({ yc }) => yc) };
+    const cacLoi = yeuCau.filter(({ tl }) => tl.loi != null);
+    if (loi != null) {
+      if (cacLoi.length === 0 || loi.code !== cacLoi[0].tl.loi.error_code) throw loi;
       muc.loi_mong_doi = { ma: loi.code, thong_bao: loi.message };
+    } else if (yeuCau.length === 0) {
+      muc.ket_qua_mong_doi = kq;
     } else {
-      if (loi != null) throw loi;
-      if (ca.du_lieu != null) {
-        if (!isDeepStrictEqual(kq, JSON.parse(ca.du_lieu))) throw new Error(`${ham}: zca-js không trả nguyên data`);
-        muc.ket_qua_mong_doi = chuanHoa(ca.du_lieu);
-      } else {
-        muc.ket_qua_mong_doi = kq;
+      // bản rõ các phản hồi thành công theo thứ tự yêu cầu → kết quả: giống hệt zca-js khi parse như zca-js (làm
+      // tròn), kết quả mong đợi khi parse chính xác (chuanHoa)
+      const cacDuLieu = yeuCau.filter(({ tl }) => tl.du_lieu != null).map(({ tl }) => tl.du_lieu);
+      const bienDoi = ca.ket_qua ?? ((ds, parse) => parse(ds[0]));
+      if (!isDeepStrictEqual(kq, bienDoi(cacDuLieu, JSON.parse))) {
+        throw new Error(`${ham}: kết quả zca-js khác phép biến đổi trong oracle: ${JSON.stringify(kq).slice(0, 300)}`);
       }
+      muc.ket_qua_mong_doi = bienDoi(cacDuLieu, chuanHoa);
     }
     ra.push(muc);
   }

@@ -1,4 +1,5 @@
-//! Hàm đọc hồ sơ trên dịch vụ `profile` (zca-js `fetchAccountInfo.ts`, `getUserInfo.ts`, `lastOnline.ts`).
+//! Hàm đọc hồ sơ và cài đặt tài khoản (zca-js `fetchAccountInfo.ts`, `getUserInfo.ts`, `lastOnline.ts`, `getMute.ts`,
+//! `getSettings.ts`).
 use serde_json::{json, Map, Value};
 
 use super::chung::{dich_vu, goi_ma_hoa};
@@ -35,4 +36,15 @@ pub fn last_online(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     let ts = json!({"uid": chuoi_bat_buoc(p, "uid")?, "conv_type": 1, "imei": mt.nc.imei});
     let url = format!("{}/api/social/profile/lastOnline", dich_vu(mt.nc, "profile")?);
     Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "GET", Some(&ts), true)?)
+}
+
+/// `getMute()`: GET `${profile}/api/social/profile/getmute`, `{imei}`.
+pub fn get_mute(mt: &MoiTruong, _: &Value) -> Result<Value, LoiGoi> {
+    let url = format!("{}/api/social/profile/getmute", dich_vu(mt.nc, "profile")?);
+    Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "GET", Some(&json!({"imei": mt.nc.imei})), true)?)
+}
+
+/// `getSettings()`: GET `https://wpa.chat.zalo.me/api/setting/me` (địa chỉ cố định trong zca-js), tham số `{}`.
+pub fn get_settings(mt: &MoiTruong, _: &Value) -> Result<Value, LoiGoi> {
+    Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, "https://wpa.chat.zalo.me/api/setting/me", "GET", Some(&json!({})), true)?)
 }

@@ -1,0 +1,41 @@
+{
+ "ham": "getLabels",
+ "tham_so": [],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://label.zalo.test/api/convlabel/get?zpw_ver=701&zpw_type=30&params=nshA8TkQ%2BraJPlCGUK2%2FesrsAH8Ftgm0YN3BN0dJsPoMCuKIYtWv0hq85ZJwLHn1tYIHUVvB9upe060lue028XcBMgt%2BRYPa9iTXquFXjTJY5giNeh4ydMhHz49GuqyV",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65AnFq8d1T04pLLJrZ+gV7eT9lre+at6Pc8scEGtteAaUJAs0F3r4JVWk66QG7jTyGi4qw8N351D7d9w3xwJrv8J/7Tsx5ELXB63b+QWmhaluTyfPvhTRMiCp+aM09ms3IhlKY6K8fsWkTIawBcQeZwtCFW4GpORDAIe3xWIlbua5Zbf5UiUsab14mXADC4fygbY3+o9wUyz6QA0/UdyDm6CtdsDa1xU0fiyxUMkJWL8FVsvCd8qcRFk3orMR/YjFer25S/+tGMmub+a9rOtC8kP5waqTUFdsUvAmt+XGNFvQkbSEu5ogVabg4t8muQNPQi2i+Ew4dY17xc30FfopgkHQP6bA4DQRSH3jbzccmaKqO0x6OWv0AaucuncwyF3qVfdyw4CW0LaQwvzBmKYWMEab/uZxYinvL6gCfrethhPg==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "labelData": [
+     {
+      "id": 1,
+      "text": "Khách hàng",
+      "textKey": "khach_hang",
+      "conversations": [
+       "g1000000000000000019",
+       "8123456789012345678"
+      ],
+      "color": "#FF6905",
+      "offset": 1,
+      "emoji": "",
+      "createTime": 1000000000105,
+      "so_lon_thu": "7161991069879535952"
+     }
+    ],
+    "version": 3,
+    "lastUpdateTime": 1000000000106
+   }
+  }
+ ]
+}

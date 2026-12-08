@@ -12,6 +12,7 @@ pub mod mau_excel;
 pub mod so_json;
 pub mod so_xlsx;
 pub mod xlsx;
+pub mod yeu_cau;
 
 #[allow(unused_imports)]
 pub use chrome_gia::ChromeGia;

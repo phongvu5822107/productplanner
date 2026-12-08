@@ -1,0 +1,101 @@
+{
+ "ham": "getStickers",
+ "tham_so": [
+  "keyword"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "keyword": "xin chào"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://sticker.zalo.test/api/message/sticker/suggest/stickers?zpw_ver=701&zpw_type=30&params=EOVYTxU9gv5SVwwVXEX7h7B0zDsnUUMY9jvAi7PMHFnwGsbVxfIsbXARJhu%2Fhw%2Bx8LlmfdXcf9%2F%2Bt7vF0s51ONnitVwG71f%2Br336xxTJrHKm9YA%2Fv2bDR9kd0VlqI1by7w8RoBg8%2Be1LjRwpdpGGGFrvFtxJM3c2SAWv8xb3azw%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"keyword\":\"xin chào\",\"gif\":1,\"guggy\":0,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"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\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": [
+    25682,
+    23037,
+    50632,
+    29557,
+    49510,
+    32063,
+    27179,
+    22508,
+    22932,
+    22599,
+    17751,
+    98930,
+    35384,
+    18009,
+    38569,
+    21458,
+    26236,
+    50629,
+    22147,
+    27706,
+    47234,
+    46984,
+    21139,
+    18869,
+    19773,
+    41291,
+    100099,
+    23979,
+    47160,
+    28558,
+    21743,
+    99407,
+    47621,
+    18117,
+    25861,
+    46350,
+    100100,
+    46855,
+    46523,
+    45046,
+    47268,
+    45600,
+    44535,
+    47298,
+    46704,
+    50746,
+    46448,
+    98986,
+    18910,
+    42417,
+    22469,
+    26804,
+    18058,
+    21767,
+    26550,
+    46337
+   ]
+  },
+  {
+   "dau_vao": {
+    "keyword": "hihi"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://sticker.zalo.test/api/message/sticker/suggest/stickers?zpw_ver=701&zpw_type=30&params=%2FQxzGyJZAPxlgf%2BmER%2Bsz8qFnhjAx7iTN9C4jMVdt659XH4P6rFOIFadcDa9DL8ooTvY9VEFB76LqA2xTGItIOceG7fNQYY9Uw7dPdYlKuMRkxaLxdOHOyyvYiKTbksPUddJwInIbwanmaEpodY4KvWIKdVq6UJ5CXFsEQn%2F7mI%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"keyword\":\"hihi\",\"gif\":1,\"guggy\":0,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66CFCyPoayEWU+O1q4iEvSiFEdwmPxSRkTC4sxoamRJdWGG3kQk9YphTcYWzHBR/xsFLlrVRLKc1AUpFULfmX8PL9SmCDYJGN2kMqU3i+GxFdS8MjVbrkxN9XBHSJHVb3M=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": []
+  }
+ ]
+}

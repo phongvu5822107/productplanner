@@ -8,14 +8,18 @@
  "ca": [
   {
    "dau_vao": {},
-   "url": "https://profile.zalo.test/api/social/friend/getfriends?zpw_ver=701&zpw_type=30&params=4706eO9TB4Ab8zwixNV1dw1v54NqSi0fzN%2FYcmWkQQJV%2F9b%2FZ2eKTfIHhFyLtGTKBJ99PfCqkbCMiDVGsJ1H12zj7F5p4Qm5nXv8tmh9lGMjUIBwfGUO5iANFtBwRtUrog8%2B0ddwqNu7m9BcD5FkkUsQCj2SkEcz3mwFv78uabqR%2BHm2CY%2BHmG%2FLkeVB0eetFuoq4PuhlMrs3JUc51r9vg%3D%3D",
-   "method": "GET",
-   "body": null,
-   "tham_so_giai_ma": "{\"incInvalid\":1,\"page\":1,\"count\":20000,\"avatar_size\":120,\"actiontime\":0,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
-   "phan_hoi": {
-    "status": 200,
-    "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd640q7eEfGh2+aTjUR2R2Oer26gO3ZqvU+NGdNzGezeoACFcihv8mBlP81eKI2WxJbkRbCnYnaCuiTmCff87458edM85lYZmOUUOygQKxQVDG4ikGk3RSoe2PVZKOuoyZlI02T8pIjxy3KJCBlnq4ZFOJWr7vyJD3iJy5qKySJDnib/VMJhb1hPbq1k5xJWANCwGPPOJP7xnaqP63szQ9gBOFDRTEzCjPTrEChslXITLTExvRv7gkRVDmk/VSRGFGFa0GYNW/WfjGpPcvQgEKg2kCz6JfmxMpvKqXBu5neR4Cm/xZ1bCun0+G2dKJWvN5b7jbg0GxUop2mrihVxqgu/fJekga9Y2f6jUOeiOEejNlX/ZC6qYm+Pc3FIPW6fTWpygCquTgZlkUZ6bHxupNUA0FodCh6VSiq461/aFcUdOiiXkGONdGC/Fu5HLLdt4CyhLSz+sVJ9ue0fvMDptZn5RddoMN/Gr26BOMP7AhCdy1AmdKMbnRnGrqHHyfmjTh8L6cID3wwPOhenEj0ankJDy2VulKL0BnqGbseTAohaHaatDnpKE4yQVfGa2BStVPWM82sknxJ4X+8NHNTPSfxZxN7cjmDc4FvVslsaWowMV5r1saX03b1Er6+1bDQWC5mexxhn6vLahi4+UEQ1K5vd8CDenPoeXhkOcDwYcfwyZng5O4gIYb+4CRQqnmJcdSlK6g9jqhiej3a94CBHVLCGGkepZViu0G3+5Y29oZrI9/hL7Wzdg7UguaC9GmxPw2hdbv4P3t2745BzuoO6wpn+IdlQFwxVHTzljBy+LaTfMOA4Bh5rzfEpeNf1pfD5TBuBc4gtzji0uvA2mwPWr30Z0UfRohH3ddd/2e2rTUwOo80+kZsrnoisxvrFsfNY1hB+O9+Z37g+P2cBHiSaEeaPakA0mDzPlJcNurb0PiJWtsPHD+me2+FA4dJG/ks7Oe0ISwffZjp7H4iBlGoXh0m7F5l1rtuXS+gfPF4DQ/Fpb47MPXUZL7ITpwVoYJS7+T42t2+T90PFQOBCV9KZ7/fJIDqTiC4dya4woMaXdSRn9YOHuikncu+JT5VQgCGL+HlbqHEg0EkdhVVNj2YFTdTQi59aJwAabT/fbLKnmhgWF9eVvqfpVcK47F9i8onDNGSJw0okw9gaoqdEjxi3FYSg0f9R1Q4DA4hp+XUtFuA4JhMYclOlUKg2ZTc1GFAq1CPNKZSisA2s1B5kUZSCKllAXdrPjOxE10s2ZJ9OmggTg7zSaEm5UO6GUNAYVCbNhp/Q2VKm3MUFLrARCCBgXv78jjDqZupUG5WYZqlJ9rM/KxPfJUEbkc669AamkRYiKkVIg0fLnLffk30Cy89kvuz6Z6I877p6Ixo9D1m+aeni2zax5Cc2xP5aoj5ahbBygDoZmXJgXKclx/nuG5VaZAAAybjWN7LMCR7B9In7kOVsemvdxJbWAyENqJ0e0ukCSRs/xBuLHL9gGYI9P9S/Q+KsHSYXPEqpSW89IYY/WEN/ybRBhhvDhpiAWiKhfhKX75BMH7bSe3Af1a/FFFDbJy1xModzM7ZxciEBLDLdPAD9jaNfY7OiEGhU5jwneanyKhEL07w588gAOumn2sXANtE93/vvP+jd9JzJminMyVGCoTqBBHme4HW+QCjomI+v+QUh+skZf0/617vJ5+g9dmjXo\"}"
-   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/friend/getfriends?zpw_ver=701&zpw_type=30&params=4706eO9TB4Ab8zwixNV1dw1v54NqSi0fzN%2FYcmWkQQJV%2F9b%2FZ2eKTfIHhFyLtGTKBJ99PfCqkbCMiDVGsJ1H12zj7F5p4Qm5nXv8tmh9lGMjUIBwfGUO5iANFtBwRtUrog8%2B0ddwqNu7m9BcD5FkkUsQCj2SkEcz3mwFv78uabqR%2BHm2CY%2BHmG%2FLkeVB0eetFuoq4PuhlMrs3JUc51r9vg%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"incInvalid\":1,\"page\":1,\"count\":20000,\"avatar_size\":120,\"actiontime\":0,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd640q7eEfGh2+aTjUR2R2Oer26gO3ZqvU+NGdNzGezeoACFcihv8mBlP81eKI2WxJbkRbCnYnaCuiTmCff87458edM85lYZmOUUOygQKxQVDG4ikGk3RSoe2PVZKOuoyZlI02T8pIjxy3KJCBlnq4ZFOJWr7vyJD3iJy5qKySJDnib/VMJhb1hPbq1k5xJWANCwGPPOJP7xnaqP63szQ9gBOFDRTEzCjPTrEChslXITLTExvRv7gkRVDmk/VSRGFGFa0GYNW/WfjGpPcvQgEKg2kCz6JfmxMpvKqXBu5neR4Cm/xZ1bCun0+G2dKJWvN5b7jbg0GxUop2mrihVxqgu/fJekga9Y2f6jUOeiOEejNlX/ZC6qYm+Pc3FIPW6fTWpygCquTgZlkUZ6bHxupNUA0FodCh6VSiq461/aFcUdOiiXkGONdGC/Fu5HLLdt4CyhLSz+sVJ9ue0fvMDptZn5RddoMN/Gr26BOMP7AhCdy1AmdKMbnRnGrqHHyfmjTh8L6cID3wwPOhenEj0ankJDy2VulKL0BnqGbseTAohaHaatDnpKE4yQVfGa2BStVPWM82sknxJ4X+8NHNTPSfxZxN7cjmDc4FvVslsaWowMV5r1saX03b1Er6+1bDQWC5mexxhn6vLahi4+UEQ1K5vd8CDenPoeXhkOcDwYcfwyZng5O4gIYb+4CRQqnmJcdSlK6g9jqhiej3a94CBHVLCGGkepZViu0G3+5Y29oZrI9/hL7Wzdg7UguaC9GmxPw2hdbv4P3t2745BzuoO6wpn+IdlQFwxVHTzljBy+LaTfMOA4Bh5rzfEpeNf1pfD5TBuBc4gtzji0uvA2mwPWr30Z0UfRohH3ddd/2e2rTUwOo80+kZsrnoisxvrFsfNY1hB+O9+Z37g+P2cBHiSaEeaPakA0mDzPlJcNurb0PiJWtsPHD+me2+FA4dJG/ks7Oe0ISwffZjp7H4iBlGoXh0m7F5l1rtuXS+gfPF4DQ/Fpb47MPXUZL7ITpwVoYJS7+T42t2+T90PFQOBCV9KZ7/fJIDqTiC4dya4woMaXdSRn9YOHuikncu+JT5VQgCGL+HlbqHEg0EkdhVVNj2YFTdTQi59aJwAabT/fbLKnmhgWF9eVvqfpVcK47F9i8onDNGSJw0okw9gaoqdEjxi3FYSg0f9R1Q4DA4hp+XUtFuA4JhMYclOlUKg2ZTc1GFAq1CPNKZSisA2s1B5kUZSCKllAXdrPjOxE10s2ZJ9OmggTg7zSaEm5UO6GUNAYVCbNhp/Q2VKm3MUFLrARCCBgXv78jjDqZupUG5WYZqlJ9rM/KxPfJUEbkc669AamkRYiKkVIg0fLnLffk30Cy89kvuz6Z6I877p6Ixo9D1m+aeni2zax5Cc2xP5aoj5ahbBygDoZmXJgXKclx/nuG5VaZAAAybjWN7LMCR7B9In7kOVsemvdxJbWAyENqJ0e0ukCSRs/xBuLHL9gGYI9P9S/Q+KsHSYXPEqpSW89IYY/WEN/ybRBhhvDhpiAWiKhfhKX75BMH7bSe3Af1a/FFFDbJy1xModzM7ZxciEBLDLdPAD9jaNfY7OiEGhU5jwneanyKhEL07w588gAOumn2sXANtE93/vvP+jd9JzJminMyVGCoTqBBHme4HW+QCjomI+v+QUh+skZf0/617vJ5+g9dmjXo\"}"
+     }
+    }
+   ],
    "ket_qua_mong_doi": [
     {
      "userId": "100000000000000094",
@@ -97,14 +101,18 @@
     "page": 2,
     "avatarSize": 160
    },
-   "url": "https://profile.zalo.test/api/social/friend/getfriends?zpw_ver=701&zpw_type=30&params=4706eO9TB4Ab8zwixNV1d%2BKjRICaXIMPcf207LEFQu6wV05Cu1ZrgbbmdpNwOzU0XHNRj7%2Fw3Ki5ov3iGNmxmS5jYCkIfxOJe14l7nCMIJI466gZalT3HtReqk4Ta3E%2FZ7HZMwRDx1wmYOgKpdJOpjf%2FZcw2KgkWKdhY6az5YprhmZG%2BRjW3HPYHycpVxK2RguPC%2BENTDPq2iegF8ZV2IA%3D%3D",
-   "method": "GET",
-   "body": null,
-   "tham_so_giai_ma": "{\"incInvalid\":1,\"page\":2,\"count\":50,\"avatar_size\":160,\"actiontime\":0,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
-   "phan_hoi": {
-    "status": 200,
-    "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd646xJwRYiDtgsOqSeSFpFzI\"}"
-   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/friend/getfriends?zpw_ver=701&zpw_type=30&params=4706eO9TB4Ab8zwixNV1d%2BKjRICaXIMPcf207LEFQu6wV05Cu1ZrgbbmdpNwOzU0XHNRj7%2Fw3Ki5ov3iGNmxmS5jYCkIfxOJe14l7nCMIJI466gZalT3HtReqk4Ta3E%2FZ7HZMwRDx1wmYOgKpdJOpjf%2FZcw2KgkWKdhY6az5YprhmZG%2BRjW3HPYHycpVxK2RguPC%2BENTDPq2iegF8ZV2IA%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"incInvalid\":1,\"page\":2,\"count\":50,\"avatar_size\":160,\"actiontime\":0,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd646xJwRYiDtgsOqSeSFpFzI\"}"
+     }
+    }
+   ],
    "ket_qua_mong_doi": []
   }
  ]

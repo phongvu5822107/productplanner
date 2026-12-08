@@ -1,0 +1,34 @@
+{
+ "ham": "getMute",
+ "tham_so": [],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/profile/getmute?zpw_ver=701&zpw_type=30&params=nshA8TkQ%2BraJPlCGUK2%2FesrsAH8Ftgm0YN3BN0dJsPoMCuKIYtWv0hq85ZJwLHn1tYIHUVvB9upe060lue028XcBMgt%2BRYPa9iTXquFXjTJY5giNeh4ydMhHz49GuqyV",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65XiFGOW08lICoGNgGbQ1kUccX9Ah6hilcQTpghsbD5V5F1vROByVngJnO8VkCO+8CTOm8qzEVokhUAaCzVfglQzOjMWqPw36gf7AxZqP7yCD9n4B4QBMYPRKQaJ1F/ePMVVA5V/S5wVbElfMHFSe2M4wy+zRq0nfhxwUTDNStKVoNG0CCgqU6GYAugt8XYpSQf6zABVeUaD59Uoph6GvOIL6Ql6tuLdmDvnYShphiuzA/HvisXXkrzgXkB+t+aZOY=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "chatEntries": [
+     {
+      "id": "100000000000000094",
+      "duration": -1,
+      "startTime": 1000000109,
+      "systemTime": 1000000110,
+      "currentTime": 1000000000111,
+      "muteMode": 3
+     }
+    ],
+    "groupChatEntries": []
+   }
+  }
+ ]
+}
