@@ -1,0 +1,61 @@
+{
+ "ten": "1_522_0_da_xem_nhom",
+ "cmd": 522,
+ "sub_cmd": 0,
+ "khung_b64": "AQoCAHsiZW5jcnlwdCI6MiwiZGF0YSI6IktDa3FLeXd0TGk4d01USXpORFUyTiUyQmJsNU9QaTRlRGYzdDNjMjlyWjJOZXBZdEI1SlBFT0EwaEhmSDR3Qk9QaTM5TktHcGpqZGZ3VmdRalhmTlh0Y2ZOaDE5RzRnNjdNQlA0Y3BycUN2TFViN0RkYlJneUR1clVyek03YW4zdDZMNnpkZXpuSlgzaTZTRW40dzJKNUJiSVYlMkZNdnVNdUJXbFNFNGdhdHkxS21BdllaWkx0WUdsTzI2aXBKenJHcG9RVENXV2Y3b1lxclZrdTFLbFlzM3FlV1I3RFJNYW16c0g0YTdIYmNoM1dXWTglMkJJcm1NMVRybWc4WTNnZ3lDNnZ2QW1wYmd3Q2Q4SHBhR2FrVzN6TmxCMVNXWEFPcERCZm1zbGpJeG82VXYxYiIsImVycm9yX21lc3NhZ2UiOiIiLCJlcnJvcl9jb2RlIjowfQ==",
+ "khoa": "BxQhLjtIVWJvfImWo7C9ytfk8f4LGCUyP0xZZnOAjZo=",
+ "uid": "8000000000000000001",
+ "mong_doi": [
+  {
+   "loai": "delivered_messages",
+   "du_lieu": [
+    {
+     "type": 1,
+     "data": {
+      "msgId": "1000000000801",
+      "seen": 0,
+      "deliveredUids": [
+       "8000000000000000001",
+       "8123456789012345678"
+      ],
+      "seenUids": [],
+      "realMsgId": "0",
+      "mSTs": 1733300001300,
+      "groupId": "5123456789012345678"
+     },
+     "threadId": "5123456789012345678",
+     "isSelf": true
+    }
+   ]
+  },
+  {
+   "loai": "seen_messages",
+   "du_lieu": [
+    {
+     "type": 1,
+     "data": {
+      "msgId": "1000000000801",
+      "groupId": "5123456789012345678",
+      "seenUids": [
+       "8123456789012345678"
+      ]
+     },
+     "threadId": "5123456789012345678",
+     "isSelf": false
+    },
+    {
+     "type": 1,
+     "data": {
+      "msgId": "1000000000802",
+      "groupId": "5123456789012345678",
+      "seenUids": [
+       "8000000000000000001"
+      ]
+     },
+     "threadId": "5123456789012345678",
+     "isSelf": true
+    }
+   ]
+  }
+ ]
+}

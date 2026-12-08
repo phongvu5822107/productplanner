@@ -1,0 +1,14 @@
+{
+ "ten": "1_1_1_khoa",
+ "cmd": 1,
+ "sub_cmd": 1,
+ "khung_b64": "AQEAAXsia2V5IjoiQnhRaExqdElWV0p2ZkltV283Qzl5dGZrOGY0TEdDVXlQMHhaWm5PQWpabz0iLCJlbmNyeXB0IjoyLCJkYXRhIjoiS0NrcUt5d3RMaTh3TVRJek5EVTJOJTJCYmw1T1BpNGVEZjN0M2MyOXJaMk5lcFl1NUg0UCUyRk5Wa1QlMkJBOUFURjJxUCUyRmJNVXFIVXlUeWRJSUElM0QlM0QiLCJlcnJvcl9tZXNzYWdlIjoiIiwiZXJyb3JfY29kZSI6MH0=",
+ "khoa": "BxQhLjtIVWJvfImWo7C9ytfk8f4LGCUyP0xZZnOAjZo=",
+ "uid": "8000000000000000001",
+ "mong_doi": [
+  {
+   "loai": "cipher_key",
+   "du_lieu": null
+  }
+ ]
+}

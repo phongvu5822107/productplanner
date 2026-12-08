@@ -5,5 +5,7 @@ pub mod chrome;
 pub mod danh_muc;
 pub mod ham;
 pub mod mahoa;
+pub mod mo_hinh;
+pub mod nghe;
 pub mod phien;
 pub mod vanchuyen;

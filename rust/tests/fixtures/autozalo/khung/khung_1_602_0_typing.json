@@ -1,0 +1,37 @@
+{
+ "ten": "1_602_0_typing",
+ "cmd": 602,
+ "sub_cmd": 0,
+ "khung_b64": "AVoCAHsiZW5jcnlwdCI6MSwiZGF0YSI6Ikg0c0lBQUFBQUFBQUE2MVF3UXJDTUF6OWwzZnVvYlhPelY3OUFlK3JqTEtWV3NSVjFucVEwWDgzemdrcTZzbEF5RXRla2hjeXdnNURHSm8yZEJhS3N6azkyaGlOb3dyQTBKbGtvRWFZTnZuUVI2aDZ3azI2bkc0ZEZIenZxSTlxeitsOURCcG4zMmtvalVvczVMSllsZFdhUDVBRzAwaHhva1VwcGVSa2dud2lmTnh1aU9MSTdKZWkrNE9rZUpVVUJOMjhvL2kwNC8ya3c5NjBYMStBdk12NUNwWjVQdFZxQVFBQSIsImVycm9yX21lc3NhZ2UiOiIiLCJlcnJvcl9jb2RlIjowfQ==",
+ "khoa": "BxQhLjtIVWJvfImWo7C9ytfk8f4LGCUyP0xZZnOAjZo=",
+ "uid": "8000000000000000001",
+ "mong_doi": [
+  {
+   "loai": "typing",
+   "du_lieu": {
+    "type": 0,
+    "data": {
+     "uid": "8123456789012345678",
+     "ts": "1733300001000",
+     "isPC": 0
+    },
+    "threadId": "8123456789012345678",
+    "isSelf": false
+   }
+  },
+  {
+   "loai": "typing",
+   "du_lieu": {
+    "type": 1,
+    "data": {
+     "uid": "8123456789012345678",
+     "ts": "1733300001100",
+     "isPC": 1,
+     "gid": "5123456789012345678"
+    },
+    "threadId": "5123456789012345678",
+    "isSelf": false
+   }
+  }
+ ]
+}

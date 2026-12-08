@@ -1,0 +1,40 @@
+{
+ "ten": "1_611_1_reaction_cu",
+ "cmd": 611,
+ "sub_cmd": 1,
+ "khung_b64": "AWMCAXsiZW5jcnlwdCI6MiwiZGF0YSI6IktDa3FLeXd0TGk4d01USXpORFUyTiUyQmJsNU9QaTRlRGYzdDNjMjlyWjJOZXBZaWltWHBFUEUwajdGbG5rbVJzb2dhbDhhNSUyQmhSMEFoelByYTdjdVBwRmVTY3BuV1pxdnRId2pMMXlJdkNDdGEwWnZMVUtVZDhKV0djeWxRTlprUDluJTJCcE9EZ3NkVXhLSENFZUN2V0tNMzIxRkVRdE1jdWp3QjJ4dkRoZnJvbVdIJTJGWWpxJTJGaDBwMWxSS0d3WEU4ekNCbkRGQW82NVhvc0Q5JTJGT0M5RlIlMkJQNU5NWVBPZmVxTEs1djRxRzFtSTE5YjhaMTdJMlZlNiUyQjZyMFBiZUtXUzdnT1dWMXhWcHBBUFdYM0FYcUR0ckpNJTJGcm5qVE9MbkFRZkQxQllKYlVXTmxxY0JNMXRtclZJMzIyRzhYZmwwMyUyRnBvR2tHZzJLSVpJUkZEMWslMkZZeHE2RTByJTJCWjUlMkZ4TlN3SnFmbVciLCJlcnJvcl9tZXNzYWdlIjoiIiwiZXJyb3JfY29kZSI6MH0=",
+ "khoa": "BxQhLjtIVWJvfImWo7C9ytfk8f4LGCUyP0xZZnOAjZo=",
+ "uid": "8000000000000000001",
+ "mong_doi": [
+  {
+   "loai": "old_reactions",
+   "du_lieu": {
+    "reactions": [
+     {
+      "data": {
+       "actionId": "1000000000521",
+       "msgId": "1000000000522",
+       "cliMsgId": "1000000000523",
+       "msgType": "chat.reaction",
+       "uidFrom": "8123456789012345678",
+       "idTo": "5123456789012345678",
+       "dName": "Bạn A",
+       "ts": "1733300000900",
+       "ttl": 0,
+       "content": {
+        "rMsg": [],
+        "rIcon": "/-strong",
+        "rType": 1,
+        "source": 6
+       }
+      },
+      "threadId": "5123456789012345678",
+      "isSelf": false,
+      "isGroup": true
+     }
+    ],
+    "isGroup": true
+   }
+  }
+ ]
+}

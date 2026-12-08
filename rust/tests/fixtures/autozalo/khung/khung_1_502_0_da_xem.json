@@ -1,0 +1,45 @@
+{
+ "ten": "1_502_0_da_xem",
+ "cmd": 502,
+ "sub_cmd": 0,
+ "khung_b64": "AfYBAHsiZW5jcnlwdCI6MiwiZGF0YSI6IktDa3FLeXd0TGk4d01USXpORFUyTiUyQmJsNU9QaTRlRGYzdDNjMjlyWjJOZXBZakJucVBVT0UxU0NiT204SnZYemhyVFFwYWRWdTVRQ3FUM3B6V1hJWm1kMTFnbXhqN3hFYXhudCUyRlJiRyUyRjlOdjBpb2ptTjhpektjUDZqdzJ2VEJaRjF2Qm9oSlpZalh4SGYlMkJJVGMyTVpscnp1elY3dFNSUVRMdWlrdDR6aUs4a3E0aXpmY2NVSE5HV2REa3d5WGFFTkNXRlBrTEhjRlJIZHJDS2xlUGNNciUyQlFDZ05JbDdtdXhlZU1TMmVTOXBEJTJCMFNBUHRCbWI3TFB5MDAlMkZFZnp2MFVxRnpTRUpraldqQ3RadyUzRCIsImVycm9yX21lc3NhZ2UiOiIiLCJlcnJvcl9jb2RlIjowfQ==",
+ "khoa": "BxQhLjtIVWJvfImWo7C9ytfk8f4LGCUyP0xZZnOAjZo=",
+ "uid": "8000000000000000001",
+ "mong_doi": [
+  {
+   "loai": "delivered_messages",
+   "du_lieu": [
+    {
+     "type": 0,
+     "data": {
+      "msgId": "1000000000701",
+      "seen": 0,
+      "deliveredUids": [
+       "8123456789012345678"
+      ],
+      "seenUids": [],
+      "realMsgId": "0",
+      "mSTs": 1733300001200
+     },
+     "threadId": "8123456789012345678",
+     "isSelf": false
+    }
+   ]
+  },
+  {
+   "loai": "seen_messages",
+   "du_lieu": [
+    {
+     "type": 0,
+     "data": {
+      "idTo": "8123456789012345678",
+      "msgId": "1000000000701",
+      "realMsgId": "0"
+     },
+     "threadId": "8123456789012345678",
+     "isSelf": false
+    }
+   ]
+  }
+ ]
+}

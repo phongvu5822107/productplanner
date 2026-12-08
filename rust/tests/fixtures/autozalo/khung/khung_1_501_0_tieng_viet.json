@@ -1,0 +1,58 @@
+{
+ "ten": "1_501_0_tieng_viet",
+ "cmd": 501,
+ "sub_cmd": 0,
+ "khung_b64": "AfUBAHsiZW5jcnlwdCI6MiwiZGF0YSI6IktDa3FLeXd0TGk4d01USXpORFUyTiUyQmJsNU9QaTRlRGYzdDNjMjlyWjJOZXBZc0M3VkhFZlkxVDZsckE4SFExbU81OXdnZGZaYkY1VjZaOSUyRmRZOHl2R3JvVCUyRnBueGpGV3NxMVZwZ1hFJTJGaU50R3N0QzVhSHBsaXV3T1JjTlc5NHZGbjBuZVJNT3BuUWJqRzJxTnV4RHY5cFk2aGZyJTJGMTBzd01kTVJla0FFdVpEWTQ0VWg5bCUyQkcyY25zc25LN1JUJTJGcU1ZcldrQklLRWNGVFpxc2dIalBRb0h3OWQweFdQNHRlZ0d2NzVGZUY0MjZRbEF1RDJYY1k0aiUyRmNsSFhTdHl0Mm9GSThnRzlJdHRhaGJTeExOZjRKa1ZsbUppanhEVSUyRkloTktiVTdwaldtNDFhTHVua2lMM0E5U1RVS1RRTG9VMyUyRkhIcVRKJTJCNzRHWUdPZlN5JTJCJTJGYTMlMkI4VVZKUTdKejJza2lzV0VtWmZidklkUUF2Yk1iZDRFaHdUayUyRlkzNkJzOGEzWk1tajNwa05YUkd2VzNiRmF1MUx6MXFQUGVSTHolMkIwVGtKOFhQZ21hemdpSDlxNjduJTJCdnJXZjdpMWdCUmpuUlpnRDRoSmlYSCUyQlMwaVp6Z1pickZUTlQ1SzFXQ3Y5MmdjQVFSTjZWUkZ3VU4xSE9CTWdmOWc0NnlMVVJQcW5BenRMUFA2c3hIQnNRWGk4VWltbEdnb2hXbEZOc1hjNERwNlQyallFQVM1JTJGaFBReTV4UWt2ZEdIdTZPcyUyRk50MjV4MThzSWtsVVRVNU9keTBta2NFaDZ2SzZZanRLZ3gwZzlPUmtWYjlXdlhsQWo1clJPQSUzRCUzRCIsImVycm9yX21lc3NhZ2UiOiIiLCJlcnJvcl9jb2RlIjowfQ==",
+ "khoa": "BxQhLjtIVWJvfImWo7C9ytfk8f4LGCUyP0xZZnOAjZo=",
+ "uid": "8000000000000000001",
+ "mong_doi": [
+  {
+   "loai": "message",
+   "du_lieu": {
+    "type": 0,
+    "data": {
+     "actionId": "7161991069879535951",
+     "msgId": "7161991069879535952",
+     "cliMsgId": "1733300000123",
+     "msgType": "webchat",
+     "uidFrom": "8123456789012345678",
+     "idTo": "8000000000000000001",
+     "dName": "Bạn A",
+     "ts": "1733300000123",
+     "status": 1,
+     "content": "Xin chào 👋 tiếng Việt",
+     "notify": "1",
+     "ttl": 0,
+     "userId": "0",
+     "uin": "0",
+     "topOut": "0",
+     "topOutTimeOut": "0",
+     "topOutImprTimeOut": "0",
+     "paramsExt": {
+      "countUnread": 1,
+      "containType": 0,
+      "platformType": 1
+     },
+     "cmd": 501,
+     "st": 3,
+     "at": 5,
+     "realMsgId": "0",
+     "quote": {
+      "ownerId": "8123456789012345678",
+      "cliMsgId": 1733299999000,
+      "globalMsgId": "7161991069879535900",
+      "cliMsgType": 1,
+      "ts": 1733299999000,
+      "msg": "Tin cũ ✓",
+      "attach": "",
+      "fromD": "Tôi",
+      "ttl": 0
+     },
+     "so16": 1234567890123456
+    },
+    "threadId": "8123456789012345678",
+    "isSelf": false
+   }
+  }
+ ]
+}

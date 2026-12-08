@@ -1,0 +1,125 @@
+{
+ "ten": "1_601_0_nhom",
+ "cmd": 601,
+ "sub_cmd": 0,
+ "khung_b64": "AVkCAHsiZW5jcnlwdCI6MiwiZGF0YSI6IktDa3FLeXd0TGk4d01USXpORFUyTiUyQmJsNU9QaTRlRGYzdDNjMjlyWjJOZXBZdGg2SkxFUEUwaUIzTDZkczFUcUxUYXdIQk14WXRseGl4elQ3dVRCVkhlMFRjYTBUeTNaSVAyRUc0UGR1c29ERm1kYzVnUjVEb3dwWW5EV0NxJTJGQUZxTWFUeldydkFna0F5NUF2OVh2akhMUWUyV2hxdkFVMHRXQlVTVmxmSFg1VkRwbGRLZGNFT2RpVWE5R2hHUW5PQ3U5bmZ4cXElMkJ0SDVuNXo5Y1hpcSUyRmhYV1doeE4lMkZRT0lBZGlyN0RTQkdMMEdLcVpCQTR4Y21PRFVEdmdRVFBNTzFaZTZRVmZaT3J3cTZVM1JHVzlhMGtJMkptR3V3UFM5Q0pQTDluY1lKNEoxb3lIbVNaOGlPWTRFSHRoYSUyQkJMZUx1UmdQS1dWVzFscGN1dTlxNWdSY3JZUUQ0cGtSSFJWWllaWVRHU0F5Z0xJZ29OaENWbVZNSyUyRllMRklTV3RVMldCWCUyQmxJN0JIYVRXWWFLbjBibFNleiUyRllrdUliV1hqSTVYQ051STN5aDlRZmlTRnhXR08wZDd5YmJ5TzZJdzUlMkJSc3pPazVzaUVYdnJJWGNlcHJqeE9QbENJMHA1R0FDamRkUTJZSWE2ZzF5dzAyZGFvTVBlVlFuVUxINkthenV0dCUyQjV2WHJUc3RVUEc4JTJGSnZPZmxBWDBwZW5iJTJGaGllWVppck14VzdCbE5xTnlpTEJPTk9LWHpvSlA0MkR2TDBXNU1qcmFBWGtuY1lKaTVlTHFESTZ0TWZ1Zks5NnZpWGhBcWNZYWM2Yzc1bjVBVnVzbmpmTVpHcHBNSElGblNsbEtyR0VzU3lXeGdqUEJoRE85MUJpa2ElMkJQZWc2Q0hiWWhCOW8lM0QiLCJlcnJvcl9tZXNzYWdlIjoiIiwiZXJyb3JfY29kZSI6MH0=",
+ "khoa": "BxQhLjtIVWJvfImWo7C9ytfk8f4LGCUyP0xZZnOAjZo=",
+ "uid": "8000000000000000001",
+ "mong_doi": [
+  {
+   "loai": "group_event",
+   "du_lieu": {
+    "type": "join",
+    "act": "join",
+    "data": {
+     "subType": 1,
+     "groupId": "5123456789012345678",
+     "creatorId": "8123456789012345678",
+     "groupName": "Nhóm Việt",
+     "sourceId": "8123456789012345678",
+     "updateMembers": [
+      {
+       "id": "8000000000000000001",
+       "dName": "Người 01",
+       "avatar": "",
+       "type": 0,
+       "avatar_25": ""
+      }
+     ],
+     "time": "1733300000500"
+    },
+    "threadId": "5123456789012345678",
+    "isSelf": true
+   }
+  },
+  {
+   "loai": "group_event",
+   "du_lieu": {
+    "type": "update_setting",
+    "act": "update_setting",
+    "data": {
+     "groupId": "5123456789012345678",
+     "sourceId": "8123456789012345678",
+     "updateMembers": [
+      {
+       "id": "8123456789012345678",
+       "dName": "Người 78",
+       "avatar": "",
+       "type": 0,
+       "avatar_25": ""
+      }
+     ],
+     "groupSetting": {
+      "blockName": 1
+     },
+     "time": "1733300000600"
+    },
+    "threadId": "5123456789012345678",
+    "isSelf": false
+   }
+  },
+  {
+   "loai": "group_event",
+   "du_lieu": {
+    "type": "new_pin_topic",
+    "act": "new_pin_topic",
+    "data": {
+     "group_id": "5123456789012345678",
+     "actorId": "8000000000000000001",
+     "topic": {
+      "type": 0,
+      "title": "Ghim"
+     }
+    },
+    "threadId": "5123456789012345678",
+    "isSelf": true
+   }
+  },
+  {
+   "loai": "group_event",
+   "du_lieu": {
+    "type": "join_request",
+    "act": "join_request",
+    "data": {
+     "groupId": "5123456789012345678",
+     "uids": [
+      "8123456789012345678"
+     ],
+     "totalPending": 1,
+     "time": "1"
+    },
+    "threadId": "5123456789012345678",
+    "isSelf": false
+   }
+  },
+  {
+   "loai": "group_event",
+   "du_lieu": {
+    "type": "accept_remind",
+    "act": "accept_remind",
+    "data": {
+     "group_id": "5123456789012345678",
+     "updateMembers": [
+      "8000000000000000001"
+     ],
+     "topicId": "9"
+    },
+    "threadId": "5123456789012345678",
+    "isSelf": true
+   }
+  },
+  {
+   "loai": "group_event",
+   "du_lieu": {
+    "type": "unknown",
+    "act": "la_hoan_toan",
+    "data": {
+     "groupId": "5123456789012345678",
+     "sourceId": "0"
+    },
+    "threadId": "5123456789012345678",
+    "isSelf": false
+   }
+  }
+ ]
+}

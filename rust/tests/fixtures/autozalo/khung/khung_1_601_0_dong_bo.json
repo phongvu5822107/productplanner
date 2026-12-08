@@ -1,0 +1,27 @@
+{
+ "ten": "1_601_0_dong_bo",
+ "cmd": 601,
+ "sub_cmd": 0,
+ "khung_b64": "AVkCAHsiZW5jcnlwdCI6MiwiZGF0YSI6IktDa3FLeXd0TGk4d01USXpORFUyTiUyQmJsNU9QaTRlRGYzdDNjMjlyWjJOZXBZdGhtcnZFT0UwaERiT204S0pMcHBTJTJCc1BmOENieVFiJTJGZnB5NUIxNWF3JTJCN2FGNXR4WTJ4WHZuWkowTndhVmFBVUVkZ1ZreWl1V01wJTJGZzQ3VTdROUNWanRac1E1R2I0TiUyRmclMkZxNVFFeFRnenFlSzltV1laNzNnRmtnalRCb0xQdiUyRmlrcm5waVk0RzRSa0hvRzJEeWlmWDladzNrR0lIREpzMTAlMkJtV21qRVhYbllnTlF5bHVzRjBoV0tWQ3NkSlByUUclMkJsNUtBJTJCWWZhRzlReTBlTmNOWEtqT09Ya0ZMb2pCOUElM0QlM0QiLCJlcnJvcl9tZXNzYWdlIjoiIiwiZXJyb3JfY29kZSI6MH0=",
+ "khoa": "BxQhLjtIVWJvfImWo7C9ytfk8f4LGCUyP0xZZnOAjZo=",
+ "uid": "8000000000000000001",
+ "mong_doi": [
+  {
+   "loai": "sync_event",
+   "du_lieu": {
+    "act": "sync_start",
+    "data": {
+     "deviceId": "may-b",
+     "total": 12
+    }
+   }
+  },
+  {
+   "loai": "sync_event",
+   "du_lieu": {
+    "act": "sync_end",
+    "data": {}
+   }
+  }
+ ]
+}

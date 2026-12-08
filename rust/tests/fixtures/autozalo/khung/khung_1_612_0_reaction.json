@@ -1,0 +1,72 @@
+{
+ "ten": "1_612_0_reaction",
+ "cmd": 612,
+ "sub_cmd": 0,
+ "khung_b64": "AWQCAHsiZW5jcnlwdCI6MywiZGF0YSI6IktDa3FLeXd0TGk4d01USXpORFUyTiUyQmJsNU9QaTRlRGYzdDNjMjlyWjJOZXEzQ0NibDVDJTJCZkNkbzU3NTFNT05TUGt1NWI3aEN1YkQydXNpYXdpek92bU96RktXNHhNQWY0dHB2QVI4d0g5S0hRJTJGMHYlMkJxYUREMHI2MGVGYm0xUiUyRkZZSkE4aEJSU1BoU0QzYThubSUyQmM0SmN4VHRha2FnYTdEcnNwYmJnY1JuTnprZ3d4R1d6TGNFclBTMjZ4azBTbUJjdkR3d05EQnRKODRRNlY5JTJGaEoyWllSYVFNJTJGVGpZb3pLbk4xWTcwS0k1a2klMkZIVlk4RDZjZURSYWNmVmlQVXIxcVlrbHh5S3pPUVlFZEJtYklUNDFyUlYyenFlc2VVJTJGTGZsTiUyQnFZWnpUSiUyQk9KUEU2YSUyQnNKZFolMkZPa0RDTHlGNjh0eUhFc1N2VmNQVWNzajR4VCUyQjB0UUVTdk1yNCUyQjlaNzdScU95S3lwR0I5VWdZSktndWxRTlZURzJLN2hDQTh2QUtmTE9telpEeHc0Z0tUNXBiOVFzeEhPalBtanRpd3ZTQmc2VjFFS2xtZlFETktZYlklMkJRbHFTR3RkVVdzNUtuOUJrSGl5NG0lMkI4MnpYMVhIOThMSlZCbnlzZXl2N1dONHBJVmclMkZhbzV1ZWdST1V5JTJCTlVKU1ZpSUJSbnJsZGJUZUFpSzBjTXBJNUFVUFclMkJIWHNnbWVlOUZCUFRCU0FPTDBOYkg5Qmx5UEtCVHRvNnV0eWJ0NzE3eENyQ25oYlpudUclMkYlMkI2SWJyd1pnTW8lMkYyWGtiaHZzWlpRS3hhME5ab2daNVVGQlNyUHolMkIyaTlESERvaHo1eEpHRiUyQmFsNzRRdnhXb3h5dTFzbUJWJTJCSlc3cGdWcnklMkZpaWF3TmwlMkJ5NUZEQkUlMkYlMkJiVHlYZlhUZHk0QUpGVHl0clRnRE5HeUolMkY1JTJGYzN2c0VaV0o0NFQwMlhXRmxReG1lN29CbkdFaVZyNjM3VkVhUXIwbzFVWW9LWWF0TzFzMlRZQ1gzMXBrbWUwMXUzc0RqdEM0bkN2dGd6OHc1b3NnN215eEwzJTJCbklzOXVpeGJrTDhaaTA4ZlhUbXBrb3JSNGgyV1l4bWJLc0h5eEgxamtDYm5JaVZ5VFdIQjhQNTBPQUJOJTJCaTNzQUd3Zm94WHR3dG1GSFJpZnRpUk44NHJ5cnF5ZzR5WVB6T0w4RGxBcGdOdmZuOVZYY3lOamdnNkVhaGVaMGhQY1UyaEFLaEJiRDJIcWhySHVJVE1LJTJGWm9xS0todkxHJTJCTEF6UnMlMkZLZTNzJTJCT2l2VjJySCUyRnpkbmFVUlNxMUphMmJGRVpDJTJGRFJlT3o4ZVlKZzB6ZVZWQnY4dGxUSUhxQWhjZUdZRyUyQjY4TFpTcXlyRkRreHBCVW4lMkZBSmxHMXVqczN5NmFEMldtMTdOUUZWOCIsImVycm9yX21lc3NhZ2UiOiIiLCJlcnJvcl9jb2RlIjowfQ==",
+ "khoa": "BxQhLjtIVWJvfImWo7C9ytfk8f4LGCUyP0xZZnOAjZo=",
+ "uid": "8000000000000000001",
+ "mong_doi": [
+  {
+   "loai": "reaction",
+   "du_lieu": {
+    "data": {
+     "actionId": "1000000000501",
+     "msgId": "1000000000502",
+     "cliMsgId": "1000000000503",
+     "msgType": "chat.reaction",
+     "uidFrom": "8123456789012345678",
+     "idTo": "8000000000000000001",
+     "dName": "Bạn A",
+     "ts": "1733300000700",
+     "ttl": 0,
+     "content": {
+      "rMsg": [
+       {
+        "gMsgID": "1000000000016",
+        "cMsgID": "1000000000017",
+        "msgType": 1
+       }
+      ],
+      "rIcon": "/-heart",
+      "rType": 3,
+      "source": 6
+     }
+    },
+    "threadId": "8123456789012345678",
+    "isSelf": false,
+    "isGroup": false
+   }
+  },
+  {
+   "loai": "reaction",
+   "du_lieu": {
+    "data": {
+     "actionId": "1000000000511",
+     "msgId": "1000000000512",
+     "cliMsgId": "1000000000513",
+     "msgType": "chat.reaction",
+     "uidFrom": "8000000000000000001",
+     "idTo": "5123456789012345678",
+     "dName": "Tôi",
+     "ts": "1733300000800",
+     "ttl": 0,
+     "content": {
+      "rMsg": [
+       {
+        "gMsgID": "1000000000401",
+        "cMsgID": "1000000000408",
+        "msgType": 1
+       }
+      ],
+      "rIcon": ":>",
+      "rType": 2,
+      "source": 6
+     }
+    },
+    "threadId": "5123456789012345678",
+    "isSelf": true,
+    "isGroup": true
+   }
+  }
+ ]
+}

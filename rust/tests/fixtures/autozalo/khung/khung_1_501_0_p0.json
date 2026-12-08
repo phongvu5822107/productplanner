@@ -1,0 +1,53 @@
+{
+ "ten": "1_501_0_p0",
+ "cmd": 501,
+ "sub_cmd": 0,
+ "khung_b64": "AfUBAHsiZW5jcnlwdCI6MiwiZGF0YSI6IktDa3FLeXd0TGk4d01USXpORFUyTiUyQmJsNU9QaTRlRGYzdDNjMjlyWjJOZXBZamk2cUpBWEUwajZyT2N3aW05ZlVqWEhIcTFZWjhNcDFDbG1NMnU4NllkRVdNN3k0Qm0xekIlMkZqY3R2UDJ2REZyeWNMV0NYRXhDNnFTanFZcnIzdGV4Tjk3NmJCWTZsaVdSYm5mZTlCWTI2U1RJJTJGMSUyRmI5TzFyRE1yS1BLWkNSJTJCN3dWdFJGN1ZMWkpOMXhYRlJFU0dIYVclMkJUTWVUdElsOW1PaGU2YjJNWnVuMyUyQkVuOGdleWdVQXNPdWo4b1FCR3F0UDZLdTVGY1Jma3IlMkZ0b0NLSWhheklySUlBYSUyQnNLRVdQaEttZGJYSU5wJTJCb3MwS0lYZWN4SnA1Q0RlS0NvUEUlMkJpNHA2NVlzNHRxZG82TzBSaCUyRnFqM2dmWXEyV0YzRDhvdlF6bmJ0MTVIMXRjY0dJWUhzMlVwNmhiJTJCUFd4b2d4T3JNcUl3VGVDeXNJMlF5OEhiNXRXcG9pOHlPMTNURUlWMXZFSFglMkJLdmYzN0huciUyRjlIUEplSmFNc0hkVEVBVWE3YmdaSjduemxQRDh5VzdKODVuZm9tQTNvUEVxdElkNkFKUTUxVFpONUpROFdKYkdtRmloSDk2N0dLdWN5c0lvV1JMcjNPcHdUMGtMVjJMcSUyQkw0elpKc2wlMkJSZTRWd1VRNGFDZk1TWWpTWDI5eUtuZFVhbTNqTVNSclYyQ3Rrc001YWI2WGdlMkFoYnBETWdRU2VvOUR6TEVmeEYyVVFZbGN2NmFJSnRFZGNMdUlVbEhpWk4lMkZjQmpMaEF4RjdjM1FiSzdUV0cyUmIxeTRMZEwxdXFKUXZVZHlKRWtxdnJtNUJvRWpqR2hGZFZUNld1JTJCUTRaSlElM0QiLCJlcnJvcl9tZXNzYWdlIjoiIiwiZXJyb3JfY29kZSI6MH0=",
+ "khoa": "BxQhLjtIVWJvfImWo7C9ytfk8f4LGCUyP0xZZnOAjZo=",
+ "uid": "8000000000000000001",
+ "mong_doi": [
+  {
+   "loai": "message",
+   "du_lieu": {
+    "type": 0,
+    "data": {
+     "actionId": "10000000000015",
+     "msgId": "1000000000016",
+     "cliMsgId": "1000000000017",
+     "msgType": "webchat",
+     "uidFrom": "1000000000000000018",
+     "idTo": "8000000000000000001",
+     "dName": "<che>",
+     "ts": "1796692675680",
+     "status": 1,
+     "content": "<che>",
+     "notify": "1",
+     "ttl": 0,
+     "userId": "0",
+     "uin": "0",
+     "topOut": "0",
+     "topOutTimeOut": "0",
+     "topOutImprTimeOut": "0",
+     "propertyExt": {
+      "color": -1,
+      "size": -1,
+      "type": -1,
+      "subType": 0,
+      "ext": "{\"sSrcType\":-1,\"sSrcStr\":\"\",\"msg_warning_type\":0,\"emoji\":{\"content\":0,\"num\":0,\"uniq\":0,\"first\":\"\",\"last\":\"\",\"most\":\"\",\"text\":1}}"
+     },
+     "paramsExt": {
+      "countUnread": 1,
+      "containType": 0,
+      "platformType": 0
+     },
+     "cmd": 501,
+     "st": 3,
+     "at": 0,
+     "realMsgId": "0"
+    },
+    "threadId": "1000000000000000018",
+    "isSelf": false
+   }
+  }
+ ]
+}

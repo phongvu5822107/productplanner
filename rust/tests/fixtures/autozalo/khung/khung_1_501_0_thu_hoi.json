@@ -1,0 +1,52 @@
+{
+ "ten": "1_501_0_thu_hoi",
+ "cmd": 501,
+ "sub_cmd": 0,
+ "khung_b64": "AfUBAHsiZW5jcnlwdCI6MiwiZGF0YSI6IktDa3FLeXd0TGk4d01USXpORFUyTiUyQmJsNU9QaTRlRGYzdDNjMjlyWjJOZXBZaWk1cExFUEUxVDdpU2x1RFdqZlZiM1FWZmZGNW9GWndKcFBFSlNNcmZleVE2UjBENGo0cnhBUFhhJTJCUEUlMkJENHlHdUxlQUE0dHpSZG1YYkY4STJQZzBXMEkwc1U5Qmh6JTJGUjVOdjM4ZHRIeCUyRno0ZW92QlNWRUlQM3l3SkV0OHdzWkFYMGZwUG1EbmJEVTNFdjBZSVp3d05YdXZNSTVZbTEyM1o5cnh3VUhEQ1N6cmVJdExibHh1UkI2TDJoM2ljZmM1RXVMSDJ2Ym1sTiUyRjBqWkN0JTJCZko1YUlWMTlVNUZNck1mQWtlJTJGSmQ5Mnc5MlVZJTJCT1Fpa3VmQkNhY0VRZFIzcXhzVVRxRDhVMUlmSnNEdkpvTGJ5MEpvdk9nYktaNjJRSSUyRm9YMTlmYXF4VDdiSCUyRjZJbmE0THJaeDRyWnQlMkJmRCUyQmttbXpFU2xYcjhMbWp3ZVNaUUc0NyUyQlluWU0wVGpZQk82aEw4dmZ5Y1VCZ2d6cmNrT1clMkZJYlNZZjRmWUFRV3VGbk8lMkZObkZkT1NpNjZJeHN5bm1OekdkbW4xUFpKWDJ1d1lmaU0lMkZXNEFEOFFMVlBtSVlCT1giLCJlcnJvcl9tZXNzYWdlIjoiIiwiZXJyb3JfY29kZSI6MH0=",
+ "khoa": "BxQhLjtIVWJvfImWo7C9ytfk8f4LGCUyP0xZZnOAjZo=",
+ "uid": "8000000000000000001",
+ "mong_doi": [
+  {
+   "loai": "undo",
+   "du_lieu": {
+    "data": {
+     "actionId": "1000000000200",
+     "msgId": "1000000000201",
+     "cliMsgId": "1000000000208",
+     "msgType": "webchat",
+     "uidFrom": "8123456789012345678",
+     "idTo": "8000000000000000001",
+     "dName": "Bạn A",
+     "ts": "1733300000123",
+     "status": 1,
+     "content": {
+      "globalMsgId": 7161991069,
+      "cliMsgId": 1733300000100,
+      "deleteMsg": 1,
+      "srcId": 0,
+      "destId": 0
+     },
+     "notify": "1",
+     "ttl": 0,
+     "userId": "0",
+     "uin": "0",
+     "topOut": "0",
+     "topOutTimeOut": "0",
+     "topOutImprTimeOut": "0",
+     "paramsExt": {
+      "countUnread": 1,
+      "containType": 0,
+      "platformType": 1
+     },
+     "cmd": 501,
+     "st": 3,
+     "at": 5,
+     "realMsgId": "0"
+    },
+    "threadId": "8123456789012345678",
+    "isSelf": false,
+    "isGroup": false
+   }
+  }
+ ]
+}

@@ -1,0 +1,313 @@
+//! Nhận sự kiện từ khung WebSocket của tab (autozalo::nghe, autozalo::mo_hinh). Đối chiếu: mỗi tệp
+//! `fixtures/autozalo/khung/*.json` là một khung đã đưa qua `Listener` thật của zca-js (sinh_khung.mjs) cùng các
+//! sự kiện nó phát ra; Rust phải phát đúng các sự kiện đó.
+use std::collections::BTreeSet;
+use std::io::Write;
+
+use aes_gcm::aead::array::Array;
+use aes_gcm::aead::consts::U16;
+use aes_gcm::aead::{Aead, KeyInit, Payload};
+use aes_gcm::AesGcm;
+use base64::engine::general_purpose::STANDARD;
+use base64::Engine;
+use productplanner::autozalo::cdp::SuKienCdp;
+use productplanner::autozalo::mahoa::dung_khung;
+use productplanner::autozalo::nghe::{quyet_dinh_tai_lai, BoDem, BoNghe, HanhDongTaiLai, SuKienZalo, TrangThaiNghe};
+use serde_json::{json, Value};
+
+const WS: &str = "wss://ws1-msg.chat.zalo.me";
+const UID: &str = "8000000000000000001";
+
+fn cdp(method: &str, params: Value) -> SuKienCdp {
+    SuKienCdp { phien: Some("S-ZALO".into()), method: method.into(), params }
+}
+fn tao_ws(id: &str, url: &str) -> SuKienCdp {
+    cdp("Network.webSocketCreated", json!({"requestId": id, "url": url, "initiator": {"type": "script"}}))
+}
+fn bat_tay(id: &str, status: u16) -> SuKienCdp {
+    cdp("Network.webSocketHandshakeResponseReceived",
+        json!({"requestId": id, "timestamp": 1.5, "response": {"status": status, "statusText": "Switching Protocols"}}))
+}
+fn nhan(id: &str, b64: &str) -> SuKienCdp {
+    cdp("Network.webSocketFrameReceived",
+        json!({"requestId": id, "timestamp": 2.5, "response": {"opcode": 2, "mask": false, "payloadData": b64}}))
+}
+fn dong(id: &str) -> SuKienCdp {
+    cdp("Network.webSocketClosed", json!({"requestId": id, "timestamp": 3.5}))
+}
+fn khung_khoa(khoa: &str) -> String {
+    STANDARD.encode(dung_khung(1, 1, 1, &json!({"key": khoa, "encrypt": 2, "data": "", "error_code": 0, "error_message": ""}).to_string()))
+}
+
+/// Khung encrypt 2: zlib → AES-GCM (IV 16, AAD 16) bằng `khoa`, như Zalo gửi.
+fn khung_ma_hoa(khoa: &str, cmd: u16, sub: u8, ban_ro: &str) -> String {
+    let mut z = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
+    z.write_all(ban_ro.as_bytes()).unwrap();
+    let nen = z.finish().unwrap();
+    let k = STANDARD.decode(khoa).unwrap();
+    let iv = [7u8; 16];
+    let aad = [9u8; 16];
+    let ma = AesGcm::<aes::Aes256, U16>::new_from_slice(&k)
+        .unwrap()
+        .encrypt(Array::<u8, U16>::slice_as_array(&iv).unwrap(), Payload { msg: &nen, aad: &aad })
+        .unwrap();
+    let goi = STANDARD.encode([&iv[..], &aad[..], &ma[..]].concat());
+    STANDARD.encode(dung_khung(1, cmd, sub, &json!({"encrypt": 2, "data": goi, "error_code": 0, "error_message": ""}).to_string()))
+}
+
+fn khoa_gia(n: u8) -> String {
+    STANDARD.encode((0u8..32).map(|i| i.wrapping_mul(n).wrapping_add(3)).collect::<Vec<_>>())
+}
+
+fn tin_501(msg_id: &str, content: &str) -> String {
+    json!({"error_code": 0, "error_message": "", "data": {"msgs": [{"msgId": msg_id, "uidFrom": "8123456789012345678", "idTo": "0",
+        "content": content, "msgType": "webchat", "ts": "1733300000123"}]}}).to_string()
+}
+
+/// Socket Zalo R1 đã bắt tay (và có khoá nếu `khoa`).
+fn bo_nghe_san(khoa: Option<&str>) -> BoNghe {
+    let mut bn = BoNghe::moi(UID, &[WS.to_string(), "wss://ws2-msg.chat.zalo.me".to_string()]);
+    assert!(bn.xu_ly_cdp(&tao_ws("R1", &format!("{WS}/?zpw_ver=701&zpw_type=30&t=1733300000000")), 1).is_empty());
+    bn.xu_ly_cdp(&bat_tay("R1", 101), 2);
+    if let Some(k) = khoa {
+        bn.xu_ly_cdp(&nhan("R1", &khung_khoa(k)), 3);
+    }
+    bn
+}
+
+fn doc_khung() -> Vec<Value> {
+    let thu_muc = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/autozalo/khung");
+    let mut tep: Vec<_> = std::fs::read_dir(thu_muc).unwrap().map(|e| e.unwrap().path()).collect();
+    tep.sort();
+    tep.iter().map(|p| serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap()).collect()
+}
+
+#[test]
+fn khop_zca_js_moi_cmd() {
+    let ds = doc_khung();
+    let cmd: BTreeSet<u64> = ds.iter().map(|t| t["cmd"].as_u64().unwrap()).collect();
+    for can in [1, 501, 551, 521, 601, 612, 610, 611, 510, 511, 602, 502, 522, 3000] {
+        assert!(cmd.contains(&can), "thiếu tệp cho cmd {can}");
+    }
+    let mut loai_da_gap = BTreeSet::new();
+    for t in &ds {
+        let ten = t["ten"].as_str().unwrap();
+        let khoa = t["khoa"].as_str().unwrap();
+        let mut bn = bo_nghe_san(if t["cmd"] == 1 { None } else { Some(khoa) });
+        let ev = bn.xu_ly_cdp(&nhan("R1", t["khung_b64"].as_str().unwrap()), 100);
+        let mong_doi = t["mong_doi"].as_array().unwrap();
+        let loai: Vec<&str> = ev.iter().map(|e| e.loai).collect();
+        let loai_md: Vec<&str> = mong_doi.iter().map(|e| e["loai"].as_str().unwrap()).collect();
+        assert_eq!(loai, loai_md, "{ten}");
+        for (e, m) in ev.iter().zip(mong_doi) {
+            loai_da_gap.insert(e.loai);
+            assert_eq!(e.luc, 100);
+            assert!(e.tom_tat.chars().count() <= 120, "{ten}");
+            if e.loai == "cipher_key" {
+                assert!(!e.du_lieu.to_string().contains(khoa), "{ten}: du_lieu mang khoá");
+            } else {
+                assert_eq!(e.du_lieu, m["du_lieu"], "{ten} / {}", e.loai);
+            }
+        }
+    }
+    // cùng các test vòng đời bên dưới: đủ 17 sự kiện
+    for l in ["message", "undo", "upload_attachment", "group_event", "friend_event", "sync_event", "reaction", "old_reactions",
+              "old_messages", "typing", "seen_messages", "delivered_messages", "cipher_key"] {
+        assert!(loai_da_gap.contains(l), "fixture chưa có sự kiện {l}");
+    }
+}
+
+#[test]
+fn khung_1_1_1_lay_khoa_roi_dang_nghe() {
+    let mut bn = bo_nghe_san(None);
+    assert_eq!(bn.trang_thai(), TrangThaiNghe::ChuaNoi);
+    let ev = bn.xu_ly_cdp(&nhan("R1", &khung_khoa(&khoa_gia(5))), 10);
+    assert_eq!(ev.iter().map(|e| e.loai).collect::<Vec<_>>(), vec!["cipher_key"]);
+    assert_eq!(bn.trang_thai(), TrangThaiNghe::DangNghe);
+    let ev = bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&khoa_gia(5), 501, 0, &tin_501("1000000000016", "chào"))), 11);
+    assert_eq!(ev.len(), 1);
+    assert_eq!(ev[0].loai, "message");
+    assert_eq!(ev[0].tom_tat, "chào");
+    assert_eq!(ev[0].thread_id.as_deref(), Some("8123456789012345678"));
+    assert_eq!(ev[0].thread_type, Some("user"));
+    assert_eq!(ev[0].tu_uid.as_deref(), Some("8123456789012345678"));
+}
+
+#[test]
+fn cipher_key_khong_mang_khoa() {
+    let khoa = khoa_gia(5);
+    let mut bn = bo_nghe_san(None);
+    let ev = bn.xu_ly_cdp(&nhan("R1", &khung_khoa(&khoa)), 10);
+    assert_eq!(ev[0].loai, "cipher_key");
+    let s = ev[0].thanh_json().to_string();
+    assert!(!s.contains(&khoa), "{s}");
+    assert_eq!(ev[0].du_lieu, json!({"requestId": "R1"}));
+}
+
+#[test]
+fn khoa_theo_tung_socket() {
+    let (k1, k2) = (khoa_gia(5), khoa_gia(11));
+    let mut bn = bo_nghe_san(Some(&k1));
+    bn.xu_ly_cdp(&tao_ws("R2", "wss://ws2-msg.chat.zalo.me/?t=2"), 20);
+    bn.xu_ly_cdp(&bat_tay("R2", 101), 21);
+    bn.xu_ly_cdp(&nhan("R2", &khung_khoa(&k2)), 22);
+    // khung mã hoá bằng k2 chỉ giải được trên R2
+    let khung2 = khung_ma_hoa(&k2, 501, 0, &tin_501("1000000000020", "qua R2"));
+    assert_eq!(bn.xu_ly_cdp(&nhan("R2", &khung2), 23)[0].loai, "message");
+    assert_eq!(bn.xu_ly_cdp(&nhan("R1", &khung2), 24)[0].loai, "error");
+    // đóng R1: chỉ mất khoá của R1
+    let ev = bn.xu_ly_cdp(&dong("R1"), 25);
+    assert_eq!(ev.iter().map(|e| e.loai).collect::<Vec<_>>(), vec!["disconnected"]);
+    assert_eq!(bn.xu_ly_cdp(&nhan("R2", &khung2), 26)[0].loai, "message");
+    assert_eq!(bn.trang_thai(), TrangThaiNghe::DangNghe);
+    bn.xu_ly_cdp(&dong("R2"), 27);
+    assert_eq!(bn.trang_thai(), TrangThaiNghe::ChuaNoi);
+}
+
+#[test]
+fn bon_su_kien_vong_doi() {
+    let mut bn = BoNghe::moi(UID, &[WS.to_string()]);
+    bn.xu_ly_cdp(&tao_ws("R1", &format!("{WS}/?t=1")), 1);
+    let ev = bn.xu_ly_cdp(&bat_tay("R1", 101), 2);
+    assert_eq!(ev.len(), 1);
+    assert_eq!((ev[0].loai, ev[0].luc, &ev[0].du_lieu), ("connected", 2, &json!({"requestId": "R1"})));
+    let ev = bn.xu_ly_cdp(&cdp("Network.webSocketFrameError", json!({"requestId": "R1", "timestamp": 3.0, "errorMessage": "Invalid frame header"})), 3);
+    assert_eq!((ev[0].loai, &ev[0].du_lieu), ("error", &json!({"requestId": "R1", "loi": "Invalid frame header"})));
+    assert!(ev[0].tom_tat.contains("Invalid frame header"));
+    let ev = bn.xu_ly_cdp(&dong("R1"), 4);
+    assert_eq!((ev[0].loai, &ev[0].du_lieu), ("disconnected", &json!({"requestId": "R1"})));
+    let ev = bn.tab_roi_di(5);
+    assert_eq!(ev.iter().map(|e| (e.loai, e.luc)).collect::<Vec<_>>(), vec![("closed", 5)]);
+    // bắt tay không phải 101 không phát connected
+    bn.xu_ly_cdp(&tao_ws("R3", &format!("{WS}/?t=3")), 6);
+    assert!(bn.xu_ly_cdp(&bat_tay("R3", 403), 7).is_empty());
+}
+
+#[test]
+fn bo_khung_van_ban() {
+    let mut bn = bo_nghe_san(Some(&khoa_gia(5)));
+    let ev = bn.xu_ly_cdp(&cdp("Network.webSocketFrameReceived",
+        json!({"requestId": "R1", "timestamp": 1.0, "response": {"opcode": 1, "mask": false, "payloadData": "{\"cmd\":501}"}})), 1);
+    assert!(ev.is_empty());
+    // khung chỉ có 4 byte đầu: bỏ qua như zca-js
+    assert!(bn.xu_ly_cdp(&nhan("R1", &STANDARD.encode([1u8, 0xF5, 0x01, 0])), 2).is_empty());
+}
+
+#[test]
+fn thieu_khoa_thi_thieu_khoa_khong_phat_message() {
+    let k = khoa_gia(5);
+    let mut bn = bo_nghe_san(None);
+    let khung = khung_ma_hoa(&k, 501, 0, &tin_501("1000000000031", "chưa có khoá"));
+    assert!(bn.xu_ly_cdp(&nhan("R1", &khung), 1).is_empty());
+    assert_eq!(bn.trang_thai(), TrangThaiNghe::ThieuKhoa);
+    bn.xu_ly_cdp(&nhan("R1", &khung_khoa(&k)), 2);
+    assert_eq!(bn.trang_thai(), TrangThaiNghe::DangNghe);
+    assert_eq!(bn.xu_ly_cdp(&nhan("R1", &khung), 3)[0].loai, "message");
+}
+
+#[test]
+fn socket_co_san_truoc_khi_noi_thi_thieu_khoa() {
+    // AutoZalo nối vào khi WebSocket đã mở: không thấy webSocketCreated, nhận diện qua khung Zalo
+    let k = khoa_gia(5);
+    let mut bn = BoNghe::moi(UID, &[WS.to_string()]);
+    assert!(bn.xu_ly_cdp(&nhan("R9", &khung_ma_hoa(&k, 501, 0, &tin_501("1000000000041", "x"))), 1).is_empty());
+    assert_eq!(bn.trang_thai(), TrangThaiNghe::ThieuKhoa);
+    // socket lạ gửi khung không ra khung Zalo: không nhận
+    let mut bn = BoNghe::moi(UID, &[WS.to_string()]);
+    assert!(bn.xu_ly_cdp(&nhan("R8", &STANDARD.encode(b"\x00\x01\x02\x03hello")), 1).is_empty());
+    assert_eq!(bn.trang_thai(), TrangThaiNghe::ChuaNoi);
+}
+
+#[test]
+fn ma_3000_la_bi_da() {
+    let mut bn = bo_nghe_san(Some(&khoa_gia(5)));
+    assert_eq!(bn.trang_thai(), TrangThaiNghe::DangNghe);
+    let khung = STANDARD.encode(dung_khung(1, 3000, 0, r#"{"error_code":0,"error_message":"","data":{}}"#));
+    assert!(bn.xu_ly_cdp(&nhan("R1", &khung), 1).is_empty());
+    assert_eq!(bn.trang_thai(), TrangThaiNghe::BiDa);
+    // nhận khoá mới (Zalo Web mở lại trong tab) → nghe lại
+    bn.xu_ly_cdp(&nhan("R1", &khung_khoa(&khoa_gia(7))), 2);
+    assert_eq!(bn.trang_thai(), TrangThaiNghe::DangNghe);
+}
+
+#[test]
+fn quyet_dinh_tai_lai_mot_lan() {
+    assert_eq!(quyet_dinh_tai_lai(true, false, false), HanhDongTaiLai::TuTaiLai);
+    assert_eq!(quyet_dinh_tai_lai(true, false, true), HanhDongTaiLai::ChoNguoiDung);
+    assert_eq!(quyet_dinh_tai_lai(true, true, false), HanhDongTaiLai::ChoNguoiDung);
+    assert_eq!(quyet_dinh_tai_lai(true, true, true), HanhDongTaiLai::ChoNguoiDung);
+    for (hien, da) in [(false, false), (false, true), (true, false), (true, true)] {
+        assert_eq!(quyet_dinh_tai_lai(false, hien, da), HanhDongTaiLai::KhongCan);
+    }
+}
+
+#[test]
+fn bo_qua_websocket_khac_host() {
+    let k = khoa_gia(5);
+    let mut bn = BoNghe::moi(UID, &[WS.to_string()]);
+    bn.xu_ly_cdp(&tao_ws("R5", "wss://ws1-msg.chat.zalo.me.evil.example/?t=1"), 1);
+    assert!(bn.xu_ly_cdp(&bat_tay("R5", 101), 2).is_empty());
+    assert!(bn.xu_ly_cdp(&nhan("R5", &khung_khoa(&k)), 3).is_empty());
+    assert!(bn.xu_ly_cdp(&nhan("R5", &khung_ma_hoa(&k, 501, 0, &tin_501("1", "x"))), 4).is_empty());
+    assert!(bn.xu_ly_cdp(&dong("R5"), 5).is_empty());
+    assert_eq!(bn.trang_thai(), TrangThaiNghe::ChuaNoi);
+}
+
+fn su_kien(i: usize) -> SuKienZalo {
+    SuKienZalo { loai: "message", luc: i as i64, thread_id: None, thread_type: None, tu_uid: None, tom_tat: format!("tin {i}"),
+                 du_lieu: json!({"i": i}) }
+}
+
+#[test]
+fn bo_dem_giu_2000() {
+    let mut bd = BoDem::moi(2000);
+    for i in 1..=5000 {
+        bd.them(su_kien(i));
+    }
+    let (ds, next) = bd.tu(0);
+    assert_eq!(next, 5000);
+    assert_eq!(ds.len(), 2000);
+    assert_eq!(ds[0].0, 3001);
+    assert_eq!(ds[0].1["du_lieu"], json!({"i": 3001}));
+    assert_eq!(ds[1999].0, 5000);
+    assert_eq!(ds[1999].1["loai"], "message");
+    assert_eq!(ds[1999].1["tom_tat"], "tin 5000");
+    let (ds, next) = bd.tu(4990);
+    assert_eq!((ds.len(), next), (10, 5000));
+    let (ds, next) = bd.tu(5000);
+    assert!(ds.is_empty());
+    assert_eq!(next, 5000);
+    let (ds, next) = BoDem::moi(5).tu(0);
+    assert!(ds.is_empty());
+    assert_eq!(next, 0);
+}
+
+#[test]
+fn tieng_viet_emoji_id_19_chu_so() {
+    let t = doc_khung().into_iter().find(|t| t["ten"] == "1_501_0_tieng_viet").unwrap();
+    let mut bn = bo_nghe_san(Some(t["khoa"].as_str().unwrap()));
+    let ev = bn.xu_ly_cdp(&nhan("R1", t["khung_b64"].as_str().unwrap()), 1);
+    let e = &ev[0];
+    assert_eq!(e.tom_tat, "Xin chào 👋 tiếng Việt");
+    assert_eq!(e.du_lieu["data"]["content"], "Xin chào 👋 tiếng Việt");
+    assert_eq!(e.du_lieu["data"]["msgId"], "7161991069879535952");
+    assert_eq!(e.du_lieu["data"]["quote"]["globalMsgId"], "7161991069879535900");
+    assert_eq!(e.du_lieu["data"]["quote"]["ownerId"], "8123456789012345678");
+    assert_eq!(e.du_lieu["data"]["so16"], 1234567890123456u64);
+    assert_eq!(e.du_lieu["data"]["idTo"], UID);
+    assert_eq!(e.thread_id.as_deref(), Some("8123456789012345678"));
+    let j = e.thanh_json();
+    assert_eq!(j["loai"], "message");
+    assert_eq!(j["thread_type"], "user");
+}
+
+#[test]
+fn tom_tat_toi_da_120_ky_tu() {
+    let k = khoa_gia(5);
+    let mut bn = bo_nghe_san(Some(&k));
+    let dai = "Việt👋".repeat(60);
+    let ev = bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 501, 0, &tin_501("1000000000051", &dai))), 1);
+    assert_eq!(ev[0].tom_tat.chars().count(), 120);
+    assert!(dai.starts_with(&ev[0].tom_tat));
+    assert_eq!(ev[0].du_lieu["data"]["content"], dai.as_str());
+}

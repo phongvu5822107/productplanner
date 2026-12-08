@@ -1,0 +1,17 @@
+{
+ "ten": "1_601_0_file_done",
+ "cmd": 601,
+ "sub_cmd": 0,
+ "khung_b64": "AVkCAHsiZW5jcnlwdCI6MiwiZGF0YSI6IktDa3FLeXd0TGk4d01USXpORFUyTiUyQmJsNU9QaTRlRGYzdDNjMjlyWjJOZXBZaGhsS1BWT0FsUkNYTDZCRlFueGNWSklnJTJGWnlvaHFaQlNxSyUyRjUxcmE5JTJGREtETm5Vc1NRbmVHTnFqRDE5dEhFJTJCMmpMRU9qZWR5M3VPV2J3VVcxOGY3SFhIdUQlMkZSczNwYzZnUGt5WjdxeHhJWmJKcXclMkZxVXlONSUyQlk4NmNzQzgwMlUlMkY1RVdQQlhaUEhlcGtONUo1V2d3dmxZa216bklnQUFVV2FNRFolMkY1bnNZMk0lMkZOME5QcGlya2JNR0R0WVZDS2xzUSUzRCIsImVycm9yX21lc3NhZ2UiOiIiLCJlcnJvcl9jb2RlIjowfQ==",
+ "khoa": "BxQhLjtIVWJvfImWo7C9ytfk8f4LGCUyP0xZZnOAjZo=",
+ "uid": "8000000000000000001",
+ "mong_doi": [
+  {
+   "loai": "upload_attachment",
+   "du_lieu": {
+    "fileUrl": "https://f.zalo.test/tep.pdf",
+    "fileId": 4412345
+   }
+  }
+ ]
+}

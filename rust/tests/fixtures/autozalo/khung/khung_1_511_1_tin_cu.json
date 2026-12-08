@@ -1,0 +1,51 @@
+{
+ "ten": "1_511_1_tin_cu",
+ "cmd": 511,
+ "sub_cmd": 1,
+ "khung_b64": "Af8BAXsiZW5jcnlwdCI6MiwiZGF0YSI6IktDa3FLeXd0TGk4d01USXpORFUyTiUyQmJsNU9QaTRlRGYzdDNjMjlyWjJOZXBZaWg1VkxFUEUxU0IzUDd0TTFBOVZIVjVuTk5pWVIlMkJCN3o5ckZKUTQxaTNXenNLTTRNMW1ob1lpZGFuV2pwZHZvOW04SVhwU2lkWmd4bkVJJTJCdCUyRkFVTEElMkY2QWc0QW5CNEtrUWpJbDhKNG9KaEM5NXJub2xEZVRFYnlmOFJCc0taZTRrbFlab2Y0UVpoTWs1d0ljZE45TWNWSDc3VjR6WWVQT1VkTjRGRVpydGxLYktMZEp0VyUyQnFFVkpqbHR1Q1ZDR0ZhWm9Qa0dveTB5RUFaT0xScEo0QzFOMDByQWJQOVVjQWN0WWQ3c3pVTHQlMkZqSFZTeDZBcTJkV1VDem4yVXFGdyUyRldjdEdaWTZjU0RVa2NPQWZtRkQlMkJlMDYwaHRBNzdGTGxBVjl6ZGczNEpJNU1QM2NyS1JkZlhTa3NibTltaVlUUCUyQnhiOHVERE5nV3o2c29qNU9jQTBxZnk3VnR5bHlNU2d1OW5UMXI1WEJqUSUyQjgxbkRpVlEzSUtFUEU0S3o4R25QdWtxbnhRcWl0Z0J1M0tzZkxZUGJyeSUyQkhBWU8wOTBZNXdWIiwiZXJyb3JfbWVzc2FnZSI6IiIsImVycm9yX2NvZGUiOjB9",
+ "khoa": "BxQhLjtIVWJvfImWo7C9ytfk8f4LGCUyP0xZZnOAjZo=",
+ "uid": "8000000000000000001",
+ "mong_doi": [
+  {
+   "loai": "old_messages",
+   "du_lieu": {
+    "messages": [
+     {
+      "type": 1,
+      "data": {
+       "actionId": "1000000000600",
+       "msgId": "1000000000601",
+       "cliMsgId": "1000000000608",
+       "msgType": "webchat",
+       "uidFrom": "8000000000000000001",
+       "idTo": "5123456789012345678",
+       "dName": "Bạn A",
+       "ts": "1733300000123",
+       "status": 1,
+       "content": "Tin cũ trong nhóm",
+       "notify": "1",
+       "ttl": 0,
+       "userId": "0",
+       "uin": "0",
+       "topOut": "0",
+       "topOutTimeOut": "0",
+       "topOutImprTimeOut": "0",
+       "paramsExt": {
+        "countUnread": 1,
+        "containType": 0,
+        "platformType": 1
+       },
+       "cmd": 501,
+       "st": 3,
+       "at": 5,
+       "realMsgId": "0"
+      },
+      "threadId": "5123456789012345678",
+      "isSelf": true
+     }
+    ],
+    "type": 1
+   }
+  }
+ ]
+}

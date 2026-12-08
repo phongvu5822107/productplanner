@@ -1,0 +1,84 @@
+{
+ "ten": "1_601_0_ban_be",
+ "cmd": 601,
+ "sub_cmd": 0,
+ "khung_b64": "AVkCAHsiZW5jcnlwdCI6MiwiZGF0YSI6IktDa3FLeXd0TGk4d01USXpORFUyTiUyQmJsNU9QaTRlRGYzdDNjMjlyWjJOZXBZdWk3cnJFUEUxUzZ5ZSUyQjhKZ0hvVSUyQmZLWGNJTDluWXBRJTJCZWNmeEhJOGl2S0xhOHVyT3dQd2lTR0NCbVclMkZDSUhOc09VMEtJSmU3YWlvdGZrN3N2Z0dENkE5cUNuRUZ0cm9tVW80dU1zMSUyQkhZaEJIQU15RlhLUjZzWENtNVJmbjNNakxXTE1ueXFUcFY1RDhPWHdyd2lJaXRXT0NyZU9sQjBwbEtvd1paaVhadFJaQVRvTjNld0llRyUyRmdzVk1kUXgwV3FrTlg0VGs1Tlg1ZDllRjY2cFp4dnJodjVISFlCNHlFY1hXM2x3VWxENERIQVclMkI2SGFZSFlDbHhVZjBZVzRvMnNCZEJnT3FRNWlGOVQ0QmpFeDdGUTU5Um5LcFJOSDhvdUJob05sWUlGY0kxaHVCVjZmUDlTbXVRb3o4eFZRTHUyalFmeU5CTU9SR21WZjZTQzEwbjFvS2hrdDBrQiUyRjg0MXlQTkVjVTRFQ2Q3MUlMdmtIVDZSR2VOJTJCUjVBRnhGRnFqbld5Q29yY0w4UW05T1NIM1lCWml1Q0N2QUlCMzI0R01ZczVwQnc2cXhnTGgyeURlcWZUUlFsMEF2JTJCbWJUZVhNMzhEWXJxUCUyQiIsImVycm9yX21lc3NhZ2UiOiIiLCJlcnJvcl9jb2RlIjowfQ==",
+ "khoa": "BxQhLjtIVWJvfImWo7C9ytfk8f4LGCUyP0xZZnOAjZo=",
+ "uid": "8000000000000000001",
+ "mong_doi": [
+  {
+   "loai": "friend_event",
+   "du_lieu": {
+    "type": 2,
+    "data": {
+     "toUid": "8000000000000000001",
+     "fromUid": "8123456789012345678",
+     "src": 30,
+     "message": {
+      "msg": "Kết bạn nhé 👋",
+      "reqmsg": "Kết bạn nhé 👋",
+      "isSeenFriendReq": false
+     }
+    },
+    "threadId": "8000000000000000001",
+    "isSelf": false
+   }
+  },
+  {
+   "loai": "friend_event",
+   "du_lieu": {
+    "type": 0,
+    "data": "8123456789012345678",
+    "threadId": "8123456789012345678",
+    "isSelf": false
+   }
+  },
+  {
+   "loai": "friend_event",
+   "du_lieu": {
+    "type": 6,
+    "data": "8123456789012345678",
+    "threadId": "8123456789012345678",
+    "isSelf": true
+   }
+  },
+  {
+   "loai": "friend_event",
+   "du_lieu": {
+    "type": 5,
+    "data": [
+     "8123456789012345678"
+    ],
+    "threadId": "8000000000000000001",
+    "isSelf": true
+   }
+  },
+  {
+   "loai": "friend_event",
+   "du_lieu": {
+    "type": 11,
+    "data": {
+     "topic": {
+      "type": 2,
+      "params": {
+       "title": "Ghim chat"
+      }
+     },
+     "actorId": "8000000000000000001",
+     "conversationId": "8123456789012345678"
+    },
+    "threadId": "8123456789012345678",
+    "isSelf": true
+   }
+  },
+  {
+   "loai": "friend_event",
+   "du_lieu": {
+    "type": 12,
+    "data": "{\"x\":1}",
+    "threadId": "",
+    "isSelf": false
+   }
+  }
+ ]
+}
