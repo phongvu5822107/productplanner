@@ -1,0 +1,10 @@
+{
+  "name": "autozalo-oracle",
+  "private": true,
+  "type": "module",
+  "description": "Sinh vector đối chiếu AutoZalo từ zca-js @7d514b9 (ZCA_DIST trỏ tới dist dựng bằng dung_zca.sh)",
+  "dependencies": {
+    "json-bigint": "1.0.0",
+    "pako": "2.1.0"
+  }
+}

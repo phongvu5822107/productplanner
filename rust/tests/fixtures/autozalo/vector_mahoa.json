@@ -1,0 +1,241 @@
+{
+ "commit": "7d514b9c1b761521d5763a391858efe64b291430",
+ "ghi_chu": "sinh bởi rust/cong-cu/autozalo/oracle/sinh_vector.mjs",
+ "sign_key": [
+  {
+   "loai": "getserverinfo",
+   "tham_so": {
+    "imei": "abc-123",
+    "type": 30,
+    "client_version": 695,
+    "computer_name": "Web",
+    "sp_mtn": -1,
+    "bkt": -1
+   },
+   "mong_doi": "9000e0e35477234ff289c1f3e436f061"
+  },
+  {
+   "loai": "getlogininfo",
+   "tham_so": {
+    "zcid": "AB12",
+    "zcid_ext": "a1b2",
+    "enc_ver": "v2",
+    "params": "x+/=",
+    "type": 30,
+    "client_version": 699
+   },
+   "mong_doi": "ad0f61821824b9d79956105067deef11"
+  },
+  {
+   "loai": "thu_chuoi",
+   "tham_so": {
+    "ten": "Xin chào 👋",
+    "ma": "Ω-漢",
+    "rong": ""
+   },
+   "mong_doi": "29e22349eef9045729f8c59f7edcd76d"
+  },
+  {
+   "loai": "thu_bool",
+   "tham_so": {
+    "b": true,
+    "a": false,
+    "c": 0
+   },
+   "mong_doi": "517d87578c7b7599f6bd20ab3fa65b0a"
+  },
+  {
+   "loai": "thu_undefined",
+   "tham_so": {
+    "a": 1,
+    "b": {
+     "$undefined": true
+    },
+    "c": "z"
+   },
+   "mong_doi": "6a0cddb7e259ba7a74997b52875dfc22"
+  },
+  {
+   "loai": "thu_null_mang",
+   "tham_so": {
+    "n": null,
+    "m": [
+     1,
+     "a",
+     null,
+     [
+      2,
+      3
+     ]
+    ],
+    "f": 1.5,
+    "am": -0.25,
+    "lon": 1e+21,
+    "nho": 1e-7,
+    "tp": 0.30000000000000004,
+    "bien": 9007199254740994
+   },
+   "mong_doi": "b706430736a10fb8edce7de089694f01"
+  }
+ ],
+ "aes": [
+  {
+   "khoa": "AAECAwQFBgcICQoLDA0ODw==",
+   "ban_ro": "{\"keyword\":\"hello\",\"gif\":1,\"guggy\":0,\"imei\":\"imei-xyz\"}",
+   "ban_ma": "ScT5+MsYV6AsYaottT0AV7bkxjQrS4pA/rIzZGJc5cx+X8sP0GBn8gDvRlVRLWtY4zdSszLvr9BnLiUCwWx+hA==",
+   "giai_tu": "ScT5+MsYV6AsYaottT0AV7bkxjQrS4pA/rIzZGJc5cx+X8sP0GBn8gDvRlVRLWtY4zdSszLvr9BnLiUCwWx+hA==",
+   "mong_doi_giai": "{\"keyword\":\"hello\",\"gif\":1,\"guggy\":0,\"imei\":\"imei-xyz\"}"
+  },
+  {
+   "khoa": "yMXCv7y5trOwraqnpKGem5iVko+MiYaD",
+   "ban_ro": "Xin chào 👋 tiếng Việt",
+   "ban_ma": "iz+KQmmcyAPpFq7LLomgGhaWOAn7zmzPMZp8k+G9jAM=",
+   "giai_tu": "iz+KQmmcyAPpFq7LLomgGhaWOAn7zmzPMZp8k+G9jAM=",
+   "mong_doi_giai": "Xin chào 👋 tiếng Việt"
+  },
+  {
+   "khoa": "//79/Pv6+fj39vX08/Lx8O/u7ezr6uno5+bl5OPi4eA=",
+   "ban_ro": "{\"phonebook_version\":12,\"friend_pversion_map\":[\"8301234567890123456_0\"],\"language\":\"vi\"}",
+   "ban_ma": "s6pUQeOi7M8jJWHnlIx+RVlgr27eMFbYisSNWIrGDNy8Lcq0fb0aXRlho1JJgAxGUqfo+MoR+gTV7uPTQL2Hl5TnFLGbHvQMMkXtrq4JbgBhv5g2qTZ0Itsy8UpNw8HD",
+   "giai_tu": "s6pUQeOi7M8jJWHnlIx+RVlgr27eMFbYisSNWIrGDNy8Lcq0fb0aXRlho1JJgAxGUqfo+MoR+gTV7uPTQL2Hl5TnFLGbHvQMMkXtrq4JbgBhv5g2qTZ0Itsy8UpNw8HD",
+   "mong_doi_giai": "{\"phonebook_version\":12,\"friend_pversion_map\":[\"8301234567890123456_0\"],\"language\":\"vi\"}"
+  },
+  {
+   "khoa": "AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o=",
+   "ban_ro": "a+b/c=d?e&f",
+   "ban_ma": "4rQm4AfQMaSMbVH+HD/jXg==",
+   "giai_tu": "4rQm4AfQMaSMbVH%2BHD%2FjXg%3D%3D",
+   "mong_doi_giai": "a+b/c=d?e&f"
+  }
+ ],
+ "params_encryptor": [
+  {
+   "loai": 30,
+   "imei": "imei-xyz",
+   "first_launch": 1733300000000,
+   "zcid_ext": "a1b2c3d4e5f6",
+   "mong_doi": {
+    "zcid": "37C4A3896700F5722D5536588A29A5570A4062D7CC0FC5BA98C21B0EB55BA3D7",
+    "zcid_ext": "a1b2c3d4e5f6",
+    "enc_ver": "v2",
+    "khoa": "054B989E3CA860F7253573B5EB28A5FC",
+    "ban_ro": "{\"computer_name\":\"Web\",\"imei\":\"imei-xyz\",\"language\":\"vi\",\"ts\":1733300000000}",
+    "ban_ma": "UE5zGQF/EHpG4DLu2KSMdlQ1j+Z8AcRmilq9hrEohkcOEJ3erJrgRYtrjwXDBDuhLdS25uHBrjoy2JgW49O0FANZvajcCIreKDVWK8JKKJI="
+   }
+  },
+  {
+   "loai": 24,
+   "imei": "f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef",
+   "first_launch": 1733311111111,
+   "zcid_ext": "123456",
+   "mong_doi": {
+    "zcid": "C4A85B339EBD2CB1534692A952C356D6F7DA46DB9678C93DA6E6F972398FA657E853E22367F8A86AB728B0B6CD1403CA6D000F35445C5FDFC1C99D711BE8136FFF3BD0361B2E512B297A08EBD848A1E2C6C624DD6258B6182C09DBDDA44267F1",
+    "zcid_ext": "123456",
+    "enc_ver": "v2",
+    "khoa": "E0D34B5ACA539B2B549A1724DB9C8682",
+    "ban_ro": "{\"computer_name\":\"Web\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"language\":\"vi\",\"ts\":1733311111111}",
+    "ban_ma": "ihRjKOKbZfj+J9ftYNFczjLXhUGdwVzeHmN4v4t0wsVUYdSCMVV8/dl7NOn/byU++WOxssHgf16QdaFrtyipZMNqe09AlDTpLRH4o9pHK66CE2MeYFrPQCb5/X04xOcLp5jpfBe05nni95olwqI5ezWefxJug6xM494yNKbPuZC8tHFjSHodHiqmmGba/s1G"
+   }
+  }
+ ],
+ "decrypt_resp": [
+  {
+   "khoa": "054B989E3CA860F7253573B5EB28A5FC",
+   "ban_ma": "Kx2VVr2IsTaJBsdm1g5cu4pbWJB04Bl%2BTinx3cXgKXO6fsF0ROuX0hF29ck9vidly7gxQgQGnqJ5SwQIY1IIkSLkhi8l27RHv7W4CAjJA%2BC2HFc5zDp0ThHboG%2F8uVKuhklw%2B43kdobxyqlkrK1oLD67O%2F6%2BNuKt5tu3XcAQ2ZQ%3D",
+   "mong_doi": {
+    "error_code": 0,
+    "error_message": "",
+    "data": {
+     "zpw_enk": "AAAA",
+     "uid": "123",
+     "n": 1234567890123456,
+     "ten": "Việt 👋"
+    }
+   }
+  },
+  {
+   "khoa": "054B989E3CA860F7253573B5EB28A5FC",
+   "ban_ma": "rRz%2FR%2BH%2BrbkU24o0q4HHJxr8OiciTh6%2BCVFKv2GaeL8%3D",
+   "mong_doi": "khong phai json ✓"
+  }
+ ],
+ "su_kien": [
+  {
+   "goi": {
+    "data": "{\"data\":{\"content\":\"Xin chào 👋 tiếng Việt\",\"n\":1234567890123456},\"error_code\":0}",
+    "encrypt": 0
+   },
+   "khoa": null,
+   "mong_doi": {
+    "data": {
+     "content": "Xin chào 👋 tiếng Việt",
+     "n": 1234567890123456
+    },
+    "error_code": 0
+   }
+  },
+  {
+   "goi": {
+    "data": "H4sIAAAAAAAAA6tWSkksSVSyqlbKLU4vVrKKBjM8U5SslMwNzQwtLQ0NzCwtzC1NjU0tTY2UdJSSczJ9IQqwyAOl8/NKUvNKgNojMvMUkjMOL8hX+DB/YrdCSebDXfvz0hXCMh/ubi8BGpSnZGVoZGxiamZuYWkAYekolQCdoGRobmxsbAAFSrWxtTpKqUVF+UXxyfkpqUpWBrUAq0Tl87UAAAA=",
+    "encrypt": 1
+   },
+   "khoa": null,
+   "mong_doi": {
+    "data": {
+     "msgs": [
+      {
+       "msgId": "7161991069879535952",
+       "cliMsgId": "7161991069879535952",
+       "content": "Xin chào 👋 tiếng Việt",
+       "n": 1234567890123456,
+       "ts": "1733300000000"
+      }
+     ]
+    },
+    "error_code": 0
+   }
+  },
+  {
+   "goi": {
+    "data": "ZGVmZ2hpamtsbW5vcHFyc8jHxsXEw8LBwL%2B%2Bvby7urlbYs%2Fm3c6bpSMg0LF1%2BYjTPxIDsu5Oax%2FbgicoeBSPvYDVhJUJ%2FzK9AW%2FuEBCYujExAYpfsjbhwVgw3n2qyLPmWzJC2ZmzTynpkUYW8Gbp8vgHO5qp3wMNjsTk%2FoD%2BRFOLTNhQOx53qsz060rL%2FgjOmzabYhd57ni8Y%2FU9%2BsR4r6kqMWbHqHLZ5LNF5vRcMjYAdYOeMud0YeiukAK%2BKPljjbeWO1kBta4%3D",
+    "encrypt": 2
+   },
+   "khoa": "BRAbJjE8R1JdaHN+iZSfqrXAy9bh7PcCDRgjLjlET1o=",
+   "mong_doi": {
+    "data": {
+     "msgs": [
+      {
+       "msgId": "7161991069879535952",
+       "cliMsgId": "7161991069879535952",
+       "content": "Xin chào 👋 tiếng Việt",
+       "n": 1234567890123456,
+       "ts": "1733300000000"
+      }
+     ]
+    },
+    "error_code": 0
+   }
+  },
+  {
+   "goi": {
+    "data": "ZGVmZ2hpamtsbW5vcHFyc8jHxsXEw8LBwL%2B%2Bvby7urlY3ADR4%2BaV1gywF5TYp%2BTGMtur2a4Vce9VLMkShC6TqbTpeI8dCyjJuRH2ZKg%2B7ImBEdRL3k82QD%2B3F7nRrHGV4tlR3VOf6iPSjbt4PWS6siwqHAgP7IzcZvN%2BpfEwSRRJ9iPXr%2BSORYDi6M0fIA%2Bp2onaFqxjOj74L%2FdzrPVP1iiusmu1OAetL8WAGjtZuQglUQy8EstxazCbaLwNB7uG4WQ8Pz7J6oHKA0wmY7xrvLDXH1gOHHvaja9Hhe1%2F7Kei4U%2BJyg%3D%3D",
+    "encrypt": 3
+   },
+   "khoa": "BRAbJjE8R1JdaHN+iZSfqrXAy9bh7PcCDRgjLjlET1o=",
+   "mong_doi": {
+    "data": {
+     "msgs": [
+      {
+       "msgId": "7161991069879535952",
+       "cliMsgId": "7161991069879535952",
+       "content": "Xin chào 👋 tiếng Việt",
+       "n": 1234567890123456,
+       "ts": "1733300000000"
+      }
+     ]
+    },
+    "error_code": 0
+   }
+  }
+ ]
+}
