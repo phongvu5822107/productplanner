@@ -7,7 +7,7 @@ use common::yeu_cau::{self, ngu_canh, tab};
 use common::{ChromeGia, HeThongGia};
 use productplanner::autozalo::danh_muc::danh_muc;
 use productplanner::autozalo::ham::chung::LoiZalo;
-use productplanner::autozalo::ham::{da_port, goi_ham, LoiGoi, MoiTruong};
+use productplanner::autozalo::ham::{cac_ham_da_port, da_port, goi_ham, LoiGoi, MoiTruong};
 use productplanner::autozalo::phien::NguCanh;
 use serde_json::{json, Value};
 
@@ -104,20 +104,21 @@ fn ham_chua_port_tra_chua_port() {
     let t = tab();
     let mt = MoiTruong { kenh: &c, tab: &t, nc: &nc, he: &he };
     let mut chua_port = 0;
+    let da = cac_ham_da_port(); // P1: 20 hàm; P3 port dần phần còn lại
     for h in danh_muc()["ham"].as_array().unwrap() {
         let ten = h["ten"].as_str().unwrap();
-        if NHOM_A.contains(&ten) {
+        if NHOM_A.contains(&ten) || NHOM_B.contains(&ten) {
             assert!(da_port(ten), "{ten} phải đã port");
             continue;
         }
-        if NHOM_B.contains(&ten) || h["khoa"] == "chrome" {
+        if da.contains(&ten) || h["khoa"] == "chrome" {
             continue;
         }
         assert!(!da_port(ten), "{ten}");
         assert_eq!(goi_ham(&mt, ten, &json!({})), Err(LoiGoi::ChuaPort), "{ten}");
         chua_port += 1;
     }
-    assert_eq!(chua_port, 174 - 20 - 3);
+    assert_eq!(chua_port, 174 - da.len() - 3);
     assert!(c.da_goi().is_empty(), "{:?}", c.da_goi());
     assert!(matches!(goi_ham(&mt, "khongCoHam", &json!({})), Err(LoiGoi::ThamSo(_))));
 }

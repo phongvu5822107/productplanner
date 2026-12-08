@@ -1,0 +1,33 @@
+{
+ "ham": "getFriendRequestStatus",
+ "tham_so": [
+  "friendId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "friendId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/reqstatus?zpw_ver=701&zpw_type=30&params=AuTLXhlraFlnkdcpTQAMKV%2BVZHX%2FrGSeoi8Y1%2BWhxmawYrXaIwL0N7ET5Zqg4%2BZb6T5ysw3bnmPUKLF8VtsUQHTdl8gZ2dlo9cvhKQQcKtgGEwx3pBI%2BXtKZmWiugdrD4lfy0ayXl04G2DiyIZmkkw%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"fid\":\"100000000000000094\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66Oa+tcmBSm5zb2xc9LpLdx1OUnqmTxd1ALSeBe/MPun+63H8VRh3rJ7DE/+tB4zKpoE1mOA/nZi+20mWq1RwtY2L/QAITD1NXj7PRL2WgjtRmH6Z+KDA/q1vRNQmZW9q0UYvHv8n8nP8FQeZ45c/Up/uAk616kT5YMhQIexKcC4kTUyFWyiXvVh0ihXf5rmjU=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "addFriendPrivacy": 1,
+    "isSeenFriendReq": false,
+    "is_friend": 0,
+    "is_requested": 1,
+    "is_requesting": 0,
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

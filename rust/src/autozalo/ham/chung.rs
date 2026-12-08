@@ -143,13 +143,29 @@ pub fn goi_ma_hoa(
     giai_ma_ket_qua: bool,
 ) -> Result<Value, LoiZalo> {
     let co_ban = tao_url(url, &[], true, nc);
-    let ma_hoa = |p: &Value| ma_hoa_aes(&nc.zpw_enk, &json_kieu_js(p)).ok_or(LoiZalo::GiaiMa);
     let (url_goi, body) = match tham_so {
         None => (co_ban, None),
-        Some(p) if method == "GET" => (tao_url(&co_ban, &[("params", ma_hoa(p)?)], true, nc), None),
-        Some(p) => (co_ban, Some(ma_hoa_form(&[("params", ma_hoa(p)?)]))),
+        Some(p) if method == "GET" => (tao_url(&co_ban, &[("params", ma_hoa_tham_so(nc, p)?)], true, nc), None),
+        Some(p) => (co_ban, Some(ma_hoa_form(&[("params", ma_hoa_tham_so(nc, p)?)]))),
     };
-    let ph = goi_http(k, tab, &YeuCauHttp { url: url_goi, method, body }, HET_GIO_GOI).map_err(LoiZalo::Tab)?;
+    goi_va_giai(k, tab, nc, &YeuCauHttp { url: url_goi, method, body }, giai_ma_ket_qua)
+}
+
+/// `utils.encodeAES(JSON.stringify(tham_so))`: AES-CBC bằng `zpw_enk`, base64.
+pub fn ma_hoa_tham_so(nc: &NguCanh, tham_so: &Value) -> Result<String, LoiZalo> {
+    ma_hoa_aes(&nc.zpw_enk, &json_kieu_js(tham_so)).ok_or(LoiZalo::GiaiMa)
+}
+
+/// Gửi một yêu cầu đã dựng sẵn (URL, method, body) rồi xử lý phản hồi như `utils.resolve` của zca-js: HTTP 2xx,
+/// `error_code` lớp ngoài, giải mã `data` (nếu `giai_ma_ket_qua`) rồi `error_code` lớp trong; trả `data`.
+pub fn goi_va_giai(
+    k: &dyn KenhChrome,
+    tab: &TabZalo,
+    nc: &NguCanh,
+    yc: &YeuCauHttp,
+    giai_ma_ket_qua: bool,
+) -> Result<Value, LoiZalo> {
+    let ph = goi_http(k, tab, yc, HET_GIO_GOI).map_err(LoiZalo::Tab)?;
     if !(200..300).contains(&ph.status) {
         return Err(LoiZalo::Http(ph.status));
     }

@@ -1,0 +1,32 @@
+{
+ "ham": "getFriendBoardList",
+ "tham_so": [
+  "conversationId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "conversationId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend-board.zalo.test/api/friendboard/list?zpw_ver=701&zpw_type=30&params=zRh1LSXTqfGcvZqQfiP7SHrJfvVmUF0mw4PDXmBJzQsbLqCDxwsEMUSMf3UKJ%2BE0Cy1RflI20NZG2J24eJ13icAcUpKLrjpzBkd8GPqXrO986peE%2Fw0jWrwa%2BM7oU0tH2cgRchRiOqi80L%2BRDzfq628c%2BjUoaXb%2BVQaYRPfIJb%2B98b2a%2FXjriul3ROhhQIrn",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"conversationId\":\"100000000000000094\",\"version\":0,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64VYA4+bv69n1Ryhxwyi1gKUn2F1Onj7TvaE+I94OtDSBAQd6SX3ExbL1ZQo8xNpMuL2hP6GVoDh2AVRae2rE3LkVAWQ+yQNKaAq+6aQ52HIkbT4tEITwWLm6ZByJ9Cnpk=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "data": [
+     "{\"id\":1}"
+    ],
+    "version": 1000000000131,
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

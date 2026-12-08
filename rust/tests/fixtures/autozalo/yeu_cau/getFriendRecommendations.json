@@ -1,0 +1,66 @@
+{
+ "ham": "getFriendRecommendations",
+ "tham_so": [],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/recommendsv2/list?zpw_ver=701&zpw_type=30&params=nshA8TkQ%2BraJPlCGUK2%2FesrsAH8Ftgm0YN3BN0dJsPoMCuKIYtWv0hq85ZJwLHn1tYIHUVvB9upe060lue028XcBMgt%2BRYPa9iTXquFXjTJY5giNeh4ydMhHz49GuqyV",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66CFCyPoayEWU+O1q4iEvSit8YhkvcwcULJ+X/qQeOdyLFO4by5fzX8ae/VNFyIp27xqj58zRm/pthuZNjh3Ecf0HrOVOXQOebur1sx9VMRPxU7aQJaHqfINs0yGxsB3J9zNWUARBRTZo8ony5PNyWvkfFNde5Ai2fkygaLcDEnnvl4SjTGM1FKZNrq4dbr/X6t+YB1dB+jWVORtGF6mh8iD/7ewFiOgiJwzl8DVDR8WXCf8yOcR7+LLe0d1CjcRp1SngsYTc8iS8sk1HFpK8YqVrWcc6/6wINa9B6JjVQGExbxX0jpCaG0Hf22woc+TyPDdVhBQR1kIk4A+Bht8DhIQNFfEqdQjYjDpn+4PuldpMYC0F86BSsgwbs8BKqc/KysTjEmW14edqqm024NKUn/CmIjB1YtHiEtDS4MKa6YDUhOCwayZmVDkUwcaN++bTG3fQrM0q9PGP29fBO2dDmXTlXUKZJ3o260v9d2lTT1iKan/0YnFBBRHKCzgv5Rosih0t1ttMvkn1XZn+c9bqbzs+B3SOpzSzMYWSD7emC/pNfIJ+VyxggzihMjZuYiuUbC+VrT5KgKKPyu6lb2I+KdidrHrLj7ecDOY/nKpyfpgEQvGkHiNcySouH1NFYz0AUqbGonhuy/GtNoRVNWPweycjCAxgaO14MoZHO+CmQJMF5p2wYf2LUNb8hkQJ2zY+hoiRnIDTgd351QI8AWM/raxz/cv6cZ8PjE97SdlNe9XgDAf1boer65gJlY3juBFZCq3lB+NIIPNeGtKMgYxpk13lIRXOo+Elzx/9CyMiODVRIJEp+3r/2FRiRCY6lqRgMxYYpFP/HMJPk2e6SiEo0xiEFkUHr1DxNjvb9vWcFKFaGEiinxMTCGe3RjaoZYvnB3A9TLdDy4WolENQWNUeVlcy0W0KMscSsVwZkOZtBT2Yhe/9hil6ELeOn1HYBUAwqRc+lO6uuxB3g7GgZwsnwQNdT3e4kxdTRWLfYIPpizIQ==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "expiredDuration": 86400,
+    "collapseMsgListConfig": {},
+    "recommItems": [
+     {
+      "recommItemType": 1,
+      "dataInfo": {
+       "userId": "100000000000000094",
+       "username": "<che>",
+       "displayName": "Trần Thị Mẫu",
+       "zaloName": "Trần Thị Mẫu",
+       "avatar": "https://zalo.test/<che>",
+       "bgavatar": "",
+       "cover": "https://zalo.test/<che>",
+       "gender": 0,
+       "dob": 0,
+       "sdob": "",
+       "status": "",
+       "phoneNumber": "10000000095",
+       "isFr": 1,
+       "isBlocked": 0,
+       "lastActionTime": 1000000000096,
+       "lastUpdateTime": 1000000097,
+       "isActive": 1,
+       "key": 0,
+       "type": 0,
+       "isActivePC": 1,
+       "isActiveWeb": 1,
+       "isValid": 1,
+       "userKey": "100000000000000094",
+       "accountStatus": 0,
+       "oaInfo": null,
+       "user_mode": 0,
+       "globalId": "<che>",
+       "bizPkg": {
+        "label": null,
+        "pkgId": 0
+       },
+       "createdTs": 1000000098,
+       "oa_status": null
+      }
+     }
+    ],
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

@@ -448,8 +448,9 @@ fn goi_ham_ten_trong_danh_muc_la_chua_port() {
     let nc = nc_gia();
     let t = tab();
     let mt = MoiTruong { kenh: &c, tab: &t, nc: &nc, he: &he };
-    assert_eq!(goi_ham(&mt, "getAliasList", &json!({})), Err(LoiGoi::ChuaPort));
-    assert!(!da_port("getAliasList"));
+    // syncMessages để P5 port (P3 port mọi hàm khác nên không dùng hàm Đọc làm ví dụ được nữa)
+    assert_eq!(goi_ham(&mt, "syncMessages", &json!({})), Err(LoiGoi::ChuaPort));
+    assert!(!da_port("syncMessages"));
     assert!(matches!(goi_ham(&mt, "khongCoHamNay", &json!({})), Err(LoiGoi::ThamSo(_))));
     assert!(c.da_goi().is_empty(), "hàm chưa port không tạo lệnh CDP nào");
 }

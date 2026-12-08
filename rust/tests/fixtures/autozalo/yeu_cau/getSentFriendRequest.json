@@ -1,0 +1,39 @@
+{
+ "ham": "getSentFriendRequest",
+ "tham_so": [],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/requested/list?zpw_ver=701&zpw_type=30&params=nshA8TkQ%2BraJPlCGUK2%2FesrsAH8Ftgm0YN3BN0dJsPoMCuKIYtWv0hq85ZJwLHn1tYIHUVvB9upe060lue028XcBMgt%2BRYPa9iTXquFXjTJY5giNeh4ydMhHz49GuqyV",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd644cyfukolL+RUISGPNBX/YnK+/Q8TN2ZuEKjtRmC7d3zS8+tC0hkNCmjQ/O11Uf6m6pz3zAGGjL9KyiAfjqpPS4h2YKijrvpPbJIHto9kj7N9iaC4MocGkseFOZ6iberxTmmEUdBHX66M4kIgOKvyU3YwVRNbSnt4eX1/U0j/UIiZdM9SzfIn5cAWPY6VkL5eM2YR3Y7xL28Go5sCt30SBRMvQl4DOLGaCF76eo2gNmm7dP7GImc+Yk0t67NI/TVedyCAYnNXKTtU10LnUSp2JgqE6Lf10KJwz8cRBSC39VP5nVoQ+kuaJFA/ONNddh/ZSAiE1dKmI+DOkQZcTUbvXST3RYecezggL3bY7/W3fFQ==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "100000000000000094": {
+     "userId": "100000000000000094",
+     "zaloName": "Mẫu",
+     "displayName": "Trần Thị Mẫu",
+     "avatar": "",
+     "globalId": "<che>",
+     "bizPkg": {
+      "pkgId": 0
+     },
+     "fReqInfo": {
+      "message": "Chào bạn",
+      "src": 1,
+      "time": 1000000132
+     },
+     "so_lon_thu": "7161991069879535952"
+    }
+   }
+  }
+ ]
+}

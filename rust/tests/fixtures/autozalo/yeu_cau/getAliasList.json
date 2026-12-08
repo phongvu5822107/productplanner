@@ -1,0 +1,56 @@
+{
+ "ham": "getAliasList",
+ "tham_so": [
+  "count",
+  "page"
+ ],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://alias.zalo.test/api/alias/list?zpw_ver=701&zpw_type=30&params=gbPycb5XgDyPgOPTtEKcZLcarUL66ftaJxgBq9TBMhNRhHbePeU%2FJsMHVtL%2FleqkKrrhx4pPwJplWzVvTUM%2BsRAOzVeMcjjbVEkU%2BcvY0KJDZsPtZxKvofJVWx5qJA3%2Fej6BCV2eZ9S7WyC3uXNC1w%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"page\":1,\"count\":100,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwG7bdXTy6w0/ddyJPymFUwZNB0/SS3orEPy7tlS5Q6+6UtkRxFAj1fKWYiWXQ2UsY/Yj0SjG7ZjvVU3EHrcBlMRef3Z0aW/qBdCSmtkHLTEI/78WXT6CMTHWwSDiNOHZpK5mHO5nyBhFXv2Qnt5QfYC9+eZ3dopDxAkYTJl+cbO4A=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "items": [
+     {
+      "userId": "100000000000000094",
+      "alias": "Mẫu cơ quan"
+     }
+    ],
+    "updateTime": "1000000000130",
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "count": 20,
+    "page": 2
+   },
+   "yeu_cau": [
+    {
+     "url": "https://alias.zalo.test/api/alias/list?zpw_ver=701&zpw_type=30&params=z2GWpRZA3P6VJOUhmpuPvZOC4bPv68d5iBPlvolBensN7ujcZm8CIKWlecTETB8PwLwfhYMeB14sUN4ze1O5MKNmCihUdS5vA9ejW02biA5yOgwvLoJeBzsqsTrrvaHTKUHBqfy7GVfQiWk3BUhaCA%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"page\":2,\"count\":20,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGpJMxiq+EQTKFpdoRZjM8mgF6Ofdn8mVPfQs4y9S8ROeG0NlZ51X9ROZGpkXkJnSv\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "items": [],
+    "updateTime": "1000000000130"
+   }
+  }
+ ]
+}

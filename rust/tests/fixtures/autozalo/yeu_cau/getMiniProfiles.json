@@ -1,0 +1,66 @@
+{
+ "ham": "getMiniProfiles",
+ "tham_so": [
+  "userId",
+  "avatarSize"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "userId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/friend/getminiprofiles?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=7tG2F4nuxm1quoTWIqUrpIyz8rn58i9%2Fl%2FXGhgdsqxC9YpHa6x9O5hfQrIniliAtG2%2FpQ8o9So0%2FtN44icKvxKJFGwUUZrA%2BEMCGyHXv6ab57%2F3%2BSF%2F61WuPwfujEVDT",
+     "tham_so_giai_ma": "{\"friend_ids\":[\"100000000000000094\"],\"avatar_size\":160,\"incInvalid\":1,\"srcReq\":5}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64ZUu5Cbkj2HHmHSH8xEgCo0ikewvDvbUOve+EpwcsUSZgELiWEH9eEUa/0RZOQtAGDeDAW9Jsh8TQHLgY6PRwPkRzw7y7gDEB4D7qMaxFVVmXOisc9eF8aQG0a40GWxzgSmPrKlDk6NgSsIULIqFN9mwqvDQv44yzfgdMo5HzftGqsPMrA51I0HZa3ps3fsUI=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "profiles": {
+     "100000000000000094": {
+      "displayName": "Trần Thị Mẫu",
+      "avatar": ""
+     }
+    },
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "userId": [
+     "100000000000000094",
+     "8123456789012345678"
+    ],
+    "avatarSize": 240
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/friend/getminiprofiles?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=7tG2F4nuxm1quoTWIqUrpIyz8rn58i9%2Fl%2FXGhgdsqxBWg6qB1V%2BXo1wRWej%2F9gBLgelzKtXBLk6VR45XUEcNyfessrfvcd89GpfPGmQ2jHlSbipr5uz%2FgBdM9m8Qvys03ijneqMtCvoi%2FEvHnTSANw%3D%3D",
+     "tham_so_giai_ma": "{\"friend_ids\":[\"100000000000000094\",\"8123456789012345678\"],\"avatar_size\":240,\"incInvalid\":1,\"srcReq\":5}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64ZUu5Cbkj2HHmHSH8xEgCoqrnNApb2t+yzNcn2nPsLAw==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "profiles": {}
+   }
+  },
+  {
+   "dau_vao": {
+    "userId": ""
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "Missing user id"
+  }
+ ]
+}

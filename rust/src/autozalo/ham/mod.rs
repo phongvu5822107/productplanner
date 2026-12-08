@@ -1,5 +1,6 @@
 //! Bộ điều phối hàm zca-js đã port: tên hàm → `FnHam`. Hàm có trong danh mục mà chưa port → `ChuaPort`
-//! (không tạo lệnh CDP nào). P1 port 20 hàm Đọc (nhóm A Task 11, nhóm B Task 12); 53 hàm Đọc còn lại chưa port.
+//! (không tạo lệnh CDP nào). P1 port 20 hàm Đọc (plan P0–P2 Task 11–12); P3 port phần còn lại theo nhóm
+//! (plan `2026-12-08-autozalo-p3.md`), trừ `syncMessages` (P5) và 3 hàm Chrome đảm nhiệm.
 pub mod ban_be;
 pub mod binh_chon;
 pub mod chung;
@@ -63,6 +64,21 @@ const BANG: &[(&str, FnHam)] = &[
     ("getUnreadMark", hoi_thoai::get_unread_mark),
     ("getQuickMessageList", kinh_doanh::get_quick_message_list),
     ("getListBoard", binh_chon::get_list_board),
+    // P3 Task 3: đọc, Bạn bè & liên hệ
+    ("findUser", ban_be::find_user),
+    ("findUserByUsername", ban_be::find_user_by_username),
+    ("getAliasList", ban_be::get_alias_list),
+    ("getAvatarUrlProfile", ban_be::get_avatar_url_profile),
+    ("getCloseFriends", ban_be::get_close_friends),
+    ("getExtraFriendInfo", ban_be::get_extra_friend_info),
+    ("getFriendBoardList", ban_be::get_friend_board_list),
+    ("getFriendOnlines", ban_be::get_friend_onlines),
+    ("getFriendRecommendations", ban_be::get_friend_recommendations),
+    ("getFriendRequestStatus", ban_be::get_friend_request_status),
+    ("getMiniProfiles", ban_be::get_mini_profiles),
+    ("getMultiUsersByPhones", ban_be::get_multi_users_by_phones),
+    ("getRelatedFriendGroup", ban_be::get_related_friend_group),
+    ("getSentFriendRequest", ban_be::get_sent_friend_request),
 ];
 
 /// `JSON.parse(x)` của JS trên giá trị JSON `x`: chuỗi thì parse (chính xác, số lớn không làm tròn); null / số /
@@ -77,6 +93,10 @@ pub(crate) fn parse_kieu_js(v: Option<&Value>) -> Result<Value, LoiZalo> {
 
 /// `AvatarSize.Small` của zca-js.
 pub(crate) const ANH_NHO: i64 = 120;
+/// `AvatarSize.Medium` của zca-js.
+pub(crate) const ANH_VUA: i64 = 160;
+/// `AvatarSize.Large` của zca-js.
+pub(crate) const ANH_LON: i64 = 240;
 
 /// Tham số `ten` như tham số JS có giá trị mặc định: thiếu khoá (undefined) → `mac_dinh`; có (kể cả `null`) → giữ.
 pub(crate) fn tham_so_hoac(p: &Value, ten: &str, mac_dinh: Value) -> Value {

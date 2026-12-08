@@ -1,0 +1,56 @@
+{
+ "ham": "getRelatedFriendGroup",
+ "tham_so": [
+  "friendId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "friendId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/group/related?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=aH1Ppr58PFR3Oh7k2iFynvbrlNmCTLTNHnAhjdR5NeqiWL%2BXArDlYdcU%2F5cr4raJVfppx%2Br2WWAwlHw%2Fclre%2B4kcMQ9hvCU4bVaacrK15TDyDT%2FyA3uheqkz3QpPYtHwGtgnutoFzbBBjzR7Y5gLqz7lPGlbdtYFKUFS69bJk7E%3D",
+     "tham_so_giai_ma": "{\"friend_ids\":\"[\\\"100000000000000094\\\"]\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67j6aKpbnDXiR9DA/2mYd7+S+GPo5I1GrhKy++DjI35NU0+jDnPuH+W0FSgWzk6R01tkA9c0533T5XpmRqEk2SYR+jviy88Ny+rnNhpZO8w2tnm2MSx1zJetb4jw0/4zfNWTguGPArw8DitDv0miqOX\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "groupRelateds": {
+     "100000000000000094": [
+      "1000000000000000019"
+     ]
+    },
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "friendId": [
+     "100000000000000094",
+     "1000000000000000103"
+    ]
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/group/related?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=aH1Ppr58PFR3Oh7k2iFynvbrlNmCTLTNHnAhjdR5NeoIcgLJQvqGmowpdaDA39L2KQIkLvIiUdBPBDpJLQbGUewM%2Bp%2F28JRKwoU7fUPFZI6w5KBTRubazmFw7mb80HyxY5RyLTFRqbevoKFAhf2LFEpdtWzD4e8pvz9vaEy%2Brj%2FeJOMNj4SXNTM5NmjqAgGZucxqg%2FQ9efLTJzd%2Bm3Q78w%3D%3D",
+     "tham_so_giai_ma": "{\"friend_ids\":\"[\\\"100000000000000094\\\",\\\"1000000000000000103\\\"]\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67j6aKpbnDXiR9DA/2mYd7+rU+ArjqNtonLZd35IB38vg==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "groupRelateds": {}
+   }
+  }
+ ]
+}

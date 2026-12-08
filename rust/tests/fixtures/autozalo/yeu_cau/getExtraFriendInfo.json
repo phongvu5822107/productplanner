@@ -1,0 +1,65 @@
+{
+ "ham": "getExtraFriendInfo",
+ "tham_so": [
+  "friendID"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "friendID": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/context/multiget?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=fQIXCYjExZJvX%2BGNCFB04573UgXodnjIZVVSoSFc87AbjPi8LIf85NBbwZbXWCSTqcjmFUbO8o02vlnWnPMwqSvv1EBgIpXCr%2BYK3T0p0zq73bhyu7xKXnLeTlIxzDI4dU1kSkV2zYJ3hJq39zclAA%3D%3D",
+     "tham_so_giai_ma": "{\"fids\":[\"100000000000000094\"],\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd644cyfukolL+RUISGPNBX/YnK+/Q8TN2ZuEKjtRmC7d397K2kCZ69L5Y4cTL4IWA4sPUUn42nGpvEmt9YigtPC5PWLi2nJ2VfUjoCV6synhvDvF/ums7iHr6mhn1oUin9f3VzV2kV/rpsevTceDzNbf\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "100000000000000094": {
+     "birthday": {
+      "dob": 0,
+      "sdob": ""
+     },
+     "so_lon_thu": "7161991069879535952"
+    }
+   }
+  },
+  {
+   "dau_vao": {
+    "friendID": [
+     "100000000000000094",
+     "1000000000000000103"
+    ]
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/context/multiget?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=fQIXCYjExZJvX%2BGNCFB046kCecsEH9x7RYASlN4Ah4Oi9dADSIKXRroxqk2t%2B%2FBAS%2FqaOQRruh2W1%2B1tIFQFwLHsFwwaNTInAOxk%2Fxe6FHN1D1JN%2FZkJG9YKKJ6oHnB3xKXteRK%2BcjeCyYj43gAFHjVn6E27f%2BUgCGaLLFnDbhjRBea%2FUarV50VQOohw0s8b",
+     "tham_so_giai_ma": "{\"fids\":[\"100000000000000094\",\"1000000000000000103\"],\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd644cyfukolL+RUISGPNBX/YnK+/Q8TN2ZuEKjtRmC7d32LhDwa2T/jmkpL5vwZ3zcYbsODGoQ6B4K4f8ZqAov6L\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "100000000000000094": {},
+    "1000000000000000103": {}
+   }
+  },
+  {
+   "dau_vao": {
+    "friendID": ""
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "Missing friend id"
+  }
+ ]
+}

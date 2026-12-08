@@ -1,0 +1,76 @@
+{
+ "ham": "findUserByUsername",
+ "tham_so": [
+  "username",
+  "avatarSize"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "username": "tranthimau"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/search/by-user-name?zpw_ver=701&zpw_type=30&params=DaejKwOI1f12LJnwkDaPzmvb5NOloeCszuYbcIDL9CK%2FUOOLwZ0FM24%2BgYELNfsC",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"user_name\":\"tranthimau\",\"avatar_size\":240}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67wbMuJqy3OTuZiIZoQHKfZnzRTbUB9u/Pl/WUYZQCRVqN8Yw2vQSDHzNi0Bp7gQ47yQ7h9YwyWF6jJ9pSSBc8qSvMKi1PnABXD7wJh3RCdoAkc9e/W8OKP35t3O4NZWap9udJaJTdsejZ8PbFgFrW5Sf+WgbWFSqz9ZbPDdfRvzrG42BAjM45SdYUlbB45Acyh1vlszXPAb3nemDdaOneH68LJ9sU6dqao91FRZ4Akv/eZiDMRUmS4ncCUHkoQZJVL0ZDY85ftEJ+8w5QOBWSdRhKduwg9xJnC5b2MBqMBFZYSY2EsESSVbzIp61jcYVL7rFx+0EW7Mv35TOcD5c9hqlz7lL6DcFDNwpF6E4wQJjTn8dOaYLVlMU3WSmFmhODplta3wmUlKUSMmZcOF1sh\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "avatar": "https://zalo.test/<che>",
+    "cover": "https://zalo.test/<che>",
+    "status": "",
+    "gender": 0,
+    "dob": 0,
+    "sdob": "",
+    "globalId": "<che>",
+    "bizPkg": {
+     "pkgId": 0
+    },
+    "uid": "100000000000000094",
+    "zalo_name": "Trần Thị Mẫu",
+    "display_name": "Trần Thị Mẫu",
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "username": "tranthimau",
+    "avatarSize": 120
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/search/by-user-name?zpw_ver=701&zpw_type=30&params=DaejKwOI1f12LJnwkDaPzmvb5NOloeCszuYbcIDL9CJgj9XG1eaSLzWqSChachGo",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"user_name\":\"tranthimau\",\"avatar_size\":120}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67wbMuJqy3OTuZiIZoQHKfZnzRTbUB9u/Pl/WUYZQCRVqN8Yw2vQSDHzNi0Bp7gQ47yQ7h9YwyWF6jJ9pSSBc8qSvMKi1PnABXD7wJh3RCdoAkc9e/W8OKP35t3O4NZWap9udJaJTdsejZ8PbFgFrW5Sf+WgbWFSqz9ZbPDdfRvzrG42BAjM45SdYUlbB45Acyh1vlszXPAb3nemDdaOneH68LJ9sU6dqao91FRZ4Akv/eZiDMRUmS4ncCUHkoQZJVL0ZDY85ftEJ+8w5QOBWSdRhKduwg9xJnC5b2MBqMBFZYSY2EsESSVbzIp61jcYVL7rFx+0EW7Mv35TOcD5c9hqlz7lL6DcFDNwpF6E4wQJjTn8dOaYLVlMU3WSmFmhODplta3wmUlKUSMmZcOF1sh\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "avatar": "https://zalo.test/<che>",
+    "cover": "https://zalo.test/<che>",
+    "status": "",
+    "gender": 0,
+    "dob": 0,
+    "sdob": "",
+    "globalId": "<che>",
+    "bizPkg": {
+     "pkgId": 0
+    },
+    "uid": "100000000000000094",
+    "zalo_name": "Trần Thị Mẫu",
+    "display_name": "Trần Thị Mẫu",
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

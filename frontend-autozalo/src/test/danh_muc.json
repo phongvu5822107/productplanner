@@ -819,7 +819,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/findUser.ts",
       "blob": "cfa3ccf8b217fa6e7525de86669da75c03edc4b1",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -839,7 +839,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/findUserByUsername.ts",
       "blob": "964a67c63562da3c09f5a9d8f4cb0c6fe2cd4373",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -880,7 +880,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getAliasList.ts",
       "blob": "8e24d73df1077205b081d0c82ebe4ac83bc0d650",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -1020,7 +1020,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getAvatarUrlProfile.ts",
       "blob": "8e5689a80803d6349435839e74762194090ecfc2",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -1081,7 +1081,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getCloseFriends.ts",
       "blob": "658964d5ee2088bc1ac24dca78dc9b665bf46860",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -1158,7 +1158,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getExtraFriendInfo.ts",
       "blob": "0c943a6f8b53370ee61c9524a19e8b9c4fd55dbb",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -1198,7 +1198,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getFriendBoardList.ts",
       "blob": "7cd20de71efdee4d5b3f3da5a954b6ceed733c98",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -1218,7 +1218,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getFriendOnlines.ts",
       "blob": "2707d435d09e1b11bd72bed8593288fcc094fddb",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -1238,7 +1238,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getFriendRecommendations.ts",
       "blob": "7bf8ab0876563bba28777e1f3e586f07590b12b9",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -1258,7 +1258,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getFriendRequestStatus.ts",
       "blob": "db3453321161ef577bdceae6d7702d8e58f60a65",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -1659,7 +1659,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getMiniProfiles.ts",
       "blob": "084cf96c73bef59331013cd2830dd0569e0ed9a7",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -1679,7 +1679,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getMultiUsersByPhones.ts",
       "blob": "345cf2e352d63b1906ebaefea96956d3be20bb72",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -1857,7 +1857,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getRelatedFriendGroup.ts",
       "blob": "514d34f98fc16fddcc370b219cc4229e4a962ae4",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -1917,7 +1917,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getSentFriendRequest.ts",
       "blob": "af0748a74c43f1faba9a063b670e54ec7c7991c0",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },

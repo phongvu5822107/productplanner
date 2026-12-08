@@ -118,7 +118,7 @@ fn khoa_chrome_chua_port_khong_tao_lenh_cdp_nao() {
         }
         let da_port_doc = ham.iter().filter(|f| f["khoa"] == "doc" && da_port(f["ten"].as_str().unwrap())).count();
         assert_eq!((khoa, chrome, chua_port + da_port_doc), (98, 3, 73));
-        assert!(chua_port >= 53);
+        assert_eq!(chua_port, 73 - da_port_doc); // P3 port dần các hàm đọc
         assert!(c.da_goi().is_empty(), "không lệnh CDP nào: {:?}", c.da_goi());
         assert_eq!(so_lan_mo(&he), 0);
     }
@@ -272,8 +272,9 @@ fn doi_gioi_han_ap_ngay_va_giu_cua_so_tra_sdt() {
     let (_t, h) = app();
     noi_lo_luot(&h);
     let tra = |h: &ServerHandle| h.app.goi("autozalo_goi", &json!({"ham": "findUser", "tham_so": {"phoneNumber": "0901234567"}})).0;
+    // hàm đã port (P3): không có Chrome nên lỗi Chrome; điều cần kiểm là chưa bị giới hạn chặn
     for _ in 0..10 {
-        assert_eq!(tra(&h)["chua_port"], true);
+        assert!(tra(&h).get("cho_ms").is_none());
     }
     assert!(tra(&h)["cho_ms"].as_u64().unwrap() > 0, "lần 11 trong giờ bị chặn");
     // đổi giới hạn khác không mở lại cửa sổ 1 giờ của tra số điện thoại
@@ -281,7 +282,7 @@ fn doi_gioi_han_ap_ngay_va_giu_cua_so_tra_sdt() {
     assert!(tra(&h)["cho_ms"].as_u64().is_some(), "đổi cài đặt không được xoá lịch sử tra trong giờ");
     // nâng mức tra số điện thoại: áp ngay cho cửa sổ đang có
     assert_eq!(h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "gioi_han.tra_sdt_moi_gio", "gia_tri": 11})).1, 200);
-    assert_eq!(tra(&h)["chua_port"], true);
+    assert!(tra(&h).get("cho_ms").is_none());
     assert!(tra(&h)["cho_ms"].as_u64().is_some());
 }
 
@@ -289,7 +290,7 @@ fn doi_gioi_han_ap_ngay_va_giu_cua_so_tra_sdt() {
 fn nhat_ky_khong_chua_so_dien_thoai() {
     let (_t, h) = app();
     let (kq, _) = h.app.goi("autozalo_goi", &json!({"ham": "findUser", "tham_so": {"phoneNumber": "0901234567"}}));
-    assert_eq!(kq["chua_port"], true, "{kq}");
+    assert!(kq.get("cho_ms").is_none() && kq.get("khoa").is_none(), "{kq}");
     let (nk, _) = h.app.goi("autozalo_nhat_ky", &json!({}));
     let dong = &nk["items"][0];
     assert_eq!(dong["ham"], "findUser");
@@ -341,7 +342,8 @@ fn danh_muc_co_trang_thai_ham_va_mo_khoa() {
 fn goi_bi_gioi_han_tra_cho_ms() {
     let (_t, h) = app();
     for _ in 0..3 {
-        assert_eq!(h.app.goi("autozalo_goi", &json!({"ham": "getFriendRequestStatus", "tham_so": {}})).0["chua_port"], true);
+        // getFriendRequestStatus đã port (P3) và thiếu friendId: lỗi tham số, nhưng vẫn tính vào giới hạn
+        assert!(h.app.goi("autozalo_goi", &json!({"ham": "getFriendRequestStatus", "tham_so": {}})).0.get("cho_ms").is_none());
     }
     let (kq, ma) = h.app.goi("autozalo_goi", &json!({"ham": "getFriendRequestStatus", "tham_so": {}}));
     assert_eq!(ma, 400);

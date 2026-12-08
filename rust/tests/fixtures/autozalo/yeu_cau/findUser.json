@@ -1,0 +1,104 @@
+{
+ "ham": "findUser",
+ "tham_so": [
+  "phoneNumber",
+  "avatarSize"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "phoneNumber": "0901234567"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/profile/get?zpw_ver=701&zpw_type=30&params=HxxA%2FCIWEqiv7ZhJozDh0t%2BybiQJ6sY%2BXC9zYYS6v5xQYFZefEhowLx1ZUCqm4pCyGgAHLWev3LC5YjnLi4Gf245Gx7nI85kkVQPn3twoRD8FiHr3lfmplUvA0RhJhh0BuOljkYCsrqhAfIp%2FPQh5iS1HN4ofi6sH4sqAQFWQ7PPdM5fmKHtfHcm4%2ByBTkakAK5qBT7arc3AwoFjsFiqvg%3D%3D&params=HxxA%2FCIWEqiv7ZhJozDh0t%2BybiQJ6sY%2BXC9zYYS6v5xQYFZefEhowLx1ZUCqm4pCyGgAHLWev3LC5YjnLi4Gf245Gx7nI85kkVQPn3twoRD8FiHr3lfmplUvA0RhJhh0BuOljkYCsrqhAfIp%2FPQh5iS1HN4ofi6sH4sqAQFWQ7PPdM5fmKHtfHcm4%2ByBTkakAK5qBT7arc3AwoFjsFiqvg%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"phone\":\"84901234567\",\"avatar_size\":240,\"language\":\"vi\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"reqSrc\":40}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67wbMuJqy3OTuZiIZoQHKfZnzRTbUB9u/Pl/WUYZQCRVqN8Yw2vQSDHzNi0Bp7gQ47yQ7h9YwyWF6jJ9pSSBc8qSvMKi1PnABXD7wJh3RCdoAkc9e/W8OKP35t3O4NZWap9udJaJTdsejZ8PbFgFrW5Sf+WgbWFSqz9ZbPDdfRvzrG42BAjM45SdYUlbB45Acyh1vlszXPAb3nemDdaOneH68LJ9sU6dqao91FRZ4Akv/eZiDMRUmS4ncCUHkoQZJVL0ZDY85ftEJ+8w5QOBWSdRhKduwg9xJnC5b2MBqMBFZYSY2EsESSVbzIp61jcYVL7rFx+0EW7Mv35TOcD5c9hqlz7lL6DcFDNwpF6E4wQJjTn8dOaYLVlMU3WSmFmhODplta3wmUlKUSMmZcOF1sh\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "avatar": "https://zalo.test/<che>",
+    "cover": "https://zalo.test/<che>",
+    "status": "",
+    "gender": 0,
+    "dob": 0,
+    "sdob": "",
+    "globalId": "<che>",
+    "bizPkg": {
+     "pkgId": 0
+    },
+    "uid": "100000000000000094",
+    "zalo_name": "Trần Thị Mẫu",
+    "display_name": "Trần Thị Mẫu",
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "phoneNumber": "84901234567",
+    "avatarSize": 120
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/profile/get?zpw_ver=701&zpw_type=30&params=HxxA%2FCIWEqiv7ZhJozDh0t%2BybiQJ6sY%2BXC9zYYS6v5xJ5%2FrZYTIYozi%2BRxam91OsRpiUPKUKGcBizigvKJGCsFhUy9P3g%2FdaaTCmJPfI8EF9ZNyLCLOEaALgNrXl321FXoQFmkITSMHSyBSEKH%2F%2BJ5COMRMtJko6z%2FJqIvaHp2EW3yuABUrvotAYLSlPQEEhOAdxRC2zzzyXvR1XNHoozg%3D%3D&params=HxxA%2FCIWEqiv7ZhJozDh0t%2BybiQJ6sY%2BXC9zYYS6v5xJ5%2FrZYTIYozi%2BRxam91OsRpiUPKUKGcBizigvKJGCsFhUy9P3g%2FdaaTCmJPfI8EF9ZNyLCLOEaALgNrXl321FXoQFmkITSMHSyBSEKH%2F%2BJ5COMRMtJko6z%2FJqIvaHp2EW3yuABUrvotAYLSlPQEEhOAdxRC2zzzyXvR1XNHoozg%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"phone\":\"84901234567\",\"avatar_size\":120,\"language\":\"vi\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"reqSrc\":40}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67wbMuJqy3OTuZiIZoQHKfZnzRTbUB9u/Pl/WUYZQCRVqN8Yw2vQSDHzNi0Bp7gQ47yQ7h9YwyWF6jJ9pSSBc8qSvMKi1PnABXD7wJh3RCdoAkc9e/W8OKP35t3O4NZWap9udJaJTdsejZ8PbFgFrW5Sf+WgbWFSqz9ZbPDdfRvzrG42BAjM45SdYUlbB45Acyh1vlszXPAb3nemDdaOneH68LJ9sU6dqao91FRZ4Akv/eZiDMRUmS4ncCUHkoQZJVL0ZDY85ftEJ+8w5QOBWSdRhKduwg9xJnC5b2MBqMBFZYSY2EsESSVbzIp61jcYVL7rFx+0EW7Mv35TOcD5c9hqlz7lL6DcFDNwpF6E4wQJjTn8dOaYLVlMU3WSmFmhODplta3wmUlKUSMmZcOF1sh\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "avatar": "https://zalo.test/<che>",
+    "cover": "https://zalo.test/<che>",
+    "status": "",
+    "gender": 0,
+    "dob": 0,
+    "sdob": "",
+    "globalId": "<che>",
+    "bizPkg": {
+     "pkgId": 0
+    },
+    "uid": "100000000000000094",
+    "zalo_name": "Trần Thị Mẫu",
+    "display_name": "Trần Thị Mẫu",
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "phoneNumber": "0909999999"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/profile/get?zpw_ver=701&zpw_type=30&params=tDGkInsdPNeYRSwt4Ip0soOwvvv6PAQcFzEmhp9ensDzMsec85XzY0RFRtu6oBJoAgWReYRl3y719hBxgwy2yADJf%2B5%2FRtgrWaKpFh62bf3gaa3di6O7mqop96pZHoTzcz%2FHf0n%2F62p2m9OoxXQM4inBMyiiSWgCWz4yJPLPPcPM95GnmCL%2FaCFhXxFkFnl19qv8xwE2NmqJyYznngRaUA%3D%3D&params=tDGkInsdPNeYRSwt4Ip0soOwvvv6PAQcFzEmhp9ensDzMsec85XzY0RFRtu6oBJoAgWReYRl3y719hBxgwy2yADJf%2B5%2FRtgrWaKpFh62bf3gaa3di6O7mqop96pZHoTzcz%2FHf0n%2F62p2m9OoxXQM4inBMyiiSWgCWz4yJPLPPcPM95GnmCL%2FaCFhXxFkFnl19qv8xwE2NmqJyYznngRaUA%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"phone\":\"84909999999\",\"avatar_size\":240,\"language\":\"vi\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"reqSrc\":40}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"16gKqDcGEQi7zpp4w/XOMzs3WTQ1XWznG/NUho+hF6RCNrO59W6h3w4NfrcbIF/enTDslB1NN+nG4lGb2/ItHSGrJhGWTQkIW0l/B4yPLxA=\"}"
+     }
+    }
+   ],
+   "loi_mong_doi": {
+    "ma": 216,
+    "thong_bao": "Không tìm thấy người dùng"
+   }
+  },
+  {
+   "dau_vao": {
+    "phoneNumber": ""
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "Missing phoneNumber"
+  }
+ ]
+}
