@@ -1,0 +1,30 @@
+{
+ "ham": "getStickerCategories",
+ "tham_so": [],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://sticker.zalo.test/api/message/sticker/category/list/v2?zpw_ver=701&zpw_type=30&params=SqrbrfyeIowQ%2FAf6fWLUZg%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64VYA4+bv69n1Ryhxwyi1gKFl/PR2VMsUiHYz7zEywOkLmQG1otxOecKREO3XyzHYC6HpJrkqCsZYrQxm9gF9T7dHGwczJ6j4kuY1AQYiNQN65GNU5gkedjOrJgSg3tgq0UNLkIiQfdKFoI/W9rHY1tbkdgHks1DlnV4eaWLgbmoE5lH6ImEA4NF5J4cgQPmik=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "dataUrl": "https://stc.zalo.test/cate.json",
+    "cs": "<che>",
+    "exCateIds": [
+     10002
+    ],
+    "data": [],
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

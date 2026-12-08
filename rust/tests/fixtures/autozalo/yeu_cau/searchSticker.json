@@ -1,0 +1,53 @@
+{
+ "ham": "searchSticker",
+ "tham_so": [
+  "keyword",
+  "limit"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "keyword": "mèo"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://sticker.zalo.test/api/message/sticker/search?zpw_ver=701&zpw_type=30&params=kdgkIR7RteKpm%2FkfSRPEPjm5V8NgC9RKrpxWnYcxFhFcRPVrRpllnXvJis02TAdTbQhdkmrKC2YFsVZUMSXfCOYVZzA7b5FmdxzTVErQifD%2BhbYc3tU%2BFgOqhNFLdjtY5MO7qxp9nr5g8NaB65evmkXk7rvusf9fJS8T2sSze%2FI%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"keyword\":\"mèo\",\"limit\":50,\"srcType\":0,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66H1TU15ooQHDYx5n2qqqL31f9j+Q5D7NurUuVf40crDYHQcAbdviJ/ke8jvSaQSSOqHMi1nS+mDFgC3e69XT3H5yx1WZZW+S9FSD3lJf7WpNkzPVqvNJcw12tLO1i/gsAWEQ0OpwxbgXOYKkaPe1ov\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": [
+    {
+     "sticker_id": 21001,
+     "cate_id": 10001,
+     "type": 7,
+     "stickerUrl": "https://stc.zalo.test/21001.png"
+    }
+   ]
+  },
+  {
+   "dau_vao": {
+    "keyword": "cat",
+    "limit": 10
+   },
+   "yeu_cau": [
+    {
+     "url": "https://sticker.zalo.test/api/message/sticker/search?zpw_ver=701&zpw_type=30&params=FanQcaznXVSnAqUDNRmSRqbuqclkiSmfh2LazNdNM6onwNw%2FPnOEOTHwy%2BJXAe8ccucRPu2Rt%2Bd483sqC90ddnwlUGdDN5f64%2Br0%2FRD1R5lmjUu7U4MSacXPCiuEc4VQPbmTESPKdKTUx3b8pZDqoUXCS8bOICRuHub4u%2FOipXU%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"keyword\":\"cat\",\"limit\":10,\"srcType\":0,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd646xJwRYiDtgsOqSeSFpFzI\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": []
+  }
+ ]
+}

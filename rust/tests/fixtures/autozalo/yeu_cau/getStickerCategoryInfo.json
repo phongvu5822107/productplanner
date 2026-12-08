@@ -1,0 +1,31 @@
+{
+ "ham": "getStickerCategoryInfo",
+ "tham_so": [
+  "categoryId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "categoryId": 10001
+   },
+   "yeu_cau": [
+    {
+     "url": "https://sticker.zalo.test/api/message/sticker/category/detail?zpw_ver=701&zpw_type=30&params=l9mYyEPrude0Sl1qINAnPA%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"cid\":10001}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67ZNKRgNdVISNGPtkP/N1A/18r6A63tOeSHx/MdGdnFkKIsVw+fLd6n0UESsgch69swOmX16qLX8+uLUh1NiiDJiminIHpjK/0vTJJt0idPgs40Km82Zr/5DxC6w/ExU9EO74xfkWmKP+7USHgMKI55\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "cate_id": 10001,
+    "name": "Mèo <che>",
+    "totalSticker": 24,
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

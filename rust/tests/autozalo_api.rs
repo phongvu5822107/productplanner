@@ -315,7 +315,9 @@ fn danh_muc_co_trang_thai_ham_va_mo_khoa() {
         m
     };
     let m = dem(&h);
-    assert_eq!((m["khoa"], m["chrome"], m["chay"] + m["chua_port"]), (98, 3, 73));
+    // P3 port dần: hết hàm Đọc chưa port thì không còn khoá "chua_port"
+    let so = |k: &str| m.get(k).copied().unwrap_or(0);
+    assert_eq!((so("khoa"), so("chrome"), so("chay") + so("chua_port")), (98, 3, 73));
     // mở nhóm phải gõ đúng tên; Gửi tin/file khoá cứng
     let (kq, ma) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.rieng", "gia_tri": true, "xac_nhan": "ghi rieng tu"}));
     assert_eq!(ma, 400, "{kq}");

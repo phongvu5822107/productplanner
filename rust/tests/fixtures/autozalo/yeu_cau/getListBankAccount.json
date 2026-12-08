@@ -1,0 +1,51 @@
+{
+ "ham": "getListBankAccount",
+ "tham_so": [
+  "page",
+  "limit"
+ ],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://zimsg.zalo.test/api/transfer/list?zpw_ver=701&zpw_type=30&params=7BHnwWNCnGQpYX5Sr2r2VuktLZXM6k5PVhiDeRCv0O0%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"page\":0,\"limit\":20}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd659q+GNeVEnXu4iHXVVAE15z03EWEKhD8qn9Z0MBjb22SPohgxaOIpv/zwH+gFQEBHf3IPYq9VtdpYyzR4YfCpA\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "hasMore": false,
+    "total": 0,
+    "myBanks": []
+   }
+  },
+  {
+   "dau_vao": {
+    "page": 1,
+    "limit": 5
+   },
+   "yeu_cau": [
+    {
+     "url": "https://zimsg.zalo.test/api/transfer/list?zpw_ver=701&zpw_type=30&params=HzI8PdSABR0RY9wX6J4%2FC68avWyij8Hsshysvcb1IcU%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"page\":1,\"limit\":5}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"VAhQ8SVDW+gVaU4p+eaPtOY1Hyx46Z5MoU/7efuLgSXMIaXXG8ue8hhnh3CC3LwmG6CR/uoXwbk/JWOvh654Uw==\"}"
+     }
+    }
+   ],
+   "loi_mong_doi": {
+    "ma": 102,
+    "thong_bao": "Không có quyền"
+   }
+  }
+ ]
+}

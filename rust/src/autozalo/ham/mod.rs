@@ -105,6 +105,23 @@ const BANG: &[(&str, FnHam)] = &[
     ("getGroupChatHistory", tin_nhan::get_group_chat_history),
     ("parseLink", tin_nhan::parse_link),
     ("scanURL", tin_nhan::scan_url),
+    // P3 Task 6: đọc, Sticker & GIF; Kinh doanh (đủ 73 hàm Đọc)
+    ("getGiphyCategories", sticker::get_giphy_categories),
+    ("getGiphyGifDictionaries", sticker::get_giphy_gif_dictionaries),
+    ("getGiphyGifTrending", sticker::get_giphy_gif_trending),
+    ("getStickerCategories", sticker::get_sticker_categories),
+    ("getStickerCategoryDetail", sticker::get_sticker_category_detail),
+    ("getStickerCategoryInfo", sticker::get_sticker_category_info),
+    ("getStickerSuggestedKeywords", sticker::get_sticker_suggested_keywords),
+    ("getTenorStickerMapping", sticker::get_tenor_sticker_mapping),
+    ("searchGiphyGif", sticker::search_giphy_gif),
+    ("searchSticker", sticker::search_sticker),
+    ("getAutoReplyList", kinh_doanh::get_auto_reply_list),
+    ("getBizAccount", kinh_doanh::get_biz_account),
+    ("getCatalogList", kinh_doanh::get_catalog_list),
+    ("getListBank", kinh_doanh::get_list_bank),
+    ("getListBankAccount", kinh_doanh::get_list_bank_account),
+    ("getProductCatalogList", kinh_doanh::get_product_catalog_list),
 ];
 
 /// `JSON.parse(x)` của JS trên giá trị JSON `x`: chuỗi thì parse (chính xác, số lớn không làm tròn); null / số /

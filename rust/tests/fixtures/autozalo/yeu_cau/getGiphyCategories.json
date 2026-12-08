@@ -1,0 +1,62 @@
+{
+ "ham": "getGiphyCategories",
+ "tham_so": [
+  "offset",
+  "limit"
+ ],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://sticker.zalo.test/api/message/giphy/cates?zpw_ver=701&zpw_type=30&params=VkpKBxV5UXPhsfWhMohWMRxIJqQEMkCzz3wy%2F1iF4Os%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"offset\":0,\"limit\":10}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64VYA4+bv69n1Ryhxwyi1gKWl49k0iPFjw2Vlpd+jFXJUPqW8TemcYdcjLjvHNEfSthAQv2hGI84yO4vyOtQwYIYYnFaYfcpjhgOwXTuJDDHwrIyDYqpNL8Is0ogr/iAyxsTh5//M4AqyRc4VTVS+nTnzzb7iq+e3PPZ0R9sByWUb3UAqvgAxvarRS/6muupjTiObu/mScC5VilU/nseziB8Ieq64bu8dHM94H00GgtJ2lyFw0LlCzisYxauiZs6b0=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "data_list": [
+     {
+      "name": "Vui",
+      "gif": {
+       "id": "g1",
+       "title": "<che>",
+       "url": "https://media.giphy.test/g1.gif",
+       "width": 480,
+       "height": 270
+      }
+     }
+    ],
+    "has_more": 1,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "offset": 10,
+    "limit": 5
+   },
+   "yeu_cau": [
+    {
+     "url": "https://sticker.zalo.test/api/message/giphy/cates?zpw_ver=701&zpw_type=30&params=yYkxI3o6h7AK%2BjE8ATuckCtW3W2x%2BY79Wj7EcjHG00k%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"offset\":10,\"limit\":5}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64VYA4+bv69n1Ryhxwyi1gKKNT2sXxXwatmShcvp5kNIS9e+zHEUDnKVBtaUItKRDs=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "data_list": [],
+    "has_more": 0
+   }
+  }
+ ]
+}

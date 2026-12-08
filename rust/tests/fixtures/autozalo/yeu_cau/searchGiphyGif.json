@@ -1,0 +1,63 @@
+{
+ "ham": "searchGiphyGif",
+ "tham_so": [
+  "keyword",
+  "offset",
+  "limit"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "keyword": "mèo"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://sticker.zalo.test/api/message/giphy/search?zpw_ver=701&zpw_type=30&params=kdgkIR7RteKpm%2FkfSRPEPsf5aGqtsYG4KULwAG%2FsbpjEHi3rmp3VVBsr9Lg6gS9A",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"keyword\":\"mèo\",\"offset\":0,\"limit\":10}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64VYA4+bv69n1Ryhxwyi1gKwv75ePs47tWLcrOC0pIPdFNILyRuLJoZg10VSle21Y0OzPiXIcYKGux/CniwoO0ynvNszGWhwfyVoorVREyT5aPPVHPNVbNOSwZApQiNLj8aWxxB1uay4EDDFTqq6d+XH8MgLqm7d04YvQpnx4eui2U/Dz6lJsj1QTchWIE7m+0LC1/aO5LS1LUY7c7uVa/bGgPLUbV8FWBqpNjeAY3ChQ==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "data_list": [
+     {
+      "id": "s1",
+      "title": "<che>",
+      "url": "https://media.giphy.test/s1.gif",
+      "width": 480,
+      "height": 270
+     }
+    ],
+    "has_more": 1,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "keyword": "cat",
+    "offset": 10,
+    "limit": 20
+   },
+   "yeu_cau": [
+    {
+     "url": "https://sticker.zalo.test/api/message/giphy/search?zpw_ver=701&zpw_type=30&params=FanQcaznXVSnAqUDNRmSRllFeWJ3FWReXQpwu8dMhXRiOeHfcfmR%2Buy8WTSoCSkn",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"keyword\":\"cat\",\"offset\":10,\"limit\":20}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64VYA4+bv69n1Ryhxwyi1gKKNT2sXxXwatmShcvp5kNIS9e+zHEUDnKVBtaUItKRDs=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "data_list": [],
+    "has_more": 0
+   }
+  }
+ ]
+}

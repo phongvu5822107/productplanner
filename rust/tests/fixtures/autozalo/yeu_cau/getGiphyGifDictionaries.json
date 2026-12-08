@@ -1,0 +1,40 @@
+{
+ "ham": "getGiphyGifDictionaries",
+ "tham_so": [
+  "offset",
+  "limit"
+ ],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://sticker.zalo.test/api/message/giphy/dicts?zpw_ver=701&zpw_type=30&params=VkpKBxV5UXPhsfWhMohWMUC6z%2B3zXBKLUkSuDZhsLl8E0GfWMwbZvGwXNRXgAQqzSkTae43Z22HSEI%2FtFNLBmt9H8rWhvBQpExS7a559tqdrg2zzzuR0rDDGfRv9by2YTRBshrknoRKw%2BLizoKF3og%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"offset\":0,\"limit\":10,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64VYA4+bv69n1Ryhxwyi1gKrUDJY7I78WiaAD96w2zkEnuURag4MzV4yMbV6AOxppFI7q+bTf+4bbhnNm9E4Cv5prfAuDKzpeKZ2qmSegEfUSxW5+ahK4L9dEFdRqbHbNNj0ObiBYn3zmI3cBQjg8h50vQB0aWQDZyJGXnSYC8evzBs+4qGf2KCNWHfRwc39t8xZgSQ8liruDHjj5vOJ0CN/cUWCmTY6iEAeEGUREEWLCIVEOCfQdhZlRvmPrQNtuA=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "data_list": [
+     {
+      "keyword": "chào",
+      "gif": {
+       "id": "d1",
+       "title": "<che>",
+       "url": "https://media.giphy.test/d1.gif",
+       "width": 480,
+       "height": 270
+      }
+     }
+    ],
+    "has_more": 0,
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

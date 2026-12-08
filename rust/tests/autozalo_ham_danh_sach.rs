@@ -1,11 +1,13 @@
 //! Danh sách hàm đã port và fixture đối chiếu (plan P3): mọi hàm đã port (trừ `getContext`, `getCookie`: zca-js trả
-//! đối tượng nội bộ) có fixture `yeu_cau/<hàm>.json` và mọi fixture là của hàm đã port; 18 hàm P1 chạy qua `kiem_ham`.
+//! đối tượng nội bộ) có fixture `yeu_cau/<hàm>.json` và mọi fixture là của hàm đã port; 18 hàm P1 chạy qua `kiem_ham`;
+//! sau Task 6 đủ 73 hàm Đọc.
 mod common;
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
 use common::yeu_cau;
+use productplanner::autozalo::danh_muc::{danh_muc, nhom_khoa, NhomKhoa};
 use productplanner::autozalo::ham::cac_ham_da_port;
 use serde_json::json;
 
@@ -47,4 +49,19 @@ fn moi_ham_da_port_deu_co_fixture() {
     for ham in &da_port {
         assert!(!yeu_cau::cac_ca(ham).is_empty(), "{ham}: fixture không có ca nào");
     }
+}
+
+#[test]
+fn doc_du_73_ham() {
+    let da_port = cac_ham_da_port();
+    let doc: Vec<&str> = danh_muc()["ham"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|h| nhom_khoa(h) == NhomKhoa::Doc)
+        .map(|h| h["ten"].as_str().unwrap())
+        .collect();
+    assert_eq!(doc.len(), 73, "danh mục @7d514b9 có 73 hàm Đọc");
+    let thieu: Vec<&&str> = doc.iter().filter(|t| !da_port.contains(t)).collect();
+    assert!(thieu.is_empty(), "hàm Đọc chưa port: {thieu:?}");
 }

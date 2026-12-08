@@ -1,9 +1,12 @@
-//! Hàm đọc sticker (zca-js `getStickers.ts`, `getStickersDetail.ts`). Cả hai dùng `${zpwServiceMap.sticker}` (không
-//! `[0]`): String(mảng) của JS = các phần tử nối bằng dấu phẩy.
+//! Hàm đọc sticker và GIF. `getStickers.ts`, `getStickersDetail.ts` dùng `${zpwServiceMap.sticker}` (không `[0]`):
+//! String(mảng) của JS = các phần tử nối bằng dấu phẩy. P3: `getGiphyCategories.ts`, `getGiphyGifDictionaries.ts`,
+//! `getGiphyGifTrending.ts`, `getStickerCategories.ts`, `getStickerCategoryDetail.ts`, `getStickerCategoryInfo.ts`,
+//! `getStickerSuggestedKeywords.ts`, `getTenorStickerMapping.ts`, `searchGiphyGif.ts`, `searchSticker.ts` dùng
+//! `zpwServiceMap.sticker[0]`; tất cả GET, trả nguyên `data`.
 use serde_json::{json, Value};
 
-use super::chung::{goi_ma_hoa, LoiZalo};
-use super::{chuoi_bat_buoc, LoiGoi, MoiTruong};
+use super::chung::{dich_vu, goi_ma_hoa, LoiZalo};
+use super::{chuoi_bat_buoc, so_bat_buoc, tham_so_hoac, LoiGoi, MoiTruong};
 use crate::autozalo::mahoa::chuoi_kieu_js;
 
 /// Số sticker tối đa một lời gọi `getStickersDetail` (mỗi sticker một yêu cầu Zalo; giới hạn tần suất tính cả lời
@@ -54,4 +57,81 @@ pub fn get_stickers_detail(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
         }
     }
     Ok(Value::Array(ra))
+}
+
+/// GET `${sticker[0]}<duong_dan>` với tham số đã dựng, trả nguyên `data`.
+fn doc_sticker(mt: &MoiTruong, duong_dan: &str, ts: Value) -> Result<Value, LoiGoi> {
+    let url = format!("{}{duong_dan}", dich_vu(mt.nc, "sticker")?);
+    Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "GET", Some(&ts), true)?)
+}
+
+/// `{offset = 0, limit = 10}` của các hàm Giphy; `imei` khi `co_imei`.
+fn trang_giphy(mt: &MoiTruong, p: &Value, co_imei: bool) -> Value {
+    let mut ts = json!({"offset": tham_so_hoac(p, "offset", json!(0)), "limit": tham_so_hoac(p, "limit", json!(10))});
+    if co_imei {
+        ts["imei"] = json!(mt.nc.imei);
+    }
+    ts
+}
+
+/// `getGiphyCategories(offset = 0, limit = 10)`: `/api/message/giphy/cates`.
+pub fn get_giphy_categories(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    doc_sticker(mt, "/api/message/giphy/cates", trang_giphy(mt, p, false))
+}
+
+/// `getGiphyGifDictionaries(offset = 0, limit = 10)`: `/api/message/giphy/dicts`, có `imei`.
+pub fn get_giphy_gif_dictionaries(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    doc_sticker(mt, "/api/message/giphy/dicts", trang_giphy(mt, p, true))
+}
+
+/// `getGiphyGifTrending(offset = 0, limit = 10)`: `/api/message/giphy/trending`, có `imei`.
+pub fn get_giphy_gif_trending(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    doc_sticker(mt, "/api/message/giphy/trending", trang_giphy(mt, p, true))
+}
+
+/// `getStickerCategories()`: `/api/message/sticker/category/list/v2`, tham số `{}`.
+pub fn get_sticker_categories(mt: &MoiTruong, _: &Value) -> Result<Value, LoiGoi> {
+    doc_sticker(mt, "/api/message/sticker/category/list/v2", json!({}))
+}
+
+/// `getStickerCategoryDetail(cateId)`: `/api/message/sticker/category/sticker_detail`, `{cid}`. Chặt hơn zca-js:
+/// thiếu, `0` hay không phải số → lỗi tham số.
+pub fn get_sticker_category_detail(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    doc_sticker(mt, "/api/message/sticker/category/sticker_detail", json!({"cid": so_bat_buoc(p, "cateId")?}))
+}
+
+/// `getStickerCategoryInfo(categoryId)`: `/api/message/sticker/category/detail`, `{cid}`; kiểm như trên.
+pub fn get_sticker_category_info(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    doc_sticker(mt, "/api/message/sticker/category/detail", json!({"cid": so_bat_buoc(p, "categoryId")?}))
+}
+
+/// `getStickerSuggestedKeywords()`: `/api/message/sticker/suggest/keywords`, `{imei}`.
+pub fn get_sticker_suggested_keywords(mt: &MoiTruong, _: &Value) -> Result<Value, LoiGoi> {
+    doc_sticker(mt, "/api/message/sticker/suggest/keywords", json!({"imei": mt.nc.imei}))
+}
+
+/// `getTenorStickerMapping()`: `/api/message/sticker/tenor/mapping`, `{imei}`.
+pub fn get_tenor_sticker_mapping(mt: &MoiTruong, _: &Value) -> Result<Value, LoiGoi> {
+    doc_sticker(mt, "/api/message/sticker/tenor/mapping", json!({"imei": mt.nc.imei}))
+}
+
+/// `searchGiphyGif(keyword, offset = 0, limit = 10)`: `/api/message/giphy/search`.
+pub fn search_giphy_gif(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let ts = json!({
+        "keyword": chuoi_bat_buoc(p, "keyword")?,
+        "offset": tham_so_hoac(p, "offset", json!(0)),
+        "limit": tham_so_hoac(p, "limit", json!(10)),
+    });
+    doc_sticker(mt, "/api/message/giphy/search", ts)
+}
+
+/// `searchSticker(keyword, limit = 50)`: `/api/message/sticker/search`, `srcType: 0`.
+pub fn search_sticker(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let ts = json!({
+        "keyword": chuoi_bat_buoc(p, "keyword")?,
+        "limit": tham_so_hoac(p, "limit", json!(50)),
+        "srcType": 0,
+        "imei": mt.nc.imei,
+    });
+    doc_sticker(mt, "/api/message/sticker/search", ts)
 }

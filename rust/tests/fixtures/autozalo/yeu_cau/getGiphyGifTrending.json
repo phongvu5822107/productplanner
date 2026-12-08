@@ -1,0 +1,58 @@
+{
+ "ham": "getGiphyGifTrending",
+ "tham_so": [
+  "offset",
+  "limit"
+ ],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://sticker.zalo.test/api/message/giphy/trending?zpw_ver=701&zpw_type=30&params=VkpKBxV5UXPhsfWhMohWMUC6z%2B3zXBKLUkSuDZhsLl8E0GfWMwbZvGwXNRXgAQqzSkTae43Z22HSEI%2FtFNLBmt9H8rWhvBQpExS7a559tqdrg2zzzuR0rDDGfRv9by2YTRBshrknoRKw%2BLizoKF3og%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"offset\":0,\"limit\":10,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64VYA4+bv69n1Ryhxwyi1gKQMT4GfC/gnPIV8IJPDrZfae4bQxPhFmoY2kCdjec4zhD6qIqncIkiMpMrraO9He+squN4bcuvPikjXg5z8q8eKaroUfkDw9mGad/voG/yI6NxNEZxEMflEi5x2rJG2B0dd24iGkHXab0zQysEYu/0MBl1PP1jdLQ0Nb7Uy0Z1ls=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "data_list": [
+     {
+      "id": "t1",
+      "title": "<che>",
+      "url": "https://media.giphy.test/t1.gif",
+      "width": 480,
+      "height": 270
+     }
+    ],
+    "has_more": 1
+   }
+  },
+  {
+   "dau_vao": {
+    "offset": 20,
+    "limit": 20
+   },
+   "yeu_cau": [
+    {
+     "url": "https://sticker.zalo.test/api/message/giphy/trending?zpw_ver=701&zpw_type=30&params=z8j7OWgckX2kH5fIWjnADFuf%2FjFTFCmjyVrM%2BrXsUoCHO5eqqSjv%2BM11yEP3x8bbqFTphjar1C3NKCqLrLxc5gYDGrP8E1RMixkM36ArCKjI6CKyVw%2BTZfxdyjjbEPeBsXL2%2FsOBXhKKSoEmflLZUw%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"offset\":20,\"limit\":20,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64VYA4+bv69n1Ryhxwyi1gKKNT2sXxXwatmShcvp5kNIS9e+zHEUDnKVBtaUItKRDs=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "data_list": [],
+    "has_more": 0
+   }
+  }
+ ]
+}

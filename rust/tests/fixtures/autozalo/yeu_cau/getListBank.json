@@ -1,0 +1,30 @@
+{
+ "ham": "getListBank",
+ "tham_so": [],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://zimsg.zalo.test/api/transfer/conf?zpw_ver=701&zpw_type=30&params=SqrbrfyeIowQ%2FAf6fWLUZg%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66FDjpn5+KT8wvmv2HM8/MSq5H7o4yZr3FNgS7HEC8K00hKKxyPOduDLRSp3Rxe3pgpw9qFziFiT8/qtVTXZtPa2crNaUE44nw23dH7RxeoGU6Vi266tcW9q4snBdyQBVA=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "banks": [
+     {
+      "bin": "970436",
+      "name": "Ngân hàng <che>",
+      "short_name": "<che>"
+     }
+    ]
+   }
+  }
+ ]
+}

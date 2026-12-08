@@ -1,0 +1,61 @@
+{
+ "ham": "getCatalogList",
+ "tham_so": [
+  "payload"
+ ],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://catalog.zalo.test/api/prodcatalog/catalog/list?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=kRA8SO0xTx3NLYjilDo3LpNydpC%2BE5%2FgD0r%2FUuZMmqUsEQpxy%2FyDz3QM4fX2O9yFsKu0dKAxNQpDkVm20KUll%2BPI065IcnHsJ7JKNvRFfy8%3D",
+     "tham_so_giai_ma": "{\"version_list_catalog\":0,\"limit\":20,\"last_product_id\":-1,\"page\":0}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGD++iAGmQPCBsT5QiwxtNK6eXn3H/z8BGL5qyghq08tJ+qihSYq1vqLNy5ACQEBPEoILQJoQQxbJ2FjwFDeRcD1pkRp8EZ/cYKtxLHGr1r32wRxecLr2qYNzGknfG+f8b36Oyerci+cAXniO7NSIGxCHplgZ2KDGp1GX0CVIbKzCEGwAm90OWbDcGcKraPwh6\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "items": [
+     {
+      "id": "7000000000000000001",
+      "name": "Danh mục <che>",
+      "version": 1
+     }
+    ],
+    "version": 1,
+    "has_more": 0,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "limit": 5,
+     "lastProductId": 123,
+     "page": 1
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://catalog.zalo.test/api/prodcatalog/catalog/list?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=kRA8SO0xTx3NLYjilDo3LpNydpC%2BE5%2FgD0r%2FUuZMmqWBKh5BzfZW1TH3Ny3XTgcQGPFFd%2BEF%2FKmJChxtI%2BPxBn2o1jVxJm94E5K0JqjrJqg%3D",
+     "tham_so_giai_ma": "{\"version_list_catalog\":0,\"limit\":5,\"last_product_id\":123,\"page\":1}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGI8eCRGaJNMaxiUBivYH8vCt2yK+5Fk+1Xx4lIj91d7BPTJKTjjFjBoDjFG4QIWZ5\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "items": [],
+    "version": 1,
+    "has_more": 0
+   }
+  }
+ ]
+}

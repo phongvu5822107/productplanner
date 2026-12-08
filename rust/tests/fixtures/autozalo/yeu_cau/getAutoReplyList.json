@@ -1,0 +1,35 @@
+{
+ "ham": "getAutoReplyList",
+ "tham_so": [],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://auto-reply.zalo.test/api/autoreply/list?zpw_ver=701&zpw_type=30&params=Ol72Qanracdae5WHkMjXTJ1bzeAYFyIHxgAgEi4Vwxs%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"version\":0,\"cliLang\":\"vi\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwG+5ZNjAoKAnA0bD+KVtrpVdJbO9khRj8bVVFoHzSsYxIayQJE3DReDcQ2gJOVykx8A4xKqXu5vYwJJd2HV8+tn7Vy9w+hQGiIZXx+Np/UtstGpDmpRS/1fm0ET33OalKeOSBZSnR3kj4TtSyu87VQrtS1IGb+5QUj94yfi3bJGBploYJCT+84RDHZD04s1Gwk\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "item": [
+     {
+      "id": 1,
+      "weight": 0,
+      "enable": true,
+      "content": "Cảm ơn <che>",
+      "scope": 0,
+      "uids": []
+     }
+    ],
+    "version": 2,
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

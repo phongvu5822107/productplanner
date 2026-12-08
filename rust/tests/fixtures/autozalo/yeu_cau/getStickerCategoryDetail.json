@@ -1,0 +1,60 @@
+{
+ "ham": "getStickerCategoryDetail",
+ "tham_so": [
+  "cateId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "cateId": 10001
+   },
+   "yeu_cau": [
+    {
+     "url": "https://sticker.zalo.test/api/message/sticker/category/sticker_detail?zpw_ver=701&zpw_type=30&params=l9mYyEPrude0Sl1qINAnPA%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"cid\":10001}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66H1TU15ooQHDYx5n2qqqL31f9j+Q5D7NurUuVf40crDYHQcAbdviJ/ke8jvSaQSSOqHMi1nS+mDFgC3e69XT3H5yx1WZZW+S9FSD3lJf7WpNkzPVqvNJcw12tLO1i/gsByiKXsPyzXeZtHNudE2CuthaKEKTDPoB2H1zpAQi4YDbORzyzhQZm26jqTZ3ruEiT/n5y95GUyfeRlSiHgUzmKQoSskweGWikvuQOW2yWa+mUZo1cbj37y3QlUxCM62r6n9PQ5GtJTdaPaJvmSJrPq\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": [
+    {
+     "sticker_id": 21001,
+     "cate_id": 10001,
+     "type": 7,
+     "stickerUrl": "https://stc.zalo.test/21001.png"
+    },
+    {
+     "sticker_id": 21002,
+     "cate_id": 10001,
+     "type": 7,
+     "stickerUrl": "https://stc.zalo.test/21002.png"
+    }
+   ]
+  },
+  {
+   "dau_vao": {
+    "cateId": 99999
+   },
+   "yeu_cau": [
+    {
+     "url": "https://sticker.zalo.test/api/message/sticker/category/sticker_detail?zpw_ver=701&zpw_type=30&params=2dITEmBMWT2wcEKpX4aa4Q%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"cid\":99999}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"SXcUtXQN0za9V6RWjriUjxMG5CIlDi7c167xyjd7n8L5Yhamqis8ov04gFjk2coCwqzGPfoDKM+JUQ04Oi92vTK0/xM6eOlois1p0VW3OeY=\"}"
+     }
+    }
+   ],
+   "loi_mong_doi": {
+    "ma": 112,
+    "thong_bao": "Không tìm thấy bộ sticker"
+   }
+  }
+ ]
+}

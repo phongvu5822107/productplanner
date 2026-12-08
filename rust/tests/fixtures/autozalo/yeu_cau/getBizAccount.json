@@ -1,0 +1,43 @@
+{
+ "ham": "getBizAccount",
+ "tham_so": [
+  "friendId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "friendId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/friend/get-bizacc?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=AuTLXhlraFlnkdcpTQAMKWNCZYrRjtXUgYLzFavDOis%3D",
+     "tham_so_giai_ma": "{\"fid\":\"100000000000000094\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65pnSd8PbWZydwgJ75e2rX+WOuAXyqtz0EptbldSwTkTeFNtYMQgxRVRt0OSCl/L4s3roVdyTDZC3IwnVkycSv0vVbrtWmWiGzDM4/eq/Hztz5iHBwHP1Jwj2HOv6nWkhbtULT2z2Ou9hgGzQyz3Ebt55q677T4mvsa5YqLq/nN5R3b0UyQ5bixTRJV83KWKPJZBR7qAmHTMz0YEHrOXmLLh7bgKBtTtPwDNhsfqlUmxZZQqyq/8GHZkvQDaApIuzmkQYtWAjvbcEA0+xv2UiPAHBb2QJapT8H8mYD1pNKQ8cSpELRMs6YH5igzFdabcjY=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "biz": {
+     "desc": null,
+     "cate": 1,
+     "addr": "",
+     "website": "",
+     "email": ""
+    },
+    "setting_start_page": {
+     "enable_biz_label": 1,
+     "enable_cate": 1,
+     "enable_add": 0,
+     "cta_profile": 0,
+     "cta_catalog": "<che>"
+    },
+    "pkgId": 1,
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}
