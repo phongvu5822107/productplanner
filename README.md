@@ -16,6 +16,7 @@ còn chạy được và không dùng tiếp** — chỉ còn trong lịch sử 
 | Backend | Rust — một file chạy `ProductPlanner.exe`: cửa sổ WebView2 + icon khay + server HTTP `127.0.0.1:8760` | `rust/` |
 | Giao diện Product Planner | React + TypeScript (Vite) | `frontend/` → `web/` |
 | Giao diện FlowDeck | React 18 + ReactFlow 11 + TypeScript (Vite) | `frontend-flowdeck/` → `web-flowdeck/`, đường dẫn `/flowdeck/` |
+| Giao diện AutoZalo | React 19 + TypeScript (Vite) | `frontend-autozalo/` → `web-autozalo/`, đường dẫn `/autozalo/` |
 | Dữ liệu | SQLite + file xuất — chỉ nằm trên máy, không vào git | `data/`, `outputs/` |
 
 - **File Excel là dữ liệu gốc. Tool chỉ đọc, không bao giờ ghi vào nó.**
@@ -23,6 +24,8 @@ còn chạy được và không dùng tiếp** — chỉ còn trong lịch sử 
   "Dùng Claude"**: dòng BOM, ứng viên (mã, thông số, tồn, giá List) và ảnh/PDF được gửi lên
   Claude bằng tài khoản Claude đã đăng nhập trên máy. Node Claude Code trong FlowDeck cũng
   gửi prompt và dữ liệu mà workflow cung cấp cho Claude; node Python/App/AHK chạy lệnh đã cấu hình.
+  **AutoZalo** gọi Zalo qua tab `chat.zalo.me` của Chrome Automating khi bấm **Chạy** một hàm, và đọc
+  sự kiện từ WebSocket của tab đó; không có yêu cầu nào tới Zalo đi ra ngoài Chrome.
 
 ---
 
@@ -49,8 +52,8 @@ Cần [Rust](https://rustup.rs) (toolchain ≥ 1.97) và Visual Studio C++ Build
 `ProductPlanner.exe` ở gốc thư mục (không vào git). **Thoát hẳn app trước khi build** —
 Windows không ghi đè được exe đang chạy.
 
-Build lại khi `rust/` đổi (ví dụ sau `git pull`). `web/`, `web-flowdeck/` và `assets/` được
-đọc từ đĩa lúc chạy; hai giao diện có lệnh build riêng ở mục Phát triển.
+Build lại khi `rust/` đổi (ví dụ sau `git pull`). `web/`, `web-flowdeck/`, `web-autozalo/` và `assets/`
+được đọc từ đĩa lúc chạy; ba giao diện có lệnh build riêng ở mục Phát triển.
 
 ## FlowDeck
 
@@ -84,6 +87,33 @@ Cấu hình, điều kiện để chạy đúng (đăng nhập MISA trước 8h,
 README của `automation_erp`, mục 5.
 
 ---
+
+## AutoZalo
+
+Mục thứ ba của dropdown tên ứng dụng (chỉ tại máy). Bảng điều khiển cho **174 hàm của zca-js 2.4.0**
+(commit mốc `7d514b9`): chạy hàm qua **Zalo Web trong tab `chat.zalo.me` của Chrome Automating**
+(CDP cổng 9222, như workflow MISA), và hiện **sự kiện trực tiếp** đọc từ WebSocket của tab. AutoZalo
+không tự đăng nhập, không nối thẳng tới Zalo, không giữ cookie; khoá phiên (`zpw_enk`), imei và khoá
+giải mã sự kiện chỉ nằm trong bộ nhớ.
+
+- **Kết nối**: mở Chrome Automating nếu chưa mở (shortcut trong Cài đặt), gắn tab `chat.zalo.me` có
+  sẵn hoặc mở tab nền. **Đăng nhập**: đưa tab lên trước để quét QR. **Bắt đầu nhận tin (tải lại tab
+  Zalo)** chỉ hiện khi thiếu khoá: tải lại tab một lần để bắt khung khoá đầu tiên. App đang chạy thì
+  tự nối lại 30 s một lần (không tự mở Chrome); tab đang ẩn mà thiếu khoá thì tự tải lại tab một lần
+  mỗi lần nối (tab đang hiện thì chờ người bấm, không tải lại khi đang dùng).
+- **Khoá theo nhóm (mức B)**: Đọc 73 hàm luôn mở (bản này đã làm 20; 53 hàm hiện "Chưa port (P3)");
+  Gửi tin/file 9 hàm **khoá cứng**; Ghi riêng tư 17, Ghi công khai 51, Phá huỷ 18, Phiên 2, Nâng cao 1
+  mở trong **Cài đặt** bằng cách gõ đúng tên nhóm (Phá huỷ còn hỏi lại tên hàm mỗi lần chạy); 3 hàm
+  Chrome đảm nhiệm (`listen`, `login`, `loginQR`). Hàm khoá, hàm chưa làm không gửi gì tới Zalo.
+- **Giới hạn tần suất** (Cài đặt): 1 lời gọi/giây, dồn tối đa 3; tra số điện thoại (`findUser`,
+  `findUserByUsername`, `getMultiUsersByPhones`) tối đa 10 lần/giờ.
+- **Dữ liệu** `data/autozalo.db`: sự kiện (giữ 30 ngày / 50.000 dòng, tắt lưu được trong Cài đặt),
+  nhật ký gọi 2.000 dòng gần nhất (chỉ tên tham số và độ dài, không có số điện thoại hay nội dung),
+  cài đặt.
+- `/autozalo/` và mọi route `autozalo_*` chỉ truy cập tại máy (403 qua Tailscale).
+
+Thiết kế và lộ trình: `docs/superpowers/specs/2026-12-04-autozalo-design.md`,
+`docs/superpowers/plans/2026-12-05-autozalo-p0-p2.md`.
 
 ## Clone dữ liệu
 
@@ -220,6 +250,7 @@ khung Review. Nút **Excel|Clone**, Xuất file, BOM, P&L, Đặt hàng và côn
 | Lần bốc BOM, bài học | `data/bom.db` | **Không** |
 | Lần xuất phiếu đặt hàng | `data/dat_hang.db` | **Không** |
 | Workflow, lịch, lịch sử chạy và cài đặt FlowDeck | `data/flow.db` | **Không** |
+| Sự kiện, nhật ký gọi và cài đặt AutoZalo | `data/autozalo.db` | **Không** (sự kiện chỉ giữ 30 ngày) |
 | Bản sao `flow.db` trước khi gỡ clone định kỳ (tạo một lần khi nâng cấp) | `data/_backup/flow-<yyyymmdd-HHMMSS>.db` | Chỉ để khôi phục; xoá được khi FlowDeck đã chạy ổn |
 | File đã xuất | `outputs/`: `ketqua-`, `BOM_<tên>_`, `DNMH_TrinhChieu_`, `DNMH_TrinhKy_`, `check_ERP_`, `PL_` + `YYMMDD.xlsx` (trùng tên thì thêm `-2`, `-3`, không ghi đè) | — |
 
@@ -247,6 +278,8 @@ productplanner/
 ├── web/                 giao diện đã build — exe phục vụ thư mục này
 ├── frontend-flowdeck/   mã nguồn FlowDeck (bộ phụ thuộc riêng)
 ├── web-flowdeck/        giao diện FlowDeck đã build
+├── frontend-autozalo/   mã nguồn AutoZalo (bộ phụ thuộc riêng)
+├── web-autozalo/        giao diện AutoZalo đã build
 ├── data/                DB — không vào git
 ├── outputs/             file đã xuất — không vào git
 └── to_delete/           file chờ xoá — không vào git
@@ -283,7 +316,16 @@ cd frontend && npm run dev             # cổng 5199; /api chuyển về app đa
 cd frontend-flowdeck && npm ci && npm test
 cd frontend-flowdeck && npm run build   # → web-flowdeck/ (commit cả bản build)
 cd frontend-flowdeck && npm run dev     # cổng 5198; /api → 8760
+cd frontend-autozalo && npm ci && npm test
+cd frontend-autozalo && npm run build   # → web-autozalo/ (commit cả bản build)
+cd frontend-autozalo && npm run dev     # cổng 5197; /api → 8760
 ```
+
+AutoZalo đối chiếu với chính zca-js @7d514b9: `rust/cong-cu/autozalo/oracle/` dựng zca-js
+(`./dung_zca.sh /tmp/zca && npm ci`) rồi sinh fixture trong `rust/tests/fixtures/autozalo/`
+(`ZCA_DIST=/tmp/zca/dist node sinh_vector.mjs`, `sinh_khung.mjs`, `sinh_yeu_cau.mjs a` / `b`). Mẫu danh
+mục của giao diện (`frontend-autozalo/src/test/danh_muc.json`) là đầu ra thật của route; port thêm hàm
+thì ghi lại bằng `CAP_NHAT_MAU=1 cargo test --test autozalo_api mau_danh_muc`.
 
 Không sửa tay file trong `web/` — lần build sau ghi đè hết. Bộ test backend chạy trên Linux
 (môi trường phát triển); phần chỉ có trên Windows (cửa sổ, khay) được kiểm biên dịch bằng
@@ -304,6 +346,9 @@ LibreOffice.
 | Khung Review: Đặt hàng · P&L | `rust/src/dat_hang/`, `rust/src/pl.rs`; mẫu phiếu: `assets/dat_hang/mau/`; giao diện: `frontend/src/features/review/` |
 | Cửa sổ, khay, một-bản-chạy | `rust/src/desktop/` |
 | Tailscale | `rust/src/tailscale.rs` |
+| AutoZalo: route, khoá, giới hạn, nối Chrome, nghe sự kiện, `autozalo.db` | `rust/src/autozalo/` (`api.rs`, `khoa.rs`, `gioi_han.rs`, `chrome.rs`, `nghe.rs`, `kho.rs`) |
+| AutoZalo: các hàm zca-js đã port · danh mục 174 hàm | `rust/src/autozalo/ham/` · `rust/src/autozalo/danh_muc.json` |
+| Giao diện AutoZalo | `frontend-autozalo/src/` |
 | Setting giao diện được lưu (`ui.*`: khoá nào, giá trị nào hợp lệ) | `rust/src/ui_settings.rs` |
 | Thiết kế giao diện: danh sách · màu từng thiết kế · token gốc | `frontend/src/design/`, `frontend/public/designs/`, `frontend/src/styles/tokens.css` |
 | Trống xoay, thanh chọn, lăn chuột, Cài đặt | `frontend/src/cockpit/` |

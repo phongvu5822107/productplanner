@@ -76,3 +76,5 @@ button.sw{border:0;padding:0;cursor:pointer}button.sw[disabled]{cursor:not-allow
 .nut-cuoi{text-align:right;margin-top:12px}
 tr.dong-su-kien{cursor:pointer}tr.dong-su-kien:hover{background:var(--bg)}
 .cac-ev{display:inline-flex;gap:4px;flex-wrap:wrap}
+h1.mono{font-size:20px}
+.loc button{flex:1 1 0;min-width:0;white-space:nowrap;padding:4px 2px;font-size:11.5px}
