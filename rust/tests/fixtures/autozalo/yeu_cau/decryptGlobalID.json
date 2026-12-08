@@ -1,0 +1,60 @@
+{
+ "ham": "decryptGlobalID",
+ "tham_so": [
+  "globalID"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "globalID": "G1<che>"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/gid/decrypt?zpw_ver=701&zpw_type=30&params=6loUNWfsaNttqNCfNZFjQP7wg4qfgp4U6HCFaaA9ZsY%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"globalUids\":\"[\\\"G1<che>\\\"]\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66D/05mWlHxlEMZI4UPBPlcncQZWLQT7UZ1wPT0H/YolGWMN9oZFjLiNU0oLrd6GvJmR6Db0LpqaUpkBeiLFWw6N54qJQuu9Smliv7Avv37Yg==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "G1<che>": "100000000000000094",
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "globalID": [
+     "G1<che>",
+     "G2<che>"
+    ]
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/gid/decrypt?zpw_ver=701&zpw_type=30&params=6loUNWfsaNttqNCfNZFjQKT2p%2F0j3svJ5lIweepi233NxlMB5BCJ%2BVTZOtuDt3xs",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"globalUids\":\"[\\\"G1<che>\\\",\\\"G2<che>\\\"]\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66D/05mWlHxlEMZI4UPBPlcncQZWLQT7UZ1wPT0H/YolJ2TXTmj7Z1QEMMcMH97x4nIFdTmfmOPfQet5xfcEwqlzyG0+Qj5JmYOZzK32cmFYg==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "G1<che>": "100000000000000094",
+    "G2<che>": "8123456789012345678"
+   }
+  },
+  {
+   "dau_vao": {
+    "globalID": ""
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "Missing global id"
+  }
+ ]
+}

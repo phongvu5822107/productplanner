@@ -1,0 +1,165 @@
+{
+ "ham": "getCloudMessage",
+ "tham_so": [
+  "groupId",
+  "lastMsgId",
+  "options"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "groupId": "g1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group-cloud-message.zalo.test/api/cm/getrecentv2?zpw_ver=701&zpw_type=30&params=VCbpfu3qsW6Hz64G2oJ9J6Ssyg9zvD2iRUm%2B15xnsWfnCfgxyEfvKltM5WZRQouP3yGqSuIsm9dN4H1b7wML6SOwK76HktY%2BtNJlWESgskaUSE0oB0%2FkGOCfa8tNrHeyx55H680HVevQRkDPTHxHaW0POP2vzgEmRs2OuCWEC7whFj4MRWH0OrDHTqLW18q5yciC5eAvcLD%2FYi0e00zJA2ghjKid1jmHeViK61d%2BtwU%3D&nretry=0",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"groupId\":\"1000000000000000019\",\"globalMsgId\":\"0\",\"count\":50,\"msgIds\":[],\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"src\":1}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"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\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "groupMsgs": [
+     {
+      "type": 1,
+      "data": {
+       "actionId": "71619910698795359521",
+       "msgId": "7161991069879535952",
+       "cliMsgId": "1000000000140",
+       "msgType": "webchat",
+       "uidFrom": "8123456789012345678",
+       "idTo": "1000000000000000019",
+       "dName": "<che>",
+       "ts": "1000000000141",
+       "status": 1,
+       "content": "Chào nhóm <che>",
+       "notify": "1",
+       "ttl": 0,
+       "userId": "0",
+       "uin": "0",
+       "topOut": "0",
+       "topOutTimeOut": "0",
+       "topOutImprTimeOut": "0",
+       "propertyExt": {
+        "color": 0,
+        "size": 0,
+        "type": 0,
+        "subType": 0,
+        "ext": "{}"
+       },
+       "paramsExt": {
+        "countUnread": 1,
+        "containType": 0,
+        "platformType": 1
+       },
+       "cmd": 521,
+       "st": 3,
+       "at": 0,
+       "realMsgId": "0",
+       "quote": {
+        "ownerId": "123",
+        "cliMsgId": 1,
+        "globalMsgId": 2,
+        "cliMsgType": 1,
+        "ts": 3,
+        "msg": "<che>",
+        "attach": "",
+        "fromD": "<che>",
+        "ttl": 0
+       }
+      },
+      "threadId": "1000000000000000019",
+      "isSelf": true
+     },
+     {
+      "type": 1,
+      "data": {
+       "actionId": "10000000000000001451",
+       "msgId": "1000000000000000145",
+       "cliMsgId": "1000000000140",
+       "msgType": "webchat",
+       "uidFrom": "100000000000000094",
+       "idTo": "1000000000000000019",
+       "dName": "<che>",
+       "ts": "1000000000141",
+       "status": 1,
+       "content": "Chào nhóm <che>",
+       "notify": "1",
+       "ttl": 0,
+       "userId": "0",
+       "uin": "0",
+       "topOut": "0",
+       "topOutTimeOut": "0",
+       "topOutImprTimeOut": "0",
+       "propertyExt": {
+        "color": 0,
+        "size": 0,
+        "type": 0,
+        "subType": 0,
+        "ext": "{}"
+       },
+       "paramsExt": {
+        "countUnread": 1,
+        "containType": 0,
+        "platformType": 1
+       },
+       "cmd": 521,
+       "st": 3,
+       "at": 0,
+       "realMsgId": "0"
+      },
+      "threadId": "1000000000000000019",
+      "isSelf": false
+     }
+    ],
+    "lastMsgId": "1000000000000000145",
+    "isOld": false,
+    "isFiltered": false,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "groupId": "1000000000000000019",
+    "lastMsgId": "1000000000000000145",
+    "options": {
+     "isOld": true,
+     "localMsgIds": [
+      "1",
+      "2"
+     ],
+     "isOA": true
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group-cloud-message.zalo.test/api/cm/getoldv2?zpw_ver=701&zpw_type=30&params=VCbpfu3qsW6Hz64G2oJ9J6Ssyg9zvD2iRUm%2B15xnsWfnCfgxyEfvKltM5WZRQouP4h5FeUAdRX%2BJM4yRB78IZ9hNH%2BOmJd%2Bc0stqCdUe05keBzvIFeKm7tKT2fntiihIZ683R7Ow0AF21pVLD8p3hqHO6cxIUSxChzchyHVzLoyMMZgFMLvTP2oBiRZXoNXbZhJLbHHt%2FCwnGGk0dEqljSLbvgw0xhzasHukkPpVC230EzoXk%2BRxsw%2F20LDQj9I6u7kxT1IJQ8Ihefa%2FJVQtQg%3D%3D&nretry=0",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"groupId\":\"1000000000000000019\",\"globalMsgId\":\"1000000000000000145\",\"count\":50,\"msgIds\":[\"1\",\"2\"],\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"isOA\":1,\"src\":3}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67BsU9aWp0574LPjXALs2nBIjcBSjtdWpT9V5lJnNZaKQaEYt0gXk+VgsXPT36tT2H6wkceMOPhVSZ4uavamcsCfnxzTFRmAXcMOxRbcICcaw==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "lastMsgId": "1000000000000000145",
+    "isOld": true,
+    "isFiltered": true,
+    "groupMsgs": []
+   }
+  },
+  {
+   "dau_vao": {
+    "groupId": ""
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "Missing groupId"
+  }
+ ]
+}

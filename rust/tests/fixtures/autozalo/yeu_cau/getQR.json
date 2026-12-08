@@ -1,0 +1,53 @@
+{
+ "ham": "getQR",
+ "tham_so": [
+  "userId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "userId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/mget-qr?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=fQIXCYjExZJvX%2BGNCFB048QKXj27EtGiU544aUlfSlc%3D",
+     "tham_so_giai_ma": "{\"fids\":[\"100000000000000094\"]}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd644cyfukolL+RUISGPNBX/YnK+/Q8TN2ZuEKjtRmC7d300rosZQE+UFrOGv3QfFx3jT/XWXp7o7fEocy8vsyJrs\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "100000000000000094": "https://zalo.test/<che>"
+   }
+  },
+  {
+   "dau_vao": {
+    "userId": [
+     "100000000000000094",
+     "8123456789012345678"
+    ]
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/mget-qr?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=fQIXCYjExZJvX%2BGNCFB043FbXxOUQoUPvs%2BhL00f8KfM5Kd2EGczDYR6uDg%2BGgnjE5ZRe5VlehCPWBzeo7kdrg%3D%3D",
+     "tham_so_giai_ma": "{\"fids\":[\"100000000000000094\",\"8123456789012345678\"]}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd644cyfukolL+RUISGPNBX/YnK+/Q8TN2ZuEKjtRmC7d300rosZQE+UFrOGv3QfFx3jjoN6oGyvE9LfPfL8NXEzhsRWF75RCJqRODeIvB60JMc0kXAuoKhs+lF86KdCWfJkST3o9NuAaulHZGt/JmsiUi9GKIJzFy3nK2/6uDvKJX/AfUaui1Ij9/eh+McshqNs=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "100000000000000094": "https://zalo.test/<che>",
+    "8123456789012345678": "https://zalo.test/<che>",
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

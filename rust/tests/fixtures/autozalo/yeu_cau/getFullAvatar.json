@@ -1,0 +1,29 @@
+{
+ "ham": "getFullAvatar",
+ "tham_so": [
+  "friendId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "friendId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/profile/avatar?zpw_ver=701&zpw_type=30&params=AuTLXhlraFlnkdcpTQAMKV%2BVZHX%2FrGSeoi8Y1%2BWhxmawYrXaIwL0N7ET5Zqg4%2BZb6T5ysw3bnmPUKLF8VtsUQHTdl8gZ2dlo9cvhKQQcKtgGEwx3pBI%2BXtKZmWiugdrD4lfy0ayXl04G2DiyIZmkkw%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"fid\":\"100000000000000094\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67wbMuJqy3OTuZiIZoQHKfZnzRTbUB9u/Pl/WUYZQCRVj2XifCnU22bw9fCUR/GfEWcgj35EJS8+FvD8nrnU8NqRv+UnG9V3pkIyI6JaWNVWncz04fnwg7uvDM2MQeg++c=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "avatar": "https://zalo.test/<che>",
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

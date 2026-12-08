@@ -1,5 +1,5 @@
-//! Hàm đọc về hội thoại (zca-js `getPinConversations.ts`, `getArchivedChatList.ts`, `getUnreadMark.ts`,
-//! `getLabels.ts`).
+//! Hàm về hội thoại (zca-js `getPinConversations.ts`, `getArchivedChatList.ts`, `getUnreadMark.ts`, `getLabels.ts`;
+//! P3: các hàm đọc `getAutoDeleteChat.ts`, `getHiddenConversations.ts`).
 use serde_json::{json, Map, Value};
 
 use super::chung::{dich_vu, goi_ma_hoa, LoiZalo};
@@ -46,4 +46,16 @@ pub fn get_labels(mt: &MoiTruong, _: &Value) -> Result<Value, LoiGoi> {
         }
     }
     Ok(Value::Object(ra))
+}
+
+/// `getAutoDeleteChat()`: GET `${conversation}/api/conv/autodelete/getConvers` với tham số `{}`.
+pub fn get_auto_delete_chat(mt: &MoiTruong, _: &Value) -> Result<Value, LoiGoi> {
+    let url = format!("{}/api/conv/autodelete/getConvers", dich_vu(mt.nc, "conversation")?);
+    Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "GET", Some(&json!({})), true)?)
+}
+
+/// `getHiddenConversations()`: GET `${conversation}/api/hiddenconvers/get-all`.
+pub fn get_hidden_conversations(mt: &MoiTruong, _: &Value) -> Result<Value, LoiGoi> {
+    let url = format!("{}/api/hiddenconvers/get-all", dich_vu(mt.nc, "conversation")?);
+    Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "GET", Some(&json!({"imei": mt.nc.imei})), true)?)
 }

@@ -1,0 +1,32 @@
+{
+ "ham": "getAutoDeleteChat",
+ "tham_so": [],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://conversation.zalo.test/api/conv/autodelete/getConvers?zpw_ver=701&zpw_type=30&params=SqrbrfyeIowQ%2FAf6fWLUZg%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64My55bHbOZDSBaC40T1Uixq5AefWfDEffqxCQdoK9Tq+u14zAYl8+LrAgs/d0OtXGxONsMiEuQg/iq7VHguSbCQb/PG8KoM/buI108JKk/WWha+OE2OrVk1lw9WDAjl7DcBUeQil83ZPoDu+ydHGSODcosIdky55FzTZfty8AAWWLAZIGlrcASMId+55AW5u4gemKnzG4iKArQk0nxmPGn\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "convers": [
+     {
+      "destId": "100000000000000094",
+      "isGroup": false,
+      "ttl": 86400000,
+      "createdAt": 1000000000144
+     }
+    ],
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

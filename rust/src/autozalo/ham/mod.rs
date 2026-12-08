@@ -10,6 +10,7 @@ pub mod kinh_doanh;
 pub mod nhom;
 pub mod phien_ham;
 pub mod sticker;
+pub mod tin_nhan;
 
 use serde_json::Value;
 
@@ -91,6 +92,19 @@ const BANG: &[(&str, FnHam)] = &[
     ("getPollDetail", binh_chon::get_poll_detail),
     ("getReminder", binh_chon::get_reminder),
     ("getReminderResponses", binh_chon::get_reminder_responses),
+    // P3 Task 5: đọc, Hồ sơ & tài khoản; Hội thoại; Tin nhắn
+    ("decryptGlobalID", ho_so::decrypt_global_id),
+    ("encryptGlobalID", ho_so::encrypt_global_id),
+    ("getAvatarList", ho_so::get_avatar_list),
+    ("getFullAvatar", ho_so::get_full_avatar),
+    ("getListDevice", ho_so::get_list_device),
+    ("getQR", ho_so::get_qr),
+    ("getAutoDeleteChat", hoi_thoai::get_auto_delete_chat),
+    ("getHiddenConversations", hoi_thoai::get_hidden_conversations),
+    ("getCloudMessage", tin_nhan::get_cloud_message),
+    ("getGroupChatHistory", tin_nhan::get_group_chat_history),
+    ("parseLink", tin_nhan::parse_link),
+    ("scanURL", tin_nhan::scan_url),
 ];
 
 /// `JSON.parse(x)` của JS trên giá trị JSON `x`: chuỗi thì parse (chính xác, số lớn không làm tròn); null / số /

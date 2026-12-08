@@ -1,0 +1,30 @@
+{
+ "ham": "getListDevice",
+ "tham_so": [],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://aext.zalo.test/api/devices/linked?zpw_ver=701&zpw_type=30&params=nshA8TkQ%2BraJPlCGUK2%2FesrsAH8Ftgm0YN3BN0dJsPoMCuKIYtWv0hq85ZJwLHn1tYIHUVvB9upe060lue028XcBMgt%2BRYPa9iTXquFXjTJY5giNeh4ydMhHz49GuqyV",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66QZUT9HQHaP4ncthEA9MB3/I1oZLMNkhm6KwHq/lSKpOxCObsqsQez0Plg1dLd5CmSs6g1F8ivIaJhdyODGMU0mWPxKABZcf9ldIT1hqFxsxZiO0eS4KVamP7s99xCs3bxNvzn3+A8wUBChQKuq40KhyY3s5ZotCdZkWENF3YyfLx2WE8s8dLiGGOAL43Viuk=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": [
+    {
+     "name": "Chrome trên Windows",
+     "isOnline": true,
+     "lastActiveTime": 1000000000143,
+     "deviceType": "web",
+     "so_lon_thu": "7161991069879535952"
+    }
+   ]
+  }
+ ]
+}

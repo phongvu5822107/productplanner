@@ -113,7 +113,8 @@ pub fn da_nhan(uid: &str, data: Value, nhom: bool) -> Value {
     doi_tuong(vec![("type", Some(json!(i32::from(nhom)))), ("data", Some(data)), ("threadId", thread_id), ("isSelf", Some(json!(la_toi)))])
 }
 
-fn la_truthy(v: &Value) -> bool {
+/// Giá trị "truthy" của JS (null, false, 0, NaN, "" là falsy).
+pub(crate) fn la_truthy(v: &Value) -> bool {
     match v {
         Value::Null => false,
         Value::Bool(b) => *b,

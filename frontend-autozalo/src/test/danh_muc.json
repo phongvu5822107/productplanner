@@ -496,7 +496,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/decryptGlobalID.ts",
       "blob": "74033642083d332aeb029dbba7e67abe933ead74",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -779,7 +779,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/encryptGlobalID.ts",
       "blob": "d4a5d5da47e34c1ae6c1d16c02c343f926c1209e",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -960,7 +960,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getAutoDeleteChat.ts",
       "blob": "eeff5fa51d5743983484ba9bd5f0039a8df87c13",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -1000,7 +1000,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getAvatarList.ts",
       "blob": "efe331bbffc96ad5590b3dcaac70cd005b00400b",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -1102,7 +1102,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getCloudMessage.ts",
       "blob": "439f6ae81a179a8c9e81ea4dd9bc85e62fd37c06",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -1278,7 +1278,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getFullAvatar.ts",
       "blob": "013fa54ca027e0d0345a6958bb757d7381feb002",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -1378,7 +1378,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getGroupChatHistory.ts",
       "blob": "959225425767cb251d44ae7dba198de5b6fbaf2d",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -1518,7 +1518,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getHiddenConversations.ts",
       "blob": "69e5ddd68ccd359857c9987189ce3641bc372457",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -1618,7 +1618,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getListDevice.ts",
       "blob": "aa99e6b99b202e8cce325191b8d3499d4f8a92c4",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -1817,7 +1817,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getQR.ts",
       "blob": "2302b9fffd0717af58e712b57ed47279c57a0bd1",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -2390,7 +2390,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/parseLink.ts",
       "blob": "808763ee8cee0fd73e23591f0ee107c04a2f4196",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },
@@ -2671,7 +2671,7 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/scanURL.ts",
       "blob": "abe21a0ffa1b7a23307a3a3977d7104e5db70a16",
-      "trang_thai_ham": "chua_port",
+      "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
     },

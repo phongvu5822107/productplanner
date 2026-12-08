@@ -1,0 +1,63 @@
+{
+ "ham": "getAvatarList",
+ "tham_so": [
+  "count",
+  "page"
+ ],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/avatar-list?zpw_ver=701&zpw_type=30&params=sYHlYdyaSp6eVi7DZf%2BZ6IZyhbQbZpCz4PTzxF2XHtH7FpPkKEetLuazJZGXJ%2FgcHlkw1YLfBJXU8gJw40zJ%2BHDVurhdFqikAtt7A99AxusN3RAbAbrKXi8GTLW0mmNp7Tr3KtwjwD9RdCMn1VKR%2FbojGUPVWUsnhEKMUqN8YPs%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"page\":1,\"albumId\":\"0\",\"count\":50,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66fBNVtRnLq+8CPZptFVIXRiKiG3kZ7xoZnIgdo3mXpuKm98QY1PmpxZ6pWroVtFM7MblSfDRgLlgTpoZX8Rr/CSUi0sVcyTIRc7B5uypoc47KWk0Q2FqgCBcWEdXzFx8UmNZziIEwwXZYBHD4mBwrTvGvzEcKjDDmUeIzcwvqBsBeZkjjXBHzYAA/Wl6NhEkLuHTwVDchKs8FXRZw5T9su5n0vFLxy7vByHy2GvsncY0QxpUNSl20a8/VJDaGYrFaX6u65mFPQJkYgJYpccnxJ4vw+S5ur8Qk9ELHMk10lP9LfkPBFZWcbmPC83FSEtNo=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "albumId": "0",
+    "nextPhotoId": "0",
+    "hasMore": 0,
+    "photos": [
+     {
+      "photoId": "1000000000142",
+      "thumbnail": "https://zalo.test/<che>",
+      "url": "https://zalo.test/<che>",
+      "bkUrl": "",
+      "formatType": 1
+     }
+    ],
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "count": 10,
+    "page": 2
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/avatar-list?zpw_ver=701&zpw_type=30&params=EoVmLF2QWZ3rvhjl%2BxdIlWxLMxxsjJFdkMGFdggA2gE60PgE9Pz6voNG97cOVN1XnZbmp3YBz7IBF4%2BgoeAvYPQsPsPyeG2rVYOXgOHw7niWjaeIyfknLkTgUqV%2Bey9Tya9oPfOv7aX2rzHE3LwdzxeIsioLlDg0eiTk%2FoeaZBY%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"page\":2,\"albumId\":\"0\",\"count\":10,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66fBNVtRnLq+8CPZptFVIXRiKiG3kZ7xoZnIgdo3mXpuKm98QY1PmpxZ6pWroVtFM7MblSfDRgLlgTpoZX8Rr/CKc28QJ5ZsgRzrHShwgmAwA==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "albumId": "0",
+    "nextPhotoId": "0",
+    "hasMore": 0,
+    "photos": []
+   }
+  }
+ ]
+}

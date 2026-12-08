@@ -1,0 +1,29 @@
+{
+ "ham": "encryptGlobalID",
+ "tham_so": [
+  "globalID"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "globalID": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/gid/encrypt?zpw_ver=701&zpw_type=30&params=FEHDSjjT64ZTMMD%2BVSRTbFrVipAqv24UXCyNTv0qpCMCt5wlvl%2F1xjhOfYR35ZsD",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"noiseUids\":\"[\\\"100000000000000094\\\"]\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd644cyfukolL+RUISGPNBX/YnK+/Q8TN2ZuEKjtRmC7d3+5MxOqUZGhoX0IdZ9HqQzUgZr+AfcfC+62Sam/NMEK8usH52XtVuxgH9FmoeToRIQ==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "100000000000000094": "G1<che>",
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

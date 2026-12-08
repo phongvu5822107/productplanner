@@ -1,0 +1,30 @@
+{
+ "ham": "scanURL",
+ "tham_so": [
+  "url"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "url": "https://example.com/a?b=1"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://file.zalo.test/api/message/scanurl?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=ojsBQgjSj9C6VGrBTX8R9dFMcWT8wsGXkCSqyr6T7zifo7u2mfxobrvZlEkeJaWh",
+     "tham_so_giai_ma": "{\"url\":\"https://example.com/a?b=1\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66NvuEkHh+6wQxt6dEJRvMvjPOwq5fQEATOB/3Y4NTJYj3l71c/KhfuMDE46HSiV6I3jf68AKrZ+6zu6wwyaVQC4ZeXskd+tNCUv+Ym0JQRZneBVm4fvFkeYdRRW5VO29I=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "result": 1,
+    "url": "https://example.com/a?b=1",
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

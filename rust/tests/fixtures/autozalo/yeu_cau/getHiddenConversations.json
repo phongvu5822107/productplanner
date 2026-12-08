@@ -1,0 +1,50 @@
+{
+ "ham": "getHiddenConversations",
+ "tham_so": [],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://conversation.zalo.test/api/hiddenconvers/get-all?zpw_ver=701&zpw_type=30&params=nshA8TkQ%2BraJPlCGUK2%2FesrsAH8Ftgm0YN3BN0dJsPoMCuKIYtWv0hq85ZJwLHn1tYIHUVvB9upe060lue028XcBMgt%2BRYPa9iTXquFXjTJY5giNeh4ydMhHz49GuqyV",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd6656j1Z+EccGJCufTxqmtCIF8W2PqM4r6TMi1fudOD398fpZ6QpTYJoq56wTaesDlPj6Qg8cMLaDnPF+Uw3tcuR+vWHwolpJpg1ZR+pvSODHtdCxNjCkTfEUofAJtT85lEZLlvw17n8t7mVvDKMWTnzMU6wbnRP7MV7vNCqPlO9rA==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "pin": "1234",
+    "threads": [
+     {
+      "is_group": 0,
+      "thread_id": "100000000000000094"
+     }
+    ],
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://conversation.zalo.test/api/hiddenconvers/get-all?zpw_ver=701&zpw_type=30&params=nshA8TkQ%2BraJPlCGUK2%2FesrsAH8Ftgm0YN3BN0dJsPoMCuKIYtWv0hq85ZJwLHn1tYIHUVvB9upe060lue028XcBMgt%2BRYPa9iTXquFXjTJY5giNeh4ydMhHz49GuqyV",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"VAhQ8SVDW+gVaU4p+eaPtOY1Hyx46Z5MoU/7efuLgSUMuH7Z7hyuOayZoXQ/qQ1SDgVoxN4G78uI8hCIcHZlKwc7/HEvHcNmPEPuqH5NnjM=\"}"
+     }
+    }
+   ],
+   "loi_mong_doi": {
+    "ma": 102,
+    "thong_bao": "Chưa đặt mã ẩn trò chuyện"
+   }
+  }
+ ]
+}

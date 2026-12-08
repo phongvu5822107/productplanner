@@ -1,0 +1,45 @@
+{
+ "ham": "parseLink",
+ "tham_so": [
+  "link"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "link": "https://zalo.me"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://file.zalo.test/api/message/parselink?zpw_ver=701&zpw_type=30&params=r2%2FnyBK7FfmF0wFBqvBReLCtdWQDjI%2BeV4zSW4jG%2F%2Fh9gYVWA%2B%2BDiXn0KEX7ckksHeBmM39oJ2EFNa8pAy8rUBmoqrCofjy7jFBSU%2FJvX3olTEvNvRWAhEcGAa93%2Bfu7w0Cr%2B3Adf5UefbRzjyhVq%2B7QbZa%2BJXD9qFwtAJMX6oo%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"link\":\"https://zalo.me\",\"version\":1,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64VYA4+bv69n1Ryhxwyi1gKnEsz5890hEH0ofkUFvtlfyad2f//y16IyQdw6jSem+HQVFD9lAoEErvPUwh8lKdc5bswAHHoHjsarMmqWBR3f0MkuXd7bCAeeDFms5lKF/4Dj8P+7iUDr9dchczWXZgkqx+hS9M8SFOsn38THYWDPlhq37vOJQN3WSdqhtiL7YpZCoqFURci77dZCzTadukwxFHz1WGqy7nnujs4CI/GE4MzQL8xnsrDqPT/oUvazKbKQbWudy8p0btpIGnGtJrZrKWsjZGcQPih6qGoKcBS9FILogKv5vY4bS61LBf9wOCctTYcoTNVbYuXmbGFs0tdgIf5BazoKBY3s39Yrcr9qzRE3MhBKUEJSWsNX+lIvHI=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "data": {
+     "thumb": "https://zalo.test/<che>",
+     "title": "Zalo",
+     "desc": "<che>",
+     "src": "zalo.me",
+     "href": "https://zalo.me",
+     "media": {
+      "type": 0,
+      "count": 0,
+      "mediaTitle": "",
+      "artist": "",
+      "streamUrl": "",
+      "stream_icon": ""
+     },
+     "stream_icon": ""
+    },
+    "error_maps": {},
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}
