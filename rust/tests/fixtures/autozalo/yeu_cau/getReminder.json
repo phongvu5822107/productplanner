@@ -1,0 +1,47 @@
+{
+ "ham": "getReminder",
+ "tham_so": [
+  "reminderId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "reminderId": "1000000000000000133"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group-board.zalo.test/api/board/topic/getReminder?zpw_ver=701&zpw_type=30&params=4WqaLBufXkhG3MM%2F1MPdByPu174CXQIgISKIAD6MJG%2Bx1GhUWcCjB2UxEGF%2F3jsDgRssA5b%2FL8dsy4NTBa6hcvig96U%2BJwoH4nX8lmlVicQAS8zJR6SSt5gcGl%2BjIyZ%2FJwCxI1ESem3IvGdDWa5ybvvxiPBySJFSMUN1ZEZU0QY%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"eventId\":\"1000000000000000133\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66a3MoEx4wcTWPeQVOvT2sh2+OkZJlzikLnCnXCZW2Wn+Uuga9XkNSn34V3Vl1nVQ3ZgcGmpZf86denXIpa/1KjhspgiYsdBzmP5yRhAGN8Qx3GIwamzcDfJpomIPqqs91BCSxaStyP5VsbeqZRVFuSezOEvvM3fFRbUD/u5/TstCsqXO9Js6+mvav4oe/kRq52DJWaII88rBLC62/Ny7JNUtuKenjaemkDD7feMh1R/Cf0pdxSPaq8RZrp/gO8+MlRs1N1T73Qs8JwJIyAnEmTHbujs8jCGVSx//u4QmkhtNNE9VsIpXXPy/fbscir0Copt0anXdG1X6tms2XKv9LCSRSGdKZZkh72Nj7s7gSVtuo3sO5CeOhjKHCDQHPYzmTWmLowCeMfjMqAoIZVc1VRnrIxTFRi5CJpoofgfR9aOx0hCYqqJZCp0Z/nb3qm2Qgdu96aHcwZwg5SINMEp9aQogwovs2Iv1U5+UrIDDNREw==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "id": "1000000000000000133",
+    "type": 0,
+    "color": -16777216,
+    "emoji": "⏰",
+    "startTime": 1000000000137,
+    "duration": -1,
+    "params": {
+     "title": "Họp <che>"
+    },
+    "creatorId": "8123456789012345678",
+    "editorId": "8123456789012345678",
+    "createTime": 1000000000139,
+    "editTime": 0,
+    "repeat": 0,
+    "responseMem": {
+     "rejectMember": 0,
+     "myResp": 0,
+     "acceptMember": 1
+    },
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

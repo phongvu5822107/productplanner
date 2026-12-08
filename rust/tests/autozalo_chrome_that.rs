@@ -23,6 +23,7 @@ use productplanner::autozalo::chrome::{tim_tab, TabZalo};
 use productplanner::autozalo::ham::chung::LoiZalo;
 use productplanner::autozalo::ham::{cac_ham_da_port, goi_ham, LoiGoi, MoiTruong};
 use productplanner::autozalo::mahoa::so_lon_thanh_chuoi;
+use productplanner::autozalo::vanchuyen::doc_trong_tab;
 use serde_json::{json, Value};
 
 /// Hàm đã port không gọi mạng theo fixture (zca-js trả đối tượng nội bộ).
@@ -209,6 +210,11 @@ fn chrome_that_phat_lai_moi_fixture() {
         .expect("Chrome headless không mở cổng debug");
     let k = KetNoiCdp::noi(&url).expect("nối CDP");
     let tab: TabZalo = cho(Duration::from_secs(15), || tim_tab(&k).ok().flatten()).expect("không thấy tab chat.zalo.me");
+    // URL của target đổi ngay khi bắt đầu điều hướng; chờ trang Zalo giả tải xong thật (origin đúng) mới gọi hàm
+    cho(Duration::from_secs(15), || {
+        (doc_trong_tab(&k, &tab, "location.origin").ok()? == json!("https://chat.zalo.me")).then_some(())
+    })
+    .expect("trang https://chat.zalo.me/ của Zalo giả không tải xong");
 
     let he = HeThongGia::moi();
     let nc_chung = ngu_canh();

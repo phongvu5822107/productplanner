@@ -1,0 +1,32 @@
+{
+ "ham": "getReminderResponses",
+ "tham_so": [
+  "reminderId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "reminderId": "1000000000000000133"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group-board.zalo.test/api/board/topic/listResponseEvent?zpw_ver=701&zpw_type=30&params=4WqaLBufXkhG3MM%2F1MPdByPu174CXQIgISKIAD6MJG%2BG1ke0JCmdCyxbACeVMDaz",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"eventId\":\"1000000000000000133\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66CXh7pUniZpY24xE9HYUin5fnAgmkUEKmOy5GV1FIUmd0aXTNYmT8zmwZuuQYv1AZ2pPQsyjRzZhRs4UhMptviYhMVdHzBElr5+CjxGedOQOa1kOQj18H+lyB4NEJh4zhIXym2mxVmYQ+Z76W32VYe\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "rejectMember": [],
+    "acceptMember": [
+     "8123456789012345678"
+    ],
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "ham": "getGroupInviteBoxList",
+ "tham_so": [
+  "payload"
+ ],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/inv-box/list?zpw_ver=701&zpw_type=30&params=aje1DvLei2tZedslQtd7Znsu3CUD3p3Q1zeawPShSp72uM78Jz6gw7qZDEkuInJaCt82%2BYOY3aXvGhg3MvoFy97fsVFxjtsnuhnTa5jCE8jgmtikNkjVbuFxMpT2853fKsqlfrwG96fulUotTW2ivQ%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"mpage\":1,\"page\":0,\"invPerPage\":12,\"mcount\":10,\"lastGroupId\":null,\"avatar_size\":120,\"member_avatar_size\":120}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66ifiI5rOrv+3/BKw2doB+lUjSv7c//gvhq9ZmUT/Iuub1oT4VYaiHVRm2JTBM0tZMyzmfLDXAmJDpz3roxGxRD2Dy9WiaskHyvpbz55Ij/+KXIrlNhAaLRPeuyLTZw9vy8+SpPrLFAAaox5x027o+/wFnJUNV+c3n4MhWzUKfO+RL9tRbtyfOOgk2KYO2pybGGqkY0YrD77mx8+gm9KIrNJ2SzK5fLBwx45ceBQxZi0+Hnb0utZpF75yE+4rzqxS3K4RAfN1wFzzbmXWAgtiFu3AH5QaKBMhM/P1ZU3l4uKsvPUu5i9mnAP8JPLigLoM+mX4I3IYTDIm7tcyS+R2rYa+aLTC52O0wfhnWbQqaS7rGv50UzJSg59Chq1VNHQ+8AQiOOVHSS2gOPOiUOj7sIS3n4p/MsTc+Oi7bpTuLx4Tg2wHCRJadm4ac82vx8uuVzn7zxScVHoO3w1K4D63wQ\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "invitations": [
+     {
+      "groupInfo": {
+       "groupId": "1000000000000000019",
+       "name": "Nhóm thử nghiệm"
+      },
+      "inviterInfo": {
+       "id": "100000000000000094",
+       "dName": "Thành viên <che>",
+       "zaloName": "<che>",
+       "avatar": "",
+       "avatar_25": "",
+       "accountStatus": 0,
+       "type": 0
+      },
+      "expiredTs": "1000000000135"
+     }
+    ],
+    "total": 1,
+    "hasMore": false,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "mpage": 2,
+     "page": 1,
+     "invPerPage": 5,
+     "mcount": 3
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/inv-box/list?zpw_ver=701&zpw_type=30&params=CrR7EgdFWwFnAKe4YiOyQQG9qw5nZmAQcwEIbkCvOwYMHw478e4GsHIaCucdyOk8TMFxw%2FVkRtg2%2FpXygZPGb0BcqWENvw%2BXAZVFrJhF2PI3vw9lgXxIGxQDf658IV2LGxnTqpzoTqmSUz1cStsbaw%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"mpage\":2,\"page\":1,\"invPerPage\":5,\"mcount\":3,\"lastGroupId\":null,\"avatar_size\":120,\"member_avatar_size\":120}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66ifiI5rOrv+3/BKw2doB+ljJsl2jvi2QrVgRfGi4r463VNkt/hrthik8gsK+nCqT2CsZp9jpEK0ug/eXSk5ZT6\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "invitations": [],
+    "total": 0,
+    "hasMore": false
+   }
+  }
+ ]
+}

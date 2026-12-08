@@ -1,0 +1,67 @@
+{
+ "ham": "getGroupBlockedMember",
+ "tham_so": [
+  "payload",
+  "groupId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "payload": {},
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/blockedmems/list?zpw_ver=701&zpw_type=30&params=rtZoKXwyElQJeKMyDvGRmxYkEAvP%2BTT6LW7uoTmZS%2BwrGrmCr1Q2t1Tb4266FsusLRgI7QqBPcso3zQ1vYi0fNtOYBX2mA1aMo6TluRA2GpTepDf0jbH2HXsHt%2BeqBsiq4HZeDDUEYqDwcVmLtTQo8mfsU%2FTCtIkQ9%2BndJm9RcAdZ4Zep1EE5sL3mJPDUQTK",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"page\":1,\"count\":50,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64vVJHwmEatdc+nZU9gbW8huiO576b0fQy8GSvJQwrd2U6xscgpYyympTouBsIRhpmXZ+yacyXn0Zq/YkTy/yzt082B2vwQE/LVxgsH2kVRmcJ6B6PSU6c7dw0rwz3xnz+xrsMSBIaMer7Wgo/0DB3VyeWY3kjt2H+PBVvBwVncKk6FlVkalL7l/X5pPXj5lwmSK2PjBivcuNnRKtmkVtMSBL8RfNVwrI5BMd07gPrdI/6duVLPKlKFBG8nFtg4H6buA0oqtDDF1xf6oS30LNT1zwi19Nf28K2dkfMrtDl3Dg==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "blocked_members": [
+     {
+      "id": "100000000000000094",
+      "dName": "Thành viên <che>",
+      "zaloName": "<che>",
+      "avatar": "",
+      "avatar_25": "",
+      "accountStatus": 0,
+      "type": 0
+     }
+    ],
+    "has_more": 0,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "page": 2,
+     "count": 10
+    },
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/blockedmems/list?zpw_ver=701&zpw_type=30&params=rtZoKXwyElQJeKMyDvGRmxYkEAvP%2BTT6LW7uoTmZS%2ByrZJ20CX67gjOwDdeihe1gEhKgetJ50alldTVIdiVVAQmJd0R1Ng82GJa2pHY8Wbu1GrvKQB%2BKm2Y0StpBAak1k3RU7Z1j88Kk0J9wxBzTbMghGI4pEKY354o9lKVqFGHNKUk5X8gBth8lr%2BJNK7rN",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"page\":2,\"count\":10,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64vVJHwmEatdc+nZU9gbW8hxQx8uy694OmMJMlSJCoy4h3zz8VUjxZts1kyDEY6oQc=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "blocked_members": [],
+    "has_more": 0
+   }
+  }
+ ]
+}

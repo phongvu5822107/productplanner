@@ -1,0 +1,104 @@
+{
+ "ham": "getGroupLinkInfo",
+ "tham_so": [
+  "payload"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "payload": {
+     "link": "https://zalo.me/g/abcxyz"
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/link/ginfo?zpw_ver=701&zpw_type=30&params=r2%2FnyBK7FfmF0wFBqvBReHYGfNNGUl5M35Gngj7FuTajaJja90NidYTM9DnYR%2FDXzyQSWSMXMWXmIfIMnwko5PBOK5JxyJ%2Bd0XoiUKzuBWEd30Hfe%2BK8S%2F8ZshSePb4%2B",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"link\":\"https://zalo.me/g/abcxyz\",\"avatar_size\":120,\"member_avatar_size\":120,\"mpage\":1}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67j6aKpbnDXiR9DA/2mYd7+QV4HeHLQ8k+RtRk5AkPNDzHsgPadok9+UGqoSX5wsjjusw9C7TyFCAXEBwSFABDiXxX2UrX0yjLNMpSV6PV8NCkJqCfJXYoIA91pxex/iagwiMbu9Hcxe3bSRCaRX3jvYZTF9oWZfHxSA6DwnqMVbF4JTgSm7sr1YyDKt+GvFaRj4huDChrhbs3M+JP7aOyT3OCPUof+FoLk1nV3XNB8l44ffh7fM90OASokmOMUk2UIyU+PdIGr727/Pbylu1ExdcfTmq0Mv4YXwNkZfl1JCXxHPkSAhNJnbBi1dVzc2szMbOZWqOXv6rn1c8dRqE9yYdIurpduHJk/pM7c5tD/N3CcpERnmsuJFLcDqqKip5xCMQnSV0/YAWooC6XR0gaRB1MkYqW3OZrcfiVpNW9PILe1Uq73FppwlEIkL2kwmhEohmwB9lPfg/UVcfini28RUPsJEBZcUHXddyWhtavTPUDGYtvGDwBou6xjPZa4EZ2ke8VbmdnqWzoU0lWql6gBLPrfKQ5ttI9IDcIAE7LaJDs1NN8dqQWSipo4O7c/+FDHQjIlfzyqDcEtlT+gDDML\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "groupId": "1000000000000000019",
+    "name": "Nhóm thử nghiệm",
+    "desc": "",
+    "type": 1,
+    "creatorId": "8123456789012345678",
+    "avt": "",
+    "fullAvt": "",
+    "adminIds": [],
+    "currentMems": [
+     {
+      "id": "100000000000000094",
+      "dName": "Thành viên <che>",
+      "zaloName": "<che>",
+      "avatar": "",
+      "avatar_25": "",
+      "accountStatus": 0,
+      "type": 0
+     }
+    ],
+    "admins": [],
+    "hasMoreMember": 0,
+    "subType": 0,
+    "totalMember": 3,
+    "setting": {
+     "blockName": 1
+    },
+    "globalId": "<che>",
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "link": "https://zalo.me/g/abcxyz",
+     "memberPage": 2
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/link/ginfo?zpw_ver=701&zpw_type=30&params=r2%2FnyBK7FfmF0wFBqvBReHYGfNNGUl5M35Gngj7FuTajaJja90NidYTM9DnYR%2FDXzyQSWSMXMWXmIfIMnwko5PBOK5JxyJ%2Bd0XoiUKzuBWEccCUc22J0hRsDnsWQ8zD1",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"link\":\"https://zalo.me/g/abcxyz\",\"avatar_size\":120,\"member_avatar_size\":120,\"mpage\":2}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67j6aKpbnDXiR9DA/2mYd7+QV4HeHLQ8k+RtRk5AkPND34LH0YLLzfKgTpO9iwmetAnatP1Qo/TBWmvP2NtiTMA\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "groupId": "1000000000000000019",
+    "currentMems": []
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "link": "https://zalo.me/g/hethan"
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/link/ginfo?zpw_ver=701&zpw_type=30&params=r2%2FnyBK7FfmF0wFBqvBReEZHIPa%2F5gIbQbWJBWtUbZ%2Fy0Q63oGRL4%2Byg%2FtQoV1c6tEa4iWDuoskhA52G2PDzAwNiMq%2BvkGJwvyBtUSj85nJxllr0z%2FoW95Y%2FHZopayyN",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"link\":\"https://zalo.me/g/hethan\",\"avatar_size\":120,\"member_avatar_size\":120,\"mpage\":1}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"MVs0xQ+797XizfGzvp7zc3BWXJ8fJ0R1Yp3L43S6MpV3pGNi+F+WinT19WjRd5oI/mg+dl4MdPR8qveF4M/1B3bYc7AoAS5UMXceB7ICm0M=\"}"
+     }
+    }
+   ],
+   "loi_mong_doi": {
+    "ma": 240,
+    "thong_bao": "Link nhóm không còn hiệu lực"
+   }
+  }
+ ]
+}

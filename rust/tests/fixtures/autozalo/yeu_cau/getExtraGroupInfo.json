@@ -1,0 +1,65 @@
+{
+ "ham": "getExtraGroupInfo",
+ "tham_so": [
+  "groupID"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "groupID": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/userctx/multiget?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=0tVcOwYH6QhVBPbpRE9MWfG1jZgUNPcxfN1BVN3b6hLh5eBrYPpikO0VusrHMbxB09Xs8J%2FlxbdIOZajue4O%2BCkK1V4joJ6fmGjABkxb6M28%2FxAJQk8wAXXeojTvCZZfPyoAMVLCZnkMMruHlLPfSEY3XrREGl1QLHfkABLZOzk%3D",
+     "tham_so_giai_ma": "{\"grids\":[\"1000000000000000019\"],\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67j6aKpbnDXiR9DA/2mYd7+rM3pSMTxL7anWK6eJd5C0uX/UYJqBGkFBk16y29F/M0cbOJHn7PaeYfk3bCky5hYobBtc/g/Wx4riUluVq495RVWsVO1GKjKwPsCHI6XBMlTZLoV8FhPHN1YXu0ir0Kw/ajeYfdknEGHciDjn73ueg==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "groupInfo": {
+     "1000000000000000019": {
+      "extraInfo": {
+       "enable_media_store": 1
+      }
+     }
+    },
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "groupID": [
+     "1000000000000000019",
+     "123"
+    ]
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/userctx/multiget?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=0tVcOwYH6QhVBPbpRE9MWfyjDt0kpAd7yln9jg1jWyFUO9EjIXmy0afXi0b8LzFOUA2rO1s0Q%2FDjKOz8%2F7XE4Zj7C9MpD5iIuZOU9xicYsifSligRXXw2fQ%2F865xC7yc1SeuUSAgI35WJEA%2FpqpvGzDj%2B%2BvVQGBkXqbMYylP9cQ%3D",
+     "tham_so_giai_ma": "{\"grids\":[\"1000000000000000019\",\"123\"],\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67j6aKpbnDXiR9DA/2mYd7+srG6rB0HNcfXRKn9qKMWOw==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "groupInfo": {}
+   }
+  },
+  {
+   "dau_vao": {
+    "groupID": ""
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "Missing group id"
+  }
+ ]
+}

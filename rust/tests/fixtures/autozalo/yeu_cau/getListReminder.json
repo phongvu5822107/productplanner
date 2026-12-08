@@ -1,0 +1,67 @@
+{
+ "ham": "getListReminder",
+ "tham_so": [
+  "options",
+  "threadId",
+  "type"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "options": {},
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group-board.zalo.test/api/board/oneone/list?zpw_ver=701&zpw_type=30&params=el1jKgxtPgXm0SYTkJKVGairjDLBT6YhV1hQ9mlVGFvEIlyR%2FcVLIQKc9oBQ42f96kZOGpDexkrmpRtUOBk02Q%2FnYtpupAUMFckKRy4oPSMX90Zy%2FY2lDAeyFaibiV%2Ff3vCBsXQtq8pH3CYDF295ASwn%2FuuNWs3xinIdTjFJjFU%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"objectData\":\"{\\\"uid\\\":\\\"100000000000000094\\\",\\\"board_type\\\":1,\\\"page\\\":1,\\\"count\\\":20,\\\"last_id\\\":0,\\\"last_type\\\":0}\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd677eJYnhImiIYLMZz1j0gkucyGqh9bWRHSmCxzIr3U5wjuBHoNFg5963stlm3RDgQ9VOdSYjjuy4d6HFnSffG2BdqaA0SUmwV0s74dOA3he5WsIsBbA39Osr6QRQa+hgBfyD7EdAYaagYS7O2SjPOaKpBqo+dg5cKCzHGGKuuLf4J4vYvIb8yWJBBltASk/NlSxxd+SV+50zu3AUJ6VjoYEgXlxGn8KYJHApKCpg+Vv9BX7oYDMO6scct7kXduzJRAU8eC0/CT262aQKEW68+I/ZSSSibpNqkdSxVzLLhCAhf0mr1UPJi/JfmFrJE63Kr2DYICB2nS5qdVmJPVpFuCSrwntxjE7gJS2NBXNFLgUcQ==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": [
+    {
+     "id": "1000000000000000133",
+     "type": 0,
+     "color": -16777216,
+     "emoji": "⏰",
+     "startTime": 1000000000137,
+     "duration": -1,
+     "params": {
+      "title": "Họp <che>"
+     },
+     "creatorUid": "8123456789012345678",
+     "repeat": 0,
+     "so_lon_thu": "7161991069879535952"
+    }
+   ]
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "page": 2,
+     "count": 5
+    },
+    "threadId": "1000000000000000019",
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group-board.zalo.test/api/board/listReminder?zpw_ver=701&zpw_type=30&params=el1jKgxtPgXm0SYTkJKVGaEnTg3DlTRKjxokBvGL5LcStE9GKaxshk1k0YWHTmi1TZvLDztZEMFzxt0tQRA%2F8egVvqGm8%2BwBZylRaZ3UvhCAxtkdroAVX2ZLaYQKhw5POeGSsNb9BxzCcusS9yXV48bxIExOyOJEZ9RGTPG7DFRN8bdSXgM%2F7Z%2FDrYJ9wFcdoVhm9n%2FsUR9sPvDWAV7YBgxyi70p9OYM0fjL278Qosiuka9c7PVZmwcMluhXDJqLCFdFlh4jTszj142bk18cVw%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"objectData\":\"{\\\"group_id\\\":\\\"1000000000000000019\\\",\\\"board_type\\\":1,\\\"page\\\":2,\\\"count\\\":5,\\\"last_id\\\":0,\\\"last_type\\\":0}\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64eBPLHEnTsNDJDJO9ztZdQ\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": []
+  }
+ ]
+}

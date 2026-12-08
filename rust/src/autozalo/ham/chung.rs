@@ -10,8 +10,27 @@ use crate::autozalo::mahoa::{giai_aes, json_kieu_js, ma_hoa_aes};
 use crate::autozalo::phien::NguCanh;
 use crate::autozalo::vanchuyen::{goi_http, YeuCauHttp};
 
+use super::LoiGoi;
+
 /// Hạn giờ mặc định mỗi lời gọi Zalo.
 pub const HET_GIO_GOI: Duration = Duration::from_secs(30);
+
+/// `ThreadType` của zca-js: `User = 0`, `Group = 1`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LoaiHoiThoai {
+    CaNhan,
+    Nhom,
+}
+
+/// Tham số `ThreadType` (số 0 hay 1, như giao diện gửi); thiếu khoá → `User` như giá trị mặc định của zca-js.
+pub fn loai_hoi_thoai(p: &Value, ten: &str) -> Result<LoaiHoiThoai, LoiGoi> {
+    match p.get(ten) {
+        None => Ok(LoaiHoiThoai::CaNhan),
+        Some(v) if v.as_i64() == Some(0) => Ok(LoaiHoiThoai::CaNhan),
+        Some(v) if v.as_i64() == Some(1) => Ok(LoaiHoiThoai::Nhom),
+        Some(v) => Err(LoiGoi::ThamSo(format!("{ten} phải là 0 (User) hoặc 1 (Group), được {v}"))),
+    }
+}
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum LoiZalo {

@@ -79,6 +79,18 @@ const BANG: &[(&str, FnHam)] = &[
     ("getMultiUsersByPhones", ban_be::get_multi_users_by_phones),
     ("getRelatedFriendGroup", ban_be::get_related_friend_group),
     ("getSentFriendRequest", ban_be::get_sent_friend_request),
+    // P3 Task 4: đọc, Nhóm & cộng đồng; Bình chọn · Ghi chú · Nhắc hẹn
+    ("getExtraGroupInfo", nhom::get_extra_group_info),
+    ("getGroupBlockedMember", nhom::get_group_blocked_member),
+    ("getGroupInviteBoxInfo", nhom::get_group_invite_box_info),
+    ("getGroupInviteBoxList", nhom::get_group_invite_box_list),
+    ("getGroupLinkDetail", nhom::get_group_link_detail),
+    ("getGroupLinkInfo", nhom::get_group_link_info),
+    ("getPendingGroupMembers", nhom::get_pending_group_members),
+    ("getListReminder", binh_chon::get_list_reminder),
+    ("getPollDetail", binh_chon::get_poll_detail),
+    ("getReminder", binh_chon::get_reminder),
+    ("getReminderResponses", binh_chon::get_reminder_responses),
 ];
 
 /// `JSON.parse(x)` của JS trên giá trị JSON `x`: chuỗi thì parse (chính xác, số lớn không làm tròn); null / số /
@@ -101,6 +113,33 @@ pub(crate) const ANH_LON: i64 = 240;
 /// Tham số `ten` như tham số JS có giá trị mặc định: thiếu khoá (undefined) → `mac_dinh`; có (kể cả `null`) → giữ.
 pub(crate) fn tham_so_hoac(p: &Value, ten: &str, mac_dinh: Value) -> Value {
     p.get(ten).cloned().unwrap_or(mac_dinh)
+}
+
+/// `o[ten] ?? mac_dinh` của JS: thiếu khoá hoặc `null` → `mac_dinh`; có thì giữ nguyên giá trị.
+pub(crate) fn khac_rong_hoac(o: &Value, ten: &str, mac_dinh: Value) -> Value {
+    match o.get(ten) {
+        None | Some(Value::Null) => mac_dinh,
+        Some(v) => v.clone(),
+    }
+}
+
+/// Tham số đối tượng của zca-js (`payload`, `options`…): thiếu hoặc `null` coi như `{}` (zca-js lỗi TypeError);
+/// không phải đối tượng → lỗi tham số.
+pub(crate) fn doi_tuong(p: &Value, ten: &str) -> Result<Value, LoiGoi> {
+    match p.get(ten) {
+        None | Some(Value::Null) => Ok(Value::Object(serde_json::Map::new())),
+        Some(v @ Value::Object(_)) => Ok(v.clone()),
+        Some(_) => Err(LoiGoi::ThamSo(format!("{ten} phải là đối tượng JSON"))),
+    }
+}
+
+/// Tham số bắt buộc kiểu `number` (id bình chọn…): thiếu, `0` (zca-js `if (!x)`) hay không phải số → lỗi tham số.
+pub(crate) fn so_bat_buoc(p: &Value, ten: &str) -> Result<Value, LoiGoi> {
+    match p.get(ten) {
+        Some(v @ Value::Number(n)) if n.as_f64() != Some(0.0) => Ok(v.clone()),
+        Some(Value::Number(_)) | None | Some(Value::Null) => Err(LoiGoi::ThamSo(format!("Thiếu {ten}"))),
+        Some(_) => Err(LoiGoi::ThamSo(format!("{ten} phải là số"))),
+    }
 }
 
 /// Id bắt buộc kiểu `string` của zca-js. Chặt hơn zca-js: thiếu, rỗng hay không phải chuỗi (số JSON > 2^53 đã mất

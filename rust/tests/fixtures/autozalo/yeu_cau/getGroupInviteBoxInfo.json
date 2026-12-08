@@ -1,0 +1,95 @@
+{
+ "ham": "getGroupInviteBoxInfo",
+ "tham_so": [
+  "payload"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "payload": {
+     "groupId": "1000000000000000019"
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/inv-box/inv-info?zpw_ver=701&zpw_type=30&params=uYI7Y7uZTxjJCg8P3ABj0Pyznz%2FYvBmblguzEmvvkHebFmQcJ1r8Xxhm91ySTsS5%2Fefo3gFhjPWAJDSLtdqJrA%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"grId\":\"1000000000000000019\",\"mcount\":10,\"mpage\":1}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67j6aKpbnDXiR9DA/2mYd7+wetYk7zVH0kW1Hrj45y4OI4WjqTFynP13sZWfajMQQvjCDHKCt36kNPbFUz3XW5b7J2+OT+fdE0fZx0UkoBBVypFyOV6Rd4X/GgFB3CsjotqBMlITUc5J4J9eI+93AeT4gPEiWbAmB/bKGhX5VbkYjFCkfI18D76zO9lhp6pmT9Yn5F9ZO+AuGnhxacxwFiiQ21kP3WbYWr2BGFONWcWHRx2PrjFOrhtSjfX6KYjP7O7AU64G+U45uPP3NUJsp2DIJrAhjZXpSeI/Fb5EusRBS/aMXgJet/vOOhZ0RmMnaB0wtqiWCYqftthCRKLCmyvkhFbsEbQHlOn4OlJZYHFODEbbx6vVStapaxajNQEoKMXjTwtOlqjl/KWJdNskwtbdnQiLr5zGoWXaDk6UMvo/q5QmRriSI6kjZSf3HI6kLUJ3AWnztPrAQX2fMI+dNDHpX/rx3ix4a0gzACUpIPaateunrW4W8y7ykT1BthgMBPY7polzi+60SHBVFoJlJqh/ee75seKHCUeyPZpnfynad31zpGWHEm2RjEEmDVjSp4qSNkkO3UpV3AA+c1MzaMoRDM+GTwGPKj3CKb3SeWFRhigyqP8Bl9Efc0wWb4MaxPTQSYE+DIoyPPuwP8JC4cj4OG1dwHHZ9xVfuU/HWBBBF2tJHXLn+zocvFyUIkFyjEBeSmi1c2eEkwsihxdMc+NKHyPFKawDxNTULl0zhUHOOlLdCg0cmO0FIQVod6Qu90=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "groupInfo": {
+     "groupId": "1000000000000000019",
+     "name": "Nhóm thử nghiệm",
+     "topic": {
+      "type": 0,
+      "color": -16777216,
+      "params": {
+       "title": "Chủ đề <che>",
+       "extra": {
+        "so": "7161991069879535952"
+       }
+      }
+     }
+    },
+    "inviterInfo": {
+     "id": "100000000000000094",
+     "dName": "Thành viên <che>",
+     "zaloName": "<che>",
+     "avatar": "",
+     "avatar_25": "",
+     "accountStatus": 0,
+     "type": 0
+    },
+    "grCreatorInfo": {
+     "id": "8123456789012345678",
+     "dName": "Thành viên <che>",
+     "zaloName": "<che>",
+     "avatar": "",
+     "avatar_25": "",
+     "accountStatus": 0,
+     "type": 0
+    },
+    "expiredTs": "1000000000134",
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "groupId": "1000000000000000019",
+     "mcount": 5,
+     "mpage": 2
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/inv-box/inv-info?zpw_ver=701&zpw_type=30&params=uYI7Y7uZTxjJCg8P3ABj0Pyznz%2FYvBmblguzEmvvkHcysmgXuiHREFbFpE%2F%2FJ11C9gW66yUIDKsoqgO%2FVZdhqA%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"grId\":\"1000000000000000019\",\"mcount\":5,\"mpage\":2}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67j6aKpbnDXiR9DA/2mYd7+wetYk7zVH0kW1Hrj45y4OI4WjqTFynP13sZWfajMQQtJLdWlaZqFhGHNKV10F1e19N11oTZo/KRTwXDCV159S2PmR565cmffp3vzbSKOGDDjUTsTpPDVz+tgV8jy3DiQxBWNK5Wc2jA/08hf5EGmgh4YvbjqHTH6IhGc4X27FyU=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "groupInfo": {
+     "groupId": "1000000000000000019",
+     "topic": {
+      "params": {
+       "title": "đã là đối tượng"
+      }
+     }
+    },
+    "inviterInfo": null
+   }
+  }
+ ]
+}

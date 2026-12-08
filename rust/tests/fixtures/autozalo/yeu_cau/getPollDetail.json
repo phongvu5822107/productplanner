@@ -1,0 +1,60 @@
+{
+ "ham": "getPollDetail",
+ "tham_so": [
+  "pollId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "pollId": 1000000122
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/poll/detail?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=HoPmOEArX4f8Vj1WmfIS6mb9E%2FHt1ZOiAX27lXAq8rZxNjFfk0SSPBCRnsZ5H0OnJkaJTAtwgly4dsLmC5H2u4inSG7vWrIoZynLKWAHbZLxKjl%2F0rpZ5spetOrEEUDJwUHPGDupN%2Fri%2FXl0BPVV2Q%3D%3D",
+     "tham_so_giai_ma": "{\"poll_id\":1000000122,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67xuJHsxUQi/k4aILLCCUKxiRjQihzEUISQCt0UIT+a0/qFyLyeZbdkPzZAebrlmJex+ne3QPpemzxTTnqzJuGcceKmbd0rD4oi83W7nQOdd8Qdi4jmW/KTU+Ri2KGUX4KMzjdfEhuaN5IYfcXSdPCbk0EzpgcKskKokHsky9igYkpGDWZIp2lWtnUIGnJ24oZx1Necv8KRgbBD9AqOEsPnw5pPqvwOMabnVYcFQH8atWlHcW4CnSNbe19Ivk9PqiBjGamZlPP/zKN3mRN6xOtLbc7vgdF9b+esDOlJfw4WxSpvXjK/X9FZArE9vwEKESuGyN3qR5VFFD0K4UaQ7Y1O8Ed7YkkPWqWRn4UrsVj8LqY5+TYAXrOoQaUH64gwA7m/KYCFni/LsiRCqUw0p6aBEKAdBhBFLkgjJo59eSVPviJCDCyYU0yDrHlskRf07tuD9jPlpdiuKNjc2ey5irvR9mB3yfrbrKFpMcD7Y/sTMDyt1VVsHCH1jUPXEW6iAPIg+euaySm6AF5NvLu8zS5RH5XQhKiZW+Icw9Wj8ohz7ngehhLOzdAzp1ylINwPx2DuLpOBQQurAItq2WV0uUDqzKk73Q6shwb71zji4p5aWlkV2OsGrc3zBEhJocWD6gg=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "creator": "8123456789012345678",
+    "question": "Ăn trưa ở đâu?",
+    "options": [
+     {
+      "content": "Cơm",
+      "votes": 1,
+      "voted": true,
+      "voters": [
+       "8123456789012345678"
+      ],
+      "option_id": 1
+     }
+    ],
+    "joined": true,
+    "closed": false,
+    "poll_id": 1000000122,
+    "allow_multi_choices": false,
+    "allow_add_new_option": true,
+    "is_hide_vote_preview": false,
+    "is_anonymous": false,
+    "poll_type": 0,
+    "created_time": 1000000000138,
+    "updated_time": 1000000000138,
+    "expired_time": 0,
+    "num_vote": 1,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "pollId": 0
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "Missing poll id"
+  }
+ ]
+}
