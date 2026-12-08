@@ -1,0 +1,1337 @@
+{
+  "my_document_new_icon": "<che>",
+  "haspcclient": "<che>",
+  "public_ip": "<che>",
+  "language": "<che>",
+  "zpw_ws": [
+    "<che>"
+  ],
+  "zpw_chts_new": [
+    "<che>"
+  ],
+  "qos_url": "<che>",
+  "zfamily": {
+    "enk": "<che>",
+    "viewer_key": "<che>"
+  },
+  "support_page": "<che>",
+  "uid": "<che>",
+  "qos_setting": {
+    "log_type": "<che>",
+    "apiUrl": "<che>",
+    "data_version": "<che>",
+    "enable": "<che>",
+    "maxRecordSubmit": "<che>",
+    "numberLogSubmit": "<che>",
+    "qos_interval": "<che>",
+    "dataExpiredTime": "<che>",
+    "minTimeSubmit": "<che>",
+    "logInterval": "<che>"
+  },
+  "auth_ext_info": {
+    "enk": "<che>",
+    "viewer_key": "<che>"
+  },
+  "dkey": "<che>",
+  "zpw_service_map": {
+    "chat_sticker": "<che>",
+    "voicecall_api": "<che>",
+    "file": "<che>",
+    "chat_text": "<che>",
+    "chat_lp": "<che>",
+    "profile": "<che>",
+    "friend": "<che>",
+    "chat_photo": "<che>"
+  },
+  "cslper": "<che>",
+  "need_update_account": "<che>",
+  "send2me_id": "<che>",
+  "qos_interval": "<che>",
+  "zpw_service_map_v3": {
+    "other_contact": [
+      "<che>"
+    ],
+    "chat_e2e": [
+      "<che>"
+    ],
+    "workspace": [
+      "<che>"
+    ],
+    "catalog": [
+      "<che>"
+    ],
+    "boards": [
+      "<che>"
+    ],
+    "downloadStickerUrl": [
+      "<che>"
+    ],
+    "sp_contact": [
+      "<che>"
+    ],
+    "zcloud_up_file": [
+      "<che>"
+    ],
+    "media_store_send2me": [
+      "<che>"
+    ],
+    "push_act": [
+      "<che>"
+    ],
+    "aext": [
+      "<che>"
+    ],
+    "zfamily": [
+      "<che>"
+    ],
+    "group_poll": [
+      "<che>"
+    ],
+    "group_cloud_message": [
+      "<che>"
+    ],
+    "media_store": [
+      "<che>"
+    ],
+    "file": [
+      "<che>"
+    ],
+    "auto_reply": [
+      "<che>"
+    ],
+    "sync_action": [
+      "<che>"
+    ],
+    "friendLan": [
+      "<che>"
+    ],
+    "friend": [
+      "<che>"
+    ],
+    "alias": [
+      "<che>"
+    ],
+    "zimsg": [
+      "<che>"
+    ],
+    "group_board": [
+      "<che>"
+    ],
+    "conversation": [
+      "<che>"
+    ],
+    "group": [
+      "<che>"
+    ],
+    "fallback_LP": [
+      "<che>"
+    ],
+    "friend_board": [
+      "<che>"
+    ],
+    "up_file": [
+      "<che>"
+    ],
+    "zavi": [
+      "<che>"
+    ],
+    "reaction": [
+      "<che>"
+    ],
+    "voice_call": [
+      "<che>"
+    ],
+    "profile": [
+      "<che>"
+    ],
+    "sticker": [
+      "<che>"
+    ],
+    "banner": [
+      "<che>"
+    ],
+    "label": [
+      "<che>"
+    ],
+    "consent": [
+      "<che>"
+    ],
+    "ai_features": [
+      "<che>"
+    ],
+    "zcloud": [
+      "<che>"
+    ],
+    "emoji_stt": [
+      "<che>"
+    ],
+    "chat": [
+      "<che>"
+    ],
+    "todoUrl": [
+      "<che>"
+    ],
+    "recent_search": [
+      "<che>"
+    ],
+    "group_e2e": [
+      "<che>"
+    ],
+    "backuppcmobile": [
+      "<che>"
+    ],
+    "quick_message": [
+      "<che>"
+    ]
+  },
+  "viewerkey": "<che>",
+  "current_time": "<che>",
+  "zalo_tracking": {
+    "api_url": "<che>",
+    "max_record_submit": "<che>",
+    "data_expired_time": "<che>",
+    "min_time_submit": "<che>"
+  },
+  "send2me_legacyName": {
+    "MY": "<che>",
+    "EN": "<che>",
+    "VI": "<che>"
+  },
+  "zpw_conf": {
+    "lp_timeout": "<che>",
+    "idle_time": "<che>",
+    "lp_login_timeout": "<che>",
+    "lp_msg_timeout": "<che>",
+    "lp_ctl_timeout": "<che>",
+    "http_timeout": "<che>",
+    "http_retry": "<che>",
+    "interval_update_profile": "<che>",
+    "interval_update_all": "<che>",
+    "interval_update_list_status": "<che>",
+    "min_interval_update_status": "<che>"
+  },
+  "settings": {
+    "gif": {
+      "max_width": "<che>",
+      "enable_warning_gif": "<che>",
+      "max_gif_size": "<che>",
+      "enable_gif": "<che>",
+      "max_height": "<che>",
+      "google_key": "<che>"
+    },
+    "invitation": {
+      "text_buttuon_csc": "<che>",
+      "text_show_csc": "<che>"
+    },
+    "keepalive": {
+      "keepalive_duration": "<che>",
+      "alway_keepalive": "<che>",
+      "time_deactive": "<che>"
+    },
+    "sharefile": {
+      "chunk_size_file": "<che>",
+      "max_size_share_file_v3": "<che>",
+      "max_size_resize_photo": "<che>",
+      "max_size_share_file_v2": "<che>",
+      "next_file_time": "<che>",
+      "restricted_ext": "<che>",
+      "max_size_share_file": "<che>",
+      "max_size_original_photo": "<che>",
+      "max_file": "<che>",
+      "max_size_photo": "<che>",
+      "max_size_gif": "<che>"
+    },
+    "dynamic_layout_photo": {
+      "special_threshold": "<che>",
+      "min_height": "<che>",
+      "threshold": "<che>",
+      "special_height": "<che>",
+      "special_condition": [
+        "<che>"
+      ],
+      "total_limit": "<che>",
+      "setting": "<che>",
+      "height": "<che>",
+      "min_width": "<che>"
+    },
+    "sticker": {
+      "avt_group_template": [
+        {
+          "title_en": "<che>",
+          "title_vn": "<che>",
+          "avt_template": [
+            "<che>"
+          ]
+        }
+      ],
+      "max_member": "<che>",
+      "enable_media_store": "<che>",
+      "force_rename_group": "<che>",
+      "topic_emojies": [
+        "<che>"
+      ],
+      "max_groups_per_user": "<che>",
+      "max_invited_users": "<che>",
+      "topic_colors": [
+        "<che>"
+      ]
+    },
+    "my_settings": {
+      "add_friend_via_contact": "<che>",
+      "display_on_recommend_friend": "<che>",
+      "add_friend_via_group": "<che>",
+      "add_friend_via_qr": "<che>",
+      "quick_message_status": "<che>",
+      "show_online_status": "<che>",
+      "accept_stranger_call": "<che>",
+      "archived_chat_status": "<che>",
+      "receive_message": "<che>",
+      "add_friend_via_phone": "<che>",
+      "setting_show_stranger_msg_directly": "<che>",
+      "display_seen_status": "<che>",
+      "view_birthday": "<che>",
+      "setting_2FA_status": "<che>"
+    },
+    "enable_get_last_seen": "<che>",
+    "group_poll": {
+      "enable": "<che>",
+      "min_options": "<che>",
+      "max_options": "<che>"
+    },
+    "features": {
+      "voice": {
+        "voiceUrl": "<che>"
+      },
+      "image": {
+        "enable_gen_thumb": "<che>",
+        "enable_download": "<che>"
+      },
+      "zalo_cloud": {
+        "promo": {
+          "enable_promo_popover": "<che>",
+          "enable_promo_tooltip": "<che>",
+          "enable_promo_bagde_new": "<che>",
+          "popover": {
+            "description": {
+              "en": "<che>",
+              "vi": "<che>"
+            },
+            "cta": {
+              "link": "<che>",
+              "en": "<che>",
+              "vi": "<che>"
+            },
+            "contentUrl": "<che>",
+            "title": {
+              "en": "<che>",
+              "vi": "<che>"
+            },
+            "imageUrl": "<che>"
+          }
+        },
+        "z_cloud": {
+          "enable": "<che>",
+          "plan": "<che>"
+        }
+      },
+      "e2ee": {
+        "debug": {
+          "enable": "<che>",
+          "persist": {
+            "enable": "<che>"
+          }
+        },
+        "check_subdevice_stale": "<che>",
+        "learn_more": {
+          "what_is_it": "<che>",
+          "how_to_upgrade": "<che>",
+          "troubleshoot_upgrade": "<che>",
+          "troubleshoot_usage": "<che>"
+        },
+        "max_retry_reinit": "<che>",
+        "respone_fail_init_new_device": "<che>",
+        "hide_icon_convitem": "<che>",
+        "allow_stranger_chat": "<che>",
+        "enable": "<che>",
+        "force_reset": "<che>",
+        "sticker_suggestion": "<che>",
+        "max_retry_resend": "<che>",
+        "bundle_err_stop_retry": [
+          "<che>"
+        ],
+        "group": {
+          "ack_group_sessions_stale": "<che>",
+          "ack_deliver_fail_over_2000_msg": "<che>",
+          "enable_grlist_sync_check": "<che>"
+        }
+      },
+      "retry_upload_file_configs": {
+        "enable_predownload_file": "<che>"
+      },
+      "cloud_setting": {
+        "debug": {
+          "show_msg_src": "<che>"
+        },
+        "auto_download": {
+          "enable": "<che>"
+        }
+      },
+      "notify_missing_messages": {
+        "data_content": {
+          "version": "<che>",
+          "content": {
+            "bubble_csc": {
+              "desc": {
+                "web": [
+                  {
+                    "text": "<che>"
+                  }
+                ],
+                "pc": [
+                  {
+                    "text": "<che>"
+                  }
+                ]
+              },
+              "suggestion": {
+                "web": [
+                  {
+                    "text": "<che>"
+                  }
+                ],
+                "pc": [
+                  {
+                    "text": "<che>"
+                  }
+                ]
+              }
+            },
+            "conversation_lost_msg": {
+              "desc": {
+                "web": [
+                  {
+                    "text": "<che>"
+                  }
+                ]
+              }
+            },
+            "bubble_lost_msg_csc": {
+              "desc": {
+                "web": [
+                  {
+                    "text": "<che>"
+                  }
+                ]
+              },
+              "suggestion": {
+                "web": [
+                  {
+                    "text": "<che>"
+                  }
+                ]
+              }
+            },
+            "global_search": {
+              "desc": {
+                "web": [
+                  {
+                    "text": "<che>"
+                  }
+                ],
+                "pc": [
+                  {
+                    "text": "<che>"
+                  }
+                ]
+              }
+            },
+            "search_in_conversation": {
+              "desc": {
+                "web": [
+                  {
+                    "text": "<che>"
+                  }
+                ],
+                "pc": [
+                  {
+                    "text": "<che>"
+                  }
+                ]
+              }
+            },
+            "media_list": {
+              "desc": {
+                "web": [
+                  {
+                    "text": "<che>"
+                  }
+                ],
+                "pc": [
+                  {
+                    "text": "<che>"
+                  }
+                ]
+              }
+            },
+            "transfer_modal": {
+              "title": {
+                "pc": [
+                  {
+                    "text": "<che>"
+                  }
+                ]
+              },
+              "desc": {
+                "pc": [
+                  {
+                    "text": "<che>"
+                  }
+                ]
+              },
+              "suggestion": {
+                "pc": [
+                  {
+                    "text": "<che>"
+                  }
+                ]
+              }
+            },
+            "media_list_lost_msg": {
+              "desc": {
+                "web": [
+                  {
+                    "text": "<che>"
+                  }
+                ]
+              }
+            },
+            "download_banner": {
+              "suggestion": {
+                "web": [
+                  {
+                    "text": "<che>"
+                  }
+                ]
+              }
+            },
+            "global_search_lost_msg": {
+              "desc": {
+                "web": [
+                  {
+                    "text": "<che>"
+                  }
+                ]
+              }
+            },
+            "search_in_conversation_lost_msg": {
+              "desc": {
+                "web": [
+                  {
+                    "text": "<che>"
+                  }
+                ]
+              }
+            },
+            "conversation": {
+              "desc": {
+                "web": [
+                  {
+                    "text": "<che>"
+                  }
+                ],
+                "pc": [
+                  {
+                    "text": "<che>"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "enabled": "<che>"
+      },
+      "conv_ux_ver": "<che>",
+      "cross_setting": {
+        "useTheme": "<che>",
+        "enable": "<che>",
+        "enableOverQueue": "<che>",
+        "cfTimeout": "<che>",
+        "enableResume": "<che>",
+        "enableFirstTimeUse": "<che>",
+        "isMobileSupport": "<che>"
+      },
+      "enable_get_last_seen": "<che>",
+      "media_settings": {
+        "delete_gap": "<che>",
+        "chunk_size": "<che>",
+        "dfe_media_group": "<che>",
+        "media_cloud": "<che>"
+      },
+      "ba_config": {
+        "extra": {
+          "link_learn_more_limit_chat": "<che>",
+          "pos_label_config": {
+            "pkg_0": [],
+            "pkg_1": [],
+            "pkg_2": [],
+            "pkg_3": [
+              "<che>"
+            ],
+            "pkg_4": [],
+            "pkg_5": [
+              "<che>"
+            ],
+            "pkg_6": [
+              "<che>"
+            ]
+          },
+          "cate_shop": [
+            {
+              "id": "<che>",
+              "vi": "<che>",
+              "en": "<che>"
+            }
+          ],
+          "show_biz_info_profile": {
+            "pkg_0": "<che>",
+            "pkg_1": "<che>",
+            "pkg_2": "<che>",
+            "pkg_3": "<che>",
+            "pkg_4": "<che>",
+            "pkg_5": "<che>",
+            "pkg_6": "<che>"
+          },
+          "biz_info": {
+            "start_page": [
+              "<che>"
+            ]
+          },
+          "link_upgrade": {
+            "block_sharing_msg_info_renew": "<che>",
+            "avatar_popover": "<che>",
+            "ttl_msg_info_renew": "<che>",
+            "block_sharing": "<che>"
+          },
+          "link_acc_upgrade": "<che>",
+          "enable_bt_upgrade_ba": "<che>",
+          "link_entry_regist_trial": "<che>",
+          "link_learn_more_limit_friend": "<che>",
+          "link_learn_more_limit_phone": "<che>",
+          "expired_time_ev_update_pkg": "<che>",
+          "ttl_duration_badges": {
+            "3600000": {
+              "link": "<che>",
+              "bg_color": "<che>",
+              "label": {
+                "en": "<che>",
+                "vi": "<che>"
+              },
+              "title_color": "<che>"
+            }
+          }
+        },
+        "ba_pkg_config": {
+          "ar": {
+            "config": {
+              "limit_template_create": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              },
+              "limit_template_active": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              }
+            },
+            "enable": {
+              "0": "<che>",
+              "1": "<che>",
+              "2": "<che>",
+              "3": "<che>",
+              "4": "<che>",
+              "5": "<che>",
+              "6": "<che>"
+            },
+            "fea_id": "<che>"
+          },
+          "search": {
+            "config": {
+              "limit_search_friend_by_phone_per_hour": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              },
+              "limit_search_me_by_phone_per_month": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              }
+            },
+            "enable": {
+              "0": "<che>",
+              "1": "<che>",
+              "2": "<che>",
+              "3": "<che>",
+              "4": "<che>",
+              "5": "<che>",
+              "6": "<che>"
+            },
+            "fea_id": "<che>"
+          },
+          "chat": {
+            "config": {
+              "unbox_stranger_thread": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              },
+              "chat_privacy_block_sharing": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              },
+              "chat_privacy_ttl_durations": {
+                "0": [
+                  "<che>"
+                ],
+                "1": [
+                  "<che>"
+                ],
+                "2": [
+                  "<che>"
+                ],
+                "3": [
+                  "<che>"
+                ],
+                "4": [
+                  "<che>"
+                ],
+                "5": [
+                  "<che>"
+                ],
+                "6": [
+                  "<che>"
+                ]
+              }
+            },
+            "enable": {
+              "0": "<che>",
+              "1": "<che>",
+              "2": "<che>",
+              "3": "<che>",
+              "4": "<che>",
+              "5": "<che>",
+              "6": "<che>"
+            },
+            "fea_id": "<che>"
+          },
+          "catalog": {
+            "config": {
+              "limit_total_product_create": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              },
+              "limit_total_catalog_create": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              },
+              "limit_photo_per_product": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              }
+            },
+            "enable": {
+              "0": "<che>",
+              "1": "<che>",
+              "2": "<che>",
+              "3": "<che>",
+              "4": "<che>",
+              "5": "<che>",
+              "6": "<che>"
+            },
+            "fea_id": "<che>"
+          },
+          "profile": {
+            "config": {
+              "limit_search_friend_by_phone_monthly": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              }
+            },
+            "enable": {
+              "0": "<che>",
+              "1": "<che>",
+              "2": "<che>",
+              "3": "<che>",
+              "4": "<che>",
+              "5": "<che>",
+              "6": "<che>"
+            },
+            "fea_id": "<che>"
+          },
+          "contact": {
+            "config": {
+              "limit_num_friend": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              }
+            },
+            "enable": {
+              "0": "<che>",
+              "1": "<che>",
+              "2": "<che>",
+              "3": "<che>",
+              "4": "<che>",
+              "5": "<che>",
+              "6": "<che>"
+            },
+            "fea_id": "<che>"
+          },
+          "multi_window": {
+            "enable": {
+              "0": "<che>",
+              "1": "<che>",
+              "2": "<che>",
+              "3": "<che>",
+              "4": "<che>",
+              "5": "<che>",
+              "6": "<che>"
+            },
+            "fea_id": "<che>",
+            "config": {
+              "num_max_child_window": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              }
+            }
+          },
+          "broadcast_msg": {
+            "config": {
+              "enable_broadcast_msg_save_list": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              },
+              "enable_broadcast_msg_file_photo": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              },
+              "limit_conversations": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              }
+            },
+            "enable": {
+              "0": "<che>",
+              "1": "<che>",
+              "2": "<che>",
+              "3": "<che>",
+              "4": "<che>",
+              "5": "<che>",
+              "6": "<che>"
+            },
+            "fea_id": "<che>"
+          },
+          "label": {
+            "config": {},
+            "enable": {
+              "0": "<che>",
+              "1": "<che>",
+              "2": "<che>",
+              "3": "<che>",
+              "4": "<che>",
+              "5": "<che>",
+              "6": "<che>"
+            },
+            "fea_id": "<che>"
+          },
+          "qm": {
+            "config": {
+              "limit_template_create": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              },
+              "file_limits": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              },
+              "enable_rtf": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              }
+            },
+            "enable": {
+              "0": "<che>",
+              "1": "<che>",
+              "2": "<che>",
+              "3": "<che>",
+              "4": "<che>",
+              "5": "<che>",
+              "6": "<che>"
+            },
+            "fea_id": "<che>"
+          },
+          "group": {
+            "enable": {
+              "0": "<che>",
+              "1": "<che>",
+              "2": "<che>",
+              "3": "<che>",
+              "4": "<che>",
+              "5": "<che>",
+              "6": "<che>"
+            },
+            "fea_id": "<che>",
+            "config": {
+              "limit_group_joined": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              },
+              "quota_community_owner": {
+                "0": "<che>",
+                "1": "<che>",
+                "2": "<che>",
+                "3": "<che>",
+                "4": "<che>",
+                "5": "<che>",
+                "6": "<che>"
+              }
+            }
+          }
+        }
+      },
+      "config_fetch_fr_list": {
+        "time_interval_fetch_fr_list": "<che>"
+      },
+      "message_status": {
+        "delay_show_sending": "<che>"
+      },
+      "download_old_media": {
+        "dispose": "<che>"
+      },
+      "metric": {
+        "config": {
+          "query_resolution_time": "<che>"
+        },
+        "custom": {
+          "measure_localstorage_size": "<che>"
+        }
+      },
+      "quick_message": {
+        "enable": "<che>",
+        "expiration_time": "<che>"
+      },
+      "socket": {
+        "rotate_error_codes": [
+          "<che>"
+        ],
+        "debug": {
+          "enable": "<che>"
+        },
+        "max_msg_size": "<che>",
+        "enable_ctrl_socket": "<che>",
+        "reconnect_after_fallback": "<che>",
+        "enable_chat_socket": "<che>",
+        "submit_wss_log": "<che>",
+        "retries": {
+          "internal": {
+            "max": "<che>",
+            "times": [
+              "<che>"
+            ]
+          },
+          "5011": {
+            "max": "<che>",
+            "times": [
+              "<che>"
+            ]
+          },
+          "5001": {
+            "max": "<che>",
+            "times": [
+              "<che>"
+            ]
+          },
+          "5012": {
+            "max": "<che>",
+            "times": "<che>"
+          },
+          "swap_endpoint": {
+            "times": "<che>"
+          },
+          "4001": {
+            "max": "<che>",
+            "times": [
+              "<che>"
+            ]
+          },
+          "5013": {
+            "max": "<che>",
+            "times": "<che>"
+          },
+          "4002": {
+            "times": "<che>"
+          },
+          "5014": {
+            "max": "<che>",
+            "times": [
+              "<che>"
+            ]
+          },
+          "5015": {
+            "max": "<che>",
+            "times": [
+              "<che>"
+            ]
+          },
+          "3002": {
+            "times": [
+              "<che>"
+            ]
+          },
+          "system_resume": {
+            "times": "<che>"
+          },
+          "3000": {
+            "max": "<che>",
+            "times": [
+              "<che>"
+            ]
+          },
+          "manual": {
+            "times": "<che>"
+          },
+          "cannot_reach_server": {
+            "max": "<che>",
+            "times": [
+              "<che>"
+            ]
+          },
+          "3003": {
+            "max": "<che>",
+            "times": [
+              "<che>"
+            ]
+          },
+          "5017": {
+            "max": "<che>",
+            "times": [
+              "<che>"
+            ]
+          },
+          "5007": {
+            "max": "<che>",
+            "times": [
+              "<che>"
+            ]
+          },
+          "5008": {
+            "max": "<che>",
+            "times": [
+              "<che>"
+            ]
+          },
+          "no_network": {
+            "times": [
+              "<che>"
+            ]
+          },
+          "interval_check": {
+            "times": "<che>"
+          }
+        },
+        "ping_interval": "<che>",
+        "reset_endpoint": "<che>",
+        "queue_ctrl_actionid_map": {
+          "603_1": "<che>",
+          "604_0": "<che>",
+          "603_0": "<che>",
+          "611_1": "<che>",
+          "611_0": "<che>",
+          "610_1": "<che>",
+          "610_0": "<che>"
+        },
+        "close_and_retry_codes": [
+          "<che>"
+        ],
+        "disable_lp": "<che>"
+      },
+      "conversation_privacy": {
+        "block_sharing": {
+          "biz_pkg_title": {
+            "en": "<che>",
+            "vi": "<che>"
+          },
+          "enable": "<che>"
+        }
+      },
+      "syncActionMedia": {
+        "enable": "<che>",
+        "msgType": "<che>",
+        "minGroupSize": {
+          "photo": "<che>",
+          "video": "<che>",
+          "file": "<che>"
+        },
+        "minMsgSize": {
+          "video": "<che>",
+          "file": "<che>"
+        },
+        "maxMsgSize": {
+          "file": "<che>",
+          "video": "<che>"
+        },
+        "validDays": "<che>",
+        "submitActionThrottle": "<che>",
+        "maxRerun": "<che>",
+        "enableRerun": "<che>",
+        "rerunFirstTime": "<che>",
+        "intervalRerunDownload": "<che>",
+        "intervalCleanAction": "<che>",
+        "deleteRange": {
+          "from": [
+            "<che>"
+          ],
+          "to": [
+            "<che>"
+          ]
+        }
+      },
+      "product_catalog": {
+        "limit_size_photo": "<che>",
+        "link_tutorial_catalog": "<che>",
+        "enable_feature": "<che>",
+        "limit_price_num": "<che>",
+        "limit_length_name_prod": "<che>",
+        "limit_length_des": "<che>",
+        "list_keyword_suggest": [
+          "<che>"
+        ],
+        "link_regist_catalog": "<che>",
+        "limit_length_name_catalog": "<che>",
+        "enable_suggest_create_product_1_1": "<che>",
+        "enable_mining_sale_shop": "<che>",
+        "enable_suggest_create_product_group": "<che>",
+        "limit_num_product_per_catalog": "<che>"
+      },
+      "conv_ux_switcher": "<che>",
+      "pin_topic_one_on_one": {
+        "enabled": "<che>",
+        "enabled_pin_entry_point": "<che>"
+      }
+    },
+    "common": {
+      "enable_new_cap": "<che>",
+      "enable_show_notify_local": "<che>",
+      "limit_pin_messages": "<che>",
+      "enable_sync_cloud_first_login": "<che>",
+      "enable_scan_apps": "<che>",
+      "auto_pin_send2me": "<che>",
+      "first_time_login_device": "<che>",
+      "is_stg": "<che>"
+    },
+    "chat": {
+      "enable_send2me": "<che>",
+      "enable_warning_gif": "<che>",
+      "enable_call": "<che>",
+      "time_undomsg": "<che>",
+      "enable_video_call": "<che>"
+    },
+    "friend": {
+      "enable_block_friend": "<che>",
+      "enable_vbcontact": "<che>",
+      "enable_request_friend": "<che>",
+      "enable_connect_google": "<che>",
+      "enable_connect_facebook": "<che>",
+      "suggestion_show_interval": "<che>",
+      "enable_friend_suggestion": "<che>",
+      "enable_add_close_friend": "<che>",
+      "enable_remove_friend": "<che>",
+      "suggestion_position": "<che>",
+      "enable_spcontact": "<che>",
+      "suggestion_number_in_msgtab": "<che>"
+    },
+    "group": {
+      "avt_group_template": [
+        {
+          "title_en": "<che>",
+          "title_vn": "<che>",
+          "avt_template": [
+            "<che>"
+          ]
+        }
+      ],
+      "max_member": "<che>",
+      "enable_media_store": "<che>",
+      "force_rename_group": "<che>",
+      "topic_emojies": [
+        "<che>"
+      ],
+      "max_groups_per_user": "<che>",
+      "max_invited_users": "<che>",
+      "topic_colors": [
+        "<che>"
+      ]
+    },
+    "actionlog": {
+      "action_log_interval": "<che>"
+    }
+  },
+  "zpw_chts": [
+    "<che>"
+  ],
+  "zpw_cht": "<che>",
+  "zpw_ctrs_new": [
+    "<che>"
+  ],
+  "support_pages": {
+    "1000000000000000001": "<che>"
+  },
+  "zalo_cloud": {
+    "z_cloud": {}
+  },
+  "zpw_wpsk": "<che>",
+  "zpw_service_map_new": {
+    "other_contact": "<che>",
+    "voice_call": "<che>",
+    "profile": "<che>",
+    "sticker": "<che>",
+    "label": "<che>",
+    "sp_contact": "<che>",
+    "media_store_send2me": "<che>",
+    "group_poll": "<che>",
+    "media_store": "<che>",
+    "group_cloud_message": "<che>",
+    "file": "<che>",
+    "friendLan": "<che>",
+    "chat": "<che>",
+    "friend": "<che>",
+    "alias": "<che>",
+    "group_board": "<che>",
+    "conversation": "<che>",
+    "group": "<che>"
+  },
+  "config_pages": {
+    "zalo_page": "<che>",
+    "popup_pages": [
+      "<che>"
+    ]
+  },
+  "user_mode": "<che>",
+  "zcloud": {
+    "enk": "<che>",
+    "viewer_key": "<che>"
+  },
+  "zpw_ctrs": [
+    "<che>"
+  ],
+  "zpw_ctr": "<che>",
+  "send2me_name": {
+    "VI": "<che>",
+    "EN": "<che>",
+    "MY": "<che>"
+  },
+  "zpw_enk": "<che>",
+  "default_covers": [
+    "<che>"
+  ],
+  "gmap_url": "<che>",
+  "phone_number": "<che>",
+  "extra_ver": {
+    "ver_sticker_giphy_suggest": "<che>",
+    "ver_giphy_cate": "<che>",
+    "friend": "<che>",
+    "alias": "<che>",
+    "ver_sticker_cate_list": "<che>",
+    "phonebook": "<che>"
+  }
+}

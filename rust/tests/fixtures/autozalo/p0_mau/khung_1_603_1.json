@@ -1,0 +1,32 @@
+{
+  "tieu_de": [
+    1,
+    603,
+    1
+  ],
+  "goi": {
+    "encrypt": 2,
+    "data": "<che>",
+    "error_message": "",
+    "error_code": 0
+  },
+  "du_lieu": {
+    "error_code": 0,
+    "error_message": "",
+    "data": {
+      "lastActionId": "1000000000012",
+      "more": 0,
+      "controls": [],
+      "reacts": [],
+      "reactGroups": [],
+      "queueStatus": {
+        "603_1": {
+          "ids": [],
+          "lastId": "1000000000012",
+          "evict": 0
+        }
+      },
+      "reqId": "<che>"
+    }
+  }
+}

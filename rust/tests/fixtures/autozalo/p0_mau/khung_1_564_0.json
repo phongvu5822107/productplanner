@@ -1,0 +1,24 @@
+{
+  "tieu_de": [
+    1,
+    564,
+    0
+  ],
+  "goi": {
+    "encrypt": 2,
+    "data": "<che>",
+    "error_message": "",
+    "error_code": 0
+  },
+  "du_lieu": {
+    "error_code": 0,
+    "error_message": "",
+    "data": {
+      "reqId": "<che>",
+      "data": {
+        "err": 0,
+        "keyId": 2872
+      }
+    }
+  }
+}

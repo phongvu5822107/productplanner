@@ -1,0 +1,79 @@
+{
+  "tieu_de": [
+    1,
+    501,
+    0
+  ],
+  "goi": {
+    "encrypt": 2,
+    "data": "<che>",
+    "error_message": "",
+    "error_code": 0
+  },
+  "du_lieu": {
+    "error_code": 0,
+    "error_message": "",
+    "data": {
+      "lastActionId": "10000000000015",
+      "more": 0,
+      "msgs": [
+        {
+          "actionId": "10000000000015",
+          "msgId": "1000000000016",
+          "cliMsgId": "1000000000017",
+          "msgType": "webchat",
+          "uidFrom": "1000000000000000018",
+          "idTo": "0",
+          "dName": "<che>",
+          "ts": "1796692675680",
+          "status": 1,
+          "content": "<che>",
+          "notify": "1",
+          "ttl": 0,
+          "userId": "0",
+          "uin": "0",
+          "topOut": "0",
+          "topOutTimeOut": "0",
+          "topOutImprTimeOut": "0",
+          "propertyExt": {
+            "color": -1,
+            "size": -1,
+            "type": -1,
+            "subType": 0,
+            "ext": "{\"sSrcType\":-1,\"sSrcStr\":\"\",\"msg_warning_type\":0,\"emoji\":{\"content\":0,\"num\":0,\"uniq\":0,\"first\":\"\",\"last\":\"\",\"most\":\"\",\"text\":1}}"
+          },
+          "paramsExt": {
+            "countUnread": 1,
+            "containType": 0,
+            "platformType": 0
+          },
+          "cmd": 501,
+          "st": 3,
+          "at": 0,
+          "realMsgId": "0"
+        }
+      ],
+      "groupMsgs": [],
+      "pageMsgs": [],
+      "clearUnreads": [],
+      "delivereds": [],
+      "seens": [],
+      "groupSeens": [],
+      "queueStatus": {
+        "510_0": {
+          "ids": [
+            "10000000000015"
+          ],
+          "lastId": "10000000000015"
+        },
+        "510_1": {
+          "ids": [
+            "1000000000016"
+          ],
+          "lastId": "1000000000016"
+        }
+      },
+      "eesession": []
+    }
+  }
+}

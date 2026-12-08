@@ -1,0 +1,14 @@
+{
+  "tieu_de": [
+    1,
+    1,
+    1
+  ],
+  "goi": {
+    "encrypt": 2,
+    "data": "<che>",
+    "error_message": "",
+    "error_code": 0
+  },
+  "du_lieu": null
+}

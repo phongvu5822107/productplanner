@@ -1,0 +1,37 @@
+{
+  "big_file_domain_list": [
+    "^https:\\/\\/zalo-file(group)?-bf[0-9]{0,}.zdn.vn\\/"
+  ],
+  "max_size_share_file_v2": 300,
+  "max_size_share_file_v3": 1024,
+  "file_upload_show_icon_1GB": true,
+  "restricted_ext": ".exe,.bat,.cmd,.com",
+  "next_file_time": 1000,
+  "max_file": 50,
+  "max_size_photo": 10,
+  "max_size_share_file": 100,
+  "max_size_resize_photo": 10,
+  "max_size_gif": 2,
+  "max_size_original_photo": 100,
+  "chunk_size_file": 1000004,
+  "popup_1gb_configs": {
+    "startTime": 1000000000005,
+    "endTime": 1000000000006
+  },
+  "restricted_ext_file": [
+    "exe",
+    "cmd",
+    "bat",
+    "com",
+    "lnk",
+    "vbs",
+    "msi",
+    "vb",
+    "ws",
+    "wsf",
+    "scf",
+    "scr",
+    "pif",
+    "chm"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "tieu_de": [
+    1,
+    518,
+    0
+  ],
+  "goi": {
+    "encrypt": 2,
+    "data": "<che>",
+    "error_message": "",
+    "error_code": 0
+  },
+  "du_lieu": {
+    "error_code": 0,
+    "error_message": "",
+    "data": {
+      "more": 0,
+      "msgs": [],
+      "groupMsgs": [],
+      "pageMsgs": [],
+      "clearUnreads": [],
+      "delivereds": [],
+      "seens": [],
+      "groupSeens": [],
+      "reqId": "<che>",
+      "eesession": []
+    }
+  }
+}

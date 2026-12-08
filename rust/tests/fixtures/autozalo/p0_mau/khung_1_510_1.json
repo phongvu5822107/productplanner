@@ -1,0 +1,37 @@
+{
+  "tieu_de": [
+    1,
+    510,
+    1
+  ],
+  "goi": {
+    "encrypt": 2,
+    "data": "<che>",
+    "error_message": "",
+    "error_code": 0
+  },
+  "du_lieu": {
+    "error_code": 0,
+    "error_message": "",
+    "data": {
+      "lastActionId": "1000000000009",
+      "more": 0,
+      "msgs": [],
+      "groupMsgs": [],
+      "pageMsgs": [],
+      "clearUnreads": [],
+      "delivereds": [],
+      "seens": [],
+      "groupSeens": [],
+      "queueStatus": {
+        "510_1": {
+          "ids": [],
+          "lastId": "1000000000009",
+          "evict": 0
+        }
+      },
+      "reqId": "<che>",
+      "eesession": []
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "tieu_de": [
+    1,
+    621,
+    0
+  ],
+  "goi": {
+    "encrypt": 2,
+    "data": "<che>",
+    "error_message": "",
+    "error_code": 0
+  },
+  "du_lieu": {
+    "error_code": 0,
+    "error_message": "",
+    "data": {
+      "error_message": "Success",
+      "data": "{\"mycloudMedia\":{\"pageSize\":300,\"lastNoiseId\":\"<che>\",\"forceVerify\":0,\"onboardingCompleted\":0,\"auditLocalCloudQueue\":0,\"correctCloudKey\":0}}",
+      "error_code": 0
+    }
+  }
+}

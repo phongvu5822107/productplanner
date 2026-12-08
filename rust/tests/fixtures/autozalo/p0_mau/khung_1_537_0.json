@@ -1,0 +1,22 @@
+{
+  "tieu_de": [
+    1,
+    537,
+    0
+  ],
+  "goi": {
+    "error_code": 0,
+    "error_message": "Successful.",
+    "data": "<che>",
+    "encrypt": 0
+  },
+  "du_lieu": {
+    "error_code": 0,
+    "error_message": "Successful.",
+    "data": {
+      "hasMore": 0,
+      "actions": [],
+      "reqId": "<che>"
+    }
+  }
+}
