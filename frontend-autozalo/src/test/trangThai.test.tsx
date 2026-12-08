@@ -45,6 +45,23 @@ test('nut_bat_dau_nghe_chi_hien_khi_thieu_khoa',async()=>{
  await waitFor(()=>expect(goi.some(g=>g.ten==='autozalo_bat_dau_nghe')).toBe(true));
 });
 
+test('chip_tab_dong_khi_dong_tab_zalo',async()=>{
+ giaApi({autozalo_trang_thai:trangThai('chua_dang_nhap',{tab:false,dang_nhap:false,uid:null}),
+  autozalo_poll:{events:[],next:0,trang_thai:'chua_dang_nhap'}});
+ render(<App/>);
+ expect(await screen.findByText('Zalo · Tab đóng')).toBeInTheDocument();
+ expect(screen.getByText('Nhận tin · tab đóng')).toBeInTheDocument();
+ expect(screen.getByText('Chrome 9222 · đã nối')).toBeInTheDocument();
+});
+
+test('chip_chua_dang_nhap_khi_tab_con_ma_dang_xuat',async()=>{
+ giaApi({autozalo_trang_thai:trangThai('chua_dang_nhap',{tab:true,dang_nhap:false,uid:null}),
+  autozalo_poll:{events:[],next:0,trang_thai:'chua_dang_nhap'}});
+ render(<App/>);
+ expect(await screen.findByText('Zalo · Chưa đăng nhập')).toBeInTheDocument();
+ expect(screen.getByText('Nhận tin · chưa đăng nhập')).toBeInTheDocument();
+});
+
 test('ket_noi_va_dang_nhap',async()=>{
  const goi=giaApi({autozalo_trang_thai:trangThai('mat_chrome',{chrome:false,tab:false,dang_nhap:false,uid:null}),
   autozalo_ket_noi:{error:'Chưa mở Chrome Automating'},autozalo_dang_nhap:{ok:true}});

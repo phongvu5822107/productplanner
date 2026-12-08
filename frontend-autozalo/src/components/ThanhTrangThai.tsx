@@ -7,11 +7,13 @@ const NGHE:Record<TrangThaiNghe,string>={tat:'tắt',mat_chrome:'mất Chrome',c
  *  tin (chỉ khi thiếu khoá: tải lại tab Zalo một lần để bắt khung khoá), Cài đặt. */
 export function ThanhTrangThai({tt,dangLam,loi,onKetNoi,onDangNhap,onBatDauNghe,onCaiDat}:{tt:TrangThaiAz|null;dangLam:boolean;loi:string;
  onKetNoi:()=>void;onDangNhap:()=>void;onBatDauNghe:()=>void;onCaiDat:()=>void}){
+ // Chrome còn nối mà không còn tab Zalo (bị đóng): báo "Tab đóng" thay cho "chưa đăng nhập".
+ const tabDong=!!tt&&tt.chrome&&!tt.tab;
  return <>
   {tt&&<>
    <span className="chip"><span className={`dot${tt.chrome?'':' tat'}`}/>Chrome {tt.cong} · {tt.chrome?'đã nối':'chưa nối'}</span>
-   <span className="chip"><span className={`dot${tt.dang_nhap?'':' tat'}`}/>Zalo · {tt.dang_nhap?(tt.ten??`uid ${tt.uid??'?'}`):'Chưa đăng nhập'}</span>
-   <span className="chip"><span className={`dot${tt.nghe==='dang_nghe'?'':' vang'}`}/>Nhận tin · {NGHE[tt.nghe]}</span>
+   <span className="chip"><span className={`dot${tt.dang_nhap?'':' tat'}`}/>Zalo · {tt.dang_nhap?(tt.ten??`uid ${tt.uid??'?'}`):tabDong?'Tab đóng':'Chưa đăng nhập'}</span>
+   <span className="chip"><span className={`dot${tt.nghe==='dang_nghe'?'':' vang'}`}/>Nhận tin · {tabDong&&tt.nghe==='chua_dang_nhap'?'tab đóng':NGHE[tt.nghe]}</span>
    <span className="chip" title={`Mốc port zca-js: ${tt.moc.commit}`}>zca-js {tt.moc.phien_ban}</span>
   </>}
   <span className="sp"/>
