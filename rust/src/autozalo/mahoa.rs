@@ -50,7 +50,7 @@ fn giai_b64(s: &str) -> Option<Vec<u8>> {
 }
 
 /// `decodeURIComponent`: `%XX` → byte, kết quả phải là UTF-8 hợp lệ; `+` giữ nguyên.
-fn giai_phan_tram(s: &str) -> Option<String> {
+pub(crate) fn giai_phan_tram(s: &str) -> Option<String> {
     if !s.contains('%') {
         return Some(s.to_owned());
     }

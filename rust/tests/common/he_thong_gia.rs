@@ -58,7 +58,10 @@ pub struct HeThongGia {
     pub lenh: Mutex<HashMap<String, PathBuf>>,
     pub windows: bool,
     /// Lỗi trả cho `mo_console_moi` (= Popen ném OSError).
-    pub loi_console: Mutex<Option<String>>,    /// `epoch_ms` cố định (mặc định 2026-11-05 09:30:00 giờ Việt Nam).
+    pub loi_console: Mutex<Option<String>>,
+    /// Lỗi trả cho `mo_mac_dinh` (= os.startfile ném OSError; AutoZalo: không mở được shortcut Chrome).
+    pub loi_mo: Mutex<Option<String>>,
+    /// `epoch_ms` cố định (mặc định 2026-11-05 09:30:00 giờ Việt Nam).
     pub epoch: Mutex<i64>,
     /// Nguồn cho `ngau_nhien_hex`: lặp lại chuỗi này cho đủ độ dài.
     pub ngau_nhien: Mutex<String>,
@@ -78,6 +81,7 @@ impl HeThongGia {
             lenh: Mutex::new(HashMap::new()),
             windows: true,
             loi_console: Mutex::new(None),
+            loi_mo: Mutex::new(None),
             epoch: Mutex::new(1793845800000),
             ngau_nhien: Mutex::new("0123456789abcdef".into()),
         }
@@ -170,7 +174,10 @@ impl HeThong for HeThongGia {
 
     fn mo_mac_dinh(&self, p: &std::path::Path) -> std::io::Result<()> {
         self.da_goi.lock().unwrap().push(LanGoi::MoMacDinh(p.to_path_buf()));
-        Ok(())
+        match self.loi_mo.lock().unwrap().clone() {
+            Some(e) => Err(std::io::Error::other(e)),
+            None => Ok(()),
+        }
     }
 
     fn mo_console_moi(&self, lenh: &[String]) -> std::io::Result<()> {
