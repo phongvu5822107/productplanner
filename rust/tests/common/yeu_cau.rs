@@ -58,6 +58,32 @@ fn bieu_thuc(yc: &Value) -> String {
     bieu_thuc_fetch(&ra, Duration::from_secs(30))
 }
 
+/// Merge sâu `phu` vào `goc` như `gopSau` của oracle (đối tượng gộp từng khoá, giá trị khác thay hẳn).
+fn gop_sau(goc: &mut Value, phu: &Value) {
+    match (goc, phu) {
+        (Value::Object(g), Value::Object(p)) => {
+            for (k, v) in p {
+                match g.get_mut(k) {
+                    Some(x) if x.is_object() && v.is_object() => gop_sau(x, v),
+                    _ => {
+                        g.insert(k.clone(), v.clone());
+                    }
+                }
+            }
+        }
+        (g, p) => *g = p.clone(),
+    }
+}
+
+/// Ngữ cảnh cho một ca: ngữ cảnh chung cộng `ngu_canh_rieng` của ca (chỉ `settings`, merge sâu).
+pub fn ngu_canh_cua_ca(ca: &Value, nc: &NguCanh) -> NguCanh {
+    let mut ra = nc.clone();
+    if let Some(cd) = ca.get("ngu_canh_rieng").and_then(|r| r.get("settings")) {
+        gop_sau(&mut ra.settings, cd);
+    }
+    ra
+}
+
 /// Chạy `ham` với Chrome giả: mỗi yêu cầu đã ghi của ca, nếu Rust gửi đúng hệt, nhận đúng phản hồi đã ghi.
 pub fn chay(ham: &str, ca: &Value, nc: &NguCanh) -> (Result<Value, LoiGoi>, ChromeGia) {
     let c = ChromeGia::tab_zalo();
@@ -69,8 +95,23 @@ pub fn chay(ham: &str, ca: &Value, nc: &NguCanh) -> (Result<Value, LoiGoi>, Chro
     }
     let he = HeThongGia::moi();
     let t = tab();
-    let kq = goi_ham(&MoiTruong { kenh: &c, tab: &t, nc, he: &he }, ham, &ca["dau_vao"]);
+    let nc = ngu_canh_cua_ca(ca, nc);
+    let kq = goi_ham(&MoiTruong { kenh: &c, tab: &t, nc: &nc, he: &he }, ham, &ca["dau_vao"]);
     (kq, c)
+}
+
+/// Mọi ca của mọi hàm trong `ds`: yêu cầu và kết quả khớp zca-js; tổng số ca đúng `so_ca` (bắt fixture bị mất ca).
+pub fn kiem_ham(ds: &[&str], so_ca: usize) {
+    let nc = ngu_canh();
+    let mut dem = 0;
+    for ham in ds {
+        for ca in cac_ca(ham) {
+            kiem_yeu_cau(ham, &ca, &nc);
+            kiem_ket_qua(ham, &ca, &nc);
+            dem += 1;
+        }
+    }
+    assert_eq!(dem, so_ca, "tổng số ca của {ds:?}");
 }
 
 /// (url, method, body) đọc lại từ biểu thức `fetch` đã chạy trong tab.
@@ -132,9 +173,15 @@ pub fn kiem_yeu_cau(ham: &str, ca: &Value, nc: &NguCanh) {
     }
 }
 
-/// Kết quả Rust (số > 2^53 đổi chuỗi như ở route) bằng kết quả mong đợi, hoặc đúng lỗi Zalo zca-js ném.
+/// Kết quả Rust (số > 2^53 đổi chuỗi như ở route) bằng kết quả mong đợi, hoặc đúng lỗi Zalo zca-js ném. zca-js từ
+/// chối tham số trước khi gửi (`loi_tham_so_mong_doi`) → Rust trả `ThamSo` và không lệnh CDP nào.
 pub fn kiem_ket_qua(ham: &str, ca: &Value, nc: &NguCanh) {
-    let (kq, _) = chay(ham, ca, nc);
+    let (kq, chrome) = chay(ham, ca, nc);
+    if ca.get("loi_tham_so_mong_doi").is_some() {
+        assert!(matches!(kq, Err(LoiGoi::ThamSo(_))), "{ham} {}: mong lỗi tham số, được {kq:?}", ca["dau_vao"]);
+        assert!(chrome.da_goi().is_empty(), "{ham} {}: lỗi tham số không được gửi lệnh CDP", ca["dau_vao"]);
+        return;
+    }
     if let Some(loi) = ca.get("loi_mong_doi") {
         let mong_doi = LoiZalo::Zalo { ma: loi["ma"].as_i64().unwrap(), thong_bao: chuoi(&loi["thong_bao"]) };
         assert_eq!(kq, Err(LoiGoi::Zalo(mong_doi)), "{ham} {}", ca["dau_vao"]);

@@ -22,7 +22,7 @@ fn cac_ca() -> Vec<(String, Value)> {
 fn yeu_cau_khop_zca_js_nhom_b() {
     let nc = ngu_canh();
     let ca = cac_ca();
-    assert_eq!(ca.len(), 14);
+    assert_eq!(ca.len(), 15); // 14 ca P1 + ca getStickers thiếu keyword (plan P3 Task 1)
     for (ham, c) in ca {
         yeu_cau::kiem_yeu_cau(&ham, &c, &nc);
     }

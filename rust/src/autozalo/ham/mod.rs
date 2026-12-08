@@ -111,6 +111,11 @@ pub fn da_port(ten: &str) -> bool {
     BANG.iter().any(|(t, _)| *t == ten)
 }
 
+/// Tên zca-js của mọi hàm đã port, theo thứ tự trong bảng.
+pub fn cac_ham_da_port() -> Vec<&'static str> {
+    BANG.iter().map(|(t, _)| *t).collect()
+}
+
 pub fn goi_ham(mt: &MoiTruong, ten: &str, tham_so: &Value) -> Result<Value, LoiGoi> {
     match BANG.iter().find(|(t, _)| *t == ten) {
         Some((_, f)) => f(mt, tham_so),
