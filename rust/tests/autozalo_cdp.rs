@@ -87,6 +87,37 @@ fn dia_chi_ws_doc_json_version() {
     assert!(yc.contains(&format!("Host: 127.0.0.1:{cong}")), "{yc}");
 }
 
+/// Như Chrome thật (đã thử Chrome 158): dòng yêu cầu không phải HTTP/1.1 thì đóng kết nối, không trả byte nào.
+#[test]
+fn dia_chi_ws_hoi_bang_http_1_1_nhu_chrome_that() {
+    let nghe = TcpListener::bind("127.0.0.1:0").unwrap();
+    let cong = nghe.local_addr().unwrap().port();
+    let ws = format!("ws://127.0.0.1:{cong}/devtools/browser/that-158");
+    let ws2 = ws.clone();
+    thread::spawn(move || {
+        let (mut tcp, _) = nghe.accept().unwrap();
+        let mut buf = Vec::new();
+        let mut tam = [0u8; 1024];
+        while !buf.windows(4).any(|w| w == b"\r\n\r\n") {
+            match tcp.read(&mut tam) {
+                Ok(0) | Err(_) => return,
+                Ok(n) => buf.extend_from_slice(&tam[..n]),
+            }
+        }
+        if String::from_utf8_lossy(&buf).lines().next() != Some("GET /json/version HTTP/1.1") {
+            return; // đóng kết nối, không trả lời
+        }
+        let than = json!({"Browser": "Chrome/158.0.8127.108", "webSocketDebuggerUrl": ws2}).to_string();
+        let tl = format!(
+            "HTTP/1.1 200 OK\r\nContent-Length:{}\r\nContent-Type:application/json; charset=UTF-8\r\n\r\n{than}",
+            than.len()
+        );
+        tcp.write_all(tl.as_bytes()).unwrap();
+        thread::sleep(Duration::from_secs(3)); // giữ kết nối mở như Chrome
+    });
+    assert_eq!(dia_chi_ws(cong, Duration::from_secs(2)), Ok(ws));
+}
+
 #[test]
 fn dia_chi_ws_khi_chua_co_chrome() {
     let cong = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port(); // đóng ngay: cổng trống

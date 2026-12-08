@@ -68,16 +68,23 @@ fn tim(dong: &[u8], mau: &[u8]) -> Option<usize> {
     dong.windows(mau.len()).position(|w| w == mau)
 }
 
-/// `GET http://127.0.0.1:<cong>/json/version` → `webSocketDebuggerUrl`. Đọc theo Content-Length (không chờ
-/// server đóng kết nối); cả lần gọi không quá `het_gio`.
+/// Hạn cho bước nối TCP tới Chrome trên cùng máy. Cổng có Chrome nghe thì hệ điều hành bắt tay xong gần như tức
+/// thì; cổng chưa có ai nghe thì Windows thử lại tới ~2 s mới báo lỗi (Linux báo ngay), nên bước này không chờ
+/// theo cả `het_gio`.
+const HET_GIO_NOI_TCP: Duration = Duration::from_millis(500);
+
+/// `GET http://127.0.0.1:<cong>/json/version` (HTTP/1.1) → `webSocketDebuggerUrl`. Đọc theo Content-Length (không
+/// chờ server đóng kết nối); cả lần gọi không quá `het_gio`, riêng bước nối TCP không quá `HET_GIO_NOI_TCP`.
 pub fn dia_chi_ws(cong: u16, het_gio: Duration) -> Result<String, String> {
     let chua_co = || format!("Chưa có Chrome Automating ở cổng {cong}");
     let het = || format!("Chrome ở cổng {cong} không trả lời /json/version (hết giờ)");
     let la = |ly_do: String| format!("Cổng {cong} không phải Chrome DevTools ({ly_do})");
     let han = Instant::now() + het_gio;
-    let mut tcp = TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], cong)), het_gio).map_err(|_| chua_co())?;
+    let dich = SocketAddr::from(([127, 0, 0, 1], cong));
+    let mut tcp = TcpStream::connect_timeout(&dich, het_gio.min(HET_GIO_NOI_TCP)).map_err(|_| chua_co())?;
     tcp.set_write_timeout(Some(het_gio)).ok();
-    let yeu_cau = format!("GET /json/version HTTP/1.0\r\nHost: 127.0.0.1:{cong}\r\nConnection: close\r\n\r\n");
+    // Phải là HTTP/1.1: Chrome đóng kết nối, không trả byte nào, với yêu cầu HTTP/1.0 (đã thử Chrome 158).
+    let yeu_cau = format!("GET /json/version HTTP/1.1\r\nHost: 127.0.0.1:{cong}\r\nConnection: close\r\n\r\n");
     tcp.write_all(yeu_cau.as_bytes()).map_err(|_| chua_co())?; // một lần ghi, không ghi từng mảnh
     let mut buf = Vec::new();
     let mut tam = [0u8; 8192];
