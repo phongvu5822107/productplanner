@@ -224,7 +224,7 @@ Mọi route `autozalo_*` khai báo trong `LOCAL_ONLY` (không đụng DB) hoặc
 
 Sáu phase nối tiếp, mỗi phase một nhánh git, merge khi `cargo test`, `kiem-windows.sh`, `npm test` của cả ba frontend xanh.
 
-1. **P0 — Thử khả thi (cổng chặn).** Script bỏ đi sau, chạy trên Windows (Python + Playwright sẵn có trong `Auto/`, hoặc ví dụ Rust), ở `outputs/autozalo-p0/`. Người dùng đăng nhập Zalo trong Chrome Automating trước.
+1. **P0 — Thử khả thi (cổng chặn).** Script bỏ đi sau, chạy trên Windows (Python thư viện chuẩn, nối Chrome bằng CDP trực tiếp qua `cdp_tho.py` sao từ `Auto/automation_erp`; sửa 05/12/2026), ở `outputs/autozalo-p0/`. Người dùng đăng nhập Zalo trong Chrome Automating trước.
     1. Nối 9222, tìm/mở tab `chat.zalo.me`; đọc `z_uuid`, UA.
     2. Gọi `getServerInfo` + `getLoginInfo` qua `fetch` trong tab → có `zpw_enk`, service map.
     3. Tab vẫn đăng nhập sau 10 phút và sau một lần tải lại.
@@ -267,7 +267,7 @@ Sáu phase nối tiếp, mỗi phase một nhánh git, merge khi `cargo test`, `
 | Sự kiện dồn nhiều (nhóm đông) | `autozalo.db` phình, giữ khoá DB lâu | Ghi theo lô; 30 ngày / 50.000 dòng; tắt lưu được |
 | Tải lại tab Zalo để bắt khoá khi người dùng đang gõ | Mất nháp tin trong Zalo Web | Chỉ tự tải lại khi tab không hiển thị; còn lại chờ người dùng bấm nút |
 | Chrome đóng băng tab khi cửa sổ thu nhỏ lâu | Lời gọi treo, lỡ sự kiện | `Page.setWebLifecycleState active` trước mỗi lời gọi và mỗi 60 s; `fetch` có hạn giờ |
-| Playwright của `fetch_misa_stock` bật focus emulation cho mọi tab | Zalo Web có thể tự đánh dấu "đã xem" khi đang mở một hội thoại | Kiểm ở nghiệm thu P2; nếu có thì xử lý ở plan sau |
+| Playwright của `fetch_misa_stock` bật focus emulation cho mọi tab | Zalo Web có thể tự đánh dấu "đã xem" khi đang mở một hội thoại | **Đã xử lý 05/12/2026**: `fetch_misa_stock` nối CDP trực tiếp, chỉ gắn tab MISA, không giả lập focus (plan `Auto/docs/superpowers/plans/2026-12-05-bo-playwright.md`); nghiệm thu P2 vẫn kiểm "đã xem" |
 | Sự kiện mạng của CDP mang cookie | Lộ phiên Zalo qua log | Luồng đọc chỉ giữ sự kiện WebSocket/Target/Page cần dùng; test quét bí mật |
 | Id 64-bit mất chính xác trong JavaScript | Trả lời/thu hồi nhầm tin | Id ra giao diện dạng chuỗi; test |
 | Panic trong `nghe` kéo sập server | Mất cả Product Planner | `catch_unwind` quanh vòng đọc khung; ghi lỗi, nối lại |
