@@ -3,6 +3,7 @@
 
 pub mod bom;
 pub mod ca;
+pub mod chrome_gia;
 pub mod flow;
 pub mod he_thong_env;
 pub mod he_thong_gia;
@@ -12,6 +13,8 @@ pub mod so_json;
 pub mod so_xlsx;
 pub mod xlsx;
 
+#[allow(unused_imports)]
+pub use chrome_gia::ChromeGia;
 #[allow(unused_imports)]
 pub use he_thong_gia::{ChayOptGhi, HeThongGia, LanGoi};
 
