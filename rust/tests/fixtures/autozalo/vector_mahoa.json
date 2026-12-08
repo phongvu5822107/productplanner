@@ -237,5 +237,263 @@
     "error_code": 0
    }
   }
- ]
+ ],
+ "form": [
+  {
+   "vao": "a b+c",
+   "mong_doi": "a+b%2Bc"
+  },
+  {
+   "vao": "Xin chào 👋",
+   "mong_doi": "Xin+ch%C3%A0o+%F0%9F%91%8B"
+  },
+  {
+   "vao": "*-._~!'()",
+   "mong_doi": "*-._%7E%21%27%28%29"
+  },
+  {
+   "vao": "a=b&c=d",
+   "mong_doi": "a%3Db%26c%3Dd"
+  },
+  {
+   "vao": "%41/?#",
+   "mong_doi": "%2541%2F%3F%23"
+  },
+  {
+   "vao": "",
+   "mong_doi": ""
+  }
+ ],
+ "url": [
+  {
+   "base": "https://x.zalo.me/api?a=1",
+   "tham_so": [],
+   "them_phien_ban": true,
+   "mong_doi": "https://x.zalo.me/api?a=1&zpw_ver=701&zpw_type=30"
+  },
+  {
+   "base": "https://x.zalo.me/api?zpw_ver=1&a=1",
+   "tham_so": [],
+   "them_phien_ban": true,
+   "mong_doi": "https://x.zalo.me/api?zpw_ver=1&a=1&zpw_type=30"
+  },
+  {
+   "base": "https://x.zalo.me/api",
+   "tham_so": [
+    [
+     "b",
+     "x y"
+    ],
+    [
+     "c",
+     "7"
+    ],
+    [
+     "d",
+     "AB+/="
+    ]
+   ],
+   "them_phien_ban": false,
+   "mong_doi": "https://x.zalo.me/api?b=x+y&c=7&d=AB%2B%2F%3D"
+  },
+  {
+   "base": "https://x.zalo.me/api?zpw_ver=701&zpw_type=30",
+   "tham_so": [
+    [
+     "params",
+     "AB+/="
+    ]
+   ],
+   "them_phien_ban": true,
+   "mong_doi": "https://x.zalo.me/api?zpw_ver=701&zpw_type=30&params=AB%2B%2F%3D"
+  },
+  {
+   "base": "https://x.zalo.me/api?a=b%20c+d&e",
+   "tham_so": [
+    [
+     "f",
+     "Việt"
+    ]
+   ],
+   "them_phien_ban": true,
+   "mong_doi": "https://x.zalo.me/api?a=b+c+d&e=&f=Vi%E1%BB%87t&zpw_ver=701&zpw_type=30"
+  }
+ ],
+ "bundle": [
+  {
+   "ten_bundle": "WEB",
+   "html": "<!DOCTYPE html><html><head><script>window.__ZaBUNDLENAME__ = 'WEB';</script><script src=\"https://zalo-chat-static.zadn.vn/v1/main.0123abcd.js\"></script><script src=\"https://zalo-chat-static.zadn.vn/v1/lazy/default-embed-render.2d792f06c15896e0.js\"></script></head><body></body></html>",
+   "url_bundle": "https://zalo-chat-static.zadn.vn/v1/lazy/default-embed-render.2d792f06c15896e0.js",
+   "script": "var c={env:\"prod\",apiVersion:701,apiType:\"embed\"===__ZaBUNDLENAME__?31:30,x:1};",
+   "mong_doi": [
+    30,
+    701
+   ]
+  },
+  {
+   "ten_bundle": "embed",
+   "html": "<!DOCTYPE html><html><head><script>window.__ZaBUNDLENAME__ = 'embed';</script><script src=\"https://zalo-chat-static.zadn.vn/v1/main.0123abcd.js\"></script><script src=\"https://zalo-chat-static.zadn.vn/v1/lazy/default-embed-render.2d792f06c15896e1.js\"></script></head><body></body></html>",
+   "url_bundle": "https://zalo-chat-static.zadn.vn/v1/lazy/default-embed-render.2d792f06c15896e1.js",
+   "script": "var c={env:\"prod\",apiVersion:701,apiType:\"embed\"===__ZaBUNDLENAME__?31:30,x:1};",
+   "mong_doi": [
+    31,
+    701
+   ]
+  },
+  {
+   "ten_bundle": "WEB",
+   "html": "<!DOCTYPE html><html><head><script>window.__ZaBUNDLENAME__ = 'WEB';</script><script src=\"https://zalo-chat-static.zadn.vn/v1/main.0123abcd.js\"></script><script src=\"https://zalo-chat-static.zadn.vn/v1/lazy/default-embed-render.2d792f06c15896e2.js\"></script></head><body></body></html>",
+   "url_bundle": "https://zalo-chat-static.zadn.vn/v1/lazy/default-embed-render.2d792f06c15896e2.js",
+   "script": "var c={apiVersion:690,apiType:24};",
+   "mong_doi": [
+    24,
+    690
+   ]
+  },
+  {
+   "ten_bundle": "WEB",
+   "html": "<!DOCTYPE html><html><head><script>window.__ZaBUNDLENAME__ = 'WEB';</script><script src=\"https://zalo-chat-static.zadn.vn/v1/main.0123abcd.js\"></script><script src=\"https://zalo-chat-static.zadn.vn/v1/lazy/default-embed-render.2d792f06c15896e3.js\"></script></head><body></body></html>",
+   "url_bundle": "https://zalo-chat-static.zadn.vn/v1/lazy/default-embed-render.2d792f06c15896e3.js",
+   "script": "var c={xapiVersion:1,apiType:30};",
+   "mong_doi": null
+  },
+  {
+   "ten_bundle": "WEB",
+   "html": "<!DOCTYPE html><html><head><script>window.__ZaBUNDLENAME__ = 'WEB';</script><script src=\"https://zalo-chat-static.zadn.vn/v1/main.0123abcd.js\"></script><script src=\"https://zalo-chat-static.zadn.vn/v1/lazy/default-embed-render.2d792f06c15896e4.js\"></script></head><body></body></html>",
+   "url_bundle": "https://zalo-chat-static.zadn.vn/v1/lazy/default-embed-render.2d792f06c15896e4.js",
+   "script": "var c={apiVersion:0,apiType:\"embed\"===__ZaBUNDLENAME__?31:30};",
+   "mong_doi": null
+  }
+ ],
+ "ngu_canh": {
+  "imei": "f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef",
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "epoch": 1733300000000,
+  "zcid_ext": "a1b2c3d4e5f6",
+  "html": "<!DOCTYPE html><html><head><script>window.__ZaBUNDLENAME__ = 'WEB';</script><script src=\"https://zalo-chat-static.zadn.vn/v1/main.0123abcd.js\"></script><script src=\"https://zalo-chat-static.zadn.vn/v1/lazy/default-embed-render.2d792f06c15896ea.js\"></script></head><body></body></html>",
+  "url_bundle": "https://zalo-chat-static.zadn.vn/v1/lazy/default-embed-render.2d792f06c15896ea.js",
+  "url_main": "https://zalo-chat-static.zadn.vn/v1/main.0123abcd.js",
+  "bundle": "var c={env:\"prod\",apiVersion:701,apiType:\"embed\"===__ZaBUNDLENAME__?31:30,x:1};",
+  "yeu_cau": [
+   {
+    "url": "https://wpa.chat.zalo.me/api/login/getServerInfo?imei=f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef&type=30&client_version=701&computer_name=Web&sp_mtn=-1&bkt=-1&signkey=e6687a16e3b1151c53276c1d219ef31a",
+    "method": "GET",
+    "body": null,
+    "phan_hoi": {
+     "status": 200,
+     "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":{\"setttings\":{\"features\":{\"dr_config\":{\"supportMaintenance\":1,\"bucketId\":42},\"socket\":{\"retries\":{}},\"sharefile\":{\"chunk_size_file\":2097152}},\"keepalive\":{\"alway_keepalive\":1}},\"extra_ver\":{\"phonebook\":3}}}"
+    }
+   },
+   {
+    "url": "https://wpa.chat.zalo.me/api/login/getLoginInfo?zcid=05BB4A987EF1AA9B3C1AA2A8983F390EC42DE50A9E47CB641C8E21A7B2F2F6E40B72A362408867C7970E90AF65D43112FBB284A388C2CA6C8C9C0CD4A637ADCCA2A67FAD475DA8F16645CB7087E18F14306B3D40A2AE6CF4A2F05FB840800248&zcid_ext=a1b2c3d4e5f6&enc_ver=v2&params=GBUw9EsWNwA%2Bfo6t3vlW5AFngAFhfmCaN1VgFjmOoI7bewTsuSTH0TlF3p8b%2BpZ7lxYCilJ5qSKFWbaVKeE686qYhZTA%2BHx4yyb8i1plev2YWgxOWHBPPC3dvrOiQ6HKvdPGeFVBAuJDSNAbkUw27gpbtp5xT%2FSvdxIEdoOA13PKN%2FlLO3GGG4Ny5W9yi0eN&type=30&client_version=701&signkey=ff8c566b4deb99219ac915801d3ea043&nretry=0&zpw_ver=701&zpw_type=30",
+    "method": "GET",
+    "body": null,
+    "phan_hoi": {
+     "status": 200,
+     "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"jjyMT28k0TJyAKVYD/zZ/DWoS6RGbfeZ5s2AAbq9k1VtZWo6uQFw0PDrkQQZNUABjoL/Z9PGyRKW70+lRVcYfUWFoMLduPrrH1npI0E5NGw83ICrjz0pemhZZnYRwpqvG6dCTaPGP4p9G1jexP7xJCbjUf8vRBUTPV5Z+gUJMpkSPVRBjqHIrMZ5oUIA6EUM5scT9Qr6lwG4watV0LF77LdnGC5t4aEgLxExDJUK4IJZ6czRujCnOGCbT9gYdJ8ib5bI8FOnN5ivtqviKMXvJ8Dhmt6BIMbq/OGIMb+gSxweEPNCgeO+F03nsu+4Kr2ACJB92n6G6VdfRs1XsfFYFufIhi4NPnBLc3WPu0V1MnoHl3lyAhF3j4lGjVYmC3QbQXUqCNgZ6ktdy7/FkZI3N1XvqMQGVDpiNTW8MQP84a3CDCqbhE5uVHaPxioOvx1ZNNPOmmROV0nBSJbrHyisswAuAhkhDC3bT5LlOYJp6KkeOzXyNwFqT1naCNzdFy5Rm+Qh9qqbGu6R2NfiJcUuvlR+94LppJbVGWpDjDGzQoMumDwYwEBTaGVAL6pQzjymYiSvNw589uKKDlKmTzPzAYS8kGoGbbU7euyCOWjUvfyy5RlpOEE7fbeFijyRKqefS1sBMBjADZ4f1C6Rx6QZQEyRfUxQdFEVhE8rvvPDf2wbOyLzYUsbUtH4QgfHdxtTokTwneWNhWOBXIAPBxn6fSdrPnPX/ko0wRMFppc2owHAzuMRi+qU636roNLrf//9+PEQzBKhB8Ex3fMKRrDnCXJ66XzVsuKnQ4mWnwH73jeX8sfV0Fh3Uhx+ji0hmLyjGy09oAcDPJTfxXvRw4BK7huHIk3/Udcy9dUhwVUfls8wC978+u5SCqLEiqyrRegI8TsBtscK+91xkYNm+4k9kGMIE9NtqQBrlEaNpgpf/nQ1i215LL7wEhZSDL+K4altbf9G2S/qwOK813i5Zdo7I7Dh2Zt2m8cLi4CSjr0n9Cqwba7bLv9OWndbeHvZFCxYegV4sGgBQ0RMe9dFhXncnV3VNc91ByDQBRBznHfW4nG3z09dMhzgtUxYolhb6zWDNwqqUIk2qheI7F9zjrYkoXd/DHBGcMIaoSObGuc8e84nlpxEQssj68CcaN72y7SXWKRpgSrQV+00gZpPGkCVyEksATwWwDwjs6hIiL6TGPK7zaCqA8rqPyjZPE3DrPWFmt21u+YK2YC4x91oJHN/xwibSJESZ5vlavrWAeqD9bMoO/3pNGtg0NypMBHECc//3oNslTKKBqvjJEy2bTwmlayMS5KQqz7AVTIe9FBZSJ+8zkr5HQlOcXRcqfuW27D3yIY785Magx+Rt7J4IEu/sW38fd2phQAeh8fq6044KMw5BhpgDUhAw9Q9XCAkLqNpcrgLmQFRTJ9yJQK+8jgRnroZocMsPbpXcHvB8XjLqteoyQWLLxIZG/MubLRb2KVxflkD2zbYaTl0gn4QPwaDyIFLdUIyhzx1yp7LuFc5JVjAgZb0Zuh5SQvTjbj5HpRf63rVWUagy2hB2DfoBDKRbZPTeOs05nNVWAMHWB2Zh9prRMlHxCaxm/rRrMuNKg8A5iDkW2oF0q2rxKLybcLqKjlEBOJJnWCe7fmW9poi3pPSt0QGOZpo5+lzz4PICMyr\"}"
+    }
+   },
+   {
+    "url": "https://wpa.chat.zalo.me/api/login/getServerInfo?imei=f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef&type=30&client_version=701&computer_name=Web&sp_mtn=1&bkt=42&floatMenuPos=null&signkey=cf081af42e3f5c58c3ce58d7886f8e9d",
+    "method": "GET",
+    "body": null,
+    "phan_hoi": {
+     "status": 200,
+     "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":{\"setttings\":{\"features\":{\"dr_config\":{\"supportMaintenance\":1,\"bucketId\":42},\"socket\":{\"retries\":{}},\"sharefile\":{\"chunk_size_file\":2097152}},\"keepalive\":{\"alway_keepalive\":1}},\"extra_ver\":{\"phonebook\":12,\"conv_label\":\"v3\",\"big\":\"7161991069879535952\"}}}"
+    }
+   }
+  ],
+  "mong_doi": {
+   "language": "vi",
+   "api_type": 30,
+   "api_version": 701,
+   "zpw_enk": "AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dw=",
+   "uid": "8123456789012345678",
+   "service_map": {
+    "aext": [
+     "https://tt-aext-wpa.chat.zalo.me"
+    ],
+    "alias": [
+     "https://tt-alias-wpa.chat.zalo.me"
+    ],
+    "auto_reply": [
+     "https://tt-auto-reply-wpa.chat.zalo.me"
+    ],
+    "catalog": [
+     "https://tt-catalog-wpa.chat.zalo.me"
+    ],
+    "chat": [
+     "https://tt-chat-wpa.chat.zalo.me"
+    ],
+    "conversation": [
+     "https://tt-conversation-wpa.chat.zalo.me"
+    ],
+    "file": [
+     "https://tt-file-wpa.chat.zalo.me"
+    ],
+    "friend": [
+     "https://tt-friend-wpa.chat.zalo.me"
+    ],
+    "friend_board": [
+     "https://tt-friend-board-wpa.chat.zalo.me"
+    ],
+    "group": [
+     "https://tt-group-wpa.chat.zalo.me"
+    ],
+    "group_board": [
+     "https://tt-group-board-wpa.chat.zalo.me"
+    ],
+    "group_cloud_message": [
+     "https://tt-group-cloud-message-wpa.chat.zalo.me"
+    ],
+    "group_poll": [
+     "https://tt-group-poll-wpa.chat.zalo.me"
+    ],
+    "label": [
+     "https://tt-label-wpa.chat.zalo.me"
+    ],
+    "profile": [
+     "https://tt-profile-wpa.chat.zalo.me"
+    ],
+    "quick_message": [
+     "https://tt-quick-message-wpa.chat.zalo.me"
+    ],
+    "reaction": [
+     "https://tt-reaction-wpa.chat.zalo.me"
+    ],
+    "sticker": [
+     "https://tt-sticker-wpa.chat.zalo.me"
+    ],
+    "zimsg": [
+     "https://tt-zimsg-wpa.chat.zalo.me"
+    ]
+   },
+   "ws": [
+    "wss://ws1-msg.chat.zalo.me",
+    "wss://ws2-msg.chat.zalo.me"
+   ],
+   "settings": {
+    "features": {
+     "dr_config": {
+      "supportMaintenance": 1,
+      "bucketId": 42
+     },
+     "socket": {
+      "retries": {}
+     },
+     "sharefile": {
+      "chunk_size_file": 2097152
+     }
+    },
+    "keepalive": {
+     "alway_keepalive": 1
+    }
+   },
+   "extra_ver": {
+    "phonebook": 12,
+    "conv_label": "v3",
+    "big": "7161991069879535952"
+   }
+  }
+ }
 }

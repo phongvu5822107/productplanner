@@ -35,6 +35,12 @@ pub trait KenhChrome: Send + Sync {
     fn lenh(&self, phien: Option<&str>, method: &str, params: Value, het_gio: Duration) -> Result<Value, String>;
     fn nhan_su_kien(&self, cho: Duration) -> Option<SuKienCdp>;
     fn con_song(&self) -> bool;
+    /// Id execution context của isolated world AutoZalo đã tạo trong phiên `phien`. Nhớ theo kết nối:
+    /// nối lại là mất (id context chỉ có nghĩa trong kết nối đó). Mặc định không nhớ.
+    fn the_gioi(&self, _phien: &str) -> Option<i64> {
+        None
+    }
+    fn dat_the_gioi(&self, _phien: &str, _id: Option<i64>) {}
 }
 
 /// Bộ lọc ở luồng đọc: chỉ giữ sự kiện WebSocket, Target và vài sự kiện Page/Runtime cần dùng.
@@ -129,6 +135,7 @@ pub struct KetNoiCdp {
     chung: Arc<Chung>,
     gui: Sender<String>,
     id: AtomicU64,
+    the_gioi: Mutex<HashMap<String, i64>>,
 }
 
 impl KetNoiCdp {
@@ -164,7 +171,7 @@ impl KetNoiCdp {
             .name("autozalo-cdp".into())
             .spawn(move || vong_cdp(ws, nhan, c))
             .map_err(|e| format!("CDP: không tạo được luồng: {e}"))?;
-        Ok(Self { chung, gui, id: AtomicU64::new(1) })
+        Ok(Self { chung, gui, id: AtomicU64::new(1), the_gioi: Mutex::new(HashMap::new()) })
     }
 
     /// Số sự kiện đã bỏ vì hàng đợi đầy.
@@ -217,6 +224,18 @@ impl KenhChrome for KetNoiCdp {
 
     fn con_song(&self) -> bool {
         self.chung.song.load(Ordering::SeqCst)
+    }
+
+    fn the_gioi(&self, phien: &str) -> Option<i64> {
+        self.the_gioi.lock().unwrap().get(phien).copied()
+    }
+
+    fn dat_the_gioi(&self, phien: &str, id: Option<i64>) {
+        let mut m = self.the_gioi.lock().unwrap();
+        match id {
+            Some(id) => m.insert(phien.to_owned(), id),
+            None => m.remove(phien),
+        };
     }
 }
 

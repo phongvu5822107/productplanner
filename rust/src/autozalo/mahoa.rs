@@ -138,6 +138,24 @@ fn la_undefined(v: &Value) -> bool {
     matches!(v, Value::Object(m) if m.len() == 1 && m.get("$undefined") == Some(&Value::Bool(true)))
 }
 
+/// `String(x)` của JS (cũng là `x.toString()` khi dựng URL): số như JS, `true`/`false`, `null`.
+pub(crate) fn chuoi_kieu_js(v: &Value) -> String {
+    chuoi_js(v, false)
+}
+
+/// `JSON.stringify(x)` của JS: như serde_json nhưng số thực in như JS (`1.0` → `1`); số nguyên giữ đủ chữ số.
+pub(crate) fn json_kieu_js(v: &Value) -> String {
+    match v {
+        Value::Number(n) if n.is_f64() => so_kieu_js(n.as_f64().unwrap_or(f64::NAN)),
+        Value::Array(a) => format!("[{}]", a.iter().map(json_kieu_js).collect::<Vec<_>>().join(",")),
+        Value::Object(m) => format!(
+            "{{{}}}",
+            m.iter().map(|(k, x)| format!("{}:{}", Value::String(k.clone()), json_kieu_js(x))).collect::<Vec<_>>().join(",")
+        ),
+        khac => khac.to_string(),
+    }
+}
+
 /// `String(x)` của JS. Trong mảng (Array.join) null/undefined thành chuỗi rỗng.
 fn chuoi_js(v: &Value, trong_mang: bool) -> String {
     match v {

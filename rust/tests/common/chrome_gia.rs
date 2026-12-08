@@ -23,6 +23,7 @@ struct Trong {
     su_kien: Mutex<VecDeque<SuKienCdp>>,
     co_su_kien: Condvar,
     cham: Mutex<Duration>,
+    the_gioi: Mutex<std::collections::HashMap<String, i64>>,
 }
 
 #[derive(Clone, Default)]
@@ -110,5 +111,18 @@ impl KenhChrome for ChromeGia {
 
     fn con_song(&self) -> bool {
         true
+    }
+
+    /// Nhớ id isolated world như kết nối thật (theo từng ChromeGia, dùng chung giữa các bản Clone).
+    fn the_gioi(&self, phien: &str) -> Option<i64> {
+        self.trong.the_gioi.lock().unwrap().get(phien).copied()
+    }
+
+    fn dat_the_gioi(&self, phien: &str, id: Option<i64>) {
+        let mut m = self.trong.the_gioi.lock().unwrap();
+        match id {
+            Some(id) => m.insert(phien.to_owned(), id),
+            None => m.remove(phien),
+        };
     }
 }
