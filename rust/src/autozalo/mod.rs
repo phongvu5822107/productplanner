@@ -3,8 +3,10 @@
 pub mod cdp;
 pub mod chrome;
 pub mod danh_muc;
+pub mod gioi_han;
 pub mod ham;
 pub mod kho;
+pub mod khoa;
 pub mod mahoa;
 pub mod mo_hinh;
 pub mod nen;
