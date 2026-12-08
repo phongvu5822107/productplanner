@@ -1,5 +1,5 @@
 mod common;
-use std::{sync::Arc, thread};
+use std::sync::Arc;
 use productplanner::{paths::Paths, server};
 use common::http::get;
 
@@ -13,7 +13,7 @@ fn flowdeck_web_local_cache_spa_va_bao_ve_duong_dan() {
     std::fs::write(web.join("assets/a.js"), "hello").unwrap();
     std::fs::write(t.path().join("web/index.html"), "Product Planner").unwrap();
     let h=Arc::new(server::build(0,Paths::tai(t.path(),None,None),Arc::new(common::HeThongGia::moi()),false).unwrap());
-    let h2=h.clone();thread::spawn(move||server::run(&h2));
+    let _ = common::chay_server(&h);
     assert_eq!(get(h.addr,"/flowdeck/",&[]).ma,200);
     assert!(get(h.addr,"/flowdeck/",&[]).chu().contains("FlowDeck"));
     assert_eq!(get(h.addr,"/flowdeck",&[]).ma,301);

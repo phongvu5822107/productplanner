@@ -41,6 +41,8 @@ pub trait KenhChrome: Send + Sync {
         None
     }
     fn dat_the_gioi(&self, _phien: &str, _id: Option<i64>) {}
+    /// Đóng kết nối: lệnh đang chờ trả "Mất kết nối Chrome" ngay (để luồng nền dừng nhanh). Mặc định không làm gì.
+    fn dong(&self) {}
 }
 
 /// Bộ lọc ở luồng đọc: chỉ giữ sự kiện WebSocket, Target và vài sự kiện Page/Runtime cần dùng.
@@ -128,6 +130,7 @@ struct Chung {
     co_su_kien: Condvar,
     bi_bo: AtomicU64,
     song: AtomicBool,
+    yeu_cau_dong: AtomicBool,
 }
 
 /// Một kết nối CDP tới trình duyệt (endpoint `/devtools/browser/…`). Thả ra thì luồng CDP tự đóng.
@@ -164,6 +167,7 @@ impl KetNoiCdp {
             co_su_kien: Condvar::new(),
             bi_bo: AtomicU64::new(0),
             song: AtomicBool::new(true),
+            yeu_cau_dong: AtomicBool::new(false),
         });
         let (gui, nhan) = mpsc::channel();
         let c = chung.clone();
@@ -237,6 +241,10 @@ impl KenhChrome for KetNoiCdp {
             None => m.remove(phien),
         };
     }
+
+    fn dong(&self) {
+        self.chung.yeu_cau_dong.store(true, Ordering::SeqCst);
+    }
 }
 
 /// Lỗi đọc chỉ có nghĩa "chưa có dữ liệu" (read timeout: Linux báo WouldBlock, Windows báo TimedOut).
@@ -249,6 +257,11 @@ fn chua_co_du_lieu(e: &tungstenite::Error) -> bool {
 /// hoặc `KetNoiCdp` bị thả (kênh gửi đóng).
 fn vong_cdp(mut ws: WebSocket<TcpStream>, nhan: Receiver<String>, c: Arc<Chung>) {
     'vong: loop {
+        if c.yeu_cau_dong.load(Ordering::SeqCst) {
+            let _ = ws.close(None);
+            let _ = ws.flush();
+            break;
+        }
         loop {
             match nhan.try_recv() {
                 Ok(lenh) => {

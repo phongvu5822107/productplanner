@@ -3,7 +3,6 @@
 mod common;
 
 use std::sync::Arc;
-use std::thread;
 
 use common::http::{get, post};
 use common::mau_excel::{Wb, make_workbook, sku};
@@ -43,8 +42,7 @@ fn web_gia() -> Nen {
     let mut paths = Paths::tai(t.path(), Some(t.path().join("data")), None);
     paths.web = web;
     let h = Arc::new(server::build(0, paths, Arc::new(HeThongThat), false).unwrap());
-    let h2 = h.clone();
-    thread::spawn(move || server::run(&h2));
+    let _ = common::chay_server(&h);
     let x = t.path().join("master.xlsx");
     make_workbook(&x, &[sku("ABC-100", &[]), sku("XYZ-200", &[])], &Wb::default());
     h.app.run_locked(|c| {
@@ -155,8 +153,7 @@ fn web_setting() -> Nen {
     let mut paths = Paths::tai(t.path(), Some(t.path().join("data")), None);
     paths.web = web;
     let h = Arc::new(server::build(0, paths, Arc::new(HeThongThat), false).unwrap());
-    let h2 = h.clone();
-    thread::spawn(move || server::run(&h2));
+    let _ = common::chay_server(&h);
     Nen { t, h }
 }
 

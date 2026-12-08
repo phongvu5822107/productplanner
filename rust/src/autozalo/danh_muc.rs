@@ -17,7 +17,7 @@ pub fn tim_ham(ten: &str) -> Option<&'static Value> {
 }
 
 /// Nhóm khoá (mức B, spec mục "Khoá & giới hạn").
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum NhomKhoa {
     Doc,
     Gui,

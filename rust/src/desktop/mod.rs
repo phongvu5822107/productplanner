@@ -941,6 +941,8 @@ pub struct TuyChon {
     pub he: Arc<dyn HeThong>,
     /// Chạy không `--data`: nhập TodoList.txt một lần (xem `server::build`).
     pub mac_dinh: bool,
+    /// Chạy nền AutoZalo (nối Chrome Automating ở cổng 9222 nếu đang chạy). Test tắt để không nối CDP thật.
+    pub autozalo: bool,
 }
 
 /// `open_window(url, geometry, debug)` — mặc định là `mo_cua_so` với cửa sổ + khay thật.
@@ -1028,6 +1030,9 @@ pub fn main(opts: TuyChon, mo_cua_so: &MoCuaSoFn, thong_bao: &dyn Fn(&str, &str)
             return 1;
         }
     };
+    if !opts.autozalo {
+        h.app.autozalo.tat();
+    }
     let h2 = h.clone();
     if h.app.he.tu_khoi_dong() {
         if let Err(e) = h.app.he.dat_tu_khoi_dong(true) { eprintln!("Không cập nhật được tự khởi động: {e}"); }

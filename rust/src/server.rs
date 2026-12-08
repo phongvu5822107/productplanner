@@ -139,6 +139,12 @@ pub fn build(port: u16, paths: Paths, he: Arc<dyn HeThong>, mac_dinh: bool) -> R
     if let Some(e) = kq.get("error").and_then(|v| v.as_str()) {
         canh_bao.push(format!("Không mở được flow.db ({}): {e}", py::path_str(&duong_flow.to_string_lossy())));
     }
+    // autozalo.db (AutoZalo): cùng cách — lỗi chỉ in ra, AutoZalo tự báo.
+    let duong_az = paths.data.join("autozalo.db");
+    let kq = crate::autozalo::kho::attach(&conn, &duong_az);
+    if let Some(e) = kq.get("error").and_then(|v| v.as_str()) {
+        canh_bao.push(format!("Không mở được autozalo.db ({}): {e}", py::path_str(&duong_az.to_string_lossy())));
+    }
     for c in &canh_bao {
         eprintln!("{c}");
     }
@@ -147,6 +153,7 @@ pub fn build(port: u16, paths: Paths, he: Arc<dyn HeThong>, mac_dinh: bool) -> R
     *app.dh_path.lock().unwrap_or_else(|e| e.into_inner()) = Some(duong_dh);
     *app.bom_path.lock().unwrap_or_else(|e| e.into_inner()) = Some(duong_bom);
     *app.flow_path.lock().unwrap_or_else(|e| e.into_inner()) = Some(duong_flow);
+    *app.az_path.lock().unwrap_or_else(|e| e.into_inner()) = Some(duong_az);
     let (tat, _) = tokio::sync::watch::channel(false);
     Ok(ServerHandle {
         addr,
@@ -176,6 +183,19 @@ pub fn run(h: &ServerHandle) {
             *slot=Some(std::thread::spawn(move||crate::flow::scheduler::chay_nen(app,stop)));
         }
     }
+    {
+        // AutoZalo: nối Chrome Automating nếu đang chạy (không tự mở) để nhận và lưu sự kiện. Test tắt trước khi chạy.
+        let az = &h.app.autozalo;
+        let mut slot = az.luong.lock().unwrap_or_else(|e| e.into_inner());
+        if az.bat() && !az.dung.load(Ordering::SeqCst) && slot.is_none() {
+            let (app, dung) = (h.app.clone(), az.dung.clone());
+            *slot = std::thread::Builder::new()
+                .name("autozalo".into())
+                .spawn(move || crate::autozalo::nen::chay_nen(app, dung))
+                .map_err(|e| eprintln!("AutoZalo: không tạo được luồng nền: {e}"))
+                .ok();
+        }
+    }
     let chung = Arc::new(ChungServer { app: h.app.clone(), port: h.addr.port() });
     let mut rx = h.tat.subscribe();
     let rt = tokio::runtime::Builder::new_multi_thread().enable_all().build().expect("tokio runtime");
@@ -200,6 +220,12 @@ pub fn stop(h: &ServerHandle) {
     h.app.dang_dong.store(true,Ordering::SeqCst);
     h.app.flow.dung_lich.store(true,Ordering::SeqCst);
     if let Some(thread)=h.app.flow.luong_lich.lock().unwrap_or_else(|e|e.into_inner()).take(){let _=thread.join();}
+    // AutoZalo: báo dừng, đóng kết nối CDP (lệnh đang chờ trả ngay) rồi chờ luồng ghi nốt lô — trước khi đóng DB.
+    h.app.autozalo.dung.store(true, Ordering::SeqCst);
+    h.app.autozalo.dong_ket_noi();
+    if let Some(luong) = h.app.autozalo.luong.lock().unwrap_or_else(|e| e.into_inner()).take() {
+        let _ = luong.join();
+    }
     // send_replace: lưu giá trị cả khi `run` chưa kịp subscribe (send thì bỏ qua khi chưa có
     // receiver → run không bao giờ thấy lệnh tắt, stop chờ mãi).
     h.tat.send_replace(true);

@@ -216,16 +216,21 @@ fn menu_co_dong_trang_thai_flowdeck_va_tu_khoi_dong() {
     let h=server::build(0,Paths::tai(t.path(),None,None),Arc::new(common::HeThongGia::moi()),false).unwrap();
     let goi=Arc::new(Goi::default());let mut cb=goi.cb();cb.flow=Some(Arc::downgrade(&h.app));
     let x=tao_voi(Kieu::Chay,HAI_GIAY,goi,cb);let icon=x.icon();
-    assert_eq!(icon.menu.len(),4);
+    assert_eq!(icon.menu.len(),5);
     assert!(!icon.menu[1].enabled);
     let state=icon.menu[1].dong.as_ref().unwrap();
     assert_eq!(state().0,"FlowDeck: rảnh");
+    // dòng AutoZalo dưới dòng FlowDeck (server chưa chạy: chưa nối Chrome)
+    assert!(!icon.menu[2].enabled);
+    assert_eq!((icon.menu[2].dong.as_ref().unwrap())().0,"AutoZalo: mất Chrome");
+    h.app.autozalo.tat();
+    assert_eq!((icon.menu[2].dong.as_ref().unwrap())().0,"AutoZalo: tắt");
     let wf=Workflow::tu_json(&json!({"name":"Chờ", "nodes":[{"id":"d","data":{"type":"delay","config":{"ms":10000}}}],"edges":[]})).unwrap();
     let id=engine::bat_dau(&h.app,engine::YeuCau{wf,trigger:"test".into(),tu_node:None,mot_node:false,prev_dau:String::new()});
     assert_eq!(state().0,"FlowDeck: đang chạy Chờ");
-    (icon.menu[2].hanh_dong)();
+    (icon.menu[3].hanh_dong)();
     assert!(cho(||h.app.he.tu_khoi_dong(),MOT_GIAY));
-    assert_eq!((icon.menu[2].dong.as_ref().unwrap())().1,Some(true));
+    assert_eq!((icon.menu[3].dong.as_ref().unwrap())().1,Some(true));
     engine::dung(&h.app,&id);server::stop(&h);
 }
 

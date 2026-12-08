@@ -44,6 +44,10 @@ pub struct AppState {
     /// bom.db của lần attach gần nhất (= `bom.kho._last_path`).
     pub bom_path: Mutex<Option<std::path::PathBuf>>,
     pub flow_path: Mutex<Option<std::path::PathBuf>>,
+    /// AutoZalo: trạng thái nối Chrome / tab Zalo / nghe sự kiện, luồng nền.
+    pub autozalo: crate::autozalo::nen::TrangThaiAutoZalo,
+    /// autozalo.db của lần attach gần nhất.
+    pub az_path: Mutex<Option<std::path::PathBuf>>,
     cham: Mutex<Option<(String, Duration)>>,
 }
 
@@ -55,7 +59,8 @@ impl AppState {
     pub fn moi(paths: Paths, he: Arc<dyn HeThong>, conn: Connection) -> Arc<AppState> {
         Arc::new_cyclic(|tu_than| AppState { flow: Default::default(), tu_than:tu_than.clone(), paths, he, db: Mutex::new(Some(conn)), focus_hook: Mutex::new(None),
                             dang_dong: AtomicBool::new(false), todo_path: Mutex::new(None), dh_path: Mutex::new(None),
-                            bom_path: Mutex::new(None), flow_path: Mutex::new(None), cham: Mutex::new(None) })
+                            bom_path: Mutex::new(None), flow_path: Mutex::new(None), autozalo: Default::default(),
+                            az_path: Mutex::new(None), cham: Mutex::new(None) })
     }
 
     pub fn arc(&self) -> Arc<AppState> { self.tu_than.upgrade().expect("AppState còn sống") }

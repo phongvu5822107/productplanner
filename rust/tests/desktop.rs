@@ -1191,7 +1191,7 @@ impl MainTest {
     fn main(&self, thay: Thay) -> i32 {
         let opts = desktop::TuyChon { debug: thay.debug, port: self.port,
                                       paths: Paths::tai(self.tmp.path(), Some(self.tmp.path().join("data")), None),
-                                      he: Arc::new(HeThongGia::moi()), mac_dinh: false };
+                                      he: Arc::new(HeThongGia::moi()), mac_dinh: false, autozalo: false };
         let c = self.calls.clone();
         let mo = move |_: &Arc<AppState>, url: &str, geo: &HinhHoc, debug: bool| {
             c.lock().unwrap().push(Goi::Mo(url.to_string(), *geo, debug));
@@ -1338,8 +1338,7 @@ fn probe_va_focus_server_rust_that() {
     let tmp = tempfile::tempdir().unwrap();
     let paths = Paths::tai(tmp.path(), Some(tmp.path().join("data")), None);
     let h = Arc::new(server::build(0, paths, Arc::new(HeThongGia::moi()), false).unwrap());
-    let h2 = h.clone();
-    let luong = thread::spawn(move || server::run(&h2));
+    let luong = common::chay_server(&h);
     let port = h.addr.port();
     assert_eq!(desktop::probe(port, desktop::PROBE_HET_GIO), ThamDo::DangChay);
     let lan = Arc::new(AtomicUsize::new(0));

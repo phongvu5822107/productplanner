@@ -23,8 +23,7 @@ fn dung(clone_mau: bool) -> (tempfile::TempDir, Arc<ServerHandle>) {
     let mut paths = Paths::tai(t.path(), Some(t.path().join("data")), Some(t.path().join("outputs")));
     paths.web = goc.join("web");
     let h = Arc::new(server::build(0, paths, Arc::new(HeThongThat), false).unwrap());
-    let h2 = h.clone();
-    thread::spawn(move || server::run(&h2));
+    let _ = common::chay_server(&h);
     if clone_mau {
         let x = t.path().join("master.xlsx");
         make_workbook(&x, &[sku("ABC-100", &[("Giá List", so(1000.0))]), sku("XYZ-200", &[])], &Wb::default());
@@ -349,8 +348,7 @@ fn dung_ts() -> (tempfile::TempDir, Arc<ServerHandle>) {
     });
     let paths = Paths::tai(t.path(), Some(t.path().join("data")), None);
     let h = Arc::new(server::build(0, paths, Arc::new(he), false).unwrap());
-    let h2 = h.clone();
-    thread::spawn(move || server::run(&h2));
+    let _ = common::chay_server(&h);
     (t, h)
 }
 
@@ -435,8 +433,7 @@ fn todo_dem(h: &ServerHandle, bang: &str) -> i64 {
 
 fn chay(h: ServerHandle) -> Arc<ServerHandle> {
     let h = Arc::new(h);
-    let h2 = h.clone();
-    thread::spawn(move || server::run(&h2));
+    let _ = common::chay_server(&h);
     h
 }
 
@@ -527,8 +524,7 @@ fn tim_kiem_trong_luc_clone() {
     std::fs::copy(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/master_mau.xlsx"), &x).unwrap();
     let h = Arc::new(server::build(0, Paths::tai(t.path(), Some(t.path().join("data")), None), Arc::new(HeThongThat), false)
         .unwrap());
-    let h2 = h.clone();
-    thread::spawn(move || server::run(&h2));
+    let _ = common::chay_server(&h);
     h.app.run_locked(|c| db::set_setting(c, "source_path", Some(x.to_str().unwrap())).unwrap());
     let addr = h.addr;
     let bd = Instant::now();
@@ -571,8 +567,7 @@ fn stop_ngay_luc_run_khoi_dong_khong_treo() {
                 let t = tempfile::tempdir().unwrap();
                 let h = Arc::new(server::build(0, Paths::tai(t.path(), Some(t.path().to_path_buf()), None),
                                                Arc::new(HeThongThat), false).unwrap());
-                let h2 = h.clone();
-                let chay = thread::spawn(move || server::run(&h2));
+                let chay = common::chay_server(&h);
                 server::stop(&h);
                 chay.join().unwrap();
             }

@@ -5,7 +5,6 @@ mod common;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::thread;
 
 use chrono::NaiveDate;
 use common::he_thong_gia::HeThongGia;
@@ -372,8 +371,7 @@ fn test_file_hong_bao_loi() {
 fn test_server_build_attach_canh_db() {
     let c = ca_kho();
     let h = Arc::new(server::build(0, Paths::tai(c.t.path(), Some(c.t.path().to_path_buf()), None), Arc::new(HeThongThat), false).unwrap());
-    let h2 = h.clone();
-    thread::spawn(move || server::run(&h2));
+    let _ = common::chay_server(&h);
     assert!(h.app.run_locked(kho::available));
     assert!(c.t.path().join("dat_hang.db").exists());
     server::stop(&h);
@@ -479,8 +477,7 @@ fn test_nguoi_de_nghi() {
 fn test_bon_route_chi_tai_may() {
     let t = tempfile::tempdir().unwrap();
     let h = Arc::new(server::build(0, Paths::tai(t.path(), Some(t.path().to_path_buf()), None), Arc::new(HeThongThat), false).unwrap());
-    let h2 = h.clone();
-    thread::spawn(move || server::run(&h2));
+    let _ = common::chay_server(&h);
     const ROUTES: [&str; 5] = ["dat_hang_review", "dat_hang_xuat", "dat_hang_lich_su", "dat_hang_mo", "dat_hang_xoa_lan"];
     for r in ROUTES {
         assert!(productplanner::api::LOCAL_DB.contains(&r), "{r}");

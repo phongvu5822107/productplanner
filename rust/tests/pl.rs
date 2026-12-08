@@ -5,7 +5,6 @@ mod common;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::thread;
 
 use chrono::NaiveDate;
 use common::he_thong_gia::HeThongGia;
@@ -441,8 +440,7 @@ fn test_mo_ten_la() {
 fn test_ba_route_chi_tai_may() {
     let t = tempfile::tempdir().unwrap();
     let h = Arc::new(server::build(0, Paths::tai(t.path(), Some(t.path().to_path_buf()), None), Arc::new(HeThongThat), false).unwrap());
-    let h2 = h.clone();
-    thread::spawn(move || server::run(&h2));
+    let _ = common::chay_server(&h);
     let ts = [("Host", "may-nha.tail1234.ts.net"), ("Origin", "https://may-nha.tail1234.ts.net"),
               ("X-Forwarded-Host", "may-nha.tail1234.ts.net"), ("X-Forwarded-Proto", "https")];
     let p = json!({"dong": [d("A", "1", "2")]});

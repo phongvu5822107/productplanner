@@ -112,8 +112,7 @@ fn source_pick_tu_xa_bi_chan() {
     let he = Arc::new(HeThongGia::moi());
     let paths = Paths::tai(t.path(), Some(t.path().join("data")), Some(t.path().join("outputs")));
     let h = Arc::new(server::build(0, paths, he.clone(), false).unwrap());
-    let run = h.clone();
-    let thread = thread::spawn(move || server::run(&run));
+    let thread = common::chay_server(&h);
     let res = common::http::post(h.addr, "source_pick", &json!({}), &[("Tailscale-User-Login", "user@example.test")]);
     server::stop(&h);
     thread.join().unwrap();

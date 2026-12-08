@@ -159,7 +159,8 @@ fn chay_desktop(cli: &Cli) -> ExitCode {
     use productplanner::desktop;
     let p = mo_paths(cli);
     let opts = desktop::TuyChon { debug: cli.debug, port: cli.port.unwrap_or(productplanner::server::PORT), paths: p,
-                                  he: Arc::new(productplanner::he_thong::HeThongThat), mac_dinh: cli.data.is_none() };
+                                  he: Arc::new(productplanner::he_thong::HeThongThat), mac_dinh: cli.data.is_none(),
+                                  autozalo: true };
     let hidden = cli.hidden;
     let mo = move |app: &Arc<productplanner::api::AppState>, url: &str, geo: &desktop::HinhHoc, debug: bool| {
         app.flow.hidden.store(hidden, std::sync::atomic::Ordering::SeqCst);

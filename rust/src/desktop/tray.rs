@@ -449,13 +449,17 @@ pub fn create(cb: GoiLaiKhay, tc: &TuyChon) -> Option<Tray> {
                   mac_dinh: false, enabled:true, dong:None },
     ];
     if let Some(weak) = cb.flow {
-        let (a,b,c) = (weak.clone(),weak.clone(),weak);
+        let (a,a2,b,c) = (weak.clone(),weak.clone(),weak.clone(),weak);
         menu.insert(1,MucMenu {chu:"FlowDeck: rảnh",enabled:false,mac_dinh:false,hanh_dong:Arc::new(||{}),dong:Some(Arc::new(move || {
             let running = a.upgrade().map(|app| crate::flow::engine::dang_chay(&app)).unwrap_or_default();
             let names=running.iter().filter_map(|v|v["workflowName"].as_str()).collect::<Vec<_>>().join(", ");
             (if names.is_empty(){"FlowDeck: rảnh".into()}else{format!("FlowDeck: đang chạy {names}")},None)
         }))});
-        menu.insert(2,MucMenu {chu:"Tự khởi động cùng Windows",enabled:true,mac_dinh:false,
+        let z = a2.clone();
+        menu.insert(2,MucMenu {chu:"AutoZalo: tắt",enabled:false,mac_dinh:false,hanh_dong:Arc::new(||{}),dong:Some(Arc::new(move || {
+            (z.upgrade().map(|app| app.autozalo.dong_khay()).unwrap_or_else(|| "AutoZalo: tắt".into()),None)
+        }))});
+        menu.insert(3,MucMenu {chu:"Tự khởi động cùng Windows",enabled:true,mac_dinh:false,
             hanh_dong:rieng(Arc::new(move || {if let Some(app)=b.upgrade(){app.he.dat_tu_khoi_dong(!app.he.tu_khoi_dong())?;}Ok(())}),tc.bao_loi.clone()),
             dong:Some(Arc::new(move ||("Tự khởi động cùng Windows".into(),Some(c.upgrade().is_some_and(|app|app.he.tu_khoi_dong())))))});
     }

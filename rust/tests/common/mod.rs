@@ -18,6 +18,13 @@ pub use chrome_gia::ChromeGia;
 #[allow(unused_imports)]
 pub use he_thong_gia::{ChayOptGhi, HeThongGia, LanGoi};
 
+/// `server::run` trên luồng riêng, AutoZalo tắt trước (test không được nối CDP thật ở cổng 9222).
+pub fn chay_server(h: &std::sync::Arc<productplanner::server::ServerHandle>) -> std::thread::JoinHandle<()> {
+    h.app.autozalo.tat();
+    let h2 = h.clone();
+    std::thread::spawn(move || productplanner::server::run(&h2))
+}
+
 /// Chuỗi → Vec<String> cho lệnh.
 pub fn lenh(xs: &[&str]) -> Vec<String> {
     xs.iter().map(|s| s.to_string()).collect()

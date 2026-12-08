@@ -438,8 +438,7 @@ fn server_tam() -> (MutexGuard<'static, ()>, tempfile::TempDir, Arc<server::Serv
     let tmp = tempfile::tempdir().unwrap();
     let paths = Paths::tai(tmp.path(), Some(tmp.path().to_path_buf()), Some(tmp.path().join("outputs")));
     let h = Arc::new(server::build(0, paths, Arc::new(HeThongThat), false).unwrap());
-    let h2 = h.clone();
-    std::thread::spawn(move || server::run(&h2));
+    let _ = common::chay_server(&h);
     (khoa, tmp, h)
 }
 

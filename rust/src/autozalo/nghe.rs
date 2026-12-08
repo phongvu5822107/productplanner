@@ -259,16 +259,13 @@ impl BoNghe {
             Some(s) if !s.la_zalo => return vec![],
             Some(_) => {}
             None => {
-                // Nối vào khi socket đã mở (không thấy webSocketCreated): nhận diện qua khung Zalo
-                let la_khung_zalo = version == 1
-                    && serde_json::from_str::<Value>(&than)
-                        .ok()
-                        .and_then(|v| v.as_object().map(|o| ["encrypt", "key", "data"].iter().any(|k| o.contains_key(*k))))
-                        .unwrap_or(false);
+                // Nối vào khi socket đã mở (không thấy webSocketCreated): nhận diện qua khung Zalo (version 1, thân
+                // là JSON object, kể cả trả lời ping {eventId}). Socket như vậy đã lỡ khung khoá → thiếu khoá.
+                let la_khung_zalo = version == 1 && serde_json::from_str::<Value>(&than).is_ok_and(|v| v.is_object());
                 if !la_khung_zalo {
                     return vec![];
                 }
-                self.socket.insert(id.to_owned(), Socket { la_zalo: true, ..Default::default() });
+                self.socket.insert(id.to_owned(), Socket { la_zalo: true, khoa: None, thieu_khoa: true });
             }
         }
         if than.is_empty() {

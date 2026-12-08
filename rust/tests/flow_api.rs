@@ -20,7 +20,7 @@ fn luu_roi_chay_roi_poll(){
 #[test]
 fn moi_route_flow_chi_tai_may(){
     let t=tempfile::tempdir().unwrap();let h=Arc::new(server::build(0,Paths::tai(t.path(),None,None),Arc::new(common::HeThongGia::moi()),false).unwrap());
-    let h2=h.clone();let thread=std::thread::spawn(move||server::run(&h2));
+    let thread = common::chay_server(&h);
     let names:Vec<_>=api::routes().iter().map(|(name,_)|*name).filter(|n|n.starts_with("flow_")).collect();assert!(names.len()>=15);
     for name in names{assert!(api::LOCAL_ONLY.contains(&name)||api::LOCAL_DB.contains(&name));assert_eq!(common::http::post(h.addr,name,&json!({}),&[("Tailscale-User-Login","test@example.com")]).ma,403,"{name}");}
     server::stop(&h);thread.join().unwrap();

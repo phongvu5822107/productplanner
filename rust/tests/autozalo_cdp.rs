@@ -282,6 +282,21 @@ fn mat_ket_noi_thi_con_song_false() {
 }
 
 #[test]
+fn dong_thi_lenh_dang_cho_tra_ngay() {
+    let (url, _) = server_ws(|ws| while ws.read().is_ok() {}); // im lặng
+    let kn = Arc::new(KetNoiCdp::noi(&url).unwrap());
+    let k2 = kn.clone();
+    let t = thread::spawn(move || k2.lenh(None, "Runtime.evaluate", json!({}), Duration::from_secs(5)));
+    thread::sleep(Duration::from_millis(100));
+    let bat_dau = Instant::now();
+    kn.dong();
+    let e = t.join().unwrap().unwrap_err();
+    assert!(e.contains("Mất kết nối Chrome"), "{e}");
+    assert!(bat_dau.elapsed() < Duration::from_secs(1), "{:?}", bat_dau.elapsed());
+    assert!(!kn.con_song());
+}
+
+#[test]
 fn hang_doi_su_kien_gioi_han_bo_cu_nhat_va_dem() {
     let (url, _) = server_ws(|ws| {
         for i in 0..HANG_DOI_TOI_DA + 5 {

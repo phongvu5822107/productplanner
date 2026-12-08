@@ -219,6 +219,18 @@ fn socket_co_san_truoc_khi_noi_thi_thieu_khoa() {
 }
 
 #[test]
+fn socket_co_san_nhan_qua_khung_ping() {
+    // khung (1,2,1) {eventId} (trả lời ping) của socket mở trước khi nối: nhận socket, thiếu khoá vì đã lỡ khung khoá
+    let mut bn = BoNghe::moi(UID, &[WS.to_string()]);
+    let ping = STANDARD.encode(dung_khung(1, 2, 1, r#"{"eventId":1733300000000}"#));
+    assert!(bn.xu_ly_cdp(&nhan("R7", &ping), 1).is_empty());
+    assert_eq!(bn.trang_thai(), TrangThaiNghe::ThieuKhoa);
+    // khung khoá trên socket đó (tab tải lại) → nghe được
+    bn.xu_ly_cdp(&nhan("R7", &khung_khoa(&khoa_gia(5))), 2);
+    assert_eq!(bn.trang_thai(), TrangThaiNghe::DangNghe);
+}
+
+#[test]
 fn ma_3000_la_bi_da() {
     let mut bn = bo_nghe_san(Some(&khoa_gia(5)));
     assert_eq!(bn.trang_thai(), TrangThaiNghe::DangNghe);

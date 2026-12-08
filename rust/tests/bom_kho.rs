@@ -330,6 +330,7 @@ fn server_build_attach_bom_va_run_do_thanh_failed() {
     let mo = || Arc::new(server::build(0, Paths::tai(t.path(), Some(t.path().to_path_buf()), None), Arc::new(HeThongThat),
                                        false).unwrap());
     let h = mo();
+    h.app.autozalo.tat(); // không nối CDP thật trong test
     let h2 = h.clone();
     let chay = thread::spawn(move || server::run(&h2));
     assert!(t.path().join("bom.db").is_file());
