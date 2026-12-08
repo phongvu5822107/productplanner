@@ -1,4 +1,4 @@
-/* Dropdown chuyển Product Planner ↔ FlowDeck ở chữ thương hiệu. Màu lấy từ tokens.css
+/* Dropdown chuyển Product Planner / FlowDeck / AutoZalo ở chữ thương hiệu. Màu lấy từ tokens.css
    (nền sáng/tối đổi theo), không viết cứng. */
 .app-switch { position: relative; display: inline-block; font: inherit; color: inherit; z-index: 100; }
 .app-switch > button {

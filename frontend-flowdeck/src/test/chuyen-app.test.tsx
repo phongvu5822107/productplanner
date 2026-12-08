@@ -27,3 +27,11 @@ test('menu_nam_ngoai_thanh_cong_cu_va_mo_xuong_duoi_nut',()=>{
  expect(screen.queryByRole('menu')).not.toBeNull();
  fireEvent.pointerDown(document.body);expect(screen.queryByRole('menu')).toBeNull();
 });
+test('ba_muc_chon_autozalo',async()=>{
+ const events:string[]=[];const assign=vi.spyOn(dieuHuong,'assign').mockImplementation(url=>{events.push(url)});
+ vi.stubGlobal('fetch',vi.fn(async(_url:string,init:RequestInit)=>{events.push(String(init.body));return {ok:true,json:async()=>({})}}));
+ render(<AppSwitch hienTai="flowdeck" truocKhiDi={()=>{}}/>);fireEvent.click(screen.getByRole('button',{name:/FlowDeck/}));
+ expect(screen.getAllByRole('menuitemradio').map(b=>b.textContent)).toEqual(['Product Planner','✓ FlowDeck','AutoZalo']);
+ fireEvent.click(screen.getByRole('menuitemradio',{name:'AutoZalo'}));await act(async()=>{});
+ expect(events).toEqual(['{"values":{"ui.app":"autozalo"}}','/autozalo/']);assign.mockRestore();vi.unstubAllGlobals();
+});

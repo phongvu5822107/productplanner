@@ -18,3 +18,11 @@ test('khoi_phuc_tu_khoa_bo_loc_khung_va_noi_dung',()=>{
  state.capNhatTrangThai({tuKhoa:'MCCB',loc:{brand:'CHINT'},khung:'bom',bom:'BOM đang dán',review:'A\t2\t10',reviewNut:'pl',bung:true});
  expect(state.docTrangThai()).toMatchObject({tuKhoa:'MCCB',loc:{brand:'CHINT'},khung:'bom',bom:'BOM đang dán',review:'A\t2\t10',reviewNut:'pl',bung:true});
 });
+test('ba_muc_chon_autozalo',async()=>{
+ vi.spyOn(state,'laTaiMay').mockReturnValue(true);const events:string[]=[];vi.spyOn(dieuHuong,'assign').mockImplementation(url=>{events.push(url)});
+ vi.stubGlobal('fetch',vi.fn(async(_url:string,init:RequestInit)=>{events.push(String(init.body));return new Response('{}')}));
+ render(<AppSwitch hienTai="planner" truocKhiDi={()=>{}}/>);fireEvent.click(screen.getByRole('button',{name:/Product Planner/}));
+ expect(screen.getAllByRole('menuitemradio').map(b=>b.textContent)).toEqual(['✓ Product Planner','FlowDeck','AutoZalo']);
+ fireEvent.click(screen.getByRole('menuitemradio',{name:'AutoZalo'}));await act(async()=>{});
+ expect(events).toEqual(['{"values":{"ui.app":"autozalo"}}','/autozalo/']);
+});

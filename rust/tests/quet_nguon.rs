@@ -2,7 +2,7 @@
 //!
 //! - Route ↔ `frontend/src/services/api.ts` (= TestApiClient.test_client_va_backend_khop_
 //!   danh_sach_endpoint của tests/test_giao_dien.py, đọc `api::routes()`); route `flow_*` ↔
-//!   `frontend-flowdeck/src/services/api.ts`.
+//!   `frontend-flowdeck/src/services/api.ts`; route `autozalo_*` ↔ `frontend-autozalo/src/services/api.ts`.
 //! - TestBaoVeFileGoc của tests/test_api.py viết lại theo API đọc/ghi Excel của bản Rust:
 //!   đọc là `excel::Workbook::mo` (chỉ mở file để đọc), ghi là `excel::ghi` (`SachMoi`,
 //!   `ghi_zip`, `.luu(…)`) — file .xlsx của người dùng không bao giờ bị ghi.
@@ -66,20 +66,19 @@ fn moi_route_co_ham_goi_trong_api_ts() {
     let routes: BTreeSet<String> = productplanner::api::routes().iter().map(|(t, _)| t.to_string()).collect();
     let goi = |tep: &str| -> BTreeSet<String> {
         let api_ts = doc(&Path::new(env!("CARGO_MANIFEST_DIR")).join(tep));
-        re(r#"post<[^>]*>\(\s*['"](\w+)['"]"#).captures_iter(&api_ts).map(|c| c[1].to_string()).collect()
+        re(r#"(?:post|goiApi)<[^>]*>\(\s*['"](\w+)['"]"#).captures_iter(&api_ts).map(|c| c[1].to_string()).collect()
     };
     let planner = goi("../frontend/src/services/api.ts");
     let flowdeck = goi("../frontend-flowdeck/src/services/api.ts");
-    // Route `autozalo_*` thuộc AutoZalo (`frontend-autozalo/`, dựng ở P2): có api.ts thì đối chiếu như hai giao diện kia.
+    // Route `autozalo_*` thuộc AutoZalo (`frontend-autozalo/`); client AutoZalo gọi thêm hai route giao diện dùng chung
+    // (`ui_settings` đọc nền sáng/tối, `ui_settings_set` lưu app mở đầu) và không gì khác.
     let (cua_az, routes): (BTreeSet<String>, BTreeSet<String>) = routes.into_iter().partition(|r| r.starts_with("autozalo_"));
-    let api_az = Path::new(env!("CARGO_MANIFEST_DIR")).join("../frontend-autozalo/src/services/api.ts");
-    if api_az.is_file() {
-        let autozalo = goi("../frontend-autozalo/src/services/api.ts");
-        let chua: Vec<&String> = cua_az.difference(&autozalo).collect();
-        assert!(chua.is_empty(), "client AutoZalo chưa dùng endpoint: {chua:?}");
-        let la: Vec<&String> = autozalo.difference(&cua_az).collect();
-        assert!(la.is_empty(), "client AutoZalo chỉ gọi route autozalo_*: {la:?}");
-    }
+    let autozalo = goi("../frontend-autozalo/src/services/api.ts");
+    let chua: Vec<&String> = cua_az.difference(&autozalo).collect();
+    assert!(chua.is_empty(), "client AutoZalo chưa dùng endpoint: {chua:?}");
+    let la: Vec<&String> =
+        autozalo.iter().filter(|r| !cua_az.contains(*r) && !["ui_settings", "ui_settings_set"].contains(&r.as_str())).collect();
+    assert!(la.is_empty(), "client AutoZalo chỉ gọi route autozalo_* và ui_settings(_set): {la:?}");
     let lan: Vec<&String> = planner.union(&flowdeck).filter(|r| cua_az.contains(*r)).collect();
     assert!(lan.is_empty(), "Product Planner / FlowDeck không được gọi route AutoZalo: {lan:?}");
     let (cua_flow, cua_planner): (BTreeSet<String>, BTreeSet<String>) =
