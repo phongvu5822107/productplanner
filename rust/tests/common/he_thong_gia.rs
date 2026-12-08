@@ -58,7 +58,10 @@ pub struct HeThongGia {
     pub lenh: Mutex<HashMap<String, PathBuf>>,
     pub windows: bool,
     /// Lỗi trả cho `mo_console_moi` (= Popen ném OSError).
-    pub loi_console: Mutex<Option<String>>,
+    pub loi_console: Mutex<Option<String>>,    /// `epoch_ms` cố định (mặc định 2026-11-05 09:30:00 giờ Việt Nam).
+    pub epoch: Mutex<i64>,
+    /// Nguồn cho `ngau_nhien_hex`: lặp lại chuỗi này cho đủ độ dài.
+    pub ngau_nhien: Mutex<String>,
 }
 
 impl HeThongGia {
@@ -75,7 +78,18 @@ impl HeThongGia {
             lenh: Mutex::new(HashMap::new()),
             windows: true,
             loi_console: Mutex::new(None),
+            epoch: Mutex::new(1793845800000),
+            ngau_nhien: Mutex::new("0123456789abcdef".into()),
         }
+    }
+
+    pub fn dat_epoch_ms(&self, ms: i64) {
+        *self.epoch.lock().unwrap() = ms;
+    }
+
+    /// `ngau_nhien_hex(n)` trả `s` lặp lại cho đủ `n` ký tự.
+    pub fn dat_ngau_nhien(&self, s: &str) {
+        *self.ngau_nhien.lock().unwrap() = s.to_string();
     }
 
     pub fn dat_gio(&self, gio: chrono::NaiveDateTime) {
@@ -177,5 +191,14 @@ impl HeThong for HeThongGia {
 
     fn la_windows(&self) -> bool {
         self.windows
+    }
+
+    fn epoch_ms(&self) -> i64 {
+        *self.epoch.lock().unwrap()
+    }
+
+    fn ngau_nhien_hex(&self, do_dai: usize) -> String {
+        let nguon = self.ngau_nhien.lock().unwrap().clone();
+        nguon.chars().cycle().take(if nguon.is_empty() { 0 } else { do_dai }).collect()
     }
 }

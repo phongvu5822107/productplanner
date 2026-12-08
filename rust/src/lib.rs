@@ -9,6 +9,7 @@
 //! file của bản Python cũ — đã gỡ khỏi project, chỉ còn trong lịch sử git (commit 7543b32 trở về trước).
 //! Golden trong `tests/fixtures/` sinh từ bản đó một lần và từ nay là mốc cố định.
 pub mod api;
+pub mod autozalo;
 pub mod bom;
 pub mod clone;
 pub mod columns;

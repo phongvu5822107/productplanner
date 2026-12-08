@@ -150,8 +150,8 @@ Khoá áp cho request do AutoZalo tạo ra. Hành vi của chính Zalo Web trong
 | Đọc | 73 (70 hàm đọc + `getContext`, `getCookie`, `getOwnId`) | Mở | — |
 | Gửi tin/file | 9 | Khoá | **Không** trong bản này (hằng số trong code; mở cần spec mới) |
 | Ghi riêng tư (ghim, tắt thông báo, nhãn, ẩn/lưu trữ hội thoại, tin nhắn nhanh, biệt danh…) | 17 | Khoá | Có, trong Cài đặt, gõ tên nhóm để xác nhận |
-| Ghi công khai (reaction, kết bạn, nhóm, bình chọn, ghi chú, nhắc hẹn, hồ sơ, trạng thái đã xem/đang gõ…) | 52 | Khoá | Có, như trên |
-| Phá huỷ (giải tán nhóm, xoá hội thoại, thu hồi, huỷ kết bạn, chặn, rời nhóm, chuyển trưởng nhóm, đăng xuất…) | 17 | Khoá | Có, như trên; thêm xác nhận gõ tên hàm cho từng lần gọi |
+| Ghi công khai (reaction, kết bạn, nhóm, bình chọn, ghi chú, nhắc hẹn, hồ sơ, trạng thái đã xem/đang gõ…) | 51 | Khoá | Có, như trên |
+| Phá huỷ (giải tán nhóm, xoá hội thoại, thu hồi, xoá nhắc hẹn, huỷ kết bạn, chặn, rời nhóm, chuyển trưởng nhóm, đăng xuất…) | 18 | Khoá | Có, như trên; thêm xác nhận gõ tên hàm cho từng lần gọi |
 | Phiên (`keepAlive`, `syncMessages`) | 2 | Khoá | Có, như trên |
 | Nâng cao (`custom`) | 1 | Khoá | Có, như trên |
 | Chrome đảm nhiệm (`login`, `loginQR`, `listen`) | 3 | — | Không gọi như hàm; hiện thành ô trạng thái Đăng nhập / Nhận tin |
@@ -159,7 +159,7 @@ Khoá áp cho request do AutoZalo tạo ra. Hành vi của chính Zalo Web trong
 - Hàm bị khoá trả `{"error": "Đang khoá: <nhóm>", "khoa": "<nhóm>"}`, không chạm tới Chrome. Test: gọi đủ 98 hàm bị khoá qua `ChromeGia` ở trạng thái mặc định → số `fetch` = 0.
 - `getCookie` chỉ trả tên cookie và hạn dùng, không trả giá trị.
 - Giới hạn tần suất (chỉnh trong Cài đặt): chung 1 lời gọi/giây, dồn tối đa 3; tra số điện thoại (`findUser`, `findUserByUsername`, `getMultiUsersByPhones`) tối đa 10 lần/giờ, vì Zalo coi tra dồn dập là bất thường.
-- Phân loại 174 hàm ở Phụ lục B là bản sơ bộ sinh tự động từ tên hàm; rà tay ở P1.
+- Phân loại 174 hàm ở Phụ lục B là bản sơ bộ sinh tự động từ tên hàm; rà tay ở P1. Rà tay P1 (08/12/2026): `removeReminder` Ghi công khai → Phá huỷ (xoá hẳn nhắc hẹn chung, kể cả của người khác tạo); các hàm khác giữ nguyên. Ghi đè và lý do nằm trong `rust/cong-cu/autozalo/nhan_vi.json`.
 
 ## Kiểm tra cập nhật zca-js
 
@@ -324,7 +324,7 @@ Sinh từ `src/apis/*.ts` tại commit `7d514b9`. Endpoint dạng `<khoá servic
 | 10 | `getReminder` | Bình chọn · Ghi chú · Nhắc hẹn | Đọc (mở) | `group_board:/api/board/topic/getReminder` | GET |
 | 11 | `getReminderResponses` | Bình chọn · Ghi chú · Nhắc hẹn | Đọc (mở) | `group_board:/api/board/topic/listResponseEvent` | GET |
 | 12 | `lockPoll` | Bình chọn · Ghi chú · Nhắc hẹn | Ghi công khai | `group:/api/poll/end` | POST |
-| 13 | `removeReminder` | Bình chọn · Ghi chú · Nhắc hẹn | Ghi công khai | `group_board:/api/board/oneone/remove`<br>`group_board:/api/board/topic/remove` | POST |
+| 13 | `removeReminder` | Bình chọn · Ghi chú · Nhắc hẹn | Phá huỷ | `group_board:/api/board/oneone/remove`<br>`group_board:/api/board/topic/remove` | POST |
 | 14 | `sharePoll` | Bình chọn · Ghi chú · Nhắc hẹn | Ghi công khai | `group:/api/poll/share` | POST |
 | 15 | `votePoll` | Bình chọn · Ghi chú · Nhắc hẹn | Ghi công khai | `group:/api/poll/vote` | GET |
 | 16 | `acceptFriendRequest` | Bạn bè & liên hệ | Ghi công khai | `friend:/api/friend/accept` | POST |

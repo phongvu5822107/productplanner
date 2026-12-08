@@ -1,0 +1,131 @@
+"""Sinh rust/src/autozalo/danh_muc.json từ mã nguồn zca-js tại commit mốc.
+
+Dùng: python3 rust/cong-cu/autozalo/gen_danh_muc.py <repo zca-js @7d514b9> rust/src/autozalo/danh_muc.json
+
+- Mỗi hàm: tên, chữ ký, dòng mô tả JSDoc sát trên hàm, endpoint (`zpwServiceMap.<khoá>[0]}<đường dẫn>` và
+  `${api.zpwServiceMap.<khoá>}<đường dẫn>`), phương thức (không ghi → GET), có `encodeAES(` không, blob SHA.
+- `nhom`, `khoa`: Phụ lục B của spec (docs/superpowers/specs/2026-12-04-autozalo-design.md), rồi ghi đè theo
+  `ghi_de` trong nhan_vi.json (mỗi ghi đè có `ly_do`); `nhan`: nhãn tiếng Việt trong nhan_vi.json.
+- `manifest`: blob SHA của 213 file trong src/ trừ src/index.ts; `su_kien`: 17 sự kiện của ListenerEvents.
+"""
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+MOC = "7d514b9c1b761521d5763a391858efe64b291430"
+PHIEN_BAN = "2.4.0+7d514b9"
+GOC = Path(__file__).resolve().parents[3]
+SPEC = GOC / "docs" / "superpowers" / "specs" / "2026-12-04-autozalo-design.md"
+NHAN_VI = Path(__file__).resolve().parent / "nhan_vi.json"
+NHAN_KHOA = {"Đọc (mở)": "doc", "Gửi tin/file": "gui", "Ghi riêng tư": "rieng", "Ghi công khai": "cong_khai",
+             "Phá huỷ": "pha_huy", "Phiên": "phien", "Nâng cao": "nang_cao", "Chrome đảm nhiệm": "chrome"}
+
+
+def git(repo: Path, *args: str) -> str:
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=True).stdout
+
+
+def phu_luc_b() -> dict:
+    """{tên hàm: (nhóm, khoá)} từ bảng Phụ lục B."""
+    s = SPEC.read_text(encoding="utf-8")
+    phan = s[s.index("## Phụ lục B"):]
+    kq = {}
+    for m in re.finditer(r"^\| \d+ \| `([A-Za-z0-9]+)` \| ([^|]+) \| ([^|]+) \|", phan, re.M):
+        kq[m.group(1)] = (m.group(2).strip(), NHAN_KHOA[m.group(3).strip()])
+    return kq
+
+
+def chu_ky(src: str, name: str) -> str:
+    m = re.search(r"return (?:async )?function " + re.escape(name) + r"\s*(<[^>]*>)?\s*\(", src)
+    if not m:
+        return ""
+    i, sau, d = m.end(), m.end(), 1
+    while i < len(src) and d:
+        c = src[i]
+        if c == "(":
+            d += 1
+        elif c == ")":
+            d -= 1
+        i += 1
+    return re.sub(r"\s+", " ", src[sau:i - 1]).strip()
+
+
+def mo_ta(src: str, name: str) -> str:
+    m = re.search(r"return (?:async )?function " + re.escape(name) + r"\b", src)
+    if not m:
+        return ""
+    truoc = src[:m.start()]
+    het = truoc.rfind("*/")
+    if het < 0 or truoc[het + 2:].strip():  # khối JSDoc phải nằm sát ngay trên hàm
+        return ""
+    dau = truoc.rfind("/**", 0, het)
+    if dau < 0:
+        return ""
+    for line in truoc[dau + 3:het].splitlines():
+        t = line.strip().lstrip("*").strip()
+        if t and not t.startswith("@"):
+            return t
+    return ""
+
+
+def endpoints(src: str) -> list:
+    eps = []
+    for k, p in re.findall(r"zpwServiceMap\.([a-z_]+)(?:\[0\])?\}([^`\"'\s,)]*)", src):
+        eps.append(f"{k}:{p}")
+    for u in re.findall(r"https://[a-z0-9.-]+zalo\.me[^`\"'\s,)]*", src):
+        eps.append(u)
+    da, ra = set(), []
+    for e in eps:
+        if e not in da:
+            da.add(e)
+            ra.append(e)
+    return ra
+
+
+def main(repo: Path, ra: Path) -> None:
+    head = git(repo, "rev-parse", "HEAD").strip()
+    if head != MOC:
+        sys.exit(f"repo zca-js đang ở {head}, cần {MOC}")
+    blob = {}
+    for dong in git(repo, "ls-files", "-s", "src").splitlines():
+        meta, duong = dong.split("\t", 1)
+        blob[duong] = meta.split()[1]
+    b = phu_luc_b()
+    nv = json.loads(NHAN_VI.read_text(encoding="utf-8"))
+    ham = []
+    for f in sorted((repo / "src" / "apis").glob("*.ts")):
+        ten = f.stem
+        src = f.read_text(encoding="utf-8")
+        nhom, khoa = b[ten]
+        gd = nv["ghi_de"].get(ten, {})
+        ham.append({
+            "ten": ten,
+            "nhan": nv["nhan"][ten],
+            "nhom": gd.get("nhom", nhom),
+            "khoa": gd.get("khoa", khoa),
+            "mo_ta": mo_ta(src, ten),
+            "tham_so": chu_ky(src, ten),
+            "endpoint": endpoints(src),
+            "phuong_thuc": sorted(set(re.findall(r'method:\s*"(GET|POST)"', src))) or ["GET"],
+            "ma_hoa_tham_so": "encodeAES(" in src,
+            "nguon": f"src/apis/{f.name}",
+            "blob": blob[f"src/apis/{f.name}"],
+        })
+    listen = (repo / "src" / "apis" / "listen.ts").read_text(encoding="utf-8")
+    khoi = re.search(r"interface ListenerEvents \{(.*?)\n\}", listen, re.S).group(1)
+    su_kien = [{"ten": e, "du_lieu": d} for e, d in re.findall(r"^\s+([a-z_]+): \[(.*?)\];", khoi, re.M)]
+    manifest = {p: blob[p] for p in sorted(blob) if p != "src/index.ts"}
+    assert len(ham) == 174 and set(b) == {h["ten"] for h in ham}, (len(ham), set(b) ^ {h["ten"] for h in ham})
+    assert len(su_kien) == 17 and len(manifest) == 213, (len(su_kien), len(manifest))
+    assert set(nv["nhan"]) == {h["ten"] for h in ham}
+    out = {"commit": head, "phien_ban": PHIEN_BAN, "ham": ham, "su_kien": su_kien, "manifest": manifest}
+    ra.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    from collections import Counter
+    print("ham", len(ham), "su_kien", len(su_kien), "manifest", len(manifest))
+    print("khoa:", dict(Counter(h["khoa"] for h in ham)))
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]), Path(sys.argv[2]))

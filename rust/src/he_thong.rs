@@ -88,6 +88,25 @@ pub trait HeThong: Send + Sync {
     /// `shutil.which`.
     fn tim_lenh(&self, ten: &str) -> Option<PathBuf>;
     fn la_windows(&self) -> bool;
+    /// `Date.now()`: mili-giây từ epoch Unix (AutoZalo: `ts`, `firstLaunchTime`, `t` của URL).
+    fn epoch_ms(&self) -> i64 {
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0)
+    }
+    /// `do_dai` ký tự hex thường, ngẫu nhiên (AutoZalo: `zcid_ext`). Không dùng cho khoá bí mật.
+    fn ngau_nhien_hex(&self, do_dai: usize) -> String {
+        use std::hash::{BuildHasher, Hasher};
+        use std::sync::atomic::AtomicU64;
+        static DEM: AtomicU64 = AtomicU64::new(0);
+        let mut ra = String::with_capacity(do_dai + 16);
+        while ra.len() < do_dai {
+            let mut h = std::collections::hash_map::RandomState::new().build_hasher();
+            h.write_u64(DEM.fetch_add(1, Ordering::Relaxed));
+            h.write_u128(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0));
+            ra.push_str(&format!("{:016x}", h.finish()));
+        }
+        ra.truncate(do_dai);
+        ra
+    }
 }
 
 /// Hệ thống thật.
