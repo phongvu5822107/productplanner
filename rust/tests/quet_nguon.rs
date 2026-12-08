@@ -70,6 +70,18 @@ fn moi_route_co_ham_goi_trong_api_ts() {
     };
     let planner = goi("../frontend/src/services/api.ts");
     let flowdeck = goi("../frontend-flowdeck/src/services/api.ts");
+    // Route `autozalo_*` thuộc AutoZalo (`frontend-autozalo/`, dựng ở P2): có api.ts thì đối chiếu như hai giao diện kia.
+    let (cua_az, routes): (BTreeSet<String>, BTreeSet<String>) = routes.into_iter().partition(|r| r.starts_with("autozalo_"));
+    let api_az = Path::new(env!("CARGO_MANIFEST_DIR")).join("../frontend-autozalo/src/services/api.ts");
+    if api_az.is_file() {
+        let autozalo = goi("../frontend-autozalo/src/services/api.ts");
+        let chua: Vec<&String> = cua_az.difference(&autozalo).collect();
+        assert!(chua.is_empty(), "client AutoZalo chưa dùng endpoint: {chua:?}");
+        let la: Vec<&String> = autozalo.difference(&cua_az).collect();
+        assert!(la.is_empty(), "client AutoZalo chỉ gọi route autozalo_*: {la:?}");
+    }
+    let lan: Vec<&String> = planner.union(&flowdeck).filter(|r| cua_az.contains(*r)).collect();
+    assert!(lan.is_empty(), "Product Planner / FlowDeck không được gọi route AutoZalo: {lan:?}");
     let (cua_flow, cua_planner): (BTreeSet<String>, BTreeSet<String>) =
         routes.iter().cloned().partition(|r| r.starts_with("flow_"));
     assert!(!cua_flow.is_empty() && !cua_planner.is_empty());

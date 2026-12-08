@@ -1,8 +1,10 @@
 //! Chạy nền AutoZalo: một luồng nối Chrome Automating khi nó đang chạy (không tự mở Chrome, không tạo tab), gắn vào
 //! tab Zalo có sẵn, dựng ngữ cảnh phiên, nghe sự kiện WebSocket của tab, ghi lô vào `az.su_kien`, dọn dẹp mỗi ngày.
 //! Trạng thái nằm trong một Mutex nhưng không bao giờ giữ Mutex khi chờ Chrome (dòng khay đọc không bị chặn).
+use std::collections::HashMap;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
+use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::JoinHandle;
 use std::time::Duration;
@@ -10,7 +12,12 @@ use std::time::Duration;
 use serde_json::{json, Value};
 
 use super::cdp::{KenhChrome, KetNoiCdp, SuKienCdp};
-use super::chrome::{dam_bao_chrome, danh_thuc_tab, la_chat_zalo, tim_tab, trang_thai_tab, CauHinhChrome, TabZalo, TrangThaiTab};
+use super::chrome::{
+    dam_bao_chrome, danh_thuc_tab, la_chat_zalo, mo_tab_moi, tim_tab, trang_thai_tab, CauHinhChrome, LoiChrome, TabZalo,
+    TrangThaiTab,
+};
+use super::gioi_han::GioiHan;
+use super::ham::LoiGoi;
 use super::kho;
 use super::nghe::{quyet_dinh_tai_lai, BoDem, BoNghe, HanhDongTaiLai, SuKienZalo, TrangThaiNghe};
 use super::phien::{dung_ngu_canh, NguCanh};
@@ -38,6 +45,20 @@ pub enum TrangThaiChung {
     ThieuKhoa,
     DangNghe,
     BiDa,
+}
+
+impl TrangThaiChung {
+    /// Mã cho giao diện.
+    pub fn ma(self) -> &'static str {
+        match self {
+            TrangThaiChung::Tat => "tat",
+            TrangThaiChung::MatChrome => "mat_chrome",
+            TrangThaiChung::ChuaDangNhap => "chua_dang_nhap",
+            TrangThaiChung::ThieuKhoa => "thieu_khoa",
+            TrangThaiChung::DangNghe => "dang_nghe",
+            TrangThaiChung::BiDa => "bi_da",
+        }
+    }
 }
 
 struct Trong {
@@ -88,10 +109,20 @@ impl Trong {
     }
 }
 
+/// Tin gửi tới route `autozalo_goi` đang chờ: kết quả từ luồng chạy hàm, hoặc lệnh huỷ từ `autozalo_huy`.
+pub(crate) enum TinGoi {
+    Xong(Result<Value, LoiGoi>),
+    Huy,
+}
+
 pub struct TrangThaiAutoZalo {
     bat: AtomicBool,
     cong: AtomicU16,
     trong: Mutex<Trong>,
+    /// Giới hạn tần suất (dựng từ cài đặt lần đầu cần; đổi cài đặt giới hạn thì dựng lại).
+    gioi_han: Mutex<Option<GioiHan>>,
+    /// Lời gọi đang chờ theo `id_goi` (để huỷ).
+    dang_goi: Mutex<HashMap<String, Sender<TinGoi>>>,
     pub(crate) dung: Arc<AtomicBool>,
     pub(crate) luong: Mutex<Option<JoinHandle<()>>>,
 }
@@ -112,6 +143,8 @@ impl Default for TrangThaiAutoZalo {
                 lan_kiem_khoa: None,
                 can_noi_ngay: false,
             }),
+            gioi_han: Mutex::new(None),
+            dang_goi: Mutex::new(HashMap::new()),
             dung: Arc::new(AtomicBool::new(false)),
             luong: Mutex::new(None),
         }
@@ -189,6 +222,58 @@ impl TrangThaiAutoZalo {
         if let Some(k) = self.khoa().kenh.clone() {
             k.dong();
         }
+    }
+
+    /// Xin một lượt gọi theo giới hạn tần suất của cài đặt `cd`.
+    pub(crate) fn xin_luot(&self, cd: &kho::CaiDat, ham: &str, bay_gio_ms: i64) -> Result<(), u64> {
+        let mut g = self.gioi_han.lock().unwrap_or_else(|e| e.into_inner());
+        g.get_or_insert_with(|| GioiHan::moi(cd)).xin(ham, bay_gio_ms)
+    }
+
+    /// Cài đặt giới hạn vừa đổi: áp ngay, giữ lịch sử tra số điện thoại trong giờ.
+    pub(crate) fn cap_nhat_gioi_han(&self, cd: &kho::CaiDat) {
+        if let Some(g) = self.gioi_han.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
+            g.cap_nhat(cd);
+        }
+    }
+
+    /// Ghi lời gọi đang chờ `id` để huỷ được. `id` đang có lời gọi khác chờ → false (không ghi đè).
+    pub(crate) fn dang_ky_goi(&self, id: &str, tx: Sender<TinGoi>) -> bool {
+        match self.dang_goi.lock().unwrap_or_else(|e| e.into_inner()).entry(id.to_owned()) {
+            std::collections::hash_map::Entry::Occupied(_) => false,
+            std::collections::hash_map::Entry::Vacant(o) => {
+                o.insert(tx);
+                true
+            }
+        }
+    }
+
+    pub(crate) fn bo_dang_ky_goi(&self, id: &str) {
+        self.dang_goi.lock().unwrap_or_else(|e| e.into_inner()).remove(id);
+    }
+
+    /// Huỷ lời gọi đang chờ `id`: route đang chờ trả "Đã huỷ" ngay. Không có lời gọi đó → false.
+    pub(crate) fn huy_goi(&self, id: &str) -> bool {
+        let tx = self.dang_goi.lock().unwrap_or_else(|e| e.into_inner()).remove(id);
+        tx.is_some_and(|tx| tx.send(TinGoi::Huy).is_ok())
+    }
+
+    /// (kênh, tab, ngữ cảnh) đang có, nếu đủ.
+    pub(crate) fn phien_hien_tai(&self) -> Option<(Arc<dyn KenhChrome>, TabZalo, NguCanh)> {
+        let t = self.khoa();
+        let k = t.kenh.clone().filter(|k| k.con_song())?;
+        Some((k, t.tab.clone()?, t.nc.clone()?))
+    }
+
+    /// Kênh và tab đang có (chưa cần ngữ cảnh).
+    pub(crate) fn tab_hien_tai(&self) -> Option<(Arc<dyn KenhChrome>, TabZalo)> {
+        let t = self.khoa();
+        Some((t.kenh.clone().filter(|k| k.con_song())?, t.tab.clone()?))
+    }
+
+    /// uid của phiên đang dựng (không bao giờ trả zpw_enk/imei).
+    pub(crate) fn uid(&self) -> Option<String> {
+        self.khoa().nc.as_ref().map(|n| n.uid.clone())
     }
 
     #[doc(hidden)]
@@ -299,18 +384,41 @@ fn bom_su_kien(app: &AppState, luc: i64) {
     }
 }
 
-/// Nối Chrome (không mở), gắn tab Zalo có sẵn (không tạo), dựng ngữ cảnh khi tab đã đăng nhập.
-fn thu_noi(app: &AppState, luc: i64) {
+fn cau_hinh_chrome(app: &AppState) -> CauHinhChrome {
+    let shortcut = app.run_locked(|c| kho::doc_cai_dat(c).shortcut);
+    let mac_dinh = CauHinhChrome::mac_dinh(&app.paths.root);
+    CauHinhChrome { cong: app.autozalo.cong(), shortcut: shortcut.unwrap_or(mac_dinh.shortcut), ..mac_dinh }
+}
+
+fn loi_chrome(e: LoiChrome) -> String {
+    match e {
+        LoiChrome::ChuaChay => "Chưa mở Chrome Automating".into(),
+        LoiChrome::KhongMoDuoc(e) => format!("Không mở được Chrome Automating: {e}"),
+        LoiChrome::HetGio => "Đã mở Chrome Automating nhưng chưa thấy cổng CDP (hết giờ chờ)".into(),
+    }
+}
+
+/// Kênh CDP và tab Zalo: dùng cái đang có; chưa có thì nối Chrome (mở shortcut khi `duoc_mo`) và gắn tab Zalo có
+/// sẵn (mở tab nền khi `tao_tab`). Vòng nền gọi với hai cờ tắt: không mở Chrome, không tạo tab. AutoZalo đang tắt
+/// thì không nối gì (mọi đường nối Chrome đi qua đây).
+pub(crate) fn dam_bao_tab(app: &AppState, duoc_mo: bool, tao_tab: bool, luc: i64) -> Result<(Arc<dyn KenhChrome>, TabZalo), String> {
     let az = &app.autozalo;
+    if !az.bat() {
+        return Err("AutoZalo đang tắt".into());
+    }
     let co_san = az.khoa().kenh.clone().filter(|k| k.con_song());
     let kenh = match co_san {
         Some(k) => k,
         None => {
-            let ch = CauHinhChrome { cong: az.cong(), ..CauHinhChrome::mac_dinh(&app.paths.root) };
-            let moi = dam_bao_chrome(app.he.as_ref(), &ch, false).ok().and_then(|url| KetNoiCdp::noi(&url).ok());
-            let Some(moi) = moi else {
-                az.khoa().mat_chrome(luc);
-                return;
+            let moi = dam_bao_chrome(app.he.as_ref(), &cau_hinh_chrome(app), duoc_mo)
+                .map_err(loi_chrome)
+                .and_then(|url| KetNoiCdp::noi(&url));
+            let moi = match moi {
+                Ok(m) => m,
+                Err(e) => {
+                    az.khoa().mat_chrome(luc);
+                    return Err(e);
+                }
             };
             let k: Arc<dyn KenhChrome> = Arc::new(moi);
             let _ = k.lenh(None, "Target.setDiscoverTargets", json!({"discover": true}), HET_GIO_LENH);
@@ -323,43 +431,69 @@ fn thu_noi(app: &AppState, luc: i64) {
         }
     };
     let co_tab = az.khoa().tab.clone();
-    let tab = match co_tab {
-        Some(t) => t,
-        None => match tim_tab(kenh.as_ref()) {
-            Ok(Some(t)) => {
-                let _ = kenh.lenh(Some(&t.phien), "Page.enable", json!({}), HET_GIO_LENH);
-                let mut tr = az.khoa();
-                tr.tab = Some(t.clone());
-                tr.da_tu_tai_lai = false;
-                tr.lan_kiem_khoa = None;
-                t
-            }
-            Ok(None) => return,
-            Err(_) => {
-                if !kenh.con_song() {
-                    az.khoa().mat_chrome(luc);
-                }
-                return;
-            }
-        },
+    if let Some(t) = co_tab {
+        return Ok((kenh, t));
+    }
+    let tim = match tim_tab(kenh.as_ref()) {
+        Ok(Some(t)) => Ok(t),
+        Ok(None) if tao_tab => mo_tab_moi(kenh.as_ref()),
+        Ok(None) => Err("Chưa có tab chat.zalo.me trong Chrome Automating: bấm Kết nối".to_string()),
+        Err(e) => Err(e),
     };
-    if az.khoa().nc.is_some() {
-        return;
+    let tab = match tim {
+        Ok(t) => t,
+        Err(e) => {
+            if !kenh.con_song() {
+                az.khoa().mat_chrome(luc);
+            }
+            return Err(e);
+        }
+    };
+    let _ = kenh.lenh(Some(&tab.phien), "Page.enable", json!({}), HET_GIO_LENH);
+    let mut t = az.khoa();
+    t.tab = Some(tab.clone());
+    t.da_tu_tai_lai = false;
+    t.lan_kiem_khoa = None;
+    Ok((kenh, tab))
+}
+
+/// Như `dam_bao_tab` rồi dựng ngữ cảnh phiên khi tab đã đăng nhập (bật Network để nghe sự kiện).
+pub(crate) fn dam_bao_ngu_canh(
+    app: &AppState,
+    duoc_mo: bool,
+    tao_tab: bool,
+    luc: i64,
+) -> Result<(Arc<dyn KenhChrome>, TabZalo, NguCanh), String> {
+    let (kenh, tab) = dam_bao_tab(app, duoc_mo, tao_tab, luc)?;
+    let az = &app.autozalo;
+    let co_nc = az.khoa().nc.clone();
+    if let Some(nc) = co_nc {
+        return Ok((kenh, tab, nc));
     }
     match trang_thai_tab(kenh.as_ref(), &tab) {
         TrangThaiTab::DaDangNhap => {
-            if let Ok(nc) = dung_ngu_canh(kenh.as_ref(), &tab, app.he.as_ref()) {
-                {
-                    let mut t = az.khoa();
-                    t.nghe = Some(BoNghe::moi(&nc.uid, &nc.ws));
-                    t.nc = Some(nc);
-                }
-                let _ = kenh.lenh(Some(&tab.phien), "Network.enable", json!({}), HET_GIO_LENH);
+            let nc = dung_ngu_canh(kenh.as_ref(), &tab, app.he.as_ref())?;
+            {
+                let mut t = az.khoa();
+                t.nghe = Some(BoNghe::moi(&nc.uid, &nc.ws));
+                t.nc = Some(nc.clone());
             }
+            let _ = kenh.lenh(Some(&tab.phien), "Network.enable", json!({}), HET_GIO_LENH);
+            Ok((kenh, tab, nc))
         }
-        TrangThaiTab::MatTab => az.khoa().mat_tab(luc),
-        TrangThaiTab::ChuaDangNhap | TrangThaiTab::KhongPhaiZalo => {}
+        TrangThaiTab::MatTab => {
+            az.khoa().mat_tab(luc);
+            Err("Tab Zalo đã đóng".into())
+        }
+        TrangThaiTab::ChuaDangNhap | TrangThaiTab::KhongPhaiZalo => {
+            Err("Chưa đăng nhập Zalo trong Chrome Automating: bấm Đăng nhập rồi quét QR".into())
+        }
     }
+}
+
+/// Vòng nền: nối Chrome (không mở), gắn tab Zalo có sẵn (không tạo), dựng ngữ cảnh khi tab đã đăng nhập.
+fn thu_noi(app: &AppState, luc: i64) {
+    let _ = dam_bao_ngu_canh(app, false, false, luc);
 }
 
 /// Đánh thức tab (Chrome thu nhỏ lâu làm tab đóng băng) và kiểm tab vẫn ở chat.zalo.me.

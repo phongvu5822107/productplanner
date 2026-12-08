@@ -1,6 +1,7 @@
 //! Bộ điều phối hàm zca-js đã port: tên hàm → `FnHam`. Hàm có trong danh mục mà chưa port → `ChuaPort`
-//! (không tạo lệnh CDP nào). Bảng còn rỗng ở P1 Task 6; các hàm Đọc thêm ở Task 11.
+//! (không tạo lệnh CDP nào). Các hàm Đọc thêm dần ở Task 10–12.
 pub mod chung;
+pub mod nhom;
 
 use serde_json::Value;
 
@@ -34,7 +35,7 @@ impl From<LoiZalo> for LoiGoi {
 pub type FnHam = fn(&MoiTruong, &Value) -> Result<Value, LoiGoi>;
 
 /// Các hàm đã port.
-const BANG: &[(&str, FnHam)] = &[];
+const BANG: &[(&str, FnHam)] = &[("getAllGroups", nhom::get_all_groups)];
 
 pub fn da_port(ten: &str) -> bool {
     BANG.iter().any(|(t, _)| *t == ten)

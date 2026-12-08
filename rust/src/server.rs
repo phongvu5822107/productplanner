@@ -360,17 +360,19 @@ fn phuc_vu_get(st: &ChungServer, duong: &str, h: &HeaderMap) -> Response {
         return chu_tra(403, KHONG_PHAI_APP);
     }
     let mut path = duong.split('?').next().unwrap_or("/").to_string();
-    let flowdeck = path == "/flowdeck" || path.starts_with("/flowdeck/");
-    if flowdeck && !tai_may_get(h, st.port) { return chu_tra(403, CHI_TAI_MAY); }
-    if path == "/flowdeck" {
-        return Response::builder().status(301).header(header::LOCATION, "/flowdeck/")
+    // FlowDeck (/flowdeck/) và AutoZalo (/autozalo/): giao diện riêng, chỉ tại máy.
+    let app_rieng = [("/flowdeck", &st.app.paths.web_flowdeck), ("/autozalo", &st.app.paths.web_autozalo)]
+        .into_iter().find(|(tien_to, _)| path == *tien_to || path.starts_with(&format!("{tien_to}/")));
+    if app_rieng.is_some() && !tai_may_get(h, st.port) { return chu_tra(403, CHI_TAI_MAY); }
+    if let Some((tien_to, _)) = app_rieng.filter(|(t, _)| path == *t) {
+        return Response::builder().status(301).header(header::LOCATION, format!("{tien_to}/"))
             .header(header::CACHE_CONTROL, "no-store").body(Body::empty()).unwrap();
     }
-    if flowdeck { path = path.trim_start_matches("/flowdeck").to_owned(); }
+    if let Some((tien_to, _)) = app_rieng { path = path[tien_to.len()..].to_owned(); }
     if path == "/" {
         path = "/index.html".into();
     }
-    let web = if flowdeck { &st.app.paths.web_flowdeck } else { &st.app.paths.web };
+    let web = app_rieng.map_or(&st.app.paths.web, |(_, w)| w);
     let root = paths::resolve(web);
     let mut target = paths::resolve(&web.join(path.trim_start_matches('/')));
     // Chặn thoát ra ngoài web/ — so theo thành phần đường dẫn (không theo tiền tố chuỗi:

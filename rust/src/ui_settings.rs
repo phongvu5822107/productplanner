@@ -14,7 +14,7 @@ pub const EXPORT_COLS_KEY: &str = "ui.exportCols";
 
 /// Khoá → các giá trị được nhận (khung BOM: model + effort gửi `claude -p`; `ui.design`:
 /// năm thiết kế giao diện — phải khớp `DESIGN_IDS` trong frontend/src/design/designs.ts).
-const ENUM: [(&str, &[&str]); 5] = [("ui.app", &["planner", "flowdeck"]),
+const ENUM: [(&str, &[&str]); 5] = [("ui.app", &["planner", "flowdeck", "autozalo"]),
     ("ui.theme", &["light", "dark"]),
     ("ui.bomModel", &["haiku", "sonnet", "opus"]),
     ("ui.bomEffort", &["low", "medium", "high", "xhigh", "max"]),

@@ -1,0 +1,426 @@
+//! Route AutoZalo (`autozalo_*`), đều chỉ-tại-máy: 8 route LOCAL_ONLY (chạy ngoài khoá DB, đọc/ghi DB bằng
+//! `run_locked` ngắn, không giữ khoá DB khi chờ Chrome) và 5 route LOCAL_DB. Thứ tự cho mọi lời gọi hàm Zalo:
+//! tìm hàm → kiểm khoá → giới hạn tần suất → đã port chưa → sau cùng mới nối Chrome.
+use std::sync::mpsc::{self, RecvTimeoutError};
+use std::time::{Duration, Instant};
+
+use serde_json::{json, Map, Value};
+
+use super::chrome::dua_tab_len;
+use super::danh_muc::{danh_muc, nhom_khoa, tim_ham, NhomKhoa};
+use super::ham::chung::LoiZalo;
+use super::ham::{da_port, goi_ham, LoiGoi, MoiTruong};
+use super::kho::{self, CaiDat};
+use super::khoa::{khoa_lai_nhom, kiem_khoa, mo_khoa_nhom, LoiKhoa};
+use super::mahoa::so_lon_thanh_chuoi;
+use super::nen::{dam_bao_ngu_canh, dam_bao_tab, TinGoi, TrangThaiChung};
+use crate::api::{p_get, p_req, Ctx, Fail};
+
+/// Hạn giờ mỗi lời gọi hàm Zalo.
+const HET_GIO_GOI: Duration = Duration::from_secs(30);
+const HET_GIO_LENH: Duration = Duration::from_secs(10);
+
+fn loi(thong_bao: impl Into<String>) -> Value {
+    json!({"error": thong_bao.into()})
+}
+
+fn trang_thai_json(ctx: &Ctx) -> Value {
+    let az = &ctx.app.autozalo;
+    let tt = az.trang_thai();
+    let phien = az.tab_hien_tai();
+    let dm = danh_muc();
+    json!({
+        "chrome": !matches!(tt, TrangThaiChung::MatChrome | TrangThaiChung::Tat),
+        "tab": phien.is_some(),
+        "dang_nhap": az.phien_hien_tai().is_some(),
+        "nghe": tt.ma(),
+        "chu": az.dong_khay(),
+        "uid": az.uid(),
+        "ten": Value::Null,
+        "moc": {"commit": dm["commit"], "phien_ban": dm["phien_ban"]},
+    })
+}
+
+/// `{}` → trạng thái Chrome / tab / đăng nhập / nghe (không có giá trị bí mật nào).
+pub fn trang_thai(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    Ok(trang_thai_json(ctx))
+}
+
+/// `{}` → mở Chrome nếu cần, gắn tab Zalo có sẵn hoặc mở tab nền, dựng ngữ cảnh.
+pub fn ket_noi(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    let luc = ctx.app.he.epoch_ms();
+    Ok(match dam_bao_ngu_canh(ctx.app, true, true, luc) {
+        Ok(_) => trang_thai_json(ctx),
+        Err(e) => {
+            let mut v = trang_thai_json(ctx);
+            v["error"] = Value::String(e);
+            v
+        }
+    })
+}
+
+/// `{}` → đưa tab Zalo lên trước để quét QR (nối và mở tab nếu cần).
+pub fn dang_nhap(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    let luc = ctx.app.he.epoch_ms();
+    let (k, tab) = match dam_bao_tab(ctx.app, true, true, luc) {
+        Ok(x) => x,
+        Err(e) => return Ok(loi(e)),
+    };
+    Ok(match dua_tab_len(k.as_ref(), &tab) {
+        Ok(()) => json!({"ok": true}),
+        Err(e) => loi(e),
+    })
+}
+
+/// `{}` → tải lại tab Zalo (nút "Bắt đầu nhận tin": bắt khung khoá đầu tiên của WebSocket).
+pub fn bat_dau_nghe(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    let Some((k, tab)) = ctx.app.autozalo.tab_hien_tai() else {
+        return Ok(loi("Chưa nối tab Zalo: bấm Kết nối"));
+    };
+    Ok(match k.lenh(Some(&tab.phien), "Page.reload", json!({}), HET_GIO_LENH) {
+        Ok(_) => json!({"ok": true}),
+        Err(e) => loi(e),
+    })
+}
+
+fn doc_cai_dat(ctx: &Ctx) -> CaiDat {
+    match ctx.conn {
+        Some(c) => kho::doc_cai_dat(c),
+        None => ctx.app.run_locked(kho::doc_cai_dat),
+    }
+}
+
+fn ly_do_khoa(e: LoiKhoa, ten: &str) -> String {
+    match e {
+        LoiKhoa::DangKhoa(n) => format!("Đang khoá: {}", n.nhan()),
+        LoiKhoa::CanXacNhanTenHam => format!("Gõ đúng tên hàm \"{ten}\" để chạy hàm Phá huỷ"),
+        LoiKhoa::ChromeDamNhiem => "Chrome đảm nhiệm: dùng ô Đăng nhập / Nhận tin".into(),
+    }
+}
+
+/// `{}` → 174 hàm (kèm `trang_thai_ham`: chay / chua_port / khoa / chrome, `ly_do_khoa`) và 17 sự kiện.
+pub fn danh_muc_route(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    let cd = doc_cai_dat(ctx);
+    let dm = danh_muc();
+    let ham: Vec<Value> = dm["ham"]
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .map(|h| {
+                    let ten = h["ten"].as_str().unwrap_or("");
+                    let mut v = h.clone();
+                    let (trang_thai, ly_do, can_xac_nhan) = match kiem_khoa(h, &cd, None) {
+                        Ok(()) => (if da_port(ten) { "chay" } else { "chua_port" }, Value::Null, false),
+                        Err(LoiKhoa::CanXacNhanTenHam) => (if da_port(ten) { "chay" } else { "chua_port" }, Value::Null, true),
+                        Err(LoiKhoa::ChromeDamNhiem) => ("chrome", json!(ly_do_khoa(LoiKhoa::ChromeDamNhiem, ten)), false),
+                        Err(e) => ("khoa", json!(ly_do_khoa(e, ten)), false),
+                    };
+                    v["trang_thai_ham"] = json!(trang_thai);
+                    v["ly_do_khoa"] = ly_do;
+                    v["can_xac_nhan"] = json!(can_xac_nhan);
+                    v
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    Ok(json!({"ham": ham, "su_kien": dm["su_kien"], "moc": {"commit": dm["commit"], "phien_ban": dm["phien_ban"]}}))
+}
+
+/// Tên tham số và độ dài giá trị (không bao giờ ghi giá trị: số điện thoại, nội dung tin…).
+fn tham_so_rut_gon(tham_so: &Value) -> String {
+    let do_dai = |v: &Value| match v {
+        Value::String(s) => s.chars().count(),
+        khac => khac.to_string().chars().count(),
+    };
+    match tham_so {
+        Value::Object(m) => m.iter().map(|(k, v)| format!("{k}({})", do_dai(v))).collect::<Vec<_>>().join(", "),
+        Value::Null => String::new(),
+        khac => format!("({})", do_dai(khac)),
+    }
+}
+
+fn mo_ta_loi_zalo(e: &LoiZalo) -> (String, Option<i64>) {
+    match e {
+        LoiZalo::Http(s) => (format!("Zalo trả HTTP {s}"), Some(i64::from(*s))),
+        LoiZalo::Zalo { ma, thong_bao } => (format!("Zalo: {thong_bao} (mã {ma})"), Some(*ma)),
+        LoiZalo::GiaiMa => ("Không giải mã được phản hồi Zalo".into(), None),
+        LoiZalo::Tab(e) => (e.clone(), None),
+    }
+}
+
+/// `{ham, tham_so, xac_nhan?, id_goi?}` → `{ok: true, ket_qua}` hoặc `{error, khoa?, cho_ms?, chua_port?, ma_loi?}`.
+pub fn goi(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let ten = p_req(p, "ham")?.as_str().unwrap_or("").to_owned();
+    let tham_so = match p_get(p, "tham_so")? {
+        Value::Null => json!({}),
+        v => v,
+    };
+    let xac_nhan = p_get(p, "xac_nhan")?.as_str().map(str::to_owned);
+    let id_goi = p_get(p, "id_goi")?.as_str().map(str::to_owned);
+    let app = ctx.app;
+    let bat_dau = Instant::now();
+    let luc = app.he.epoch_ms();
+    let rut_gon = tham_so_rut_gon(&tham_so);
+    let ghi = |ket_qua: &str, ma_loi: Option<i64>| {
+        let ms = bat_dau.elapsed().as_millis() as i64;
+        if let Err(e) = app.run_locked(|c| kho::ghi_goi(c, luc, &ten, ket_qua, ma_loi, ms, &rut_gon)) {
+            eprintln!("AutoZalo: không ghi được nhật ký gọi: {e}");
+        }
+    };
+    // 1. tìm hàm
+    let Some(ham) = tim_ham(&ten) else {
+        return Ok(loi(format!("Không có hàm {ten} trong zca-js 7d514b9")));
+    };
+    // 2. khoá
+    let cd = doc_cai_dat(ctx);
+    if let Err(e) = kiem_khoa(ham, &cd, xac_nhan.as_deref()) {
+        ghi("khoa", None);
+        let nhom = match e {
+            LoiKhoa::DangKhoa(n) => n,
+            LoiKhoa::CanXacNhanTenHam => nhom_khoa(ham),
+            LoiKhoa::ChromeDamNhiem => NhomKhoa::Chrome,
+        };
+        let mut v = json!({"error": ly_do_khoa(e, &ten), "khoa": nhom.ma()});
+        if e == LoiKhoa::CanXacNhanTenHam {
+            v["can_xac_nhan"] = json!(true);
+        }
+        return Ok(v);
+    }
+    // 3. giới hạn tần suất
+    if let Err(cho_ms) = app.autozalo.xin_luot(&cd, &ten, luc) {
+        ghi("gioi_han", None);
+        return Ok(json!({"error": format!("Giới hạn tần suất: chờ {cho_ms} ms"), "cho_ms": cho_ms}));
+    }
+    // 4. đã port chưa
+    if !da_port(&ten) {
+        ghi("loi", None);
+        return Ok(json!({"error": format!("Chưa port: {ten}"), "chua_port": true}));
+    }
+    // 5. sau cùng mới nối Chrome (không mở Chrome, không tạo tab)
+    let (kenh, tab, nc) = match app.autozalo.phien_hien_tai() {
+        Some(x) => x,
+        None => match dam_bao_ngu_canh(app, false, false, luc) {
+            Ok(x) => x,
+            Err(e) => {
+                ghi("loi", None);
+                return Ok(loi(e));
+            }
+        },
+    };
+    // 6. chạy hàm trên luồng riêng: route chờ kết quả, hết giờ hoặc lệnh huỷ
+    let (tx, rx) = mpsc::channel();
+    if let Some(id) = &id_goi {
+        if !app.autozalo.dang_ky_goi(id, tx.clone()) {
+            return Ok(loi(format!("id_goi {id} đang được dùng")));
+        }
+    }
+    let he = app.he.clone();
+    let ten_ham = ten.clone();
+    let tx_viec = tx.clone();
+    drop(tx);
+    let tao = std::thread::Builder::new().name("autozalo-goi".into()).spawn(move || {
+        let mt = MoiTruong { kenh: kenh.as_ref(), tab: &tab, nc: &nc, he: he.as_ref() };
+        let _ = tx_viec.send(TinGoi::Xong(goi_ham(&mt, &ten_ham, &tham_so)));
+    });
+    if let Err(e) = tao {
+        if let Some(id) = &id_goi {
+            app.autozalo.bo_dang_ky_goi(id);
+        }
+        return Ok(loi(format!("Không tạo được luồng gọi hàm: {e}")));
+    }
+    let nhan = rx.recv_timeout(HET_GIO_GOI);
+    if let Some(id) = &id_goi {
+        app.autozalo.bo_dang_ky_goi(id);
+    }
+    Ok(match nhan {
+        Ok(TinGoi::Xong(Ok(mut v))) => {
+            ghi("ok", None);
+            so_lon_thanh_chuoi(&mut v);
+            json!({"ok": true, "ket_qua": v})
+        }
+        Ok(TinGoi::Xong(Err(e))) => {
+            let (thong_bao, ma_loi) = match &e {
+                LoiGoi::ThamSo(s) => (format!("Tham số: {s}"), None),
+                LoiGoi::Zalo(z) => mo_ta_loi_zalo(z),
+                LoiGoi::ChuaPort => (format!("Chưa port: {ten}"), None),
+            };
+            ghi("loi", ma_loi);
+            let mut v = json!({"error": thong_bao});
+            if let Some(m) = ma_loi {
+                v["ma_loi"] = json!(m);
+            }
+            v
+        }
+        Ok(TinGoi::Huy) => {
+            ghi("loi", None);
+            loi("Đã huỷ")
+        }
+        Err(RecvTimeoutError::Timeout) => {
+            ghi("loi", None);
+            loi(format!("Hết giờ: {} s chưa có kết quả", HET_GIO_GOI.as_secs()))
+        }
+        Err(RecvTimeoutError::Disconnected) => {
+            ghi("loi", None);
+            loi("Lỗi khi chạy hàm")
+        }
+    })
+}
+
+/// `{id_goi}` → lời gọi đang chờ trả ngay `{error: "Đã huỷ"}`.
+pub fn huy(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let id = p_req(p, "id_goi")?;
+    let da_huy = id.as_str().is_some_and(|id| ctx.app.autozalo.huy_goi(id));
+    Ok(json!({"ok": true, "da_huy": da_huy}))
+}
+
+/// `{since}` → `{events, next, trang_thai}` (bộ đệm 2.000 sự kiện gần nhất, như `flow_poll`).
+pub fn poll(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let since = p_get(p, "since")?.as_u64().unwrap_or(0);
+    let (ds, next) = ctx.app.autozalo.su_kien_tu(since);
+    let events: Vec<Value> = ds
+        .into_iter()
+        .map(|(so, mut v)| {
+            v["so"] = json!(so);
+            v
+        })
+        .collect();
+    Ok(json!({"events": events, "next": next, "trang_thai": ctx.app.autozalo.trang_thai().ma()}))
+}
+
+fn conn<'a>(ctx: &'a Ctx) -> Result<&'a rusqlite::Connection, Fail> {
+    ctx.conn.ok_or_else(|| Fail::from("RuntimeError: route AutoZalo này cần DB".to_string()))
+}
+
+fn sq(e: rusqlite::Error) -> Fail {
+    Fail::from(format!("sqlite3.Error: {e}"))
+}
+
+/// `{loai?, tu?, gioi_han?}` → sự kiện đã lưu, mới nhất trước (`tu`: chỉ lấy `luc` ≥ tu).
+pub fn su_kien_list(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let c = conn(ctx)?;
+    let loai = p_get(p, "loai")?.as_str().map(str::to_owned);
+    let tu = p_get(p, "tu")?.as_i64().unwrap_or(i64::MIN);
+    let gioi_han = p_get(p, "gioi_han")?.as_u64().unwrap_or(200).clamp(1, 2_000) as i64;
+    let mut st = c
+        .prepare(
+            "SELECT id, luc, loai, thread_id, thread_type, tu_uid, tom_tat, du_lieu_json FROM az.su_kien \
+             WHERE (?1 IS NULL OR loai = ?1) AND luc >= ?2 ORDER BY id DESC LIMIT ?3",
+        )
+        .map_err(sq)?;
+    let items = st
+        .query_map(rusqlite::params![loai, tu, gioi_han], |r| {
+            let du_lieu: Option<String> = r.get(7)?;
+            Ok(json!({
+                "id": r.get::<_, i64>(0)?, "luc": r.get::<_, i64>(1)?, "loai": r.get::<_, String>(2)?,
+                "thread_id": r.get::<_, Option<String>>(3)?, "thread_type": r.get::<_, Option<String>>(4)?,
+                "tu_uid": r.get::<_, Option<String>>(5)?, "tom_tat": r.get::<_, Option<String>>(6)?,
+                "du_lieu": du_lieu.and_then(|s| serde_json::from_str::<Value>(&s).ok()).unwrap_or(Value::Null),
+            }))
+        })
+        .map_err(sq)?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(sq)?;
+    Ok(json!({"items": items}))
+}
+
+/// `{}` → xoá hết sự kiện đã lưu.
+pub fn su_kien_xoa(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    let n = conn(ctx)?.execute("DELETE FROM az.su_kien", []).map_err(sq)?;
+    Ok(json!({"ok": true, "da_xoa": n}))
+}
+
+/// `{}` → 200 dòng nhật ký gọi mới nhất.
+pub fn nhat_ky(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    let c = conn(ctx)?;
+    let mut st = c
+        .prepare("SELECT id, luc, ham, ket_qua, ma_loi, thoi_gian_ms, tham_so_rut_gon FROM az.goi ORDER BY id DESC LIMIT 200")
+        .map_err(sq)?;
+    let items = st
+        .query_map([], |r| {
+            Ok(json!({
+                "id": r.get::<_, i64>(0)?, "luc": r.get::<_, i64>(1)?, "ham": r.get::<_, String>(2)?,
+                "ket_qua": r.get::<_, String>(3)?, "ma_loi": r.get::<_, Option<i64>>(4)?,
+                "thoi_gian_ms": r.get::<_, Option<i64>>(5)?, "tham_so_rut_gon": r.get::<_, Option<String>>(6)?,
+            }))
+        })
+        .map_err(sq)?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(sq)?;
+    Ok(json!({"items": items}))
+}
+
+fn cai_dat_json(cd: &CaiDat) -> Value {
+    let mut mo_khoa = Map::new();
+    let mut nhom = Vec::new();
+    for n in NhomKhoa::TAT_CA {
+        if matches!(n, NhomKhoa::Doc | NhomKhoa::Chrome) {
+            continue;
+        }
+        mo_khoa.insert(n.ma().into(), json!(cd.mo_khoa.contains(&n) && n != NhomKhoa::Gui));
+        nhom.push(json!({"ma": n.ma(), "nhan": n.nhan(), "mo_duoc": n != NhomKhoa::Gui}));
+    }
+    json!({
+        "mo_khoa": mo_khoa,
+        "nhom_khoa": nhom,
+        "gioi_han": {"moi_giay": cd.moi_giay, "don_toi_da": cd.don_toi_da, "tra_sdt_moi_gio": cd.tra_sdt_moi_gio},
+        "chrome": {"shortcut": cd.shortcut.as_ref().map(|p| p.to_string_lossy().into_owned())},
+        "luu_su_kien": cd.luu_su_kien,
+    })
+}
+
+/// `{}` → cài đặt AutoZalo.
+pub fn cai_dat_get(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    Ok(cai_dat_json(&kho::doc_cai_dat(conn(ctx)?)))
+}
+
+/// `{khoa, gia_tri, xac_nhan?}`: mở khoá nhóm phải gõ đúng tên nhóm (`xac_nhan`); khoá lại thì không cần.
+pub fn cai_dat_set(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let khoa = p_req(p, "khoa")?.as_str().unwrap_or("").to_owned();
+    let gia_tri = p_req(p, "gia_tri")?;
+    let xac_nhan = p_get(p, "xac_nhan")?.as_str().unwrap_or("").to_owned();
+    let c = conn(ctx)?;
+    let mut cd = kho::doc_cai_dat(c);
+    let so_nguyen = |v: &Value| v.as_u64().filter(|n| (1..=1_000_000).contains(n));
+    let ghi = match khoa.as_str() {
+        k if k.starts_with("mo_khoa.") => {
+            let Some(nhom) = NhomKhoa::tu_chuoi(&k["mo_khoa.".len()..]) else {
+                return Ok(loi(format!("Không có nhóm khoá {k}")));
+            };
+            match gia_tri.as_bool() {
+                Some(true) => match mo_khoa_nhom(&mut cd, nhom, &xac_nhan) {
+                    Ok(()) => json!(true),
+                    Err(e) => return Ok(loi(e)),
+                },
+                Some(false) => {
+                    khoa_lai_nhom(&mut cd, nhom);
+                    json!(false)
+                }
+                None => return Ok(loi("mo_khoa.* nhận true/false")),
+            }
+        }
+        "gioi_han.moi_giay" => match gia_tri.as_f64().filter(|x| x.is_finite() && *x > 0.0 && *x <= 1_000_000.0) {
+            Some(x) => json!(x),
+            None => return Ok(loi("gioi_han.moi_giay phải là số > 0")),
+        },
+        "gioi_han.don_toi_da" | "gioi_han.tra_sdt_moi_gio" => match so_nguyen(&gia_tri) {
+            Some(n) => json!(n),
+            None => return Ok(loi(format!("{khoa} phải là số nguyên ≥ 1"))),
+        },
+        "chrome.shortcut" => match &gia_tri {
+            Value::String(s) => json!(s.trim()),
+            Value::Null => json!(""),
+            _ => return Ok(loi("chrome.shortcut phải là đường dẫn")),
+        },
+        "luu_su_kien" => match gia_tri.as_bool() {
+            Some(b) => json!(b),
+            None => return Ok(loi("luu_su_kien nhận true/false")),
+        },
+        _ => return Ok(loi(format!("Khoá cài đặt không hợp lệ: {khoa}"))),
+    };
+    kho::ghi_cai_dat(c, &khoa, &ghi).map_err(sq)?;
+    let cd = kho::doc_cai_dat(c);
+    if khoa.starts_with("gioi_han.") {
+        ctx.app.autozalo.cap_nhat_gioi_han(&cd);
+    }
+    Ok(cai_dat_json(&cd))
+}

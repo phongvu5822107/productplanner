@@ -30,6 +30,16 @@ impl GioiHan {
         }
     }
 
+    /// Cài đặt giới hạn vừa đổi: áp mức mới ngay, giữ lượt còn lại (không quá mức dồn mới) và lịch sử tra số điện
+    /// thoại trong giờ — đổi cài đặt không mở lại cửa sổ 1 giờ.
+    pub fn cap_nhat(&mut self, cd: &CaiDat) {
+        let moi = Self::moi(cd);
+        self.moi_giay = moi.moi_giay;
+        self.don_toi_da = moi.don_toi_da;
+        self.token = self.token.min(self.don_toi_da);
+        self.tra_sdt_moi_gio = moi.tra_sdt_moi_gio;
+    }
+
     /// Xin một lượt gọi `ham` lúc `bay_gio_ms`: được → Ok (đã trừ lượt); không → Err(số ms phải chờ).
     pub fn xin(&mut self, ham: &str, bay_gio_ms: i64) -> Result<(), u64> {
         if let Some(cu) = self.lan_cuoi {

@@ -1091,6 +1091,19 @@ static ROUTES: &[(&str, Route)] = &[
     ("pl_tinh", do_pl_tinh),
     ("pl_xuat", do_pl_xuat),
     ("pl_mo", do_pl_mo),
+    ("autozalo_trang_thai", crate::autozalo::api::trang_thai),
+    ("autozalo_ket_noi", crate::autozalo::api::ket_noi),
+    ("autozalo_dang_nhap", crate::autozalo::api::dang_nhap),
+    ("autozalo_bat_dau_nghe", crate::autozalo::api::bat_dau_nghe),
+    ("autozalo_danh_muc", crate::autozalo::api::danh_muc_route),
+    ("autozalo_goi", crate::autozalo::api::goi),
+    ("autozalo_huy", crate::autozalo::api::huy),
+    ("autozalo_poll", crate::autozalo::api::poll),
+    ("autozalo_su_kien_list", crate::autozalo::api::su_kien_list),
+    ("autozalo_su_kien_xoa", crate::autozalo::api::su_kien_xoa),
+    ("autozalo_nhat_ky", crate::autozalo::api::nhat_ky),
+    ("autozalo_cai_dat_get", crate::autozalo::api::cai_dat_get),
+    ("autozalo_cai_dat_set", crate::autozalo::api::cai_dat_set),
 ];
 
 pub fn routes() -> &'static [(&'static str, Route)] {
@@ -1100,7 +1113,10 @@ pub fn routes() -> &'static [(&'static str, Route)] {
 /// Route chỉ-máy-tính KHÔNG đụng DB: server chặn khi request đi qua `tailscale serve`
 /// (403) và chạy ngoài khoá.
 pub const LOCAL_ONLY: &[&str] = &["tailscale_status", "tailscale_on", "tailscale_off", "bom_check", "bom_claude_login",
-                                  "open_export", "source_pick", "flow_stop", "flow_poll", "flow_autostart_get", "flow_autostart_set", "flow_pick_file", "flow_pick_folder", "flow_system_info"];
+                                  "open_export", "source_pick", "flow_stop", "flow_poll", "flow_autostart_get", "flow_autostart_set", "flow_pick_file", "flow_pick_folder", "flow_system_info",
+                                  // AutoZalo: chờ Chrome thì không giữ khoá DB (đọc/ghi DB bằng run_locked ngắn)
+                                  "autozalo_trang_thai", "autozalo_ket_noi", "autozalo_dang_nhap", "autozalo_bat_dau_nghe",
+                                  "autozalo_danh_muc", "autozalo_goi", "autozalo_huy", "autozalo_poll"];
 
 /// Route chỉ-máy-tính CÓ đụng DB: chặn như LOCAL_ONLY rồi chạy dưới khoá.
 pub const LOCAL_DB: &[&str] = &["set_source", "export",
@@ -1111,7 +1127,8 @@ pub const LOCAL_DB: &[&str] = &["set_source", "export",
     "bom_start", "bom_status", "bom_cancel", "bom_lessons", "bom_lesson_decide", "bom_lesson_toggle", "bom_history",
     "bom_open", "bom_history_delete", "bom_lesson_delete", "bom_lesson_add", "bom_learn", "bom_codes",
     "dat_hang_review", "dat_hang_xuat", "dat_hang_lich_su", "dat_hang_mo", "dat_hang_xoa_lan",
-    "pl_tinh", "pl_xuat", "pl_mo"];
+    "pl_tinh", "pl_xuat", "pl_mo",
+    "autozalo_su_kien_list", "autozalo_su_kien_xoa", "autozalo_nhat_ky", "autozalo_cai_dat_get", "autozalo_cai_dat_set"];
 
 /// `api.handle`: (kết quả, mã HTTP).
 pub fn handle(ctx: &mut Ctx, name: &str, payload: &Value) -> (Value, u16) {

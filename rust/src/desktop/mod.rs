@@ -979,8 +979,13 @@ pub const MO_CUA_SO: fn(&Arc<AppState>, &str, &HinhHoc, bool) -> Result<(), Stri
 /// build `web-flowdeck/` có thật — thiếu nó thì `/flowdeck/` là trang 404 không có dropdown
 /// để quay lại, và lần mở sau lại rơi vào đúng trang đó.
 pub fn duong_mo_dau(app: &AppState) -> &'static str {
-    let flowdeck = app.run_locked(|c| ui_settings::read_all(c).ok().and_then(|m|m.get("ui.app").cloned())) == Some(json!("flowdeck"));
-    if flowdeck && app.paths.web_flowdeck.join("index.html").is_file() { "/flowdeck/" } else { "/" }
+    let ui_app = app.run_locked(|c| ui_settings::read_all(c).ok().and_then(|m|m.get("ui.app").cloned()));
+    // Chưa có bản build của app đã chọn: mở Product Planner, không mở ra trang 404 không lối về.
+    match ui_app.as_ref().and_then(|v| v.as_str()) {
+        Some("flowdeck") if app.paths.web_flowdeck.join("index.html").is_file() => "/flowdeck/",
+        Some("autozalo") if app.paths.web_autozalo.join("index.html").is_file() => "/autozalo/",
+        _ => "/",
+    }
 }
 
 /// `try: f() except Exception: pass` — lỗi ở bước dọn không được chặn việc thoát.

@@ -9,8 +9,8 @@ fn loi(key: &str, v: Value) -> String {
 }
 
 #[test]
-fn ui_app_chi_nhan_hai_gia_tri() {
-    for value in [json!("planner"),json!("flowdeck")] {assert_eq!(u::validate("ui.app",&value).unwrap(),value);}
+fn ui_app_chi_nhan_ba_gia_tri() {
+    for value in [json!("planner"),json!("flowdeck"),json!("autozalo")] {assert_eq!(u::validate("ui.app",&value).unwrap(),value);}
     for value in [json!("other"),json!(false),json!(5)] {assert!(u::validate("ui.app",&value).is_err());}
 }
 

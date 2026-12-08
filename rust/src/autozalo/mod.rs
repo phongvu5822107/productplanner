@@ -1,5 +1,6 @@
 //! AutoZalo: dùng Zalo Web trong tab `https://chat.zalo.me` của Chrome Automating qua CDP (127.0.0.1:9222),
 //! giao thức theo zca-js @7d514b9. Spec: `docs/superpowers/specs/2026-12-04-autozalo-design.md`.
+pub mod api;
 pub mod cdp;
 pub mod chrome;
 pub mod danh_muc;
