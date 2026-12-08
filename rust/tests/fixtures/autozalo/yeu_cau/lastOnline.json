@@ -1,0 +1,44 @@
+{
+ "ham": "lastOnline",
+ "tham_so": [
+  "uid"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "uid": "100000000000000094"
+   },
+   "url": "https://profile.zalo.test/api/social/profile/lastOnline?zpw_ver=701&zpw_type=30&params=%2BUWQsTldnL9t34QvK%2B8ywrq%2FM5iBiU7Dr5W63uGOz5HJIS%2BXlJN7%2BH3zS2Dmc3rZ4Q21592RojaPe8JWrdMDeFIaK0E%2BXZTEKWNGasasjk6ZOrGvETEdRmWiqvdU6mkS0canwb%2B6FNIZLORR74N0YNKDcdeyUPZ8aWVVujqwTBY%3D",
+   "method": "GET",
+   "body": null,
+   "tham_so_giai_ma": "{\"uid\":\"100000000000000094\",\"conv_type\":1,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+   "phan_hoi": {
+    "status": 200,
+    "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67iip7ZmAu43occiJluvf3O08udyRc5Cnz436zcwpAiIbAGfi4wU2V0eY4o4JNKq2FxBSWIYms3Hl6sVF/zoUo9KyoR1KrKqhwGfRH3ugiReg==\"}"
+   },
+   "ket_qua_mong_doi": {
+    "settings": {
+     "show_online_status": true
+    },
+    "lastOnline": 1000000102
+   }
+  },
+  {
+   "dau_vao": {
+    "uid": "1"
+   },
+   "url": "https://profile.zalo.test/api/social/profile/lastOnline?zpw_ver=701&zpw_type=30&params=ETpAjHpO5MS71DZ5D%2FIB9f9iHbXqdFZy61jd8rckG3lmLip%2FDW7h%2FsTZDl8UlqSrDGzA6rxbTjvhl0QjfPcmIpq%2FsLsqxcDwGIP4q5XypfCk39fsHrjVnyPPMcBvklVkXAvjTvDM3qlJ4I5KBtZXvw%3D%3D",
+   "method": "GET",
+   "body": null,
+   "tham_so_giai_ma": "{\"uid\":\"1\",\"conv_type\":1,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+   "phan_hoi": {
+    "status": 200,
+    "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"SXcUtXQN0za9V6RWjriUj71JDcx8/+nJeO7GZCeKVXU54fBS601jPo1w83qQACsIvFhNLDqCQdrech2TCfdbmkxC58PnaE9c12ptAubKTTg=\"}"
+   },
+   "loi_mong_doi": {
+    "ma": 114,
+    "thong_bao": "Tham số không hợp lệ"
+   }
+  }
+ ]
+}

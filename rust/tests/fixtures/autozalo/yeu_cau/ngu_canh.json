@@ -1,0 +1,312 @@
+{
+ "uid": "8123456789012345678",
+ "imei": "f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef",
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+ "language": "vi",
+ "api_type": 30,
+ "api_version": 701,
+ "zpw_enk": "BRAbJjE8R1JdaHN+iZSfqrXAy9bh7PcCDRgjLjlET1o=",
+ "service_map": {
+  "aext": [
+   "https://aext.zalo.test"
+  ],
+  "alias": [
+   "https://alias.zalo.test"
+  ],
+  "auto_reply": [
+   "https://auto-reply.zalo.test"
+  ],
+  "catalog": [
+   "https://catalog.zalo.test"
+  ],
+  "chat": [
+   "https://chat.zalo.test"
+  ],
+  "conversation": [
+   "https://conversation.zalo.test"
+  ],
+  "file": [
+   "https://file.zalo.test"
+  ],
+  "friend": [
+   "https://friend.zalo.test"
+  ],
+  "friend_board": [
+   "https://friend-board.zalo.test"
+  ],
+  "group": [
+   "https://group.zalo.test"
+  ],
+  "group_board": [
+   "https://group-board.zalo.test"
+  ],
+  "group_cloud_message": [
+   "https://group-cloud-message.zalo.test"
+  ],
+  "group_poll": [
+   "https://group-poll.zalo.test"
+  ],
+  "label": [
+   "https://label.zalo.test"
+  ],
+  "profile": [
+   "https://profile.zalo.test"
+  ],
+  "quick_message": [
+   "https://quick-message.zalo.test"
+  ],
+  "reaction": [
+   "https://reaction.zalo.test"
+  ],
+  "sticker": [
+   "https://sticker.zalo.test"
+  ],
+  "zimsg": [
+   "https://zimsg.zalo.test"
+  ]
+ },
+ "ws": [
+  "wss://ws1-msg.chat.zalo.me"
+ ],
+ "settings": {
+  "features": {
+   "socket": {
+    "rotate_error_codes": [
+     5011,
+     5012,
+     4001,
+     5008
+    ],
+    "debug": {
+     "enable": false
+    },
+    "max_msg_size": 4096,
+    "enable_ctrl_socket": true,
+    "reconnect_after_fallback": true,
+    "enable_chat_socket": true,
+    "submit_wss_log": false,
+    "retries": {
+     "3000": {
+      "max": 8,
+      "times": [
+       2000,
+       3000,
+       5000,
+       8000
+      ]
+     },
+     "3002": {
+      "times": [
+       2000,
+       3000,
+       5000,
+       8000
+      ]
+     },
+     "3003": {
+      "max": 13,
+      "times": [
+       2000,
+       3000,
+       5000,
+       8000
+      ]
+     },
+     "4001": {
+      "max": 8,
+      "times": [
+       2000,
+       3000,
+       5000,
+       8000
+      ]
+     },
+     "4002": {
+      "times": 1000
+     },
+     "5001": {
+      "max": 8,
+      "times": [
+       2000,
+       3000,
+       5000,
+       8000
+      ]
+     },
+     "5007": {
+      "max": 8,
+      "times": [
+       2000,
+       3000,
+       5000,
+       8000
+      ]
+     },
+     "5008": {
+      "max": 5,
+      "times": [
+       2000,
+       10000,
+       30000,
+       60000,
+       100001
+      ]
+     },
+     "5011": {
+      "max": 5,
+      "times": [
+       2000,
+       3000,
+       5000,
+       8000
+      ]
+     },
+     "5012": {
+      "max": 5,
+      "times": 3000
+     },
+     "5013": {
+      "max": 5,
+      "times": 1000
+     },
+     "5014": {
+      "max": 8,
+      "times": [
+       2000,
+       3000,
+       5000,
+       8000
+      ]
+     },
+     "5015": {
+      "max": 8,
+      "times": [
+       2000,
+       3000,
+       5000,
+       8000
+      ]
+     },
+     "5017": {
+      "max": 8,
+      "times": [
+       2000,
+       3000,
+       5000,
+       8000
+      ]
+     },
+     "internal": {
+      "max": 8,
+      "times": [
+       2000,
+       3000,
+       5000,
+       8000
+      ]
+     },
+     "swap_endpoint": {
+      "times": 1000
+     },
+     "system_resume": {
+      "times": 3000
+     },
+     "manual": {
+      "times": 1000
+     },
+     "cannot_reach_server": {
+      "max": 8,
+      "times": [
+       2000,
+       3000,
+       5000,
+       8000
+      ]
+     },
+     "no_network": {
+      "times": [
+       3000,
+       5000,
+       8000
+      ]
+     },
+     "interval_check": {
+      "times": 1000
+     }
+    },
+    "ping_interval": 100002,
+    "reset_endpoint": 100003,
+    "queue_ctrl_actionid_map": {
+     "603_1": "19",
+     "604_0": "20",
+     "603_0": "4",
+     "611_1": "17",
+     "611_0": "12",
+     "610_1": "18",
+     "610_0": "5"
+    },
+    "close_and_retry_codes": [
+     5008,
+     5007,
+     3003,
+     3000,
+     5014,
+     4002,
+     5015,
+     5017
+    ],
+    "disable_lp": true,
+    "offline_monitor": {
+     "enable": true
+    }
+   },
+   "sharefile": {
+    "big_file_domain_list": [
+     "^https:\\/\\/zalo-file(group)?-bf[0-9]{0,}.zdn.vn\\/"
+    ],
+    "max_size_share_file_v2": 300,
+    "max_size_share_file_v3": 1024,
+    "file_upload_show_icon_1GB": true,
+    "restricted_ext": ".exe,.bat,.cmd,.com",
+    "next_file_time": 1000,
+    "max_file": 50,
+    "max_size_photo": 10,
+    "max_size_share_file": 100,
+    "max_size_resize_photo": 10,
+    "max_size_gif": 2,
+    "max_size_original_photo": 100,
+    "chunk_size_file": 1000004,
+    "popup_1gb_configs": {
+     "startTime": 1000000000005,
+     "endTime": 1000000000006
+    },
+    "restricted_ext_file": [
+     "exe",
+     "cmd",
+     "bat",
+     "com",
+     "lnk",
+     "vbs",
+     "msi",
+     "vb",
+     "ws",
+     "wsf",
+     "scf",
+     "scr",
+     "pif",
+     "chm"
+    ]
+   }
+  },
+  "keepalive": {
+   "alway_keepalive": 1,
+   "keepalive_duration": 30,
+   "time_deactive": 600
+  }
+ },
+ "extra_ver": {
+  "phonebook": 1000000093,
+  "conv_label": "1000000000099",
+  "friend": 1000000000100
+ }
+}

@@ -63,16 +63,11 @@ fn nc(zpw_enk: &str, imei: &str) -> NguCanh {
 }
 
 fn chrome_zalo() -> ChromeGia {
-    let c = ChromeGia::moi();
-    c.tra_loi("Target.getTargetInfo", Ok(json!({"targetInfo": {"targetId": "T-ZALO", "type": "page", "url": "https://chat.zalo.me/"}})));
-    c.tra_loi("Page.getFrameTree", Ok(json!({"frameTree": {"frame": {"id": "F1", "url": "https://chat.zalo.me/"}}})));
-    c.tra_loi("Page.createIsolatedWorld", Ok(json!({"executionContextId": 5})));
-    c
+    ChromeGia::tab_zalo()
 }
 
 fn tra_fetch(c: &ChromeGia, status: u16, text: &str) {
-    c.tra_loi_khi("Runtime.evaluate", |p| p["expression"].as_str().unwrap_or("").contains("fetch("),
-                  Ok(json!({"result": {"type": "object", "value": {"status": status, "text": text}}})));
+    c.tra_fetch(status, text);
 }
 
 fn noi_lo_luot(h: &ServerHandle) {

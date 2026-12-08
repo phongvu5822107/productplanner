@@ -1,0 +1,55 @@
+{
+ "ham": "fetchAccountInfo",
+ "tham_so": [],
+ "ca": [
+  {
+   "dau_vao": {},
+   "url": "https://profile.zalo.test/api/social/profile/me-v2?zpw_ver=701&zpw_type=30",
+   "method": "GET",
+   "body": null,
+   "tham_so_giai_ma": null,
+   "phan_hoi": {
+    "status": 200,
+    "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64ZUu5Cbkj2HHmHSH8xEgCofxeSZ+RZneZwZkjO0BT7VRr8wjzGzfS4hxBlA28WHb1PvIte+iExYHph4DwNd2CwJ81l8v434ID0Jj6mXzn3wcVI5L7Zy0aw1BxKIt+37S8bBZcgRlLF37NAn1WNcNwqk2t9hcwizPcGR5AZT35MChdRAVdMLaoTEskxeC8MY/xRBv3BUoZ324L/soAV3qvWSIEE+HO25Rbs3PVvFzRb0lox/+l4KM4yBwZIbqttEa64xnNQUEP4l97weq/z2i7OVSJvYVPL6m3Bosw3OZiH06nApXcx3ksL+iv7tpJM2ghrb3QqpA1kGdtH36/j3y/VN2xrHI6N6fbIWDoUJ5sGnyBu1RRNvCCPgClV2SA84Pf2r9xn5XTIib6phUnUlL6v0fBxYKRCNoOjDkaRvyBzkOFYfRwdUKugERHam1NgOXCHIx++6uE08Tt4RrgtG9rAkwvij42kDzIxedDhs1UKnr4Bj8MImy6SHom825aRZyeVpk7FyOpZBTXEYDjSxZeAl8ksAllIwYamv8KDfhVUqqyaIbAbQ+1hWzmXeOuPlAL9s8sCmf+V/IXsqK5sx54H3fAcrSe3kdXeB4PjUL3qLHV9znZMQi3gYiiDGo0XjzYLjq8oAWeU6Oupyru8eUWA5dcPruuejffI7edxj0a8ntpZxs9+udXcAIhGgcSvicri39Qjk/tb95TWn68KIEDP3jffatCVohqYylAazA81SiSHnGKIoBRbSDpcZy69dV6nIrac784D3pmI0LLo177xPRzp2Z0w+7wMwuPttprUuzQ4KMx6UyJJVZXMetcyrDQ/3VbFra1LIBmKzT494X5WV5A7EcH7cni3cWD2mkAXmA==\"}"
+   },
+   "ket_qua_mong_doi": {
+    "profile": {
+     "userId": "8123456789012345678",
+     "username": "<che>",
+     "displayName": "Nguyễn Văn Thử",
+     "zaloName": "Nguyễn Văn Thử",
+     "avatar": "https://zalo.test/<che>",
+     "bgavatar": "",
+     "cover": "https://zalo.test/<che>",
+     "gender": 0,
+     "dob": 0,
+     "sdob": "",
+     "status": "",
+     "phoneNumber": "10000000095",
+     "isFr": 1,
+     "isBlocked": 0,
+     "lastActionTime": 1000000000096,
+     "lastUpdateTime": 1000000097,
+     "isActive": 1,
+     "key": 0,
+     "type": 0,
+     "isActivePC": 1,
+     "isActiveWeb": 1,
+     "isValid": 1,
+     "userKey": "8123456789012345678",
+     "accountStatus": 0,
+     "oaInfo": null,
+     "user_mode": 0,
+     "globalId": "<che>",
+     "bizPkg": {
+      "label": null,
+      "pkgId": 0
+     },
+     "createdTs": 1000000098,
+     "oa_status": null,
+     "so_lon_thu": "7161991069879535952"
+    }
+   }
+  }
+ ]
+}

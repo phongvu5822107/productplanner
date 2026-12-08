@@ -74,6 +74,30 @@ impl ChromeGia {
     pub fn cham(&self, d: Duration) {
         *self.trong.cham.lock().unwrap() = d;
     }
+
+    /// Chrome có tab Zalo `T-ZALO` đang ở chat.zalo.me (kiểm tab, khung chính, isolated world đều qua).
+    pub fn tab_zalo() -> Self {
+        let c = Self::moi();
+        c.tra_loi("Target.getTargetInfo", Ok(json!({"targetInfo": {"targetId": "T-ZALO", "type": "page", "url": "https://chat.zalo.me/"}})));
+        c.tra_loi("Page.getFrameTree", Ok(json!({"frameTree": {"frame": {"id": "F1", "url": "https://chat.zalo.me/"}}})));
+        c.tra_loi("Page.createIsolatedWorld", Ok(json!({"executionContextId": 5})));
+        c
+    }
+
+    /// `fetch` trong tab trả `{status, text}`.
+    pub fn tra_fetch(&self, status: u16, text: &str) {
+        self.tra_loi_khi("Runtime.evaluate", |p| p["expression"].as_str().unwrap_or("").contains("fetch("),
+                         Ok(json!({"result": {"type": "object", "value": {"status": status, "text": text}}})));
+    }
+
+    /// Các biểu thức `fetch` đã chạy trong tab, theo thứ tự.
+    pub fn cac_fetch(&self) -> Vec<String> {
+        self.da_goi()
+            .into_iter()
+            .filter(|(_, m, p)| m == "Runtime.evaluate" && p["expression"].as_str().unwrap_or("").contains("fetch("))
+            .map(|(_, _, p)| p["expression"].as_str().unwrap_or("").to_owned())
+            .collect()
+    }
 }
 
 impl KenhChrome for ChromeGia {

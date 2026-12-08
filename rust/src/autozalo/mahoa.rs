@@ -143,17 +143,28 @@ pub(crate) fn chuoi_kieu_js(v: &Value) -> String {
     chuoi_js(v, false)
 }
 
-/// `JSON.stringify(x)` của JS: như serde_json nhưng số thực in như JS (`1.0` → `1`); số nguyên giữ đủ chữ số.
+/// `JSON.stringify(x)` của JS: như serde_json nhưng số thực in như JS (`1.0` → `1`); số nguyên giữ đủ chữ số; khoá
+/// của đối tượng theo thứ tự thuộc tính JS (khoá là chỉ số mảng đứng trước, tăng dần; còn lại theo thứ tự thêm).
 pub(crate) fn json_kieu_js(v: &Value) -> String {
     match v {
         Value::Number(n) if n.is_f64() => so_kieu_js(n.as_f64().unwrap_or(f64::NAN)),
         Value::Array(a) => format!("[{}]", a.iter().map(json_kieu_js).collect::<Vec<_>>().join(",")),
-        Value::Object(m) => format!(
-            "{{{}}}",
-            m.iter().map(|(k, x)| format!("{}:{}", Value::String(k.clone()), json_kieu_js(x))).collect::<Vec<_>>().join(",")
-        ),
+        Value::Object(m) => {
+            let mut khoa: Vec<(Option<u32>, &String, &Value)> = m.iter().map(|(k, x)| (chi_so_mang_js(k), k, x)).collect();
+            // sắp ổn định: chỉ số mảng (Some) trước theo giá trị, khoá chữ (None) giữ thứ tự thêm
+            khoa.sort_by_key(|(so, ..)| so.map_or((1, 0), |n| (0, n)));
+            let cap: Vec<String> =
+                khoa.iter().map(|(_, k, x)| format!("{}:{}", Value::String((*k).clone()), json_kieu_js(x))).collect();
+            format!("{{{}}}", cap.join(","))
+        }
         khac => khac.to_string(),
     }
+}
+
+/// Khoá là chỉ số mảng của JS: chuỗi số chuẩn (không số 0 đứng đầu) từ 0 tới 2^32 − 2.
+fn chi_so_mang_js(k: &str) -> Option<u32> {
+    let chuan = !k.is_empty() && k.len() <= 10 && k.bytes().all(|b| b.is_ascii_digit()) && (k == "0" || !k.starts_with('0'));
+    k.parse::<u64>().ok().filter(|&n| chuan && n <= 4_294_967_294).map(|n| n as u32)
 }
 
 /// `String(x)` của JS. Trong mảng (Array.join) null/undefined thành chuỗi rỗng.

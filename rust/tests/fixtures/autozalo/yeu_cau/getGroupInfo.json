@@ -1,0 +1,159 @@
+{
+ "ham": "getGroupInfo",
+ "tham_so": [
+  "groupId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "groupId": "1000000000000000019"
+   },
+   "url": "https://group.zalo.test/api/group/getmg-v2?zpw_ver=701&zpw_type=30",
+   "method": "POST",
+   "body": "params=JnDtgERi2U08NOYQcXk8qhX5LH2odjYLFGPcM4KCrk5pASrAxdU4208ed%2BQx%2Fjgs",
+   "tham_so_giai_ma": "{\"gridVerMap\":\"{\\\"1000000000000000019\\\":0}\"}",
+   "phan_hoi": {
+    "status": 200,
+    "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65jF9LiPq1dYpTyYvTakDLDzQnF+Y+j8/TTxtWOuk0kUin0B66g4lz7/Q6ulOEOON/C9+7G8VjwcpPgFe+zd34fwKAh/Ewa36CyM9A5dnX4l5X7GjzhzkdYgwngUt0rYaT65zhm2Buq19IZEOqY7np8FAYqzdvsCwb/yp/cG73KZXVImHGxGW0hlX3FwK5VLKVT2QWDGemJOpoqXSlZNvVdtjdKk7y8ejghc6LTPqBV8Oq2pYC4QT2CLXThjg+XnaLSRyzV+uzFzKIsdb6xw31D8sscoXw/rVMvJt1XNUjCol19LrF9ah2ZqLH74IG2ljqKQoDdyHpcxWjg7gXq4yjT59YAVtD1Px8zoXwg8GHbav7klGcgvxxwWxz1IyQBCeYsr7d4h4Pct4BFoZKHLMMyQL9cYp/3Y1Me7cms6yyG3vgGMs2/SIBxN6nFRdG9bitAHBCBe1GLrDh0hH5wQtCexOkMYZRqSfvxQngFjvy4hDJ3MOBYKFYS1epGH8WeMBwXSSx9SdU9Ksto1zn//qAvi8CyyQJaoBEFqEJ7wYxOlDV1nmDvJo/lRmzbjsHsMKpHDtksexRqbCRZb3+06hgnehr0z5C7PmVlAtBGyfNRs0127g2FP0XJfl8DedsoMzOnbWlBVOYu8rPOj+YBp2k6ASDMkHu79Ut/8UWK26PnYqjsbFYBA4nFG16FBUoGoZtKG59bD3dKoKQWqZgodVIj61QpW9SGBBLCc1f3AsBZrFwvrhwdWxBUokAj5FFijZ+jkVv8dGW2kBXl2njHw/LZs0HrvkKkSX1eps6Qbk+8MXlIm3+T0cII43B4OdtOk4nJyHLoy56xjs3kGYG0F2Milghp4X9LlbUYFJgRQ4Cv8BNum0PUNNaz1vIhd/9wAQya8/BTrARcJcvzTMBaU6f/HwkJAYNiqCF/Y2hDu82Y2unEGQp67gC5ARQ9Zgw+woP2HXrybOADb8HcHS3q8GD9wunxMoJl4BjustfBy9Sfh0HKNVKVs/nO9QZLjBNtPQvs1K1kYZS9EM0MujcaWU5HKnmgflsMdPlqZ50by7ANakV0YyognyKZ42JvnOADlr0SPppCkkC2Ta0ErY68efma3ffkxOgEVTjOrBXaFFjZn2JRtaV/+dYJnXIY6l5zoVN3JfKNSlVxDCLKriV5At8JEZT3Xt6YjKa6cGmgJ/qz7ly+YepXn5w49E/RAhMqmDnC7WghJ+DW/WAd7lIXiJVGQ+UGVEPu5f08iPHQLtiCPvhOQCucipxPMaLOlU6ODMo=\"}"
+   },
+   "ket_qua_mong_doi": {
+    "removedsGroup": [],
+    "unchangedsGroup": [
+     "7"
+    ],
+    "gridInfoMap": {
+     "1000000000000000019": {
+      "groupId": "1000000000000000019",
+      "name": "Nhóm thử nghiệm",
+      "desc": "Mô tả <che>",
+      "type": 1,
+      "creatorId": "8123456789012345678",
+      "version": "1000000000020",
+      "avt": "https://zalo.test/<che>",
+      "fullAvt": "https://zalo.test/<che>",
+      "memberIds": [],
+      "adminIds": [
+       "100000000000000094"
+      ],
+      "currentMems": [],
+      "updateMems": [],
+      "admins": [],
+      "hasMoreMember": 1,
+      "subType": 0,
+      "totalMember": 3,
+      "maxMember": 1000,
+      "setting": {
+       "blockName": 1,
+       "signAdminMsg": 1,
+       "addMemberOnly": 0,
+       "setTopicOnly": 1,
+       "enableMsgHistory": 1,
+       "joinAppr": 1,
+       "lockCreatePost": 0,
+       "lockCreatePoll": 0,
+       "lockSendMsg": 0,
+       "lockViewMember": 0,
+       "bannFeature": 0,
+       "dirtyMedia": 0,
+       "banDuration": 0
+      },
+      "createdTime": 1000000000101,
+      "visibility": 0,
+      "globalId": "<che>",
+      "e2ee": 0,
+      "extraInfo": {
+       "enable_media_store": 1
+      },
+      "memVerList": [
+       "8123456789012345678_0",
+       "100000000000000094_0"
+      ],
+      "pendingApprove": {
+       "time": 0,
+       "uids": null
+      },
+      "so_lon_thu": "7161991069879535952"
+     }
+    }
+   }
+  },
+  {
+   "dau_vao": {
+    "groupId": [
+     "1000000000000000019",
+     "123",
+     "7",
+     "123"
+    ]
+   },
+   "url": "https://group.zalo.test/api/group/getmg-v2?zpw_ver=701&zpw_type=30",
+   "method": "POST",
+   "body": "params=JnDtgERi2U08NOYQcXk8qq9metWwzr%2BQCW%2Fuw1DWfJaqgM0SRKvoBGzRoKxU5PEuuC7y3YYVEoawIyL2XBQHng%3D%3D",
+   "tham_so_giai_ma": "{\"gridVerMap\":\"{\\\"7\\\":0,\\\"123\\\":0,\\\"1000000000000000019\\\":0}\"}",
+   "phan_hoi": {
+    "status": 200,
+    "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65jF9LiPq1dYpTyYvTakDLDzQnF+Y+j8/TTxtWOuk0kUin0B66g4lz7/Q6ulOEOON/C9+7G8VjwcpPgFe+zd34fwKAh/Ewa36CyM9A5dnX4l5X7GjzhzkdYgwngUt0rYaT65zhm2Buq19IZEOqY7np8FAYqzdvsCwb/yp/cG73KZXVImHGxGW0hlX3FwK5VLKVT2QWDGemJOpoqXSlZNvVdtjdKk7y8ejghc6LTPqBV8Oq2pYC4QT2CLXThjg+XnaLSRyzV+uzFzKIsdb6xw31D8sscoXw/rVMvJt1XNUjCol19LrF9ah2ZqLH74IG2ljqKQoDdyHpcxWjg7gXq4yjT59YAVtD1Px8zoXwg8GHbav7klGcgvxxwWxz1IyQBCeYsr7d4h4Pct4BFoZKHLMMyQL9cYp/3Y1Me7cms6yyG3vgGMs2/SIBxN6nFRdG9bitAHBCBe1GLrDh0hH5wQtCexOkMYZRqSfvxQngFjvy4hDJ3MOBYKFYS1epGH8WeMBwXSSx9SdU9Ksto1zn//qAvi8CyyQJaoBEFqEJ7wYxOlDV1nmDvJo/lRmzbjsHsMKpHDtksexRqbCRZb3+06hgnehr0z5C7PmVlAtBGyfNRs0127g2FP0XJfl8DedsoMzOnbWlBVOYu8rPOj+YBp2k6ASDMkHu79Ut/8UWK26PnYqjsbFYBA4nFG16FBUoGoZtKG59bD3dKoKQWqZgodVIj61QpW9SGBBLCc1f3AsBZrFwvrhwdWxBUokAj5FFijZ+jkVv8dGW2kBXl2njHw/LZs0HrvkKkSX1eps6Qbk+8MXlIm3+T0cII43B4OdtOk4nJyHLoy56xjs3kGYG0F2Milghp4X9LlbUYFJgRQ4Cv8BNum0PUNNaz1vIhd/9wAQya8/BTrARcJcvzTMBaU6f/HwkJAYNiqCF/Y2hDu82Y2unEGQp67gC5ARQ9Zgw+woP2HXrybOADb8HcHS3q8GD9wunxMoJl4BjustfBy9Sfh0HKNVKVs/nO9QZLjBNtPQvs1K1kYZS9EM0MujcaWU5HKnmgflsMdPlqZ50by7ANakV0YyognyKZ42JvnOADlr0SPppCkkC2Ta0ErY68efma3ffkxOgEVTjOrBXaFFjZn2JRtaV/+dYJnXIY6l5zoVN3JfKNSlVxDCLKriV5At8JEZT3Xt6YjKa6cGmgJ/qz7ly+YepXn5w49E/RAhMqmDnC7WghJ+DW/WAd7lIXiJVGQ+UGVEPu5f08iPHQLtiCPvhOQCucipxPMaLOlU6ODMo=\"}"
+   },
+   "ket_qua_mong_doi": {
+    "removedsGroup": [],
+    "unchangedsGroup": [
+     "7"
+    ],
+    "gridInfoMap": {
+     "1000000000000000019": {
+      "groupId": "1000000000000000019",
+      "name": "Nhóm thử nghiệm",
+      "desc": "Mô tả <che>",
+      "type": 1,
+      "creatorId": "8123456789012345678",
+      "version": "1000000000020",
+      "avt": "https://zalo.test/<che>",
+      "fullAvt": "https://zalo.test/<che>",
+      "memberIds": [],
+      "adminIds": [
+       "100000000000000094"
+      ],
+      "currentMems": [],
+      "updateMems": [],
+      "admins": [],
+      "hasMoreMember": 1,
+      "subType": 0,
+      "totalMember": 3,
+      "maxMember": 1000,
+      "setting": {
+       "blockName": 1,
+       "signAdminMsg": 1,
+       "addMemberOnly": 0,
+       "setTopicOnly": 1,
+       "enableMsgHistory": 1,
+       "joinAppr": 1,
+       "lockCreatePost": 0,
+       "lockCreatePoll": 0,
+       "lockSendMsg": 0,
+       "lockViewMember": 0,
+       "bannFeature": 0,
+       "dirtyMedia": 0,
+       "banDuration": 0
+      },
+      "createdTime": 1000000000101,
+      "visibility": 0,
+      "globalId": "<che>",
+      "e2ee": 0,
+      "extraInfo": {
+       "enable_media_store": 1
+      },
+      "memVerList": [
+       "8123456789012345678_0",
+       "100000000000000094_0"
+      ],
+      "pendingApprove": {
+       "time": 0,
+       "uids": null
+      },
+      "so_lon_thu": "7161991069879535952"
+     }
+    }
+   }
+  }
+ ]
+}
