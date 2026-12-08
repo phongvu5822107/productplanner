@@ -474,3 +474,18 @@ fn tat_thi_khong_route_nao_noi_chrome() {
     assert!(c.da_goi().is_empty(), "tắt thì không lệnh CDP nào: {:?}", c.da_goi());
     assert_eq!(h.app.goi("autozalo_trang_thai", &json!({})).0["nghe"], "tat");
 }
+
+#[test]
+fn mau_danh_muc_cua_giao_dien_khop_route() {
+    // frontend-autozalo/src/test/danh_muc.json là đầu ra thật của autozalo_danh_muc với cài đặt mặc định; backend đổi
+    // (port thêm hàm, đổi lý do khoá…) thì ghi lại bằng: CAP_NHAT_MAU=1 cargo test --test autozalo_api mau_danh_muc
+    let (_t, h) = app();
+    let (dm, ma) = h.app.goi("autozalo_danh_muc", &json!({}));
+    assert_eq!(ma, 200);
+    let tep = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../frontend-autozalo/src/test/danh_muc.json");
+    if std::env::var_os("CAP_NHAT_MAU").is_some() {
+        std::fs::write(&tep, serde_json::to_string_pretty(&dm).unwrap() + "\n").unwrap();
+    }
+    let mau: Value = serde_json::from_str(&std::fs::read_to_string(&tep).expect("thiếu mẫu danh mục của giao diện")).unwrap();
+    assert!(mau == dm, "mẫu danh mục của giao diện lệch route: ghi lại bằng CAP_NHAT_MAU=1");
+}

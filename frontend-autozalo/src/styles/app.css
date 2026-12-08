@@ -55,3 +55,16 @@ th{color:var(--tx2);font-weight:600;font-size:12px;position:sticky;top:0;backgro
 #root{flex:1;display:flex;flex-direction:column;min-height:0}
 .khung{flex:1;display:flex;flex-direction:column;min-height:0}
 .khung>.main{flex:1}
+
+/* Phần React thêm vào mẫu */
+button.nhom{width:100%;background:none;border:0;font:inherit;font-size:12px;text-align:left}
+.ham:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.k.chua-port{background:var(--tx2)}
+.khoa.chrome{border-color:var(--chrome);background:color-mix(in srgb,var(--chrome) 8%,transparent)}
+.khoa.chua-port{border-color:var(--tx2);background:color-mix(in srgb,var(--tx2) 8%,transparent)}
+.dau-ham{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.xac-nhan{margin-top:12px;display:grid;gap:6px}.xac-nhan label{font-weight:600;color:var(--pha_huy)}
+.nut{margin-top:14px;display:flex;gap:8px}
+.loi{margin:12px;padding:10px;border:1px solid var(--gui);border-radius:8px;color:var(--gui);background:color-mix(in srgb,var(--gui) 6%,transparent)}
+.dau-kq{padding:8px 12px 0;color:var(--tx2)}
+.trong{padding:12px}

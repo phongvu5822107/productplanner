@@ -4,7 +4,7 @@ export type Moc={commit:string;phien_ban:string};
 export type TrangThaiAz={chrome:boolean;tab:boolean;dang_nhap:boolean;nghe:TrangThaiNghe;chu:string;uid:string|null;ten:string|null;moc:Moc};
 export type TrangThaiHam='chay'|'chua_port'|'khoa'|'chrome';
 export type Ham={ten:string;nhan:string;nhom:string;khoa:string;mo_ta:string;tham_so:string;endpoint:string[];phuong_thuc:string[];
- ma_hoa_tham_so:boolean;nguon:string;trang_thai_ham:TrangThaiHam;ly_do_khoa:string|null;can_xac_nhan:boolean};
+ ma_hoa_tham_so:boolean;nguon:string;blob:string;trang_thai_ham:TrangThaiHam;ly_do_khoa:string|null;can_xac_nhan:boolean};
 export type MoTaSuKien={ten:string;du_lieu:string};
 export type DanhMuc={ham:Ham[];su_kien:MoTaSuKien[];moc:Moc};
 export type KetQuaGoi={ok:true;ket_qua:unknown};
