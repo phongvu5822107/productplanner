@@ -37,11 +37,12 @@ fn trang_thai_json(ctx: &Ctx) -> Value {
         "chu": az.dong_khay(),
         "uid": az.uid(),
         "ten": Value::Null,
+        "cong": az.cong(),
         "moc": {"commit": dm["commit"], "phien_ban": dm["phien_ban"]},
     })
 }
 
-/// `{}` → trạng thái Chrome / tab / đăng nhập / nghe (không có giá trị bí mật nào).
+/// `{}` → trạng thái Chrome (cổng CDP) / tab / đăng nhập / nghe (không có giá trị bí mật nào).
 pub fn trang_thai(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
     Ok(trang_thai_json(ctx))
 }

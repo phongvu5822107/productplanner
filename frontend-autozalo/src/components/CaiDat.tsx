@@ -1,0 +1,67 @@
+import {useEffect,useState} from 'react';
+import {az} from '../services/api';
+import type {CaiDat as CaiDatAz,DanhMuc} from '../services/types';
+
+/** Hộp Cài đặt: khoá theo nhóm (Đọc luôn mở, Gửi tin/file khoá cứng, nhóm khác mở bằng cách gõ đúng tên nhóm; khoá lại
+ *  không cần gõ), giới hạn tần suất, shortcut Chrome Automating, lưu sự kiện. Đổi khoá thì gọi `onDoiKhoa` để tải lại
+ *  danh mục (trạng thái từng hàm đổi theo). */
+export function CaiDat({dm,cong,onDong,onDoiKhoa}:{dm:DanhMuc|null;cong:number|undefined;onDong:()=>void;onDoiKhoa:()=>void}){
+ const [cd,setCd]=useState<CaiDatAz|null>(null);const [loi,setLoi]=useState('');
+ const [dangGo,setDangGo]=useState<string|null>(null);const [go,setGo]=useState('');
+ useEffect(()=>{az.caiDatGet().then(setCd,(e:Error)=>setLoi(e.message))},[]);
+ const dem=(ma:string)=>dm?.ham.filter(h=>h.khoa===ma).length??0;
+ const ghi=async(khoa:string,giaTri:unknown,xacNhan?:string)=>{
+  try{setCd(await az.caiDatSet(khoa,giaTri,xacNhan));setLoi('');return true}catch(e){setLoi((e as Error).message);return false}
+ };
+ const moKhoa=async(ma:string)=>{if(await ghi(`mo_khoa.${ma}`,true,go.trim())){setDangGo(null);setGo('');onDoiKhoa()}};
+ const khoaLai=async(ma:string)=>{if(await ghi(`mo_khoa.${ma}`,false))onDoiKhoa()};
+ const o=(khoa:string,nhan:string,giaTri:number|string,so:boolean)=><label className="dong" key={khoa}>
+  <span className="sp">{nhan}</span>
+  <input key={String(giaTri)} defaultValue={giaTri} type={so?'number':'text'} className={so?'o-so':'mono'}
+   onBlur={e=>{const v=e.target.value.trim();if(v!==String(giaTri))void ghi(khoa,so?Number(v):v)}}/>
+ </label>;
+ return <div className="lop mo" onClick={e=>{if(e.target===e.currentTarget)onDong()}}>
+  <div className="hop" role="dialog" aria-modal="true" aria-label="Cài đặt AutoZalo">
+   <h2>Cài đặt AutoZalo</h2>
+   <div className="muted">Khoá theo nhóm (mức B). Mở một nhóm phải gõ đúng tên nhóm; nhóm Phá huỷ còn hỏi lại tên hàm ở mỗi lần gọi.</div>
+   {loi&&<div className="loi" role="alert">{loi}</div>}
+   {!cd?<div className="muted trong">Đang tải…</div>:<>
+    <div className="dong">
+     <button type="button" role="switch" aria-checked="true" aria-label="Đọc" className="sw on" disabled/>
+     <span className="k" style={{background:'var(--doc)'}}>Đọc</span><span className="sp">{dem('doc')} hàm</span><span className="muted">luôn mở</span>
+    </div>
+    {cd.nhom_khoa.map(n=>{
+     const mo=cd.mo_khoa[n.ma]===true;
+     return <div key={n.ma}>
+      <div className="dong">
+       <button type="button" role="switch" aria-checked={mo} aria-label={n.nhan} className={`sw${mo?' on':''}${n.mo_duoc?'':' cung'}`}
+        disabled={!n.mo_duoc} onClick={()=>{if(mo)void khoaLai(n.ma);else{setDangGo(dangGo===n.ma?null:n.ma);setGo('')}}}/>
+       <span className="k" style={{background:`var(--${n.ma})`}}>{n.nhan}</span><span className="sp">{dem(n.ma)} hàm</span>
+       <span className="muted">{n.mo_duoc?(mo?'đang mở':'đang khoá'):'Khoá cứng'}</span>
+      </div>
+      {dangGo===n.ma&&<div className="go-ten">
+       <label htmlFor={`go-${n.ma}`}>Gõ đúng "{n.nhan}" để mở nhóm này</label>
+       <input id={`go-${n.ma}`} autoComplete="off" value={go} onChange={e=>setGo(e.target.value)}/>
+       <button type="button" className="btn chinh" disabled={go.trim()!==n.nhan} onClick={()=>void moKhoa(n.ma)}>Mở khoá</button>
+       <button type="button" className="btn" onClick={()=>setDangGo(null)}>Thôi</button>
+      </div>}
+     </div>;
+    })}
+    <h2 className="muc">Giới hạn tần suất</h2>
+    {o('gioi_han.moi_giay','Chung: số lời gọi mỗi giây',cd.gioi_han.moi_giay,true)}
+    {o('gioi_han.don_toi_da','Chung: dồn tối đa',cd.gioi_han.don_toi_da,true)}
+    {o('gioi_han.tra_sdt_moi_gio','Tra số điện thoại (findUser, findUserByUsername, getMultiUsersByPhones): lần mỗi giờ',cd.gioi_han.tra_sdt_moi_gio,true)}
+    <h2 className="muc">Chrome Automating</h2>
+    {o('chrome.shortcut','Shortcut (trống = mặc định Auto\\automation_erp\\Automating - Chrome.lnk)',cd.chrome.shortcut??'',false)}
+    <div className="dong"><span className="sp">Cổng CDP</span><input className="o-so" value={cong??9222} disabled readOnly/></div>
+    <h2 className="muc">Sự kiện</h2>
+    <div className="dong">
+     <button type="button" role="switch" aria-checked={cd.luu_su_kien} aria-label="Lưu sự kiện" className={`sw${cd.luu_su_kien?' on':''}`}
+      onClick={()=>void ghi('luu_su_kien',!cd.luu_su_kien)}/>
+     <span className="sp">Lưu sự kiện vào autozalo.db (giữ 30 ngày / 50.000 dòng)</span>
+    </div>
+   </>}
+   <div className="nut-cuoi"><button type="button" className="btn" onClick={onDong}>Đóng</button></div>
+  </div>
+ </div>;
+}

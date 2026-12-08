@@ -382,6 +382,7 @@ fn trang_thai_va_poll() {
     assert_eq!(ma, 200);
     assert_eq!(tt["nghe"], "mat_chrome");
     assert_eq!(tt["moc"], json!({"commit": "7d514b9c1b761521d5763a391858efe64b291430", "phien_ban": "2.4.0+7d514b9"}));
+    assert_eq!(tt["cong"], json!(h.app.autozalo.cong()), "giao diện hiện cổng CDP đang dùng");
     h.app.autozalo.dat_cho_test(Arc::new(chrome_zalo()), tab(), nc(&khoa_gia(), "imei-gia"));
     let (tt, _) = h.app.goi("autozalo_trang_thai", &json!({}));
     assert_eq!((tt["chrome"].clone(), tt["dang_nhap"].clone(), tt["nghe"].clone(), tt["uid"].clone()),

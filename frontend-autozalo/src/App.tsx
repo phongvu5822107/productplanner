@@ -1,14 +1,23 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {AppSwitch} from './components/AppSwitch';
+import {CaiDat} from './components/CaiDat';
 import {ChiTietHam} from './components/ChiTietHam';
 import {DanhSachHam} from './components/DanhSachHam';
 import {KetQua,type TrangThaiChay} from './components/KetQua';
+import {SuKien} from './components/SuKien';
+import {ThanhTrangThai} from './components/ThanhTrangThai';
+import {usePoll} from './hooks/usePoll';
 import {az} from './services/api';
 import {dungThamSo,tachThamSo} from './lib/thamSo';
 import {docTrangThai,luuTrangThai,trangThaiRong,type TrangThai} from './services/trangThai';
-import type {DanhMuc} from './services/types';
+import type {DanhMuc,Poll,SuKien as MotSuKien,TrangThaiAz,TrangThaiNghe} from './services/types';
 
 const moiIdGoi=()=>`g-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`;
+/** Số sự kiện giữ trên giao diện (server giữ 2.000 cho poll, lưu đủ trong autozalo.db). */
+const SU_KIEN_TOI_DA=500;
+
+/** Nền sáng/tối theo `ui.theme` của Product Planner. */
+export function apDungNen(nen:unknown){if(nen==='dark'||nen==='light')document.documentElement.dataset.theme=nen}
 
 /** Khung AutoZalo như trang mẫu: thanh trên (chuyển app, trạng thái), ba cột (danh sách hàm · chi tiết và form ·
  *  kết quả / nhật ký), sự kiện trực tiếp ở dưới. Trạng thái giao diện giữ qua lần chuyển app. */
@@ -16,11 +25,26 @@ export default function App(){
  const [tt,setTt]=useState<TrangThai>(()=>docTrangThai()??trangThaiRong());
  const [dm,setDm]=useState<DanhMuc|null>(null);const [loiTai,setLoiTai]=useState('');
  const [chay,setChay]=useState<TrangThaiChay>({loai:'cho'});const [phienNhatKy,setPhienNhatKy]=useState(0);
+ const [trangThai,setTrangThai]=useState<TrangThaiAz|null>(null);
+ const [dangLam,setDangLam]=useState(false);const [loiThanh,setLoiThanh]=useState('');
+ const [suKien,setSuKien]=useState<MotSuKien[]>([]);const [caiDatMo,setCaiDatMo]=useState(false);
+ const since=useRef(0);const ngheCu=useRef<TrangThaiNghe|null>(null);
  useEffect(()=>{luuTrangThai(tt)},[tt]);
- useEffect(()=>{az.danhMuc().then(setDm,(e:Error)=>setLoiTai(e.message))},[]);
+ const taiTrangThai=()=>az.trangThai().then(t=>{ngheCu.current=t.nghe;setTrangThai(t)},()=>{/* poll sau sẽ thử lại */});
+ const taiDanhMuc=()=>az.danhMuc().then(d=>{setDm(d);setLoiTai('')},(e:Error)=>setLoiTai(e.message));
+ useEffect(()=>{
+  void taiDanhMuc();void taiTrangThai();
+  az.uiSettings().then(r=>apDungNen(r.values['ui.theme']),()=>{});
+ },[]);
+ usePoll('autozalo_poll',data=>{
+  const p=data as Poll;
+  if(p.events.length)setSuKien(ds=>[...[...p.events].reverse(),...ds].slice(0,SU_KIEN_TOI_DA));
+  since.current=p.next;
+  if(p.trang_thai!==ngheCu.current){ngheCu.current=p.trang_thai;void taiTrangThai()}
+ },()=>({since:since.current}));
+
  const ham=dm?.ham.find(h=>h.ten===tt.ham)??null;
  const dangChay=chay.loai==='dang_chay';
-
  const chayHam=async(xacNhan?:string)=>{
   if(!ham||dangChay)return;
   const {thamSo,loi}=dungThamSo(ham.tham_so?tachThamSo(ham.tham_so):[],tt.form);
@@ -35,9 +59,17 @@ export default function App(){
   }finally{setPhienNhatKy(n=>n+1)}
  };
  const huy=()=>{if(chay.loai==='dang_chay')az.huy(chay.id).catch(()=>{/* lời gọi đã xong trước khi huỷ */})};
+ const lam=async(viec:()=>Promise<unknown>)=>{
+  setDangLam(true);setLoiThanh('');
+  try{await viec()}catch(e){setLoiThanh((e as Error).message)}finally{setDangLam(false);void taiTrangThai()}
+ };
 
  return <div className="khung">
-  <header className="top"><AppSwitch hienTai="autozalo" truocKhiDi={()=>luuTrangThai(tt)}/><span className="sp"/></header>
+  <header className="top">
+   <AppSwitch hienTai="autozalo" truocKhiDi={()=>luuTrangThai(tt)}/>
+   <ThanhTrangThai tt={trangThai} dangLam={dangLam} loi={loiThanh} onKetNoi={()=>void lam(az.ketNoi)} onDangNhap={()=>void lam(az.dangNhap)}
+    onBatDauNghe={()=>void lam(az.batDauNghe)} onCaiDat={()=>setCaiDatMo(true)}/>
+  </header>
   <div className="main">
    <aside className="col trai" aria-label="Danh sách hàm">
     {dm?<DanhSachHam ham={dm.ham} chon={tt.ham} onChon={ten=>setTt(t=>t.ham===ten?t:{...t,ham:ten,form:{}})}
@@ -51,6 +83,10 @@ export default function App(){
    </section>
    <aside className="col" aria-label="Kết quả"><KetQua chay={chay} phienNhatKy={phienNhatKy}/></aside>
   </div>
-  <section className="duoi" aria-label="Sự kiện trực tiếp"/>
+  <section className="duoi" aria-label="Sự kiện trực tiếp">
+   <SuKien ds={suKien} loai={dm?.su_kien.map(s=>s.ten)??[]} uid={trangThai?.uid??null} an={tt.locSuKien}
+    onAn={an=>setTt(t=>({...t,locSuKien:an}))}/>
+  </section>
+  {caiDatMo&&<CaiDat dm={dm} cong={trangThai?.cong} onDong={()=>setCaiDatMo(false)} onDoiKhoa={()=>void taiDanhMuc()}/>}
  </div>;
 }

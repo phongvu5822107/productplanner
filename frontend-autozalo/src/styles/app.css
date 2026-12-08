@@ -68,3 +68,11 @@ button.nhom{width:100%;background:none;border:0;font:inherit;font-size:12px;text
 .loi{margin:12px;padding:10px;border:1px solid var(--gui);border-radius:8px;color:var(--gui);background:color-mix(in srgb,var(--gui) 6%,transparent)}
 .dau-kq{padding:8px 12px 0;color:var(--tx2)}
 .trong{padding:12px}
+.dot.tat{background:var(--gui)}
+.loi-nho{color:var(--gui);font-size:12.5px}
+button.sw{border:0;padding:0;cursor:pointer}button.sw[disabled]{cursor:not-allowed}
+.go-ten{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:2px 0 10px 46px}.go-ten input{width:220px}
+.hop h2.muc{margin-top:16px}.o-so{width:110px}.dong input.mono{flex:2}
+.nut-cuoi{text-align:right;margin-top:12px}
+tr.dong-su-kien{cursor:pointer}tr.dong-su-kien:hover{background:var(--bg)}
+.cac-ev{display:inline-flex;gap:4px;flex-wrap:wrap}
