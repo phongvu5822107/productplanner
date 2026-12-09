@@ -536,3 +536,51 @@ fn goi_ham_zalo_da_bo_bao_ro() {
     let (kq, _) = h.app.goi("autozalo_goi", &json!({"ham": "khongCoHam", "tham_so": {}}));
     assert_eq!(kq["error"], "Không có hàm khongCoHam trong zca-js 7d514b9");
 }
+
+#[test]
+fn ham_ghi_dut_giua_chung_bao_chua_ro() {
+    // spec, Gọi hàm (R10): POST dạng form không có preflight, Zalo có thể đã xử lý dù trình duyệt chặn đọc phản hồi.
+    const CHUA_RO: &str = " — chưa rõ Zalo đã thực hiện hay chưa: kiểm tra trên Zalo trước khi gọi lại";
+    let (_t, h) = app();
+    noi_lo_luot(&h);
+    let (kq, ma) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.cong_khai", "gia_tri": true, "xac_nhan": "Ghi công khai"}));
+    assert_eq!(ma, 200, "{kq}");
+    let doi_ten = json!({"ham": "changeGroupName", "tham_so": {"name": "Nhóm A", "groupId": "1000000000000000019"}});
+    let loi_fetch = || {
+        let c = chrome_zalo();
+        c.tra_loi_khi("Runtime.evaluate", |p| p["expression"].as_str().unwrap_or("").contains("fetch("),
+                      Ok(json!({"exceptionDetails": {"text": "Uncaught", "exception": {"description": "TypeError: Failed to fetch"}}})));
+        c
+    };
+    // hàm ghi, fetch hỏng giữa chừng → chưa rõ
+    h.app.autozalo.dat_cho_test(Arc::new(loi_fetch()), tab(), nc(&khoa_gia(), "imei-gia"));
+    let (kq, _) = h.app.goi("autozalo_goi", &doi_ten);
+    assert_eq!(kq["error"], format!("Lỗi trong tab Zalo: TypeError: Failed to fetch{CHUA_RO}"));
+    // hàm Đọc: giữ nguyên câu lỗi
+    h.app.autozalo.dat_cho_test(Arc::new(loi_fetch()), tab(), nc(&khoa_gia(), "imei-gia"));
+    let (kq, _) = h.app.goi("autozalo_goi", &json!({"ham": "getAllGroups", "tham_so": {}}));
+    assert_eq!(kq["error"], "Lỗi trong tab Zalo: TypeError: Failed to fetch");
+    // phản hồi tới nhưng không giải mã được → chưa rõ
+    let c = chrome_zalo();
+    tra_fetch(&c, 200, "<html>bảo trì</html>");
+    h.app.autozalo.dat_cho_test(Arc::new(c), tab(), nc(&khoa_gia(), "imei-gia"));
+    let (kq, _) = h.app.goi("autozalo_goi", &doi_ten);
+    assert_eq!(kq["error"], format!("Không giải mã được phản hồi Zalo{CHUA_RO}"));
+    // tab đã rời chat.zalo.me trước khi gửi → chắc chắn chưa gửi, không thêm
+    let c = ChromeGia::moi();
+    c.tra_loi("Target.getTargetInfo", Ok(json!({"targetInfo": {"targetId": "T-ZALO", "type": "page", "url": "https://example.com/"}})));
+    h.app.autozalo.dat_cho_test(Arc::new(c), tab(), nc(&khoa_gia(), "imei-gia"));
+    let (kq, _) = h.app.goi("autozalo_goi", &doi_ten);
+    assert_eq!(kq["error"], "Tab Zalo không còn ở chat.zalo.me");
+    // huỷ lúc đang chờ Zalo → chưa rõ
+    let c = chrome_zalo();
+    c.cham(Duration::from_secs(2));
+    h.app.autozalo.dat_cho_test(Arc::new(c), tab(), nc(&khoa_gia(), "imei-gia"));
+    let app = h.app.clone();
+    let mut yc = doi_ten.clone();
+    yc["id_goi"] = json!("g-ghi");
+    let t = thread::spawn(move || app.goi("autozalo_goi", &yc));
+    thread::sleep(Duration::from_millis(100));
+    assert_eq!(h.app.goi("autozalo_huy", &json!({"id_goi": "g-ghi"})).0["da_huy"], true);
+    assert_eq!(t.join().unwrap().0["error"], format!("Đã huỷ{CHUA_RO}"));
+}

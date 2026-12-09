@@ -14,6 +14,7 @@ use super::kho::{self, CaiDat};
 use super::khoa::{khoa_lai_nhom, kiem_khoa, mo_khoa_nhom, LoiKhoa};
 use super::mahoa::so_lon_thanh_chuoi;
 use super::nen::{dam_bao_ngu_canh, dam_bao_tab, TinGoi, TrangThaiChung};
+use super::vanchuyen::{LOI_DONG_TAB, LOI_ROI_TAB, LOI_TAB_DANG_TAI, LOI_TRANG_LOI_MANG};
 use crate::api::{p_get, p_req, Ctx, Fail};
 
 /// Hạn giờ mỗi lời gọi hàm Zalo.
@@ -149,6 +150,20 @@ fn mo_ta_loi_zalo(e: &LoiZalo) -> (String, Option<i64>) {
     }
 }
 
+/// Thêm vào lỗi của hàm ghi (mọi nhóm trừ Đọc) khi lời gọi dừng lúc yêu cầu có thể đã tới Zalo: POST dạng form không có
+/// preflight nên Zalo có thể đã xử lý dù trình duyệt chặn đọc phản hồi (spec, Gọi hàm, R10). Không tự thử lại.
+const CHUA_RO: &str = " — chưa rõ Zalo đã thực hiện hay chưa: kiểm tra trên Zalo trước khi gọi lại";
+
+/// Lỗi xảy ra khi yêu cầu có thể đã gửi đi: lỗi trong tab lúc chạy `fetch` (trừ các lỗi kiểm tab trước khi gửi) hoặc
+/// phản hồi tới mà không giải mã được.
+fn co_the_da_gui(e: &LoiZalo) -> bool {
+    match e {
+        LoiZalo::Tab(s) => ![LOI_ROI_TAB, LOI_DONG_TAB, LOI_TRANG_LOI_MANG, LOI_TAB_DANG_TAI].contains(&s.as_str()),
+        LoiZalo::GiaiMa => true,
+        LoiZalo::Http(_) | LoiZalo::Zalo { .. } => false,
+    }
+}
+
 /// `{ham, tham_so, xac_nhan?, id_goi?}` → `{ok: true, ket_qua}` hoặc `{error, khoa?, cho_ms?, chua_port?, ma_loi?}`.
 pub fn goi(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
     let ten = p_req(p, "ham")?.as_str().unwrap_or("").to_owned();
@@ -215,6 +230,8 @@ pub fn goi(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
             return Ok(loi(format!("id_goi {id} đang được dùng")));
         }
     }
+    let la_ghi = nhom_khoa(ham) != NhomKhoa::Doc;
+    let chua_ro = |thong_bao: String| if la_ghi { format!("{thong_bao}{CHUA_RO}") } else { thong_bao };
     let he = app.he.clone();
     let ten_ham = ten.clone();
     let tx_viec = tx.clone();
@@ -242,6 +259,10 @@ pub fn goi(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
         Ok(TinGoi::Xong(Err(e))) => {
             let (thong_bao, ma_loi) = match &e {
                 LoiGoi::ThamSo(s) => (format!("Tham số: {s}"), None),
+                LoiGoi::Zalo(z) if co_the_da_gui(z) => {
+                    let (tb, ma) = mo_ta_loi_zalo(z);
+                    (chua_ro(tb), ma)
+                }
                 LoiGoi::Zalo(z) => mo_ta_loi_zalo(z),
                 LoiGoi::ChuaPort => (format!("Chưa port: {ten}"), None),
             };
@@ -254,11 +275,11 @@ pub fn goi(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
         }
         Ok(TinGoi::Huy) => {
             ghi("loi", None);
-            loi("Đã huỷ")
+            loi(chua_ro("Đã huỷ".into()))
         }
         Err(RecvTimeoutError::Timeout) => {
             ghi("loi", None);
-            loi(format!("Hết giờ: {} s chưa có kết quả", HET_GIO_GOI.as_secs()))
+            loi(chua_ro(format!("Hết giờ: {} s chưa có kết quả", HET_GIO_GOI.as_secs())))
         }
         Err(RecvTimeoutError::Disconnected) => {
             ghi("loi", None);
