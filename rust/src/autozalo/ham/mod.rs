@@ -17,7 +17,7 @@ use serde_json::Value;
 use self::chung::LoiZalo;
 use super::cdp::KenhChrome;
 use super::chrome::TabZalo;
-use super::danh_muc::tim_ham;
+use super::danh_muc::{loi_khong_co_ham, tim_ham};
 use super::phien::NguCanh;
 use crate::he_thong::HeThong;
 
@@ -207,6 +207,6 @@ pub fn goi_ham(mt: &MoiTruong, ten: &str, tham_so: &Value) -> Result<Value, LoiG
     match BANG.iter().find(|(t, _)| *t == ten) {
         Some((_, f)) => f(mt, tham_so),
         None if tim_ham(ten).is_some() => Err(LoiGoi::ChuaPort),
-        None => Err(LoiGoi::ThamSo(format!("Không có hàm {ten} trong zca-js 7d514b9"))),
+        None => Err(LoiGoi::ThamSo(loi_khong_co_ham(ten))),
     }
 }

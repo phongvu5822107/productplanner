@@ -11,6 +11,15 @@ pub fn danh_muc() -> &'static Value {
     DM.get_or_init(|| serde_json::from_str(include_str!("danh_muc.json")).expect("danh_muc.json hỏng"))
 }
 
+/// Lỗi khi gọi tên hàm không có trong danh mục: hàm zca-js mà Zalo Web đã bỏ endpoint (R10, `zalo_da_bo`) thì
+/// báo lý do; tên lạ thì báo không có trong zca-js.
+pub fn loi_khong_co_ham(ten: &str) -> String {
+    match danh_muc()["zalo_da_bo"][ten].as_str() {
+        Some(ly_do) => format!("Zalo đã bỏ hàm {ten} trên bản web: {ly_do}"),
+        None => format!("Không có hàm {ten} trong zca-js 7d514b9"),
+    }
+}
+
 /// Mục của một hàm theo tên zca-js (`getAllGroups`…).
 pub fn tim_ham(ten: &str) -> Option<&'static Value> {
     danh_muc()["ham"].as_array()?.iter().find(|h| h["ten"].as_str() == Some(ten))

@@ -3221,5 +3221,10 @@
   "src/update.ts": "8acaae8aa7227e706714c3b991fec7a6cb7afe39",
   "src/utils.ts": "a4889066143a3bc47913c4ea205201c058ead322",
   "src/zalo.ts": "aaf8e922a90d2a17e160c6ea34db3ad157600195"
+ },
+ "zalo_da_bo": {
+  "getCloseFriends": "Zalo Web trả 404 cho profile:/api/social/friend/getclosedfriends (cổng đọc P3, 09/12/2026, R10)",
+  "getFriendOnlines": "Zalo Web trả 404 cho profile:/api/social/friend/onlines (cổng đọc P3, 09/12/2026, R10)",
+  "getGroupChatHistory": "Zalo đã gỡ group:/api/group/history khỏi web: 404 (cổng đọc P3, 09/12/2026, R10); zca-js đánh dấu @deprecated (#356), dùng getCloudMessage"
  }
 }

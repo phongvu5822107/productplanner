@@ -126,7 +126,8 @@ def main(repo: Path, ra: Path) -> None:
     assert set(b) - bo == {h["ten"] for h in ham}, set(b) - bo ^ {h["ten"] for h in ham}
     assert len(su_kien) == 17 and len(manifest) == 213, (len(su_kien), len(manifest))
     assert set(nv["nhan"]) == {h["ten"] for h in ham}
-    out = {"commit": head, "phien_ban": PHIEN_BAN, "ham": ham, "su_kien": su_kien, "manifest": manifest}
+    out = {"commit": head, "phien_ban": PHIEN_BAN, "ham": ham, "su_kien": su_kien, "manifest": manifest,
+           "zalo_da_bo": nv["zalo_da_bo"]}
     ra.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     from collections import Counter
     print("ham", len(ham), "su_kien", len(su_kien), "manifest", len(manifest))

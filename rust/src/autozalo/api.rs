@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use serde_json::{json, Map, Value};
 
 use super::chrome::dua_tab_len;
-use super::danh_muc::{danh_muc, nhom_khoa, tim_ham, NhomKhoa};
+use super::danh_muc::{danh_muc, loi_khong_co_ham, nhom_khoa, tim_ham, NhomKhoa};
 use super::ham::chung::LoiZalo;
 use super::ham::{da_port, goi_ham, LoiGoi, MoiTruong};
 use super::kho::{self, CaiDat};
@@ -170,7 +170,7 @@ pub fn goi(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
     };
     // 1. tìm hàm
     let Some(ham) = tim_ham(&ten) else {
-        return Ok(loi(format!("Không có hàm {ten} trong zca-js 7d514b9")));
+        return Ok(loi(loi_khong_co_ham(&ten)));
     };
     // 2. khoá
     let cd = doc_cai_dat(ctx);

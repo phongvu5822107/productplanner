@@ -46,6 +46,8 @@ fn ba_ham_zalo_da_bo_khong_co_trong_danh_muc() {
     for ten in ["getCloseFriends", "getFriendOnlines", "getGroupChatHistory"] {
         assert!(tim_ham(ten).is_none(), "{ten} đã bị xoá khỏi AutoZalo");
         assert!(danh_muc()["manifest"].get(format!("src/apis/{ten}.ts")).is_some());
+        let ly_do = danh_muc()["zalo_da_bo"][ten].as_str().unwrap_or_default();
+        assert!(ly_do.contains("404"), "{ten}: danh mục ghi lý do Zalo đã bỏ, có: {ly_do:?}");
     }
 }
 

@@ -521,3 +521,18 @@ fn ket_noi_tai_lai_tab_o_trang_loi_mang() {
     assert!(kq.get("error").is_none(), "{kq}");
     assert_eq!(tai_lai(), 1);
 }
+
+#[test]
+fn goi_ham_zalo_da_bo_bao_ro() {
+    // R10: hàm bị loại vì Zalo Web đã bỏ endpoint vẫn có trong zca-js; báo đúng lý do, không gửi gì tới Zalo.
+    let (_t, h) = app();
+    let c = chrome_zalo();
+    h.app.autozalo.dat_cho_test(Arc::new(c.clone()), tab(), nc(&khoa_gia(), "imei-gia"));
+    let (kq, _) = h.app.goi("autozalo_goi", &json!({"ham": "getGroupChatHistory", "tham_so": {"groupId": "1"}}));
+    let loi = kq["error"].as_str().unwrap_or_default();
+    assert!(loi.starts_with("Zalo đã bỏ hàm getGroupChatHistory trên bản web"), "{kq}");
+    assert!(loi.contains("getCloudMessage"), "gợi ý hàm thay thế: {loi}");
+    assert!(c.da_goi().is_empty(), "không gửi lệnh CDP nào");
+    let (kq, _) = h.app.goi("autozalo_goi", &json!({"ham": "khongCoHam", "tham_so": {}}));
+    assert_eq!(kq["error"], "Không có hàm khongCoHam trong zca-js 7d514b9");
+}
