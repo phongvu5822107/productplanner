@@ -138,6 +138,27 @@ const BANG: &[(&str, FnHam)] = &[
     ("deleteAvatar", ho_so::delete_avatar),
     ("updateLang", ho_so::update_lang),
     ("updateSettings", ho_so::update_settings),
+    // P3 Task 8: ghi, Nhóm & cộng đồng không có ảnh (khoá mặc định)
+    ("addGroupBlockedMember", nhom::add_group_blocked_member),
+    ("addGroupDeputy", nhom::add_group_deputy),
+    ("addUserToGroup", nhom::add_user_to_group),
+    ("changeGroupName", nhom::change_group_name),
+    ("createGroup", nhom::create_group),
+    ("disableGroupLink", nhom::disable_group_link),
+    ("enableGroupLink", nhom::enable_group_link),
+    ("inviteUserToGroups", nhom::invite_user_to_groups),
+    ("joinGroupInviteBox", nhom::join_group_invite_box),
+    ("joinGroupLink", nhom::join_group_link),
+    ("removeGroupBlockedMember", nhom::remove_group_blocked_member),
+    ("removeGroupDeputy", nhom::remove_group_deputy),
+    ("reviewPendingMemberRequest", nhom::review_pending_member_request),
+    ("updateGroupSettings", nhom::update_group_settings),
+    ("changeGroupOwner", nhom::change_group_owner),
+    ("deleteGroupInviteBox", nhom::delete_group_invite_box),
+    ("disperseGroup", nhom::disperse_group),
+    ("leaveGroup", nhom::leave_group),
+    ("removeUserFromGroup", nhom::remove_user_from_group),
+    ("upgradeGroupToCommunity", nhom::upgrade_group_to_community),
 ];
 
 /// `JSON.parse(x)` của JS trên giá trị JSON `x`: chuỗi thì parse (chính xác, số lớn không làm tròn); null / số /

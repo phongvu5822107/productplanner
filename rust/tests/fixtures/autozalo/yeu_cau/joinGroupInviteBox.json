@@ -1,0 +1,26 @@
+{
+ "ham": "joinGroupInviteBox",
+ "tham_so": [
+  "groupId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/inv-box/join?zpw_ver=701&zpw_type=30&params=rtZoKXwyElQJeKMyDvGRm%2FHnhNSdfCso0Kdfxn8PEq5876W95YL3s96I%2BLUxE6Eu",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"lang\":\"vi\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

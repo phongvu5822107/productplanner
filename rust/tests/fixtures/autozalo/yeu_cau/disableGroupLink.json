@@ -1,0 +1,26 @@
+{
+ "ham": "disableGroupLink",
+ "tham_so": [
+  "groupId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/link/disable?zpw_ver=701&zpw_type=30&params=rtZoKXwyElQJeKMyDvGRmw0QucP273%2Fzb2RuOZbUFJ8%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

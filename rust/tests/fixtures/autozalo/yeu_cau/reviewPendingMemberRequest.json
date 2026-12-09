@@ -1,0 +1,63 @@
+{
+ "ham": "reviewPendingMemberRequest",
+ "tham_so": [
+  "payload",
+  "groupId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "payload": {
+     "members": [
+      "100000000000000094"
+     ],
+     "isApprove": true
+    },
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/pending-mems/review?zpw_ver=701&zpw_type=30&params=rtZoKXwyElQJeKMyDvGRmw1rN%2BJBH9dkHNICUYlaaE6NvdztFaYcMuhYkFH4L1D5nO7UyaKycL65ctHOcifbMeZxk0KlkRLUy%2FpBb2bycxo%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"members\":[\"100000000000000094\"],\"isApprove\":1}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd644cyfukolL+RUISGPNBX/YnK+/Q8TN2ZuEKjtRmC7d3zVxOmC5KkJd4dg9+vApYHA=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "100000000000000094": 0
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "members": [
+      "100000000000000094",
+      "1000000000000000103"
+     ],
+     "isApprove": false
+    },
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/pending-mems/review?zpw_ver=701&zpw_type=30&params=rtZoKXwyElQJeKMyDvGRmw1rN%2BJBH9dkHNICUYlaaE6NvdztFaYcMuhYkFH4L1D54dGWeuAcawtWGttwt03HoHjcSD3NQcnkfDCTqYEwlPwi1Nvu4MJ0XOM7AwL5hpBOtYB2ZZrYub5RKS8%2FaDeMVQ%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"members\":[\"100000000000000094\",\"1000000000000000103\"],\"isApprove\":0}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd644cyfukolL+RUISGPNBX/YnK+/Q8TN2ZuEKjtRmC7d38isfBae3hTnuGbfY6N3sQKUGX39HOyjxofByBbrobSE\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "100000000000000094": 0,
+    "1000000000000000103": 178
+   }
+  }
+ ]
+}

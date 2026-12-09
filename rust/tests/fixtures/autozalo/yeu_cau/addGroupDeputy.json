@@ -1,0 +1,50 @@
+{
+ "ham": "addGroupDeputy",
+ "tham_so": [
+  "memberId",
+  "groupId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "memberId": "100000000000000094",
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/admins/add?zpw_ver=701&zpw_type=30&params=rtZoKXwyElQJeKMyDvGRmw1rN%2BJBH9dkHNICUYlaaE6NvdztFaYcMuhYkFH4L1D5nO7UyaKycL65ctHOcifbMfcXQ6W%2B5OzuIulv84jq3DYKyy0NceVVkCTDX84JACRPXeUwDGOa9gaHxs8ZzHxw%2FhaxUBvv2i1LurI%2B5X8XaEEsCRy15fqNVIvPMkFdQiVY",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"members\":[\"100000000000000094\"],\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "memberId": [
+     "100000000000000094",
+     "1000000000000000103"
+    ],
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/admins/add?zpw_ver=701&zpw_type=30&params=rtZoKXwyElQJeKMyDvGRmw1rN%2BJBH9dkHNICUYlaaE6NvdztFaYcMuhYkFH4L1D54dGWeuAcawtWGttwt03HoHjcSD3NQcnkfDCTqYEwlPxST3LTfIDRG9YgY79G%2BY76AvUCMDrswN%2B7OVyEsVVq5R5uCWpkXH%2BTZk%2F3t4y6%2FkbSgk08ezVZ2YTG81Ftfm9AeZazxRKGAGsWZtm%2BazyWkFsAiBHTUk3s0MAQmQCIuZU%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"members\":[\"100000000000000094\",\"1000000000000000103\"],\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

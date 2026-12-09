@@ -1,0 +1,82 @@
+{
+ "ham": "createGroup",
+ "tham_so": [
+  "options"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "options": {
+     "members": [
+      "100000000000000094"
+     ]
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/create/v2?zpw_ver=701&zpw_type=30&params=y%2FIBqFxKh%2FoqhS59P9TZkGiVqiEGFqWDUmVE8gKQTg%2F7JNJEm3dLmGEz%2F3gnv6T2FJTKXD2vLPiG%2FOal99gB7ifybz%2BJL%2BmTZ%2Byz0yXyk5m3D%2Br4nnNMpWdJRW0hiCbodmBAqAOvHwHQPumnv2YaVzJz%2BLoqeZiKCZLLnP62NDogdBbg4SL0stiiTr%2FalQD06gt7ofaOV9kXWX3tGkKKKgLEdn7TdyIwwUJewqNsBMwIWctpv%2FiGcO%2BhuL5G6rUeNCfyAX3AE5QQ7C4FJJHjyFc2WOxJpnfLnRigEzq8whCiNx5qr9Hj2Gd4pJGDXiWwpyabzfSwf5SlVRbyDf0G928IFtATm8%2BBORdfs5ldJ1M%3D",
+     "method": "POST",
+     "body": null,
+     "tham_so_giai_ma": "{\"clientId\":1793845800000,\"gname\":\"1793845800000\",\"gdesc\":null,\"members\":[\"100000000000000094\"],\"membersTypes\":[-1],\"nameChanged\":0,\"createLink\":1,\"clientLang\":\"vi\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"zsource\":601}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67j6aKpbnDXiR9DA/2mYd7+ethm2ez5qBoV1OyYgLT0m2DriuUfcQdqtuAMHgUhtIImoxeRddbE/+iLNW+OjjxkxUSMzrpIDduKvo+jYyUOeD9cwCIBOvJgpMe+W1HJUhQj7xlniGE0OzB3smfcKZXlki+mBtsj98+U2YBu/rkmN0n+PZ6/OVeBypeGBRIccIPsae7TsTJKLVluLgks9k/5CJDYx0GLzxj9foW0DRbC9w==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "groupType": 1,
+    "sucessMembers": [
+     "100000000000000094"
+    ],
+    "groupId": "1000000000000000029",
+    "errorMembers": [],
+    "error_data": {},
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "name": "Nhóm mới",
+     "members": [
+      "100000000000000094",
+      "1000000000000000103"
+     ]
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/create/v2?zpw_ver=701&zpw_type=30&params=y%2FIBqFxKh%2FoqhS59P9TZkGiVqiEGFqWDUmVE8gKQTg%2FcrtexLEN%2F%2Fnm%2BvMA0JWqLh5E6QTtjreYo8jjpBDVSiBo4Va8A4DLtJhivG12%2F5L2kyHXo3CKPykvrWg%2BfOROxsduRMZWsLkKzloi%2FWyf8aq%2B%2BL4%2BlHyO9zHvIftUhXxSUbXDdxaVJF5iq9TVKbVXjERkENEwwDa2SrBkjMKMgJB3anNuGBQlO97akqXd8NymP4fYmQeyXxNI6n%2BFdX0XjnhiEVhfp2qQy86371kuXItRuLc1thtloGOneRdhiaTwktOynQu532QZFsOc50ZULIRbNErE79q05%2BOmXyHRLJTNkyIk63DhUQnmGkq4rNXem900UmkKY6YeHBKM3bNIs",
+     "method": "POST",
+     "body": null,
+     "tham_so_giai_ma": "{\"clientId\":1793845800000,\"gname\":\"Nhóm mới\",\"gdesc\":null,\"members\":[\"100000000000000094\",\"1000000000000000103\"],\"membersTypes\":[-1,-1],\"nameChanged\":1,\"createLink\":1,\"clientLang\":\"vi\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"zsource\":601}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67j6aKpbnDXiR9DA/2mYd7+ethm2ez5qBoV1OyYgLT0m2DriuUfcQdqtuAMHgUhtIImoxeRddbE/+iLNW+OjjxkxUSMzrpIDduKvo+jYyUOeD9cwCIBOvJgpMe+W1HJUhQj7xlniGE0OzB3smfcKZXlJcVGq5PZUwQIgnQED35BadT1Y0qFaCcQuqwoknn0Sy1g40mCEjkINg7f/2uI5rBh\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "groupType": 1,
+    "sucessMembers": [
+     "100000000000000094"
+    ],
+    "groupId": "1000000000000000029",
+    "errorMembers": [
+     "1000000000000000103"
+    ],
+    "error_data": {}
+   }
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "members": []
+    }
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "Group must have at least one member"
+  }
+ ]
+}

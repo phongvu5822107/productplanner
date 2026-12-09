@@ -1,0 +1,61 @@
+{
+ "ham": "addUserToGroup",
+ "tham_so": [
+  "memberId",
+  "groupId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "memberId": "100000000000000094",
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/invite/v2?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=rtZoKXwyElQJeKMyDvGRmw1rN%2BJBH9dkHNICUYlaaE6NvdztFaYcMuhYkFH4L1D5nO7UyaKycL65ctHOcifbMbdZ7rbwV1byrY1wqVPMhVvn1myLlaTXkByOkxxf1mox3jxgjHq5WQtFPDLy0NtbQ%2FL08NSbxS%2BMMTM%2Bp8%2BhdvJuB%2BevH3WZceGDim9LlRIvBdFEVn9qQ8XRTs6iW40iJ6NF4%2BvqYGhCqRUc0yrIxCL6ktVzC87v0zzPQu9fDUqG",
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"members\":[\"100000000000000094\"],\"memberTypes\":[-1],\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"clientLang\":\"vi\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65Ax5JTJgZ91Pq9yjdDuyFsujbWim/DX89QFrYrW9rzVZZ6qWeBMltlDTKkczLXgVCadccu5gqL4y0cNCNZ74hTkNp7rJAI1QE8T9muxrPXqw==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "errorMembers": [],
+    "error_data": {},
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "memberId": [
+     "100000000000000094",
+     "1000000000000000103"
+    ],
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/invite/v2?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=rtZoKXwyElQJeKMyDvGRmw1rN%2BJBH9dkHNICUYlaaE6NvdztFaYcMuhYkFH4L1D54dGWeuAcawtWGttwt03HoHjcSD3NQcnkfDCTqYEwlPxSe3lJOM10WK1lgHdhg63dizt70%2FJCRRuQ2CV6joWnbABAn3iEWkblY63WJW%2FVYDAprPNW2FOWXFW7X1zjY9yjwkCZTcqHpVp5dmyGELFmKmXmcgw82O2nF3EdgKNx%2FnVf1XDhS938ExrHnahiyNxf2zu4skmhr3qIEPgpT27qug%3D%3D",
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"members\":[\"100000000000000094\",\"1000000000000000103\"],\"memberTypes\":[-1,-1],\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"clientLang\":\"vi\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65Ax5JTJgZ91Pq9yjdDuyFse1pKFJ5yT9JYy9Z2gjwlFIb4yjgmooBLcgRDCXcKV1P3Rj1myNnvuTiXWYkbSephe5CLp8IUXdDxDVrSxPWtQbWWvvJc0it2X5O71N+CeZQ=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "errorMembers": [
+     "1000000000000000103"
+    ],
+    "error_data": {
+     "1000000000000000103": []
+    }
+   }
+  }
+ ]
+}

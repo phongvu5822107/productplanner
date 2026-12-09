@@ -1,0 +1,63 @@
+{
+ "ham": "deleteGroupInviteBox",
+ "tham_so": [
+  "groupId",
+  "blockFutureInvite"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/inv-box/mdel-inv?zpw_ver=701&zpw_type=30&params=N41L7t8F3ygs2LNkWNaO5LHtvuhmp8tpQWZX55o2ZjzeOxJYkYRtgqZvpnF8qbysZB%2FF12Z7DG%2FbTOcUFkoMRx3Utw3tVr2aJ%2FH%2FRoCPojU%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"invitations\":\"[{\\\"grid\\\":\\\"1000000000000000019\\\"}]\",\"block\":0}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64pFKAlqCHMOPZiFZYM2oY7xl/CFdIKThA4G+UOqGOdLgZJ0P2mVQApsGML3lucQL1efaCX/TfSCzaHBwldZCCKFDlVJtNO18fA9bfRKpi/yA==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "delInvitaionIds": [
+     "1000000000000000019"
+    ],
+    "errMap": {}
+   }
+  },
+  {
+   "dau_vao": {
+    "groupId": [
+     "1000000000000000019",
+     "1000000000000000029"
+    ],
+    "blockFutureInvite": true
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/inv-box/mdel-inv?zpw_ver=701&zpw_type=30&params=N41L7t8F3ygs2LNkWNaO5LHtvuhmp8tpQWZX55o2ZjzeOxJYkYRtgqZvpnF8qbysF3N57iakOCqJfW%2FgdQxKTi4laxFaF72F2BA%2B5tPyKMmDb%2FD4%2B%2B89Bfmv6HRcP6fAL8kNI3WcKPR2mRvK5eRYjA%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"invitations\":\"[{\\\"grid\\\":\\\"1000000000000000019\\\"},{\\\"grid\\\":\\\"1000000000000000029\\\"}]\",\"block\":1}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64pFKAlqCHMOPZiFZYM2oY7xl/CFdIKThA4G+UOqGOdLgZJ0P2mVQApsGML3lucQL3hKAB/hfErUycz3QwZWdZR8L4LQYpPxHBxNbabeVzw67sJwDELUW/nuqhurU6MtSY4Wa/07OOu9Rc5q9CjaWxV\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "delInvitaionIds": [
+     "1000000000000000019"
+    ],
+    "errMap": {
+     "1000000000000000029": {
+      "err": 1
+     }
+    }
+   }
+  }
+ ]
+}

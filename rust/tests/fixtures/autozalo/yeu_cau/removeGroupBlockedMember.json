@@ -1,0 +1,28 @@
+{
+ "ham": "removeGroupBlockedMember",
+ "tham_so": [
+  "memberId",
+  "groupId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "memberId": "100000000000000094",
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/blockedmems/remove?zpw_ver=701&zpw_type=30&params=rtZoKXwyElQJeKMyDvGRmw1rN%2BJBH9dkHNICUYlaaE6NvdztFaYcMuhYkFH4L1D5t1v4oZ8PNALDo43Bz9QJRg%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"members\":[\"100000000000000094\"]}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

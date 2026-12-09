@@ -1,0 +1,51 @@
+{
+ "ham": "changeGroupName",
+ "tham_so": [
+  "name",
+  "groupId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "name": "Nhóm bán hàng",
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/updateinfo?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=rtZoKXwyElQJeKMyDvGRm2F5Sno5kOIYdqZ4PZoju8BsWbfTT0oYjaCGbtMKl4dThRhl5JPabzxX%2FiUDeQfqmvVKh%2Br4pvdcpjfdaTfC1ynMNa0imJWNMuf62pvW6yOF9GihRmbBpc4Lbw7ZKDeWDZi%2FTBcFfzMgDxMQRPWy7WOSMFmhaPbzG3eus9nkDkvk",
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"gname\":\"Nhóm bán hàng\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66OorRn+jFBlpeBg9GkvaNruEv7PFqFu6x5kNJ8XsiY+A==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "status": 1
+   }
+  },
+  {
+   "dau_vao": {
+    "name": "",
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/updateinfo?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=rtZoKXwyElQJeKMyDvGRm2F5Sno5kOIYdqZ4PZoju8DUSkt4zvgRmzqt%2BkzHrX7oK8l0%2B9cZ%2FrencW24o2uTJZpZV3kZ5sd67Avz1asb1FTgCEdcw39wgvPcqfRS8NB2bUaDhoxVZAlGxw9GQudrrsY761JjvDxWWHn9dDjWc2I%2B%2FYqhzJVF%2BDJi%2FdSaXc1W",
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"gname\":\"1793845800000\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66OorRn+jFBlpeBg9GkvaNruEv7PFqFu6x5kNJ8XsiY+A==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "status": 1
+   }
+  }
+ ]
+}

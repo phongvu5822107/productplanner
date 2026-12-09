@@ -1,0 +1,30 @@
+{
+ "ham": "enableGroupLink",
+ "tham_so": [
+  "groupId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/link/new?zpw_ver=701&zpw_type=30&params=rtZoKXwyElQJeKMyDvGRm2UYiUuvgA5Z9VR8Me%2FQBPOJefInL2ob6cywmTjr1SVyk0upahuRQlpUb7JCq57MFmEE0%2F5XRyVPXIBLjlYLBgquJRc5n5wH2jdK4%2Fh3v7K1l2y0AYtvYVW6gp7%2Fw%2Fk4tQ%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67HR/pm7f2GGlLqWRKi6KAnYaHTEMy2fcgNbkn5BygKxvVao73CxEn0VN7s1GDXJpw7E0NGL6x7J8fR+1zaFkJ3q9MVNTwDlHut7HVH3iiwPg==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "link": "https://zalo.me/g/abcxyz",
+    "expiration_date": 0,
+    "enabled": 1
+   }
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "ham": "upgradeGroupToCommunity",
+ "tham_so": [
+  "groupId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/upgrade/community?zpw_ver=701&zpw_type=30&params=uYI7Y7uZTxjJCg8P3ABj0FoxbIl6ijhl3C%2F6iP%2FjZCItVyjeA78LzyKfq5%2F9PbrA",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"grId\":\"1000000000000000019\",\"language\":\"vi\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

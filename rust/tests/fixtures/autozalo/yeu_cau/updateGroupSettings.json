@@ -1,0 +1,57 @@
+{
+ "ham": "updateGroupSettings",
+ "tham_so": [
+  "options",
+  "groupId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "options": {},
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/setting/update?zpw_ver=701&zpw_type=30&params=T2cgQBIhLxNi1AHfeOwFM93BhCYMVmbiVD1e2W8xjNjLPS9dmuAo0uZRaj37Vuhf7Bg02JwE0n4iuSEZoORpJcK%2FguMBIi9VS5oRBC%2Bzsy%2F8dyYcdRAybftkuo3a9laX8ERNVh7nCb6e0Lu8YhAkDjjsvpewR4v6%2BzebWj5tVe%2F1QYu3QKiMoYB8RtrrxIcbH5P5QuNQ0azBLTGdc%2BF8VIHKLaEKAI4h0S4NojUh8M5fzhNh5RaQN7rCa8wg1oyRqJ8K%2F%2FDRRBCtKU0vwnjouz8Yw5d9KdvD0NpRm1uqL9DAB%2Fl7Hz4DgZKUAL1nmdGp8oElj8EFnZGnVIlrR%2Bz24WzkhKWCnamkA9gAK85i7TUKkcDUguOHBc9QuXxmb2cEOc21DKRNLreHQl7Yy5f32dQvh8fJkht3bHvZ2RAIehRm9t43LU6zuHbxO0bv0BMA",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"blockName\":0,\"signAdminMsg\":0,\"setTopicOnly\":0,\"enableMsgHistory\":0,\"joinAppr\":0,\"lockCreatePost\":0,\"lockCreatePoll\":0,\"lockSendMsg\":0,\"lockViewMember\":0,\"bannFeature\":0,\"dirtyMedia\":0,\"banDuration\":0,\"blocked_members\":[],\"grid\":\"1000000000000000019\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "blockName": true,
+     "signAdminMsg": true,
+     "setTopicOnly": false,
+     "enableMsgHistory": true,
+     "joinAppr": true,
+     "lockCreatePost": true,
+     "lockCreatePoll": false,
+     "lockSendMsg": true,
+     "lockViewMember": true
+    },
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/setting/update?zpw_ver=701&zpw_type=30&params=ewDVDnimRxzEd7mttOMcznLgxqSl7MfSd4jv5CfPwTS3ZH%2FU86%2BpCb67nkpP%2BZ1F6CzbdeB%2B1PM%2Bn0IRemibgFtYHEs8Rg4smT9UZOLszKYlIJ0u%2Bm7vv2vIj64RfxLYEwhLkDLg0a1t7LHBVPcCpZ7v%2B3pxH%2BbllknjbhJDydZtuUYQ3lSf1t54zx2BTRgm%2BtdsfvcmR84Z%2FlPVn33KwB8wNTe708SWiXJRIWFbZAD68TaI5XjI%2FeA6rguupBIFE5rpt9TBNkucakS5G%2Bin8EBb5YlFZkY2odGE2lc9n76f%2FTvvfQPA6m%2BlcNW0BWbIWgAwsUmzRWBuNITbKrhamI%2Br1ZuSEbX1SzWIne2Him1wdA7xEyT0g5vFrMEVyBOW%2Fm5gieNIEFYxC5s%2FMF%2FVp9cumY6VS62TPt9szxJufGst4TXEInJd4Hengc38O%2F9s",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"blockName\":1,\"signAdminMsg\":1,\"setTopicOnly\":0,\"enableMsgHistory\":1,\"joinAppr\":1,\"lockCreatePost\":1,\"lockCreatePoll\":0,\"lockSendMsg\":1,\"lockViewMember\":1,\"bannFeature\":0,\"dirtyMedia\":0,\"banDuration\":0,\"blocked_members\":[],\"grid\":\"1000000000000000019\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "ham": "joinGroupLink",
+ "tham_so": [
+  "link"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "link": "https://zalo.me/g/abcxyz"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/link/join?zpw_ver=701&zpw_type=30&params=r2%2FnyBK7FfmF0wFBqvBReHYGfNNGUl5M35Gngj7FuTa8FRq5aBs4vGBazlQKIS8yLWVUK0u3LdbVrE3LZ7mr3g%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"link\":\"https://zalo.me/g/abcxyz\",\"clientLang\":\"vi\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "link": "https://zalo.me/g/cu"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/link/join?zpw_ver=701&zpw_type=30&params=r2%2FnyBK7FfmF0wFBqvBRePXQqIyv10nTckaKrch57GJlQM4z%2F1coASdo1nhd4Fwr13Df2M0zPsoQkGKiigHWVw%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"link\":\"https://zalo.me/g/cu\",\"clientLang\":\"vi\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"MVs0xQ+797XizfGzvp7zc3BWXJ8fJ0R1Yp3L43S6MpWD6SI5R8CfY+avh83YWyFhiRs1blgWqhlUXhOs5u5dsg==\"}"
+     }
+    }
+   ],
+   "loi_mong_doi": {
+    "ma": 240,
+    "thong_bao": "Đang chờ duyệt"
+   }
+  }
+ ]
+}

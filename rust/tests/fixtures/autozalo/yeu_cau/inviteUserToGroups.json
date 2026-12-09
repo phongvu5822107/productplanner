@@ -1,0 +1,60 @@
+{
+ "ham": "inviteUserToGroups",
+ "tham_so": [
+  "userId",
+  "groupId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "userId": "100000000000000094",
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/invite/multi?zpw_ver=701&zpw_type=30&params=0tVcOwYH6QhVBPbpRE9MWfG1jZgUNPcxfN1BVN3b6hLTbgqXick88fnMkhmVf%2FhNYnUJbf%2BzLfJY%2FxZ2e4MO3Gu7t%2Fa5fpedxvPaAh0IZBSFqiBGB7J6%2B4%2BfBbNwumyQv601XiaFU%2BL1y7GwbEOY4kWzZ%2F5BNAikWzjcnbQ3688%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"grids\":[\"1000000000000000019\"],\"member\":\"100000000000000094\",\"memberType\":-1,\"srcInteraction\":2,\"clientLang\":\"vi\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd645W0YdCPCNayZrjMVdVeF0D8g94XYb3wptiLArfYipb8CJjzehqjC0ARZlZcL7z1eudMmNI4FDhG5SefCfigCQc3biSaCFJFkykp0Ldu4KZcsFBa/WGiobuoHpakIjnE3k25Trt3qK5JkkhBd5fkAx\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "grid_message_map": {
+     "1000000000000000019": {
+      "error_code": 0,
+      "error_message": "",
+      "data": null
+     }
+    }
+   }
+  },
+  {
+   "dau_vao": {
+    "userId": "100000000000000094",
+    "groupId": [
+     "1000000000000000019",
+     "1000000000000000029"
+    ]
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/invite/multi?zpw_ver=701&zpw_type=30&params=0tVcOwYH6QhVBPbpRE9MWfyjDt0kpAd7yln9jg1jWyHPv7Lgqc2KQNeRnNeNn4%2Fruxhz80X780zmqEY7z%2BZw8KIYmj9Rlc5QRTtEfDeN4FQlSYZ6SPxxHJn0lquntXPzaXNfY6DAMZ44CS5Kpbup%2BZHFHuGAjFT7DVUn3typ5oUShaBQCAYfC2Hs%2F%2BOqjWP2",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"grids\":[\"1000000000000000019\",\"1000000000000000029\"],\"member\":\"100000000000000094\",\"memberType\":-1,\"srcInteraction\":2,\"clientLang\":\"vi\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd645W0YdCPCNayZrjMVdVeF0DvpTYchrYDqjqJi+V3o6hSk8+0zHp1E67zmu3OkwySs=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "grid_message_map": {}
+   }
+  }
+ ]
+}

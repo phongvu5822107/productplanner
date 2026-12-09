@@ -1,0 +1,30 @@
+{
+ "ham": "changeGroupOwner",
+ "tham_so": [
+  "memberId",
+  "groupId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "memberId": "100000000000000094",
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/change-owner?zpw_ver=701&zpw_type=30&params=rtZoKXwyElQJeKMyDvGRmzaQ4hrCK%2FwMW9HGy9ycddTgfgkK6ldoShwDQVy2bLqD3qvpcwXxoqCHaosJa6kXzo69e4P18Cmz5TrffuQxmJubxyRQ7xV%2FcJituijCJbD3jzYn6mzWQqI8SZ5lINKchRE0nhLx3%2FWVgqaWaHOgHbGrt8A7DbHKaB6FWfoI7bwz7c7tv%2FRTGDPjzNaaYAp8fw%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"newAdminId\":\"100000000000000094\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"language\":\"vi\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64SYbYtA7xiWxQT2KBXqPdzvQ9Y9WO4xExIEH9NUZY8Y0Ox9BNRbdkY+Viq2NobMOA=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "time": 1793845800000
+   }
+  }
+ ]
+}
