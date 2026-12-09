@@ -13,8 +13,19 @@ import { createRequire } from "node:module";
 import { chuanHoa, zca, FIXTURE } from "./chung.mjs";
 import { UID, mauTho } from "./ca/du_lieu.mjs";
 
-// Đồng hồ cố định cho các hàm dùng giờ (`clientId`, `ts`): bằng `HeThongGia::moi()` bên Rust (plan P3, R7).
-Date.now = () => 1793845800000;
+// Đồng hồ cố định cho các hàm dùng giờ (`clientId`, `ts`): bằng `HeThongGia::moi()` bên Rust (plan P3, R7). Ca có `gio_ms`
+// chạy ở giờ đó (Rust: `yeu_cau::he_thong_cua_ca`). Giờ địa phương (`setMute` "until8AM") theo múi giờ Việt Nam như máy
+// người dùng: `new Date()` không tham số cũng đọc đồng hồ này (1793845800000 = 2026-11-05 09:30 giờ Việt Nam).
+const GIO_MAC_DINH = 1793845800000;
+let gioHienTai = GIO_MAC_DINH;
+process.env.TZ = "Asia/Ho_Chi_Minh";
+const DateGoc = Date;
+DateGoc.now = () => gioHienTai;
+globalThis.Date = class Date extends DateGoc {
+  constructor(...a) {
+    super(...(a.length ? a : [gioHienTai]));
+  }
+};
 
 const requireZca = createRequire(path.join(process.env.ZCA_DIST ?? ".", "..", "package.json"));
 const { CookieJar } = requireZca("tough-cookie");
@@ -111,6 +122,7 @@ for (const [ham, cacCa] of Object.entries(CA)) {
     // `nc`: ghi đè ngữ cảnh cho riêng ca (chỉ `settings`, merge sâu), ghi vào fixture thành `ngu_canh_rieng`.
     const caiDatCu = ctx.settings;
     if (ca.nc?.settings) ctx.settings = gopSau(structuredClone(caiDatCu), ca.nc.settings);
+    gioHienTai = ca.gio_ms ?? GIO_MAC_DINH;
     let kq, loi = null;
     try {
       kq = await api[ham](...ten.map((t) => ca.dau_vao[t]));
@@ -118,8 +130,10 @@ for (const [ham, cacCa] of Object.entries(CA)) {
       loi = e;
     } finally {
       ctx.settings = caiDatCu;
+      gioHienTai = GIO_MAC_DINH;
     }
     const muc = { dau_vao: ca.dau_vao };
+    if (ca.gio_ms != null) muc.gio_ms = ca.gio_ms;
     if (ca.nc) muc.ngu_canh_rieng = ca.nc;
     muc.yeu_cau = yeuCau.map(({ yc }) => yc);
     const cacLoi = yeuCau.filter(({ tl }) => tl.loi != null);

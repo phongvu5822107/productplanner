@@ -1,0 +1,127 @@
+{
+ "ham": "votePoll",
+ "tham_so": [
+  "pollId",
+  "optionId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "pollId": 4001,
+    "optionId": 11
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/poll/vote?zpw_ver=701&zpw_type=30&params=pz%2FvjtHgKK9Sy0DzhkvS9A%2BRK45j4QquSof6eiWrySaOFDEWTAf7M9ZxLE5To%2FWgxHwAkURroJlsMYMhdxGBJZEG0YRY0GZ%2FJ5Tz8mjVuJv977p2dBhZ3UxeMgyZs4HL3t0YzxMsZfBWA4y7GMuM2NKhLolUwzr0aUdpe0NsIxk%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"poll_id\":4001,\"option_ids\":[11],\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67tQaJWDJevDls0swbMYG3EaJEjpgORasS4mH8O63pvl8KIZ4LBSYjCyQZ7DWCWvqltWcDeTfbFtO3843bq0wmnC105H8Q3mB+tbM+rSYiEKsfWZlN4M+NhauVMv237xVDW5VqnfoOlsSnDq49+HvQalHDMbZw3Y+WMoVvJ7y1mCXfYvs5csJWXR6rAJvItZQCc08Z2hSKKZVHJN8S6cI6vszcyFCIgAU17aFazT+NbEqk45U+YvCkkgiNVz2DFVao=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "options": [
+     {
+      "content": "Biển",
+      "votes": 1,
+      "voted": true,
+      "voters": [
+       "8123456789012345678"
+      ],
+      "option_id": 11
+     },
+     {
+      "content": "Núi",
+      "votes": 0,
+      "voted": false,
+      "voters": [],
+      "option_id": 12
+     }
+    ]
+   }
+  },
+  {
+   "dau_vao": {
+    "pollId": 4001,
+    "optionId": [
+     11,
+     12
+    ]
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/poll/vote?zpw_ver=701&zpw_type=30&params=pz%2FvjtHgKK9Sy0DzhkvS9A%2BRK45j4QquSof6eiWrySaLgmNTZH%2BjUNozrQjxWMrkT6WcYCDegj3AOv1SAo1RqhkG8rvJmVF%2BonK36DmyxHMjaHjPTtOqamxKEIpAhzaYOSJq3EQdZnmTuppZyJyHDsDZhuAlTyCRQLsTh%2FFtX%2Fs%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"poll_id\":4001,\"option_ids\":[11,12],\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67tQaJWDJevDls0swbMYG3EaJEjpgORasS4mH8O63pvl8KIZ4LBSYjCyQZ7DWCWvqltWcDeTfbFtO3843bq0wmnC105H8Q3mB+tbM+rSYiEKsfWZlN4M+NhauVMv237xVDW5VqnfoOlsSnDq49+HvQalHDMbZw3Y+WMoVvJ7y1mCYYnP8lxil9NVVoQJZ66lZK21GYM3Glo64PQaqF3gLVCa9oOR5gGOk7EfzxSRaAXfHKnyQGorm/AwBJL/PS708nfOaCC+nPtCt1po5bC7MVo6b47XC/NGCRAd8Y4OEAUO6kHjLLCo5grzAOy1xaUaF8=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "options": [
+     {
+      "content": "Biển",
+      "votes": 1,
+      "voted": true,
+      "voters": [
+       "8123456789012345678"
+      ],
+      "option_id": 11
+     },
+     {
+      "content": "Núi",
+      "votes": 1,
+      "voted": true,
+      "voters": [
+       "8123456789012345678"
+      ],
+      "option_id": 12
+     }
+    ],
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "pollId": 4001,
+    "optionId": []
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/poll/vote?zpw_ver=701&zpw_type=30&params=pz%2FvjtHgKK9Sy0DzhkvS9JIDkdCCi0HKYiDeHWZlHcxa4UwotK5HSKihJ%2BqbySDwrVRO%2FrhIQWs88ZRbXyPvxZiZAUiJN8oqGDA4X0NY3C1DvActS%2Ff0d2xhyYqucCLLPRczQ%2FaQT6XeRv9UKzvaJw%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"poll_id\":4001,\"option_ids\":[],\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67tQaJWDJevDls0swbMYG3EaJEjpgORasS4mH8O63pvl8KIZ4LBSYjCyQZ7DWCWvqldjQLnTlEKdZyC8LuIcaDpSQKYkaG5JIJyDEXslgDR8Y/FmTepFWFqVpQ/hvGuPWC8ET2H/6zr0OpIniwiK7fPDV9Ovq5Axtw9DnYPUEDgLSn+IkHAouoUY65Iaw9Q9SvRk69G1ofJYRqI7TQwQKKtjSrwY2DJ+LB711RrS/DbUA==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "options": [
+     {
+      "content": "Biển",
+      "votes": 0,
+      "voted": false,
+      "voters": [],
+      "option_id": 11
+     },
+     {
+      "content": "Núi",
+      "votes": 0,
+      "voted": false,
+      "voters": [],
+      "option_id": 12
+     }
+    ]
+   }
+  }
+ ]
+}

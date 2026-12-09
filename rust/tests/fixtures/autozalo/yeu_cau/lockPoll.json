@@ -1,0 +1,26 @@
+{
+ "ham": "lockPoll",
+ "tham_so": [
+  "pollId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "pollId": 4001
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/poll/end?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=pz%2FvjtHgKK9Sy0DzhkvS9I8ie0T5mFv5ksVgNqI49IqBL%2FTqocVcgl8qYrNE61Fpvmh68bPpK6wht9R16caxuHxTq%2FPsBBQfDLGW2fdl7ENlgBaa0x908Hl4wjKwHIFo",
+     "tham_so_giai_ma": "{\"poll_id\":4001,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

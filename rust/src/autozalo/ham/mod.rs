@@ -18,6 +18,7 @@ use self::chung::LoiZalo;
 use super::cdp::KenhChrome;
 use super::chrome::TabZalo;
 use super::danh_muc::{loi_khong_co_ham, tim_ham};
+use super::mo_hinh::la_truthy;
 use super::phien::NguCanh;
 use crate::he_thong::HeThong;
 
@@ -159,6 +160,28 @@ const BANG: &[(&str, FnHam)] = &[
     ("leaveGroup", nhom::leave_group),
     ("removeUserFromGroup", nhom::remove_user_from_group),
     ("upgradeGroupToCommunity", nhom::upgrade_group_to_community),
+    // P3 Task 9: ghi, Bình chọn · Ghi chú · Nhắc hẹn và Hội thoại (khoá mặc định)
+    ("addPollOptions", binh_chon::add_poll_options),
+    ("createNote", binh_chon::create_note),
+    ("createPoll", binh_chon::create_poll),
+    ("createReminder", binh_chon::create_reminder),
+    ("editNote", binh_chon::edit_note),
+    ("editReminder", binh_chon::edit_reminder),
+    ("lockPoll", binh_chon::lock_poll),
+    ("sharePoll", binh_chon::share_poll),
+    ("votePoll", binh_chon::vote_poll),
+    ("removeReminder", binh_chon::remove_reminder),
+    ("updateAutoDeleteChat", hoi_thoai::update_auto_delete_chat),
+    ("deleteChat", hoi_thoai::delete_chat),
+    ("addUnreadMark", hoi_thoai::add_unread_mark),
+    ("removeUnreadMark", hoi_thoai::remove_unread_mark),
+    ("resetHiddenConversPin", hoi_thoai::reset_hidden_convers_pin),
+    ("setHiddenConversations", hoi_thoai::set_hidden_conversations),
+    ("setMute", hoi_thoai::set_mute),
+    ("setPinnedConversations", hoi_thoai::set_pinned_conversations),
+    ("updateArchivedChatList", hoi_thoai::update_archived_chat_list),
+    ("updateHiddenConversPin", hoi_thoai::update_hidden_convers_pin),
+    ("updateLabels", hoi_thoai::update_labels),
 ];
 
 /// `JSON.parse(x)` của JS trên giá trị JSON `x`: chuỗi thì parse (chính xác, số lớn không làm tròn); null / số /
@@ -244,6 +267,34 @@ pub(crate) fn doi_tuong_bat_buoc(p: &Value, ten: &str) -> Result<Value, LoiGoi> 
         Some(v @ Value::Object(_)) => Ok(v.clone()),
         None | Some(Value::Null) => Err(LoiGoi::ThamSo(format!("Thiếu {ten}"))),
         Some(_) => Err(LoiGoi::ThamSo(format!("{ten} phải là đối tượng"))),
+    }
+}
+
+/// `o[ten] ?? mac_dinh` cho trường số tuỳ chọn: thiếu hoặc `null` → `mac_dinh`; có mà không phải số → lỗi tham số.
+pub(crate) fn so_hoac(o: &Value, ten: &str, mac_dinh: Value) -> Result<Value, LoiGoi> {
+    match o.get(ten) {
+        None | Some(Value::Null) => Ok(mac_dinh),
+        Some(v @ Value::Number(_)) => Ok(v.clone()),
+        Some(_) => Err(LoiGoi::ThamSo(format!("{ten} phải là số"))),
+    }
+}
+
+/// `o[ten] ?? mac_dinh` cho trường chuỗi tuỳ chọn (được rỗng): thiếu hoặc `null` → `mac_dinh`; có mà không phải chuỗi
+/// → lỗi tham số.
+pub(crate) fn chuoi_hoac(o: &Value, ten: &str, mac_dinh: &str) -> Result<String, LoiGoi> {
+    match o.get(ten) {
+        None | Some(Value::Null) => Ok(mac_dinh.to_owned()),
+        Some(Value::String(s)) => Ok(s.clone()),
+        Some(_) => Err(LoiGoi::ThamSo(format!("{ten} phải là chuỗi"))),
+    }
+}
+
+/// Cờ bắt buộc chọn giữa hai việc ngược nhau (ẩn/hiện, ghim/bỏ ghim, lưu trữ/bỏ lưu trữ): thiếu hoặc `null` → lỗi
+/// tham số (zca-js coi như `false`); có thì theo truthy của JS.
+pub(crate) fn co_bat_buoc(p: &Value, ten: &str) -> Result<bool, LoiGoi> {
+    match p.get(ten) {
+        None | Some(Value::Null) => Err(LoiGoi::ThamSo(format!("Thiếu {ten}"))),
+        Some(v) => Ok(la_truthy(v)),
     }
 }
 

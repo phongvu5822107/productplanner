@@ -1,0 +1,105 @@
+{
+ "ham": "updateLabels",
+ "tham_so": [
+  "payload"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "payload": {
+     "labelData": [
+      {
+       "id": 1,
+       "text": "Khách mới",
+       "textKey": "khach_moi",
+       "conversations": [
+        "u100000000000000094",
+        "g1000000000000000019"
+       ],
+       "color": "#FF6905",
+       "offset": 0,
+       "emoji": "",
+       "createTime": 1793845800000
+      },
+      {
+       "id": 2,
+       "text": "Đã chốt",
+       "textKey": "da_chot",
+       "conversations": [],
+       "color": "#4BC377",
+       "offset": 1,
+       "emoji": "✅",
+       "createTime": 1793845800000
+      }
+     ],
+     "version": 5
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://label.zalo.test/api/convlabel/update?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=taNNOyL1S%2Bu1HShPa4K2H4nsPl%2FWcpFrzENDn0PazyuXBxCCmVZs1X0iYXjcFcHzyyshicWXnBp6mpWCNdeSTefK3w18PV%2BVT7Mln4T7xH3EtjOL%2Fl1BkoTdv1vQdnXE0Vb7hZ2pkve%2B7kdU2wKAXakjjpfLxW8aJW3CYVscugoXQK88MPjOgI2UPoOZXpCqzenZIQlJRH7j5j6KNDfj5q%2FB%2FzaXFJrBE1%2BcpmGtkC7NlMAa0Jj6l%2FrQor7c9JvmcsDcTi5rDpXgNzXj7haF%2Fz6P2Zq48yFKxqSCTt5yU0rCYC6AF%2F8MZWydWRVcyUCTXZtj1kqwF3YobOpLnqSokJdqCPs7g%2Fdjz5%2BPB5EhVjqVyzhf3SFiM04TdhY84YrhlznDB732OcXmxulrQvarjPA%2FuVn4FvHH%2BCCS6F5%2BPUZTljbhrNkKX%2BdudX1nRtxxHqmuyp1JMcHOiPx66kw%2B6c69%2FBXzfTz%2FbF8guIg16qy%2FedbWY74SmnArwkPz5LLOFes%2BcLJwstRM4YQIU1yXNNfqslsOtJ%2FkqU1MRtwdup4QthawpVXo07%2BMGGpWs1ogPwMXJNdNmltYYyIsXSzWDvAcVsQg7nKMTx7PcJk0y7fhmHDg3G9U8IWdpTNuiWBQLQOZjPPx1vQ6Jahlmc%2Fd%2BQ%3D%3D",
+     "tham_so_giai_ma": "{\"labelData\":\"[{\\\"id\\\":1,\\\"text\\\":\\\"Khách mới\\\",\\\"textKey\\\":\\\"khach_moi\\\",\\\"conversations\\\":[\\\"u100000000000000094\\\",\\\"g1000000000000000019\\\"],\\\"color\\\":\\\"#FF6905\\\",\\\"offset\\\":0,\\\"emoji\\\":\\\"\\\",\\\"createTime\\\":1793845800000},{\\\"id\\\":2,\\\"text\\\":\\\"Đã chốt\\\",\\\"textKey\\\":\\\"da_chot\\\",\\\"conversations\\\":[],\\\"color\\\":\\\"#4BC377\\\",\\\"offset\\\":1,\\\"emoji\\\":\\\"✅\\\",\\\"createTime\\\":1793845800000}]\",\"version\":5,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65AnFq8d1T04pLLJrZ+gV7eT9lre+at6Pc8scEGtteAaUJAs0F3r4JVWk66QG7jTyHdTNRugJ2gUBwqgHnDiwuddKHIUJklYIrkxMeI1VjPk+9yYL7R6OhsRBMlwjqUrkVFtilgQVJdlI3+RmAzYA2ZjURDjnXappxu0d/X6AwUpuIZP7IFHAJ3CznFdGT71V2FGSgytAIv3YUcJ+uDOn5aBfTMerhPrEwSFLy/mIApJMJD84Wj6i5TGpfUeW6onMDi1XB42/VQqfuGmaKyOV5K2Zzp7+qwpH4hz3H00YjAtpkjT+YIgTtd6lY0m5LgA5nZtOInXXgDzfAjP2fXPI/QrenPkm9gVIWy5/yOWwOyrS1PK62PkohTIcIUEPn0X8hplaNP4z0PvrJcy6zS/xNHn7vxFbV5YmY28CIeT1iIUH1+keUIRwxPTy/6uiVuWMe6FrTJijnW+GrSPhZtTjgZ14wG6m3S4KGm0aMioHH5xUfeaVt4tgTmElSnSjOR7IYj+FUr44hmyeN3k5Glr3JD0D7PViUmcewxCR0HyRkbusIBxjzzrDBSHQLyHpBnj69pmpJuwWROG3JyIBk5OhGtYEbLcFBUFBdh59SN+6R/ZvvRjW3SdYYjXjtbdJ4Qt8Q=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "labelData": [
+     {
+      "id": 1,
+      "text": "Khách mới",
+      "textKey": "khach_moi",
+      "conversations": [
+       "u100000000000000094",
+       "g1000000000000000019"
+      ],
+      "color": "#FF6905",
+      "offset": 0,
+      "emoji": "",
+      "createTime": 1793845800000
+     },
+     {
+      "id": 2,
+      "text": "Đã chốt",
+      "textKey": "da_chot",
+      "conversations": [],
+      "color": "#4BC377",
+      "offset": 1,
+      "emoji": "✅",
+      "createTime": 1793845800000
+     }
+    ],
+    "version": 6,
+    "lastUpdateTime": 1793845800000
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "labelData": [],
+     "version": 4
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://label.zalo.test/api/convlabel/update?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=Y6U2xX%2FmoEX5l2guuQGqoUKp8jK9KA%2Bm4VTqh1gf%2BpwwkzRewFOXAdgVxvLSPLfiKazsYsO7Y8eu1lgNOc8klghB6QwToPrcLPLIj2N1xS9U%2BlO3zB8E8VnQlId6L1GmHI8byPeQfKuXJlzQ15ZD6A%3D%3D",
+     "tham_so_giai_ma": "{\"labelData\":\"[]\",\"version\":4,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"0LRgpsHxqYxz5W8+mP6nB4om0tDbVo87RS8OI7XwfQ6KMnScNzbEuaJP5TKhNw7PcKYVfnTVGvtgeutpxzd7Uw==\"}"
+     }
+    }
+   ],
+   "loi_mong_doi": {
+    "ma": 1501,
+    "thong_bao": "Phiên bản nhãn cũ"
+   }
+  }
+ ]
+}

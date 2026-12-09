@@ -1,0 +1,85 @@
+{
+ "ham": "createNote",
+ "tham_so": [
+  "options",
+  "groupId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "options": {
+     "title": "Họp lúc 9h"
+    },
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group-board.zalo.test/api/board/topic/createv2?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=rtZoKXwyElQJeKMyDvGRm8pS%2Fn3yYCgvO5dZHbmsyDHR%2BySyy36pQuhdWLUIvTdb04DN9BcNOrSbjr0KxnV2tKBFnGEwVRcImy%2F3zZWJ%2FfJOPSEeWjoYNEeeqFoDE4TvIO44lhrOPbBuCNLIXi0ytwOosX4xSd8JjCsT2qm6k59hdLJzDQ4z28sgEKUcrgLXCUq4MX5vnA%2Fw0KEp6Bgb8%2FpPzdFik8DAF%2FITfxFnRZLsSQNpGEOcqnxz59655BZvBaQqqeoT%2BJPXweNUjpnPSm6GuKgcZSPRqbJlN6qCzWmujZRTmtxWMSzHnkzFE9JQccKk07Nlun5QUGj%2F%2FAi5sA%3D%3D",
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"type\":0,\"color\":-16777216,\"emoji\":\"\",\"startTime\":-1,\"duration\":-1,\"params\":\"{\\\"title\\\":\\\"Họp lúc 9h\\\"}\",\"repeat\":0,\"src\":1,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"pinAct\":0}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66a3MoEx4wcTWPeQVOvT2shaPUb9lXZogApPrrIJMsvbbkLvwgFbMDj0+5ywXo6A/zmE/EQYQ70X28RyLr8bBryy8SpDb6/RdQm9MyxE29nIgyIQi6FkBOZ/EoLLxqWjABXUYJvzQ0Jqbk6Vb75bVe8cfQxV51uVO49eyGIEOBdDKJfeX4bFHtCNr3p5PpBG+aanpzOuNCfZQrXKq7Ra0cGGLYPvD8zDJx5ArLoCRwhRdqLzA09XtVdBIfGSFbDFbvM+GNTr0zOgAyBn4o6Ft6Lz76C1ZpiwyfoeE7zQeZmVAzxCcUUyx+RLQMHNt7SFzGQZ3SQoTQD9h0seuIM4Q6HA+xQPhC0u0S+8HGCqj/TaNwzWrl81BjIU+Z1haD9HBbc1vW7OH4k4DDa+DYo8Q3RAsIXHgNVDXjkjnw+UuzxuQ==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "id": "8000000000000000011",
+    "type": 0,
+    "color": -16777216,
+    "emoji": "",
+    "startTime": -1,
+    "duration": -1,
+    "params": {
+     "title": "Họp lúc 9h"
+    },
+    "creatorId": "8123456789012345678",
+    "editorId": "8123456789012345678",
+    "createTime": 1793845800000,
+    "editTime": 1793845800000,
+    "repeat": 0,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "title": "Nộp báo cáo",
+     "pinAct": true
+    },
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group-board.zalo.test/api/board/topic/createv2?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=rtZoKXwyElQJeKMyDvGRm8pS%2Fn3yYCgvO5dZHbmsyDHR%2BySyy36pQuhdWLUIvTdb04DN9BcNOrSbjr0KxnV2tKBFnGEwVRcImy%2F3zZWJ%2FfJOPSEeWjoYNEeeqFoDE4TvIO44lhrOPbBuCNLIXi0ytzxhoMw37NMIm4IQVJ7JC%2FMEye2bLa1xf1ViqOX1Y94%2FXkgR0s09s8P6CEEtZ%2Fyq8WM%2FZ8q2iel2Cu2y8zVuO7I1PAIp9H5R2PWfhi6VVAgBW7%2Fs8RPGy7ri1yXvRfYgAHyIvOKLpC07z7cH5SAAUzh4bn9IY7mI5VRKKct3Z8ed3nCmluaEws0%2Fdddxok4XbA%3D%3D",
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"type\":0,\"color\":-16777216,\"emoji\":\"\",\"startTime\":-1,\"duration\":-1,\"params\":\"{\\\"title\\\":\\\"Nộp báo cáo\\\"}\",\"repeat\":0,\"src\":1,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"pinAct\":1}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66a3MoEx4wcTWPeQVOvT2shaPUb9lXZogApPrrIJMsvbbkLvwgFbMDj0+5ywXo6A/zmE/EQYQ70X28RyLr8bBryy8SpDb6/RdQm9MyxE29nIgyIQi6FkBOZ/EoLLxqWjABXUYJvzQ0Jqbk6Vb75bVe8u6+1Z1kjwe5Lj/XEsG6lThONA9ksIbwmCNIuyW662xE6Fh3fozVENhak/j9W7FvN4fn0rUfHcrhKCl5BXB7nntAQlhjl9dD98MqxbErkPH3otcR1GoyrNEo79RVtzBUzxECVdfXdxnLGdG7KzZ53RORuAo2J4TuVxKG7C+tX1P5ZmbaL4l+y5WHPs/ixi3FCwfjijERrfWTbsGiI3utduWxBv8lQftF6DGlWht1Xl95sgLwU9qCa7cO840N+m4UWuqKrPWNU7NoaWe08WJgBtQ==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "id": "8000000000000000011",
+    "type": 0,
+    "color": -16777216,
+    "emoji": "",
+    "startTime": -1,
+    "duration": -1,
+    "params": {
+     "title": "Nộp báo cáo",
+     "extra": ""
+    },
+    "creatorId": "8123456789012345678",
+    "editorId": "8123456789012345678",
+    "createTime": 1793845800000,
+    "editTime": 1793845800000,
+    "repeat": 0,
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "ham": "updateArchivedChatList",
+ "tham_so": [
+  "isArchived",
+  "conversations"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "isArchived": true,
+    "conversations": {
+     "id": "100000000000000094",
+     "type": 0
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://label.zalo.test/api/archivedchat/update?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=yYGIW12wdNxZFEZsam4kDGN%2BFDPh6fyGhQx4VTC%2BGbLG7o0pkt6PrjBZOqS41bDpIL3%2Bx34PT1rO2eyMCRnt%2FkNNh%2B5cn5uye5Hfh95d5eMK%2BNMcHeCL3KGo2l1k5ZPqhDw57%2B0JVOr0SxGfN4a%2F7qyeK%2BNbk46tWZ8hztlkUtFKwgQ6wkPFsZFQCPJ5p8KZnxLD0JvRrQF824ztwYmwKZ5JTb5afG7Hj2HOwPuNq7g%3D",
+     "tham_so_giai_ma": "{\"actionType\":0,\"ids\":[{\"id\":\"100000000000000094\",\"type\":0}],\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"version\":1793845800000}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67vXc2Wtkqi7kPig3QOVu5Bmaxb9gJQnEaletiDYGrvaXsnQ+pqk2MLTrBsQFWAb0dhf1g2lzbKgg+68Gu+Jen2\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "needResync": false,
+    "version": 1793845800000
+   }
+  },
+  {
+   "dau_vao": {
+    "isArchived": false,
+    "conversations": [
+     {
+      "id": "100000000000000094",
+      "type": 0
+     },
+     {
+      "id": "1000000000000000019",
+      "type": 1
+     }
+    ]
+   },
+   "yeu_cau": [
+    {
+     "url": "https://label.zalo.test/api/archivedchat/update?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=5Yaw%2FKahAOM0xCe%2FhM6XIVwvsfZBh51tNoi0AsDrs%2Fnqaz%2BwzUVgFNugJnOlnvgW4F%2FO2DB%2BtewXI96pKoDBco92vOiomZzYgjsjIFpPazcMAMxNuwLv5%2Blq4LrZKgzc7s5z%2FnKECWoevaF221Mpo9NeXmghb%2BqJrN%2B8Hl7eSqYrtfMNDSedKNIAHsdOoAQCThZNh9b5Bq4NqoCF%2FDFK38UqUIkOl%2FRWynfEyYIrEfz7uXwkVD5c68RFmIK6PZWST17M9U1P7TbJZQBgWImnjg%3D%3D",
+     "tham_so_giai_ma": "{\"actionType\":1,\"ids\":[{\"id\":\"100000000000000094\",\"type\":0},{\"id\":\"1000000000000000019\",\"type\":1}],\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"version\":1793845800000}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67vXc2Wtkqi7kPig3QOVu5BlGbMnsrmxoFzFFjAcMpD7Z3t35z0x0KHyWRlFLvCGgR+LzAr5Jbe7iEFESc/hcjnspgj8Vmz+pQR4YQM2z6qk20AJkgUGqFgPiHG+qVv27U=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "needResync": true,
+    "version": 1793845800001,
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

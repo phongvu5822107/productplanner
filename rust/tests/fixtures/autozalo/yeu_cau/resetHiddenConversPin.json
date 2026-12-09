@@ -1,0 +1,22 @@
+{
+ "ham": "resetHiddenConversPin",
+ "tham_so": [],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://conversation.zalo.test/api/hiddenconvers/reset?zpw_ver=701&zpw_type=30&params=SqrbrfyeIowQ%2FAf6fWLUZg%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

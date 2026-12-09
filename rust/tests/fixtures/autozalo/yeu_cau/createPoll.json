@@ -1,0 +1,135 @@
+{
+ "ham": "createPoll",
+ "tham_so": [
+  "options",
+  "groupId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "options": {
+     "question": "Đi đâu cuối tuần?",
+     "options": [
+      "Biển",
+      "Núi"
+     ]
+    },
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/poll/create?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=fGcM4yHXXQfiecvpnYlZM88o6SgHm7cIiRLItUqJM4sWHgyxSOFG1PyEt5i5aIBzWvJh%2FQ3jR7eqkwnHuoR43kHqLxSBcnJs%2FJFXfE1fQN4gdZYFG%2FZzCeRDFSmEYXgGEJzR9SGIpRHayVNaU64u3wEEn8oYMTWS2ZFHlY7oD8Xl%2B22%2BCkPfyp4ETuByEg%2FevJKas7DTM6XiUt4FPHHlkCvQpg4NP1ESGy7OraH4Mqagzg%2FjEimtjFQZmCyni7pdbu3keNAGvuuy1QciRQcENmCHHxke5Nna7Sysl44GM4cg74BoMgc8i2ImNi9KtI4cP5bp1vYdQCm15JlX5h%2BU%2BCMZVXuLc6UtcihcxUBZB3N9nON0FDa5aV3vQYZBOiL23CIl3OxzOIdDFAF4b%2B3O3foiog8rGiClclVFMCWHVg0MmUXxI0xRIGW%2FfoDIUio1gCo685a7HlcR2zt0dmsF4Q%3D%3D",
+     "tham_so_giai_ma": "{\"group_id\":\"1000000000000000019\",\"question\":\"Đi đâu cuối tuần?\",\"options\":[\"Biển\",\"Núi\"],\"expired_time\":0,\"pinAct\":false,\"allow_multi_choices\":false,\"allow_add_new_option\":false,\"is_hide_vote_preview\":false,\"is_anonymous\":false,\"poll_type\":0,\"src\":1,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67xuJHsxUQi/k4aILLCCUKxiRjQihzEUISQCt0UIT+a0/qFyLyeZbdkPzZAebrlmJclg5rStzdDDQ2RYsgyLTs/bXdXbZ5lgk496ch5ce/1c9583xR7/mhiscOAv21ddNqxeCF8U3BdT1dda2q16ViRvawT6t45VsxuaQ7KOMBDFYieFEw9+c6qlhn/xPkpaDmBy8rEj6E3TdizQCGJ4RMRJRcfCGIV7VdiVWD/SQUGCu7hsTGTAQlK/pL3YBBdCOsvIpcxoDPx8J5UTzmae2Ag6dQdXa5FlDbyepmzehQ2lejbhFc99iAu5SM8rpJt2PS/M/K+PeAyoPCKfPaSx4TRb4mjgRPiERKXVO2ArVEY2ySF5VVMUwnUJRbvKdfI8XhRCLoYHbSRVonX1tiBqKH9hRcMu20/xSXmrLdXMxss7yUQFXFxTm0r8I90jycGBtVTyCxMKYbhv2iBgAEVmcgSlpZXPnthtjY0j850kYQFV3mtKE5/SQ6hQWxV57LoCyCHEEUobZ0d1H4F4JBs2suhqaIx73fMKQirgB8g2aLWnndlS3AL9aqwTbC6EV961BFBwP/g3gUsWIDMmjxXqBPmpz74eGRZAQ/9u8dg6AFaPlyk+Pyz2qJ32sykiBeTmHy5PHG2KpOw9amLsfwil/8n+NBYazK3X3Tm3VAgUeeH5iRXRskR3OmxA+xqBQzKLkw=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "creator": "8123456789012345678",
+    "question": "Đi đâu cuối tuần?",
+    "options": [
+     {
+      "content": "Biển",
+      "votes": 0,
+      "voted": false,
+      "voters": [],
+      "option_id": 11
+     },
+     {
+      "content": "Núi",
+      "votes": 0,
+      "voted": false,
+      "voters": [],
+      "option_id": 12
+     }
+    ],
+    "joined": false,
+    "closed": false,
+    "poll_id": 4001,
+    "allow_multi_choices": false,
+    "allow_add_new_option": false,
+    "is_anonymous": false,
+    "poll_type": 0,
+    "created_time": 1793845800000,
+    "updated_time": 1793845800000,
+    "expired_time": 0,
+    "is_hide_vote_preview": false,
+    "num_vote": 0,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "question": "Trưa ăn gì?",
+     "options": [
+      "Phở",
+      "Bún",
+      "Cơm"
+     ],
+     "expiredTime": 1793932200000,
+     "allowMultiChoices": true,
+     "allowAddNewOption": true,
+     "hideVotePreview": true,
+     "isAnonymous": true
+    },
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/poll/create?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=fGcM4yHXXQfiecvpnYlZM88o6SgHm7cIiRLItUqJM4s3ZMQ2o6UgivJqqBEx9vlMehEzh8JSrY3xCvZEFAbXN6S368svMQT1PtIRGqUn0X6qoDUYY8IoN%2BR35lAbB5O301slXwX8ngkn%2BEhL%2B%2BiaLELwJiOxNIBhprzkDkvOX6xiwmvTRUdKMB1NEnYPrIVfusw5QaJO2t46jKpDfgsdbrmTUInbhLbhbpCFBV0luxfEWyhhaOxWGsARLVcXRkmcs9JWrlCXkE20nzc7IyJcT1mWdaHjkEBYHl87NFxGj0FdNvwVq3vDOExlEMMzVM0r6GQsFvAR%2BPr2pbY6qbcqgbogCHfKZACaBF1hisx%2FBi2CxcCegnpyF3rquhEXngHYiYGGZRfWjQur%2Fuduq0Caz9PhWtmXr3zss12Udl%2BgWU%2F7hJt442%2BkagoixSZhxQ7VWoVwhOCzuCGKk8FQOzWZmg%3D%3D",
+     "tham_so_giai_ma": "{\"group_id\":\"1000000000000000019\",\"question\":\"Trưa ăn gì?\",\"options\":[\"Phở\",\"Bún\",\"Cơm\"],\"expired_time\":1793932200000,\"pinAct\":false,\"allow_multi_choices\":true,\"allow_add_new_option\":true,\"is_hide_vote_preview\":true,\"is_anonymous\":true,\"poll_type\":0,\"src\":1,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67xuJHsxUQi/k4aILLCCUKxiRjQihzEUISQCt0UIT+a0/qFyLyeZbdkPzZAebrlmJcgpRcVGEQ+X5U+4XcHodWN2GWsdBFcaL/AlnmGaQF+O6WhV/lNs0MrGEC5zZ9dYaWH9K1unQWbtnAxYI1qiv+P2ToN+yoPsLW7H0/609dxSjJDGR2IgSgMlz3X7HRdY4qVtOH6hpTSktthV/2YCOrz/Xc1ZZsxAi2wgRlfdBKMk90Tn5VgNFP2pTQW6l2YyOBL2KLSZQ124H5D8areUEtMdKW/Ah5XYHdd8vblQlEEc4EWtanmcQzlGFVSclt82hWKQlVGvQtCd1bkVan1yMrPngbT2iF1dq1KTuPFulRGBMb33Xvh08cj6PtZlZ7U5iyWkof4teEfYu4JabJm5syDhZwqA4rz1JMylD+xG/KSHN8Zu2/MFWb/EddCe/hex6v2ehFdvUsFWDnXQjuk4bELFvDYU9YyqXt7eEPeg0+2FM+bdg6UmObLjy8Y3u3she+0Lf7rqF+O8OUpsamgG6UAjI5RmAwjCE0b+MhTiz9wqvbs1WFLdHR44nP9PEUfqA15NqiuCtR1ZOq3s0kGZO15KX/yfLMsgp/A2NYScyzfYCXQLFZ//g5W8vn5G3cju6X7IS5v6pDef5tTUvPZWmgmI4SZC2LRcAW4HE6h/gyYAqVbrz6L/3t7Z5jO24FxehwhDbZ5c6DXc/m/oqBnaw9bLa7qJewG5uzNHYpPeAp4sA==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "creator": "8123456789012345678",
+    "question": "Trưa ăn gì?",
+    "options": [
+     {
+      "content": "Phở",
+      "votes": 0,
+      "voted": false,
+      "voters": [],
+      "option_id": 11
+     },
+     {
+      "content": "Bún",
+      "votes": 0,
+      "voted": false,
+      "voters": [],
+      "option_id": 12
+     },
+     {
+      "content": "Cơm",
+      "votes": 0,
+      "voted": false,
+      "voters": [],
+      "option_id": 13
+     }
+    ],
+    "joined": false,
+    "closed": false,
+    "poll_id": 4001,
+    "allow_multi_choices": false,
+    "allow_add_new_option": false,
+    "is_anonymous": false,
+    "poll_type": 0,
+    "created_time": 1793845800000,
+    "updated_time": 1793845800000,
+    "expired_time": 0,
+    "is_hide_vote_preview": false,
+    "num_vote": 0
+   }
+  }
+ ]
+}

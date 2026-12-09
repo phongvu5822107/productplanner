@@ -1,0 +1,138 @@
+{
+ "ham": "setMute",
+ "tham_so": [
+  "params",
+  "threadID",
+  "type"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "threadID": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/profile/setmute?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=5OLc%2FOjwZOWHXjegp%2BgfJk7sKp4GWSFTMFY2kWmuSKBRPZMb4Ny5DtpmH2xnD%2BXmHwr0CRfL6Z94AlAjvADsD8huVBsGVwHUCSGAuAt1uQh%2BT6hFGjXMbSPBLCsKztZpKVccQyQ1S%2Bd0vWLC%2FKKkfhEtOB7tWhUJ26s0f60P%2F5DwFH4uaiXwIOkZiNhQS9hzk1%2BgQXJEDXa0brBaqtFib%2Fxvdpfzk4yQ6uZIWO4R2CE%3D",
+     "tham_so_giai_ma": "{\"toid\":\"100000000000000094\",\"duration\":-1,\"action\":1,\"startTime\":1793845800,\"muteType\":1,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "params": {
+     "duration": 3600
+    },
+    "threadID": "1000000000000000019",
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/profile/setmute?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=5OLc%2FOjwZOWHXjegp%2BgfJt0U%2FfPyD1C9MHayXEfdhlxtWhg9xwguc3auwrXqmaY94h1Uluym%2BCW9YL3zkjq3MHWBh5jGnlnrq6BT1VjJ7NvlY9VXCaALwNv1ZTzRjg5cxB1cwpZV3KnNXnL7bVHeSem6XCtKFD6fYbLFvou2nwxNUjHAm4BJL%2BEaIq0nQYzGzCRSSCaj5iOd9EaIJGkjR9sPN37Bpbx8BzxGIYyFwhk%3D",
+     "tham_so_giai_ma": "{\"toid\":\"1000000000000000019\",\"duration\":3600,\"action\":1,\"startTime\":1793845800,\"muteType\":2,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "params": {
+     "duration": "until8AM"
+    },
+    "threadID": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/profile/setmute?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=5OLc%2FOjwZOWHXjegp%2BgfJk7sKp4GWSFTMFY2kWmuSKCRkhtdrGzammeDycyWBCcHe8Hti7e20s8qSxhJeTxtChfS%2FHraco%2BEbFLOkcA%2BOpHth7pmPTaLS9cGs59hzBP%2FHqW5%2BjePYEt%2BNP9iGhyqOnHUBs5pT5rWO%2F32YFe9svIdPxC4sy7J%2FUkauk8hWi%2FdNpjkbFOXRtNu1DK6bgeREWxA4gyhaeeK7OaKOHjpQEo%3D",
+     "tham_so_giai_ma": "{\"toid\":\"100000000000000094\",\"duration\":81000,\"action\":1,\"startTime\":1793845800,\"muteType\":1,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "params": {
+     "duration": "until8AM"
+    },
+    "threadID": "1000000000000000019",
+    "type": 1
+   },
+   "gio_ms": 1793836800000,
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/profile/setmute?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=5OLc%2FOjwZOWHXjegp%2BgfJt0U%2FfPyD1C9MHayXEfdhlxtWhg9xwguc3auwrXqmaY94h1Uluym%2BCW9YL3zkjq3MLh7zCTd3y0IpQQMu9k5XXcJN%2B7mK%2BEnk1KTNo%2FYI1Aw65s1ACJLdfX%2FzQXspf75rOBIJUWlbSKwQq0ibA2eSFakkH3Rq7m792c2L2NEnzwBCI%2BGPzeiu3HJVwP2CR6WYfpYe%2BzCH2YnF4Wem2wt68U%3D",
+     "tham_so_giai_ma": "{\"toid\":\"1000000000000000019\",\"duration\":3600,\"action\":1,\"startTime\":1793836800,\"muteType\":2,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "params": {
+     "duration": "until8AM"
+    },
+    "threadID": "100000000000000094"
+   },
+   "gio_ms": 1793840400000,
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/profile/setmute?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=5OLc%2FOjwZOWHXjegp%2BgfJk7sKp4GWSFTMFY2kWmuSKAYqdjkkYvkx2STFkg3VCS0TX%2BkO4m8JdNQ1o%2BeL%2B7URfzfZdoraihwdz6GY0Tsx4b0w82QuLzDR9Q%2BS8DwjMdW87dpRKaBvivdiPkL3URaI3qH94rQZXAgzAfFivJTj3qyjTHVAsymM1daldkFHLn9bHC6IH1B%2FTAWc5hhsWSoYBBHeiu9EBDC2E4yrFZMRy8%3D",
+     "tham_so_giai_ma": "{\"toid\":\"100000000000000094\",\"duration\":86400,\"action\":1,\"startTime\":1793840400,\"muteType\":1,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "params": {
+     "duration": 14400,
+     "action": 3
+    },
+    "threadID": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/profile/setmute?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=5OLc%2FOjwZOWHXjegp%2BgfJk7sKp4GWSFTMFY2kWmuSKBRPZMb4Ny5DtpmH2xnD%2BXmVfqDt7AVpUH31HSfauF%2Fygq7ysJvoBhwON2yNgT0yr3KSjL6p2N%2B7TpOEwUSb82NBaELxqXfZmgLexyBRAUGe8kn3sTqRVC0WqBn0VIN3B27WZzjWjC1kdqgQ9hTfAP0HRqSNFanSQApwYlrdE7RfyLSaEnQIQ7T4j%2BIfNuLDWk%3D",
+     "tham_so_giai_ma": "{\"toid\":\"100000000000000094\",\"duration\":-1,\"action\":3,\"startTime\":1793845800,\"muteType\":1,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

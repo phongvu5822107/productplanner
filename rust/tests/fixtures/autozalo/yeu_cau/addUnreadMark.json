@@ -1,0 +1,56 @@
+{
+ "ham": "addUnreadMark",
+ "tham_so": [
+  "threadId",
+  "type"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://conversation.zalo.test/api/conv/addUnreadMark?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=PbRIxVoSpC18Cvt9X9t%2BCzwtj073JcmIT7EulvDROBJLxSEPrVOsYRO4jqaJEn%2FXbrZJBLBBZoCHb%2BATZ%2BDjRzRMbOCGSC%2Bs3p2oWHQbLNBYAynSfPR7jbRRM%2Fpz3aE%2B8aKNzSev0VOBFvPIJ6cbRKedVfgIWoK82hCgs0K8ZBW7T8ofoIkIoXG78pmt5OU8Nl7AVy%2FmV4Q8N1Dz8I5%2Bc7HeHD9fVu2xIlgyVa2pdxdbJaWgFAVCPxl7iSQ0SrTKSHIf9GB29nVBuq3qJkCShuP6PIPjASoIvaVzfB8yxKuyd5r3QkbBCOQ8Ss2LBcgK",
+     "tham_so_giai_ma": "{\"param\":\"{\\\"convsUser\\\":[{\\\"id\\\":\\\"100000000000000094\\\",\\\"cliMsgId\\\":\\\"1793845800000\\\",\\\"fromUid\\\":\\\"0\\\",\\\"ts\\\":1793845800000}],\\\"convsGroup\\\":[],\\\"imei\\\":\\\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\\\"}\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64VYA4+bv69n1Ryhxwyi1gKYPNDwM9+2aDJl7ABu1421CzWSID8SkEPl7GavXLDQ9sR8L2kRua61iKHBKFLa5M70aJVuwIJMDX585kISvF5yQ==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "data": {
+     "updateId": "7161991069879535952"
+    },
+    "status": 0
+   }
+  },
+  {
+   "dau_vao": {
+    "threadId": "1000000000000000019",
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://conversation.zalo.test/api/conv/addUnreadMark?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=PbRIxVoSpC18Cvt9X9t%2BC5oc3gha%2FAKpuSwkAbcoxtnwtcHB6IhuTg50MOaLZFsooHUjyxlFdFG5DRGfZlfgW5Pz7NqSaxu6j6ixYQpZv8fIvRbYRU%2FFCf4b1AMBiZNZc3TQJLwXR3llHWsLUSGpms2gLiIamlU5ZaYYqaIYVx1rIpd3Idy017gTPTmm1V63H6lfbLBORrl8WFomgp2WwVjPm9%2F0qpsM%2B9Evi4m6ymp4sJZ4sK8cUS8OKOR7s9a6Kh3JjyyLh9P3lgQ0hgrG4OngTvMKWS2fX0%2FLkl3sN7N2MTDu0zrg%2Bd%2FWJJJvdg1M",
+     "tham_so_giai_ma": "{\"param\":\"{\\\"convsGroup\\\":[{\\\"id\\\":\\\"1000000000000000019\\\",\\\"cliMsgId\\\":\\\"1793845800000\\\",\\\"fromUid\\\":\\\"0\\\",\\\"ts\\\":1793845800000}],\\\"convsUser\\\":[],\\\"imei\\\":\\\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\\\"}\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64VYA4+bv69n1Ryhxwyi1gK5pZPCGip0rLMejRqsksDO5S52NB/r2GPgcPGQduGvoo=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "data": {
+     "updateId": 5
+    },
+    "status": 0
+   }
+  }
+ ]
+}

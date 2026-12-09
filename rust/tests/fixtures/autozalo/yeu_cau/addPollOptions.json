@@ -1,0 +1,93 @@
+{
+ "ham": "addPollOptions",
+ "tham_so": [
+  "payload"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "payload": {
+     "pollId": 4001,
+     "options": [
+      {
+       "voted": true,
+       "content": "Thứ bảy"
+      }
+     ],
+     "votedOptionIds": [
+      11
+     ]
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/poll/option/add?zpw_ver=701&zpw_type=30&params=pz%2FvjtHgKK9Sy0DzhkvS9DDEb2K8RPPWqPK5hRbFNZ%2FmSBmZGYZJMvWLjRJBatbcYwcAGXkTdo5e73g%2BUOQTvemhLI9LTqJDKK9%2F92dkWchXQtv0ICMI0zbQBBEwH%2FARjU2LodGOPKRzHGa%2FN03zew%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"poll_id\":4001,\"new_options\":\"[{\\\"voted\\\":true,\\\"content\\\":\\\"Thứ bảy\\\"}]\",\"voted_option_ids\":[11]}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67tQaJWDJevDls0swbMYG3EaJEjpgORasS4mH8O63pvl0i0//WAkOyu3mkrQw3k2E8UXWGuR7JuarwljKVATYjoKOAZHpCaXOMDxhLGodDAPl5QVsGd2ZonJVmDjmr+pNDpqUNlIiS7+u7AJyNP6+lhFdu9qDLHhM8N/9gSg4ID+7ZFk8UhQmnR11AI6l8NB7w21j/LU1/+nBLI+uB0kUscLdlg3lbngvzsyf5Ft5fitxz1SEMAD7OweacPhyzaUa3cmC108hfSCS9fdEvGUYreBqGMvWEoFWqWmUUHqsj3n2B1EJaeAQeVz40wBZmVKXizbxtjlLn69+qPLFGD+/wS\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "options": [
+     {
+      "content": "Thứ sáu",
+      "votes": 1,
+      "voted": true,
+      "voters": [
+       "8123456789012345678"
+      ],
+      "option_id": 11
+     },
+     {
+      "content": "Thứ bảy",
+      "votes": 1,
+      "voted": true,
+      "voters": [
+       "8123456789012345678"
+      ],
+      "option_id": 12
+     }
+    ],
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "pollId": 4001,
+     "options": [
+      {
+       "voted": false,
+       "content": "Chủ nhật"
+      },
+      {
+       "voted": false,
+       "content": "Thứ hai"
+      }
+     ],
+     "votedOptionIds": []
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/poll/option/add?zpw_ver=701&zpw_type=30&params=pz%2FvjtHgKK9Sy0DzhkvS9DDEb2K8RPPWqPK5hRbFNZ8wwbFbP%2BKicVOd7TJfmGBbKLsaxKPZ4PsubEC6fqAQlU%2Fox4%2Bmk21%2BtYyPzCXd4no9yWA1yozy2jFpJh8bs8zW8jgRRof3yMmanNSEzUosQ%2BPuESA0DnxZhP7zmMoZRCshlPqjEAt87KxjbUCHsogtNI2fSQC8g69zNPVEUtp3iA%3D%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"poll_id\":4001,\"new_options\":\"[{\\\"voted\\\":false,\\\"content\\\":\\\"Chủ nhật\\\"},{\\\"voted\\\":false,\\\"content\\\":\\\"Thứ hai\\\"}]\",\"voted_option_ids\":[]}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"SXcUtXQN0za9V6RWjriUj8WKc6OViHBtb9ZiaDp8pZXpVpRCq4uLjJYJzhmqljwYbJMs9TUlSpzCqYHVcpRKYQ==\"}"
+     }
+    }
+   ],
+   "loi_mong_doi": {
+    "ma": 1104,
+    "thong_bao": "Bình chọn đã khoá"
+   }
+  }
+ ]
+}

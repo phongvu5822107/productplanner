@@ -1,0 +1,99 @@
+{
+ "ham": "editReminder",
+ "tham_so": [
+  "options",
+  "threadId",
+  "type"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "options": {
+     "title": "Gọi khách lúc 3h",
+     "topicId": "8000000000000000011"
+    },
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group-board.zalo.test/api/board/oneone/update?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=el1jKgxtPgXm0SYTkJKVGdiqtE9U1H9pFDGocBVUYa%2BMrmfisxeFVGmrnLfX20Bd98ZDVmVLrJWwoPcDNDIyX57z9IC8XVdHhQEBpovBUVIVRuIfQDxljbcimc3aiGjTNkqDg8Bf%2FPb2F2w7LF5cg7pkYpjxbI%2B8EBWpRoHpeheXPWrrbrysmxX1ONW95rqTJ%2F3i7f17DKGeop1%2B8wogHHvpvOWG7xrpTd8nYz5KVgQ40Wwaf5JLryKZ2U5A2U5ds5B%2Bb2ueWJzhaKXz8WrD%2FKJDW3w6Y8RTDc7MBU9XqvAu1Oi84Qpe1seFnTOK4QIb07krd%2F6lVaoIae9tn0UAkY5M9SKkFEd2vyUm%2BiyI118%3D",
+     "tham_so_giai_ma": "{\"objectData\":\"{\\\"toUid\\\":\\\"100000000000000094\\\",\\\"type\\\":0,\\\"color\\\":-16777216,\\\"emoji\\\":\\\"\\\",\\\"startTime\\\":1793845800000,\\\"duration\\\":-1,\\\"params\\\":{\\\"title\\\":\\\"Gọi khách lúc 3h\\\"},\\\"needPin\\\":false,\\\"reminderId\\\":\\\"8000000000000000011\\\",\\\"repeat\\\":0}\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67xuJHsxUQi/k4aILLCCUKx77tErnDbBZCZFifiuTx+Y0IgnzoyX70nPRi+lHuY8KHnVubK59+HbveL9V+gsnIKMJG2n/WSY98NM6NmQ74XlyfZ+aK3F+7BQ9yJNioXnaZiy5BNEeB2ThPEwCYV2h2Tn8YT5urm3+XmSfP8DYYo0dV7lXR0ozqSqPshUMoyBHUIeJ2q1G5AZp8QHnHT/NtY/w/hdveZAhEdHKytAoMM3fyb1A9mQ4xsSRw3yrPMyJhp+e7lwWF2NjElHd+ee7UgiBwLKKCWBCaFMBapqNZ8AB+B6SY41QD5iQKszxGrttaw0pxJyMjup7EHgylD+G/OQeDA/Ydngvtq9vjMpf5kefGCbQIcZPhJws6XMEyKYRnWvqES+JT5mCVUBQOv8fHeyWyg+YYOfwPNCtl7QUSdvkDtKRMRHN9c8lTFCG+3kHscD/SXLI94e4F2yGcuxmK6\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "creatorUid": "8123456789012345678",
+    "toUid": "100000000000000094",
+    "emoji": "⏰",
+    "color": -16245706,
+    "reminderId": "8000000000000000011",
+    "createTime": 1793845800000,
+    "repeat": 0,
+    "startTime": 1793845800000,
+    "editTime": 1793845800000,
+    "endTime": -1,
+    "params": {
+     "title": "Gọi khách lúc 3h",
+     "setTitle": true
+    },
+    "type": 0,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "title": "Họp tháng",
+     "topicId": "8000000000000000012",
+     "emoji": "📌",
+     "startTime": 1793932200000,
+     "repeat": 3
+    },
+    "threadId": "1000000000000000019",
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group-board.zalo.test/api/board/topic/updatev2?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=rtZoKXwyElQJeKMyDvGRm8pS%2Fn3yYCgvO5dZHbmsyDHR%2BySyy36pQuhdWLUIvTdb04DN9BcNOrSbjr0KxnV2tJMTHNQfbJjrhhFkmfOYZeUA8yqYfT52Apy1gNz%2FUszXf9u2ifnrf8ObuEAnLu97%2BqfH4JaNACO9n19h6ZWZ8gwidKVq3MHpI3RulqjukbMjVuOwJ%2F3c4gABEWNA7uw1dIuXoGUnb6r6JJ6Buffsgm1R47peVg2uRTxFjyX4JLxkCHja3zlXuQL8UuWCN7kZptDuK84kNRHy23q%2FHQSUn7ho7pw3BmfD6XnBzRO5iW061mtb2Imz0lOBP88AW6hg5kxvF7BzRcGZLdeU32876bcnVNRcLheCejOaU2aV%2BhlA",
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"type\":0,\"color\":-16777216,\"emoji\":\"📌\",\"startTime\":1793932200000,\"duration\":-1,\"params\":\"{\\\"title\\\":\\\"Họp tháng\\\"}\",\"topicId\":\"8000000000000000012\",\"repeat\":3,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"pinAct\":2}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67I0PmQ2oqcY+83V8DQ2Ide8iMcqc0fbRXaWatjBnq6nPEhGLjlkUEPifZ9OOr+w5xEfPIol6n8tA7mMk0cuyIGLDfxr6GSK/DMAO/xQvHWo0hSH7T5ULTtlI+ROSJJzUyzP4SDOgxPvGB2ez5JeO79vR3PYyRu7eoE+UE4Z0/OrXpwm1AYy9hWWQZx+qTzqc4PLJy1itDm3qZAhbsKJxm2Sub0ZgR1CTcBGclFFA7vejOWAcx5PiOmViYHQbSRhKJs8+DY7rdeiI+JskG8phuG4STTR6hfEn8Y21z2yktD1NYlaOgA+ij/IyKe30JemZJ47/eGPMHBeRDDDYcqt/IyD7J6dVsWsecE4+9M3c4Gf08jYpgtCVTL4dr2YZv87kFYZPuE3Xr4OlxYwHVkDETEZ7Dh5Ha9REif6KQe82LzcRHbV0AvnqBcX7K89DW9y4SUknMIswBYT5smkRgXeaKgwE/pKiFX+zYuRt2B3nRiHREBEmiz3KRSkBXrAC8ICDgoftU1rTpmxXPY4WisBvcf1n3xsgQHNhiMt7WsF4guy18wgy4+dFKiYuwSqnW5h+8=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "editorId": "8123456789012345678",
+    "emoji": "📅",
+    "color": -16245706,
+    "groupId": "1000000000000000019",
+    "creatorId": "8123456789012345678",
+    "editTime": 1793845800000,
+    "eventType": 0,
+    "responseMem": {
+     "rejectMember": 0,
+     "myResp": 1,
+     "acceptMember": 1
+    },
+    "params": {
+     "title": "Họp tháng"
+    },
+    "type": 0,
+    "duration": -1,
+    "repeatInfo": null,
+    "repeatData": [],
+    "createTime": 1793845800000,
+    "repeat": 3,
+    "startTime": 1793932200000,
+    "id": "8000000000000000012"
+   }
+  }
+ ]
+}

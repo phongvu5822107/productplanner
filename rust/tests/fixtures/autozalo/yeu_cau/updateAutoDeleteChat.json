@@ -1,0 +1,49 @@
+{
+ "ham": "updateAutoDeleteChat",
+ "tham_so": [
+  "ttl",
+  "threadId",
+  "type"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "ttl": 86400000,
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://conversation.zalo.test/api/conv/autodelete/updateConvers?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=249U%2Blf9uA0X2IZ20Kwbrp0bthN%2FFNms79zOetOIaeGk7z9K%2F4uQ%2FCP184AVfYpXxIQndHC4wct%2BwuvDs048Zj95hdGuE9bHm%2BRqzcj%2F%2Bqg%3D",
+     "tham_so_giai_ma": "{\"threadId\":\"100000000000000094\",\"isGroup\":0,\"ttl\":86400000,\"clientLang\":\"vi\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "ttl": 0,
+    "threadId": "1000000000000000019",
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://conversation.zalo.test/api/conv/autodelete/updateConvers?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=249U%2Blf9uA0X2IZ20KwbrrFfuVr%2FZXirjTWUw%2FercJLjAkMzsE2IIoYNLU7EEonpp9yPbosK9DSOY7L%2FpCmZRWTZl8kpGdxrN30Ce%2BZxDsA%3D",
+     "tham_so_giai_ma": "{\"threadId\":\"1000000000000000019\",\"isGroup\":1,\"ttl\":0,\"clientLang\":\"vi\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

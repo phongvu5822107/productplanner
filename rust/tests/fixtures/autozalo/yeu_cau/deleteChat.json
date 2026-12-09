@@ -1,0 +1,62 @@
+{
+ "ham": "deleteChat",
+ "tham_so": [
+  "lastMessage",
+  "threadId",
+  "type"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "lastMessage": {
+     "ownerId": "100000000000000094",
+     "cliMsgId": "1793845790000",
+     "globalMsgId": "7300000000000000011"
+    },
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://chat.zalo.test/api/message/deleteconver?nretry=0&zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=5OLc%2FOjwZOWHXjegp%2BgfJgw8hMF7PDcRiGRxOmFUuEVg6KDXGI2SQ0nqcbD0ZqrGc9A6P3z4Tey2%2FOm9Q72XgFjHcAnqMF0%2BY2zsVplVOCkleIyDdGHH6OYuZQeycqhvw5lG%2FtZAm8sI59%2BsFmfMm%2BUTUEEpRCeYpnu5Ui4ZvGTW6Xr1SVrJejrd%2BPBSLI9Bnsqn2o7ARoapD8bGsN4%2Br938JHayCd2LgHgpoW4jhNfYPiMEjvUMkwTycfHkScF7gCSm6FfdZFQ%2BPdtG4VR46Oc1QQ26TbVn1JndjwlXsVQEHqKL%2BBNfptELnButO9zvbMJr9bCy%2BsF14kdUMFLSDg%3D%3D",
+     "tham_so_giai_ma": "{\"toid\":\"100000000000000094\",\"cliMsgId\":\"1793845800000\",\"conver\":{\"ownerId\":\"100000000000000094\",\"cliMsgId\":\"1793845790000\",\"globalMsgId\":\"7300000000000000011\"},\"onlyMe\":1,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66OorRn+jFBlpeBg9GkvaNrLAQAkWBSG2K7s1LGrpUKUw==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "status": 0
+   }
+  },
+  {
+   "dau_vao": {
+    "lastMessage": {
+     "ownerId": "8123456789012345678",
+     "cliMsgId": "1793845795000",
+     "globalMsgId": "7300000000000000012"
+    },
+    "threadId": "1000000000000000019",
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/deleteconver?nretry=0&zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=rtZoKXwyElQJeKMyDvGRm5LPcCfdLeNDuaclGtgWuRZ1xvx15A5%2F7nWYsugbK00UkblzZX1VRPhuIf%2F8ykn9ckWuplL%2FNouzQNW2wRn%2FmsO1ERFxCITXRhtk6rO2p8HrM7sg5zMpcJ%2FTwmJ%2FFYGOO2HK5GJmf1i6yfnBf3vhyZ1NscAy%2FfCYJfENu4ohSwAkV0KpgTw5Nztw33NReRymYsS%2BHGRXeWn%2F2oPgmnTfh2MHt79H6EXeHbqQX17E%2B56NIsPrO3UWAlv5o3Q4GfgyHMX7tYdai3VM1WD5YGMtHl9zQ1G6j9uup1dl0cupuFrT9HVu2fv408n49XoPkIPkQQ%3D%3D",
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"cliMsgId\":\"1793845800000\",\"conver\":{\"ownerId\":\"8123456789012345678\",\"cliMsgId\":\"1793845795000\",\"globalMsgId\":\"7300000000000000012\"},\"onlyMe\":1,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66OorRn+jFBlpeBg9GkvaNrG4ZVmaaanpVHrWfe6talj/y6amn/mcZZTGF+X1JqEUNPcElDTTXY0srK3VsRiGTs\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "status": 0,
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

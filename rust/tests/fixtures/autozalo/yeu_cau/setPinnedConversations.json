@@ -1,0 +1,52 @@
+{
+ "ham": "setPinnedConversations",
+ "tham_so": [
+  "pinned",
+  "threadId",
+  "type"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "pinned": true,
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://conversation.zalo.test/api/pinconvers/updatev2?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=5Yaw%2FKahAOM0xCe%2FhM6XIePPcMXBXFbVlgLyjcEPYjvkj6mhI2iTj9ArBRcaqrvken9fm4TXC7T6cmUnPmE9lw%3D%3D",
+     "tham_so_giai_ma": "{\"actionType\":1,\"conversations\":[\"u100000000000000094\"]}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "pinned": false,
+    "threadId": [
+     "1000000000000000019",
+     "1000000000000000029"
+    ],
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://conversation.zalo.test/api/pinconvers/updatev2?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=w2O5UI4ISfLn410AmDMUCxZel68zwqPuOe4mcD9eTFmv67bNhwGV%2FUurQmy7iCjaEKSap6KG%2BJhDt2kKQx3Pq3ODTQAyJxyC3%2FHEPSJ%2BMWSrZKg8Izi5UEm28Owec1C6",
+     "tham_so_giai_ma": "{\"actionType\":2,\"conversations\":[\"g1000000000000000019\",\"g1000000000000000029\"]}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

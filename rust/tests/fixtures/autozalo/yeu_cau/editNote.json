@@ -1,0 +1,86 @@
+{
+ "ham": "editNote",
+ "tham_so": [
+  "options",
+  "groupId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "options": {
+     "title": "Họp lúc 10h",
+     "topicId": "8000000000000000011"
+    },
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group-board.zalo.test/api/board/topic/updatev2?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=rtZoKXwyElQJeKMyDvGRm8pS%2Fn3yYCgvO5dZHbmsyDHR%2BySyy36pQuhdWLUIvTdb04DN9BcNOrSbjr0KxnV2tKBFnGEwVRcImy%2F3zZWJ%2FfJOPSEeWjoYNEeeqFoDE4TvIO44lhrOPbBuCNLIXi0ytwOosX4xSd8JjCsT2qm6k58rrLHN3B5yLuRGwOoTeJHK3W099JGN3svn3ZPeOsEuLGta13vE6FVOfJYgKTFOA4BDe4M19GNGXoYu4RmGnpmXqu4vYzZdWDDYrlU9qnWNVklnA%2FHzcb%2BESU9Cm7VjsuhhSpMLFVLJvYmwKwNal86NT%2Bf3V9s6iQNZ0xUmgt4%2B91S%2FhRCAHoUezp6L0l2r%2B0lRWThcevTu9RXTuGMhO5If",
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"type\":0,\"color\":-16777216,\"emoji\":\"\",\"startTime\":-1,\"duration\":-1,\"params\":\"{\\\"title\\\":\\\"Họp lúc 10h\\\"}\",\"topicId\":\"8000000000000000011\",\"repeat\":0,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"pinAct\":2}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66a3MoEx4wcTWPeQVOvT2shaPUb9lXZogApPrrIJMsvbbkLvwgFbMDj0+5ywXo6A/zmE/EQYQ70X28RyLr8bBryy8SpDb6/RdQm9MyxE29nIgyIQi6FkBOZ/EoLLxqWjABXUYJvzQ0Jqbk6Vb75bVe8cfQxV51uVO49eyGIEOBdDI3ik6S4GoRIlMfB19AAJ1DLk7WLHpg8HOolzQnbiF53zo6SXIAzSorGhP8uby80JAvFINzoG4alvScly6CbGGH6PxOMbO9mItrZIQmlS81zBU41t4CAPwJeHbJ5tA4mk+rDyxpoTC8Q+0TyY8YLtvnAF1M+BkrM9sAj3k+LSxFsVat59K420rjlQI9WVnHAQuQu75eN9oiMUNnQfb5Zfc5coeEhl2Tbfw8iw2awB7F2e9ou1P0DR0DCnNi7FiY3uA==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "id": "8000000000000000011",
+    "type": 0,
+    "color": -16777216,
+    "emoji": "",
+    "startTime": -1,
+    "duration": -1,
+    "params": {
+     "title": "Họp lúc 10h"
+    },
+    "creatorId": "8123456789012345678",
+    "editorId": "8123456789012345678",
+    "createTime": 1793845800000,
+    "editTime": 1793845800000,
+    "repeat": 0,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "title": "Ghim lại",
+     "topicId": "8000000000000000011",
+     "pinAct": true
+    },
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group-board.zalo.test/api/board/topic/updatev2?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=rtZoKXwyElQJeKMyDvGRm8pS%2Fn3yYCgvO5dZHbmsyDHR%2BySyy36pQuhdWLUIvTdb04DN9BcNOrSbjr0KxnV2tKBFnGEwVRcImy%2F3zZWJ%2FfJOPSEeWjoYNEeeqFoDE4TvIO44lhrOPbBuCNLIXi0ytw0vipwXQAbXg7heY6cJTJezA3AjCrO4hm0A5GFA9yxOXP9jOJM0YE4cblht0UWSxJZkGDBwo87GPmh9fRwO61yLOq%2FRutJzEW7oEoNXLCR%2BXqw4noP2JYFqh3Q3HNqpx6a8HKHRiUhjYyPg%2BFF7sYFqbjQJmqcU7MGrhZJ1oJSWDO45fcUf1WXkhHQL4buuZnFofsAXtn4klTnb7Wt4R2w%3D",
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"type\":0,\"color\":-16777216,\"emoji\":\"\",\"startTime\":-1,\"duration\":-1,\"params\":\"{\\\"title\\\":\\\"Ghim lại\\\"}\",\"topicId\":\"8000000000000000011\",\"repeat\":0,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"pinAct\":1}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66a3MoEx4wcTWPeQVOvT2shaPUb9lXZogApPrrIJMsvbbkLvwgFbMDj0+5ywXo6A/zmE/EQYQ70X28RyLr8bBryy8SpDb6/RdQm9MyxE29nIgyIQi6FkBOZ/EoLLxqWjABXUYJvzQ0Jqbk6Vb75bVe8dWxSt18xmLF+Hu20pbnlmvHotCaiofC/k9HHDwNfdgGoISOYxNb2tUEPghqEKBBVZOgHh0KfOMqk6NUa85VF8nCzWOHLRlJ/v4VMkYNt8zM38LSSdNqcrqyd3jY8cOYS2H99h/OUlkRT5NRljfqIQDqT5AE1wGEin2xaGnr/73KvLPWo7xqfpftMlKNxtLzxQvF+3nw5bmMEfQ1uH92VU2YsLUFiQanZQiRfgzrAZ1rvhWbYjENQaNttL2HmWKyM\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "id": "8000000000000000011",
+    "type": 0,
+    "color": -16777216,
+    "emoji": "",
+    "startTime": -1,
+    "duration": -1,
+    "params": {
+     "title": "Ghim lại"
+    },
+    "creatorId": "8123456789012345678",
+    "editorId": "8123456789012345678",
+    "createTime": 1793845800000,
+    "editTime": 1793845800000,
+    "repeat": 0,
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

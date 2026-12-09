@@ -1,0 +1,139 @@
+{
+ "ham": "createReminder",
+ "tham_so": [
+  "options",
+  "threadId",
+  "type"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "options": {
+     "title": "Gọi khách"
+    },
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group-board.zalo.test/api/board/oneone/create?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=el1jKgxtPgXm0SYTkJKVGdiqtE9U1H9pFDGocBVUYa%2BMrmfisxeFVGmrnLfX20Bd98ZDVmVLrJWwoPcDNDIyXyKBI0p67dcgKCsTyNqwNlAg%2B20UCOhcq%2BeaRoSgH3PJ5ryHj%2BenQ8L%2FrHcV57zpHB0xSIekNPfmYeUhVKXAKyelGY3TAKUCJT3pp04lfKo6vjnJ41FV%2Fse9VRtQUe6M8hv2JWGaG24yDwekO1A%2BfSXYCnlFja1M39rMpym0MkHs%2BNdRaiNdHSLbsRbDHglIAEvZ08IItrocFdgnUCxcWb%2F38YyAS7lHFRvmH4NSFO2ooNJu80tpIx5Xdh%2FUJKBzqj9duQ0s%2BX30KBl9pwhepq18MPscf9e1LiY3h2Ne%2F%2B8cjr3CGFH0Huf9w%2BFZBemlkvjn3hPZBxjswEzIq4zPSTIUzAwKLqIetilBnHzIOg1zNYqOUNOvX2705OKmzeNAnw%3D%3D",
+     "tham_so_giai_ma": "{\"objectData\":\"{\\\"toUid\\\":\\\"100000000000000094\\\",\\\"type\\\":0,\\\"color\\\":-16245706,\\\"emoji\\\":\\\"⏰\\\",\\\"startTime\\\":1793845800000,\\\"duration\\\":-1,\\\"params\\\":{\\\"title\\\":\\\"Gọi khách\\\"},\\\"needPin\\\":false,\\\"repeat\\\":0,\\\"creatorUid\\\":\\\"8123456789012345678\\\",\\\"src\\\":1}\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67xuJHsxUQi/k4aILLCCUKx77tErnDbBZCZFifiuTx+Y0IgnzoyX70nPRi+lHuY8KHnVubK59+HbveL9V+gsnIKMJG2n/WSY98NM6NmQ74XlyfZ+aK3F+7BQ9yJNioXnaZiy5BNEeB2ThPEwCYV2h2Tn8YT5urm3+XmSfP8DYYo0dV7lXR0ozqSqPshUMoyBHUIeJ2q1G5AZp8QHnHT/NtY/w/hdveZAhEdHKytAoMM3fyb1A9mQ4xsSRw3yrPMyJhp+e7lwWF2NjElHd+ee7UgiBwLKKCWBCaFMBapqNZ8AB+B6SY41QD5iQKszxGrttaw0pxJyMjup7EHgylD+G/OQeDA/Ydngvtq9vjMpf5kedcAyABi6hX/u8or91WNDu+9VqGpvACy47Xm8YjtlwTP9UVwMkaZ69N99sYcpFbpzDVAugR/stFPh5tQbHzuxNHGyMOaCPxI5yGWWT3sEXtu\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "creatorUid": "8123456789012345678",
+    "toUid": "100000000000000094",
+    "emoji": "⏰",
+    "color": -16245706,
+    "reminderId": "8000000000000000011",
+    "createTime": 1793845800000,
+    "repeat": 0,
+    "startTime": 1793845800000,
+    "editTime": 1793845800000,
+    "endTime": -1,
+    "params": {
+     "title": "Gọi khách",
+     "setTitle": true
+    },
+    "type": 0,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "title": "Nộp thuế",
+     "emoji": "",
+     "startTime": 1793932200000,
+     "repeat": 3
+    },
+    "threadId": "100000000000000094",
+    "type": 0
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group-board.zalo.test/api/board/oneone/create?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=el1jKgxtPgXm0SYTkJKVGdiqtE9U1H9pFDGocBVUYa%2BMrmfisxeFVGmrnLfX20Bd98ZDVmVLrJWwoPcDNDIyXyKBI0p67dcgKCsTyNqwNlCexY2E41Ls9vpC5Kpku5DDkWn4gehIGgPWPqtEDwJRh%2Fs6l44juMdUOMNkDJE7yNcCqlodd35GJtFPPLK91fb%2FAGZG57zxdn6IEH%2BHaEJKmDzy9cU8RYn1avMFr2eyegaVCP5nLAGHV7bOtpthd0HgwanF911n%2B9pLqvBxt328xpBNx5LIMwQSmj9U8x%2BD6meffmy%2FkC9pTh0SZfirCvBb1yLuvYj089QO%2Bh7TmdRwCadF2PBmn02dFh6r9LaQVJYfwpgmKJ0mJmizO4z5RxIDj%2Fr78Erhsgp77vkHg6lxbj2ZNzV6iXuIl%2BbCmDbfvYiHCk49xZNMyeTr5JEUBjXgC5F%2FhML%2ByuKprqwhlQT9qw%3D%3D",
+     "tham_so_giai_ma": "{\"objectData\":\"{\\\"toUid\\\":\\\"100000000000000094\\\",\\\"type\\\":0,\\\"color\\\":-16245706,\\\"emoji\\\":\\\"\\\",\\\"startTime\\\":1793932200000,\\\"duration\\\":-1,\\\"params\\\":{\\\"title\\\":\\\"Nộp thuế\\\"},\\\"needPin\\\":false,\\\"repeat\\\":3,\\\"creatorUid\\\":\\\"8123456789012345678\\\",\\\"src\\\":1}\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67xuJHsxUQi/k4aILLCCUKx77tErnDbBZCZFifiuTx+Y0IgnzoyX70nPRi+lHuY8KHnVubK59+HbveL9V+gsnIKMJG2n/WSY98NM6NmQ74XlyfZ+aK3F+7BQ9yJNioXnaZiy5BNEeB2ThPEwCYV2h2Tn8YT5urm3+XmSfP8DYYo0dV7lXR0ozqSqPshUMoyBHUIeJ2q1G5AZp8QHnHT/NtY/w/hdveZAhEdHKytAoMM3bpV+nVdcTMEn9tzbEa53FMm/wleY+kPy8Wyv05ZBgxKpECePgr2FNUoQSQslTi9xn1M2gfu6rZnjSP+i2m5Wcg9/eELLEP5Cjf+cjqFtwQVg6+71PwOzqjUmURsPD7FFHioz/VawbWqWpfP9SvQb1xP57qNVXqpflUJ1nyx97cDc2c46Lv3CvNwEqNw3K7Ko6ujbVtI1w02F+N6PBSZpRinT6YClYRJn23e0HFE6xKf\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "creatorUid": "8123456789012345678",
+    "toUid": "100000000000000094",
+    "emoji": "⏰",
+    "color": -16245706,
+    "reminderId": "8000000000000000011",
+    "createTime": 1793845800000,
+    "repeat": 3,
+    "startTime": 1793845800000,
+    "editTime": 1793845800000,
+    "endTime": -1,
+    "params": {
+     "title": "Nộp thuế",
+     "setTitle": true
+    },
+    "type": 0,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "title": "Họp tuần",
+     "emoji": "📅",
+     "startTime": 1793932200000,
+     "repeat": 2
+    },
+    "threadId": "1000000000000000019",
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group-board.zalo.test/api/board/topic/createv2?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=rtZoKXwyElQJeKMyDvGRm8pS%2Fn3yYCgvO5dZHbmsyDHR%2BySyy36pQuhdWLUIvTdbC%2Bd3gDnCtoatcPVccuKbeq55xUPxJNq2rjfxaeXcGFWd0Ca9%2F1U1At7zYwRDMPPdVjvV0x0D4cC%2FfJZGaLqZ4L5ql0lgKnFFvuwOZ8OT1xlC3dGCTUDSu3TR3twKbqRg%2B04xAE7dB2sc8fLB95%2BYAfDfS2kukRdVbSVgJ4OqvMKRc5m%2FTwAYsNiDaf3cPPfXEN1e%2BylRlIF%2Bm1EMMPhOUnAjh7qzFUk9rV53b9OzsFK6z9nKb4vsNgyh8KDM%2Fel5B17GZVP8%2Flv5ZB7mP05y6z83LV77k8ivLDZqp6elpN0%3D",
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"type\":0,\"color\":-16245706,\"emoji\":\"📅\",\"startTime\":1793932200000,\"duration\":-1,\"params\":\"{\\\"title\\\":\\\"Họp tuần\\\"}\",\"repeat\":2,\"src\":1,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"pinAct\":0}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd67I0PmQ2oqcY+83V8DQ2Ide8iMcqc0fbRXaWatjBnq6nPEhGLjlkUEPifZ9OOr+w5xEfPIol6n8tA7mMk0cuyIGLDfxr6GSK/DMAO/xQvHWo0hSH7T5ULTtlI+ROSJJzUyzP4SDOgxPvGB2ez5JeO79vR3PYyRu7eoE+UE4Z0/OrXpwm1AYy9hWWQZx+qTzqc4PLJy1itDm3qZAhbsKJxm2Sub0ZgR1CTcBGclFFA7vejOWAcx5PiOmViYHQbSRhKJs8+DY7rdeiI+JskG8phuG4STTR6hfEn8Y21z2yktD1NYlaOgA+ij/IyKe30JemZJ47/eGPMHBeRDDDYcqt/IyES7p0b03e2KwP4UPeJ3Oa4EDWkDRAabqPwKO4zcXNLSh1+7wJA97xIaD2/G41aPIpjqfZ4xNw8WNt2rXyypO0xL35yQwXglpmxHNXQ6oCwepjs74G1RGtLExIkbaSF/gc4hYiHeqvza7YAcCAao+7W8TqyQ5s3sjiVS+Y3dZ/pCUoYiQcXxr801EWrKezEcy7PmR6bT7FTdCS/A4bW5/kwHi9UhgcjYZ/rVcYhCuHuM=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "editorId": "8123456789012345678",
+    "emoji": "📅",
+    "color": -16245706,
+    "groupId": "1000000000000000019",
+    "creatorId": "8123456789012345678",
+    "editTime": 1793845800000,
+    "eventType": 0,
+    "responseMem": {
+     "rejectMember": 0,
+     "myResp": 1,
+     "acceptMember": 1
+    },
+    "params": {
+     "title": "Họp tuần"
+    },
+    "type": 0,
+    "duration": -1,
+    "repeatInfo": null,
+    "repeatData": [],
+    "createTime": 1793845800000,
+    "repeat": 2,
+    "startTime": 1793932200000,
+    "id": "8000000000000000012"
+   }
+  }
+ ]
+}

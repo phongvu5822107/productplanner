@@ -17,7 +17,7 @@ use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use common::yeu_cau::{cac_ca, ngu_canh, ngu_canh_cua_ca};
+use common::yeu_cau::{cac_ca, he_thong_cua_ca, ngu_canh, ngu_canh_cua_ca};
 use common::HeThongGia;
 use productplanner::autozalo::cdp::{dia_chi_ws, KenhChrome, KetNoiCdp};
 use productplanner::autozalo::chrome::{tim_tab, trang_thai_tab, TabZalo, TrangThaiTab};
@@ -256,7 +256,6 @@ fn chrome_that_phat_lai_moi_fixture() {
     let Some(ct) = mo_chrome_that() else { return };
     let (k, tab, cong_dk) = (&ct.k, &ct.tab, ct.cong_dk);
 
-    let he = HeThongGia::moi();
     let nc_chung = ngu_canh();
     let (mut so_ham, mut so_ca) = (0, 0);
     for ham in cac_ham_da_port().into_iter().filter(|h| !KHONG_FIXTURE.contains(h)) {
@@ -266,6 +265,7 @@ fn chrome_that_phat_lai_moi_fixture() {
             let hang: Vec<Value> = ca["yeu_cau"].as_array().unwrap().iter().map(|yc| yc["phan_hoi"].clone()).collect();
             dieu_khien(cong_dk, "POST", "/hang", Some(&Value::Array(hang).to_string()));
             let nc = ngu_canh_cua_ca(&ca, &nc_chung);
+            let he = he_thong_cua_ca(&ca);
             let kq = goi_ham(&MoiTruong { kenh: k, tab, nc: &nc, he: &he }, ham, &ca["dau_vao"]);
             kiem_ket_qua(ham, &ca, kq);
             let da_nhan: Value = serde_json::from_str(&dieu_khien(cong_dk, "GET", "/da_nhan", None)).unwrap();

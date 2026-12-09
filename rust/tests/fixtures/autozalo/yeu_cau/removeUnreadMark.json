@@ -1,0 +1,55 @@
+{
+ "ham": "removeUnreadMark",
+ "tham_so": [
+  "threadId",
+  "type"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://conversation.zalo.test/api/conv/removeUnreadMark?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=PbRIxVoSpC18Cvt9X9t%2BC%2BupAF4mt%2FBswozcufZ4IE6JB7kkl2wj0L%2FB02Oy8j29c5ACRR8W4KWVJ3QHKZstsgv4XHlCaOO0mw%2FqBce1wTU55AH1xNLbZbZKmC97DuFXO47NZPLuiqvQ152ogJRWlVqXae5HouTc2poJRirMHebvmlS46obfoT%2BuzVxoAPLK9IbKgK9Bei6D2mW0yh5Jx4xh%2B800W6OvDfYUhP7uCdI%3D",
+     "tham_so_giai_ma": "{\"param\":\"{\\\"convsUser\\\":[\\\"100000000000000094\\\"],\\\"convsGroup\\\":[],\\\"convsUserData\\\":[{\\\"id\\\":\\\"100000000000000094\\\",\\\"ts\\\":1793845800000}],\\\"convsGroupData\\\":[]}\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64VYA4+bv69n1Ryhxwyi1gKYPNDwM9+2aDJl7ABu1421BPeuo+KDNVCCccNhdM34x49wgCtpmbtPuLrTyryyKTFlUXxDXJzOQkhndX2TA2BavHE/U9t4SMHTqYeoEIs5CQ=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "data": {
+     "updateId": 6
+    },
+    "status": 0
+   }
+  },
+  {
+   "dau_vao": {
+    "threadId": "1000000000000000019",
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://conversation.zalo.test/api/conv/removeUnreadMark?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=PbRIxVoSpC18Cvt9X9t%2BC465s5AEnoEQyG%2BWzLcZj2KjcXB5y0UqUnRTu4NzTZ4SbcOIm8hrTef2hCzjrxcIBeLC0j2VAeo6dLA3ptu%2B5aaw71UQ1%2BtQKpgHlXd02LbZYyt97jOfCv6%2BPzxfeOt3sfqICgxGh6JHTBRIoh26XdMQ%2BB74XbUG1nx3YrlSjfwH0jsqGYX4fr1TEo9s2c%2FduK7W3n27oiQ0qcFL8iV0R%2F8%3D",
+     "tham_so_giai_ma": "{\"param\":\"{\\\"convsGroup\\\":[\\\"1000000000000000019\\\"],\\\"convsUser\\\":[],\\\"convsGroupData\\\":[{\\\"id\\\":\\\"1000000000000000019\\\",\\\"ts\\\":1793845800000}],\\\"convsUserData\\\":[]}\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64VYA4+bv69n1Ryhxwyi1gKYPNDwM9+2aDJl7ABu1421BVMk14z594bIh5ZFxipsN8=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "data": {
+     "updateId": 7
+    }
+   }
+  }
+ ]
+}

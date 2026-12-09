@@ -1,0 +1,60 @@
+{
+ "ham": "setHiddenConversations",
+ "tham_so": [
+  "hidden",
+  "threadId",
+  "type"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "hidden": true,
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://conversation.zalo.test/api/hiddenconvers/add-remove?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=D8muIvXhuw9lkwqsKKuVKg4pvN6qSA%2FesoRlGM7AIKjlYarm5eanjEprmdvDXqjd8ZWH5Vl8TILePzp7%2BaelBhJfs5dxycxzB1abujf0DxMz57mjIIFrj5QmJN1sqCUL1psg39DRBW4XnK7wjyeznkdT45ApxjVYH6b5Lw%2FEqY7cwzhLSUyghP4RIvupvlZeIQYon9Id%2F0Tqi9S6rTSy9fv9U%2Fxek4w3nCG%2BPgzrFZU%3D",
+     "tham_so_giai_ma": "{\"add_threads\":\"[{\\\"thread_id\\\":\\\"100000000000000094\\\",\\\"is_group\\\":0}]\",\"del_threads\":\"[]\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "hidden": false,
+    "threadId": [
+     "1000000000000000019",
+     "1000000000000000029"
+    ],
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://conversation.zalo.test/api/hiddenconvers/add-remove?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=kzGgYaJxkOJZfi1cMttBES%2BDZ%2Bz2q6L%2Bwm871g6m3ccuLFb9wvpNDe9cQvaJbEMDDIgFj32rm%2BH6NUMCwEzqqA%2BoLWJzjeoq6GXZG1t10ZFJ7a13vOa107yp7VBmfzttYWKlAYIAVWcgUJYKfK7hmeE3WqPFcyeQLqXrUOgtYLws6gzLp6reYyx%2F3j%2Bs82HjNaKXd3mZyTs7320cich8c4XaSYED7ekdaG4Mc%2BHrZfrQm023ErtGiNJ3UZsIgESijb1OXSWRseXldVBB8xLyOvzuE5x5LHCWUDlafZUottfL7fOqbdWsJSR9hLnwY0bp",
+     "tham_so_giai_ma": "{\"del_threads\":\"[{\\\"thread_id\\\":\\\"1000000000000000019\\\",\\\"is_group\\\":1},{\\\"thread_id\\\":\\\"1000000000000000029\\\",\\\"is_group\\\":1}]\",\"add_threads\":\"[]\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "hidden": true,
+    "threadId": []
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "threadId is required"
+  }
+ ]
+}

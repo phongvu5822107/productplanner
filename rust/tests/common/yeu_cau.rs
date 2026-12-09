@@ -84,6 +84,18 @@ pub fn ngu_canh_cua_ca(ca: &Value, nc: &NguCanh) -> NguCanh {
     ra
 }
 
+/// Hệ thống giả cho một ca: mặc định 2026-11-05 09:30:00 giờ máy = `Date.now()` 1793845800000 của oracle (oracle chạy
+/// múi giờ Asia/Ho_Chi_Minh); ca có `gio_ms` chạy ở giờ đó (`epoch_ms` và giờ máy cùng dời).
+pub fn he_thong_cua_ca(ca: &Value) -> HeThongGia {
+    let he = HeThongGia::moi();
+    if let Some(ms) = ca.get("gio_ms").and_then(Value::as_i64) {
+        he.dat_epoch_ms(ms);
+        let utc = chrono::DateTime::from_timestamp_millis(ms).expect("gio_ms hợp lệ").naive_utc();
+        he.dat_gio(utc + chrono::Duration::hours(7));
+    }
+    he
+}
+
 /// Chạy `ham` với Chrome giả: mỗi yêu cầu đã ghi của ca, nếu Rust gửi đúng hệt, nhận đúng phản hồi đã ghi.
 pub fn chay(ham: &str, ca: &Value, nc: &NguCanh) -> (Result<Value, LoiGoi>, ChromeGia) {
     let c = ChromeGia::tab_zalo();
@@ -93,7 +105,7 @@ pub fn chay(ham: &str, ca: &Value, nc: &NguCanh) -> (Result<Value, LoiGoi>, Chro
         c.tra_loi_khi("Runtime.evaluate", move |p| p["expression"] == bt.as_str(),
                       Ok(json!({"result": {"type": "object", "value": gia_tri}})));
     }
-    let he = HeThongGia::moi();
+    let he = he_thong_cua_ca(ca);
     let t = tab();
     let nc = ngu_canh_cua_ca(ca, nc);
     let kq = goi_ham(&MoiTruong { kenh: &c, tab: &t, nc: &nc, he: &he }, ham, &ca["dau_vao"]);

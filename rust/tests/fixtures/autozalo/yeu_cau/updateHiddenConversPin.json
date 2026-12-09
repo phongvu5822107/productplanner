@@ -1,0 +1,33 @@
+{
+ "ham": "updateHiddenConversPin",
+ "tham_so": [
+  "pin"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "pin": "0510"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://conversation.zalo.test/api/hiddenconvers/update-pin?zpw_ver=701&zpw_type=30&params=59KEyDVCr1lZhC3sqOY9ZS49JubX2q9ljAi%2BaawlKk9u6FsVVWrS41DMIABJe39BZ0s5AY%2FCMec%2BF0r072wONvLo50hCi5KalatlooaoyFCgux%2FREKdljUfOypb1%2FBCac4qwturZ99m1VKRtM8%2BGObEikm8z5rWdO7rf8BRx2b4%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"new_pin\":\"40569cf39d0ee1ada21d70ca198e780b\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "pin": "12a4"
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "Pin must be a 4-digit number between 0000-9999"
+  }
+ ]
+}
