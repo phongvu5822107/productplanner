@@ -1,9 +1,9 @@
-//! Hàm về tin nhắn (zca-js, P3: các hàm đọc `getCloudMessage.ts`, `getGroupChatHistory.ts`, `parseLink.ts`,
-//! `scanURL.ts`).
+//! Hàm về tin nhắn (zca-js, P3: các hàm đọc `getCloudMessage.ts`, `parseLink.ts`, `scanURL.ts`). Không có
+//! `getGroupChatHistory`: Zalo đã gỡ `/api/group/history` khỏi web (404; zca-js #356), dùng `getCloudMessage` (R10).
 use serde_json::{json, Map, Value};
 
 use super::chung::{dich_vu, goi_ma_hoa, goi_va_giai, ma_hoa_tham_so, tao_url};
-use super::{chuoi_bat_buoc, doi_tuong, khac_rong_hoac, parse_kieu_js, tham_so_hoac, LoiGoi, MoiTruong};
+use super::{chuoi_bat_buoc, doi_tuong, khac_rong_hoac, parse_kieu_js, LoiGoi, MoiTruong};
 use crate::autozalo::mo_hinh::{la_truthy, tin_nhan};
 use crate::autozalo::vanchuyen::YeuCauHttp;
 
@@ -58,20 +58,6 @@ pub fn get_cloud_message(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     };
     ra.insert("groupMsgs".into(), Value::Array(tin));
     Ok(Value::Object(ra))
-}
-
-/// `getGroupChatHistory(groupId, count = 50)`: GET `${group}/api/group/history`; `data` có thể là chuỗi JSON; mỗi tin
-/// trong `groupMsgs` dựng thành `GroupMessage`.
-pub fn get_group_chat_history(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
-    let ts = json!({"grid": chuoi_bat_buoc(p, "groupId")?, "count": tham_so_hoac(p, "count", json!(50))});
-    let url = format!("{}/api/group/history", dich_vu(mt.nc, "group")?);
-    let mut d = parse_neu_chuoi(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "GET", Some(&ts), true)?)?;
-    if let Some(ds) = d.get_mut("groupMsgs").and_then(Value::as_array_mut) {
-        for m in ds.iter_mut() {
-            *m = tin_nhan(&mt.nc.uid, m.take(), true);
-        }
-    }
-    Ok(d)
 }
 
 /// `parseLink(link)`: GET `${file}/api/message/parselink`, `version: 1` (có `error_maps`).

@@ -169,25 +169,3 @@ pub fn kiem_trang_khi_ket_noi(k: &dyn KenhChrome, tab: &TabZalo) -> Result<(), S
         LoaiTrang::Zalo | LoaiTrang::Khac => Ok(()),
     }
 }
-
-/// Endpoint Zalo không mở CORS cho `https://chat.zalo.me` (Zalo Web không dùng; zca-js chạy Node nên không gặp), tìm
-/// ở cổng đọc 09/12/2026: (khoá dịch vụ trong `zpw_service_map_v3`, đường). Hàm ghi bị chặn thì thêm vào đây (R10).
-pub const DUONG_VUOT_CORS: [(&str, &str); 3] = [
-    ("profile", "/api/social/friend/getclosedfriends"), // getCloseFriends
-    ("profile", "/api/social/friend/onlines"),          // getFriendOnlines
-    ("group", "/api/group/history"),                    // getGroupChatHistory
-];
-
-/// Sau khi dựng phiên: bật `Fetch` trên phiên tab, chỉ chặn phản hồi của `DUONG_VUOT_CORS` (host theo dịch vụ của
-/// phiên). Luồng đọc CDP thêm header CORS rồi cho đi tiếp (`cdp::tra_loi_tam_dung_fetch`). Mất kết nối thì Chrome tự
-/// bỏ chặn.
-pub fn bat_vuot_cors(k: &dyn KenhChrome, tab: &TabZalo, nc: &super::phien::NguCanh) -> Result<(), String> {
-    let mau: Vec<Value> = DUONG_VUOT_CORS
-        .iter()
-        .filter_map(|(dv, duong)| {
-            let goc = nc.service_map[*dv][0].as_str()?;
-            Some(json!({"urlPattern": format!("{goc}{duong}*"), "requestStage": "Response"}))
-        })
-        .collect();
-    k.lenh(Some(&tab.phien), "Fetch.enable", json!({"patterns": mau}), HET_GIO_LENH).map(|_| ())
-}

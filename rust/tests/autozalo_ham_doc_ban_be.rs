@@ -1,4 +1,4 @@
-//! Plan P3 Task 3: 14 hàm đọc nhóm Bạn bè & liên hệ khớp zca-js @7d514b9 (fixture `yeu_cau/`, nhóm `doc_ban_be`):
+//! Plan P3 Task 3: 12 hàm đọc nhóm Bạn bè & liên hệ (getCloseFriends, getFriendOnlines đã xoá: Zalo Web trả 404, R10) khớp zca-js @7d514b9 (fixture `yeu_cau/`, nhóm `doc_ban_be`):
 //! URL, method, body, tham số giải mã, kết quả; id hay số điện thoại sai kiểu không tạo lệnh CDP nào.
 mod common;
 
@@ -6,15 +6,14 @@ use common::yeu_cau::{self, ngu_canh};
 use productplanner::autozalo::ham::LoiGoi;
 use serde_json::json;
 
-const DS: [&str; 14] = [
-    "findUser", "findUserByUsername", "getAliasList", "getAvatarUrlProfile", "getCloseFriends", "getExtraFriendInfo",
-    "getFriendBoardList", "getFriendOnlines", "getFriendRecommendations", "getFriendRequestStatus", "getMiniProfiles",
-    "getMultiUsersByPhones", "getRelatedFriendGroup", "getSentFriendRequest",
+const DS: [&str; 12] = [
+    "findUser", "findUserByUsername", "getAliasList", "getAvatarUrlProfile", "getExtraFriendInfo", "getFriendBoardList",
+    "getFriendRecommendations", "getFriendRequestStatus", "getMiniProfiles", "getMultiUsersByPhones", "getRelatedFriendGroup", "getSentFriendRequest",
 ];
 
 #[test]
 fn doc_ban_be_khop_zca_js() {
-    yeu_cau::kiem_ham(&DS, 27);
+    yeu_cau::kiem_ham(&DS, 25);
 }
 
 #[test]

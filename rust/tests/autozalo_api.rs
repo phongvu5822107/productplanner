@@ -117,8 +117,8 @@ fn khoa_chrome_chua_port_khong_tao_lenh_cdp_nao() {
             }
         }
         let da_port_doc = ham.iter().filter(|f| f["khoa"] == "doc" && da_port(f["ten"].as_str().unwrap())).count();
-        assert_eq!((khoa, chrome, chua_port + da_port_doc), (98, 3, 73));
-        assert_eq!(chua_port, 73 - da_port_doc); // P3 port dần các hàm đọc
+        assert_eq!((khoa, chrome, chua_port + da_port_doc), (98, 3, 70));
+        assert_eq!(chua_port, 70 - da_port_doc); // P3 port dần các hàm đọc
         assert!(c.da_goi().is_empty(), "không lệnh CDP nào: {:?}", c.da_goi());
         assert_eq!(so_lan_mo(&he), 0);
     }
@@ -317,7 +317,7 @@ fn danh_muc_co_trang_thai_ham_va_mo_khoa() {
     let m = dem(&h);
     // P3 port dần: hết hàm Đọc chưa port thì không còn khoá "chua_port"
     let so = |k: &str| m.get(k).copied().unwrap_or(0);
-    assert_eq!((so("khoa"), so("chrome"), so("chay") + so("chua_port")), (98, 3, 73));
+    assert_eq!((so("khoa"), so("chrome"), so("chay") + so("chua_port")), (98, 3, 70));
     // mở nhóm phải gõ đúng tên; Gửi tin/file khoá cứng
     let (kq, ma) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.rieng", "gia_tri": true, "xac_nhan": "ghi rieng tu"}));
     assert_eq!(ma, 400, "{kq}");

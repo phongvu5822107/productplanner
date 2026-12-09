@@ -4,19 +4,19 @@ import App from '../App';
 import {giaApi} from './giaApi';
 import danhMuc from './danh_muc.json';
 afterEach(()=>{vi.unstubAllGlobals();sessionStorage.clear()});
-async function moApp(traLoi:Record<string,unknown>={}){const goi=giaApi(traLoi);render(<App/>);await screen.findByText(/^174 hàm/);return goi}
+async function moApp(traLoi:Record<string,unknown>={}){const goi=giaApi(traLoi);render(<App/>);await screen.findByText(/^171 hàm/);return goi}
 const chonHam=(ten:string)=>fireEvent.click(screen.getByRole('option',{name:new RegExp(`^${ten}\\b`)}));
 /** Số hàm theo trạng thái trong mẫu danh mục (đầu ra thật của route; P3 port dần nên không ghi số cố định). */
 const dem=(tt:string)=>danhMuc.ham.filter(h=>h.trang_thai_ham===tt).length;
-test('hien_du_174',async()=>{
+test('hien_du_171',async()=>{
  await moApp();
- expect(screen.getAllByRole('option')).toHaveLength(174);
- expect(dem('khoa')).toBe(98);expect(dem('chrome')).toBe(3);expect(dem('chay')+dem('chua_port')).toBe(73);
- expect(screen.getByText(`174 hàm · ${dem('chay')} chạy được · ${dem('chua_port')} chưa port · 98 khoá · 3 Chrome đảm nhiệm`)).toBeInTheDocument();
+ expect(screen.getAllByRole('option')).toHaveLength(171);
+ expect(dem('khoa')).toBe(98);expect(dem('chrome')).toBe(3);expect(dem('chay')+dem('chua_port')).toBe(70);
+ expect(screen.getByText(`171 hàm · ${dem('chay')} chạy được · ${dem('chua_port')} chưa port · 98 khoá · 3 Chrome đảm nhiệm`)).toBeInTheDocument();
 });
 test('loc_theo_trang_thai_chay_chua_port_khoa',async()=>{
  await moApp();
- for(const [nut,n] of [['Chạy được',dem('chay')],['Chưa port',dem('chua_port')],['Đang khoá',98],['Tất cả',174]] as const){
+ for(const [nut,n] of [['Chạy được',dem('chay')],['Chưa port',dem('chua_port')],['Đang khoá',98],['Tất cả',171]] as const){
   fireEvent.click(screen.getByRole('button',{name:nut}));expect(screen.queryAllByRole('option'),nut).toHaveLength(n);
  }
  fireEvent.change(screen.getByPlaceholderText(/Tìm hàm/),{target:{value:'getlg'}});

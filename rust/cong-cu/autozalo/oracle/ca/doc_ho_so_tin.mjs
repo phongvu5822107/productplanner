@@ -68,12 +68,6 @@ export const CA = {
     },
     { dau_vao: { groupId: "" } },
   ],
-  getGroupChatHistory: [
-    { dau_vao: { groupId: NHOM }, du_lieu: JSON.stringify(`{"more":1,"groupMsgs":[${TIN_NHOM("1000000000000000146", "0")}],${SO_LON}}`),
-      ket_qua: BIEN_DOI_TIN("lich_su") },
-    { dau_vao: { groupId: NHOM, count: 20 }, du_lieu: `{"more":0,"groupMsgs":[${TIN_NHOM("1000000000000000147", BAN)}]}`,
-      ket_qua: BIEN_DOI_TIN("lich_su") },
-  ],
   parseLink: [
     { dau_vao: { link: "https://zalo.me" }, du_lieu: `{"data":{"thumb":"https://zalo.test/<che>","title":"Zalo",` +
       `"desc":"<che>","src":"zalo.me","href":"https://zalo.me","media":{"type":0,"count":0,"mediaTitle":"","artist":"",` +

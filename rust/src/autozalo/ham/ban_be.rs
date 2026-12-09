@@ -1,11 +1,11 @@
 //! Hàm đọc bạn bè & liên hệ (zca-js `getAllFriends.ts`; P3: `findUser.ts`, `findUserByUsername.ts`, `getAliasList.ts`,
-//! `getAvatarUrlProfile.ts`, `getCloseFriends.ts`, `getExtraFriendInfo.ts`, `getFriendBoardList.ts`,
-//! `getFriendOnlines.ts`, `getFriendRecommendations.ts`, `getFriendRequestStatus.ts`, `getMiniProfiles.ts`,
-//! `getMultiUsersByPhones.ts`, `getRelatedFriendGroup.ts`, `getSentFriendRequest.ts`).
+//! `getAvatarUrlProfile.ts`, `getExtraFriendInfo.ts`, `getFriendBoardList.ts`, `getFriendRecommendations.ts`,
+//! `getFriendRequestStatus.ts`, `getMiniProfiles.ts`, `getMultiUsersByPhones.ts`, `getRelatedFriendGroup.ts`,
+//! `getSentFriendRequest.ts`). Không có `getCloseFriends`, `getFriendOnlines`: Zalo Web trả 404 (R10).
 use serde_json::{json, Value};
 
 use super::chung::{dich_vu, goi_ma_hoa, goi_va_giai, ma_hoa_tham_so, tao_url};
-use super::{chuoi_bat_buoc, mot_hay_nhieu_chuoi, parse_kieu_js, tham_so_hoac, LoiGoi, MoiTruong, ANH_LON, ANH_NHO, ANH_VUA};
+use super::{chuoi_bat_buoc, mot_hay_nhieu_chuoi, tham_so_hoac, LoiGoi, MoiTruong, ANH_LON, ANH_NHO, ANH_VUA};
 use crate::autozalo::mahoa::json_kieu_js;
 use crate::autozalo::phien::NguCanh;
 use crate::autozalo::vanchuyen::YeuCauHttp;
@@ -81,12 +81,6 @@ pub fn get_avatar_url_profile(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi
     Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "GET", Some(&ts), true)?)
 }
 
-/// `getCloseFriends()`: GET `${profile}/api/social/friend/getclosedfriends` với tham số `{}`.
-pub fn get_close_friends(mt: &MoiTruong, _: &Value) -> Result<Value, LoiGoi> {
-    let url = format!("{}/api/social/friend/getclosedfriends", dich_vu(mt.nc, "profile")?);
-    Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "GET", Some(&json!({})), true)?)
-}
-
 /// `getExtraFriendInfo(friendID)`: POST `${friend}/api/friend/context/multiget`.
 pub fn get_extra_friend_info(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     let ts = json!({"fids": mot_hay_nhieu_chuoi(p, "friendID")?, "imei": mt.nc.imei});
@@ -99,23 +93,6 @@ pub fn get_friend_board_list(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi>
     let ts = json!({"conversationId": chuoi_bat_buoc(p, "conversationId")?, "version": 0, "imei": mt.nc.imei});
     let url = format!("{}/api/friendboard/list", dich_vu(mt.nc, "friend_board")?);
     Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "GET", Some(&ts), true)?)
-}
-
-/// `getFriendOnlines()`: GET `${profile}/api/social/friend/onlines`; `status` dạng chuỗi được `JSON.parse`, nếu ra
-/// đối tượng có `status` là chuỗi thì thay bằng chuỗi đó (như zca-js; chuỗi không phải JSON → lỗi giải mã).
-pub fn get_friend_onlines(mt: &MoiTruong, _: &Value) -> Result<Value, LoiGoi> {
-    let url = format!("{}/api/social/friend/onlines", dich_vu(mt.nc, "profile")?);
-    let mut d = goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "GET", Some(&json!({"imei": mt.nc.imei})), true)?;
-    if let Some(ds) = d.get_mut("onlines").and_then(Value::as_array_mut) {
-        for o in ds {
-            if let Some(s) = o.get("status").filter(|s| s.is_string()).cloned() {
-                if let Some(st) = parse_kieu_js(Some(&s))?.get("status").filter(|x| x.is_string()) {
-                    o["status"] = st.clone();
-                }
-            }
-        }
-    }
-    Ok(d)
 }
 
 /// `getFriendRecommendations()`: GET `${friend}/api/friend/recommendsv2/list`.

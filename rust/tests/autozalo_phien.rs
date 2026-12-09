@@ -13,9 +13,7 @@ use productplanner::autozalo::ham::chung::{dich_vu, goi_ma_hoa, ma_hoa_form, tao
 use productplanner::autozalo::ham::{da_port, goi_ham, LoiGoi, MoiTruong};
 use productplanner::autozalo::mahoa::{giai_aes, giai_phan_hoi, ma_hoa_aes, so_lon_thanh_chuoi, MaHoaThamSo};
 use productplanner::autozalo::phien::{doc_phien_ban_api, dung_ngu_canh, NguCanh};
-use productplanner::autozalo::vanchuyen::{
-    bat_vuot_cors, bieu_thuc_fetch, goi_http, YeuCauHttp, LOI_TAB_DANG_TAI, LOI_TRANG_LOI_MANG,
-};
+use productplanner::autozalo::vanchuyen::{bieu_thuc_fetch, goi_http, YeuCauHttp, LOI_TAB_DANG_TAI, LOI_TRANG_LOI_MANG};
 use serde_json::{json, Value};
 
 const BA_MUOI_GIAY: Duration = Duration::from_secs(30);
@@ -481,18 +479,4 @@ fn dung_ngu_canh_trang_chua_phai_zalo_bao_ro() {
         let kiem = bt.find(r#"location.origin !== "https://chat.zalo.me""#).expect("biểu thức đọc phiên phải kiểm origin");
         assert!(kiem < bt.find("localStorage").unwrap(), "kiểm origin trước khi đọc localStorage: {bt}");
     }
-}
-
-#[test]
-fn bat_vuot_cors_dung_3_duong_theo_dich_vu_cua_phien() {
-    // R10: chỉ chặn phản hồi của các endpoint Zalo không mở CORS, host lấy từ zpw_service_map của phiên.
-    let c = chrome_zalo();
-    bat_vuot_cors(&c, &tab(), &common::yeu_cau::ngu_canh()).unwrap();
-    let goi: Vec<_> = c.da_goi().into_iter().filter(|(_, m, _)| m == "Fetch.enable").collect();
-    assert_eq!(goi.len(), 1);
-    assert_eq!(goi[0].0.as_deref(), Some("S-ZALO"));
-    assert_eq!(goi[0].2, json!({"patterns": [
-        {"urlPattern": "https://profile.zalo.test/api/social/friend/getclosedfriends*", "requestStage": "Response"},
-        {"urlPattern": "https://profile.zalo.test/api/social/friend/onlines*", "requestStage": "Response"},
-        {"urlPattern": "https://group.zalo.test/api/group/history*", "requestStage": "Response"}]}));
 }

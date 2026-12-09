@@ -6,6 +6,8 @@ Dùng: python3 rust/cong-cu/autozalo/gen_danh_muc.py <repo zca-js @7d514b9> rust
   `${api.zpwServiceMap.<khoá>}<đường dẫn>`), phương thức (không ghi → GET), có `encodeAES(` không, blob SHA.
 - `nhom`, `khoa`: Phụ lục B của spec (docs/superpowers/specs/2026-12-04-autozalo-design.md), rồi ghi đè theo
   `ghi_de` trong nhan_vi.json (mỗi ghi đè có `ly_do`); `nhan`: nhãn tiếng Việt trong nhan_vi.json.
+- Bỏ các hàm trong `zalo_da_bo` của nhan_vi.json (Zalo Web đã bỏ endpoint, R10): 174 hàm zca-js → 171 hàm.
+  Manifest vẫn giữ blob của mọi file nguồn (mốc không đổi).
 - `manifest`: blob SHA của 213 file trong src/ trừ src/index.ts; `su_kien`: 17 sự kiện của ListenerEvents.
 """
 import json
@@ -95,8 +97,11 @@ def main(repo: Path, ra: Path) -> None:
     b = phu_luc_b()
     nv = json.loads(NHAN_VI.read_text(encoding="utf-8"))
     ham = []
+    bo = set(nv["zalo_da_bo"])
     for f in sorted((repo / "src" / "apis").glob("*.ts")):
         ten = f.stem
+        if ten in bo:
+            continue
         src = f.read_text(encoding="utf-8")
         nhom, khoa = b[ten]
         gd = nv["ghi_de"].get(ten, {})
@@ -117,7 +122,8 @@ def main(repo: Path, ra: Path) -> None:
     khoi = re.search(r"interface ListenerEvents \{(.*?)\n\}", listen, re.S).group(1)
     su_kien = [{"ten": e, "du_lieu": d} for e, d in re.findall(r"^\s+([a-z_]+): \[(.*?)\];", khoi, re.M)]
     manifest = {p: blob[p] for p in sorted(blob) if p != "src/index.ts"}
-    assert len(ham) == 174 and set(b) == {h["ten"] for h in ham}, (len(ham), set(b) ^ {h["ten"] for h in ham})
+    assert bo <= set(b) and len(ham) == len(b) - len(bo) == 171, (len(ham), bo - set(b))
+    assert set(b) - bo == {h["ten"] for h in ham}, set(b) - bo ^ {h["ten"] for h in ham}
     assert len(su_kien) == 17 and len(manifest) == 213, (len(su_kien), len(manifest))
     assert set(nv["nhan"]) == {h["ten"] for h in ham}
     out = {"commit": head, "phien_ban": PHIEN_BAN, "ham": ham, "su_kien": su_kien, "manifest": manifest}

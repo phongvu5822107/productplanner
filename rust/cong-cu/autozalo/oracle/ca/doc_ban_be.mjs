@@ -29,9 +29,6 @@ export const CA = {
     { dau_vao: { friendIds: [BAN, BAN_2], avatarSize: 120 },
       du_lieu: `{"${BAN}":{"avatar":"https://zalo.test/<che>"},"${BAN_2}":{"avatar":""}}` },
   ],
-  getCloseFriends: [
-    { dau_vao: {}, du_lieu: `[{"uid":"${BAN}","displayName":"Trần Thị Mẫu","so_lon_thu":7161991069879535952}]` },
-  ],
   getExtraFriendInfo: [
     { dau_vao: { friendID: BAN }, du_lieu: `{"${BAN}":{"birthday":{"dob":0,"sdob":""},"so_lon_thu":7161991069879535952}}` },
     { dau_vao: { friendID: [BAN, BAN_2] }, du_lieu: `{"${BAN}":{},"${BAN_2}":{}}` },
@@ -40,29 +37,6 @@ export const CA = {
   getFriendBoardList: [
     { dau_vao: { conversationId: BAN }, du_lieu: `{"data":["{\\"id\\":1}"],"version":1000000000131,` +
       `"so_lon_thu":7161991069879535952}` },
-  ],
-  getFriendOnlines: [
-    {
-      dau_vao: {},
-      // status là chuỗi JSON: lấy `status` bên trong nếu là chuỗi; còn lại giữ nguyên (như zca-js)
-      du_lieu: `{"predefine":["Đang bận"],"ownerStatus":"","onlines":[` +
-        `{"userId":"${BAN}","status":"{\\"status\\":\\"Đang bận\\"}"},` +
-        `{"userId":"${BAN_2}","status":"{\\"khac\\":1}"},` +
-        `{"userId":"7","status":"\\"chuoi\\""},` +
-        `{"userId":"8","status":5,"so_lon_thu":7161991069879535952}]}`,
-      ket_qua: (ds, parse) => {
-        const d = parse(ds[0]);
-        if (Array.isArray(d.onlines)) {
-          for (const o of d.onlines) {
-            if (typeof o.status === "string") {
-              const p = JSON.parse(o.status);
-              if (p && typeof p.status === "string") o.status = p.status;
-            }
-          }
-        }
-        return d;
-      },
-    },
   ],
   getFriendRecommendations: [
     { dau_vao: {}, du_lieu: `{"expiredDuration":86400,"collapseMsgListConfig":{},"recommItems":[{"recommItemType":1,` +

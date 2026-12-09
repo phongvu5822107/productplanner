@@ -90,8 +90,9 @@ README của `automation_erp`, mục 5.
 
 ## AutoZalo
 
-Mục thứ ba của dropdown tên ứng dụng (chỉ tại máy). Bảng điều khiển cho **174 hàm của zca-js 2.4.0**
-(commit mốc `7d514b9`): chạy hàm qua **Zalo Web trong tab `chat.zalo.me` của Chrome Automating**
+Mục thứ ba của dropdown tên ứng dụng (chỉ tại máy). Bảng điều khiển cho **171 hàm của zca-js 2.4.0**
+(commit mốc `7d514b9`; zca-js có 174 hàm, bỏ `getCloseFriends`, `getFriendOnlines`, `getGroupChatHistory` vì
+Zalo Web đã gỡ endpoint, trả 404; lịch sử chat nhóm dùng `getCloudMessage`): chạy hàm qua **Zalo Web trong tab `chat.zalo.me` của Chrome Automating**
 (CDP cổng 9222, như workflow MISA), và hiện **sự kiện trực tiếp** đọc từ WebSocket của tab. AutoZalo
 không tự đăng nhập, không nối thẳng tới Zalo, không giữ cookie; khoá phiên (`zpw_enk`), imei và khoá
 giải mã sự kiện chỉ nằm trong bộ nhớ.
@@ -100,20 +101,27 @@ giải mã sự kiện chỉ nằm trong bộ nhớ.
   sẵn hoặc mở tab nền. **Đăng nhập**: đưa tab lên trước để quét QR. **Bắt đầu nhận tin (tải lại tab
   Zalo)** chỉ hiện khi thiếu khoá: tải lại tab một lần để bắt khung khoá đầu tiên. App đang chạy thì
   tự nối lại 30 s một lần (không tự mở Chrome); tab đang ẩn mà thiếu khoá thì tự tải lại tab một lần
-  mỗi lần nối (tab đang hiện thì chờ người bấm, không tải lại khi đang dùng).
-- **Khoá theo nhóm (mức B)**: Đọc 73 hàm luôn mở (bản này đã làm 20; 53 hàm hiện "Chưa port (P3)");
-  Gửi tin/file 9 hàm **khoá cứng**; Ghi riêng tư 17, Ghi công khai 51, Phá huỷ 18, Phiên 2, Nâng cao 1
+  mỗi lần nối (tab đang hiện thì chờ người bấm, không tải lại khi đang dùng). Tab Zalo đang ở trang lỗi mạng của
+  Chrome (vd. máy vừa ngủ dậy chưa có mạng) thì Kết nối tự tải lại tab; tab đang tải thì app tự nối khi tải xong.
+  Dòng lỗi của nút bấm tự xoá khi ba chip Chrome, Zalo, Nhận tin chuyển xanh.
+- **Khoá theo nhóm (mức B)**: Đọc 70 hàm luôn mở và đều chạy được (nghiệm thu cổng đọc P3, 09/12/2026; hàm ra
+  lỗi nghiệp vụ của Zalo, vd. tài khoản thường không có catalog, vẫn tính là chạy); Gửi tin/file 9 hàm **khoá cứng**; Ghi riêng tư 17, Ghi công khai 51, Phá huỷ 18, Phiên 2, Nâng cao 1
   mở trong **Cài đặt** bằng cách gõ đúng tên nhóm (Phá huỷ còn hỏi lại tên hàm mỗi lần chạy); 3 hàm
-  Chrome đảm nhiệm (`listen`, `login`, `loginQR`). Hàm khoá, hàm chưa làm không gửi gì tới Zalo.
+  Chrome đảm nhiệm (`listen`, `login`, `loginQR`). Hàm ghi đang được port ở P3; hàm khoá, hàm chưa làm không
+  gửi gì tới Zalo.
 - **Giới hạn tần suất** (Cài đặt): 1 lời gọi/giây, dồn tối đa 3; tra số điện thoại (`findUser`,
   `findUserByUsername`, `getMultiUsersByPhones`) tối đa 10 lần/giờ.
 - **Dữ liệu** `data/autozalo.db`: sự kiện (giữ 30 ngày / 50.000 dòng, tắt lưu được trong Cài đặt),
   nhật ký gọi 2.000 dòng gần nhất (chỉ tên tham số và độ dài, không có số điện thoại hay nội dung),
   cài đặt.
 - `/autozalo/` và mọi route `autozalo_*` chỉ truy cập tại máy (403 qua Tailscale).
+- **Kiểm thử**:
+  - `cargo test` đối chiếu request của từng hàm (URL, phương thức, tham số trước mã hoá, kết quả) với zca-js thật. Fixture nằm ở `rust/tests/fixtures/autozalo/yeu_cau/`, sinh bằng `rust/cong-cu/autozalo/oracle/`.
+  - Bộ thử Chrome thật phát lại mọi fixture qua Chrome headless và một Zalo giả: `cargo test --test autozalo_chrome_that -- --ignored --nocapture`. Cần Chrome, Python 3 và openssl; không tự tìm thấy thì đặt `AUTOZALO_CHROME`, `AUTOZALO_PYTHON`, `AUTOZALO_OPENSSL`. Thiếu công cụ thì bộ thử in "bỏ qua".
 
 Thiết kế và lộ trình: `docs/superpowers/specs/2026-12-04-autozalo-design.md`,
-`docs/superpowers/plans/2026-12-05-autozalo-p0-p2.md`.
+`docs/superpowers/plans/2026-12-05-autozalo-p0-p2.md`, `docs/superpowers/plans/2026-12-08-autozalo-p3.md`
+(P3 đang làm: xong 70 hàm Đọc, tiếp theo các hàm ghi).
 
 ## Clone dữ liệu
 
@@ -347,7 +355,7 @@ LibreOffice.
 | Cửa sổ, khay, một-bản-chạy | `rust/src/desktop/` |
 | Tailscale | `rust/src/tailscale.rs` |
 | AutoZalo: route, khoá, giới hạn, nối Chrome, nghe sự kiện, `autozalo.db` | `rust/src/autozalo/` (`api.rs`, `khoa.rs`, `gioi_han.rs`, `chrome.rs`, `nghe.rs`, `kho.rs`) |
-| AutoZalo: các hàm zca-js đã port · danh mục 174 hàm | `rust/src/autozalo/ham/` · `rust/src/autozalo/danh_muc.json` |
+| AutoZalo: các hàm zca-js đã port · danh mục 171 hàm | `rust/src/autozalo/ham/` · `rust/src/autozalo/danh_muc.json` |
 | Giao diện AutoZalo | `frontend-autozalo/src/` |
 | Setting giao diện được lưu (`ui.*`: khoá nào, giá trị nào hợp lệ) | `rust/src/ui_settings.rs` |
 | Thiết kế giao diện: danh sách · màu từng thiết kế · token gốc | `frontend/src/design/`, `frontend/public/designs/`, `frontend/src/styles/tokens.css` |

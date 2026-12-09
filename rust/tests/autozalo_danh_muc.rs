@@ -1,4 +1,5 @@
-//! Danh mục 174 hàm zca-js @7d514b9 (rust/src/autozalo/danh_muc.json) và hai hàm HeThong mới.
+//! Danh mục 171 hàm zca-js @7d514b9 (rust/src/autozalo/danh_muc.json; zca-js có 174, bỏ 3 hàm Zalo đã gỡ khỏi web, R10)
+//! và hai hàm HeThong mới.
 mod common;
 
 use std::collections::HashMap;
@@ -12,9 +13,9 @@ fn ham() -> &'static Vec<serde_json::Value> {
 }
 
 #[test]
-fn du_174_ham_17_su_kien_dung_moc() {
+fn du_171_ham_17_su_kien_dung_moc() {
     let d = danh_muc();
-    assert_eq!(ham().len(), 174);
+    assert_eq!(ham().len(), 171);
     assert_eq!(d["su_kien"].as_array().unwrap().len(), 17);
     assert_eq!(d["commit"], "7d514b9c1b761521d5763a391858efe64b291430");
     assert_eq!(d["phien_ban"], "2.4.0+7d514b9");
@@ -29,13 +30,23 @@ fn dem_theo_nhom_khoa() {
     for h in ham() {
         *dem.entry(nhom_khoa(h)).or_default() += 1;
     }
-    let mong = [(NhomKhoa::Doc, 73), (NhomKhoa::Gui, 9), (NhomKhoa::Rieng, 17), (NhomKhoa::CongKhai, 51),
+    let mong = [(NhomKhoa::Doc, 70), (NhomKhoa::Gui, 9), (NhomKhoa::Rieng, 17), (NhomKhoa::CongKhai, 51),
                 (NhomKhoa::PhaHuy, 18), (NhomKhoa::Phien, 2), (NhomKhoa::NangCao, 1), (NhomKhoa::Chrome, 3)];
     for (nhom, so) in mong {
         assert_eq!(dem.get(&nhom).copied().unwrap_or(0), so, "{nhom:?}");
     }
     let khoa: usize = mong.iter().filter(|(n, _)| !matches!(n, NhomKhoa::Doc | NhomKhoa::Chrome)).map(|(_, s)| s).sum();
     assert_eq!(khoa, 98);
+}
+
+#[test]
+fn ba_ham_zalo_da_bo_khong_co_trong_danh_muc() {
+    // Cổng đọc P3 (09/12/2026, R10): Zalo Web trả 404 cho 3 endpoint này (zca-js #356 với getGroupChatHistory).
+    // Manifest vẫn giữ blob của file nguồn zca-js (mốc không đổi).
+    for ten in ["getCloseFriends", "getFriendOnlines", "getGroupChatHistory"] {
+        assert!(tim_ham(ten).is_none(), "{ten} đã bị xoá khỏi AutoZalo");
+        assert!(danh_muc()["manifest"].get(format!("src/apis/{ten}.ts")).is_some());
+    }
 }
 
 #[test]

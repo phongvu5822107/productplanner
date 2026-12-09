@@ -28,7 +28,7 @@ fn mac_dinh_98_ham_bi_khoa_3_chrome() {
             }
         }
     }
-    assert_eq!((khoa, chrome, duoc), (98, 3, 73));
+    assert_eq!((khoa, chrome, duoc), (98, 3, 70));
     assert_eq!(kiem_khoa(ham("listen"), &cd, None), Err(LoiKhoa::ChromeDamNhiem));
     assert_eq!(kiem_khoa(ham("getAllGroups"), &cd, None), Ok(()));
 }

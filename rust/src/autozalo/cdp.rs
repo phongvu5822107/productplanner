@@ -138,8 +138,6 @@ struct Chung {
     bi_bo: AtomicU64,
     song: AtomicBool,
     yeu_cau_dong: AtomicBool,
-    /// Id cho lệnh luồng đọc tự gửi (trả lời `Fetch.requestPaused`); tách khỏi id của `KetNoiCdp::lenh` (bắt đầu từ 1).
-    id_noi_bo: AtomicU64,
 }
 
 /// Một kết nối CDP tới trình duyệt (endpoint `/devtools/browser/…`). Thả ra thì luồng CDP tự đóng.
@@ -177,7 +175,6 @@ impl KetNoiCdp {
             bi_bo: AtomicU64::new(0),
             song: AtomicBool::new(true),
             yeu_cau_dong: AtomicBool::new(false),
-            id_noi_bo: AtomicU64::new(1 << 30), // Chrome đọc id là int32: id lớn hơn bị bỏ, không trả lời
         });
         let (gui, nhan) = mpsc::channel();
         let c = chung.clone();
@@ -293,13 +290,7 @@ fn vong_cdp(mut ws: WebSocket<TcpStream>, nhan: Receiver<String>, c: Arc<Chung>)
             Err(_) => break,
         }
         match ws.read() {
-            Ok(Message::Text(t)) => {
-                if let Some(tra_loi) = xu_ly_thong_diep(&c, t.as_str()) {
-                    if ws.write(Message::text(tra_loi)).is_err() {
-                        break;
-                    }
-                }
-            }
+            Ok(Message::Text(t)) => xu_ly_thong_diep(&c, t.as_str()),
             Ok(Message::Close(_)) => break,
             Ok(_) => {} // Ping/Pong/Binary: tungstenite tự trả Pong
             Err(e) if chua_co_du_lieu(&e) => {}
@@ -312,55 +303,20 @@ fn vong_cdp(mut ws: WebSocket<TcpStream>, nhan: Receiver<String>, c: Arc<Chung>)
     c.co_su_kien.notify_all();
 }
 
-/// Trả lời `Fetch.requestPaused` (bước Response) của các endpoint Zalo không mở CORS (R10): giữ mã và header, thay
-/// `Access-Control-Allow-Origin`/`-Credentials` để `fetch` từ `https://chat.zalo.me` đọc được. Request lỗi mạng thì
-/// thả đi như cũ. Trả (method, params).
-pub fn tra_loi_tam_dung_fetch(params: &Value) -> (&'static str, Value) {
-    let id = params["requestId"].clone();
-    let Some(ma) = params.get("responseStatusCode").filter(|_| params.get("responseErrorReason").is_none()) else {
-        return ("Fetch.continueRequest", json!({"requestId": id}));
-    };
-    let mut header: Vec<Value> = params["responseHeaders"]
-        .as_array()
-        .map(|ds| {
-            ds.iter()
-                .filter(|h| {
-                    let ten = h["name"].as_str().unwrap_or("").to_ascii_lowercase();
-                    ten != "access-control-allow-origin" && ten != "access-control-allow-credentials"
-                })
-                .cloned()
-                .collect()
-        })
-        .unwrap_or_default();
-    header.push(json!({"name": "Access-Control-Allow-Origin", "value": "https://chat.zalo.me"}));
-    header.push(json!({"name": "Access-Control-Allow-Credentials", "value": "true"}));
-    ("Fetch.continueResponse", json!({"requestId": id, "responseCode": ma, "responseHeaders": header}))
-}
-
-/// Xử lý một thông điệp từ Chrome; trả lệnh luồng đọc phải gửi ngay (nếu có).
-fn xu_ly_thong_diep(c: &Chung, van_ban: &str) -> Option<String> {
-    let Ok(mut v) = serde_json::from_str::<Value>(van_ban) else { return None };
+fn xu_ly_thong_diep(c: &Chung, van_ban: &str) {
+    let Ok(mut v) = serde_json::from_str::<Value>(van_ban) else { return };
     if let Some(id) = v.get("id").and_then(Value::as_u64) {
-        let tx = c.cho.lock().unwrap().remove(&id)?; // trả lời muộn, lạ, hoặc của lệnh nội bộ: bỏ
+        let Some(tx) = c.cho.lock().unwrap().remove(&id) else { return }; // trả lời muộn hoặc lạ: bỏ
         let kq = match v.get("error") {
             Some(loi) => Err(format!("{} ({})", loi["message"].as_str().unwrap_or("lỗi"), loi["code"])),
             None => Ok(v.get_mut("result").map(Value::take).unwrap_or_else(|| json!({}))),
         };
         let _ = tx.send(kq);
-        return None;
+        return;
     }
-    let method = v.get("method").and_then(Value::as_str)?;
-    if method == "Fetch.requestPaused" {
-        // request đang treo chờ: trả lời ngay ở luồng đọc, không qua hàng đợi sự kiện
-        let (m, p) = tra_loi_tam_dung_fetch(&v["params"]);
-        let mut lenh = json!({"id": c.id_noi_bo.fetch_add(1, Ordering::Relaxed), "method": m, "params": p});
-        if let Some(phien) = v.get("sessionId") {
-            lenh["sessionId"] = phien.clone();
-        }
-        return Some(lenh.to_string());
-    }
+    let Some(method) = v.get("method").and_then(Value::as_str) else { return };
     if !giu_su_kien(method) {
-        return None;
+        return;
     }
     let method = method.to_owned();
     let phien = v.get("sessionId").and_then(Value::as_str).map(str::to_owned);
@@ -379,5 +335,4 @@ fn xu_ly_thong_diep(c: &Chung, van_ban: &str) -> Option<String> {
     q.push_back(SuKienCdp { phien, method, params });
     drop(q);
     c.co_su_kien.notify_all();
-    None
 }

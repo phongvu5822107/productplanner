@@ -1,6 +1,6 @@
 # Spec: AutoZalo — port zca-js sang Rust, chạy qua Chrome Automating
 
-04/12/2026 · Phong · Đã duyệt 05/12/2026 · Sửa sau review 05/12/2026 (mô tả mốc zca-js, quy ước số, cách đọc apiVersion, khoá theo socket, sự kiện vòng đời, vòng nền không tự mở tab, đánh thức tab, lọc sự kiện CDP) · Sửa 08/12/2026 theo rà soát P3 (R1–R8: `custom` gọi thô, `logout` qua tab, ô chọn tệp, hạn chờ `file_done`, tiêu chí checklist, bộ thử Chrome thật, đồng hồ của bộ đối chiếu) · Sửa 09/12/2026 theo cổng đọc P3 (R9: Kết nối xử lý tab ở trang lỗi mạng hoặc đang tải; R10: vượt CORS cho endpoint Zalo không mở CORS)
+04/12/2026 · Phong · Đã duyệt 05/12/2026 · Sửa sau review 05/12/2026 (mô tả mốc zca-js, quy ước số, cách đọc apiVersion, khoá theo socket, sự kiện vòng đời, vòng nền không tự mở tab, đánh thức tab, lọc sự kiện CDP) · Sửa 08/12/2026 theo rà soát P3 (R1–R8: `custom` gọi thô, `logout` qua tab, ô chọn tệp, hạn chờ `file_done`, tiêu chí checklist, bộ thử Chrome thật, đồng hồ của bộ đối chiếu) · Sửa 09/12/2026 theo cổng đọc P3 (R9: Kết nối xử lý tab ở trang lỗi mạng hoặc đang tải; R10: xoá 3 hàm mà Zalo Web đã bỏ endpoint, còn 171 hàm)
 
 Mẫu giao diện: `docs/superpowers/specs/2026-12-04-autozalo-mau-giao-dien.html` (mở bằng trình duyệt, bản tĩnh)
 Plan thực thi: `docs/superpowers/plans/2026-12-05-autozalo-p0-p2.md` (P0–P2), `docs/superpowers/plans/2026-12-08-autozalo-p3.md` (P3); P4, P5 viết plan riêng
@@ -17,8 +17,8 @@ Lý do (theo người dùng):
 
 **Mục tiêu**
 
-1. Port đủ zca-js tại commit `7d514b9` (27/11/2026; là v2.4.0 cộng 2 commit sửa đăng nhập, chưa có trên npm): 174 hàm và 17 sự kiện.
-2. Giao diện tương tác hiện đủ 174 hàm và 17 sự kiện. Hàm đọc chạy được; hàm ghi hiện đủ form nhưng khoá.
+1. Port đủ zca-js tại commit `7d514b9` (27/11/2026; là v2.4.0 cộng 2 commit sửa đăng nhập, chưa có trên npm): 174 hàm và 17 sự kiện. Trừ 3 hàm Zalo Web đã bỏ endpoint (R10), AutoZalo có 171 hàm.
+2. Giao diện tương tác hiện đủ 171 hàm và 17 sự kiện. Hàm đọc chạy được; hàm ghi hiện đủ form nhưng khoá.
 3. 9 hàm gửi tin/file port đủ nhưng khoá cứng trong bản này.
 4. Kiểm tra cập nhật repo zca-js, chỉ ra hàm nào của bản port đã lệch so với upstream.
 5. Không ảnh hưởng Product Planner, FlowDeck và workflow MISA đang dùng chung Chrome Automating.
@@ -85,12 +85,12 @@ ProductPlanner.exe
    ├─ phien.rs      ngữ cảnh phiên: imei, UA, apiType/Version, zpw_enk, uid, service map, settings
    ├─ mahoa.rs      AES-CBC, AES-GCM, MD5, zlib, base64, ParamsEncryptor (port utils.ts)
    ├─ vanchuyen.rs  gọi HTTP qua tab: fetch trong isolated world của tab; multipart dựng trong trang
-   ├─ ham/          174 hàm, mỗi nhóm chức năng một file; mỗi hàm: dựng URL + tham số, giải kết quả
+   ├─ ham/          171 hàm, mỗi nhóm chức năng một file; mỗi hàm: dựng URL + tham số, giải kết quả
    ├─ nghe.rs       đọc khung WebSocket của tab, giải mã, phát 17 sự kiện
    ├─ mo_hinh.rs    Message, Group, User… (port models/) dạng Value
    ├─ khoa.rs       khoá theo nhóm, chặn trước vận chuyển
    ├─ gioi_han.rs   giới hạn tần suất
-   ├─ danh_muc.rs   danh_muc.json nhúng lúc build: 174 hàm, 17 sự kiện, manifest nguồn zca-js
+   ├─ danh_muc.rs   danh_muc.json nhúng lúc build: 171 hàm (bỏ `zalo_da_bo`), 17 sự kiện, manifest nguồn zca-js
    ├─ cap_nhat.rs   kiểm tra cập nhật zca-js
    ├─ kho.rs        data/autozalo.db (ATTACH AS az)
    └─ api.rs        các route autozalo_*
@@ -132,10 +132,12 @@ Nguyên tắc:
 - Upload (ảnh, file, video): bytes chuyển vào tab theo khúc (base64, tối đa `settings.features.sharefile.chunk_size_file`), trang dựng `Blob`/`FormData` rồi `fetch`. File chờ `file_done` từ `nghe.rs`, tối đa 60 s mỗi tệp tính từ khúc cuối (zca-js chờ không hạn); hết giờ báo lỗi.
 - Tham số tệp từ giao diện: `{"ten", "mime", "base64"}` (mảng khi hàm nhận nhiều tệp). Ô chọn tệp bật cho hàm có tệp không thuộc nhóm Gửi tin/file (`changeAccountAvatar`, `changeGroupAvatar`, `uploadProductPhoto`); ảnh tối đa `sharefile.max_size_photo` MB, kiểm ở giao diện và ở backend trước khi chạm Chrome; nội dung tệp không lưu vào `sessionStorage`.
 - `logout` gọi `id.zalo.me` (khác origin) và nạp các URL `setsid`: chạy qua tab như mọi hàm, không đặt `Referer` (trình duyệt tự đặt); trình duyệt chặn (CORS) thì báo lỗi rõ. Chạy thật là đăng xuất chính Chrome Automating.
-- Endpoint Zalo không mở CORS cho `https://chat.zalo.me` (Zalo Web không dùng; zca-js chạy Node nên không gặp) thì `fetch` trong tab báo "Failed to fetch". Cách xử lý (R10): khi gắn tab, app bật CDP `Fetch.enable` trên phiên tab, chỉ cho danh sách endpoint đã biết bị chặn, ở bước Response; mỗi `Fetch.requestPaused` được trả lời ngay trong luồng đọc CDP (id lệnh trong khoảng int32: Chrome bỏ qua id lớn hơn) bằng `Fetch.continueResponse` giữ nguyên mã và header, thêm `Access-Control-Allow-Origin: https://chat.zalo.me` và `Access-Control-Allow-Credentials: true`.
-  - Danh sách (cổng đọc 09/12/2026): `/api/social/friend/getclosedfriends` (`getCloseFriends`), `/api/social/friend/onlines` (`getFriendOnlines`), `/api/group/history` (`getGroupChatHistory`). Host lấy từ `zpw_service_map_v3` của phiên (vd. `tt-profile-wpa.chat.zalo.me`), nên mẫu chặn chỉ khớp đúng máy chủ đó.
-  - Giới hạn: chỉ các đường trong danh sách, chỉ tab Zalo, chỉ origin `https://chat.zalo.me`. Mất kết nối CDP thì Chrome tự bỏ chặn.
-  - Hàm ghi bị CORS chặn: POST dạng form không có preflight nên Zalo vẫn xử lý dù trình duyệt chặn đọc phản hồi. "Failed to fetch" ở hàm ghi nghĩa là chưa rõ đã thực hiện hay chưa: báo đúng như vậy, không tự thử lại; endpoint ghi phát hiện bị chặn thì thêm vào danh sách trên.
+- Hàm zca-js mà Zalo Web không còn endpoint (R10). Cổng đọc 09/12/2026 thấy `getCloseFriends` (`profile:/api/social/friend/getclosedfriends`), `getFriendOnlines` (`profile:/api/social/friend/onlines`), `getGroupChatHistory` (`group:/api/group/history`) báo "Failed to fetch".
+  - Gốc: máy chủ trả trang 404 của nginx, không kèm `Access-Control-Allow-Origin`, nên trình duyệt báo lỗi CORS. zca-js ghi nhận ở #356 với `getGroupChatHistory`, đánh dấu `@deprecated` và thay bằng `getCloudMessage`.
+  - Xử lý: xoá 3 hàm khỏi AutoZalo. Danh sách `zalo_da_bo` trong `rust/cong-cu/autozalo/nhan_vi.json` (tên → lý do); `gen_danh_muc.py` bỏ qua, danh mục còn 171 hàm.
+  - Đã thử vượt CORS bằng CDP `Fetch` (commit `dbfc07c`): hết lỗi CORS nhưng vẫn 404, nên gỡ. Lấy lại từ git nếu gặp endpoint có thật mà thiếu CORS; lưu ý id lệnh CDP phải nằm trong int32.
+  - Hàm zca-js đánh dấu `@deprecated` mà còn chạy (vd. `getTenorStickerMapping`) giữ nguyên.
+  - "Failed to fetch" phải xem mã trạng thái thật (tab Network) trước khi kết luận CORS. Ở hàm ghi, POST dạng form không có preflight nên Zalo có thể đã xử lý dù trình duyệt chặn đọc phản hồi: báo "chưa rõ Zalo đã thực hiện hay chưa", không tự thử lại.
 - Hạn giờ mặc định 30 s mỗi lời gọi; huỷ được.
 - Mỗi lời gọi ghi một dòng `az.goi` (không ghi giá trị tham số nhạy cảm: số điện thoại, nội dung tin, cookie).
 
@@ -157,7 +159,7 @@ Khoá áp cho request do AutoZalo tạo ra. Hành vi của chính Zalo Web trong
 
 | Nhóm khoá | Số hàm | Mặc định | Mở được không |
 | --- | --- | --- | --- |
-| Đọc | 73 (70 hàm đọc + `getContext`, `getCookie`, `getOwnId`) | Mở | — |
+| Đọc | 70 (67 hàm đọc + `getContext`, `getCookie`, `getOwnId`; 73 trước R10) | Mở | — |
 | Gửi tin/file | 9 | Khoá | **Không** trong bản này (hằng số trong code; mở cần spec mới) |
 | Ghi riêng tư (ghim, tắt thông báo, nhãn, ẩn/lưu trữ hội thoại, tin nhắn nhanh, biệt danh…) | 17 | Khoá | Có, trong Cài đặt, gõ tên nhóm để xác nhận |
 | Ghi công khai (reaction, kết bạn, nhóm, bình chọn, ghi chú, nhắc hẹn, hồ sơ, trạng thái đã xem/đang gõ…) | 51 | Khoá | Có, như trên |
@@ -223,7 +225,7 @@ Mọi route `autozalo_*` khai báo trong `LOCAL_ONLY` (không đụng DB) hoặc
 | `autozalo_trang_thai` | Chrome, tab, đăng nhập, nhận tin, mốc zca-js, cập nhật |
 | `autozalo_ket_noi`, `autozalo_dang_nhap` | Nối/mở Chrome và tab; đưa tab lên để quét QR |
 | `autozalo_bat_dau_nghe` | Tải lại tab Zalo để bắt khoá (nút **Bắt đầu nhận tin**) |
-| `autozalo_danh_muc` | 174 hàm + 17 sự kiện + trạng thái khoá hiện tại |
+| `autozalo_danh_muc` | 171 hàm + 17 sự kiện + trạng thái khoá hiện tại |
 | `autozalo_goi`, `autozalo_huy` | `{ham, tham_so}` → kết quả (qua khoá, giới hạn); huỷ lời gọi đang chờ |
 | `autozalo_poll` | `{since}` → `{events, next, trang_thai}` |
 | `autozalo_su_kien_list`, `autozalo_su_kien_xoa` | Xem/xoá sự kiện đã lưu |
@@ -248,8 +250,8 @@ Sáu phase nối tiếp, mỗi phase một nhánh git, merge khi `cargo test`, `
     - Cổng: mã hoá/chữ ký khớp zca-js 100%; giải đúng khung từ fixture P0; hàm khoá không tạo `fetch` nào; route 403 qua Tailscale; không có `zpw_enk`/cookie trong log.
 3. **P2 — Giao diện.** `frontend-autozalo/` theo mẫu tĩnh; AppSwitch ba mục ở cả ba frontend; `ui.app`; sự kiện trực tiếp; Cài đặt.
     - Cổng: hiện đủ 174 hàm và 17 sự kiện; 20 hàm đọc của P1 chạy từ giao diện; chuyển app qua lại khôi phục đúng trạng thái.
-4. **P3 — Port đủ 174 hàm** theo từng nhóm chức năng; mỗi hàm có test đối chiếu request (URL, phương thức, tham số trước mã hoá) với zca-js.
-    - Cổng: mọi hàm có request HTTP khớp đối chiếu (trừ `syncMessages` ở P5 và 3 hàm Chrome đảm nhiệm); 73 hàm mở chạy thật theo checklist tay; 98 hàm khoá vẫn 0 `fetch`; bộ thử `autozalo_chrome_that` (phát lại toàn bộ fixture qua Chrome headless thật và Zalo giả HTTPS) xanh ở cloud và trên Windows.
+4. **P3 — Port đủ 171 hàm** (174 trừ 3 hàm Zalo đã bỏ, R10) theo từng nhóm chức năng; mỗi hàm có test đối chiếu request (URL, phương thức, tham số trước mã hoá) với zca-js.
+    - Cổng: mọi hàm có request HTTP khớp đối chiếu (trừ `syncMessages` ở P5 và 3 hàm Chrome đảm nhiệm); 70 hàm mở chạy thật theo checklist tay; 98 hàm khoá vẫn 0 `fetch`; bộ thử `autozalo_chrome_that` (phát lại toàn bộ fixture qua Chrome headless thật và Zalo giả HTTPS) xanh ở cloud và trên Windows.
     - Checklist tay: đạt khi request tới được Zalo và phản hồi giải mã được, kể cả Zalo trả mã lỗi nghiệp vụ (tài khoản không có dữ liệu Kinh doanh, ngân hàng, catalog); hỏng khi lỗi tab, HTTP, giải mã hoặc treo.
     - Bộ đối chiếu cố định `Date.now()` = `1793845800000` (bằng đồng hồ của `HeThongGia`) cho các hàm dùng giờ (`clientId`, `ts`). `getBizAccount` chỉ có một request (`catalog.zalo.me` ở Phụ lục B là chú thích kiểu của zca-js).
 5. **P4 — Cập nhật zca-js.** `cap_nhat.rs`, khung Cập nhật, phiếu port, README (mục AutoZalo).
@@ -260,7 +262,7 @@ Sáu phase nối tiếp, mỗi phase một nhánh git, merge khi `cargo test`, `
 **Nghiệm thu chung**
 
 - [ ] Một exe, một icon khay; AutoZalo là mục thứ ba của dropdown ở cả ba giao diện.
-- [ ] Đủ 174 hàm và 17 sự kiện trên giao diện; 73 hàm đọc chạy được; mọi hàm ghi khoá đúng mức B.
+- [ ] Đủ 171 hàm và 17 sự kiện trên giao diện; 70 hàm đọc chạy được; mọi hàm ghi khoá đúng mức B.
 - [ ] Không có request nào tới Zalo đi ra ngoài Chrome Automating; exe không chứa thư viện TLS; exe tăng dưới 3 MB.
 - [ ] Zalo Web trong tab vẫn dùng bình thường khi AutoZalo đang nhận tin; MISA chạy như cũ.
 - [ ] `/autozalo/` và mọi route `autozalo_*` trả 403 qua Tailscale.
@@ -296,7 +298,7 @@ Sáu phase nối tiếp, mỗi phase một nhánh git, merge khi `cargo test`, `
 | Cách kết nối Zalo | Chạy qua tab `chat.zalo.me` của Chrome Automating qua CDP 9222 (cách 2) |
 | Đăng nhập | Người dùng quét QR trong Chrome Automating; profile `chrome-debug-profile` |
 | Giả lập trình duyệt (`wreq`) | Tạm dừng |
-| Phạm vi | Toàn bộ zca-js tại `7d514b9`: 174 hàm, 17 sự kiện, cả `syncMessages` (P5) |
+| Phạm vi | Toàn bộ zca-js tại `7d514b9`: 174 hàm (trừ 3 hàm Zalo đã bỏ, R10), 17 sự kiện, cả `syncMessages` (P5) |
 | Khoá | Mức B; gửi tin/file khoá cứng trong bản này |
 | Kiểm tra cập nhật | Hằng ngày + nút; chỉ báo và lập phiếu, không tự port |
 | FlowDeck | Không có node/trigger Zalo trong spec này |
@@ -321,7 +323,7 @@ Sáu phase nối tiếp, mỗi phase một nhánh git, merge khi `cargo test`, `
 
 ## Phụ lục B — 174 hàm (phân loại sơ bộ, rà tay ở P1)
 
-Sinh từ `src/apis/*.ts` tại commit `7d514b9`. Endpoint dạng `<khoá service map>:<đường dẫn>`.
+Sinh từ `src/apis/*.ts` tại commit `7d514b9`. Endpoint dạng `<khoá service map>:<đường dẫn>`. 3 hàm ghi **Zalo đã bỏ** không có trong AutoZalo (R10, `zalo_da_bo`).
 
 | # | Hàm | Nhóm | Khoá | Endpoint | HTTP |
 |---|---|---|---|---|---|
@@ -349,10 +351,10 @@ Sinh từ `src/apis/*.ts` tại commit `7d514b9`. Endpoint dạng `<khoá servic
 | 22 | `getAliasList` | Bạn bè & liên hệ | Đọc (mở) | `alias:/api/alias/list` | GET |
 | 23 | `getAllFriends` | Bạn bè & liên hệ | Đọc (mở) | `profile:/api/social/friend/getfriends` | GET |
 | 24 | `getAvatarUrlProfile` | Bạn bè & liên hệ | Đọc (mở) | `profile:/api/social/profile/avatar-url` | GET |
-| 25 | `getCloseFriends` | Bạn bè & liên hệ | Đọc (mở) | `profile:/api/social/friend/getclosedfriends` | GET |
+| 25 | `getCloseFriends` | Bạn bè & liên hệ | Đọc (mở) | `profile:/api/social/friend/getclosedfriends` — **Zalo đã bỏ** (404) | GET |
 | 26 | `getExtraFriendInfo` | Bạn bè & liên hệ | Đọc (mở) | `friend:/api/friend/context/multiget` | POST |
 | 27 | `getFriendBoardList` | Bạn bè & liên hệ | Đọc (mở) | `friend_board:/api/friendboard/list` | GET |
-| 28 | `getFriendOnlines` | Bạn bè & liên hệ | Đọc (mở) | `profile:/api/social/friend/onlines` | GET |
+| 28 | `getFriendOnlines` | Bạn bè & liên hệ | Đọc (mở) | `profile:/api/social/friend/onlines` — **Zalo đã bỏ** (404) | GET |
 | 29 | `getFriendRecommendations` | Bạn bè & liên hệ | Đọc (mở) | `friend:/api/friend/recommendsv2/list` | GET |
 | 30 | `getFriendRequestStatus` | Bạn bè & liên hệ | Đọc (mở) | `friend:/api/friend/reqstatus` | GET |
 | 31 | `getMiniProfiles` | Bạn bè & liên hệ | Đọc (mở) | `profile:/api/social/friend/getminiprofiles` | POST |
@@ -485,7 +487,7 @@ Sinh từ `src/apis/*.ts` tại commit `7d514b9`. Endpoint dạng `<khoá servic
 | 158 | `deleteMessage` | Tin nhắn | Phá huỷ | `chat:/api/message/delete`<br>`group:/api/group/deletemsg` | POST |
 | 159 | `forwardMessage` | Tin nhắn | Gửi tin/file | `file:/api/message/mforward`<br>`file:/api/group/mforward` | POST |
 | 160 | `getCloudMessage` | Tin nhắn | Đọc (mở) | `group_cloud_message:/api/cm/getrecentv2`<br>`group_cloud_message:/api/cm/getoldv2` | GET |
-| 161 | `getGroupChatHistory` | Tin nhắn | Đọc (mở) | `group:/api/group/history` | GET |
+| 161 | `getGroupChatHistory` | Tin nhắn | Đọc (mở) | `group:/api/group/history` — **Zalo đã bỏ** (404, zca-js #356) | GET |
 | 162 | `parseLink` | Tin nhắn | Đọc (mở) | `file:/api/message/parselink` | GET |
 | 163 | `scanURL` | Tin nhắn | Đọc (mở) | `file:/api/message/scanurl` | POST |
 | 164 | `sendCard` | Tin nhắn | Gửi tin/file | `file:/api/message/forward`<br>`file:/api/group/forward` | POST |

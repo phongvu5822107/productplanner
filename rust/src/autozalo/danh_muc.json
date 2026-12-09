@@ -909,23 +909,6 @@
    "blob": "7757199179efdd7dab89aa7ff939b464e96cacb7"
   },
   {
-   "ten": "getCloseFriends",
-   "nhan": "Bạn thân",
-   "nhom": "Bạn bè & liên hệ",
-   "khoa": "doc",
-   "mo_ta": "Get close friends",
-   "tham_so": "",
-   "endpoint": [
-    "profile:/api/social/friend/getclosedfriends"
-   ],
-   "phuong_thuc": [
-    "GET"
-   ],
-   "ma_hoa_tham_so": true,
-   "nguon": "src/apis/getCloseFriends.ts",
-   "blob": "658964d5ee2088bc1ac24dca78dc9b665bf46860"
-  },
-  {
    "ten": "getCloudMessage",
    "nhan": "Tin nhắn trên cloud",
    "nhom": "Tin nhắn",
@@ -1023,23 +1006,6 @@
    "ma_hoa_tham_so": true,
    "nguon": "src/apis/getFriendBoardList.ts",
    "blob": "7cd20de71efdee4d5b3f3da5a954b6ceed733c98"
-  },
-  {
-   "ten": "getFriendOnlines",
-   "nhan": "Bạn bè đang online",
-   "nhom": "Bạn bè & liên hệ",
-   "khoa": "doc",
-   "mo_ta": "Get friend onlines?",
-   "tham_so": "",
-   "endpoint": [
-    "profile:/api/social/friend/onlines"
-   ],
-   "phuong_thuc": [
-    "GET"
-   ],
-   "ma_hoa_tham_so": true,
-   "nguon": "src/apis/getFriendOnlines.ts",
-   "blob": "2707d435d09e1b11bd72bed8593288fcc094fddb"
   },
   {
    "ten": "getFriendRecommendations",
@@ -1159,23 +1125,6 @@
    "ma_hoa_tham_so": true,
    "nguon": "src/apis/getGroupBlockedMember.ts",
    "blob": "b704f96dde2672663fe81df0f5e36383dd31b010"
-  },
-  {
-   "ten": "getGroupChatHistory",
-   "nhan": "Lịch sử chat nhóm",
-   "nhom": "Tin nhắn",
-   "khoa": "doc",
-   "mo_ta": "Get group chat history",
-   "tham_so": "groupId: string, count: number = 50",
-   "endpoint": [
-    "group:/api/group/history"
-   ],
-   "phuong_thuc": [
-    "GET"
-   ],
-   "ma_hoa_tham_so": true,
-   "nguon": "src/apis/getGroupChatHistory.ts",
-   "blob": "959225425767cb251d44ae7dba198de5b6fbaf2d"
   },
   {
    "ten": "getGroupInfo",

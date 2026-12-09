@@ -8,8 +8,7 @@ HTTPS (Chrome headless trỏ *.zalo.me, *.zalo.test về đây bằng --host-res
 - OPTIONS → 204 kèm CORS, không ghi.
 - Mọi yêu cầu khác: ghi {"url", "method", "body" | "multipart"}, trả phần tử kế tiếp của hàng chờ
   ({"status", "text", "headers"?}); hàng rỗng → 599 {"loi": "ngoai_du_kien"}.
-- Mọi phản hồi có Access-Control-Allow-Origin: https://chat.zalo.me và Access-Control-Allow-Credentials: true, trừ các
-  đường trong KHONG_CORS: như Zalo thật (cổng đọc 09/12/2026), app phải tự vượt CORS (R10).
+- Mọi phản hồi có Access-Control-Allow-Origin: https://chat.zalo.me và Access-Control-Allow-Credentials: true.
 Điều khiển (HTTP thường): POST /hang [phản hồi…] thay hàng chờ; GET /da_nhan → yêu cầu đã ghi, rồi xoá.
 Chỉ dùng thư viện chuẩn.
 """
@@ -46,9 +45,6 @@ def giai_multipart(loai, than):
     return ra
 
 
-KHONG_CORS = ("/api/social/friend/getclosedfriends", "/api/social/friend/onlines", "/api/group/history")
-
-
 class XuLyZalo(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -57,9 +53,8 @@ class XuLyZalo(BaseHTTPRequestHandler):
 
     def _tra(self, status, than=b"", loai="application/json; charset=utf-8", them=None, co_than=True):
         self.send_response(status)
-        if not self.path.split("?")[0].endswith(KHONG_CORS):
-            self.send_header("Access-Control-Allow-Origin", ORIGIN)
-            self.send_header("Access-Control-Allow-Credentials", "true")
+        self.send_header("Access-Control-Allow-Origin", ORIGIN)
+        self.send_header("Access-Control-Allow-Credentials", "true")
         self.send_header("Content-Type", loai)
         for k, v in (them or {}).items():
             self.send_header(k, str(v))

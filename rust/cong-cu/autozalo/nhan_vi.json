@@ -1,5 +1,5 @@
 {
- "_mo_ta": "Nhãn tiếng Việt cho 174 hàm zca-js và ghi đè phân loại khoá sau khi rà tay (mỗi ghi đè có ly_do). gen_danh_muc.py đọc file này.",
+ "_mo_ta": "Nhãn tiếng Việt cho 171 hàm zca-js (174 trừ 3 hàm trong zalo_da_bo) và ghi đè phân loại khoá sau khi rà tay (mỗi ghi đè có ly_do). zalo_da_bo: hàm zca-js mà Zalo Web đã bỏ endpoint, không đưa vào danh mục (tên → lý do). gen_danh_muc.py đọc file này.",
  "nhan": {
   "acceptFriendRequest": "Chấp nhận lời mời kết bạn",
   "addGroupBlockedMember": "Chặn thành viên khỏi nhóm",
@@ -54,14 +54,12 @@
   "getAvatarUrlProfile": "Link ảnh đại diện",
   "getBizAccount": "Tài khoản kinh doanh",
   "getCatalogList": "Danh mục sản phẩm",
-  "getCloseFriends": "Bạn thân",
   "getCloudMessage": "Tin nhắn trên cloud",
   "getContext": "Ngữ cảnh phiên",
   "getCookie": "Cookie (chỉ tên, hạn)",
   "getExtraFriendInfo": "Thông tin thêm của bạn",
   "getExtraGroupInfo": "Thông tin thêm của nhóm",
   "getFriendBoardList": "Bảng tin bạn bè",
-  "getFriendOnlines": "Bạn bè đang online",
   "getFriendRecommendations": "Gợi ý kết bạn",
   "getFriendRequestStatus": "Trạng thái lời mời kết bạn",
   "getFullAvatar": "Ảnh đại diện đầy đủ",
@@ -69,7 +67,6 @@
   "getGiphyGifDictionaries": "Từ điển GIF Giphy",
   "getGiphyGifTrending": "GIF thịnh hành",
   "getGroupBlockedMember": "Thành viên bị chặn",
-  "getGroupChatHistory": "Lịch sử chat nhóm",
   "getGroupInfo": "Thông tin nhóm",
   "getGroupInviteBoxInfo": "Chi tiết lời mời vào nhóm",
   "getGroupInviteBoxList": "Lời mời vào nhóm",
@@ -181,5 +178,10 @@
    "khoa": "pha_huy",
    "ly_do": "Xoá hẳn nhắc hẹn chung của hội thoại/nhóm (cả của người khác tạo), không khôi phục được — cùng loại với deleteMessage, không phải ghi công khai thường. Rà tay P1 08/12/2026."
   }
+ },
+ "zalo_da_bo": {
+  "getCloseFriends": "Zalo Web trả 404 cho profile:/api/social/friend/getclosedfriends (cổng đọc P3, 09/12/2026, R10)",
+  "getFriendOnlines": "Zalo Web trả 404 cho profile:/api/social/friend/onlines (cổng đọc P3, 09/12/2026, R10)",
+  "getGroupChatHistory": "Zalo đã gỡ group:/api/group/history khỏi web: 404 (cổng đọc P3, 09/12/2026, R10); zca-js đánh dấu @deprecated (#356), dùng getCloudMessage"
  }
 }

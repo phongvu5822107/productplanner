@@ -70,10 +70,8 @@ const BANG: &[(&str, FnHam)] = &[
     ("findUserByUsername", ban_be::find_user_by_username),
     ("getAliasList", ban_be::get_alias_list),
     ("getAvatarUrlProfile", ban_be::get_avatar_url_profile),
-    ("getCloseFriends", ban_be::get_close_friends),
     ("getExtraFriendInfo", ban_be::get_extra_friend_info),
     ("getFriendBoardList", ban_be::get_friend_board_list),
-    ("getFriendOnlines", ban_be::get_friend_onlines),
     ("getFriendRecommendations", ban_be::get_friend_recommendations),
     ("getFriendRequestStatus", ban_be::get_friend_request_status),
     ("getMiniProfiles", ban_be::get_mini_profiles),
@@ -102,10 +100,9 @@ const BANG: &[(&str, FnHam)] = &[
     ("getAutoDeleteChat", hoi_thoai::get_auto_delete_chat),
     ("getHiddenConversations", hoi_thoai::get_hidden_conversations),
     ("getCloudMessage", tin_nhan::get_cloud_message),
-    ("getGroupChatHistory", tin_nhan::get_group_chat_history),
     ("parseLink", tin_nhan::parse_link),
     ("scanURL", tin_nhan::scan_url),
-    // P3 Task 6: đọc, Sticker & GIF; Kinh doanh (đủ 73 hàm Đọc)
+    // P3 Task 6: đọc, Sticker & GIF; Kinh doanh (đủ 70 hàm Đọc)
     ("getGiphyCategories", sticker::get_giphy_categories),
     ("getGiphyGifDictionaries", sticker::get_giphy_gif_dictionaries),
     ("getGiphyGifTrending", sticker::get_giphy_gif_trending),

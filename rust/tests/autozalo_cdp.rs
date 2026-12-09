@@ -391,33 +391,3 @@ fn chrome_gia_tra_loi_ghi_lenh_loc_su_kien_va_cham() {
     assert!(t.elapsed() < Duration::from_millis(150), "{:?}", t.elapsed());
     assert!(kenh.con_song());
 }
-
-#[test]
-fn tam_dung_fetch_tra_loi_ngay_them_header_cors() {
-    // R10: luồng đọc trả lời Fetch.requestPaused ngay (request đang treo chờ), không đưa vào hàng đợi sự kiện.
-    let (tx, rx) = std::sync::mpsc::channel();
-    let (url, _) = server_ws(move |ws| {
-        gui(ws, json!({"method": "Fetch.requestPaused", "sessionId": "S-ZALO", "params": {
-            "requestId": "R1", "responseStatusCode": 200, "responseHeaders": [
-                {"name": "Content-Type", "value": "text/javascript"},
-                {"name": "access-control-allow-origin", "value": "https://khac.vn"}]}}));
-        gui(ws, json!({"method": "Fetch.requestPaused", "sessionId": "S-ZALO", "params": {
-            "requestId": "R2", "responseErrorReason": "Failed"}}));
-        tx.send(doc_lenh(ws)).unwrap();
-        tx.send(doc_lenh(ws)).unwrap();
-        let _ = ws.read();
-    });
-    let kn = KetNoiCdp::noi(&url).unwrap();
-    let a = rx.recv_timeout(Duration::from_secs(5)).expect("phải trả lời Fetch.requestPaused");
-    assert_eq!(a["method"], "Fetch.continueResponse");
-    assert_eq!(a["sessionId"], "S-ZALO");
-    let id = a["id"].as_i64().unwrap();
-    assert!((1..=i64::from(i32::MAX)).contains(&id), "Chrome đọc id là int32, id {id} sẽ bị bỏ không trả lời");
-    assert_eq!(a["params"], json!({"requestId": "R1", "responseCode": 200, "responseHeaders": [
-        {"name": "Content-Type", "value": "text/javascript"},
-        {"name": "Access-Control-Allow-Origin", "value": "https://chat.zalo.me"},
-        {"name": "Access-Control-Allow-Credentials", "value": "true"}]}));
-    let b = rx.recv_timeout(Duration::from_secs(5)).expect("request lỗi mạng cũng phải được thả");
-    assert_eq!((b["method"].clone(), b["params"].clone()), (json!("Fetch.continueRequest"), json!({"requestId": "R2"})));
-    assert!(kn.nhan_su_kien(Duration::from_millis(100)).is_none(), "không vào hàng đợi sự kiện");
-}

@@ -99,7 +99,7 @@ fn ly_do_khoa(e: LoiKhoa, ten: &str) -> String {
     }
 }
 
-/// `{}` → 174 hàm (kèm `trang_thai_ham`: chay / chua_port / khoa / chrome, `ly_do_khoa`) và 17 sự kiện.
+/// `{}` → 171 hàm (kèm `trang_thai_ham`: chay / chua_port / khoa / chrome, `ly_do_khoa`) và 17 sự kiện.
 pub fn danh_muc_route(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
     let cd = doc_cai_dat(ctx);
     let dm = danh_muc();
