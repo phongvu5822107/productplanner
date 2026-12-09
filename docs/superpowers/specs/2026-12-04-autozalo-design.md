@@ -1,6 +1,6 @@
 # Spec: AutoZalo — port zca-js sang Rust, chạy qua Chrome Automating
 
-04/12/2026 · Phong · Đã duyệt 05/12/2026 · Sửa sau review 05/12/2026 (mô tả mốc zca-js, quy ước số, cách đọc apiVersion, khoá theo socket, sự kiện vòng đời, vòng nền không tự mở tab, đánh thức tab, lọc sự kiện CDP) · Sửa 08/12/2026 theo rà soát P3 (R1–R8: `custom` gọi thô, `logout` qua tab, ô chọn tệp, hạn chờ `file_done`, tiêu chí checklist, bộ thử Chrome thật, đồng hồ của bộ đối chiếu)
+04/12/2026 · Phong · Đã duyệt 05/12/2026 · Sửa sau review 05/12/2026 (mô tả mốc zca-js, quy ước số, cách đọc apiVersion, khoá theo socket, sự kiện vòng đời, vòng nền không tự mở tab, đánh thức tab, lọc sự kiện CDP) · Sửa 08/12/2026 theo rà soát P3 (R1–R8: `custom` gọi thô, `logout` qua tab, ô chọn tệp, hạn chờ `file_done`, tiêu chí checklist, bộ thử Chrome thật, đồng hồ của bộ đối chiếu) · Sửa 09/12/2026 theo cổng đọc P3 (R9: Kết nối xử lý tab ở trang lỗi mạng hoặc đang tải; R10: vượt CORS cho endpoint Zalo không mở CORS)
 
 Mẫu giao diện: `docs/superpowers/specs/2026-12-04-autozalo-mau-giao-dien.html` (mở bằng trình duyệt, bản tĩnh)
 Plan thực thi: `docs/superpowers/plans/2026-12-05-autozalo-p0-p2.md` (P0–P2), `docs/superpowers/plans/2026-12-08-autozalo-p3.md` (P3); P4, P5 viết plan riêng
@@ -117,6 +117,10 @@ Nguyên tắc:
 4. Dựng ngữ cảnh phiên: `imei` = `localStorage.z_uuid`, UA = `navigator.userAgent`, `language` = `"vi"` (đọc trong tab); `apiType/apiVersion` chạy regex của `apiVersion.ts` trên bundle tab đã tải (`Page.getResourceContent`, không tải lại qua mạng), mặc định 30/695; rồi gọi `getServerInfo` (trước phiên) → `getLoginInfo` → `getServerInfo` (sau phiên, `sp_mtn`/`bkt` lấy từ `dr_config` của lần đầu) qua tab đúng thứ tự `loginCookie` → `zpw_enk`, `uid`, service map, `extra_ver`, cài đặt (khoá thật trong phản hồi là `setttings`). **P0 phải chứng minh bước này không làm văng tab.**
 5. Lỗi đăng nhập hoặc tab về `id.zalo.me` khi đang chạy → "Mất phiên"; dựng lại ngữ cảnh khi tab đăng nhập lại, không thử dồn dập.
 6. Chrome đóng hoặc mất cổng → "Mất kết nối Chrome"; thử nối lại mỗi 30 s trong lúc AutoZalo bật.
+8. Target vẫn báo URL `https://chat.zalo.me/` khi tab đang ở trang lỗi mạng của Chrome (`chrome-error://`, vd. máy ngủ dậy chưa có mạng) hoặc đang tải dở (`about:blank`); `localStorage` của các trang đó ném SecurityError. Vì vậy:
+   - Đọc ngữ cảnh phiên kiểm `location.origin` trước `localStorage`. Trang lỗi mạng báo "Tab Zalo đang ở trang lỗi mạng của Chrome…"; đang tải báo "Tab Zalo đang tải: app tự nối khi tab tải xong".
+   - Nút **Kết nối** (cả khi đã có phiên) hỏi `location.href`: trang lỗi mạng thì `Page.reload` tab rồi báo "đã tải lại tab, app tự nối khi tab tải xong". Vòng nền không tải lại (lúc mất mạng sẽ tải lại liên tục).
+   - Dòng lỗi của nút bấm tự xoá khi ba chip Chrome, Zalo, Nhận tin chuyển xanh.
 7. Chrome Automating thu nhỏ lâu làm tab bị đóng băng: trước mỗi lời gọi và mỗi 60 s gửi `Page.setWebLifecycleState {state: "active"}`, như `fetch_misa_stock` đã làm.
 
 ## Gọi hàm
@@ -128,6 +132,10 @@ Nguyên tắc:
 - Upload (ảnh, file, video): bytes chuyển vào tab theo khúc (base64, tối đa `settings.features.sharefile.chunk_size_file`), trang dựng `Blob`/`FormData` rồi `fetch`. File chờ `file_done` từ `nghe.rs`, tối đa 60 s mỗi tệp tính từ khúc cuối (zca-js chờ không hạn); hết giờ báo lỗi.
 - Tham số tệp từ giao diện: `{"ten", "mime", "base64"}` (mảng khi hàm nhận nhiều tệp). Ô chọn tệp bật cho hàm có tệp không thuộc nhóm Gửi tin/file (`changeAccountAvatar`, `changeGroupAvatar`, `uploadProductPhoto`); ảnh tối đa `sharefile.max_size_photo` MB, kiểm ở giao diện và ở backend trước khi chạm Chrome; nội dung tệp không lưu vào `sessionStorage`.
 - `logout` gọi `id.zalo.me` (khác origin) và nạp các URL `setsid`: chạy qua tab như mọi hàm, không đặt `Referer` (trình duyệt tự đặt); trình duyệt chặn (CORS) thì báo lỗi rõ. Chạy thật là đăng xuất chính Chrome Automating.
+- Endpoint Zalo không mở CORS cho `https://chat.zalo.me` (Zalo Web không dùng; zca-js chạy Node nên không gặp) thì `fetch` trong tab báo "Failed to fetch". Cách xử lý (R10): khi gắn tab, app bật CDP `Fetch.enable` trên phiên tab, chỉ cho danh sách endpoint đã biết bị chặn, ở bước Response; mỗi `Fetch.requestPaused` được trả lời ngay trong luồng đọc CDP bằng `Fetch.continueResponse` giữ nguyên mã và header, thêm `Access-Control-Allow-Origin: https://chat.zalo.me` và `Access-Control-Allow-Credentials: true`.
+  - Danh sách (cổng đọc 09/12/2026): `/api/social/friend/getclosedfriends` (`getCloseFriends`), `/api/social/friend/onlines` (`getFriendOnlines`), `/api/group/history` (`getGroupChatHistory`), trên `*.chat.zalo.me`.
+  - Giới hạn: chỉ các đường trong danh sách, chỉ tab Zalo, chỉ origin `https://chat.zalo.me`. Mất kết nối CDP thì Chrome tự bỏ chặn.
+  - Hàm ghi bị CORS chặn: POST dạng form không có preflight nên Zalo vẫn xử lý dù trình duyệt chặn đọc phản hồi. "Failed to fetch" ở hàm ghi nghĩa là chưa rõ đã thực hiện hay chưa: báo đúng như vậy, không tự thử lại; endpoint ghi phát hiện bị chặn thì thêm vào danh sách trên.
 - Hạn giờ mặc định 30 s mỗi lời gọi; huỷ được.
 - Mỗi lời gọi ghi một dòng `az.goi` (không ghi giá trị tham số nhạy cảm: số điện thoại, nội dung tin, cookie).
 
