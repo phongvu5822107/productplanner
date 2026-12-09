@@ -133,6 +133,39 @@ fn so_kieu_js(x: f64) -> String {
     }
 }
 
+/// Khoảng trắng mà `trim()`/`parseInt` của JS bỏ: WhiteSpace và LineTerminator (có U+FEFF, không có U+0085).
+pub(crate) fn la_khoang_trang_js(c: char) -> bool {
+    (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}'
+}
+
+/// `parseInt(s)` của JS (không truyền cơ số): bỏ khoảng trắng đầu, một dấu `+`/`-`, tiền tố `0x`/`0X` thì cơ số 16;
+/// lấy các chữ số liền nhau đầu tiên; không có chữ số nào → `None` (NaN). Kết quả là số JS: quá 2^53 thì làm tròn
+/// như JS (vd. "7300000000000000011" → 7300000000000000000).
+pub(crate) fn parse_int_js(s: &str) -> Option<f64> {
+    let s = s.trim_start_matches(la_khoang_trang_js);
+    let (am, s) = match s.as_bytes().first() {
+        Some(b'-') => (true, &s[1..]),
+        Some(b'+') => (false, &s[1..]),
+        _ => (false, s),
+    };
+    let (co_so, s) = match s.get(..2) {
+        Some("0x" | "0X") => (16, &s[2..]),
+        _ => (10, s),
+    };
+    let so = &s[..s.find(|c: char| !c.is_digit(co_so)).unwrap_or(s.len())];
+    if so.is_empty() {
+        return None;
+    }
+    let x = if co_so == 10 {
+        so.parse::<f64>().ok()?
+    } else if so.len() <= 32 {
+        u128::from_str_radix(so, 16).ok()? as f64
+    } else {
+        so.chars().fold(0.0, |a, c| a * 16.0 + f64::from(c.to_digit(16).unwrap_or(0)))
+    };
+    Some(if am { -x } else { x })
+}
+
 /// Dấu JS `undefined` trong tham số ký (JSON không có undefined): `{"$undefined": true}`.
 fn la_undefined(v: &Value) -> bool {
     matches!(v, Value::Object(m) if m.len() == 1 && m.get("$undefined") == Some(&Value::Bool(true)))

@@ -2,11 +2,11 @@
 //! String(mảng) của JS = các phần tử nối bằng dấu phẩy. P3: `getGiphyCategories.ts`, `getGiphyGifDictionaries.ts`,
 //! `getGiphyGifTrending.ts`, `getStickerCategories.ts`, `getStickerCategoryDetail.ts`, `getStickerCategoryInfo.ts`,
 //! `getStickerSuggestedKeywords.ts`, `getTenorStickerMapping.ts`, `searchGiphyGif.ts`, `searchSticker.ts` dùng
-//! `zpwServiceMap.sticker[0]`; tất cả GET, trả nguyên `data`.
-use serde_json::{json, Value};
+//! `zpwServiceMap.sticker[0]`; tất cả GET, trả nguyên `data`. Gửi (P3 Task 11, nhóm Gửi tin khoá cứng): `sendSticker`.
+use serde_json::{json, Map, Value};
 
-use super::chung::{dich_vu, goi_ma_hoa, LoiZalo};
-use super::{chuoi_bat_buoc, so_bat_buoc, tham_so_hoac, LoiGoi, MoiTruong};
+use super::chung::{dich_vu, goi_ma_hoa, loai_hoi_thoai, tao_url, LoaiHoiThoai, LoiZalo};
+use super::{chuoi_bat_buoc, doi_tuong_bat_buoc, so_bat_buoc, so_duoc_0, tham_so_hoac, LoiGoi, MoiTruong};
 use crate::autozalo::mahoa::chuoi_kieu_js;
 
 /// Số sticker tối đa một lời gọi `getStickersDetail` (mỗi sticker một yêu cầu Zalo; giới hạn tần suất tính cả lời
@@ -134,4 +134,30 @@ pub fn search_sticker(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
         "imei": mt.nc.imei,
     });
     doc_sticker(mt, "/api/message/sticker/search", ts)
+}
+
+/// `sendSticker(sticker, threadId, type = User)` (Gửi tin, khoá cứng): POST `${chat}/api/message/sticker` (`toid`) hay
+/// `${group}/api/group/sticker` (`grid`), thêm `nretry=0`. `sticker.id`, `sticker.type` khác 0; `sticker.cateId` được 0.
+pub fn send_sticker(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let st = doi_tuong_bat_buoc(p, "sticker")?;
+    let id = chuoi_bat_buoc(p, "threadId")?;
+    let mut ts = Map::new();
+    ts.insert("stickerId".into(), so_bat_buoc(&st, "id")?);
+    ts.insert("cateId".into(), so_duoc_0(&st, "cateId")?);
+    ts.insert("type".into(), so_bat_buoc(&st, "type")?);
+    ts.insert("clientId".into(), json!(mt.he.epoch_ms()));
+    ts.insert("imei".into(), json!(mt.nc.imei));
+    ts.insert("zsource".into(), json!(101));
+    let (dv, duong_dan) = match loai_hoi_thoai(p, "type")? {
+        LoaiHoiThoai::CaNhan => {
+            ts.insert("toid".into(), json!(id));
+            ("chat", "/api/message/sticker")
+        }
+        LoaiHoiThoai::Nhom => {
+            ts.insert("grid".into(), json!(id));
+            ("group", "/api/group/sticker")
+        }
+    };
+    let url = tao_url(&format!("{}{duong_dan}", dich_vu(mt.nc, dv)?), &[("nretry", "0".into())], true, mt.nc);
+    Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "POST", Some(&Value::Object(ts)), true)?)
 }

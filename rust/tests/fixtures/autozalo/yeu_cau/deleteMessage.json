@@ -1,0 +1,126 @@
+{
+ "ham": "deleteMessage",
+ "tham_so": [
+  "dest",
+  "onlyMe"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "dest": {
+     "data": {
+      "cliMsgId": "1793845790000",
+      "msgId": "6866134540766",
+      "uidFrom": "100000000000000094"
+     },
+     "threadId": "1000000000000000019",
+     "type": 1
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/deletemsg?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=rtZoKXwyElQJeKMyDvGRm5LPcCfdLeNDuaclGtgWuRZ5SL8nxYhyTwRFG3jd7LuHqwUhW6RZC8HUO48Ye63CS1J44HDHVCBA425xWzf%2F6lzAGWY%2FgjpApx7bc5vL92iXfqNCL%2FdQLKO%2F099gSQbagI70%2B99nPWMS3ZK3l1bAkac4D7lhRvxaGvDCeYyMo5S4hSkaMtE%2BrRiahuqS2mf%2FhbyMU918jrAu%2Ft8WT8Y0eOjHDw5xO2IQWSu6PeGzXel7cdUay70tki4Z4yndyUSZtQ%3D%3D",
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"cliMsgId\":1793845800000,\"msgs\":[{\"cliMsgId\":\"1793845790000\",\"globalMsgId\":\"6866134540766\",\"ownerId\":\"100000000000000094\",\"destId\":\"1000000000000000019\"}],\"onlyMe\":0}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66OorRn+jFBlpeBg9GkvaNrLAQAkWBSG2K7s1LGrpUKUw==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "status": 0
+   }
+  },
+  {
+   "dau_vao": {
+    "dest": {
+     "data": {
+      "cliMsgId": "1793845790000",
+      "msgId": "6866134540766",
+      "uidFrom": "100000000000000094"
+     },
+     "threadId": "100000000000000094"
+    },
+    "onlyMe": true
+   },
+   "yeu_cau": [
+    {
+     "url": "https://chat.zalo.test/api/message/delete?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=5OLc%2FOjwZOWHXjegp%2BgfJgw8hMF7PDcRiGRxOmFUuEUSL2D3NTKtNCDq22SVj1ty2%2Bu1JNUXzYxC2UraWif%2BOZnPut5XRVjHUzOU5gilkzJQ0aLAMKDUvCGJwM0m1WiYhK3ovDzFV7w5HO7RQmx3rvslwMFpiYRsgX5uawkUNbrc56PzAeJnt8aykAqy6A77LIIUf2DFlfIL%2FFh0%2F%2FLfXBp8MlLTORIKlprKvKer%2FgyTyXVjfNnAixcL9zrGy0FQKrwEFOiC6ootdhsKXIXVforCTWyA8sGP0t3oIM2NuiMx1fkJy6hG7PleIJX36q2nbxylf9%2FvrOacR5THCov5w69xIvFr2kdzcZ%2F18aHpzBDK%2Bc6st0N%2Bxy%2B%2Bw%2BcGZA8I",
+     "tham_so_giai_ma": "{\"toid\":\"100000000000000094\",\"cliMsgId\":1793845800000,\"msgs\":[{\"cliMsgId\":\"1793845790000\",\"globalMsgId\":\"6866134540766\",\"ownerId\":\"100000000000000094\",\"destId\":\"100000000000000094\"}],\"onlyMe\":1,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66OorRn+jFBlpeBg9GkvaNrLAQAkWBSG2K7s1LGrpUKUw==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "status": 0
+   }
+  },
+  {
+   "dau_vao": {
+    "dest": {
+     "data": {
+      "cliMsgId": "1793845790000",
+      "msgId": "6866134540766",
+      "uidFrom": "8123456789012345678"
+     },
+     "threadId": "1000000000000000019",
+     "type": 1
+    },
+    "onlyMe": true
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/deletemsg?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=rtZoKXwyElQJeKMyDvGRm5LPcCfdLeNDuaclGtgWuRZ5SL8nxYhyTwRFG3jd7LuHqwUhW6RZC8HUO48Ye63CS1J44HDHVCBA425xWzf%2F6lzAGWY%2FgjpApx7bc5vL92iXfqNCL%2FdQLKO%2F099gSQbagI70%2B99nPWMS3ZK3l1bAkafXLo%2BqdSSFCmKSr6x93LKT0JVMZovosdIAwAMK%2BNij7qYR4RaUzP6FYhE0R8%2FrmxTJ%2FAPB3uJT0ySXNlWO76VuTIN5HDR8XOSIjm5CA66D7A%3D%3D",
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"cliMsgId\":1793845800000,\"msgs\":[{\"cliMsgId\":\"1793845790000\",\"globalMsgId\":\"6866134540766\",\"ownerId\":\"8123456789012345678\",\"destId\":\"1000000000000000019\"}],\"onlyMe\":1}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66OorRn+jFBlpeBg9GkvaNrG4ZVmaaanpVHrWfe6talj/y6amn/mcZZTGF+X1JqEUNPcElDTTXY0srK3VsRiGTs\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "status": 0,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "dest": {
+     "data": {
+      "cliMsgId": "1793845790000",
+      "msgId": "6866134540766",
+      "uidFrom": "8123456789012345678"
+     },
+     "threadId": "1000000000000000019",
+     "type": 1
+    }
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "To delete your message for everyone, use undo api instead"
+  },
+  {
+   "dau_vao": {
+    "dest": {
+     "data": {
+      "cliMsgId": "1793845790000",
+      "msgId": "6866134540766",
+      "uidFrom": "100000000000000094"
+     },
+     "threadId": "100000000000000094",
+     "type": 0
+    },
+    "onlyMe": false
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "Can't delete message for everyone in a private chat"
+  }
+ ]
+}

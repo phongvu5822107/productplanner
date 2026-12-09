@@ -1,0 +1,114 @@
+{
+ "ham": "sendCard",
+ "tham_so": [
+  "options",
+  "threadId",
+  "type"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "options": {
+     "userId": "1000000000000000103"
+    },
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/mget-qr?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=fQIXCYjExZJvX%2BGNCFB040iNbe2T%2BDDWLHi8RWEH0cofzgytMPZ3p10rLVweZloU",
+     "tham_so_giai_ma": "{\"fids\":[\"1000000000000000103\"]}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd644cyfukolL+RUISGPNBX/YNFJRhb0waAZ2XtBgPV3hGWkFjxCX1TXMLwt1gILIjaLwjEWkWoBnNE/PiX6Ilm/WDvlTIHLtl9rgs0BHO+3RZw==\"}"
+     }
+    },
+    {
+     "url": "https://file.zalo.test/api/message/forward?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=F4x484Hey0SmWmJ2LaYuzk2A4bC9tWRw8knExS59tClKjmsCbbiGtROHaeU48fcCYFRjNQVkSyxy6AmwavO0pmPTOTEkIVn9oAH7skfkJuMunLvTmnpwQvMxzllykFqsaEkAdMz2ASRMvouhal%2FYP262XjnhuYCBH5otZHMsg1tDOb1FbHtu0ZKzAkJggmUCrCkMr1MMmP0dhqU0%2BfXMZAJc98pN3s09NtkTi5sCUGrmmPfxFnBy5oOpMfAc8idzERJvGG7y4%2FVLOvgX1fkmdgjODKobBP1nQJPrElb592xY2RDhkdCUjQuIswZ6A%2FYalL%2BdvHK59JDXxH5gEPlqBuw9guYiR9MaAr5gYB3uBHU%3D",
+     "tham_so_giai_ma": "{\"ttl\":0,\"msgType\":6,\"clientId\":\"1793845800000\",\"msgInfo\":\"{\\\"contactUid\\\":\\\"1000000000000000103\\\",\\\"qrCodeUrl\\\":\\\"https://qr.zalo.me/1000000000000000103.png\\\"}\",\"toId\":\"100000000000000094\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64DjmZWhBoIndRpkJjWqAjHIxKjgjE0n6ZSyYjT8Zhj6LS0EfISvh0RJWPNdvRJ350=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "msgId": 6866134540773
+   }
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "userId": "1000000000000000103",
+     "phoneNumber": "0901234567",
+     "ttl": 86400000
+    },
+    "threadId": "1000000000000000019",
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/mget-qr?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=fQIXCYjExZJvX%2BGNCFB040iNbe2T%2BDDWLHi8RWEH0cofzgytMPZ3p10rLVweZloU",
+     "tham_so_giai_ma": "{\"fids\":[\"1000000000000000103\"]}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd644cyfukolL+RUISGPNBX/YNFJRhb0waAZ2XtBgPV3hGWkFjxCX1TXMLwt1gILIjaLwjEWkWoBnNE/PiX6Ilm/WDvlTIHLtl9rgs0BHO+3RZw==\"}"
+     }
+    },
+    {
+     "url": "https://file.zalo.test/api/group/forward?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=E8N5ds%2BYLzVbq27cFy%2FijmJTdyVvoCVZ9PZPfdV4HJsZlsTRsUNHOGt0h5prpgnoNwTP061p7n0%2FgjYLMJNWlf2tUTlNNhFuFRI%2BhPKdmLqZWUypToVgmB6r3lNHgWWL5S%2BTkXO2S7h3d%2B9P7ayJR8KjIFFd3pr29xv%2BkmsRUokNW9DojeMMemxwEL5Q24JOImTtIlOCyI6Av6QX64LV97NbX91qMaC7guY0O%2FqhnsQMEql1M2%2BJdOXjYrQ%2Bizvd3siBagp3XWtHY35L0BFDS%2Fu8wong7Bt%2BDZVqGZQcHP09cqtUo1Q9L0Np1LhfaQpd",
+     "tham_so_giai_ma": "{\"ttl\":86400000,\"msgType\":6,\"clientId\":\"1793845800000\",\"msgInfo\":\"{\\\"contactUid\\\":\\\"1000000000000000103\\\",\\\"qrCodeUrl\\\":\\\"https://qr.zalo.me/1000000000000000103.png\\\",\\\"phone\\\":\\\"0901234567\\\"}\",\"visibility\":0,\"grid\":\"1000000000000000019\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64DjmZWhBoIndRpkJjWqAjHPF681bQrscercPm8Lzywm0pMQPM4Cv8E6q39RJ5DnWVzqPKm/K5Z/ss0YvM0QKGZsAPwzawEsU3mnhi0AVA45w==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "msgId": 6866134540774,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "userId": "100000000000000094",
+     "phoneNumber": ""
+    },
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/mget-qr?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=fQIXCYjExZJvX%2BGNCFB048QKXj27EtGiU544aUlfSlc%3D",
+     "tham_so_giai_ma": "{\"fids\":[\"100000000000000094\"]}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64o4kcNKIUMoGn+ymF3eSHZ\"}"
+     }
+    },
+    {
+     "url": "https://file.zalo.test/api/message/forward?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=F4x484Hey0SmWmJ2LaYuzk2A4bC9tWRw8knExS59tClKjmsCbbiGtROHaeU48fcCYFRjNQVkSyxy6AmwavO0pmPTOTEkIVn9oAH7skfkJuNFxviEc07uy2AUkm0VRLGy6sW%2Fnl8mKj5415loB%2BSD1HSU2t0ohdcPSrdxaXUDZ5ejeD5%2Bqdz17LL%2FWuBg%2Bi2bmABWqXW7dbOaXnI83W608SJ%2B5DjuqTl1W1zKsaT8ACOSRvaorjJesUz%2BMprexcjyO83fANT%2BS75etQPBj6Mbag%3D%3D",
+     "tham_so_giai_ma": "{\"ttl\":0,\"msgType\":6,\"clientId\":\"1793845800000\",\"msgInfo\":\"{\\\"contactUid\\\":\\\"100000000000000094\\\"}\",\"toId\":\"100000000000000094\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64DjmZWhBoIndRpkJjWqAjHFO6ksP9OFgkjHDSZ8gkiA6waTatwQ7NsAeX3W5u5VXs=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "msgId": 6866134540775
+   }
+  }
+ ]
+}

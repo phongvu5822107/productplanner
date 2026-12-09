@@ -210,6 +210,18 @@ const BANG: &[(&str, FnHam)] = &[
     ("keepAlive", phien_ham::keep_alive),
     ("custom", phien_ham::custom),
     ("logout", phien_ham::logout),
+    // P3 Task 11: ghi, Tin nhắn không có tệp (khoá mặc định; nhóm Gửi tin khoá cứng)
+    ("addReaction", tin_nhan::add_reaction),
+    ("sendDeliveredEvent", tin_nhan::send_delivered_event),
+    ("sendSeenEvent", tin_nhan::send_seen_event),
+    ("sendTypingEvent", tin_nhan::send_typing_event),
+    ("deleteMessage", tin_nhan::delete_message),
+    ("undo", tin_nhan::undo),
+    ("sendSticker", sticker::send_sticker),
+    ("sendCard", tin_nhan::send_card),
+    ("sendLink", tin_nhan::send_link),
+    ("sendBankCard", kinh_doanh::send_bank_card),
+    ("forwardMessage", tin_nhan::forward_message),
 ];
 
 /// `JSON.parse(x)` của JS trên giá trị JSON `x`: chuỗi thì parse (chính xác, số lớn không làm tròn); null / số /

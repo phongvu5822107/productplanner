@@ -1,0 +1,122 @@
+{
+ "ham": "sendSeenEvent",
+ "tham_so": [
+  "messages",
+  "type"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "messages": {
+     "msgId": "6866134540766",
+     "cliMsgId": "1779845790000",
+     "uidFrom": "100000000000000094",
+     "idTo": "8123456789012345678",
+     "msgType": "webchat",
+     "st": 3,
+     "at": 0,
+     "cmd": 501,
+     "ts": "1793845790000"
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://chat.zalo.test/api/message/seenv2?nretry=0&zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=2x%2BuF%2BLvZgoxFJJQ0jxMXtq49VnfrTcTk1sU7OtsQSSoXCMoJk1uzIea8rB9JLyqaMqfDMc%2F0UO%2FBjjRxXZqfjxRCigkklbj0J%2FfO26zQb27ITl9Fp0%2BSChhRazr5Cgb9mOwXgGbaN76KYCAkXEWEjuKfdzK0WhS0fpBcuONLzvHz%2BsSVIRZ2HXLxKojK%2F2%2B4CwLEdcLShNBLO6nGUTw4QlbSJatr8MWerd%2BoaQCQZoCeNFoLmxtU1dy0T3FPVdwHEgoHxRLb9GSw6hPV6ik1ErWFAzxsx6TplBZ08eHVg0%3D",
+     "tham_so_giai_ma": "{\"msgInfos\":\"{\\\"data\\\":[{\\\"cmi\\\":\\\"1779845790000\\\",\\\"gmi\\\":\\\"6866134540766\\\",\\\"si\\\":\\\"100000000000000094\\\",\\\"di\\\":\\\"0\\\",\\\"mt\\\":\\\"webchat\\\",\\\"st\\\":0,\\\"at\\\":0,\\\"cmd\\\":0,\\\"ts\\\":0}],\\\"senderId\\\":\\\"100000000000000094\\\"}\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66OorRn+jFBlpeBg9GkvaNrLAQAkWBSG2K7s1LGrpUKUw==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "status": 0
+   }
+  },
+  {
+   "dau_vao": {
+    "messages": [
+     {
+      "msgId": "6866134540766",
+      "cliMsgId": "1779845790000",
+      "uidFrom": "100000000000000094",
+      "idTo": "1000000000000000019",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540767",
+      "cliMsgId": "1779845790001",
+      "uidFrom": "1000000000000000103",
+      "idTo": "1000000000000000019",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "  42px"
+     }
+    ],
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/seenv2?nretry=0&zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=2x%2BuF%2BLvZgoxFJJQ0jxMXtq49VnfrTcTk1sU7OtsQSSoXCMoJk1uzIea8rB9JLyqaMqfDMc%2F0UO%2FBjjRxXZqfjxRCigkklbj0J%2FfO26zQb27ITl9Fp0%2BSChhRazr5Cgb9mOwXgGbaN76KYCAkXEWErrUYmrVBPS0dgkG39t1N1My5PQj4fchGc4UD7QdeP%2B4ayycU7ptlo2cveLV6bN6U0nQctRkMod7SE1y4vqi1wRsRZgzn31egb5bHVLxEGDg8FqJkkt%2FARUOsHE2Z7Q8uWOAYCGQmgVzAKtdvGg%2FTQ7vVHHH2LR16rCJc4HBzyp6jZ7IcRgSFxFdCosdCfJMSLMcFpauBvk5mea%2Fqb7H8VyE8T3c%2Fu4x3UqrPrPVAVhYRcGlDUM2Z39dQqllpscIXZX2rY9LZcZQZlhve%2BjYBIgiGfJvlEldp%2B2iEUiBzBSQFJwju9wnI%2BqqsUuRpM8TteWw0bkIi%2F0jiwydt%2FL93QGs2qup17w%2BTGf0%2B96ILaKsz8tPBYEGaFsb43Qb%2FOj81lp%2FH53y39GkQw8cZIPdVwNb%2Br82JyRmPjCBT96rFnhOCGlAm4aDd285u05D8yR9Qpow2fkbUTiRNdWT6GsCVHgyWnGoQaaobzJLAKr1fGbqj3IxHWHEcCSF74M98VtU7g%3D%3D",
+     "tham_so_giai_ma": "{\"msgInfos\":\"{\\\"data\\\":[{\\\"cmi\\\":\\\"1779845790000\\\",\\\"gmi\\\":\\\"6866134540766\\\",\\\"si\\\":\\\"100000000000000094\\\",\\\"di\\\":\\\"1000000000000000019\\\",\\\"mt\\\":\\\"webchat\\\",\\\"st\\\":0,\\\"at\\\":0,\\\"cmd\\\":0,\\\"ts\\\":0},{\\\"cmi\\\":\\\"1779845790001\\\",\\\"gmi\\\":\\\"6866134540767\\\",\\\"si\\\":\\\"1000000000000000103\\\",\\\"di\\\":\\\"1000000000000000019\\\",\\\"mt\\\":\\\"webchat\\\",\\\"st\\\":0,\\\"at\\\":0,\\\"cmd\\\":0,\\\"ts\\\":0}],\\\"grid\\\":\\\"1000000000000000019\\\"}\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66OorRn+jFBlpeBg9GkvaNrG4ZVmaaanpVHrWfe6talj/y6amn/mcZZTGF+X1JqEUNPcElDTTXY0srK3VsRiGTs\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "status": 0,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "messages": [
+     {
+      "msgId": "6866134540766",
+      "cliMsgId": "1779845790000",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540767",
+      "cliMsgId": "1779845790001",
+      "uidFrom": "1000000000000000103",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     }
+    ]
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "All messages must belong to the same thread."
+  },
+  {
+   "dau_vao": {
+    "messages": [],
+    "type": 1
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "messages must contain between 1 and 50 messages."
+  }
+ ]
+}

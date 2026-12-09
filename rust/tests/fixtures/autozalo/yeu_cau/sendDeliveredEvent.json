@@ -1,0 +1,751 @@
+{
+ "ham": "sendDeliveredEvent",
+ "tham_so": [
+  "isSeen",
+  "messages",
+  "type"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "isSeen": false,
+    "messages": {
+     "msgId": "6866134540766",
+     "cliMsgId": "1779845790000",
+     "uidFrom": "100000000000000094",
+     "idTo": "8123456789012345678",
+     "msgType": "webchat",
+     "st": 3,
+     "at": 0,
+     "cmd": 501,
+     "ts": "1793845790000"
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://chat.zalo.test/api/message/deliveredv2?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=2x%2BuF%2BLvZgoxFJJQ0jxMXlvZU8y8qDJ7qc%2F7ZuOJqH40X3DVmcVZfjyrlCI7ZFqtcOvX5XiXa3u2syJZErnj%2Bu3fa2S1YhgU%2BmggIdBcD%2F8YstSMpgW2NjqDQerW6g3SriX8oHSzDMw8qFD2E5r%2B5IbOhspQydEPftKD68c7hkpAMiMHcAxJpxo50ErTsQVwZztmk6iI0GGpoVWdLkJ7k2FrF0P4yqu1Yt0krzeBERmAwgz6YSgfl7n8VWMmyn4G",
+     "tham_so_giai_ma": "{\"msgInfos\":\"{\\\"seen\\\":0,\\\"data\\\":[{\\\"cmi\\\":\\\"1779845790000\\\",\\\"gmi\\\":\\\"6866134540766\\\",\\\"si\\\":\\\"100000000000000094\\\",\\\"di\\\":\\\"0\\\",\\\"mt\\\":\\\"webchat\\\",\\\"st\\\":0,\\\"at\\\":0,\\\"cmd\\\":0,\\\"ts\\\":0}]}\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "isSeen": true,
+    "messages": [
+     {
+      "msgId": "6866134540766",
+      "cliMsgId": "1779845790000",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540767",
+      "cliMsgId": "1779845790001",
+      "uidFrom": "1000000000000000103",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     }
+    ],
+    "type": 0
+   },
+   "yeu_cau": [
+    {
+     "url": "https://chat.zalo.test/api/message/deliveredv2?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=2x%2BuF%2BLvZgoxFJJQ0jxMXs6JuV4mwRpWnZjvPnQGDhqVB3aEG%2B%2Fe2vl2TyoQpLY478X9Hq8ayxGDk7AlK%2BUgfxHYwIbwoVBsXVGp2QpLw9%2B5kxgyd9HUSAf9b%2BTfb9MDZqrnXKylRibOHdsSYQPs8ulTssGMnUt%2FOftoomz8MrvXFqT1xyjtY%2BD6z%2BKKc8dKvqIi9EGy1zTTJklZcGv3k44ZJOcFk8eYmRIyO35iYZlneeE9TSX3j%2BXsFSjVhpdYHEpJL0K6FEGb5vGMvGKHwHO3FhGFTGUQZolRq1VD8shxmStUTxY6R8Cgjodn9%2Ft06JLc9l1Q%2BkF5YvLPXGW1%2B8%2Fdrqj2qFB8TLMRH7Si3k9ABnMVee6szdbCl1SUgDiEOneDwmC66huztrCFLtfSlDht2LOfzjoiVtLOmcot7avI5mB9ZtnVKgZ0s0ktVkricM1S%2B65cweSJU3dDYKULLg%3D%3D",
+     "tham_so_giai_ma": "{\"msgInfos\":\"{\\\"seen\\\":1,\\\"data\\\":[{\\\"cmi\\\":\\\"1779845790000\\\",\\\"gmi\\\":\\\"6866134540766\\\",\\\"si\\\":\\\"100000000000000094\\\",\\\"di\\\":\\\"0\\\",\\\"mt\\\":\\\"webchat\\\",\\\"st\\\":0,\\\"at\\\":0,\\\"cmd\\\":0,\\\"ts\\\":0},{\\\"cmi\\\":\\\"1779845790001\\\",\\\"gmi\\\":\\\"6866134540767\\\",\\\"si\\\":\\\"1000000000000000103\\\",\\\"di\\\":\\\"0\\\",\\\"mt\\\":\\\"webchat\\\",\\\"st\\\":0,\\\"at\\\":0,\\\"cmd\\\":0,\\\"ts\\\":0}]}\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66OorRn+jFBlpeBg9GkvaNrLAQAkWBSG2K7s1LGrpUKUw==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "status": 0
+   }
+  },
+  {
+   "dau_vao": {
+    "isSeen": true,
+    "messages": [
+     {
+      "msgId": "6866134540766",
+      "cliMsgId": "1779845790000",
+      "uidFrom": "100000000000000094",
+      "idTo": "1000000000000000019",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540767",
+      "cliMsgId": "1779845790001",
+      "uidFrom": "1000000000000000103",
+      "idTo": "1000000000000000019",
+      "msgType": "webchat",
+      "st": 0,
+      "at": null,
+      "cmd": "",
+      "ts": "chưa rõ"
+     },
+     {
+      "msgId": "6866134540768",
+      "cliMsgId": "1779845790002",
+      "uidFrom": "8123456789012345678",
+      "idTo": "1000000000000000019",
+      "msgType": "webchat",
+      "st": false,
+      "at": 0,
+      "cmd": 501,
+      "ts": 1793845799000
+     }
+    ],
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/deliveredv2?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=2x%2BuF%2BLvZgoxFJJQ0jxMXs6JuV4mwRpWnZjvPnQGDhqVB3aEG%2B%2Fe2vl2TyoQpLY478X9Hq8ayxGDk7AlK%2BUgfxHYwIbwoVBsXVGp2QpLw9%2B5kxgyd9HUSAf9b%2BTfb9MDZqrnXKylRibOHdsSYQPs8m080nnwFT93nNeewwHy06MLlfDkAmK9XuNKI88oZuni0lkaWsC1HULN0roeTzhKVoDmX%2FEtGrvTt%2F9BQMnh4NUEDe7LpitHDZOzVrJjDteUBx3Q4WIp4YLtv0H9uFlaiI3%2BMnS6X07PIt8rzu518xkZCSIvrt6HBziJbbMXJ85RhHO%2FwpMSqz0jNlTCq77dHuY%2BgMEiUTmmZ1kvJyL4yAQ06kWrX%2FfMScnvzT79cRqLqGLN2z9UxwTmisjNnHW%2BJCWlocGtoe6VU0ne%2Fixcv96%2FnQMwhpzLOaTvw6jW9ZU5sNn5D88MCILAqFLLkomaJeonLZnkQNMb%2B5oWdip3jQaH7P%2Fc2QvGQxIowkg00mUyJAWDWblv%2BrYNVXI7q4CwN5Y1yRRicbSWgsN1izcuoHy0Ca0zT9dp6zJ48vNfmGCDMeftTn15nachxMIfn58s5tBfYF7MuqdRsyo4ah%2FBgpK82Xf14FKLAmbfRjlDRLc4%2BAdlZ8uiJM0iX%2BTr3MLyWOKZ549P2ut8yehWKdopAbVMQ6od3Bw7SChrzzTT7g%2BufdEUswTvXy5h3TAVRyxZkCgB6WKV%2BjaLRsy2y%2BG2SHpadNmKTZ9TfT6FAgEnOmGEk6nX2KYmXhCLoL%2FWbQqg0gt%2BMCmsGj8aLX0MGr8Ec0%2B4%2BCM1QpjbOFl6bkv3u9p8LEfHrB6z%2FzgI2bYqpfACsX1sUyNcJzx54Vt6y7i58vlhJm6ji0UQ7Glhbvs%2F7Kak",
+     "tham_so_giai_ma": "{\"msgInfos\":\"{\\\"seen\\\":1,\\\"data\\\":[{\\\"cmi\\\":\\\"1779845790000\\\",\\\"gmi\\\":\\\"6866134540766\\\",\\\"si\\\":\\\"100000000000000094\\\",\\\"di\\\":\\\"1000000000000000019\\\",\\\"mt\\\":\\\"webchat\\\",\\\"st\\\":0,\\\"at\\\":0,\\\"cmd\\\":0,\\\"ts\\\":0},{\\\"cmi\\\":\\\"1779845790001\\\",\\\"gmi\\\":\\\"6866134540767\\\",\\\"si\\\":\\\"1000000000000000103\\\",\\\"di\\\":\\\"1000000000000000019\\\",\\\"mt\\\":\\\"webchat\\\",\\\"st\\\":0,\\\"at\\\":-1,\\\"cmd\\\":-1,\\\"ts\\\":-1},{\\\"cmi\\\":\\\"1779845790002\\\",\\\"gmi\\\":\\\"6866134540768\\\",\\\"si\\\":\\\"8123456789012345678\\\",\\\"di\\\":\\\"1000000000000000019\\\",\\\"mt\\\":\\\"webchat\\\",\\\"st\\\":-1,\\\"at\\\":0,\\\"cmd\\\":0,\\\"ts\\\":0}],\\\"grid\\\":\\\"1000000000000000019\\\"}\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66OorRn+jFBlpeBg9GkvaNrG4ZVmaaanpVHrWfe6talj/y6amn/mcZZTGF+X1JqEUNPcElDTTXY0srK3VsRiGTs\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "status": 0,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "isSeen": false,
+    "messages": [
+     {
+      "msgId": "6866134540766",
+      "cliMsgId": "1779845790000",
+      "uidFrom": "100000000000000094",
+      "idTo": "1000000000000000019",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540767",
+      "cliMsgId": "1779845790001",
+      "uidFrom": "1000000000000000103",
+      "idTo": "1000000000000000029",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     }
+    ],
+    "type": 1
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "All messages must have the same idTo for Group thread"
+  },
+  {
+   "dau_vao": {
+    "isSeen": false,
+    "messages": []
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "messages must contain between 1 and 50 messages."
+  },
+  {
+   "dau_vao": {
+    "isSeen": false,
+    "messages": [
+     {
+      "msgId": "6866134540800",
+      "cliMsgId": "1779845790034",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540801",
+      "cliMsgId": "1779845790035",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540802",
+      "cliMsgId": "1779845790036",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540803",
+      "cliMsgId": "1779845790037",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540804",
+      "cliMsgId": "1779845790038",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540805",
+      "cliMsgId": "1779845790039",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540806",
+      "cliMsgId": "1779845790040",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540807",
+      "cliMsgId": "1779845790041",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540808",
+      "cliMsgId": "1779845790042",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540809",
+      "cliMsgId": "1779845790043",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540810",
+      "cliMsgId": "1779845790044",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540811",
+      "cliMsgId": "1779845790045",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540812",
+      "cliMsgId": "1779845790046",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540813",
+      "cliMsgId": "1779845790047",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540814",
+      "cliMsgId": "1779845790048",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540815",
+      "cliMsgId": "1779845790049",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540816",
+      "cliMsgId": "1779845790050",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540817",
+      "cliMsgId": "1779845790051",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540818",
+      "cliMsgId": "1779845790052",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540819",
+      "cliMsgId": "1779845790053",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540820",
+      "cliMsgId": "1779845790054",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540821",
+      "cliMsgId": "1779845790055",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540822",
+      "cliMsgId": "1779845790056",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540823",
+      "cliMsgId": "1779845790057",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540824",
+      "cliMsgId": "1779845790058",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540825",
+      "cliMsgId": "1779845790059",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540826",
+      "cliMsgId": "1779845790060",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540827",
+      "cliMsgId": "1779845790061",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540828",
+      "cliMsgId": "1779845790062",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540829",
+      "cliMsgId": "1779845790063",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540830",
+      "cliMsgId": "1779845790064",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540831",
+      "cliMsgId": "1779845790065",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540832",
+      "cliMsgId": "1779845790066",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540833",
+      "cliMsgId": "1779845790067",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540834",
+      "cliMsgId": "1779845790068",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540835",
+      "cliMsgId": "1779845790069",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540836",
+      "cliMsgId": "1779845790070",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540837",
+      "cliMsgId": "1779845790071",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540838",
+      "cliMsgId": "1779845790072",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540839",
+      "cliMsgId": "1779845790073",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540840",
+      "cliMsgId": "1779845790074",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540841",
+      "cliMsgId": "1779845790075",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540842",
+      "cliMsgId": "1779845790076",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540843",
+      "cliMsgId": "1779845790077",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540844",
+      "cliMsgId": "1779845790078",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540845",
+      "cliMsgId": "1779845790079",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540846",
+      "cliMsgId": "1779845790080",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540847",
+      "cliMsgId": "1779845790081",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540848",
+      "cliMsgId": "1779845790082",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540849",
+      "cliMsgId": "1779845790083",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     },
+     {
+      "msgId": "6866134540850",
+      "cliMsgId": "1779845790084",
+      "uidFrom": "100000000000000094",
+      "idTo": "8123456789012345678",
+      "msgType": "webchat",
+      "st": 3,
+      "at": 0,
+      "cmd": 501,
+      "ts": "1793845790000"
+     }
+    ]
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "messages must contain between 1 and 50 messages."
+  }
+ ]
+}

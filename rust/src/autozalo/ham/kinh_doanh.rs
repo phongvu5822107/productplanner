@@ -4,7 +4,7 @@
 use serde_json::{json, Map, Value};
 use unicode_normalization::UnicodeNormalization;
 
-use super::chung::{dich_vu, goi_ma_hoa};
+use super::chung::{dich_vu, goi_ma_hoa, loai_hoi_thoai, LoaiHoiThoai};
 use super::{
     bool_bat_buoc, chuoi_bat_buoc, chuoi_duoc_rong, co_bat_buoc, doi_tuong, doi_tuong_bat_buoc, khac_rong_hoac,
     mot_hay_nhieu_chuoi, so_bat_buoc, so_duoc_0, tham_so_hoac, LoiGoi, MoiTruong,
@@ -320,4 +320,26 @@ pub fn update_quick_message(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> 
         "type": 0,
     });
     ghi(mt, "quick_message", "GET", "/api/quickmessage/update", ts)
+}
+
+/// `sendBankCard(payload, threadId, type = User)` (Gửi tin, khoá cứng; P3 Task 11): POST `${zimsg}/api/transfer/card`.
+/// `nameAccBank` viết hoa như `toUpperCase` của JS, thiếu hoặc rỗng → "---".
+pub fn send_bank_card(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let tt = doi_tuong_bat_buoc(p, "payload")?;
+    let ten = match tt.get("nameAccBank") {
+        None | Some(Value::Null) => String::new(),
+        Some(Value::String(s)) => s.to_uppercase(),
+        Some(_) => return Err(LoiGoi::ThamSo("nameAccBank phải là chuỗi".into())),
+    };
+    let bay_gio = mt.he.epoch_ms();
+    let ts = json!({
+        "binBank": so_bat_buoc(&tt, "binBank")?,
+        "numAccBank": chuoi_bat_buoc(&tt, "numAccBank")?,
+        "nameAccBank": if ten.is_empty() { "---".to_owned() } else { ten },
+        "cliMsgId": bay_gio.to_string(),
+        "tsMsg": bay_gio,
+        "destUid": chuoi_bat_buoc(p, "threadId")?,
+        "destType": i32::from(loai_hoi_thoai(p, "type")? == LoaiHoiThoai::Nhom),
+    });
+    ghi(mt, "zimsg", "POST", "/api/transfer/card", ts)
 }

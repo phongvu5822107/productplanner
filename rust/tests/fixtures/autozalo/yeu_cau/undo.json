@@ -1,0 +1,86 @@
+{
+ "ham": "undo",
+ "tham_so": [
+  "payload",
+  "threadId",
+  "type"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "payload": {
+     "msgId": "6866134540766",
+     "cliMsgId": "1793845790000"
+    },
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://chat.zalo.test/api/message/undo?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=Xr9iqEyIlvbvAzixc4Qii%2BOWCxs1hlxYObZTDobpoc9IZdn4f%2BWuTaCGEg9Vx%2BntKrhbLEm26iCHzrWzTakWiTwdKV%2FhlF0TnTf%2FeRHUzxqec7DkfPxOFLLXa9KyGZVKldUROM9Qbhn%2BcrNlz3PU5w%3D%3D",
+     "tham_so_giai_ma": "{\"msgId\":\"6866134540766\",\"clientId\":1793845800000,\"cliMsgIdUndo\":\"1793845790000\",\"toid\":\"100000000000000094\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66OorRn+jFBlpeBg9GkvaNrLAQAkWBSG2K7s1LGrpUKUw==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "status": 0
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "msgId": 6866134540767,
+     "cliMsgId": 1793845795000
+    },
+    "threadId": "1000000000000000019",
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/undomsg?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=kZa5jx6sPzw7Zzc7sMIxOnJlgkeM6tVVlRF2AXiYqbKHobXmDpiXLSHB0ejhtX5wHIJxMOnAoQOt6nBbxnp5%2F9wYN7pScqWfyMeVLajKCmwZZyEG5v31jLjRrOzAQBB5KiZRnmLTPk2E5kGXxhhUZrMkWvlZYjRpIK1iUe65smXWtZ593%2B0PHjbXQvpG%2BpTYXSez1GD59K9C%2BCnoH5%2BGH2qB0gK50kMNWlkrpg55SsA2ojA8H6d1X%2BFvVb65ufB%2BvW%2FILiQJpIBsYHKVf00qAQ%3D%3D",
+     "tham_so_giai_ma": "{\"msgId\":6866134540767,\"clientId\":1793845800000,\"cliMsgIdUndo\":1793845795000,\"grid\":\"1000000000000000019\",\"visibility\":0,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66OorRn+jFBlpeBg9GkvaNrG4ZVmaaanpVHrWfe6talj/y6amn/mcZZTGF+X1JqEUNPcElDTTXY0srK3VsRiGTs\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "status": 0,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "msgId": "6866134540766",
+     "cliMsgId": "1793845790000"
+    },
+    "threadId": "100000000000000094",
+    "type": 0
+   },
+   "yeu_cau": [
+    {
+     "url": "https://chat.zalo.test/api/message/undo?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=Xr9iqEyIlvbvAzixc4Qii%2BOWCxs1hlxYObZTDobpoc9IZdn4f%2BWuTaCGEg9Vx%2BntKrhbLEm26iCHzrWzTakWiTwdKV%2FhlF0TnTf%2FeRHUzxqec7DkfPxOFLLXa9KyGZVKldUROM9Qbhn%2BcrNlz3PU5w%3D%3D",
+     "tham_so_giai_ma": "{\"msgId\":\"6866134540766\",\"clientId\":1793845800000,\"cliMsgIdUndo\":\"1793845790000\",\"toid\":\"100000000000000094\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"9/DOoi6wTBRHglDsa61XqcXWqiSMt3odkNvmcuJ+mAFnZAIyNVWtDvT0x3faC/IczY3AU5mLEAA1nfA6lvd/mKtuEXwFzbjZMUGtXt1salk=\"}"
+     }
+    }
+   ],
+   "loi_mong_doi": {
+    "ma": 121,
+    "thong_bao": "Quá thời gian thu hồi tin"
+   }
+  }
+ ]
+}

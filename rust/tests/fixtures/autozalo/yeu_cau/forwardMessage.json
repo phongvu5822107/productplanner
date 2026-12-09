@@ -1,0 +1,108 @@
+{
+ "ham": "forwardMessage",
+ "tham_so": [
+  "payload",
+  "threadIds",
+  "type"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "payload": {
+     "message": "Chuyển tiếp nè"
+    },
+    "threadIds": [
+     "100000000000000094",
+     "1000000000000000103"
+    ]
+   },
+   "yeu_cau": [
+    {
+     "url": "https://file.zalo.test/api/message/mforward?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=IMfnqsRB0TpcKWH1qvF27fZNh2wv2QpOshxF2gZrdniIFZ6f1ZCIoCyVHg%2BxohvWtjWJPaiVFRR96VPzX5u%2B9HTh%2FSvla8ezmewFo%2FcQsQzAhFD0soATCl6ay2Py8fBGMa6hZZtxoUt6nwz15QzlD2nAOPBwrt7T%2FCfsBccNYFZES24nptmHXGrYDgBA6q0GFTeGiv8L%2FOBfz7bYFerEUVUXEoMmYmLo6WB7%2Bt4Ggzqsdrc7EW5oO%2FWLsJoPGXdR%2Fjs0%2Bo3DCNbGSv4PVhtcDttWSB5CQV%2Fg73o1aKcPgqlUN0KooIxD6j9J%2BLYGhSsouMBObKlL2lvUnf63MpKguDhDjBdX%2B6Y6KmuoGVSZol2DvVJdHm%2FVn%2BXuCPUFXYvZ6imziSEKygeH8EsmSfqpqmj%2F5AN9%2FIZQicwDdAo2Bl2gqDgWBX5DSUMnnJFiheF7",
+     "tham_so_giai_ma": "{\"toIds\":[{\"clientId\":\"1793845800000\",\"toUid\":\"100000000000000094\",\"ttl\":0},{\"clientId\":\"1793845800000\",\"toUid\":\"1000000000000000103\",\"ttl\":0}],\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"ttl\":0,\"msgType\":\"1\",\"totalIds\":2,\"msgInfo\":\"{\\\"message\\\":\\\"Chuyển tiếp nè\\\"}\",\"decorLog\":\"null\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66YQxdm+qwpic2BgVyKgch74pHPJDhxOmac/CSB/QjQv6gA4p/Ja0kCSJ+jrTNGhu9sT1JzJurO6syz0iR+L6aIktj6ZQmd2u2RlbJyznvuV4sO2iLFqpTjH0NoiRJwtUYErBCipOyBjJ6GWa/1zq/sindykwrS1lIrgzFreO4N/UM7AuZPwq4Oy0L5hXxPtPE=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "success": [
+     {
+      "clientId": "1793845800000",
+      "msgId": "6866134540780"
+     },
+     {
+      "clientId": "1793845800000",
+      "msgId": "6866134540781"
+     }
+    ],
+    "fail": []
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "message": "Tin gốc",
+     "ttl": 3600000,
+     "reference": {
+      "id": "6866134540766",
+      "ts": 1793845790000,
+      "logSrcType": 1,
+      "fwLvl": 1
+     }
+    },
+    "threadIds": [
+     "1000000000000000019"
+    ],
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://file.zalo.test/api/group/mforward?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=eERUe3Ey6x60RRQG8Uy4XU5WaKMxBl8qsOPFn97xdYvT1hLGP3fkBKscUyNrXpXyso93xnPglEY6ZXV5IoBHn%2FA0zrl5EIJf2WUC62O2llMatUMz6GIqy0g761EgSVbkVj4EZ0JYd3Oux7SxmbsP96YikvQkMjWXcLybMIYZZn%2BogXsEquwF6Ig6lJrubKMKCX71dP1WOJVwYtf9qdAUodRYhlHqbcvL5aZliEU1ULCRUn0DyncuXHkuYCxXqZP4oMEtUmQjEn91K7Jizd2ER36gqVOaWBRd1IU%2FsYDiBj6vOPBfMEQt5EzXHkUCxVEiKGTXP38QNXOdyVmzXCf3do7DCIz1UjTFPGjxvGN7jiW1j1QH6XVbBxKxd1OSL8QX%2B1jF%2Fe4AiY3RRyOA%2Fnst2iSRC2vIOHVgpypPoaTobrr9TZTDGzm%2Bc0%2BJ46ml4dmgJyX7FarP4iRcrHM4tP2GhIDE6Lo6sH9DyHHVJnRMv9y%2BNJ1Xjh%2FLkFmfXwCbFW%2FG78K%2F2lu4dJFA2tzs12RUDktdeMBvhtkIHYmljqs9mNLHsf4%2Bz56%2B1O%2BaPK9egMT64J3GARyKvSDss0horHJxOfetG2SjBdvCY%2BvhT2TorbJ9Y2qHzYxcIcVgap3k69DzVXUST3GPTpEIgYAy2oOCUTPahIixDtv8olT41OeWbt0OsmLb8ln4pQd98oHO0nQU",
+     "tham_so_giai_ma": "{\"grids\":[{\"clientId\":\"1793845800000\",\"grid\":\"1000000000000000019\",\"ttl\":3600000}],\"ttl\":3600000,\"msgType\":\"1\",\"totalIds\":1,\"msgInfo\":\"{\\\"message\\\":\\\"Tin gốc\\\",\\\"reference\\\":\\\"{\\\\\\\"type\\\\\\\":3,\\\\\\\"data\\\\\\\":\\\\\\\"{\\\\\\\\\\\\\\\"id\\\\\\\\\\\\\\\":\\\\\\\\\\\\\\\"6866134540766\\\\\\\\\\\\\\\",\\\\\\\\\\\\\\\"ts\\\\\\\\\\\\\\\":1793845790000,\\\\\\\\\\\\\\\"logSrcType\\\\\\\\\\\\\\\":1,\\\\\\\\\\\\\\\"fwLvl\\\\\\\\\\\\\\\":1}\\\\\\\"}\\\"}\",\"decorLog\":\"{\\\"fw\\\":{\\\"pmsg\\\":{\\\"st\\\":1,\\\"ts\\\":1793845790000,\\\"id\\\":\\\"6866134540766\\\"},\\\"rmsg\\\":{\\\"st\\\":1,\\\"ts\\\":1793845790000,\\\"id\\\":\\\"6866134540766\\\"},\\\"fwLvl\\\":1}}\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66YQxdm+qwpic2BgVyKgch7wbIbTfonvnBcheyAljMDpUI0IquJ96EIdWdyB3e85D4hq+VhvbxvFThruNbA5f9a88+OIG9256Tc2Sv7+tj/ZpzG0AX3XrEGxVWA53BTGOu5wqMonmeTBQKYkZuETWF5TSSibbP92FGFoI9KXcL5kw==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "success": [],
+    "fail": [
+     {
+      "clientId": "1793845800000",
+      "error_code": "112"
+     }
+    ],
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "message": ""
+    },
+    "threadIds": [
+     "100000000000000094"
+    ]
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "Missing message content"
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "message": "Chào"
+    },
+    "threadIds": []
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "Missing thread IDs"
+  }
+ ]
+}

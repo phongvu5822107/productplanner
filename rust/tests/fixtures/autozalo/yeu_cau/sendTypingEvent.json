@@ -1,0 +1,81 @@
+{
+ "ham": "sendTypingEvent",
+ "tham_so": [
+  "threadId",
+  "type",
+  "destType"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://chat.zalo.test/api/message/typing?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=5OLc%2FOjwZOWHXjegp%2BgfJq%2BHlxM%2FFhOhX0bdIhZ%2F%2FCh%2FjKSeXcevhKLRfLAcYHJ2QGMjqDP%2Fls%2FvxGfWGVj3GKyVmmOMH6LKbGkBvaI5%2FCxYgyY4nqRu%2FBmVKIrUQusg%2B18HkqvwbS8ktWAP6ch90Qew6qKl0ZWzAOY8ZFOUK08%3D",
+     "tham_so_giai_ma": "{\"toid\":\"100000000000000094\",\"destType\":3,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66OorRn+jFBlpeBg9GkvaNrLAQAkWBSG2K7s1LGrpUKUw==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "status": 0
+   }
+  },
+  {
+   "dau_vao": {
+    "threadId": "1000000000000000019",
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://group.zalo.test/api/group/typing?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=rtZoKXwyElQJeKMyDvGRm2UYiUuvgA5Z9VR8Me%2FQBPOJefInL2ob6cywmTjr1SVyk0upahuRQlpUb7JCq57MFmEE0%2F5XRyVPXIBLjlYLBgquJRc5n5wH2jdK4%2Fh3v7K1l2y0AYtvYVW6gp7%2Fw%2Fk4tQ%3D%3D",
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66OorRn+jFBlpeBg9GkvaNrLAQAkWBSG2K7s1LGrpUKUw==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "status": 0
+   }
+  },
+  {
+   "dau_vao": {
+    "threadId": "100000000000000094",
+    "type": 0,
+    "destType": 5
+   },
+   "yeu_cau": [
+    {
+     "url": "https://chat.zalo.test/api/message/typing?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=5OLc%2FOjwZOWHXjegp%2BgfJq%2BHlxM%2FFhOhX0bdIhZ%2F%2FCgCfTNcN%2FM7TnxYHxi9%2Bs10PrN7UrYEhlGgpmlngf4784NQdvuJ%2FhbrQmntV8IIzGs7kim5%2BWp83fPEHo%2BYU4ZocaAM7TqArpM%2BZ5SXQBU%2FE4F22uruDF8iCMQ4V9rxna4%3D",
+     "tham_so_giai_ma": "{\"toid\":\"100000000000000094\",\"destType\":5,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66OorRn+jFBlpeBg9GkvaNrG4ZVmaaanpVHrWfe6talj/y6amn/mcZZTGF+X1JqEUNPcElDTTXY0srK3VsRiGTs\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "status": 0,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "threadId": ""
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "Missing threadId"
+  }
+ ]
+}

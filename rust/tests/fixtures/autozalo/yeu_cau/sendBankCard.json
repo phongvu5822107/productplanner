@@ -1,0 +1,79 @@
+{
+ "ham": "sendBankCard",
+ "tham_so": [
+  "payload",
+  "threadId",
+  "type"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "payload": {
+     "binBank": 970436,
+     "numAccBank": "0011004567890",
+     "nameAccBank": "nguyễn văn đức"
+    },
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://zimsg.zalo.test/api/transfer/card?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=Ggigv3zPdvwCq0UZphL1ChXzN%2F2XyC6fIrG6UTNpTR5X9Ni97JNW6A%2Fc9jEp1WIHNgZ7f5ayKttFxVGuBq%2BujGU1fbYCdmj3jaLlWFk4e%2BVnIcX4suCnwVJ%2Bon6LOs7sZmZ0H6ZbUBFAea2buvQMr68%2FheDNdAbvlFZOO2Lf63JeMUE7ueEN2O1wvv9DvCXW5LmSAJ9fjs6pSNeTXWmbZfqDax1ttYpeWc2%2B%2Bdlx%2BIFTQPCDePoTLt5Q%2BQgnsjci",
+     "tham_so_giai_ma": "{\"binBank\":970436,\"numAccBank\":\"0011004567890\",\"nameAccBank\":\"NGUYỄN VĂN ĐỨC\",\"cliMsgId\":\"1793845800000\",\"tsMsg\":1793845800000,\"destUid\":\"100000000000000094\",\"destType\":0}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "binBank": 970416,
+     "numAccBank": "1234567"
+    },
+    "threadId": "1000000000000000019",
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://zimsg.zalo.test/api/transfer/card?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=P6iW5CHMY17EnAZ1eJA21SdGEf9Qb8oZ6cXebhPkAhZDYSLBt3HYkIwYdLpzKqJ4BvFFF7KRUns5hyd%2FeKmngTbUbk1pSwlWWpq6SbPMO8Z1r67IYCnQ5NvP8VvTyL8iRhm%2BwcP665cJHr6hM4P6OfKsXZGSc%2FrCYB5CAD%2FAVD18mB%2BhEufURslVgTNzZypEhsJaI8KRE4igk9nzPaabQA%3D%3D",
+     "tham_so_giai_ma": "{\"binBank\":970416,\"numAccBank\":\"1234567\",\"nameAccBank\":\"---\",\"cliMsgId\":\"1793845800000\",\"tsMsg\":1793845800000,\"destUid\":\"1000000000000000019\",\"destType\":1}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "binBank": 970416,
+     "numAccBank": "1234567",
+     "nameAccBank": ""
+    },
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://zimsg.zalo.test/api/transfer/card?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=P6iW5CHMY17EnAZ1eJA21SdGEf9Qb8oZ6cXebhPkAhZDYSLBt3HYkIwYdLpzKqJ4BvFFF7KRUns5hyd%2FeKmngTbUbk1pSwlWWpq6SbPMO8Z1r67IYCnQ5NvP8VvTyL8iRhm%2BwcP665cJHr6hM4P6OfKsXZGSc%2FrCYB5CAD%2FAVD1w%2B0K0i87vxR0YGTES9F3JB1ZNi%2BzYqJdEjgQLUUe2Iw%3D%3D",
+     "tham_so_giai_ma": "{\"binBank\":970416,\"numAccBank\":\"1234567\",\"nameAccBank\":\"---\",\"cliMsgId\":\"1793845800000\",\"tsMsg\":1793845800000,\"destUid\":\"100000000000000094\",\"destType\":0}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}
