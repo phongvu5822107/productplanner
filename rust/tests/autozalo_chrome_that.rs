@@ -25,7 +25,9 @@ use productplanner::autozalo::ham::chung::LoiZalo;
 use productplanner::autozalo::ham::{cac_ham_da_port, goi_ham, LoiGoi, MoiTruong};
 use productplanner::autozalo::mahoa::so_lon_thanh_chuoi;
 use productplanner::autozalo::phien::dung_ngu_canh;
-use productplanner::autozalo::vanchuyen::{doc_trong_tab, kiem_trang_khi_ket_noi, LOI_DA_TAI_LAI_TRANG_LOI, LOI_TRANG_LOI_MANG};
+use productplanner::autozalo::vanchuyen::{
+    bat_vuot_cors, doc_trong_tab, kiem_trang_khi_ket_noi, LOI_DA_TAI_LAI_TRANG_LOI, LOI_TRANG_LOI_MANG,
+};
 use serde_json::{json, Value};
 
 /// Hàm đã port không gọi mạng theo fixture (zca-js trả đối tượng nội bộ).
@@ -242,6 +244,8 @@ fn mo_chrome_that() -> Option<ChromeThat> {
     let tab: TabZalo = cho(Duration::from_secs(15), || tim_tab(&k).ok().flatten()).expect("không thấy tab chat.zalo.me");
     // URL của target đổi ngay khi bắt đầu điều hướng; chờ trang Zalo giả tải xong thật (origin đúng) mới gọi hàm
     cho_trang_zalo(&k, &tab).expect("trang https://chat.zalo.me/ của Zalo giả không tải xong");
+    // như app sau khi dựng phiên: Zalo giả (như Zalo thật) không mở CORS cho vài đường (R10)
+    bat_vuot_cors(&k, &tab, &ngu_canh()).expect("bật vượt CORS");
     Some(ChromeThat { k, tab, cong_dk, _chrome: chrome, _zalo: zalo, _thu_muc: thu_muc })
 }
 

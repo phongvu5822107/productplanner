@@ -21,7 +21,7 @@ use super::ham::LoiGoi;
 use super::kho;
 use super::nghe::{quyet_dinh_tai_lai, BoDem, BoNghe, HanhDongTaiLai, SuKienZalo, TrangThaiNghe};
 use super::phien::{dung_ngu_canh, NguCanh};
-use super::vanchuyen::{doc_trong_tab, kiem_trang_khi_ket_noi};
+use super::vanchuyen::{bat_vuot_cors, doc_trong_tab, kiem_trang_khi_ket_noi};
 use crate::api::AppState;
 
 const NHIP_NOI_MS: i64 = 30_000;
@@ -484,6 +484,7 @@ pub(crate) fn dam_bao_ngu_canh(
                 t.nc = Some(nc.clone());
             }
             let _ = kenh.lenh(Some(&tab.phien), "Network.enable", json!({}), HET_GIO_LENH);
+            let _ = bat_vuot_cors(kenh.as_ref(), &tab, &nc);
             Ok((kenh, tab, nc))
         }
         TrangThaiTab::MatTab => {
