@@ -12,7 +12,7 @@ use super::cdp::KenhChrome;
 use super::chrome::TabZalo;
 use super::ham::chung::tao_url_voi;
 use super::mahoa::{chuoi_kieu_js, giai_phan_hoi, sign_key, MaHoaThamSo};
-use super::vanchuyen::{doc_trong_tab, goi_http, YeuCauHttp};
+use super::vanchuyen::{doc_trong_tab, goi_http, loi_trang, YeuCauHttp};
 use crate::he_thong::HeThong;
 
 pub const API_TYPE_MAC_DINH: i64 = 30;
@@ -22,8 +22,10 @@ const URL_LOGIN_INFO: &str = "https://wpa.chat.zalo.me/api/login/getLoginInfo";
 const HET_GIO_GOI: Duration = Duration::from_secs(30);
 const HET_GIO_LENH: Duration = Duration::from_secs(10);
 const HET_GIO_TAI_NGUYEN: Duration = Duration::from_secs(60);
-const BIEU_THUC_TAB: &str =
-    r#"({ z_uuid: localStorage.getItem("z_uuid"), sh_z_uuid: localStorage.getItem("sh_z_uuid"), ua: navigator.userAgent })"#;
+/// Đọc imei (`z_uuid`) và UA trong tab. Trang đang hiện chưa phải chat.zalo.me (trang lỗi mạng, tab đang tải dở; URL
+/// của target vẫn là chat.zalo.me) thì trả `{trang: location.href}`: localStorage của các trang đó ném SecurityError.
+const BIEU_THUC_TAB: &str = r#"(location.origin !== "https://chat.zalo.me" ? { trang: location.href }
+  : { z_uuid: localStorage.getItem("z_uuid"), sh_z_uuid: localStorage.getItem("sh_z_uuid"), ua: navigator.userAgent })"#;
 
 #[derive(Clone)]
 pub struct NguCanh {
@@ -288,6 +290,9 @@ fn dang_nhap(k: &dyn KenhChrome, tab: &TabZalo, he: &dyn HeThong, ts: &ThamSoPhi
 /// Dựng ngữ cảnh phiên qua tab (thứ tự như zca-js). Lỗi `getServerInfo` trước phiên được bỏ qua (dùng -1/-1).
 pub fn dung_ngu_canh(k: &dyn KenhChrome, tab: &TabZalo, he: &dyn HeThong) -> Result<NguCanh, String> {
     let tt = doc_trong_tab(k, tab, BIEU_THUC_TAB)?;
+    if let Some(trang) = tt.get("trang").and_then(Value::as_str) {
+        return Err(loi_trang(trang));
+    }
     let imei = chon_imei(&tt).ok_or("Không đọc được localStorage.z_uuid của tab Zalo")?;
     let ua = tt["ua"].as_str().filter(|s| !s.is_empty()).ok_or("Không đọc được navigator.userAgent của tab Zalo")?.to_owned();
     let language = "vi".to_owned();

@@ -316,3 +316,33 @@ fn su_kien_vao_bo_dem_va_ghi_lo() {
     let n: i64 = h.app.run_locked(|c| c.query_row("SELECT COUNT(*) FROM az.su_kien", [], |r| r.get(0)).unwrap());
     assert_eq!(n, 2);
 }
+
+#[test]
+fn vong_nen_khong_tai_lai_tab_o_trang_loi_mang() {
+    // Chỉ nút Kết nối mới tải lại tab ở trang lỗi mạng; vòng nền mà tải lại thì lúc mất mạng sẽ tải lại liên tục.
+    let (_t, h) = app();
+    let c = chrome(true);
+    noi(&h, &c);
+    let id = "https://id.zalo.me/account?continue=https%3A%2F%2Fchat.zalo.me%2F";
+    c.tra_loi("Target.getTargetInfo", Ok(json!({"targetInfo": {"targetId": "T-ZALO", "type": "page", "url": id}})));
+    c.day_su_kien(su_kien_target("Target.targetInfoChanged", json!({"targetInfo": {"targetId": "T-ZALO", "type": "page", "url": id}})));
+    let mut m = MayNen::moi();
+    mot_vong(&h.app, &mut m, 0);
+    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::ChuaDangNhap);
+    // đăng nhập lại nhưng tab đang ở trang lỗi mạng (target vẫn báo URL chat.zalo.me)
+    c.tra_loi("Target.getTargetInfo", Ok(json!({"targetInfo": {"targetId": "T-ZALO", "type": "page", "url": "https://chat.zalo.me/"}})));
+    c.day_su_kien(su_kien_target("Target.targetInfoChanged", json!({"targetInfo": {"targetId": "T-ZALO", "type": "page", "url": "https://chat.zalo.me/"}})));
+    c.tra_loi_khi("Runtime.evaluate", |p| p["expression"].as_str().unwrap_or("").contains("z_uuid"),
+                  Ok(json!({"result": {"type": "object", "value": {"trang": "chrome-error://chromewebdata/"}}})));
+    c.tra_loi_khi("Runtime.evaluate", |p| p["expression"] == "location.href",
+                  Ok(json!({"result": {"type": "string", "value": "chrome-error://chromewebdata/"}})));
+    let truoc = c.da_goi().len();
+    for i in 1..=3 {
+        mot_vong(&h.app, &mut m, 30_000 * i);
+    }
+    let sau = c.da_goi()[truoc..].to_vec();
+    assert!(sau.iter().any(|(_, m, p)| m == "Runtime.evaluate" && p["expression"].as_str().unwrap_or("").contains("z_uuid")),
+            "vòng nền vẫn thử dựng ngữ cảnh");
+    assert!(!sau.iter().any(|(_, m, _)| m == "Page.reload"), "vòng nền không tải lại tab");
+    assert_eq!(h.app.goi("autozalo_trang_thai", &json!({})).0["dang_nhap"], false, "trang lỗi: chưa dựng được phiên");
+}

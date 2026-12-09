@@ -128,3 +128,21 @@ test('nen_theo_ui_theme',async()=>{
  giaApi({ui_settings:{values:{'ui.theme':'dark'}}});render(<App/>);
  await waitFor(()=>expect(document.documentElement.dataset.theme).toBe('dark'));
 });
+
+test('loi_ket_noi_tu_xoa_khi_ba_chip_xanh',async()=>{
+ // Kết nối báo lỗi (tab ở trang lỗi mạng, đã tải lại); vòng nền nối xong thì dòng lỗi đỏ không còn đúng nữa.
+ let tt=trangThai('chua_dang_nhap',{dang_nhap:false,uid:null});
+ const loi='Tab Zalo đang ở trang lỗi mạng của Chrome: đã tải lại tab, app tự nối khi tab tải xong';
+ giaApi({autozalo_trang_thai:()=>tt,autozalo_poll:()=>({events:[],next:0,trang_thai:tt.nghe}),autozalo_ket_noi:{error:loi}});
+ render(<App/>);
+ fireEvent.click(await screen.findByRole('button',{name:'Kết nối'}));
+ expect(await screen.findByRole('alert')).toHaveTextContent(loi);
+ // đã có phiên nhưng Nhận tin chưa xanh: lỗi vẫn hiện
+ tt=trangThai('thieu_khoa');
+ await waitFor(()=>expect(screen.getByText('Nhận tin · chờ tải lại tab Zalo')).toBeInTheDocument());
+ expect(screen.getByRole('alert')).toHaveTextContent(loi);
+ // ba chip xanh: xoá lỗi
+ tt=trangThai('dang_nghe');
+ expect(await screen.findByText('Nhận tin · đang nghe')).toBeInTheDocument();
+ await waitFor(()=>expect(screen.queryByRole('alert')).toBeNull());
+});

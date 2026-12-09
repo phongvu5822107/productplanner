@@ -21,7 +21,7 @@ use super::ham::LoiGoi;
 use super::kho;
 use super::nghe::{quyet_dinh_tai_lai, BoDem, BoNghe, HanhDongTaiLai, SuKienZalo, TrangThaiNghe};
 use super::phien::{dung_ngu_canh, NguCanh};
-use super::vanchuyen::doc_trong_tab;
+use super::vanchuyen::{doc_trong_tab, kiem_trang_khi_ket_noi};
 use crate::api::AppState;
 
 const NHIP_NOI_MS: i64 = 30_000;
@@ -457,7 +457,9 @@ pub(crate) fn dam_bao_tab(app: &AppState, duoc_mo: bool, tao_tab: bool, luc: i64
     Ok((kenh, tab))
 }
 
-/// Như `dam_bao_tab` rồi dựng ngữ cảnh phiên khi tab đã đăng nhập (bật Network để nghe sự kiện).
+/// Như `dam_bao_tab` rồi dựng ngữ cảnh phiên khi tab đã đăng nhập (bật Network để nghe sự kiện). Nút Kết nối
+/// (`duoc_mo`) còn hỏi trang đang hiện trong tab, kể cả khi đã có phiên: trang lỗi mạng thì tải lại tab. Vòng nền không
+/// tải lại: lúc mất mạng sẽ tải lại liên tục.
 pub(crate) fn dam_bao_ngu_canh(
     app: &AppState,
     duoc_mo: bool,
@@ -465,6 +467,9 @@ pub(crate) fn dam_bao_ngu_canh(
     luc: i64,
 ) -> Result<(Arc<dyn KenhChrome>, TabZalo, NguCanh), String> {
     let (kenh, tab) = dam_bao_tab(app, duoc_mo, tao_tab, luc)?;
+    if duoc_mo {
+        kiem_trang_khi_ket_noi(kenh.as_ref(), &tab)?;
+    }
     let az = &app.autozalo;
     let co_nc = az.khoa().nc.clone();
     if let Some(nc) = co_nc {

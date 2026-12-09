@@ -18,7 +18,7 @@ use productplanner::autozalo::ham::da_port;
 use productplanner::autozalo::mahoa::{dung_khung, ma_hoa_aes};
 use productplanner::autozalo::nen::{mot_vong, MayNen};
 use productplanner::autozalo::phien::NguCanh;
-use productplanner::autozalo::vanchuyen::{bieu_thuc_fetch, YeuCauHttp};
+use productplanner::autozalo::vanchuyen::{bieu_thuc_fetch, YeuCauHttp, LOI_DA_TAI_LAI_TRANG_LOI, LOI_TAB_DANG_TAI};
 use productplanner::paths::Paths;
 use productplanner::server::{self, ServerHandle};
 use productplanner::{api, ui_settings};
@@ -493,4 +493,31 @@ fn mau_danh_muc_cua_giao_dien_khop_route() {
     }
     let mau: Value = serde_json::from_str(&std::fs::read_to_string(&tep).expect("thiếu mẫu danh mục của giao diện")).unwrap();
     assert!(mau == dm, "mẫu danh mục của giao diện lệch route: ghi lại bằng CAP_NHAT_MAU=1");
+}
+
+#[test]
+fn ket_noi_tai_lai_tab_o_trang_loi_mang() {
+    // Máy ngủ dậy: tab Zalo ở trang lỗi mạng của Chrome, Target.getTargetInfo vẫn báo URL chat.zalo.me.
+    let (_t, h) = app();
+    let c = chrome_zalo();
+    h.app.autozalo.dat_cho_test(Arc::new(c.clone()), tab(), nc(&khoa_gia(), "imei-gia"));
+    let trang = |href: &str| {
+        c.tra_loi_khi("Runtime.evaluate", |p| p["expression"] == "location.href",
+                      Ok(json!({"result": {"type": "string", "value": href}})));
+    };
+    let tai_lai = || c.da_goi().iter().filter(|(s, m, _)| m == "Page.reload" && s.as_deref() == Some("S-ZALO")).count();
+    trang("chrome-error://chromewebdata/");
+    let (kq, _) = h.app.goi("autozalo_ket_noi", &json!({}));
+    assert_eq!(kq["error"], LOI_DA_TAI_LAI_TRANG_LOI, "{kq}");
+    assert_eq!(tai_lai(), 1, "Kết nối tải lại tab đang ở trang lỗi mạng");
+    // tab đang tải dở: báo chờ, không tải lại
+    trang("about:blank");
+    let (kq, _) = h.app.goi("autozalo_ket_noi", &json!({}));
+    assert_eq!(kq["error"], LOI_TAB_DANG_TAI, "{kq}");
+    assert_eq!(tai_lai(), 1);
+    // trang Zalo bình thường: Kết nối như cũ
+    trang("https://chat.zalo.me/");
+    let (kq, _) = h.app.goi("autozalo_ket_noi", &json!({}));
+    assert!(kq.get("error").is_none(), "{kq}");
+    assert_eq!(tai_lai(), 1);
 }

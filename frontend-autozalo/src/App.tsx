@@ -28,9 +28,16 @@ export default function App(){
  const [trangThai,setTrangThai]=useState<TrangThaiAz|null>(null);
  const [dangLam,setDangLam]=useState(false);const [loiThanh,setLoiThanh]=useState('');
  const [suKien,setSuKien]=useState<MotSuKien[]>([]);const [caiDatMo,setCaiDatMo]=useState(false);
- const since=useRef(0);const ngheCu=useRef<TrangThaiNghe|null>(null);
+ const since=useRef(0);const ngheCu=useRef<TrangThaiNghe|null>(null);const xanhCu=useRef<boolean|null>(null);
  useEffect(()=>{luuTrangThai(tt)},[tt]);
- const taiTrangThai=()=>az.trangThai().then(t=>{ngheCu.current=t.nghe;setTrangThai(t)},()=>{/* poll sau sẽ thử lại */});
+ const taiTrangThai=()=>az.trangThai().then(t=>{
+  ngheCu.current=t.nghe;
+  // ba chip vừa chuyển xanh: lỗi của lần bấm trước (vd. Kết nối lúc tab đang tải lại) không còn đúng
+  const xanh=t.chrome&&t.tab&&t.dang_nhap&&t.nghe==='dang_nghe';
+  if(xanh&&xanhCu.current===false)setLoiThanh('');
+  xanhCu.current=xanh;
+  setTrangThai(t);
+ },()=>{/* poll sau sẽ thử lại */});
  const taiDanhMuc=()=>az.danhMuc().then(d=>{setDm(d);setLoiTai('')},(e:Error)=>setLoiTai(e.message));
  useEffect(()=>{
   void taiDanhMuc();void taiTrangThai();

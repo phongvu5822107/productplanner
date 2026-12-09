@@ -6,28 +6,40 @@
 //!
 //! Biến môi trường: `AUTOZALO_CHROME` (Chrome), `AUTOZALO_PYTHON` (Python 3), `AUTOZALO_OPENSSL` (openssl, để sinh
 //! chứng chỉ tự ký vào thư mục tạm). Thiếu một trong ba → in "bỏ qua: …" và coi là đạt. Chrome chạy với profile và
-//! cổng debug riêng, không đụng Chrome Automating của người dùng.
+//! cổng debug riêng, không đụng Chrome Automating của người dùng. Các test mở Chrome chạy lần lượt (`TUAN_TU`).
 mod common;
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
 
 use common::yeu_cau::{cac_ca, ngu_canh, ngu_canh_cua_ca};
 use common::HeThongGia;
-use productplanner::autozalo::cdp::{dia_chi_ws, KetNoiCdp};
-use productplanner::autozalo::chrome::{tim_tab, TabZalo};
+use productplanner::autozalo::cdp::{dia_chi_ws, KenhChrome, KetNoiCdp};
+use productplanner::autozalo::chrome::{tim_tab, trang_thai_tab, TabZalo, TrangThaiTab};
 use productplanner::autozalo::ham::chung::LoiZalo;
 use productplanner::autozalo::ham::{cac_ham_da_port, goi_ham, LoiGoi, MoiTruong};
 use productplanner::autozalo::mahoa::so_lon_thanh_chuoi;
-use productplanner::autozalo::vanchuyen::doc_trong_tab;
+use productplanner::autozalo::phien::dung_ngu_canh;
+use productplanner::autozalo::vanchuyen::{doc_trong_tab, kiem_trang_khi_ket_noi, LOI_DA_TAI_LAI_TRANG_LOI, LOI_TRANG_LOI_MANG};
 use serde_json::{json, Value};
 
 /// Hàm đã port không gọi mạng theo fixture (zca-js trả đối tượng nội bộ).
 const KHONG_FIXTURE: [&str; 2] = ["getContext", "getCookie"];
+const MUOI_GIAY: Duration = Duration::from_secs(10);
+/// Các test mở Chrome chạy lần lượt: hai Chrome song song có thể trùng cổng debug (`cong_trong` nhả cổng rồi mới dùng).
+static TUAN_TU: Mutex<()> = Mutex::new(());
+/// Client TLS bắt tay xong rồi cắt ngang kết nối (RST, SO_LINGER 0) như Chrome bị tắt trên Windows.
+const KICH_BAN_CAT: &str = r#"import socket, ssl, struct, sys
+c = ssl.create_default_context(); c.check_hostname = False; c.verify_mode = ssl.CERT_NONE
+t = c.wrap_socket(socket.create_connection(("127.0.0.1", int(sys.argv[1]))), server_hostname="chat.zalo.me")
+t.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("hh" if sys.platform == "win32" else "ii", 1, 0))
+t.close()
+"#;
 
 /// Tiến trình con bị giết khi ra khỏi phạm vi, kể cả khi test hỏng giữa chừng.
 struct TienTrinh(Child);
@@ -59,6 +71,23 @@ fn tim(bien: &str, ung_vien: &[&str], doi_so_thu: &[&str]) -> Option<PathBuf> {
         return Some(PathBuf::from(p));
     }
     ung_vien.iter().map(PathBuf::from).find(|p| co_chay(p, doi_so_thu))
+}
+
+fn tim_chrome() -> Option<PathBuf> {
+    tim("AUTOZALO_CHROME",
+        &["google-chrome", "google-chrome-stable", "chromium", "chromium-browser",
+          r"C:\Program Files\Google\Chrome\Application\chrome.exe"],
+        &["--version"])
+}
+
+fn tim_python() -> Option<PathBuf> {
+    tim("AUTOZALO_PYTHON", &["python3", "python"], &["--version"])
+}
+
+fn tim_openssl() -> Option<PathBuf> {
+    tim("AUTOZALO_OPENSSL",
+        &["openssl", r"C:\Program Files\Git\usr\bin\openssl.exe", r"C:\Program Files\Git\mingw64\bin\openssl.exe"],
+        &["version"])
 }
 
 fn cong_trong() -> u16 {
@@ -98,14 +127,14 @@ fn sinh_chung_chi(openssl: &Path, thu_muc: &Path) {
 }
 
 /// Chạy Zalo giả, trả (tiến trình, cổng HTTPS, cổng điều khiển).
-fn chay_zalo_gia(python: &Path, thu_muc_cert: &Path) -> (TienTrinh, u16, u16) {
+fn chay_zalo_gia(python: &Path, thu_muc_cert: &Path, loi: Stdio) -> (TienTrinh, u16, u16) {
     let kich_ban = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/autozalo/zalo_gia/zalo_gia.py");
     let mut con = Command::new(python)
         .arg("-u")
         .arg(&kich_ban)
         .arg(thu_muc_cert)
         .stdout(Stdio::piped())
-        .stderr(Stdio::inherit())
+        .stderr(loi)
         .spawn()
         .expect("chạy Python");
     let mut dong = String::new();
@@ -182,39 +211,50 @@ fn kiem_da_nhan(ham: &str, ca: &Value, da_nhan: &Value) {
     assert_eq!(da_nhan, &Value::Array(mong_doi), "{ham} {}: yêu cầu Zalo giả nhận", ca["dau_vao"]);
 }
 
-#[test]
-#[ignore = "cần Chrome, Python 3 và openssl; chạy: cargo test --test autozalo_chrome_that -- --ignored"]
-fn chrome_that_phat_lai_moi_fixture() {
-    let chrome = tim("AUTOZALO_CHROME",
-                     &["google-chrome", "google-chrome-stable", "chromium", "chromium-browser",
-                       r"C:\Program Files\Google\Chrome\Application\chrome.exe"],
-                     &["--version"]);
-    let python = tim("AUTOZALO_PYTHON", &["python3", "python"], &["--version"]);
-    let openssl = tim("AUTOZALO_OPENSSL",
-                      &["openssl", r"C:\Program Files\Git\usr\bin\openssl.exe", r"C:\Program Files\Git\mingw64\bin\openssl.exe"],
-                      &["version"]);
-    let (Some(chrome), Some(python), Some(openssl)) = (chrome, python, openssl) else {
-        eprintln!("bỏ qua: thiếu Chrome, Python 3 hoặc openssl (đặt AUTOZALO_CHROME / AUTOZALO_PYTHON / AUTOZALO_OPENSSL)");
-        return;
-    };
+/// Chrome headless đã tải https://chat.zalo.me/ của Zalo giả. Trường drop theo thứ tự khai báo: ngắt CDP, tắt Chrome,
+/// tắt Zalo giả, sau cùng xoá thư mục tạm (khi Chrome đã thoát).
+struct ChromeThat {
+    k: KetNoiCdp,
+    tab: TabZalo,
+    cong_dk: u16,
+    _chrome: TienTrinh,
+    _zalo: TienTrinh,
+    _thu_muc: ThuMucTam,
+}
 
+/// Thiếu Chrome, Python 3 hoặc openssl → `None` (in "bỏ qua: …", test coi là đạt).
+fn mo_chrome_that() -> Option<ChromeThat> {
+    let (Some(chrome), Some(python), Some(openssl)) = (tim_chrome(), tim_python(), tim_openssl()) else {
+        eprintln!("bỏ qua: thiếu Chrome, Python 3 hoặc openssl (đặt AUTOZALO_CHROME / AUTOZALO_PYTHON / AUTOZALO_OPENSSL)");
+        return None;
+    };
     let cong_debug = cong_trong();
     let thu_muc = ThuMucTam(std::env::temp_dir().join(format!("chrome-that-{}-{cong_debug}", std::process::id())));
     let tam = thu_muc.0.clone();
     std::fs::create_dir_all(&tam).unwrap();
     sinh_chung_chi(&openssl, &tam);
-    let (_zalo, cong_https, cong_dk) = chay_zalo_gia(&python, &tam);
-    let _chrome = chay_chrome(&chrome, cong_debug, cong_https, &tam.join("profile"));
+    let (zalo, cong_https, cong_dk) = chay_zalo_gia(&python, &tam, Stdio::inherit());
+    let chrome = chay_chrome(&chrome, cong_debug, cong_https, &tam.join("profile"));
 
     let url = cho(Duration::from_secs(15), || dia_chi_ws(cong_debug, Duration::from_secs(2)).ok())
         .expect("Chrome headless không mở cổng debug");
     let k = KetNoiCdp::noi(&url).expect("nối CDP");
     let tab: TabZalo = cho(Duration::from_secs(15), || tim_tab(&k).ok().flatten()).expect("không thấy tab chat.zalo.me");
     // URL của target đổi ngay khi bắt đầu điều hướng; chờ trang Zalo giả tải xong thật (origin đúng) mới gọi hàm
-    cho(Duration::from_secs(15), || {
-        (doc_trong_tab(&k, &tab, "location.origin").ok()? == json!("https://chat.zalo.me")).then_some(())
-    })
-    .expect("trang https://chat.zalo.me/ của Zalo giả không tải xong");
+    cho_trang_zalo(&k, &tab).expect("trang https://chat.zalo.me/ của Zalo giả không tải xong");
+    Some(ChromeThat { k, tab, cong_dk, _chrome: chrome, _zalo: zalo, _thu_muc: thu_muc })
+}
+
+fn cho_trang_zalo(k: &KetNoiCdp, tab: &TabZalo) -> Option<()> {
+    cho(Duration::from_secs(15), || (doc_trong_tab(k, tab, "location.origin").ok()? == json!("https://chat.zalo.me")).then_some(()))
+}
+
+#[test]
+#[ignore = "cần Chrome, Python 3 và openssl; chạy: cargo test --test autozalo_chrome_that -- --ignored"]
+fn chrome_that_phat_lai_moi_fixture() {
+    let _tuan_tu = TUAN_TU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(ct) = mo_chrome_that() else { return };
+    let (k, tab, cong_dk) = (&ct.k, &ct.tab, ct.cong_dk);
 
     let he = HeThongGia::moi();
     let nc_chung = ngu_canh();
@@ -226,7 +266,7 @@ fn chrome_that_phat_lai_moi_fixture() {
             let hang: Vec<Value> = ca["yeu_cau"].as_array().unwrap().iter().map(|yc| yc["phan_hoi"].clone()).collect();
             dieu_khien(cong_dk, "POST", "/hang", Some(&Value::Array(hang).to_string()));
             let nc = ngu_canh_cua_ca(&ca, &nc_chung);
-            let kq = goi_ham(&MoiTruong { kenh: &k, tab: &tab, nc: &nc, he: &he }, ham, &ca["dau_vao"]);
+            let kq = goi_ham(&MoiTruong { kenh: k, tab, nc: &nc, he: &he }, ham, &ca["dau_vao"]);
             kiem_ket_qua(ham, &ca, kq);
             let da_nhan: Value = serde_json::from_str(&dieu_khien(cong_dk, "GET", "/da_nhan", None)).unwrap();
             kiem_da_nhan(ham, &ca, &da_nhan);
@@ -234,5 +274,51 @@ fn chrome_that_phat_lai_moi_fixture() {
     }
     eprintln!("chrome thật: {so_ham} hàm, {so_ca} ca");
     assert!(so_ca > 0);
-    drop(k);
+}
+
+#[test]
+#[ignore = "cần Chrome, Python 3 và openssl; chạy: cargo test --test autozalo_chrome_that -- --ignored"]
+fn chrome_that_trang_loi_mang() {
+    // Máy ngủ dậy: tab Zalo tải lại lúc chưa có mạng → trang lỗi mạng của Chrome, target vẫn báo URL chat.zalo.me.
+    let _tuan_tu = TUAN_TU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(ct) = mo_chrome_that() else { return };
+    let (k, tab) = (&ct.k, &ct.tab);
+    assert_eq!(kiem_trang_khi_ket_noi(k, tab), Ok(()), "trang Zalo: Kết nối đi tiếp như cũ");
+    let mat_mang = |mat: bool| {
+        let dk = json!({"offline": mat, "latency": 0, "downloadThroughput": -1, "uploadThroughput": -1});
+        k.lenh(Some(&tab.phien), "Network.emulateNetworkConditions", dk, MUOI_GIAY).unwrap();
+    };
+    k.lenh(Some(&tab.phien), "Network.enable", json!({}), MUOI_GIAY).unwrap();
+    mat_mang(true);
+    k.lenh(Some(&tab.phien), "Page.reload", json!({}), MUOI_GIAY).unwrap();
+    cho(Duration::from_secs(15), || doc_trong_tab(k, tab, "location.href").ok()?.as_str()?.starts_with("chrome-error:").then_some(()))
+        .expect("mất mạng mà tải lại không ra trang lỗi mạng của Chrome");
+    assert!(matches!(trang_thai_tab(k, tab), TrangThaiTab::DaDangNhap), "target vẫn báo URL chat.zalo.me");
+    assert_eq!(dung_ngu_canh(k, tab, &HeThongGia::moi()).unwrap_err(), LOI_TRANG_LOI_MANG);
+    // có mạng lại: Kết nối tải lại tab, tab về trang Zalo
+    mat_mang(false);
+    assert_eq!(kiem_trang_khi_ket_noi(k, tab), Err(LOI_DA_TAI_LAI_TRANG_LOI.to_string()));
+    cho_trang_zalo(k, tab).expect("Kết nối tải lại tab mà không về trang Zalo");
+}
+
+#[test]
+#[ignore = "cần Python 3 và openssl; chạy: cargo test --test autozalo_chrome_that -- --ignored"]
+fn zalo_gia_khong_in_loi_khi_bi_cat_ket_noi() {
+    // Cuối bộ thử Chrome bị tắt; trên Windows các kết nối bị cắt ngang (RST) và Zalo giả in "Exception occurred …".
+    let (Some(python), Some(openssl)) = (tim_python(), tim_openssl()) else {
+        eprintln!("bỏ qua: thiếu Python 3 hoặc openssl (đặt AUTOZALO_PYTHON / AUTOZALO_OPENSSL)");
+        return;
+    };
+    let thu_muc = ThuMucTam(std::env::temp_dir().join(format!("zalo-gia-cat-{}-{}", std::process::id(), cong_trong())));
+    std::fs::create_dir_all(&thu_muc.0).unwrap();
+    sinh_chung_chi(&openssl, &thu_muc.0);
+    let (mut zalo, cong_https, _) = chay_zalo_gia(&python, &thu_muc.0, Stdio::piped());
+    let mut loi = zalo.0.stderr.take().unwrap();
+    let cat = Command::new(&python).arg("-c").arg(KICH_BAN_CAT).arg(cong_https.to_string()).status().expect("chạy client TLS");
+    assert!(cat.success(), "client TLS không cắt được kết nối");
+    thread::sleep(Duration::from_millis(500));
+    drop(zalo);
+    let mut ra = String::new();
+    loi.read_to_string(&mut ra).unwrap();
+    assert!(!ra.contains("Exception occurred"), "Zalo giả in lỗi khi kết nối bị cắt ngang:\n{ra}");
 }

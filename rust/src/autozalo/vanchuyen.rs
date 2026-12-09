@@ -10,6 +10,13 @@ use super::chrome::{danh_thuc_tab, trang_thai_tab, TabZalo, TrangThaiTab};
 
 pub const LOI_ROI_TAB: &str = "Tab Zalo không còn ở chat.zalo.me";
 pub const LOI_DONG_TAB: &str = "Tab Zalo đã đóng";
+/// Tab báo URL chat.zalo.me (`Target.getTargetInfo`) nhưng đang hiện trang lỗi mạng của Chrome (`chrome-error://`).
+pub const LOI_TRANG_LOI_MANG: &str =
+    "Tab Zalo đang ở trang lỗi mạng của Chrome (không tải được chat.zalo.me): bấm Kết nối để tải lại tab";
+/// Nút Kết nối đã tải lại tab đang ở trang lỗi mạng.
+pub const LOI_DA_TAI_LAI_TRANG_LOI: &str = "Tab Zalo đang ở trang lỗi mạng của Chrome: đã tải lại tab, app tự nối khi tab tải xong";
+/// Tab báo URL chat.zalo.me nhưng trang chưa tải xong (`about:blank`).
+pub const LOI_TAB_DANG_TAI: &str = "Tab Zalo đang tải: app tự nối khi tab tải xong";
 const TEN_THE_GIOI: &str = "autozalo";
 const HET_GIO_LENH: Duration = Duration::from_secs(10);
 /// CDP chờ lâu hơn `AbortSignal.timeout` một chút để lỗi hết giờ đến từ trong tab (rõ hơn).
@@ -111,4 +118,54 @@ pub fn doc_trong_tab(k: &dyn KenhChrome, tab: &TabZalo, bieu_thuc: &str) -> Resu
     kiem_tab(k, tab)?;
     let _ = danh_thuc_tab(k, tab);
     chay(k, tab, bieu_thuc, HET_GIO_LENH)
+}
+
+/// Trang đang hiện trong tab theo `location.href`. Khác URL của target: trang lỗi mạng và trang đang tải dở vẫn báo URL
+/// `https://chat.zalo.me/` ở `Target.getTargetInfo`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LoaiTrang {
+    Zalo,
+    /// Trang lỗi mạng của Chrome (`chrome-error://chromewebdata/`), vd. tab tải lại lúc máy vừa ngủ dậy, chưa có mạng.
+    LoiMang,
+    /// Tab chưa tải xong (`about:blank`).
+    DangTai,
+    Khac,
+}
+
+pub fn loai_trang(href: &str) -> LoaiTrang {
+    if href == "https://chat.zalo.me" || href.starts_with("https://chat.zalo.me/") {
+        LoaiTrang::Zalo
+    } else if href.starts_with("chrome-error:") {
+        LoaiTrang::LoiMang
+    } else if href.is_empty() || href == "about:blank" {
+        LoaiTrang::DangTai
+    } else {
+        LoaiTrang::Khac
+    }
+}
+
+/// Lỗi cho tab có URL chat.zalo.me mà trang đang hiện (`href`) chưa phải chat.zalo.me.
+pub fn loi_trang(href: &str) -> String {
+    match loai_trang(href) {
+        LoaiTrang::LoiMang => LOI_TRANG_LOI_MANG,
+        LoaiTrang::DangTai => LOI_TAB_DANG_TAI,
+        LoaiTrang::Zalo | LoaiTrang::Khac => LOI_ROI_TAB,
+    }
+    .into()
+}
+
+/// Nút Kết nối hỏi trang đang hiện trong tab: trang lỗi mạng → tải lại tab rồi báo; đang tải dở → báo chờ (vòng nền
+/// tự dựng phiên khi tab tải xong). Không hỏi được (tab đóng, chưa đăng nhập…) thì để các bước sau xử lý như cũ.
+pub fn kiem_trang_khi_ket_noi(k: &dyn KenhChrome, tab: &TabZalo) -> Result<(), String> {
+    let Ok(Value::String(href)) = doc_trong_tab(k, tab, "location.href") else {
+        return Ok(());
+    };
+    match loai_trang(&href) {
+        LoaiTrang::LoiMang => {
+            k.lenh(Some(&tab.phien), "Page.reload", json!({}), HET_GIO_LENH)?;
+            Err(LOI_DA_TAI_LAI_TRANG_LOI.into())
+        }
+        LoaiTrang::DangTai => Err(LOI_TAB_DANG_TAI.into()),
+        LoaiTrang::Zalo | LoaiTrang::Khac => Ok(()),
+    }
 }

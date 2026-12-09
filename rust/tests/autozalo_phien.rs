@@ -13,7 +13,7 @@ use productplanner::autozalo::ham::chung::{dich_vu, goi_ma_hoa, ma_hoa_form, tao
 use productplanner::autozalo::ham::{da_port, goi_ham, LoiGoi, MoiTruong};
 use productplanner::autozalo::mahoa::{giai_aes, giai_phan_hoi, ma_hoa_aes, so_lon_thanh_chuoi, MaHoaThamSo};
 use productplanner::autozalo::phien::{doc_phien_ban_api, dung_ngu_canh, NguCanh};
-use productplanner::autozalo::vanchuyen::{bieu_thuc_fetch, goi_http, YeuCauHttp};
+use productplanner::autozalo::vanchuyen::{bieu_thuc_fetch, goi_http, YeuCauHttp, LOI_TAB_DANG_TAI, LOI_TRANG_LOI_MANG};
 use serde_json::{json, Value};
 
 const BA_MUOI_GIAY: Duration = Duration::from_secs(30);
@@ -461,4 +461,22 @@ fn debug_ngu_canh_che_bi_mat() {
     let s = format!("{nc:?}");
     assert!(!s.contains(&nc.imei) && !s.contains(&nc.zpw_enk), "{s}");
     assert!(s.contains("8123456789012345678"), "{s}");
+}
+
+#[test]
+fn dung_ngu_canh_trang_chua_phai_zalo_bao_ro() {
+    // Tab ở trang lỗi mạng của Chrome hay đang tải dở: Target.getTargetInfo vẫn báo URL chat.zalo.me, còn localStorage
+    // của các trang đó ném SecurityError. Biểu thức đọc phiên phải kiểm origin trước khi đụng localStorage.
+    for (trang, loi) in [("chrome-error://chromewebdata/", LOI_TRANG_LOI_MANG), ("about:blank", LOI_TAB_DANG_TAI)] {
+        let c = chrome_zalo();
+        c.tra_loi_khi("Runtime.evaluate", |p| bieu_thuc(p).contains("z_uuid"),
+                      Ok(json!({"result": {"type": "object", "value": {"trang": trang}}})));
+        let e = dung_ngu_canh(&c, &tab(), &HeThongGia::moi()).unwrap_err();
+        assert_eq!(e, loi, "{trang}");
+        assert!(c.cac_fetch().is_empty(), "{trang}: chưa phải trang Zalo thì không gọi Zalo");
+        let doc = c.da_goi().into_iter().find(|(_, m, _)| m == "Runtime.evaluate").unwrap().2;
+        let bt = bieu_thuc(&doc);
+        let kiem = bt.find(r#"location.origin !== "https://chat.zalo.me""#).expect("biểu thức đọc phiên phải kiểm origin");
+        assert!(kiem < bt.find("localStorage").unwrap(), "kiểm origin trước khi đọc localStorage: {bt}");
+    }
 }

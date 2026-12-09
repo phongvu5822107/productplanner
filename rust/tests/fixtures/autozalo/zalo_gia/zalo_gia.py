@@ -122,13 +122,23 @@ class DieuKhien(BaseHTTPRequestHandler):
         self._json(ra)
 
 
+class MayChu(ThreadingHTTPServer):
+    """Trình duyệt cắt ngang kết nối (cuối bộ thử Chrome bị tắt; trên Windows là RST) không phải lỗi của Zalo giả:
+    bỏ qua. Lỗi khác vẫn in như ThreadingHTTPServer."""
+
+    def handle_error(self, request, client_address):
+        if isinstance(sys.exc_info()[1], (ConnectionError, ssl.SSLError)):
+            return
+        super().handle_error(request, client_address)
+
+
 def main():
     thu_muc = Path(sys.argv[1])
     ngu_canh = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ngu_canh.load_cert_chain(thu_muc / "cert.pem", thu_muc / "key.pem")
-    https = ThreadingHTTPServer(("127.0.0.1", 0), XuLyZalo)
+    https = MayChu(("127.0.0.1", 0), XuLyZalo)
     https.socket = ngu_canh.wrap_socket(https.socket, server_side=True)
-    dk = ThreadingHTTPServer(("127.0.0.1", 0), DieuKhien)
+    dk = MayChu(("127.0.0.1", 0), DieuKhien)
     for s in (https, dk):
         threading.Thread(target=s.serve_forever, daemon=True).start()
     print(json.dumps({"https": https.server_address[1], "dieu_khien": dk.server_address[1]}), flush=True)
