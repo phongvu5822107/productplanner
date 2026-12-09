@@ -1,0 +1,28 @@
+{
+ "ham": "changeFriendAlias",
+ "tham_so": [
+  "alias",
+  "friendId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "alias": "Anh Hai",
+    "friendId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://alias.zalo.test/api/alias/update?zpw_ver=701&zpw_type=30&params=ZbAWC2w%2F%2BLEbB8mr7CBjTu4mJOpGsx%2FptBFQ9eIEng5WnAzHFmpcfiBvqEnHVzjgzuHrEADkZjkr1s3FSBerSwOIwYM45wBiijhm33QTBSKzQBKDu%2FFKsWLPlZdogD5B2bv9lCURBnHt6S9DOC72VVKJOY2L%2BrM9G8nEZWA2QzhmpzZpFDiuKEh88IzNUmH9",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"friendId\":\"100000000000000094\",\"alias\":\"Anh Hai\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

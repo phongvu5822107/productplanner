@@ -1,0 +1,47 @@
+{
+ "ham": "blockUser",
+ "tham_so": [
+  "userId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "userId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/block?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=AuTLXhlraFlnkdcpTQAMKV%2BVZHX%2FrGSeoi8Y1%2BWhxmawYrXaIwL0N7ET5Zqg4%2BZb6T5ysw3bnmPUKLF8VtsUQHTdl8gZ2dlo9cvhKQQcKtgGEwx3pBI%2BXtKZmWiugdrD4lfy0ayXl04G2DiyIZmkkw%3D%3D",
+     "tham_so_giai_ma": "{\"fid\":\"100000000000000094\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "userId": "1000000000000000103"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/block?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=AuTLXhlraFlnkdcpTQAMKbkKn%2BNqpwEtHoZg4PAd%2Fh2%2FOhpRM4ewT6zlLcfWOrzMCGvT76oj8s8Q2sqjP0yAOBgfExvCSDV25IKOIDtMknqnxVn0S4B5abjiVh23TL%2BRZmiYgFYEXgYUWfQyx13Ldg%3D%3D",
+     "tham_so_giai_ma": "{\"fid\":\"1000000000000000103\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"SelPB2bfM6ix9T3M0vki1EA2+O7bBRfQfX2TuncvHJW4vcx9DyzjWCBt1Z2u7rRbBkQNSDu24PkRTFc6Srz8FQT9QXd18sYhg6so0z71Elg=\"}"
+     }
+    }
+   ],
+   "loi_mong_doi": {
+    "ma": 222,
+    "thong_bao": "Không thể chặn người này"
+   }
+  }
+ ]
+}

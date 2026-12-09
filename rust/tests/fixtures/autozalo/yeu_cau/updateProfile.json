@@ -1,0 +1,63 @@
+{
+ "ham": "updateProfile",
+ "tham_so": [
+  "payload"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "payload": {
+     "profile": {
+      "name": "Phong",
+      "dob": "1990-01-01",
+      "gender": 0
+     }
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/profile/update?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=HHH4bHIuNyYYFublwImCm9sZs8p7KGnegBKY6GL0GAutriWUr4L6lHsDhZo%2B6TEITvDJU2mkdDp20Ri11m%2FyeboorlxBuW59MM1F6l%2FjeVpvXASkKJONmFybAywp12O%2FwDJRvCJQuAl%2Ftnyi%2BHgX8w%3D%3D",
+     "tham_so_giai_ma": "{\"profile\":\"{\\\"name\\\":\\\"Phong\\\",\\\"dob\\\":\\\"1990-01-01\\\",\\\"gender\\\":0}\",\"biz\":\"{}\",\"language\":\"vi\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "profile": {
+      "name": "Phong Vũ",
+      "dob": "1990-01-02",
+      "gender": 1
+     },
+     "biz": {
+      "description": "Bán bu lông",
+      "cate": 1,
+      "address": "Hà Nội",
+      "website": "https://zalo.test",
+      "email": "a@zalo.test"
+     }
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/profile/update?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=HHH4bHIuNyYYFublwImCm1tEyxMs2YC%2FNM68lO0nJVrQyVtZPxfnLBDtHjeWevc%2FWgfqqSYWbG71pkZW%2FVL1POtIL%2BOjXuJKoLFv0wA0ogSX6JhuJjUkZaQJJC5MgFnB9AHOqkC6%2BQnDVBykogw5yHmdSzNt0X6EgsJT8rcNuAdNj2gw5EaLfOBuruPbbSFpode1JDLSYBWAXTZr9bNNS4C15wMGPYRPO6fi77PuhUUaWmaYluB2M5muDcCmFNY4%2BepnwArXEUYXbhTfAHSC%2FAZQ3kYP4WW3KiQ5kTNhK4Q%3D",
+     "tham_so_giai_ma": "{\"profile\":\"{\\\"name\\\":\\\"Phong Vũ\\\",\\\"dob\\\":\\\"1990-01-02\\\",\\\"gender\\\":1}\",\"biz\":\"{\\\"desc\\\":\\\"Bán bu lông\\\",\\\"cate\\\":1,\\\"addr\\\":\\\"Hà Nội\\\",\\\"website\\\":\\\"https://zalo.test\\\",\\\"email\\\":\\\"a@zalo.test\\\"}\",\"language\":\"vi\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

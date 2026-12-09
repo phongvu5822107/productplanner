@@ -1,0 +1,42 @@
+{
+ "ham": "updateLang",
+ "tham_so": [
+  "language"
+ ],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/profile/updatelang?zpw_ver=701&zpw_type=30&params=bZjXWL%2F4G2%2F%2FhleiEHtX9LeGB5W8wCI8hKuggzKgUBI%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"language\":\"VI\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "language": "EN"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/profile/updatelang?zpw_ver=701&zpw_type=30&params=m6D807r4ddmBBQSWOmAwwshMMqf2YVWYcUCOKl%2BNrnw%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"language\":\"EN\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

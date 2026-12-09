@@ -191,3 +191,21 @@ pub fn kiem_ket_qua(ham: &str, ca: &Value, nc: &NguCanh) {
     so_lon_thanh_chuoi(&mut v);
     assert_eq!(v, ca["ket_qua_mong_doi"], "{ham} {}", ca["dau_vao"]);
 }
+
+/// Hàm ghi ở trạng thái mặc định: route `autozalo_goi` trả "Đang khoá: …" kèm `khoa` và không tạo lệnh CDP nào (tham
+/// số lấy từ ca đầu của fixture).
+pub fn kiem_van_khoa(ds: &[&str]) {
+    let t = tempfile::tempdir().unwrap();
+    let h = productplanner::server::build(0, productplanner::paths::Paths::tai(t.path(), None, None),
+                                          std::sync::Arc::new(HeThongGia::moi()), false).unwrap();
+    h.app.autozalo.dat_cong(std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port());
+    let c = ChromeGia::tab_zalo();
+    h.app.autozalo.dat_cho_test(std::sync::Arc::new(c.clone()), tab(), ngu_canh());
+    for ham in ds {
+        let ca = &cac_ca(ham)[0];
+        let (kq, _) = h.app.goi("autozalo_goi", &json!({"ham": ham, "tham_so": ca["dau_vao"]}));
+        assert!(kq["error"].as_str().is_some_and(|e| e.starts_with("Đang khoá")), "{ham}: {kq}");
+        assert!(kq["khoa"].is_string(), "{ham}: {kq}");
+    }
+    assert!(c.da_goi().is_empty(), "hàm khoá không tạo lệnh CDP nào");
+}

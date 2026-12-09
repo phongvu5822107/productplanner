@@ -1,0 +1,26 @@
+{
+ "ham": "updateProfileBio",
+ "tham_so": [
+  "status"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "status": "Đang bận"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/profile/status?zpw_ver=701&zpw_type=30&params=E2q2z%2B4oNIJeAjSkT4ASZepQcG7%2FrwY3woL4DRww%2FeU%3D",
+     "method": "POST",
+     "body": "params=E2q2z%2B4oNIJeAjSkT4ASZepQcG7%2FrwY3woL4DRww%2FeU%3D",
+     "tham_so_giai_ma": "{\"status\":\"Đang bận\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

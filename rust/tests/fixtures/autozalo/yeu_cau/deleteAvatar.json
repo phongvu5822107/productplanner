@@ -1,0 +1,62 @@
+{
+ "ham": "deleteAvatar",
+ "tham_so": [
+  "photoId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "photoId": "1000000000000000201"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/del-avatars?zpw_ver=701&zpw_type=30&params=W2LVW8mt1u4V6Q9V7MyQSTjV3dnBaoGEbRZh4ky1LxJ9nJ3YCh0QJfvqvbzQT5QvFvMS1e2D9u0F2Yh5qrRCk5uv8esRK8iVtpm5aSo77ARBIUnSsVhPCLmOJjjLJ4Lwk3PBAuhzNZHo4ckRx%2FYy%2FnptA4x3AHrwyQYlvNDj7reCBlU5akKsu45ksQbvIfUv",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"delPhotos\":\"[{\\\"photoId\\\":\\\"1000000000000000201\\\"}]\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64Nr0o8vS3Cm6u28ajxxwcFCJOWVsV0B6IZ5m7t72CKPSaPGQE4VPtqslySNEQkb9MOZdbfI7NUqMFAyBQKBG3g\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "delPhotoIds": [
+     "1000000000000000201"
+    ],
+    "errMap": {}
+   }
+  },
+  {
+   "dau_vao": {
+    "photoId": [
+     "1",
+     "2"
+    ]
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/del-avatars?zpw_ver=701&zpw_type=30&params=W2LVW8mt1u4V6Q9V7MyQSctgwtxfjtbnb%2Fy%2BngSPlxCP84yXzk1ty1vttUMKOn07pWnaNQynkbog2RsmyqnBpYNZzspm0g1rR2nWoGjH%2B3c9%2FmN9jN%2ByguFYFi2Dukayd3%2Bo53NNQ8wYVL9EHerK86BHGi47WUAJVCCvpnCv9IDtIOeHJvacbFk8bcs%2FuAmz",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"delPhotos\":\"[{\\\"photoId\\\":\\\"1\\\"},{\\\"photoId\\\":\\\"2\\\"}]\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64Nr0o8vS3Cm6u28ajxxwcFYsTpERz7GhqDI0TYekc9t3BS+K/HEwll2JhukdI+4+Kx2XofHNQqKyVt7mXMZJ+CcsQySCGIGjaI+O/PA2KdMla+XIVISqZG3ai1LaKxBQc=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "delPhotoIds": [
+     "1"
+    ],
+    "errMap": {
+     "2": {
+      "err": 1
+     }
+    },
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

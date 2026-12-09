@@ -1,0 +1,104 @@
+{
+ "ham": "sendReport",
+ "tham_so": [
+  "options",
+  "threadId",
+  "type"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "options": {
+     "reason": 1
+    },
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/report/abuse-v2?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=OrXA47Yb2aMa0Qg0wwkS%2FIxZsjE2oeRmDQYaYljiDEmGd8Y44ew3XyAUhVcQKpqYlh8shFM%2FF1EtJoiylQsXGiygFXtzZu8uOMbPlgUPWso%3D",
+     "tham_so_giai_ma": "{\"idTo\":\"100000000000000094\",\"objId\":\"person.profile\",\"reason\":\"1\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65WWA8ZysYltfZ0I+cn+dhOl08bVSiCKGBQVKuwTPAzS7cA0snOCQaZg6ALnw+VNc4YkUYsQoA5c390uvYzdLhvWAkpRXd7wKGwlbVwV9TOHQ==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "reportId": "1000000000000000211",
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "reason": 0,
+     "content": "Gửi tin rác"
+    },
+    "threadId": "100000000000000094",
+    "type": 0
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/report/abuse-v2?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=OrXA47Yb2aMa0Qg0wwkS%2FIxZsjE2oeRmDQYaYljiDEmGd8Y44ew3XyAUhVcQKpqYlh8shFM%2FF1EtJoiylQsXGuCIJ2Vj4E02by1eTzrcBEK96j1%2B0UPTnnzJQOdY%2FY3Y",
+     "tham_so_giai_ma": "{\"idTo\":\"100000000000000094\",\"objId\":\"person.profile\",\"reason\":\"0\",\"content\":\"Gửi tin rác\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65WWA8ZysYltfZ0I+cn+dhO8oMSjgeYBZkrRElaxNjy1w==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "reportId": "2"
+   }
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "reason": 2
+    },
+    "threadId": "1000000000000000019",
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/profile/reportabuse?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=q3KmqYXWyNVhjRj2yIY8aiao8Rv6azDoBaxej5zKXBzpuadm5AxSilNuSaP2%2BsWyLaO%2FR7VGf50GKLdnYZGnpdcmjZeSVeZXSxjXPgsg7RddayejFj7kvR1g4mXEx5Nyr8O3vfyFvgi2o1jgZOSAi5PWf7%2B4D3Rs2sMoc9FU99VWBLqomgkJDQfxo61tF%2FBQ1uX5QdIGI7heBkLMCGJ%2B3A%3D%3D",
+     "tham_so_giai_ma": "{\"uidTo\":\"1000000000000000019\",\"type\":14,\"reason\":2,\"content\":\"\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "reason": 0,
+     "content": "Lừa đảo"
+    },
+    "threadId": "1000000000000000019",
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/profile/reportabuse?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=q3KmqYXWyNVhjRj2yIY8aiao8Rv6azDoBaxej5zKXBzpuadm5AxSilNuSaP2%2BsWyiKz86mR6AFgUg4CW6bjjV1YbxCEPTK5fnK4mj%2B0cbPZGnSIq%2Bs02dqv%2BpR71UmpKIMdEKY9cQanIxt8JLHkrJ2aZUHxx%2BJI1hNHi0nuMe8wiBLMCuFRSeKyjnW9kD0OZpHnxXhyN8udj4lEPh8wvsQ%3D%3D",
+     "tham_so_giai_ma": "{\"uidTo\":\"1000000000000000019\",\"type\":14,\"reason\":0,\"content\":\"Lừa đảo\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "ham": "blockViewFeed",
+ "tham_so": [
+  "isBlockFeed",
+  "userId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "isBlockFeed": true,
+    "userId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/feed/block?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=AuTLXhlraFlnkdcpTQAMKds%2FSDo2%2BBiUrmGvuX%2Bo9clMuB2TfMQeCgBaGD43UaJzXdbac0YIQmAbiuDkoHsVl%2BUMPLGOO9TYYJ0qXVYiDKZAhH9H%2BDwD3WCKjcUGx6bBD2zEcfeOpDuTRuVo2NB3Dm5MV6iPCX9As3W729ZZbF8%3D",
+     "tham_so_giai_ma": "{\"fid\":\"100000000000000094\",\"isBlockFeed\":1,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "isBlockFeed": false,
+    "userId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/feed/block?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=AuTLXhlraFlnkdcpTQAMKds%2FSDo2%2BBiUrmGvuX%2Bo9ckO3oP7HHt36k6QnQw%2BGKc%2F%2BiveVwDp0GCUW4kWO%2FgiMJgKOt1Dh6uT9n%2BPHAERbKVU6PyUwt4wuesz4pwG%2FhVL2qJRej60GtrmK6XnfoWJ0VjhZMAg%2BQ6bEVU5oNhLu4s%3D",
+     "tham_so_giai_ma": "{\"fid\":\"100000000000000094\",\"isBlockFeed\":0,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

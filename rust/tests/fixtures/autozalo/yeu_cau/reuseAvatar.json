@@ -1,0 +1,26 @@
+{
+ "ham": "reuseAvatar",
+ "tham_so": [
+  "photoId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "photoId": "1000000000000000201"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/reuse-avatar?zpw_ver=701&zpw_type=30&params=Ha%2F4nBbJ2alWbGFvsAb2XFYO1ll61Das%2Fgk266U%2BSMZKa9wVJFZBWAMGFPgpurhsoIC4l1nw5QdYwBsNb1q1cpp3JbpwhIk8yRX1vJrE8mDinP5mJVidbTJ9Di%2FDdNJgGuKVHOaZJQ2%2Bir3AumJDNHqvMAHu56MsqEesPbf9g9dmMcxHqQrru540q5G0Z8lE",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"photoId\":\"1000000000000000201\",\"isPostSocial\":0,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

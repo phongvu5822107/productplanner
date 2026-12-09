@@ -1,0 +1,48 @@
+{
+ "ham": "updateActiveStatus",
+ "tham_so": [
+  "active"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "active": true
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/profile/ping?zpw_ver=701&zpw_type=30&params=58%2FxTWymdmMO57ugD7eFOwYd3bQbRSB2p5ENa3J4pJayBrMTsDCEc%2BWA3gK22EBTM1YYqmEuwsPZJUQHykoxmuVqOkk8a2clfc3GlLVk4o55KJ1aAC2NghHRtgCnOzWC",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"status\":1,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66OorRn+jFBlpeBg9GkvaNrQxFFgZ+Zt47RM7FhB/0I6Q==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "status": true
+   }
+  },
+  {
+   "dau_vao": {
+    "active": false
+   },
+   "yeu_cau": [
+    {
+     "url": "https://profile.zalo.test/api/social/profile/deactive?zpw_ver=701&zpw_type=30&params=240HotupGM0MoDHYrm2WrnnVpwE9GaoWtDN3IokiHe9IiUCkpXFkLrtFJpLPW0yjAGxub2GYXrbCxzbmnkewdXw3sidupDHvQux3H15Z1UOVJF5ZaeXhgAtK5UhufcuU",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"status\":0,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66OorRn+jFBlpeBg9GkvaNrN31+8o6x6GPiccMLCXXUCw==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "status": false
+   }
+  }
+ ]
+}

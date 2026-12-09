@@ -3,8 +3,13 @@
 //! `getFullAvatar.ts`, `getListDevice.ts`, `getQR.ts`).
 use serde_json::{json, Map, Value};
 
-use super::chung::{dich_vu, goi_ma_hoa};
-use super::{chuoi_bat_buoc, mot_hay_nhieu_chuoi, tham_so_hoac, LoiGoi, MoiTruong, ANH_NHO};
+use super::chung::{dich_vu, goi_ma_hoa, goi_va_giai, ma_hoa_form, ma_hoa_tham_so, tao_url};
+use super::{
+    chon_truong, chuoi_bat_buoc, chuoi_duoc_rong, doi_tuong_bat_buoc, mot_hay_nhieu_chuoi, so_duoc_0, tham_so_hoac, LoiGoi,
+    MoiTruong, ANH_NHO,
+};
+use crate::autozalo::mo_hinh::la_truthy;
+use crate::autozalo::vanchuyen::YeuCauHttp;
 use crate::autozalo::mahoa::json_kieu_js;
 
 /// `fetchAccountInfo()`: GET `${profile}/api/social/profile/me-v2`.
@@ -95,4 +100,75 @@ pub fn get_qr(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     let ts = json!({"fids": mot_hay_nhieu_chuoi(p, "userId")?});
     let url = format!("{}/api/friend/mget-qr", dich_vu(mt.nc, "friend")?);
     Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "POST", Some(&ts), true)?)
+}
+
+// P3 Task 7: ghi hồ sơ không có ảnh (khoá mặc định): `reuseAvatar.ts`, `updateActiveStatus.ts`, `updateProfile.ts`,
+// `updateProfileBio.ts`, `deleteAvatar.ts`, `updateLang.ts`, `updateSettings.ts`.
+
+/// GET `${profile[0]}<duong_dan>`, tham số trong URL.
+fn ghi_ho_so_get(mt: &MoiTruong, duong_dan: &str, ts: Value) -> Result<Value, LoiGoi> {
+    let url = format!("{}{duong_dan}", dich_vu(mt.nc, "profile")?);
+    Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "GET", Some(&ts), true)?)
+}
+
+/// `reuseAvatar(photoId)`: GET `/api/social/reuse-avatar`, `isPostSocial: 0`.
+pub fn reuse_avatar(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let ts = json!({"photoId": chuoi_bat_buoc(p, "photoId")?, "isPostSocial": 0, "imei": mt.nc.imei});
+    ghi_ho_so_get(mt, "/api/social/reuse-avatar", ts)
+}
+
+/// `updateActiveStatus(active)`: GET `/api/social/profile/ping` (bật) hoặc `/deactive` (tắt), `status` 1/0. Chặt hơn
+/// zca-js: thiếu `active` là lỗi tham số (zca-js coi như tắt).
+pub fn update_active_status(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let bat = match p.get("active") {
+        None | Some(Value::Null) => return Err(LoiGoi::ThamSo("Thiếu active".into())),
+        Some(v) => la_truthy(v),
+    };
+    let duong_dan = if bat { "/api/social/profile/ping" } else { "/api/social/profile/deactive" };
+    ghi_ho_so_get(mt, duong_dan, json!({"status": if bat { 1 } else { 0 }, "imei": mt.nc.imei}))
+}
+
+/// `updateProfile(payload)`: POST `${profile}/api/social/profile/update`; `profile` và `biz` là chuỗi JSON của các trường
+/// có mặt (`biz` thiếu → `"{}"`).
+pub fn update_profile(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let tt = doi_tuong_bat_buoc(p, "payload")?;
+    let ho_so = doi_tuong_bat_buoc(&tt, "profile")?;
+    let biz = tt.get("biz").cloned().unwrap_or(Value::Null);
+    let ts = json!({
+        "profile": json_kieu_js(&chon_truong(&ho_so, &[("name", "name"), ("dob", "dob"), ("gender", "gender")])),
+        "biz": json_kieu_js(&chon_truong(&biz, &[("desc", "description"), ("cate", "cate"), ("addr", "address"),
+                                                  ("website", "website"), ("email", "email")])),
+        "language": mt.nc.language,
+    });
+    let url = format!("{}/api/social/profile/update", dich_vu(mt.nc, "profile")?);
+    Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "POST", Some(&ts), true)?)
+}
+
+/// `updateProfileBio(status)`: POST `${profile}/api/social/profile/status`, `params` vừa trong URL vừa trong body.
+pub fn update_profile_bio(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let ma = ma_hoa_tham_so(mt.nc, &json!({"status": chuoi_duoc_rong(p, "status")?}))?;
+    let co_ban = tao_url(&format!("{}/api/social/profile/status", dich_vu(mt.nc, "profile")?), &[], true, mt.nc);
+    let url = tao_url(&co_ban, &[("params", ma.clone())], true, mt.nc);
+    let yc = YeuCauHttp { url, method: "POST", body: Some(ma_hoa_form(&[("params", ma)])) };
+    Ok(goi_va_giai(mt.kenh, mt.tab, mt.nc, &yc, true)?)
+}
+
+/// `deleteAvatar(photoId)`: GET `/api/social/del-avatars`, `delPhotos` là chuỗi JSON `[{photoId}…]`.
+pub fn delete_avatar(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let anh: Vec<Value> = mot_hay_nhieu_chuoi(p, "photoId")?.into_iter().map(|id| json!({"photoId": id})).collect();
+    ghi_ho_so_get(mt, "/api/social/del-avatars", json!({"delPhotos": json_kieu_js(&json!(anh)), "imei": mt.nc.imei}))
+}
+
+/// `updateLang(language = "VI")`: GET `/api/social/profile/updatelang`.
+pub fn update_lang(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    ghi_ho_so_get(mt, "/api/social/profile/updatelang", json!({"language": tham_so_hoac(p, "language", json!("VI"))}))
+}
+
+/// `updateSettings(type, value)`: GET `https://wpa.chat.zalo.me/api/setting/update` (cố định như `getSettings`),
+/// tham số `{[type]: value}`.
+pub fn update_settings(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let mut ts = Map::new();
+    ts.insert(chuoi_bat_buoc(p, "type")?, so_duoc_0(p, "value")?);
+    let url = "https://wpa.chat.zalo.me/api/setting/update";
+    Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, url, "GET", Some(&Value::Object(ts)), true)?)
 }

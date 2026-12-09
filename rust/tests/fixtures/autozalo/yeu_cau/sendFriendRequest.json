@@ -1,0 +1,50 @@
+{
+ "ham": "sendFriendRequest",
+ "tham_so": [
+  "msg",
+  "userId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "msg": "Chào bạn, mình là Phong",
+    "userId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/sendreq?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=5OLc%2FOjwZOWHXjegp%2BgfJmb5LoE94OaUwdINna4RyQp%2BT1%2Fi0nUN2o0ptSmQBH3pm7a0pUm7UQjeCpPbiPLfyJ%2FMEykYwcf5CeX7NqpWMCSQ5Qm1htyln6lJCcMYbDMAt3jbw953cJ1%2Fjw9TJbfSBlfaap4ga%2FrbVmjnsplu7XAqtpSmB4L0tb03yeR7GXzK9%2F8xUwAj1r3ltuoRXBJSgEBbr%2BbzK%2F8eydeLgXl73IxCDwestvikBB3LOBJ3F8WkRuv%2BtR7g3NhG%2FmhYHWPaBccEmhAFmU2xRmePOJ4U234%3D",
+     "tham_so_giai_ma": "{\"toid\":\"100000000000000094\",\"msg\":\"Chào bạn, mình là Phong\",\"reqsrc\":30,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"language\":\"vi\",\"srcParams\":\"{\\\"uidTo\\\":\\\"100000000000000094\\\"}\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  },
+  {
+   "dau_vao": {
+    "msg": "",
+    "userId": "1000000000000000103"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://friend.zalo.test/api/friend/sendreq?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=5OLc%2FOjwZOWHXjegp%2BgfJl6EHAiUamTi3aw2W4eUtgHJys649PWLf3cIQ%2FxZQvi6ulDxcY1EMBMiaXo2rzNN8etQBxLOa1K31ZytCEsiNuoX0%2Fs0NvBSJS9D5b6DA96ncICDabEzZHM7GjE7X49%2F1ytDZi5Cj78BCKJJnfQ7e5ffsAJhrRvZWt4zNtGB25mjb6eGWPPgKr4dzJqaFaoXCDRmo%2BpY3QMKd1UD8E4wbN3FWnHi1kETFVOPA546ZF4do2z%2BkgYs1aiu7Ua5am0FDQ%3D%3D",
+     "tham_so_giai_ma": "{\"toid\":\"1000000000000000103\",\"msg\":\"\",\"reqsrc\":30,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"language\":\"vi\",\"srcParams\":\"{\\\"uidTo\\\":\\\"1000000000000000103\\\"}\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"SelPB2bfM6ix9T3M0vki1A9oqoNwFPibOdiupuFekuaPJVzsPqwLW//sLNUslGdwM3ZVFvX9DByC4conTnuqCfHkc2ePcB0k5ISMctyG7y8=\"}"
+     }
+    }
+   ],
+   "loi_mong_doi": {
+    "ma": 225,
+    "thong_bao": "Đã gửi lời mời trước đó"
+   }
+  }
+ ]
+}

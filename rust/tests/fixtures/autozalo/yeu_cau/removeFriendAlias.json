@@ -1,0 +1,26 @@
+{
+ "ham": "removeFriendAlias",
+ "tham_so": [
+  "friendId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "friendId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://alias.zalo.test/api/alias/remove?zpw_ver=701&zpw_type=30&params=ZbAWC2w%2F%2BLEbB8mr7CBjTu4mJOpGsx%2FptBFQ9eIEng4mcxU7BmVDCEa38zqGi%2F%2Ft",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"friendId\":\"100000000000000094\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

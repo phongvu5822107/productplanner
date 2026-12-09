@@ -119,6 +119,25 @@ const BANG: &[(&str, FnHam)] = &[
     ("getListBank", kinh_doanh::get_list_bank),
     ("getListBankAccount", kinh_doanh::get_list_bank_account),
     ("getProductCatalogList", kinh_doanh::get_product_catalog_list),
+    // P3 Task 7: ghi, Bạn bè; Hồ sơ không có ảnh (khoá mặc định)
+    ("acceptFriendRequest", ban_be::accept_friend_request),
+    ("rejectFriendRequest", ban_be::reject_friend_request),
+    ("sendFriendRequest", ban_be::send_friend_request),
+    ("unblockUser", ban_be::unblock_user),
+    ("undoFriendRequest", ban_be::undo_friend_request),
+    ("blockUser", ban_be::block_user),
+    ("removeFriend", ban_be::remove_friend),
+    ("sendReport", ban_be::send_report),
+    ("blockViewFeed", ban_be::block_view_feed),
+    ("changeFriendAlias", ban_be::change_friend_alias),
+    ("removeFriendAlias", ban_be::remove_friend_alias),
+    ("reuseAvatar", ho_so::reuse_avatar),
+    ("updateActiveStatus", ho_so::update_active_status),
+    ("updateProfile", ho_so::update_profile),
+    ("updateProfileBio", ho_so::update_profile_bio),
+    ("deleteAvatar", ho_so::delete_avatar),
+    ("updateLang", ho_so::update_lang),
+    ("updateSettings", ho_so::update_settings),
 ];
 
 /// `JSON.parse(x)` của JS trên giá trị JSON `x`: chuỗi thì parse (chính xác, số lớn không làm tròn); null / số /
@@ -178,6 +197,44 @@ pub(crate) fn chuoi_bat_buoc(p: &Value, ten: &str) -> Result<String, LoiGoi> {
         None | Some(Value::Null) | Some(Value::String(_)) => Err(LoiGoi::ThamSo(format!("Thiếu {ten}"))),
         Some(_) => Err(LoiGoi::ThamSo(format!("{ten} phải là chuỗi"))),
     }
+}
+
+/// Chuỗi bắt buộc nhưng được rỗng (nội dung người dùng gõ: lời nhắn, biệt danh, trạng thái).
+pub(crate) fn chuoi_duoc_rong(p: &Value, ten: &str) -> Result<String, LoiGoi> {
+    match p.get(ten) {
+        Some(Value::String(s)) => Ok(s.clone()),
+        None | Some(Value::Null) => Err(LoiGoi::ThamSo(format!("Thiếu {ten}"))),
+        Some(_) => Err(LoiGoi::ThamSo(format!("{ten} phải là chuỗi"))),
+    }
+}
+
+/// Số bắt buộc, được bằng 0 (giá trị enum, cài đặt bật/tắt).
+pub(crate) fn so_duoc_0(p: &Value, ten: &str) -> Result<Value, LoiGoi> {
+    match p.get(ten) {
+        Some(v @ Value::Number(_)) => Ok(v.clone()),
+        None | Some(Value::Null) => Err(LoiGoi::ThamSo(format!("Thiếu {ten}"))),
+        Some(_) => Err(LoiGoi::ThamSo(format!("{ten} phải là số"))),
+    }
+}
+
+/// Đối tượng bắt buộc (zca-js đọc thẳng `payload.x`: thiếu là TypeError).
+pub(crate) fn doi_tuong_bat_buoc(p: &Value, ten: &str) -> Result<Value, LoiGoi> {
+    match p.get(ten) {
+        Some(v @ Value::Object(_)) => Ok(v.clone()),
+        None | Some(Value::Null) => Err(LoiGoi::ThamSo(format!("Thiếu {ten}"))),
+        Some(_) => Err(LoiGoi::ThamSo(format!("{ten} phải là đối tượng"))),
+    }
+}
+
+/// `{a: o.x, b: o.y…}` của JS rồi `JSON.stringify`: trường thiếu (undefined) bị bỏ, `null` giữ nguyên.
+pub(crate) fn chon_truong(o: &Value, cap: &[(&str, &str)]) -> Value {
+    let mut m = serde_json::Map::new();
+    for (moi, cu) in cap {
+        if let Some(v) = o.get(*cu) {
+            m.insert((*moi).to_owned(), v.clone());
+        }
+    }
+    Value::Object(m)
 }
 
 /// Id kiểu `string | string[]` của zca-js: một chuỗi thành mảng một phần tử; chặt như `chuoi_bat_buoc` (mảng rỗng,

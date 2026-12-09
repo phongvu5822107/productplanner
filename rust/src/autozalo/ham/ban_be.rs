@@ -2,10 +2,17 @@
 //! `getAvatarUrlProfile.ts`, `getExtraFriendInfo.ts`, `getFriendBoardList.ts`, `getFriendRecommendations.ts`,
 //! `getFriendRequestStatus.ts`, `getMiniProfiles.ts`, `getMultiUsersByPhones.ts`, `getRelatedFriendGroup.ts`,
 //! `getSentFriendRequest.ts`). Không có `getCloseFriends`, `getFriendOnlines`: Zalo Web trả 404 (R10).
+//! Ghi (P3 Task 7, đều khoá mặc định): `acceptFriendRequest.ts`, `rejectFriendRequest.ts`, `sendFriendRequest.ts`,
+//! `unblockUser.ts`, `undoFriendRequest.ts`, `blockUser.ts`, `removeFriend.ts`, `sendReport.ts`, `blockViewFeed.ts`,
+//! `changeFriendAlias.ts`, `removeFriendAlias.ts`.
 use serde_json::{json, Value};
 
-use super::chung::{dich_vu, goi_ma_hoa, goi_va_giai, ma_hoa_tham_so, tao_url};
-use super::{chuoi_bat_buoc, mot_hay_nhieu_chuoi, tham_so_hoac, LoiGoi, MoiTruong, ANH_LON, ANH_NHO, ANH_VUA};
+use super::chung::{dich_vu, goi_ma_hoa, goi_va_giai, loai_hoi_thoai, ma_hoa_tham_so, tao_url, LoaiHoiThoai};
+use super::{
+    chuoi_bat_buoc, chuoi_duoc_rong, doi_tuong, mot_hay_nhieu_chuoi, so_duoc_0, tham_so_hoac, LoiGoi, MoiTruong, ANH_LON, ANH_NHO,
+    ANH_VUA,
+};
+use crate::autozalo::mo_hinh::la_truthy;
 use crate::autozalo::mahoa::json_kieu_js;
 use crate::autozalo::phien::NguCanh;
 use crate::autozalo::vanchuyen::YeuCauHttp;
@@ -146,4 +153,114 @@ pub fn get_related_friend_group(mt: &MoiTruong, p: &Value) -> Result<Value, LoiG
 pub fn get_sent_friend_request(mt: &MoiTruong, _: &Value) -> Result<Value, LoiGoi> {
     let url = format!("{}/api/friend/requested/list", dich_vu(mt.nc, "friend")?);
     Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "GET", Some(&json!({"imei": mt.nc.imei})), true)?)
+}
+
+/// POST `${friend[0]}<duong_dan>`, tham số trong body (các hàm ghi bạn bè).
+fn ghi_ban_be(mt: &MoiTruong, duong_dan: &str, ts: Value) -> Result<Value, LoiGoi> {
+    let url = format!("{}{duong_dan}", dich_vu(mt.nc, "friend")?);
+    Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "POST", Some(&ts), true)?)
+}
+
+/// `acceptFriendRequest(friendId)`: POST `/api/friend/accept`, `{fid, language}`.
+pub fn accept_friend_request(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    ghi_ban_be(mt, "/api/friend/accept", json!({"fid": chuoi_bat_buoc(p, "friendId")?, "language": mt.nc.language}))
+}
+
+/// `rejectFriendRequest(friendId)`: POST `/api/friend/reject`, `{fid}`.
+pub fn reject_friend_request(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    ghi_ban_be(mt, "/api/friend/reject", json!({"fid": chuoi_bat_buoc(p, "friendId")?}))
+}
+
+/// `sendFriendRequest(msg, userId)`: POST `/api/friend/sendreq`, `reqsrc: 30`, `srcParams` là chuỗi JSON `{uidTo}`.
+pub fn send_friend_request(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let ban = chuoi_bat_buoc(p, "userId")?;
+    let ts = json!({
+        "toid": ban,
+        "msg": chuoi_duoc_rong(p, "msg")?,
+        "reqsrc": 30,
+        "imei": mt.nc.imei,
+        "language": mt.nc.language,
+        "srcParams": json_kieu_js(&json!({"uidTo": ban})),
+    });
+    ghi_ban_be(mt, "/api/friend/sendreq", ts)
+}
+
+/// `unblockUser(userId)`: POST `/api/friend/unblock`, `{fid, imei}`.
+pub fn unblock_user(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    ghi_ban_be(mt, "/api/friend/unblock", json!({"fid": chuoi_bat_buoc(p, "userId")?, "imei": mt.nc.imei}))
+}
+
+/// `undoFriendRequest(friendId)`: POST `/api/friend/undo`, `{fid}`.
+pub fn undo_friend_request(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    ghi_ban_be(mt, "/api/friend/undo", json!({"fid": chuoi_bat_buoc(p, "friendId")?}))
+}
+
+/// `blockUser(userId)`: POST `/api/friend/block`, `{fid, imei}`.
+pub fn block_user(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    ghi_ban_be(mt, "/api/friend/block", json!({"fid": chuoi_bat_buoc(p, "userId")?, "imei": mt.nc.imei}))
+}
+
+/// `removeFriend(friendId)`: POST `/api/friend/remove`, `{fid, imei}`.
+pub fn remove_friend(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    ghi_ban_be(mt, "/api/friend/remove", json!({"fid": chuoi_bat_buoc(p, "friendId")?, "imei": mt.nc.imei}))
+}
+
+/// `sendReport(options, threadId, type = User)`: POST `${profile}/api/report/abuse-v2` (cá nhân, `reason` thành chuỗi)
+/// hoặc `/api/social/profile/reportabuse` (nhóm, `type: 14`). `content` chỉ có khi `reason` là `Other` (0); ở nhánh
+/// nhóm, `reason` khác 0 thì `content: ""`. Trường undefined bị bỏ (`removeUndefinedKeys`).
+pub fn send_report(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let tuy_chon = doi_tuong(p, "options")?;
+    let ly_do = so_duoc_0(&tuy_chon, "reason")?;
+    let khac = ly_do.as_f64() == Some(0.0);
+    let noi_dung = tuy_chon.get("content").cloned();
+    let dich = chuoi_bat_buoc(p, "threadId")?;
+    let (duong_dan, mut ts) = match loai_hoi_thoai(p, "type")? {
+        LoaiHoiThoai::CaNhan => (
+            "/api/report/abuse-v2",
+            json!({"idTo": dich, "objId": "person.profile", "reason": so_thanh_chuoi(&ly_do)}),
+        ),
+        LoaiHoiThoai::Nhom => (
+            "/api/social/profile/reportabuse",
+            json!({"uidTo": dich, "type": 14, "reason": ly_do, "content": "", "imei": mt.nc.imei}),
+        ),
+    };
+    match (khac, noi_dung) {
+        (true, Some(nd)) => ts["content"] = nd,
+        (true, None) => {
+            ts.as_object_mut().map(|m| m.remove("content"));
+        }
+        (false, _) => {}
+    }
+    let url = format!("{}{duong_dan}", dich_vu(mt.nc, "profile")?);
+    Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "POST", Some(&ts), true)?)
+}
+
+/// `Number.prototype.toString()` cho số nguyên của enum (`1` → `"1"`).
+fn so_thanh_chuoi(v: &Value) -> String {
+    match (v.as_i64(), v.as_f64()) {
+        (Some(n), _) => n.to_string(),
+        (None, Some(f)) => f.to_string(),
+        _ => v.to_string(),
+    }
+}
+
+/// `blockViewFeed(isBlockFeed, userId)`: POST `/api/friend/feed/block`, `isBlockFeed` 1/0 theo truthy của JS.
+pub fn block_view_feed(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let chan = p.get("isBlockFeed").is_some_and(la_truthy);
+    let ts = json!({"fid": chuoi_bat_buoc(p, "userId")?, "isBlockFeed": if chan { 1 } else { 0 }, "imei": mt.nc.imei});
+    ghi_ban_be(mt, "/api/friend/feed/block", ts)
+}
+
+/// `changeFriendAlias(alias, friendId)`: GET `${alias[0]}/api/alias/update`.
+pub fn change_friend_alias(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let ts = json!({"friendId": chuoi_bat_buoc(p, "friendId")?, "alias": chuoi_duoc_rong(p, "alias")?, "imei": mt.nc.imei});
+    let url = format!("{}/api/alias/update", dich_vu(mt.nc, "alias")?);
+    Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "GET", Some(&ts), true)?)
+}
+
+/// `removeFriendAlias(friendId)`: GET `${alias[0]}/api/alias/remove`.
+pub fn remove_friend_alias(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let url = format!("{}/api/alias/remove", dich_vu(mt.nc, "alias")?);
+    let ts = json!({"friendId": chuoi_bat_buoc(p, "friendId")?});
+    Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "GET", Some(&ts), true)?)
 }
