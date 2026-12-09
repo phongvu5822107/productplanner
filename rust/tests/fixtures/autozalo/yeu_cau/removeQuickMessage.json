@@ -1,0 +1,59 @@
+{
+ "ham": "removeQuickMessage",
+ "tham_so": [
+  "itemIds"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "itemIds": 12
+   },
+   "yeu_cau": [
+    {
+     "url": "https://quick-message.zalo.test/api/quickmessage/delete?zpw_ver=701&zpw_type=30&params=qQZ%2FZlqs69EHiVVyHvBYXrWBz4kBOJAR7Gskng3iSTY%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"itemIds\":[12]}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwG3cM2VPAmEExbSgIFZi73G8iyDQIH199v8+aCwk/ipkcmsbE0CSQRr/mtDB1C1UZY\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "itemIds": [
+     12
+    ],
+    "version": 1793845800000
+   }
+  },
+  {
+   "dau_vao": {
+    "itemIds": [
+     12,
+     13
+    ]
+   },
+   "yeu_cau": [
+    {
+     "url": "https://quick-message.zalo.test/api/quickmessage/delete?zpw_ver=701&zpw_type=30&params=oS8CURDZ2OUBzbSMuecNqpB%2F4zHtPqoYls2ziv7unfY%3D",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"itemIds\":[12,13]}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGUmSYkwtkQxTZLqTrdoSj4ACjWxSD2fKuezVK2G1CoDAK6iemPcY2ghyDf4qHll07LfTLgiskTSRgEDZP9ZnHToQVX4gdvLCAumuS2/0oe5g=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "itemIds": [
+     12,
+     13
+    ],
+    "version": 1793845800000,
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

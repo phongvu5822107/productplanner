@@ -468,7 +468,7 @@
       "nhom": "Phiên & nâng cao",
       "khoa": "nang_cao",
       "mo_ta": "",
-      "tham_so": "name: string, callback: CustomAPICallback<T, K>",
+      "tham_so": "service: string, path: string, method: \"GET\" | \"POST\" = \"GET\", params?: Record<string, unknown>",
       "endpoint": [],
       "phuong_thuc": [
         "GET"

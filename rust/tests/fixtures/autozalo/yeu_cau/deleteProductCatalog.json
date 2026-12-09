@@ -1,0 +1,68 @@
+{
+ "ham": "deleteProductCatalog",
+ "tham_so": [
+  "payload"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "payload": {
+     "productIds": [
+      "6200000000000000011"
+     ],
+     "catalogId": "6100000000000000011"
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://catalog.zalo.test/api/prodcatalog/product/mdelete?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=y%2BVb6BSidDPHU%2B%2BWFVs2mB9mamDAAda3WCwEKjUjUYXn2ELFT%2FoSusGnj9Rx5o7M7tNKA1WI2noYIQvfcJAWfoFOt17nSWYkfMLg3pi7sEc%3D",
+     "tham_so_giai_ma": "{\"product_ids\":[\"6200000000000000011\"],\"catalog_id\":\"6100000000000000011\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGA9Uy7VYRBQTbLxc3TYEf1M0sjU/uFS5bSMqAfdn6jKZG+BYNye1oyFxgejha5PVM4WoAhAzXYmYTkWyPpYkI9DXN/RovPEG3KuNZ7OM8UJxEUbxscGt7g8sDaJkvf7yH\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "item": [
+     "6200000000000000011"
+    ],
+    "version_ls_catalog": 1793845800000,
+    "version_catalog": 1793845800000
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "productIds": [
+      "6200000000000000011",
+      "6200000000000000012"
+     ],
+     "catalogId": "6100000000000000011"
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://catalog.zalo.test/api/prodcatalog/product/mdelete?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=y%2BVb6BSidDPHU%2B%2BWFVs2mB9mamDAAda3WCwEKjUjUYUuD83%2BHrm5bA9ra8Przq15L%2BcT7OFyZxLc5Ub%2BlFrptOUIZk7s6eUUD9s%2FZwC33fxms%2FJOKKxPHNO%2B9oCRts40Ohu%2BBvTh1xSjep5%2Btapl%2BA%3D%3D",
+     "tham_so_giai_ma": "{\"product_ids\":[\"6200000000000000011\",\"6200000000000000012\"],\"catalog_id\":\"6100000000000000011\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGA9Uy7VYRBQTbLxc3TYEf1O6/eQW4YirvUTljv7yhzo4IlB97XtG768O6SJGBpy11Hx7Dz2z7L0y+pVSgtrJNcHttjHQ6c38ksOOsdsZZI6V1GN75ee0Ojb4bkSA4kl1FEdQKjr7BmhQDvSzfX9n6tigme1iXnM1plTi++1GlTts=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "item": [
+     "6200000000000000011",
+     "6200000000000000012"
+    ],
+    "version_ls_catalog": 1793845800000,
+    "version_catalog": 1793845800000
+   }
+  }
+ ]
+}

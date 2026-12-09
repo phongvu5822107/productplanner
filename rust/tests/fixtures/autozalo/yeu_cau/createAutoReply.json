@@ -1,0 +1,145 @@
+{
+ "ham": "createAutoReply",
+ "tham_so": [
+  "payload"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "payload": {
+     "content": "Đang bận, sẽ trả lời sau",
+     "isEnable": true,
+     "startTime": 1793845800000,
+     "endTime": 1793932200000,
+     "scope": 0
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://auto-reply.zalo.test/api/autoreply/create?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=Wea95cIF646Acew1OMOuyYs%2FcK4OhWYGsrudZMj7UuZwqFHhMPW3oHqdgX%2BRfLEk8Uo6DMhv81vk9CnJVYqrafJcmffC8WT%2F3kQHi68cIUJTEqJef4zwLefhO01zARjvnUzc3oT23oRUfto9WJz8lSwBVjlEIDpsICylX0MCY5vfmd8XBvupxDPiUTei1Mj%2BMMWqvc8Pk3adgf%2BxAGKzlYmoZ6qhv0yGbI0GmlnumNq13bjJuE%2BpCkiebZOpKq2F",
+     "tham_so_giai_ma": "{\"cliLang\":\"vi\",\"enable\":true,\"content\":\"Đang bận, sẽ trả lời sau\",\"startTime\":1793845800000,\"endTime\":1793932200000,\"recurrence\":[\"RRULE:FREQ=DAILY;\"],\"scope\":0,\"uids\":[]}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGPvOtmmpLDVPJxzXpprOwlXxEpGt1wsl4CCeVVhWXYacbF31Gx9sSiI4v74xQrrAWWaITxaIBFcQr4MYFclXbBu9rSnGMb26X5DVyuoy8ivfHGyzPuKen9qSrDJdgZAchAHWsvJ3HPaBGvIH4Yplc5ZFCNOKIgK6qNUTzPpDiuYUjniNKe+BwJQpL17fgnwJ0CHGQGDYkkdQfTsrXnTnhp84qNiAOc/rLHvmXu9d9FN/W5KnAOiz6qu/snSz1Q7o7W/4JBaqlawBvmoMyk8bBY/k5pwj5qxIxh1UO/4QRtCw//mTqEtHoIabV3PqOT5Z9Rzh87uV1VDSh0AyyScMJJIvRs0JS25aIvF4o9FLc6IM6srQ0QFRC0/4IVpqFXknCorOFbGlF3U/WCUOXp9oFlJv8oqJ3rhqB9SyPwhJOQwGbXbvKJbrnKbXr2naxwSED\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "item": {
+     "id": 7,
+     "weight": 0,
+     "enable": true,
+     "modifiedTime": 1793845800000,
+     "startTime": 1793845800000,
+     "endTime": 1793932200000,
+     "content": "Đang bận, sẽ trả lời sau",
+     "scope": 0,
+     "uids": null,
+     "ownerId": "8123456789012345678",
+     "recurrence": [
+      "RRULE:FREQ=DAILY;"
+     ],
+     "createdTime": 1793845800000
+    },
+    "version": 1793845800000,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "content": "Chào bạn",
+     "isEnable": false,
+     "startTime": 1793845800000,
+     "endTime": 1793932200000,
+     "scope": 2,
+     "uids": "100000000000000094"
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://auto-reply.zalo.test/api/autoreply/create?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=Wea95cIF646Acew1OMOuyRd9Xtf58jRBX5MHPCseQYxAWzGVxitc3%2F2WIUs4zbkOYccV5cWB9f96pAp%2BJ0Drdp8tN8hVSiKr5bidXyFBr1hnIgZlG4lUb3BkBiFtfztiaav6zq%2FVt%2BheMqUfjTwnWmUJpRhSRxm3hVTFuZIiCWqBhdVvDp0Z5OIXUXQX2Lbi2PPohVRKQXq0iKmoyBxwd9rsTRg4Ay6heRn%2BoeSqoQDtcgP3gXcP6ifdxR4zH4LJ",
+     "tham_so_giai_ma": "{\"cliLang\":\"vi\",\"enable\":false,\"content\":\"Chào bạn\",\"startTime\":1793845800000,\"endTime\":1793932200000,\"recurrence\":[\"RRULE:FREQ=DAILY;\"],\"scope\":2,\"uids\":[\"100000000000000094\"]}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGdyTj4EfCyTBiO4tUlVLdJADX5OEsnyjVAxCnnH2AXV6DilQrYplqNJZKq7/RL+p8CT8jOGW96bkPxBIc2OeU00p/ekbqOxuj85KfUx8ObeIdhOeaAREG1XAvIKCCX8zbELaXR0HYIMMNAezaVOXQzT3NFZS1UkU7V3xxSstcu71AljIba2TtV7phuPEHcYGFnm1EZ+ebMygJOIUxFvpoS+B0dDOj6GOyW9vVqtbEPviQQ1c/wGX4zV0ciP4uFGrSWbLAL/A8kB57e//MQUUBAK9FxkWUxwbuaw4y2OGARllUzEfIRoO7wCJH8NoKBrkFDP8LjxLdBywRDG8CuSvWaNUGsBw1mpFDUChgb3S7mbKMhQegtxcrWq38s+BC0nVgjP4srN1m/o5pV9fjzqedXg==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "item": {
+     "id": 8,
+     "weight": 0,
+     "enable": true,
+     "modifiedTime": 1793845800000,
+     "startTime": 1793845800000,
+     "endTime": 1793932200000,
+     "content": "Chào bạn",
+     "scope": 2,
+     "uids": [
+      "100000000000000094"
+     ],
+     "ownerId": "8123456789012345678",
+     "recurrence": [
+      "RRULE:FREQ=DAILY;"
+     ],
+     "createdTime": 1793845800000
+    },
+    "version": 1793845800000
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "content": "Nghỉ lễ",
+     "isEnable": true,
+     "startTime": 1793845800000,
+     "endTime": 1793932200000,
+     "scope": 3,
+     "uids": [
+      "100000000000000094",
+      "1000000000000000103"
+     ]
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://auto-reply.zalo.test/api/autoreply/create?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=Wea95cIF646Acew1OMOuyYs%2FcK4OhWYGsrudZMj7UubV79FDFWag58EQ9mG6VN5TZz6G7zXsL17KyqoaRnKNa04mYMLTTURDe9lntQuCC8cvETHCOy4JVohBQrxAmOHwknKqPEMscFD2gjHZ%2BQdv7U1vDr6uKfQFAKbqDmAtDYQgS6br3PdxH9P%2BYsnXj90luDW2DYpTfuw0FxCXLOH7g%2FKjddFGkC%2FFMBiV6wML%2BE0DLjAki6iKQAqx0hJIdHhUWw23bNYrvH4Zq5zyXFpffg%3D%3D",
+     "tham_so_giai_ma": "{\"cliLang\":\"vi\",\"enable\":true,\"content\":\"Nghỉ lễ\",\"startTime\":1793845800000,\"endTime\":1793932200000,\"recurrence\":[\"RRULE:FREQ=DAILY;\"],\"scope\":3,\"uids\":[\"100000000000000094\",\"1000000000000000103\"]}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGh+Ara6lkgtWDoT9gyKHApjmJsEebHFb9ubObSUEISxv24HZ+tfN0bBUut/UQTRQ5Ifu+9RJ4fZqi+in+o+3h8b2ZbLCF6oQhbm9IjY8WwHjWOUwk8cPXo7U85MmvKnx0GOFX8I5mZPMQ0TCFjDqFQfqV83zoC/XBAyXO52cYlcrYvd1piSg7q/gc/Yf+E5jphqxRCriHd9B/nmZc/5qxMBuBYydYEfKkRCBmEbb6BLh06/g23sHFxU9OZFeKBjmuh2ZDzdbMhwJzwoyZ3mjnitjSoeF8D1L2uggjwCj78VT/zenXBEv8NherI9aT3I4tNarab0idI+WW2O3Jz5+TVT5BNb/itTG166vPm/BUKJ42znQwM4cM6bv6djGmMt+tGLYaoAbs4Im+LebkdbAviZfJsyEC0pDj63vwGRS8tzs=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "item": {
+     "id": 9,
+     "weight": 0,
+     "enable": true,
+     "modifiedTime": 1793845800000,
+     "startTime": 1793845800000,
+     "endTime": 1793932200000,
+     "content": "Nghỉ lễ",
+     "scope": 3,
+     "uids": [
+      "100000000000000094",
+      "1000000000000000103"
+     ],
+     "ownerId": "8123456789012345678",
+     "recurrence": [
+      "RRULE:FREQ=DAILY;"
+     ],
+     "createdTime": 1793845800000
+    },
+    "version": 1793845800000
+   }
+  }
+ ]
+}

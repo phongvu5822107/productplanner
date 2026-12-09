@@ -1,0 +1,41 @@
+{
+ "ham": "updateBankAccount",
+ "tham_so": [
+  "payload"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "payload": {
+     "accountId": 51,
+     "binBank": 970436,
+     "numAccBank": "0011004567890",
+     "nameAccBank": "trần thị  ánh-tuyết!!"
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://zimsg.zalo.test/api/transfer/update?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=lkbVdXIWahn95qccACm4oQVf2o1Qx3W2S734C%2Bg5kvcmlroDmAPKRW49QfIdn6ndbkiqgDIjeDlIUtFTswmag4E5ZJzdW5I%2ByJvRsFdWp2bTYyN4kp2b%2Bb2UNdbEIjmx0rinyJ8KV6WUEMhlvcAegg%3D%3D",
+     "tham_so_giai_ma": "{\"account_id\":51,\"bin\":970436,\"bank_number\":\"0011004567890\",\"holder_name\":\"TRAN THI ANH TUYET\",\"language\":\"vi\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66a3MoEx4wcTWPeQVOvT2shSNGsX4ffwE2agGFN/PlzjXnS+277sX+P9hX6J1DSI/+Q0swOiu5igaQSQ+r9rPfE1TptQNU6MvW+7ugPyCOrGbDX5Atoatym84jmsG7BaDH2bkcRjgGgvuS6dZzrsVPN3JhjbjwZ4D5dRCyx4YwvbUcE7yeN1IrXxwdYe37h/5+KycsJSTnk083ZDLceN8mW2zG4ryz3YrSDOsN8FXVqH+Da4Z2IbpnvtBUHtUD8ObZsofp9HPhHkDb2N9kgeH40oePxkz8Dw+ydh5Aqq+he4csCe0PHF9Tc3qmdd3EsA5c=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "id": "5100000000000000051",
+    "bin": 970436,
+    "default": false,
+    "bank_number": "0011004567890",
+    "holder_name": "TRAN THI ANH TUYET",
+    "created_at": 1793845800000,
+    "updated_at": 1793845800000,
+    "account_id": 51,
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

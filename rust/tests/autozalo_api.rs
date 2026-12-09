@@ -584,3 +584,27 @@ fn ham_ghi_dut_giua_chung_bao_chua_ro() {
     assert_eq!(h.app.goi("autozalo_huy", &json!({"id_goi": "g-ghi"})).0["da_huy"], true);
     assert_eq!(t.join().unwrap().0["error"], format!("Đã huỷ{CHUA_RO}"));
 }
+
+#[test]
+fn logout_qua_route_dung_nghe() {
+    // R2: logout qua tab thành công thì dừng bộ nghe như khi mất phiên (tay dừng nghe của route).
+    let (_t, h) = app();
+    noi_lo_luot(&h);
+    let (kq, ma) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.pha_huy", "gia_tri": true, "xac_nhan": "Phá huỷ"}));
+    assert_eq!(ma, 200, "{kq}");
+    let c = chrome_zalo();
+    for (url, text) in [
+        ("https://id.zalo.me/jr/logout-token", r#"{"error_code":0,"data":{"token":"tk"}}"#),
+        ("https://id.zalo.me/account/logout", r#"<script>x = {listSetSidUrls: ["https://oa.zalo.me/setsid?a=1"]}</script>"#),
+        ("https://oa.zalo.me/setsid", ""),
+    ] {
+        c.tra_loi_khi("Runtime.evaluate", move |p| p["expression"].as_str().unwrap_or("").contains(url),
+                      Ok(json!({"result": {"type": "object", "value": {"status": 200, "text": text}}})));
+    }
+    h.app.autozalo.dat_cho_test(Arc::new(c), tab(), nc(&khoa_gia(), "imei-gia"));
+    assert_eq!(h.app.goi("autozalo_trang_thai", &json!({})).0["nghe"], "dang_nghe");
+    let (kq, ma) = h.app.goi("autozalo_goi", &json!({"ham": "logout", "tham_so": {}, "xac_nhan": "logout"}));
+    assert_eq!((ma, kq["ket_qua"].clone()), (200, json!({"status": true})), "{kq}");
+    let tt = h.app.goi("autozalo_trang_thai", &json!({})).0;
+    assert_eq!((tt["dang_nhap"].clone(), tt["nghe"].clone()), (json!(false), json!("chua_dang_nhap")), "{tt}");
+}

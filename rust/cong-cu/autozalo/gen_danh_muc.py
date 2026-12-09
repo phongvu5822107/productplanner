@@ -5,7 +5,8 @@ Dùng: python3 rust/cong-cu/autozalo/gen_danh_muc.py <repo zca-js @7d514b9> rust
 - Mỗi hàm: tên, chữ ký, dòng mô tả JSDoc sát trên hàm, endpoint (`zpwServiceMap.<khoá>[0]}<đường dẫn>` và
   `${api.zpwServiceMap.<khoá>}<đường dẫn>`), phương thức (không ghi → GET), có `encodeAES(` không, blob SHA.
 - `nhom`, `khoa`: Phụ lục B của spec (docs/superpowers/specs/2026-12-04-autozalo-design.md), rồi ghi đè theo
-  `ghi_de` trong nhan_vi.json (mỗi ghi đè có `ly_do`); `nhan`: nhãn tiếng Việt trong nhan_vi.json.
+  `ghi_de` trong nhan_vi.json (mỗi ghi đè có `ly_do`); `ghi_de` cũng ghi đè được `tham_so` (`custom`: chữ ký "gọi
+  thô" của bản port, plan P3 R1); `nhan`: nhãn tiếng Việt trong nhan_vi.json.
 - Bỏ các hàm trong `zalo_da_bo` của nhan_vi.json (Zalo Web đã bỏ endpoint, R10): 174 hàm zca-js → 171 hàm.
   Manifest vẫn giữ blob của mọi file nguồn (mốc không đổi).
 - `manifest`: blob SHA của 213 file trong src/ trừ src/index.ts; `su_kien`: 17 sự kiện của ListenerEvents.
@@ -111,7 +112,7 @@ def main(repo: Path, ra: Path) -> None:
             "nhom": gd.get("nhom", nhom),
             "khoa": gd.get("khoa", khoa),
             "mo_ta": mo_ta(src, ten),
-            "tham_so": chu_ky(src, ten),
+            "tham_so": gd.get("tham_so", chu_ky(src, ten)),
             "endpoint": endpoints(src),
             "phuong_thuc": sorted(set(re.findall(r'method:\s*"(GET|POST)"', src))) or ["GET"],
             "ma_hoa_tham_so": "encodeAES(" in src,

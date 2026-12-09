@@ -8,7 +8,7 @@ use crate::autozalo::cdp::KenhChrome;
 use crate::autozalo::chrome::TabZalo;
 use crate::autozalo::mahoa::{giai_aes, json_kieu_js, ma_hoa_aes};
 use crate::autozalo::phien::NguCanh;
-use crate::autozalo::vanchuyen::{goi_http, YeuCauHttp};
+use crate::autozalo::vanchuyen::{goi_http, PhanHoiHttp, YeuCauHttp};
 
 use super::LoiGoi;
 
@@ -168,6 +168,19 @@ pub fn goi_ma_hoa(
         Some(p) => (co_ban, Some(ma_hoa_form(&[("params", ma_hoa_tham_so(nc, p)?)]))),
     };
     goi_va_giai(k, tab, nc, &YeuCauHttp { url: url_goi, method, body }, giai_ma_ket_qua)
+}
+
+/// Gọi không mã hoá (các bước của `logout` qua tab, R2): body form urlencoded `cap` (không có cặp nào thì không body);
+/// trả nguyên phản hồi HTTP, không kiểm mã. Hạn chờ như mọi lời gọi.
+pub fn goi_form_tho(
+    k: &dyn KenhChrome,
+    tab: &TabZalo,
+    url: &str,
+    method: &'static str,
+    cap: &[(&str, String)],
+) -> Result<PhanHoiHttp, LoiZalo> {
+    let body = (!cap.is_empty()).then(|| ma_hoa_form(cap));
+    goi_http(k, tab, &YeuCauHttp { url: url.to_owned(), method, body }, HET_GIO_GOI).map_err(LoiZalo::Tab)
 }
 
 /// `utils.encodeAES(JSON.stringify(tham_so))`: AES-CBC bằng `zpw_enk`, base64.

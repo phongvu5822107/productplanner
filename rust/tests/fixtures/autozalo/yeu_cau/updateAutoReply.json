@@ -1,0 +1,102 @@
+{
+ "ham": "updateAutoReply",
+ "tham_so": [
+  "payload"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "payload": {
+     "id": 7,
+     "content": "Đang họp",
+     "isEnable": true,
+     "startTime": 1793845800000,
+     "endTime": 1793932200000,
+     "scope": 1,
+     "uids": [
+      "100000000000000094"
+     ]
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://auto-reply.zalo.test/api/autoreply/update?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=Wea95cIF646Acew1OMOuybPG7aUNi0Ch%2BJCxojZommWpwT6VThYmGv2s5JK3x8fB7ZhtE7KbmHAZqk6RyFcDdPKbmJdMJdTtHbxGHOIoGy5TI4hCvwqqV1EIotflzUqx3fmdrFwSJTVuEj8ZZOC2sMqZtkAQrvcRZI3lHRD4to9ZcZhzEQc4XQa3px4dyL1%2BtzWQY1eBep2oXz31juWmEcW%2F0xXDt2%2FmRn3jG7eBSVc%3D",
+     "tham_so_giai_ma": "{\"cliLang\":\"vi\",\"id\":7,\"enable\":true,\"content\":\"Đang họp\",\"startTime\":1793845800000,\"endTime\":1793932200000,\"recurrence\":[\"RRULE:FREQ=DAILY;\"],\"scope\":1,\"uids\":[]}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGPvOtmmpLDVPJxzXpprOwlXxEpGt1wsl4CCeVVhWXYacbF31Gx9sSiI4v74xQrrAWWaITxaIBFcQr4MYFclXbBu9rSnGMb26X5DVyuoy8ivfHGyzPuKen9qSrDJdgZAchAHWsvJ3HPaBGvIH4Yplc5ZFCNOKIgK6qNUTzPpDiuYXAFhQ54oSeVkoR+mTd77y2BfyqqWrBokZ3gbXZgyKDGNu+Ft/Jm3g+0vCVDUDpejEmzq09fp3REsFp0Xod7D/yTLN3aC8bJ/wjidlBIcfAkCmLNW0jXrRbEMDiJ3ZjVhsX7srYr6tGXJYZ0HyH2bCOElwSWHlMPu4Uok2KbbUM4W1erTwcmqqkDdq8SH7odRbYsZnMfqdmAbHLOonJiOoF\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "item": {
+     "id": 7,
+     "weight": 0,
+     "enable": true,
+     "modifiedTime": 1793845800000,
+     "startTime": 1793845800000,
+     "endTime": 1793932200000,
+     "content": "Đang họp",
+     "scope": 1,
+     "uids": null,
+     "ownerId": "8123456789012345678",
+     "recurrence": [
+      "RRULE:FREQ=DAILY;"
+     ],
+     "createdTime": 1793845800000
+    },
+    "version": 1793845800000
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "id": 8,
+     "content": "Chào bạn mới",
+     "isEnable": false,
+     "startTime": 1793845800000,
+     "endTime": 1793932200000,
+     "scope": 2,
+     "uids": [
+      "1000000000000000103"
+     ]
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://auto-reply.zalo.test/api/autoreply/update?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=Wea95cIF646Acew1OMOuyXogmZ%2FC2nGlbNhMrJSWH3VOzJmEM%2FNrphRE3LBfBtGYDyajoILBaXaqct3nRQMAby8CyXVZCrOeu5jZ%2FKCO2b5gwewa9%2FZoCJY33gUmV7Nd3f%2BogYN5Mg6XsdpTt56j0KKygYOpGkYxwvectkhwvaW0emfg5nobIdMQN6zwfbFaEg0bAdla8IdSJ7pgz%2B7MsFvuU63Q%2FQKGft4rCUTGx%2BSbVMMLb5VFryj2%2FBIqbVwHBP3kOyhMZuD5BW7UNASssQ%3D%3D",
+     "tham_so_giai_ma": "{\"cliLang\":\"vi\",\"id\":8,\"enable\":false,\"content\":\"Chào bạn mới\",\"startTime\":1793845800000,\"endTime\":1793932200000,\"recurrence\":[\"RRULE:FREQ=DAILY;\"],\"scope\":2,\"uids\":[\"1000000000000000103\"]}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGdyTj4EfCyTBiO4tUlVLdJADX5OEsnyjVAxCnnH2AXV6DilQrYplqNJZKq7/RL+p8CT8jOGW96bkPxBIc2OeU00p/ekbqOxuj85KfUx8ObeIdhOeaAREG1XAvIKCCX8zbELaXR0HYIMMNAezaVOXQzT3NFZS1UkU7V3xxSstcu70+/YyxHxBKlqzD2j8RyMks3CU2CIcJMIp5wHrn8r7Iw8X4BlZRaACVmllDQJZ3TUEbYCuqZmBE2sIFmpfdYtevYZWBSixkdPiQTr7fv48QkWJkeIVshi1GCBz2oBK2QVkxYyMeAY7MVDIEuUwy5AGXGop/x1fRbTsH1m916KqtYGK6p4qjpn/y5Uv+KmKwGFTECKbUPgVpKWH6YK+bUjw5ruPR1Dz8lyndNaDvAjFxadjpmdoDf06XZUEw86A2O1M=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "item": {
+     "id": 8,
+     "weight": 0,
+     "enable": true,
+     "modifiedTime": 1793845800000,
+     "startTime": 1793845800000,
+     "endTime": 1793932200000,
+     "content": "Chào bạn mới",
+     "scope": 2,
+     "uids": [
+      "1000000000000000103"
+     ],
+     "ownerId": "8123456789012345678",
+     "recurrence": [
+      "RRULE:FREQ=DAILY;"
+     ],
+     "createdTime": 1793845800000
+    },
+    "version": 1793845800000
+   }
+  }
+ ]
+}

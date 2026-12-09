@@ -1,0 +1,45 @@
+{
+ "ham": "updateQuickMessage",
+ "tham_so": [
+  "updatePayload",
+  "itemId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "updatePayload": {
+     "keyword": "gia",
+     "title": "Giá đã gồm VAT"
+    },
+    "itemId": 13
+   },
+   "yeu_cau": [
+    {
+     "url": "https://quick-message.zalo.test/api/quickmessage/update?zpw_ver=701&zpw_type=30&params=O%2Bo%2FApchQVFGYJtL84GguzWf2zXZ1v6GhvnAXfiaExBE7WgDDee2%2Btp1dPdgkPI20xUxegv%2F85LL2LAFfWvnh%2FrxryGLStY4B8NXQZtWO87hQxboDrL0a4t75oa0rjz%2B",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"itemId\":13,\"keyword\":\"gia\",\"message\":{\"title\":\"Giá đã gồm VAT\",\"params\":\"\"},\"type\":0}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwG5SV4KFPAJJMGDp/HhM4ZxYGN+R5ckKP68SFluBfQsllqW88Q6Eqe7rAexu+qBGYJ5TwZC1OmetjYDEBNQxwvqy0Bc6phIP2C/DPllnSKKt9v4tYsj55JkZFgFa617TR+bsP1jKjxTu1q7LlONP1fcVPo7nkg8Ny/GyxiTKd5TQ8YjZdwuKWIOYVCPc7e+TI3qg226OgQ3cK2sEsrN+WClFPWQwWJUZ5mZHSPsa2SPXDttSQlHvhDLnCiytLLER2R\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "item": {
+     "id": 13,
+     "keyword": "gia",
+     "type": 0,
+     "createdTime": 1793845800000,
+     "lastModified": 1793845800000,
+     "message": {
+      "title": "Giá đã gồm VAT",
+      "params": ""
+     },
+     "media": null
+    },
+    "version": 1793845800000
+   }
+  }
+ ]
+}

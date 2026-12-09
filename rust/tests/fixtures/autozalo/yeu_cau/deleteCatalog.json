@@ -1,0 +1,26 @@
+{
+ "ham": "deleteCatalog",
+ "tham_so": [
+  "catalogId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "catalogId": "6100000000000000011"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://catalog.zalo.test/api/prodcatalog/catalog/delete?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=8mNWGoPODp9tMjpn01rl4SGSc%2BXHzydTsin%2F0lKrPladnr%2F5vmGmZ1KOix9iRCUN",
+     "tham_so_giai_ma": "{\"catalog_id\":\"6100000000000000011\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}

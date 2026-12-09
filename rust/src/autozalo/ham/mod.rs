@@ -27,6 +27,13 @@ pub struct MoiTruong<'a> {
     pub tab: &'a TabZalo,
     pub nc: &'a NguCanh,
     pub he: &'a dyn HeThong,
+    /// Bộ nghe sự kiện của AutoZalo (route truyền tay dừng nghe; test truyền `None` hoặc bản giả).
+    pub nghe: Option<&'a dyn BoNgheHam>,
+}
+
+/// Bộ nghe sự kiện nhìn từ hàm: `logout` dừng nghe sau khi đăng xuất (như `api.listener.stop()` của zca-js, R2).
+pub trait BoNgheHam {
+    fn dung_nghe(&self);
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -182,6 +189,27 @@ const BANG: &[(&str, FnHam)] = &[
     ("updateArchivedChatList", hoi_thoai::update_archived_chat_list),
     ("updateHiddenConversPin", hoi_thoai::update_hidden_convers_pin),
     ("updateLabels", hoi_thoai::update_labels),
+    // P3 Task 10: ghi, Kinh doanh không có ảnh và Phiên & nâng cao (khoá mặc định)
+    ("createAutoReply", kinh_doanh::create_auto_reply),
+    ("createBankAccount", kinh_doanh::create_bank_account),
+    ("createCatalog", kinh_doanh::create_catalog),
+    ("createProductCatalog", kinh_doanh::create_product_catalog),
+    ("deleteAutoReply", kinh_doanh::delete_auto_reply),
+    ("registerCatalog", kinh_doanh::register_catalog),
+    ("updateAutoReply", kinh_doanh::update_auto_reply),
+    ("updateBankAccount", kinh_doanh::update_bank_account),
+    ("updateCatalog", kinh_doanh::update_catalog),
+    ("updateProductCatalog", kinh_doanh::update_product_catalog),
+    ("deleteBankAccount", kinh_doanh::delete_bank_account),
+    ("deleteCatalog", kinh_doanh::delete_catalog),
+    ("deleteProductCatalog", kinh_doanh::delete_product_catalog),
+    ("addQuickMessage", kinh_doanh::add_quick_message),
+    ("removeQuickMessage", kinh_doanh::remove_quick_message),
+    ("updateQuickMessage", kinh_doanh::update_quick_message),
+    ("lostFocus", phien_ham::lost_focus),
+    ("keepAlive", phien_ham::keep_alive),
+    ("custom", phien_ham::custom),
+    ("logout", phien_ham::logout),
 ];
 
 /// `JSON.parse(x)` của JS trên giá trị JSON `x`: chuỗi thì parse (chính xác, số lớn không làm tròn); null / số /
@@ -287,6 +315,11 @@ pub(crate) fn chuoi_hoac(o: &Value, ten: &str, mac_dinh: &str) -> Result<String,
         Some(Value::String(s)) => Ok(s.clone()),
         Some(_) => Err(LoiGoi::ThamSo(format!("{ten} phải là chuỗi"))),
     }
+}
+
+/// Trường boolean zca-js gửi nguyên giá trị (không đổi sang 1/0): phải là `true`/`false`.
+pub(crate) fn bool_bat_buoc(p: &Value, ten: &str) -> Result<bool, LoiGoi> {
+    p.get(ten).and_then(Value::as_bool).ok_or_else(|| LoiGoi::ThamSo(format!("{ten} phải là true/false")))
 }
 
 /// Cờ bắt buộc chọn giữa hai việc ngược nhau (ẩn/hiện, ghim/bỏ ghim, lưu trữ/bỏ lưu trữ): thiếu hoặc `null` → lỗi

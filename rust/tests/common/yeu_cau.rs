@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use productplanner::autozalo::chrome::TabZalo;
 use productplanner::autozalo::ham::chung::LoiZalo;
-use productplanner::autozalo::ham::{goi_ham, LoiGoi, MoiTruong};
+use productplanner::autozalo::ham::{goi_ham, BoNgheHam, LoiGoi, MoiTruong};
 use productplanner::autozalo::mahoa::{giai_aes, so_lon_thanh_chuoi};
 use productplanner::autozalo::phien::NguCanh;
 use productplanner::autozalo::vanchuyen::{bieu_thuc_fetch, YeuCauHttp};
@@ -98,6 +98,11 @@ pub fn he_thong_cua_ca(ca: &Value) -> HeThongGia {
 
 /// Chạy `ham` với Chrome giả: mỗi yêu cầu đã ghi của ca, nếu Rust gửi đúng hệt, nhận đúng phản hồi đã ghi.
 pub fn chay(ham: &str, ca: &Value, nc: &NguCanh) -> (Result<Value, LoiGoi>, ChromeGia) {
+    chay_nghe(ham, ca, nc, None)
+}
+
+/// Như `chay`, có bộ nghe (`logout` dừng nghe sau khi đăng xuất).
+pub fn chay_nghe(ham: &str, ca: &Value, nc: &NguCanh, nghe: Option<&dyn BoNgheHam>) -> (Result<Value, LoiGoi>, ChromeGia) {
     let c = ChromeGia::tab_zalo();
     for yc in ca["yeu_cau"].as_array().unwrap() {
         let bt = bieu_thuc(yc);
@@ -108,7 +113,7 @@ pub fn chay(ham: &str, ca: &Value, nc: &NguCanh) -> (Result<Value, LoiGoi>, Chro
     let he = he_thong_cua_ca(ca);
     let t = tab();
     let nc = ngu_canh_cua_ca(ca, nc);
-    let kq = goi_ham(&MoiTruong { kenh: &c, tab: &t, nc: &nc, he: &he }, ham, &ca["dau_vao"]);
+    let kq = goi_ham(&MoiTruong { kenh: &c, tab: &t, nc: &nc, he: &he, nghe }, ham, &ca["dau_vao"]);
     (kq, c)
 }
 

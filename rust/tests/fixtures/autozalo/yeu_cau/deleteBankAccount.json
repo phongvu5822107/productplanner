@@ -1,0 +1,45 @@
+{
+ "ham": "deleteBankAccount",
+ "tham_so": [
+  "payload"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "payload": {
+     "accountId": 51,
+     "isDefault": false
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://zimsg.zalo.test/api/transfer/delete?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=lkbVdXIWahn95qccACm4oTqs%2B1Rl1DdETdrST5vY8JMyFD8SCdGIaBYH99k2erSTnw6n3n3du5A3lWI883oBTQ%3D%3D",
+     "tham_so_giai_ma": "{\"account_id\":51,\"is_default\":false,\"language\":\"vi\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd659q+GNeVEnXu4iHXVVAE15z03EWEKhD8qn9Z0MBjb22dUikCCx8iFhGSY27OD0a9YfaIbGteRzQgsxVtSW4e08Jf0xnXFiFjIZDgOCVhqGpevjFhjfUf48haFr9OWh8tqhRIDeLSkH8O/xqfj/mXknO6PTDkHmVLnwsDLFEdX6Hi14b2+0Ci111vHa7u3ue8KOIb/JnqsE25X7FQp5PMpDcLy+30/fpWXrcJ3TYxLG0kOJGwCQnsLeRMVfG9ak9+VEwHqu/qthCgCjmU2b910KJUSUF36tvlPtEbnSG+PPeWlnOO3Xm5s5fYUrP1jdYAlBkuWEf5L+cdlQ/zQCYUF4YCGXIwuXJeaf9wEaVRursQ==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "hasMore": false,
+    "total": 1,
+    "myBanks": [
+     {
+      "id": "5100000000000000051",
+      "bin": 970405,
+      "default": false,
+      "bank_number": "0987654321",
+      "holder_name": "NGUYEN VAN DUC",
+      "created_at": 1793845800000,
+      "updated_at": 1793845800000,
+      "account_id": 51,
+      "so_lon_thu": "7161991069879535952"
+     }
+    ]
+   }
+  }
+ ]
+}

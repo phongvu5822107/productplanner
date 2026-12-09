@@ -233,11 +233,12 @@ pub fn goi(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
     let la_ghi = nhom_khoa(ham) != NhomKhoa::Doc;
     let chua_ro = |thong_bao: String| if la_ghi { format!("{thong_bao}{CHUA_RO}") } else { thong_bao };
     let he = app.he.clone();
+    let tay_nghe = app.autozalo.tay_dung_nghe(he.clone());
     let ten_ham = ten.clone();
     let tx_viec = tx.clone();
     drop(tx);
     let tao = std::thread::Builder::new().name("autozalo-goi".into()).spawn(move || {
-        let mt = MoiTruong { kenh: kenh.as_ref(), tab: &tab, nc: &nc, he: he.as_ref() };
+        let mt = MoiTruong { kenh: kenh.as_ref(), tab: &tab, nc: &nc, he: he.as_ref(), nghe: Some(&tay_nghe) };
         let _ = tx_viec.send(TinGoi::Xong(goi_ham(&mt, &ten_ham, &tham_so)));
     });
     if let Err(e) = tao {

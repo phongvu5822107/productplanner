@@ -1,0 +1,112 @@
+{
+ "ham": "createProductCatalog",
+ "tham_so": [
+  "payload"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "payload": {
+     "catalogId": "6100000000000000011",
+     "productName": "Áo thun",
+     "price": "150000",
+     "description": "Cotton 100%",
+     "product_photos": [
+      "https://f20-zpc.zdn.vn/jpg/catalog/sp1.jpg"
+     ]
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://catalog.zalo.test/api/prodcatalog/product/create?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=9dZLJxRs8GNrNHknjYp9WaYU0261Wm6cwdR%2BELisAoyrqlgv6Rrefo5BmPTlP2GH0e%2BmQaMZhAFc8cS04Nl6XURzwxLI6SH4kryBUusA5N4PC0LCtkAqoin00LHmr1C9CQAyzr6g%2FnSg4Xhs4BngX8phoDWSb6HCi%2Bk7rK2bZ8nBLvfXw7gmx%2BN%2B7M4BQXpzIRK%2B%2BDSxBJcHoQkWQXlqpBZjtq4%2Bn7pGz2awwFhy4afzUxBehTzJ475HFpxMXtie6xWlQeEdWnLVd3UP2mq%2BxksTP2YyRgwGVLE5yIhetg4%3D",
+     "tham_so_giai_ma": "{\"product_name\":\"Áo thun\",\"price\":\"150000\",\"description\":\"Cotton 100%\",\"product_photos\":[\"https://f20-zpc.zdn.vn/jpg/catalog/sp1.jpg\"],\"catalog_id\":\"6100000000000000011\",\"currency_unit\":\"₫\",\"create_time\":1793845800000}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGlqYXQ+yVK9T/j+nNFRfM2u7jIG/M1N0izRAdk6gldGtqcZwK1YigJsQtuAbIT68b6t6hXy/QCaxEui0N0BXVd7gVG/N7G3oSlRU1wuvqsBwCHn2bPw2S5c95nbn6tIrJxopKOsA5m0lvag9XJvQcouEEPzsdH3uj4lE/Lyj3yV6F0LjX9WmsOK1tdrBTJ0+mzMF2syMjS3uGpQuHAt4XZ5pxmxsR3a5gwHQGOmKScvi5zoYQTDoNiBYgbHR2LZkCPKLDGnYL/ZCyOJ2IJR5URUbXfcBVCcPdLuV0npdb3PfsiOYz6GQSV28WSPjrirs74nPSY6bIo6o5SBoD+LOb0/KUHS/Rzab6cx7i/oZ/QtbPo3maI15C+l+mS0jIeQuha3cDyFAN2nzZ9qjhnOA1ft2qBOIjY0Gk0fojeKRXf948B2ybTGcTcvxLuX+4ZfycmwC6xMsB+fIml52VoZAps/IkcBoXnVZlNHcT2LY/fGv/5RQBcpXyQsjm2xohbIp9nLDukRafIWSNNV/73sM4qE9+68TxcxtQakl+ojmktViAG1vkVSe50mOo7WeAbX9L\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "item": {
+     "price": "150000",
+     "description": "Cotton 100%",
+     "path": "product/6200000000000000011",
+     "product_id": "6200000000000000011",
+     "product_name": "Áo thun",
+     "currency_unit": "₫",
+     "product_photos": [
+      "https://f20-zpc.zdn.vn/jpg/catalog/sp1.jpg"
+     ],
+     "create_time": 1793845800000,
+     "catalog_id": "6100000000000000011",
+     "owner_id": "8123456789012345678"
+    },
+    "version_ls_catalog": 1793845800000,
+    "version_catalog": 1793845800000,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "catalogId": "6100000000000000011",
+     "productName": "Mũ",
+     "price": "50000",
+     "description": "",
+     "files": []
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://catalog.zalo.test/api/prodcatalog/product/create?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=9dZLJxRs8GNrNHknjYp9Wb1oSI6VCJz0yFdwAR6%2BoyFDwTiGQ5SVXM2g%2BHlipaRvbwleMFYdGt1ypPJYBtZw7yeU22KzolFmAT6KRToNxHPjnJ%2FxWMxp7tguKHmPf%2F5oNV%2Bu1KwaaJq0wTCxkXU5uy9QVbeAzHCa15rsp3%2BBgjbdfBNA%2FInnruwOfeFxSMa3aZJ%2B1xTmnqOQ4uHsfZuceYlnZ3d7Az4qIMtlSWMhKIY%3D",
+     "tham_so_giai_ma": "{\"product_name\":\"Mũ\",\"price\":\"50000\",\"description\":\"\",\"product_photos\":[],\"catalog_id\":\"6100000000000000011\",\"currency_unit\":\"₫\",\"create_time\":1793845800000}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGQ/Ky7Fuz2eYiWL4IywrL1uR9MFe9W11X+uoFrlScGKlAs7ixVZSVszLPwV7xDtD2Bi0ctY9H3pDD22iCVEUkD6qQLkPzpNzzcLCcxLyIFTfUkI/md+T65q+p5tYn9albkBo1+1fRZsjkp3JC4Cn1FSg/KMebtfS8Q+BmmtZXMfWuqN3GZGHF7dOmizWHMiqXIA1IthCUYr3DGAxXC1WRgwKRoyRodIG6+d1OIvhb56wiLyy5lp+MElc7MKlvRv26Av6zAe5Zhyjb/95mnciWyvglhAbH84nbZCPjoHA7YTUOnycKB32vn+D2q+63Ls0/j1ZcJVExlU5EFudfmvUqwk1RaIvFQrYXERp4c2L685QcRLFO/NXkDcjY+HO2N+2tK4bON6rYLG96VGQT7Ku/MC6zzQKG8RDWHeAL/gmtaXPaokAWOpzUgFCvIbvLkgyCeOOfcuLLmL3hJ9gu0UgAs292100jz2FZwQ+0+dEyJVBVOcDniD4SSCrWGCtugwXZ\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "item": {
+     "price": "50000",
+     "description": "",
+     "path": "product/6200000000000000011",
+     "product_id": "6200000000000000011",
+     "product_name": "Mũ",
+     "currency_unit": "₫",
+     "product_photos": [],
+     "create_time": 1793845800000,
+     "catalog_id": "6100000000000000011",
+     "owner_id": "8123456789012345678"
+    },
+    "version_ls_catalog": 1793845800000,
+    "version_catalog": 1793845800000,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "catalogId": "6100000000000000011",
+     "productName": "Giày",
+     "price": "900000",
+     "description": "Da",
+     "product_photos": [
+      "https://f20-zpc.zdn.vn/jpg/catalog/sp1.jpg",
+      "https://f20-zpc.zdn.vn/jpg/catalog/sp2.jpg",
+      "https://f20-zpc.zdn.vn/jpg/catalog/sp1.jpg",
+      "https://f20-zpc.zdn.vn/jpg/catalog/sp2.jpg",
+      "https://f20-zpc.zdn.vn/jpg/catalog/sp1.jpg",
+      "https://f20-zpc.zdn.vn/jpg/catalog/sp2.jpg"
+     ]
+    }
+   },
+   "yeu_cau": [],
+   "loi_tham_so_mong_doi": "Maximum 5 media files are allowed"
+  }
+ ]
+}

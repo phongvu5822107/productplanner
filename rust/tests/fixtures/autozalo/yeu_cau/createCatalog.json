@@ -1,0 +1,61 @@
+{
+ "ham": "createCatalog",
+ "tham_so": [
+  "catalogName"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "catalogName": "Hàng mới về"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://catalog.zalo.test/api/prodcatalog/catalog/create?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=C0xXHA4Y034eCTfxom4Zk04DPjI15T1okqg%2BTw0zvldWtdQFSGacDIPPrCMVtcoi4NXdxeHO8azcoop8RSXZsg%3D%3D",
+     "tham_so_giai_ma": "{\"catalog_name\":\"Hàng mới về\",\"catalog_photo\":\"\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGfVDyoun2qd2i+ddbDyNpYb369t6TuPfWc9dHQnE51cwFzsSeLA/iRXyDehAy9f3usB/CrWVIYDGCON+JVKxEmxTke3/n3ZgZ5zT6G7VLmTpj6YnmJn365EfzoPmZH3WwOtvb8cOP72oBI6Hjc5Vk3c2sh9/NrmJqPXAZBNHybsVBumnZKGDP+0hqKje8WDZAzTqamUCEsjlvso/o6KX6lmir9vQQUMUQfdJgfGcn3MbcbDsRgSqkTP/9Io3BwEqmzyBiwD9Y2IGsIkEpo/h4gKoXdfE1AFlK/DD9Q2u4V1QYn0JS3NMqkwP+cDvMIyaBn5fmampzICWBe1UV7oqGAubKfZjvAbmR1aVabeR/VY6q0rv92KkM6TjYB0jcL0cCrZIIAnHsu/rBWskxrGwFJA==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "item": {
+     "id": "6100000000000000011",
+     "name": "Hàng mới về",
+     "version": 3,
+     "ownerId": "8123456789012345678",
+     "isDefault": false,
+     "path": "catalog/6100000000000000011",
+     "catalogPhoto": null,
+     "totalProduct": 0,
+     "created_time": 1793845800000
+    },
+    "version_ls_catalog": 1793845800000,
+    "version_catalog": 1793845800000
+   }
+  },
+  {
+   "dau_vao": {
+    "catalogName": "Hàng mới về"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://catalog.zalo.test/api/prodcatalog/catalog/create?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=C0xXHA4Y034eCTfxom4Zk04DPjI15T1okqg%2BTw0zvldWtdQFSGacDIPPrCMVtcoi4NXdxeHO8azcoop8RSXZsg%3D%3D",
+     "tham_so_giai_ma": "{\"catalog_name\":\"Hàng mới về\",\"catalog_photo\":\"\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"VAhQ8SVDW+gVaU4p+eaPtLglHfUJ+wtI98YC9doTTKPwI+8qo5ngbVSlDnIEXRZ2gJBDY07ZJ3PFngg+d+GRv04Er2yamFxEphqig0D4n80=\"}"
+     }
+    }
+   ],
+   "loi_mong_doi": {
+    "ma": 1001,
+    "thong_bao": "Tên danh mục đã tồn tại"
+   }
+  }
+ ]
+}

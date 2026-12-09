@@ -177,6 +177,10 @@
   "removeReminder": {
    "khoa": "pha_huy",
    "ly_do": "Xoá hẳn nhắc hẹn chung của hội thoại/nhóm (cả của người khác tạo), không khôi phục được — cùng loại với deleteMessage, không phải ghi công khai thường. Rà tay P1 08/12/2026."
+  },
+  "custom": {
+   "tham_so": "service: string, path: string, method: \"GET\" | \"POST\" = \"GET\", params?: Record<string, unknown>",
+   "ly_do": "R1 (plan P3): zca-js custom nhận callback JS để định nghĩa API mới nên không port nguyên nghĩa; bản port là \"gọi thô\": URL = service map[service][0] + path, params mã hoá như mọi hàm, kết quả giải mã. Vẫn khoá Nâng cao."
   }
  },
  "zalo_da_bo": {

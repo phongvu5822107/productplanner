@@ -1,0 +1,43 @@
+{
+ "ham": "addQuickMessage",
+ "tham_so": [
+  "addPayload"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "addPayload": {
+     "keyword": "chao",
+     "title": "Xin chào, shop có thể giúp gì ạ?"
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://quick-message.zalo.test/api/quickmessage/create?zpw_ver=701&zpw_type=30&params=ICqxL8zRhRx3r5e%2BGD3oFvFPikAqQ7gnjAmE2SmLGVYfLQJT%2FuzbGtEq0kDe9w2IJKfVIvFf%2FJ9ZvkbDZMNhhbvuwgUTK1S7%2FqBaQPGjH%2BpXxqadaURYpIduoU%2FsB9WRBIOGb%2FhHULweeVt6%2BGbqgOXOf8a8mJ7kd%2FbCQdz0HmRWw8j0A1ln9DHaz12O4FrTsL9gMnBXlvsa8WVVWoCPY3nX0Br4qlzre3DjO3jUANvLWx9si7sOT%2FcSV82V%2Foa%2F",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"keyword\":\"chao\",\"message\":{\"title\":\"Xin chào, shop có thể giúp gì ạ?\",\"params\":\"\"},\"type\":0,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGEoL3aGfy8scjeAMxzZ4Qzh2pHcR8ngmhtYMEqVNVwi7/Q8qrcRnoCAy/XHLk4M/mweFkF87ShGJIUME/Y8FZaB891lb//tPAa+2MjWabgZBcCVga6Vk6luJ34maRX2r2N75gh04Yu7jxUasEL6Y9neDCiPA7GisMUtoF4iuDPD4XhNtgetvqytj204Qpw+o1BvfaV6x/o+jne4E1WWV8tVT1W8YZvqbvW39Xsj9IXtiongy5Uv5YDWztmidSQoJEyRVckAG1d5gJild90gQtC/mnWB1xqB/h3peRH7tEMVI=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "item": {
+     "id": 12,
+     "keyword": "chao",
+     "type": 0,
+     "createdTime": 1793845800000,
+     "lastModified": 1793845800000,
+     "message": {
+      "title": "Xin chào, shop có thể giúp gì ạ?",
+      "params": ""
+     },
+     "media": null
+    },
+    "version": 1793845800000
+   }
+  }
+ ]
+}

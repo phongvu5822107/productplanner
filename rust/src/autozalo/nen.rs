@@ -17,12 +17,13 @@ use super::chrome::{
     TrangThaiTab,
 };
 use super::gioi_han::GioiHan;
-use super::ham::LoiGoi;
+use super::ham::{BoNgheHam, LoiGoi};
 use super::kho;
 use super::nghe::{quyet_dinh_tai_lai, BoDem, BoNghe, HanhDongTaiLai, SuKienZalo, TrangThaiNghe};
 use super::phien::{dung_ngu_canh, NguCanh};
 use super::vanchuyen::{doc_trong_tab, kiem_trang_khi_ket_noi};
 use crate::api::AppState;
+use crate::he_thong::HeThong;
 
 const NHIP_NOI_MS: i64 = 30_000;
 const NHIP_THUC_MS: i64 = 60_000;
@@ -118,7 +119,7 @@ pub(crate) enum TinGoi {
 pub struct TrangThaiAutoZalo {
     bat: AtomicBool,
     cong: AtomicU16,
-    trong: Mutex<Trong>,
+    trong: Arc<Mutex<Trong>>,
     /// Giới hạn tần suất (dựng từ cài đặt lần đầu cần; đổi cài đặt giới hạn thì dựng lại).
     gioi_han: Mutex<Option<GioiHan>>,
     /// Lời gọi đang chờ theo `id_goi` (để huỷ).
@@ -132,7 +133,7 @@ impl Default for TrangThaiAutoZalo {
         Self {
             bat: AtomicBool::new(true),
             cong: AtomicU16::new(9222),
-            trong: Mutex::new(Trong {
+            trong: Arc::new(Mutex::new(Trong {
                 kenh: None,
                 tab: None,
                 nc: None,
@@ -142,7 +143,7 @@ impl Default for TrangThaiAutoZalo {
                 da_tu_tai_lai: false,
                 lan_kiem_khoa: None,
                 can_noi_ngay: false,
-            }),
+            })),
             gioi_han: Mutex::new(None),
             dang_goi: Mutex::new(HashMap::new()),
             dung: Arc::new(AtomicBool::new(false)),
@@ -151,9 +152,29 @@ impl Default for TrangThaiAutoZalo {
     }
 }
 
+/// Tay dừng nghe đưa cho hàm `logout` (R2): luồng chạy hàm sống riêng (`'static`) nên giữ `Arc` tới trạng thái trong;
+/// sự kiện `closed` mang giờ của `HeThong` như mọi sự kiện.
+pub struct TayDungNghe {
+    trong: Arc<Mutex<Trong>>,
+    he: Arc<dyn HeThong>,
+}
+
+impl BoNgheHam for TayDungNghe {
+    /// Dừng bộ nghe như khi tab rời chat.zalo.me: bỏ ngữ cảnh và bộ nghe, phát `closed`; giữ tab.
+    fn dung_nghe(&self) {
+        let mut t = self.trong.lock().unwrap_or_else(|e| e.into_inner());
+        t.roi_chat(self.he.epoch_ms());
+    }
+}
+
 impl TrangThaiAutoZalo {
     fn khoa(&self) -> MutexGuard<'_, Trong> {
         self.trong.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// Tay dừng nghe cho `MoiTruong.nghe` của route `autozalo_goi`.
+    pub(crate) fn tay_dung_nghe(&self, he: Arc<dyn HeThong>) -> TayDungNghe {
+        TayDungNghe { trong: self.trong.clone(), he }
     }
 
     pub fn bat(&self) -> bool {

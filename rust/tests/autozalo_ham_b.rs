@@ -69,6 +69,6 @@ fn sticker_detail_mat_tab_bao_loi_khong_tra_rong() {
     c.tra_loi("Target.getTargetInfo", Ok(json!({"targetInfo": {"targetId": "T-ZALO", "type": "page", "url": "https://id.zalo.me/account"}})));
     let he = HeThongGia::moi();
     let t = tab();
-    let kq = goi_ham(&MoiTruong { kenh: &c, tab: &t, nc: &nc, he: &he }, "getStickersDetail", &json!({"stickerIds": [1, 2]}));
+    let kq = goi_ham(&MoiTruong { kenh: &c, tab: &t, nc: &nc, he: &he, nghe: None }, "getStickersDetail", &json!({"stickerIds": [1, 2]}));
     assert!(matches!(kq, Err(LoiGoi::Zalo(LoiZalo::Tab(_)))), "{kq:?}");
 }

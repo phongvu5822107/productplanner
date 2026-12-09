@@ -1,0 +1,29 @@
+{
+ "ham": "deleteAutoReply",
+ "tham_so": [
+  "id"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "id": 7
+   },
+   "yeu_cau": [
+    {
+     "url": "https://auto-reply.zalo.test/api/autoreply/delete?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=Wea95cIF646Acew1OMOuyYG76X04lh%2BpKXMmqj3XJqo%3D",
+     "tham_so_giai_ma": "{\"cliLang\":\"vi\",\"id\":7}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGlrhARPq4IiIPM/W+17y2UIJxzxQRr3bdw2C0+nH4KuI=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "item": 7,
+    "version": 1793845800000
+   }
+  }
+ ]
+}

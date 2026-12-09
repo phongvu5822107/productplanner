@@ -1,0 +1,43 @@
+{
+ "ham": "keepAlive",
+ "tham_so": [],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://chat.zalo.test/keepalive?zpw_ver=701&zpw_type=30&params=nshA8TkQ%2BraJPlCGUK2%2FesrsAH8Ftgm0YN3BN0dJsPoMCuKIYtWv0hq85ZJwLHn1tYIHUVvB9upe060lue028XcBMgt%2BRYPa9iTXquFXjTJY5giNeh4ydMhHz49GuqyV",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":{\"config_vesion\":1793845800000}}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "config_vesion": 1793845800000
+   }
+  },
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://chat.zalo.test/keepalive?zpw_ver=701&zpw_type=30&params=nshA8TkQ%2BraJPlCGUK2%2FesrsAH8Ftgm0YN3BN0dJsPoMCuKIYtWv0hq85ZJwLHn1tYIHUVvB9upe060lue028XcBMgt%2BRYPa9iTXquFXjTJY5giNeh4ydMhHz49GuqyV",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": "{\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":-1,\"error_message\":\"Phiên hết hạn\"}"
+     }
+    }
+   ],
+   "loi_mong_doi": {
+    "ma": -1,
+    "thong_bao": "Phiên hết hạn"
+   }
+  }
+ ]
+}

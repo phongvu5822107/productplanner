@@ -59,7 +59,7 @@ fn get_cookie_khong_co_value() {
     ]})));
     let he = HeThongGia::moi();
     let t = tab();
-    let kq = goi_ham(&MoiTruong { kenh: &c, tab: &t, nc: &nc, he: &he }, "getCookie", &json!({})).unwrap();
+    let kq = goi_ham(&MoiTruong { kenh: &c, tab: &t, nc: &nc, he: &he, nghe: None }, "getCookie", &json!({})).unwrap();
     assert_eq!(kq, json!([
         {"name": "zpw_sek", "domain": ".chat.zalo.me", "expires": 1893456000.5},
         {"name": "zpsid", "domain": ".zalo.me", "expires": -1}
@@ -69,7 +69,7 @@ fn get_cookie_khong_co_value() {
     // Chrome lỗi → lỗi tab, không trả gì
     let c2 = ChromeGia::tab_zalo();
     c2.tra_loi("Network.getCookies", Err("CDP Network.getCookies: hỏng (-32000)".into()));
-    let kq = goi_ham(&MoiTruong { kenh: &c2, tab: &t, nc: &nc, he: &he }, "getCookie", &json!({}));
+    let kq = goi_ham(&MoiTruong { kenh: &c2, tab: &t, nc: &nc, he: &he, nghe: None }, "getCookie", &json!({}));
     assert!(matches!(kq, Err(LoiGoi::Zalo(LoiZalo::Tab(_)))), "{kq:?}");
 }
 
@@ -102,7 +102,7 @@ fn ham_chua_port_tra_chua_port() {
     let c = ChromeGia::tab_zalo();
     let he = HeThongGia::moi();
     let t = tab();
-    let mt = MoiTruong { kenh: &c, tab: &t, nc: &nc, he: &he };
+    let mt = MoiTruong { kenh: &c, tab: &t, nc: &nc, he: &he, nghe: None };
     let mut chua_port = 0;
     let da = cac_ham_da_port(); // P1: 20 hàm; P3 port dần phần còn lại
     for h in danh_muc()["ham"].as_array().unwrap() {

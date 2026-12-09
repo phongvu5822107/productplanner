@@ -1,0 +1,56 @@
+{
+ "ham": "updateProductCatalog",
+ "tham_so": [
+  "payload"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "payload": {
+     "catalogId": "6100000000000000011",
+     "productId": "6200000000000000011",
+     "productName": "Áo thun cổ tròn",
+     "price": "140000",
+     "description": "Cotton 100%, giặt máy",
+     "createTime": 1793759400000,
+     "product_photos": [
+      "https://f20-zpc.zdn.vn/jpg/catalog/sp1.jpg",
+      "https://f20-zpc.zdn.vn/jpg/catalog/sp2.jpg"
+     ]
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://catalog.zalo.test/api/prodcatalog/product/update?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=rBq%2FVzRS71JdVxff%2FN3fthKL03C8%2FKXBYOzQjxfNugG3K2LWXD4vZszqLydufWkfp5zkVo0XhdZpidWS103q1y3yyYYBODYkm8YK8V9GPL%2BahyzU703VO%2FhL%2FYolLaX88EF38kf5czTVBjJHEQAzl%2BgBREmpInsOOW8r39V3SlxTG3eHCst%2F%2BjAdnMD16ibdsQ0tziw%2BpmDlE00SzIP9vDQhz8cCKtSZpkUO3f%2ByqTFIipT6VofVuEEtGqVcmaOUzbr3kkf5XTCVLFEdahnTXFHskdBFu3AdsTSz3%2FIrwrqOoNzqNHVI9uzl5mekAY%2F7Bjv1gipZdMBTWgEtD2w2jCcDJFKC11hLpxr6pEDku83JAWXOoR1UiTK1CgK10E09T2PBcWE2junfaTiAx57qgtDFqx1F8cyj5Q47R4WcZOwchhJhbFEokaC2aCwtDpwX",
+     "tham_so_giai_ma": "{\"product_id\":\"6200000000000000011\",\"product_name\":\"Áo thun cổ tròn\",\"price\":\"140000\",\"description\":\"Cotton 100%, giặt máy\",\"product_photos\":[\"https://f20-zpc.zdn.vn/jpg/catalog/sp1.jpg\",\"https://f20-zpc.zdn.vn/jpg/catalog/sp2.jpg\"],\"catalog_id\":\"6100000000000000011\",\"currency_unit\":\"₫\",\"create_time\":1793759400000}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd674k0swnRCoU7zXSIx52XwGfCozWGnZSfkTQ78xW47tl8AncdR/paqf/ajw2R3Qj9SAExxVH2AmUcpfUv4D3NswmzpLUBX25WreN2uKs6j0j1gX9U/JrW9JlhCNtshUOBdEf6lnWtCe4I3BbrBpkXG/0Jh/kNTDciA9UzD3foKn35TVMWgYtlCnGee6i0bBoiP6wQ7V08I+dr7HBvr/VvYNknhKWWbE9bYEvwnX1/irwoMJQ6RMnwxwBz1chGil8G9KJYiW8La7d9pqzDnWNX7bbtjxEIBXLkupsUOP6EB1StXoSBNiHUo5z7oV9oTrvjlGhp+XNIUArOAhkelUaeLBIi09ckCTryQZm07+js07TRFKt9gqv4uuVnna368lUmmV+Z390xezKg/K7L3yP6vYJmNk8fB6dGbB01buSvNExyzVsBBAAdk0L2sq0I0mHkTVFwTGZ4El+eiJ98xXNR/wRv2uWFMMAv+ZZOws0xIlO8YRKfAq+5XF6PtMwUK5LhIr3gMmAveXBY/pQETIlolW6ne7c4TiUCuZAxc6E7cX4iQTez2HeMFOeBLfZ9bo7AZmc9bQIVkfqleA+d9igvMCNUUL4jnuB7wq6aumTohglbxDo041EJzUJsyub9+rGmNLk0ph1cXG8yaUsE3kHx8/zJsY9VElcigS8jKSCxd2jdWt29sO4UAhC9LRsMpxJNQ=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "item": {
+     "price": "140000",
+     "description": "Cotton 100%, giặt máy",
+     "path": "product/6200000000000000011",
+     "product_id": "6200000000000000011",
+     "product_name": "Áo thun cổ tròn",
+     "currency_unit": "₫",
+     "product_photos": [
+      "https://f20-zpc.zdn.vn/jpg/catalog/sp1.jpg",
+      "https://f20-zpc.zdn.vn/jpg/catalog/sp2.jpg"
+     ],
+     "create_time": 1793759400000,
+     "catalog_id": "6100000000000000011",
+     "owner_id": "8123456789012345678"
+    },
+    "version_ls_catalog": 1793845800000,
+    "version_catalog": 1793845800000,
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "ham": "createBankAccount",
+ "tham_so": [
+  "payload"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "payload": {
+     "binBank": 970436,
+     "numAccBank": "0011004567890",
+     "nameAccBank": "Nguyễn Văn Đức"
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://zimsg.zalo.test/api/transfer/create?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=CO22Y6eenw2y34UIZpl%2FKabsL7HXycQfGMPeyZ3S0nSGVLo%2Bxdo34%2Bt%2F5%2FWN%2FLb8rjv31nhllnTkbU5hmo9PboWNs8XyN4rOmOGMZN81U0DHPBesQEFiY1LDtZL5L9D5",
+     "tham_so_giai_ma": "{\"bin\":970436,\"bank_number\":\"0011004567890\",\"holder_name\":\"NGUYEN VAN DUC\",\"language\":\"vi\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd66a3MoEx4wcTWPeQVOvT2shSNGsX4ffwE2agGFN/PlzjXnS+277sX+P9hX6J1DSI/+Q0swOiu5igaQSQ+r9rPfE1TptQNU6MvW+7ugPyCOrGbDX5Atoatym84jmsG7BaDH2bkcRjgGgvuS6dZzrsVPN1nfFBD9JSa7jteyBhamhFWo61RCqKqS4/7XxWg8w3dacg9QC7+WDHQP6CAmZRiix279f1lV1H4gBNCuEByDOMhH9ko614uld5TH1pdyMDL00/Zf4ZaGEEDv7Ea8cmmiaQt16RNorbxNTenWMc5prE64Z7ZJqNuQQ5WFpoGwQrB4=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "id": "5100000000000000051",
+    "bin": 970436,
+    "default": false,
+    "bank_number": "0011004567890",
+    "holder_name": "NGUYEN VAN DUC",
+    "created_at": 1793845800000,
+    "updated_at": 1793845800000,
+    "account_id": 51,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "payload": {
+     "binBank": 970416,
+     "numAccBank": "1234567",
+     "nameAccBank": "Lê Ý"
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://zimsg.zalo.test/api/transfer/create?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=tB6IlUiDLcI3CJ4%2BnTfv%2FC64EZ7dwj0h%2BJBVCvk74mFHV0ogzOFME65%2Fo39kv%2BLjWO6S1RK%2Br5IqROaiM1w5Wg%3D%3D",
+     "tham_so_giai_ma": "{\"bin\":970416,\"bank_number\":\"1234567\",\"language\":\"vi\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"VhEEZlu1UtatBBx59fFdQavXySu39BJMfIP4qnAFCa4uWQs2t3j7ObQuY3QLRku7k9VWXvHESHPPc8ktBrK+eUMhgsx925D7Qb+F4H5ofWs=\"}"
+     }
+    }
+   ],
+   "loi_mong_doi": {
+    "ma": 1702,
+    "thong_bao": "Thiếu tên chủ tài khoản"
+   }
+  }
+ ]
+}

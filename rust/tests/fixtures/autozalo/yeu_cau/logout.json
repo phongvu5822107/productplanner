@@ -1,0 +1,102 @@
+{
+ "ham": "logout",
+ "tham_so": [],
+ "ca": [
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://id.zalo.me/jr/logout-token",
+     "method": "POST",
+     "body": "continue=https%3A%2F%2Fchat.zalo.me%2F",
+     "tham_so_giai_ma": null,
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"Successful.\",\"data\":{\"token\":\"tk-dang-xuat-1\"}}"
+     }
+    },
+    {
+     "url": "https://id.zalo.me/account/logout",
+     "method": "POST",
+     "body": "token=tk-dang-xuat-1",
+     "tham_so_giai_ma": null,
+     "phan_hoi": {
+      "status": 200,
+      "text": "<!DOCTYPE html><html><head><title>Zalo</title></head><body><script>window.__cfg = {next: \"https://chat.zalo.me/\", listSetSidUrls: [\"https://id.zalo.me/account/setsid?ssid=a1\",\"https://oa.zalo.me/setsid?ssid=a1\"], delay: 0};</script></body></html>"
+     }
+    },
+    {
+     "url": "https://id.zalo.me/account/setsid?ssid=a1",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": null,
+     "phan_hoi": {
+      "status": 200,
+      "text": "<html></html>"
+     }
+    },
+    {
+     "url": "https://oa.zalo.me/setsid?ssid=a1",
+     "method": "GET",
+     "body": null,
+     "tham_so_giai_ma": null,
+     "phan_hoi": {
+      "status": 200,
+      "text": "<html></html>"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "status": true
+   }
+  },
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://id.zalo.me/jr/logout-token",
+     "method": "POST",
+     "body": "continue=https%3A%2F%2Fchat.zalo.me%2F",
+     "tham_so_giai_ma": null,
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":102,\"error_message\":\"Chưa đăng nhập\"}"
+     }
+    }
+   ],
+   "loi_mong_doi": {
+    "ma": 102,
+    "thong_bao": "Chưa đăng nhập"
+   }
+  },
+  {
+   "dau_vao": {},
+   "yeu_cau": [
+    {
+     "url": "https://id.zalo.me/jr/logout-token",
+     "method": "POST",
+     "body": "continue=https%3A%2F%2Fchat.zalo.me%2F",
+     "tham_so_giai_ma": null,
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"Successful.\",\"data\":{\"token\":\"tk-dang-xuat-1\"}}"
+     }
+    },
+    {
+     "url": "https://id.zalo.me/account/logout",
+     "method": "POST",
+     "body": "token=tk-dang-xuat-1",
+     "tham_so_giai_ma": null,
+     "phan_hoi": {
+      "status": 200,
+      "text": "<!DOCTYPE html><html><head><title>Zalo</title></head><body><script>window.__cfg = {next: \"https://chat.zalo.me/\", delay: 0};</script></body></html>"
+     }
+    }
+   ],
+   "loi_mong_doi": {
+    "ma": -1,
+    "thong_bao": "Failed to logout: setsid urls not found"
+   }
+  }
+ ]
+}

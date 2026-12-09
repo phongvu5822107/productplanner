@@ -62,7 +62,8 @@ const thamSoGiaiMa = (yc) => {
 };
 
 // Mỗi yêu cầu: ghi {url, method, body, tham_so_giai_ma}; `traLoi(yc)` của ca chọn {du_lieu} (thành công) hoặc {loi}
-// (lỗi lớp trong); phản hồi mã hoá bằng khoá phiên như Zalo.
+// (lỗi lớp trong), phản hồi mã hoá bằng khoá phiên như Zalo; hoặc {tho: {status?, text}}: phản hồi thô, không phong bì
+// mã hoá (keepAlive, các bước của logout).
 let yeuCau = [];
 let traLoi = null;
 const fetchGia = async (url, opts = {}) => {
@@ -70,10 +71,14 @@ const fetchGia = async (url, opts = {}) => {
   yc.tham_so_giai_ma = thamSoGiaiMa(yc);
   const tl = traLoi?.(yc);
   if (tl == null) throw new Error("yêu cầu ngoài dự kiến: " + url);
-  const trong = tl.du_lieu != null ? `{"error_code":0,"error_message":"","data":${tl.du_lieu}}` : JSON.stringify(tl.loi);
-  yc.phan_hoi = { status: 200, text: JSON.stringify({ error_code: 0, error_message: "", data: u.encodeAES(KHOA, trong) }) };
+  if (tl.tho != null) {
+    yc.phan_hoi = { status: tl.tho.status ?? 200, text: tl.tho.text };
+  } else {
+    const trong = tl.du_lieu != null ? `{"error_code":0,"error_message":"","data":${tl.du_lieu}}` : JSON.stringify(tl.loi);
+    yc.phan_hoi = { status: 200, text: JSON.stringify({ error_code: 0, error_message: "", data: u.encodeAES(KHOA, trong) }) };
+  }
   yeuCau.push({ yc, tl });
-  return new Response(yc.phan_hoi.text, { status: 200 });
+  return new Response(yc.phan_hoi.text, { status: yc.phan_hoi.status });
 };
 
 const ctx = createContext(30, 701);
@@ -125,7 +130,8 @@ for (const [ham, cacCa] of Object.entries(CA)) {
     gioHienTai = ca.gio_ms ?? GIO_MAC_DINH;
     let kq, loi = null;
     try {
-      kq = await api[ham](...ten.map((t) => ca.dau_vao[t]));
+      // `chay(api, dau_vao)`: ca tự gọi (vd. `custom` đăng ký hàm "gọi thô" rồi gọi nó, plan P3 R1).
+      kq = await (ca.chay ? ca.chay(api, ca.dau_vao) : api[ham](...ten.map((t) => ca.dau_vao[t])));
     } catch (e) {
       loi = e;
     } finally {
@@ -140,6 +146,9 @@ for (const [ham, cacCa] of Object.entries(CA)) {
     if (loi != null && yeuCau.length === 0 && loi instanceof ZaloApiError) {
       // zca-js từ chối tham số trước khi gửi request (vd. "Missing keyword")
       muc.loi_tham_so_mong_doi = loi.message;
+    } else if (loi != null && loi instanceof ZaloApiError && yeuCau.some(({ tl }) => tl.tho != null)) {
+      // phản hồi thô (logout): lỗi do zca-js tự ném; không có mã thì Rust báo mã -1
+      muc.loi_mong_doi = { ma: loi.code ?? -1, thong_bao: loi.message };
     } else if (loi != null) {
       if (cacLoi.length === 0 || loi.code !== cacLoi[0].tl.loi.error_code) throw loi;
       muc.loi_mong_doi = { ma: loi.code, thong_bao: loi.message };
@@ -148,7 +157,7 @@ for (const [ham, cacCa] of Object.entries(CA)) {
     } else {
       // bản rõ các phản hồi thành công theo thứ tự yêu cầu → kết quả: giống hệt zca-js khi parse như zca-js (làm
       // tròn), kết quả mong đợi khi parse chính xác (chuanHoa)
-      const cacDuLieu = yeuCau.filter(({ tl }) => tl.du_lieu != null).map(({ tl }) => tl.du_lieu);
+      const cacDuLieu = yeuCau.filter(({ tl }) => tl.du_lieu != null || tl.tho != null).map(({ tl }) => tl.du_lieu ?? tl.tho.text);
       const bienDoi = ca.ket_qua ?? ((ds, parse) => parse(ds[0]));
       if (!isDeepStrictEqual(kq, bienDoi(cacDuLieu, JSON.parse))) {
         throw new Error(`${ham}: kết quả zca-js khác phép biến đổi trong oracle: ${JSON.stringify(kq).slice(0, 300)}`);
