@@ -393,18 +393,31 @@ pub enum HanhDongNen {
 }
 
 /// Nhịp của vòng nền (hàm thuần theo đồng hồ truyền vào): thử nối mỗi 30 s khi chưa nối, đánh thức tab mỗi 60 s
-/// khi đã nối, ghi lô khi đủ 200 sự kiện hoặc lô cũ đã 1 s, dọn dẹp mỗi ngày.
+/// khi đã nối, ghi lô khi đủ 200 sự kiện hoặc lô cũ đã 1 s, dọn dẹp mỗi ngày; xét lịch kiểm cập nhật zca-js mỗi phút.
 #[derive(Debug, Default)]
 pub struct MayNen {
     lan_noi: Option<i64>,
     lan_thuc: Option<i64>,
     moc_ghi: Option<i64>,
     lan_don: Option<i64>,
+    lan_xet_cap_nhat: Option<i64>,
 }
+
+/// Nhịp xét lịch kiểm cập nhật zca-js (đọc `cap_nhat.lan_kiem` trong DB), không phải nhịp kiểm.
+const XET_CAP_NHAT_MS: i64 = 60_000;
 
 impl MayNen {
     pub fn moi() -> Self {
         Self::default()
+    }
+
+    /// `true` ở lần đầu và khi đã qua ít nhất 1 phút từ lần `true` trước (đồng hồ lùi thì cũng `true`).
+    pub fn den_luc_xet_cap_nhat(&mut self, bay_gio_ms: i64) -> bool {
+        if self.lan_xet_cap_nhat.is_some_and(|t| (0..XET_CAP_NHAT_MS).contains(&(bay_gio_ms - t))) {
+            return false;
+        }
+        self.lan_xet_cap_nhat = Some(bay_gio_ms);
+        true
     }
 
     pub fn buoc(&mut self, bay_gio_ms: i64, dang_noi: bool, so_cho_ghi: usize) -> Vec<HanhDongNen> {
@@ -647,6 +660,9 @@ pub fn mot_vong(app: &AppState, may: &mut MayNen, bay_gio_ms: i64) {
         }
     }
     kiem_thieu_khoa(app, bay_gio_ms);
+    if may.den_luc_xet_cap_nhat(bay_gio_ms) {
+        super::cap_nhat::xet_tu_dong(app);
+    }
 }
 
 /// Luồng nền (server sinh khi `app.autozalo.bat()`): mỗi vòng bọc `catch_unwind`, kiểm `dung` ít nhất mỗi 200 ms.

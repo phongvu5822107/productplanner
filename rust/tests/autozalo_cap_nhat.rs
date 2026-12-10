@@ -9,9 +9,10 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use common::{HeThongGia, LanGoi};
-use productplanner::autozalo::cap_nhat::{file_lech, kiem, LanKiem, Moc, LOI_GIOI_HAN, LOI_KHONG_CO_CURL};
+use productplanner::autozalo::cap_nhat::{den_gio_kiem, file_lech, kiem, LanKiem, Moc, LOI_GIOI_HAN, LOI_KHONG_CO_CURL};
 use productplanner::autozalo::danh_muc::danh_muc;
 use productplanner::autozalo::kho;
+use productplanner::autozalo::nen::{mot_vong, MayNen};
 use productplanner::he_thong::KetQuaLenh;
 use productplanner::paths::Paths;
 use productplanner::server::{self, ServerHandle};
@@ -284,6 +285,10 @@ const BAO_3_FILE: &str = "3 commit mới, 3 file nguồn lệch (1 file lõi). M
 fn app_github(head: &str, cay: &BTreeMap<String, String>, compare: Value) -> (tempfile::TempDir, Arc<ServerHandle>, Arc<HeThongGia>) {
     let he = Arc::new(HeThongGia::moi());
     github_gia(&he, head, cay, compare);
+    app_voi(he)
+}
+
+fn app_voi(he: Arc<HeThongGia>) -> (tempfile::TempDir, Arc<ServerHandle>, Arc<HeThongGia>) {
     let t = tempfile::tempdir().unwrap();
     let h = Arc::new(server::build(0, Paths::tai(t.path(), None, None), he.clone(), false).unwrap());
     h.app.autozalo.dat_cong(TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port());
@@ -471,4 +476,75 @@ fn lich_su_an_ket_qua_cu() {
     let lk = LanKiem { ok: true, moc: Some(MOC_THAT.into()), head: Some(MOC_THAT.into()), ..Default::default() };
     h.app.run_locked(|c| kho::ghi_cai_dat(c, "cap_nhat.lan_kiem", &lk.json())).unwrap();
     assert_eq!(goi(&h, "autozalo_cap_nhat_lich_su").0["moi_nhat"], Value::Null, "main đã về mốc");
+}
+
+// --- Task 4: kiểm tự động trong vòng nền ---
+
+fn gio(ngay: u32, h: u32, m: u32) -> chrono::NaiveDateTime {
+    chrono::NaiveDate::from_ymd_opt(2026, 11, ngay).unwrap().and_hms_opt(h, m, 0).unwrap()
+}
+
+fn lk(ok: bool, luc: chrono::NaiveDateTime, ngay_ok: u32) -> LanKiem {
+    LanKiem { ok, gio: luc, ngay_ok: chrono::NaiveDate::from_ymd_opt(2026, 11, ngay_ok), ..Default::default() }
+}
+
+#[test]
+fn den_gio_kiem_theo_lich() {
+    assert!(!den_gio_kiem(gio(5, 7, 59), None), "trước 08:00 không kiểm");
+    assert!(den_gio_kiem(gio(5, 8, 0), None), "08:00, chưa kiểm lần nào");
+    assert!(!den_gio_kiem(gio(5, 9, 30), Some(&lk(true, gio(5, 8, 0), 5))), "hôm nay đã kiểm được");
+    assert!(den_gio_kiem(gio(5, 9, 30), Some(&lk(true, gio(4, 8, 0), 4))), "hôm qua mới kiểm");
+    let loi_9h = lk(false, gio(5, 9, 0), 4);
+    assert!(!den_gio_kiem(gio(5, 9, 30), Some(&loi_9h)), "lỗi 30 phút trước: chờ đủ 1 giờ");
+    assert!(den_gio_kiem(gio(5, 10, 1), Some(&loi_9h)), "lỗi hơn 1 giờ trước: thử lại");
+    assert!(!den_gio_kiem(gio(5, 9, 30), Some(&lk(false, gio(5, 9, 0), 5))), "lỗi nhưng hôm nay đã kiểm được trước đó");
+    assert!(den_gio_kiem(gio(5, 9, 30), Some(&lk(false, gio(5, 10, 0), 4))), "đồng hồ bị lùi: không kẹt");
+}
+
+fn lan_kiem_xong(h: &ServerHandle) -> bool {
+    goi(h, "autozalo_cap_nhat_lich_su").0["lan_kiem"]["ok"] == json!(true)
+}
+
+#[test]
+fn nen_tu_kiem_moi_ngay_mot_lan() {
+    let (_t, h, he) = app_github(HEAD_X, &cay_3_file(), compare_3_file());
+    let mut m = MayNen::moi();
+    mot_vong(&h.app, &mut m, 0);
+    cho_toi("lần kiểm tự động đầu tiên", || lan_kiem_xong(&h));
+    assert_eq!(goi(&h, "autozalo_cap_nhat_lich_su").0["lan_kiem"]["tu_dong"], json!(true));
+    assert_eq!(so_lan_curl(&he), 4);
+    assert_eq!(cac_thong_bao(&he).len(), 1);
+    mot_vong(&h.app, &mut m, 60_000);
+    thread::sleep(Duration::from_millis(300));
+    assert_eq!(so_lan_curl(&he), 4, "cùng ngày đã kiểm được thì không kiểm lại");
+    he.dat_gio(gio(6, 8, 5));
+    mot_vong(&h.app, &mut m, 120_000);
+    cho_toi("lần kiểm của ngày hôm sau", || so_lan_curl(&he) == 8);
+    cho_toi("lần kiểm hôm sau ghi xong", || goi(&h, "autozalo_cap_nhat_lich_su").0["lan_kiem"]["ngay_ok"] == json!("2026-11-06"));
+    assert_eq!(cac_thong_bao(&he).len(), 1, "cùng head thì không báo lại");
+}
+
+#[test]
+fn nen_kiem_khong_chan_vong() {
+    let he = Arc::new(HeThongGia::moi());
+    he.lenh.lock().unwrap().insert("curl".into(), CURL.into());
+    let (cay, cmp) = (cay_3_file(), compare_3_file());
+    he.dat_tra_loi(move |lenh, _| {
+        thread::sleep(Duration::from_millis(500));
+        ok(format!("{}\n200", than(lenh.last().unwrap(), HEAD_X, &cay, &cmp)))
+    });
+    let (_t, h, _he) = app_voi(he);
+    let dau = Instant::now();
+    mot_vong(&h.app, &mut MayNen::moi(), 0);
+    assert!(dau.elapsed() < Duration::from_millis(300), "vòng nền bị chặn {:?}", dau.elapsed());
+    cho_toi("lần kiểm chậm xong", || lan_kiem_xong(&h));
+}
+
+#[test]
+fn nen_khong_co_curl_khong_kiem() {
+    let (_t, h, he) = app_voi(Arc::new(HeThongGia::moi()));
+    mot_vong(&h.app, &mut MayNen::moi(), 0);
+    thread::sleep(Duration::from_millis(300));
+    assert_eq!(so_lan_curl(&he), 0);
+    assert_eq!(goi(&h, "autozalo_cap_nhat_lich_su").0["lan_kiem"], Value::Null);
 }

@@ -7,7 +7,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use chrono::{NaiveDate, NaiveDateTime};
+use chrono::{NaiveDate, NaiveDateTime, NaiveTime, TimeDelta};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
 
@@ -494,5 +494,40 @@ pub fn kiem_va_luu(app: &AppState, tu_dong: bool) -> Result<Value, String> {
             }
             Err(loi)
         }
+    }
+}
+
+// --- Kiểm tự động (vòng nền) ---
+
+/// Đến giờ kiểm tự động chưa: từ 08:00 giờ máy, hôm nay chưa kiểm thành công, và lần lỗi gần nhất (nếu có) đã qua
+/// ít nhất 1 giờ.
+pub fn den_gio_kiem(bay_gio: NaiveDateTime, lk: Option<&LanKiem>) -> bool {
+    if bay_gio.time() < NaiveTime::from_hms_opt(8, 0, 0).unwrap_or_default() {
+        return false;
+    }
+    let Some(lk) = lk else { return true };
+    if lk.ngay_ok == Some(bay_gio.date()) {
+        return false;
+    }
+    let tu_lan_thu = bay_gio.signed_duration_since(lk.gio);
+    lk.ok || !(TimeDelta::zero() <= tu_lan_thu && tu_lan_thu < TimeDelta::hours(1))
+}
+
+/// Vòng nền gọi mỗi phút: có curl, không có lần kiểm nào đang chạy và đến giờ thì kiểm ở luồng riêng (không chặn
+/// vòng nền khi mạng chậm).
+pub fn xet_tu_dong(app: &AppState) {
+    if app.he.tim_lenh("curl").is_none() || app.autozalo.kiem_cap_nhat.load(Ordering::SeqCst) {
+        return;
+    }
+    let lk = app.run_locked(doc_lan_kiem);
+    if !den_gio_kiem(app.he.bay_gio(), lk.as_ref()) {
+        return;
+    }
+    let app = app.arc();
+    let ra = std::thread::Builder::new().name("autozalo-cap-nhat".into()).spawn(move || {
+        let _ = kiem_va_luu(&app, true);
+    });
+    if let Err(e) = ra {
+        eprintln!("AutoZalo: không mở được luồng kiểm cập nhật zca-js: {e}");
     }
 }

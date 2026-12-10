@@ -386,3 +386,13 @@ fn cho_file_done_thuc_day_khi_khung_toi() {
     assert!(bat_dau.elapsed() < Duration::from_secs(2), "thức dậy khi khung tới, không chờ hết hạn");
     t.join().unwrap();
 }
+
+#[test]
+fn xet_cap_nhat_moi_phut() {
+    // P4: vòng nền chỉ xét lịch kiểm cập nhật zca-js mỗi phút một lần (không đọc DB mỗi vòng).
+    let mut m = MayNen::moi();
+    assert!(m.den_luc_xet_cap_nhat(0));
+    assert!(!m.den_luc_xet_cap_nhat(30_000));
+    assert!(m.den_luc_xet_cap_nhat(60_000));
+    assert!(!m.den_luc_xet_cap_nhat(90_000));
+}
