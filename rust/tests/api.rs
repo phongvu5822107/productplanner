@@ -155,7 +155,7 @@ fn bang_route_khong_trung_va_du_route_tai_may() {
     let rs: Vec<&str> = api::routes().iter().map(|(t, _)| *t).collect();
     let flow = rs.iter().filter(|t| t.starts_with("flow_")).count();
     let az = rs.iter().filter(|t| t.starts_with("autozalo_")).count();
-    assert_eq!((rs.len() - flow - az, flow, az), (54, 25, 13), "(route Product Planner, route FlowDeck, route AutoZalo)");
+    assert_eq!((rs.len() - flow - az, flow, az), (54, 25, 16), "(route Product Planner, route FlowDeck, route AutoZalo)");
     let khac: std::collections::BTreeSet<&str> = rs.iter().copied().collect();
     assert_eq!(khac.len(), rs.len(), "route trùng tên");
     for t in api::LOCAL_ONLY.iter().chain(api::LOCAL_DB) {
