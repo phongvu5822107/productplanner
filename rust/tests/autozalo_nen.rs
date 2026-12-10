@@ -10,6 +10,7 @@ use std::time::{Duration, Instant};
 
 use common::{ChromeGia, HeThongGia, LanGoi};
 use productplanner::autozalo::cdp::SuKienCdp;
+use productplanner::autozalo::ham::BoNgheHam;
 use productplanner::autozalo::chrome::TabZalo;
 use productplanner::autozalo::nen::{chay_nen, mot_vong, HanhDongNen, MayNen, TrangThaiChung};
 use productplanner::autozalo::phien::NguCanh;
@@ -345,4 +346,43 @@ fn vong_nen_khong_tai_lai_tab_o_trang_loi_mang() {
             "vòng nền vẫn thử dựng ngữ cảnh");
     assert!(!sau.iter().any(|(_, m, _)| m == "Page.reload"), "vòng nền không tải lại tab");
     assert_eq!(h.app.goi("autozalo_trang_thai", &json!({})).0["dang_nhap"], false, "trang lỗi: chưa dựng được phiên");
+}
+
+#[test]
+fn file_done_den_truoc_van_lay_duoc() {
+    // R4: nền giữ các file_done 60 s gần nhất theo fileId; khung tới trước khi uploadAttachment kịp chờ vẫn lấy được.
+    let (_t, h) = app();
+    let c = chrome(true);
+    noi(&h, &c);
+    let mut m = MayNen::moi();
+    c.day_su_kien(khung_nhan("R1", &khung("1_1_1_khoa")));
+    c.day_su_kien(khung_nhan("R1", &khung("1_601_0_file_done")));
+    mot_vong(&h.app, &mut m, 0);
+    let nghe = h.app.autozalo.tay_nghe(Arc::new(HeThongGia::moi()));
+    assert_eq!(nghe.cho_file_done("4412345", Duration::from_millis(10)),
+               Ok(json!({"fileUrl": "https://f.zalo.test/tep.pdf", "fileId": 4412345})));
+    // đã lấy thì không còn; tệp khác hết giờ
+    assert!(nghe.cho_file_done("4412345", Duration::from_millis(10)).is_err());
+    assert!(nghe.cho_file_done("999", Duration::from_millis(10)).is_err());
+}
+
+#[test]
+fn cho_file_done_thuc_day_khi_khung_toi() {
+    let (_t, h) = app();
+    let c = chrome(true);
+    noi(&h, &c);
+    let app = h.app.clone();
+    let c2 = c.clone();
+    let t = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(150));
+        let mut m = MayNen::moi();
+        c2.day_su_kien(khung_nhan("R1", &khung("1_1_1_khoa")));
+        c2.day_su_kien(khung_nhan("R1", &khung("1_601_0_file_done")));
+        mot_vong(&app, &mut m, 0);
+    });
+    let nghe = h.app.autozalo.tay_nghe(Arc::new(HeThongGia::moi()));
+    let bat_dau = std::time::Instant::now();
+    assert_eq!(nghe.cho_file_done("4412345", Duration::from_secs(5)).map(|v| v["fileId"].clone()), Ok(json!(4412345)));
+    assert!(bat_dau.elapsed() < Duration::from_secs(2), "thức dậy khi khung tới, không chờ hết hạn");
+    t.join().unwrap();
 }

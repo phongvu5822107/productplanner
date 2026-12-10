@@ -9,7 +9,9 @@ use super::{
     chuoi_bat_buoc, co_bat_buoc, doi_tuong, doi_tuong_bat_buoc, khac_rong_hoac, mot_hay_nhieu_chuoi, parse_kieu_js,
     so_hoac, LoiGoi, MoiTruong,
 };
-use crate::autozalo::mahoa::{chuoi_kieu_js, json_kieu_js, la_khoang_trang_js, parse_int_js};
+use super::chung::LoiZalo;
+use super::tai_len::{goi_multipart, kich_thuoc_anh, mot_tep, phan_tep, sharefile, Tep, HET_GIO_FILE_DONE};
+use crate::autozalo::mahoa::{chuoi_kieu_js, json_kieu_js, la_khoang_trang_js, md5_hex, parse_int_js};
 use crate::autozalo::mo_hinh::{la_truthy, tin_nhan};
 use crate::autozalo::phien::NguCanh;
 use crate::autozalo::vanchuyen::YeuCauHttp;
@@ -502,4 +504,147 @@ pub fn forward_message(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     ts.insert("decorLog".into(), json!(json_kieu_js(&trang_tri)));
     let duong_dan = if loai == LoaiHoiThoai::Nhom { "/api/group/mforward" } else { "/api/message/mforward" };
     gui(mt, "file", duong_dan, &[], Value::Object(ts))
+}
+
+// P3 Task 12: uploadAttachment (nhóm Gửi tin khoá cứng).
+
+#[derive(Clone, Copy, PartialEq)]
+enum LoaiTep {
+    Anh,
+    Video,
+    Khac,
+}
+
+/// `path.extname(ten).slice(1)` của Node: phần sau dấu chấm cuối của tên tệp; tên chỉ có dấu chấm đầu → "".
+fn duoi_tep(ten: &str) -> &str {
+    let goc = ten.rsplit('/').next().unwrap_or(ten);
+    match goc.rfind('.') {
+        Some(i) if i > 0 => &goc[i + 1..],
+        _ => "",
+    }
+}
+
+/// `fileId`/`photoId` bằng "-1" theo `!=` của JS (chuỗi "-1" hoặc số -1).
+fn la_tru_mot(v: &Value) -> bool {
+    v.as_str() == Some("-1") || v.as_f64() == Some(-1.0)
+}
+
+/// `uploadAttachment(sources, threadId, type = User)` (Gửi tin, khoá cứng): mỗi tệp `{ten, mime, base64}` chia khúc
+/// `sharefile.chunk_size_file`, gửi lần lượt từng khúc (multipart `chunkContent`) tới `${file}/api/{message|group}/
+/// {photo_original|asyncfile}/upload?type=2|11&params=…`; tab mất hay lỗi ở khúc nào thì dừng ngay. Ảnh (jpg, jpeg, png,
+/// webp) trả ngay từ phản hồi; tệp khác chờ `file_done` của `fileId` (≤ 60 s từ khúc cuối, R4) rồi trả kèm `fileUrl`,
+/// MD5. Kiểm trước khi gửi như zca-js: số tệp ≤ `max_file`, đuôi không thuộc `restricted_ext_file`, mỗi tệp ≤
+/// `max_size_share_file_v3` MB; thêm: tệp rỗng, ảnh không đọc được kích thước → lỗi tham số.
+pub fn upload_attachment(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let ds: Vec<Tep> = match p.get("sources") {
+        None | Some(Value::Null) => return Err(LoiGoi::ThamSo("Missing sources".into())),
+        Some(Value::Array(a)) if a.is_empty() => return Err(LoiGoi::ThamSo("Missing sources".into())),
+        Some(Value::Array(a)) => a.iter().map(|v| mot_tep(v, "sources")).collect::<Result<_, _>>()?,
+        Some(v) => vec![mot_tep(v, "sources")?],
+    };
+    let sf = sharefile(mt.nc);
+    if sf["max_file"].as_f64().is_some_and(|n| ds.len() as f64 > n) {
+        return Err(LoiGoi::ThamSo(format!("Exceed maximum file of {}", chuoi_kieu_js(&sf["max_file"]))));
+    }
+    let id = chuoi_bat_buoc(p, "threadId")?;
+    let nhom = loai_hoi_thoai(p, "type")? == LoaiHoiThoai::Nhom;
+    let khuc = sf["chunk_size_file"].as_f64().filter(|x| *x >= 1.0).map(|x| x as usize).ok_or_else(|| {
+        LoiGoi::ThamSo("Phiên thiếu sharefile.chunk_size_file".into())
+    })?;
+    let cam: Vec<&str> = sf["restricted_ext_file"].as_array().map_or_else(Vec::new, |a| a.iter().filter_map(Value::as_str).collect());
+    let mut client_id = mt.he.epoch_ms();
+    let mut viec = Vec::new();
+    for tep in ds {
+        let duoi = duoi_tep(&tep.ten).to_lowercase();
+        if cam.contains(&duoi.as_str()) {
+            return Err(LoiGoi::ThamSo(format!("File extension \"{duoi}\" is not allowed")));
+        }
+        if tep.du_lieu.is_empty() {
+            return Err(LoiGoi::ThamSo(format!("Tệp {} rỗng", tep.ten)));
+        }
+        if sf["max_size_share_file_v3"].as_f64().is_some_and(|mb| tep.du_lieu.len() as f64 > mb * 1024.0 * 1024.0) {
+            return Err(LoiGoi::ThamSo(format!("File {} size exceed maximum size of {}MB", tep.ten,
+                                              chuoi_kieu_js(&sf["max_size_share_file_v3"]))));
+        }
+        let loai = match duoi.as_str() {
+            "jpg" | "jpeg" | "png" | "webp" => LoaiTep::Anh,
+            "mp4" => LoaiTep::Video,
+            _ => LoaiTep::Khac,
+        };
+        let kich = if loai == LoaiTep::Anh {
+            Some(kich_thuoc_anh(&tep.du_lieu).ok_or_else(|| LoiGoi::ThamSo(format!("Không đọc được kích thước ảnh {}", tep.ten)))?)
+        } else {
+            None
+        };
+        let mut ts = Map::new();
+        ts.insert(if nhom { "grid" } else { "toid" }.into(), json!(id));
+        ts.insert("totalChunk".into(), json!(tep.du_lieu.len().div_ceil(khuc)));
+        ts.insert("fileName".into(), json!(tep.ten));
+        ts.insert("clientId".into(), json!(client_id));
+        ts.insert("totalSize".into(), json!(tep.du_lieu.len()));
+        ts.insert("imei".into(), json!(mt.nc.imei));
+        ts.insert("isE2EE".into(), json!(0));
+        ts.insert("jxl".into(), json!(0));
+        ts.insert("chunkId".into(), json!(1));
+        client_id += 1;
+        viec.push((tep, loai, kich, ts));
+    }
+    let goc = format!("{}/api/{}/", dich_vu(mt.nc, "file")?, if nhom { "group" } else { "message" });
+    let kieu = if nhom { "11" } else { "2" };
+    let mut ket_qua = Vec::new();
+    for (tep, loai, kich, mut ts) in viec {
+        let url_tep = format!("{goc}{}", if loai == LoaiTep::Anh { "photo_original/upload" } else { "asyncfile/upload" });
+        let mut cuoi = None;
+        for (i, lat) in tep.du_lieu.chunks(khuc).enumerate() {
+            ts.insert("chunkId".into(), json!(i + 1));
+            let url = tao_url(&url_tep, &[("type", kieu.into()), ("params", ma_hoa_tham_so(mt.nc, &Value::Object(ts.clone()))?)],
+                              true, mt.nc);
+            let d = goi_multipart(mt, url, vec![phan_tep("chunkContent", &tep.ten, "application/octet-stream", lat.to_vec())])?;
+            if la_truthy(&d) && !la_tru_mot(&d["fileId"]) && !la_tru_mot(&d["photoId"]) {
+                cuoi = Some(d);
+            }
+        }
+        let Some(d) = cuoi else {
+            ket_qua.push(Value::Null);
+            continue;
+        };
+        let co = |k: &str| d.get(k).cloned();
+        let mut r = Map::new();
+        match (loai, kich) {
+            (LoaiTep::Anh, Some((rong, cao))) => {
+                r.insert("fileType".into(), json!("image"));
+                r.insert("width".into(), json!(rong));
+                r.insert("height".into(), json!(cao));
+                r.insert("totalSize".into(), json!(tep.du_lieu.len()));
+                r.insert("hdSize".into(), json!(tep.du_lieu.len()));
+                for k in ["finished", "normalUrl", "hdUrl", "thumbUrl", "chunkId", "photoId", "clientFileId"] {
+                    if let Some(v) = co(k) {
+                        r.insert(k.into(), v);
+                    }
+                }
+            }
+            _ => {
+                let file_id = chuoi_kieu_js(&d["fileId"]);
+                let nghe = mt.nghe.ok_or_else(|| LoiZalo::Zalo {
+                    ma: -1,
+                    thong_bao: format!("Không nghe sự kiện nên không chờ được file_done của tệp {}", tep.ten),
+                })?;
+                let ws = nghe.cho_file_done(&file_id, HET_GIO_FILE_DONE).map_err(|e| LoiZalo::Zalo {
+                    ma: -1,
+                    thong_bao: format!("Đã tải tệp {} (fileId {file_id}) nhưng chưa nhận file_done: {e}", tep.ten),
+                })?;
+                r.insert("fileType".into(), json!(if loai == LoaiTep::Video { "video" } else { "others" }));
+                for nguon in [&d, &ws] {
+                    if let Some(o) = nguon.as_object() {
+                        r.extend(o.iter().map(|(k, v)| (k.clone(), v.clone())));
+                    }
+                }
+                r.insert("totalSize".into(), json!(tep.du_lieu.len()));
+                r.insert("fileName".into(), json!(tep.ten));
+                r.insert("checksum".into(), json!(md5_hex(&tep.du_lieu)));
+            }
+        }
+        ket_qua.push(Value::Object(r));
+    }
+    Ok(Value::Array(ket_qua))
 }

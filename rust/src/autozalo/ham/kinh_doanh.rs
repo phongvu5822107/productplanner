@@ -9,6 +9,7 @@ use super::{
     bool_bat_buoc, chuoi_bat_buoc, chuoi_duoc_rong, co_bat_buoc, doi_tuong, doi_tuong_bat_buoc, khac_rong_hoac,
     mot_hay_nhieu_chuoi, so_bat_buoc, so_duoc_0, tham_so_hoac, LoiGoi, MoiTruong,
 };
+use super::tai_len::{doc_tep, goi_multipart, kiem_anh, phan_tep, url_co_params};
 use crate::autozalo::mo_hinh::la_truthy;
 
 /// `getQuickMessageList()`: GET `${quick_message}/api/quickmessage/list`, `{version: 0, lang: 0, imei}`.
@@ -342,4 +343,25 @@ pub fn send_bank_card(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
         "destType": i32::from(loai_hoi_thoai(p, "type")? == LoaiHoiThoai::Nhom),
     });
     ghi(mt, "zimsg", "POST", "/api/transfer/card", ts)
+}
+
+/// `uploadProductPhoto` (P3 Task 12; chữ ký ghi đè `file: AttachmentSource`, R3): POST multipart
+/// `${file}/api/product/upload/photo` (params trong URL), phần `chunkContent` tên "undefined",
+/// `application/octet-stream` như zca-js. `toid` (send2me_id của loginInfo) phiên AutoZalo không có nên bỏ, như zca-js
+/// khi loginInfo rỗng.
+pub fn upload_product_photo(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let tep = doc_tep(p, "file")?;
+    kiem_anh(mt.nc, &tep)?;
+    let bay_gio = mt.he.epoch_ms();
+    let ts = json!({
+        "totalChunk": 1,
+        "fileName": format!("Base64_Img_Picker_{bay_gio}.jpg"),
+        "clientId": bay_gio,
+        "totalSize": tep.du_lieu.len(),
+        "imei": mt.nc.imei,
+        "chunkId": 1,
+        "featureId": 1,
+    });
+    let url = url_co_params(mt, "file", "/api/product/upload/photo", &ts)?;
+    Ok(goi_multipart(mt, url, vec![phan_tep("chunkContent", "undefined", "application/octet-stream", tep.du_lieu)])?)
 }

@@ -17,7 +17,7 @@ use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use common::yeu_cau::{cac_ca, he_thong_cua_ca, ngu_canh, ngu_canh_cua_ca};
+use common::yeu_cau::{cac_ca, he_thong_cua_ca, ngu_canh, ngu_canh_cua_ca, NgheFixture};
 use common::HeThongGia;
 use productplanner::autozalo::cdp::{dia_chi_ws, KenhChrome, KetNoiCdp};
 use productplanner::autozalo::chrome::{tim_tab, trang_thai_tab, TabZalo, TrangThaiTab};
@@ -266,7 +266,8 @@ fn chrome_that_phat_lai_moi_fixture() {
             dieu_khien(cong_dk, "POST", "/hang", Some(&Value::Array(hang).to_string()));
             let nc = ngu_canh_cua_ca(&ca, &nc_chung);
             let he = he_thong_cua_ca(&ca);
-            let kq = goi_ham(&MoiTruong { kenh: k, tab, nc: &nc, he: &he, nghe: None }, ham, &ca["dau_vao"]);
+            let nghe = NgheFixture::cua_ca(&ca);
+            let kq = goi_ham(&MoiTruong { kenh: k, tab, nc: &nc, he: &he, nghe: Some(&nghe) }, ham, &ca["dau_vao"]);
             kiem_ket_qua(ham, &ca, kq);
             let da_nhan: Value = serde_json::from_str(&dieu_khien(cong_dk, "GET", "/da_nhan", None)).unwrap();
             kiem_da_nhan(ham, &ca, &da_nhan);

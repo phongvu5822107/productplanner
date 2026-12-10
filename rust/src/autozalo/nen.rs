@@ -1,13 +1,13 @@
 //! Chạy nền AutoZalo: một luồng nối Chrome Automating khi nó đang chạy (không tự mở Chrome, không tạo tab), gắn vào
 //! tab Zalo có sẵn, dựng ngữ cảnh phiên, nghe sự kiện WebSocket của tab, ghi lô vào `az.su_kien`, dọn dẹp mỗi ngày.
 //! Trạng thái nằm trong một Mutex nhưng không bao giờ giữ Mutex khi chờ Chrome (dòng khay đọc không bị chặn).
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
 use std::sync::mpsc::Sender;
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::thread::JoinHandle;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 
@@ -74,10 +74,28 @@ struct Trong {
     lan_kiem_khoa: Option<i64>,
     /// Tab vừa về chat.zalo.me khi chưa có ngữ cảnh: dựng ngay, không chờ nhịp 30 s.
     can_noi_ngay: bool,
+    /// Khung `file_done` (sự kiện `upload_attachment`) 60 s gần nhất: (lúc, fileId, `{fileUrl, fileId}`), để
+    /// uploadAttachment lấy được cả khung tới trước khi kịp chờ (R4).
+    file_done: VecDeque<(i64, String, Value)>,
 }
+
+/// Giữ khung `file_done` trong bao lâu.
+const GIU_FILE_DONE_MS: i64 = 60_000;
 
 impl Trong {
     fn day(&mut self, ds: Vec<SuKienZalo>) {
+        for e in &ds {
+            if e.loai != "upload_attachment" {
+                continue;
+            }
+            let id = match &e.du_lieu["fileId"] {
+                Value::String(s) => s.clone(),
+                Value::Number(n) => n.to_string(),
+                _ => continue,
+            };
+            self.file_done.retain(|(luc, ..)| *luc >= e.luc - GIU_FILE_DONE_MS);
+            self.file_done.push_back((e.luc, id, e.du_lieu.clone()));
+        }
         for e in ds {
             self.bo_dem.them(e.clone());
             self.cho_ghi.push(e);
@@ -120,6 +138,8 @@ pub struct TrangThaiAutoZalo {
     bat: AtomicBool,
     cong: AtomicU16,
     trong: Arc<Mutex<Trong>>,
+    /// Báo có khung `file_done` mới cho lời gọi đang chờ (`TayNghe::cho_file_done`).
+    co_file: Arc<Condvar>,
     /// Giới hạn tần suất (dựng từ cài đặt lần đầu cần; đổi cài đặt giới hạn thì dựng lại).
     gioi_han: Mutex<Option<GioiHan>>,
     /// Lời gọi đang chờ theo `id_goi` (để huỷ).
@@ -143,7 +163,9 @@ impl Default for TrangThaiAutoZalo {
                 da_tu_tai_lai: false,
                 lan_kiem_khoa: None,
                 can_noi_ngay: false,
+                file_done: VecDeque::new(),
             })),
+            co_file: Arc::new(Condvar::new()),
             gioi_han: Mutex::new(None),
             dang_goi: Mutex::new(HashMap::new()),
             dung: Arc::new(AtomicBool::new(false)),
@@ -152,18 +174,35 @@ impl Default for TrangThaiAutoZalo {
     }
 }
 
-/// Tay dừng nghe đưa cho hàm `logout` (R2): luồng chạy hàm sống riêng (`'static`) nên giữ `Arc` tới trạng thái trong;
-/// sự kiện `closed` mang giờ của `HeThong` như mọi sự kiện.
-pub struct TayDungNghe {
+/// Bộ nghe đưa cho hàm (`MoiTruong.nghe`): `logout` dừng nghe (R2), `uploadAttachment` chờ `file_done` (R4). Luồng chạy
+/// hàm sống riêng (`'static`) nên giữ `Arc` tới trạng thái trong; sự kiện `closed` mang giờ của `HeThong`.
+pub struct TayNghe {
     trong: Arc<Mutex<Trong>>,
+    co_file: Arc<Condvar>,
     he: Arc<dyn HeThong>,
 }
 
-impl BoNgheHam for TayDungNghe {
+impl BoNgheHam for TayNghe {
     /// Dừng bộ nghe như khi tab rời chat.zalo.me: bỏ ngữ cảnh và bộ nghe, phát `closed`; giữ tab.
     fn dung_nghe(&self) {
         let mut t = self.trong.lock().unwrap_or_else(|e| e.into_inner());
         t.roi_chat(self.he.epoch_ms());
+    }
+
+    /// Lấy (và bỏ khỏi bộ đệm) khung `file_done` của `file_id`; chưa có thì chờ khung mới tới, tối đa `het_gio`.
+    fn cho_file_done(&self, file_id: &str, het_gio: Duration) -> Result<Value, String> {
+        let han = Instant::now() + het_gio;
+        let mut t = self.trong.lock().unwrap_or_else(|e| e.into_inner());
+        loop {
+            if let Some(i) = t.file_done.iter().position(|(_, id, _)| id == file_id) {
+                return Ok(t.file_done.remove(i).map_or(Value::Null, |(.., v)| v));
+            }
+            let con = han.saturating_duration_since(Instant::now());
+            if con.is_zero() {
+                return Err(format!("hết {} s chưa có khung file_done của fileId {file_id}", het_gio.as_secs_f64()));
+            }
+            t = self.co_file.wait_timeout(t, con).unwrap_or_else(|e| e.into_inner()).0;
+        }
     }
 }
 
@@ -172,9 +211,10 @@ impl TrangThaiAutoZalo {
         self.trong.lock().unwrap_or_else(|e| e.into_inner())
     }
 
-    /// Tay dừng nghe cho `MoiTruong.nghe` của route `autozalo_goi`.
-    pub(crate) fn tay_dung_nghe(&self, he: Arc<dyn HeThong>) -> TayDungNghe {
-        TayDungNghe { trong: self.trong.clone(), he }
+    /// Bộ nghe cho `MoiTruong.nghe` của route `autozalo_goi` (test dùng trực tiếp).
+    #[doc(hidden)]
+    pub fn tay_nghe(&self, he: Arc<dyn HeThong>) -> TayNghe {
+        TayNghe { trong: self.trong.clone(), co_file: self.co_file.clone(), he }
     }
 
     pub fn bat(&self) -> bool {
@@ -329,7 +369,11 @@ impl TrangThaiAutoZalo {
             m if m.starts_with("Network.webSocket") && ev.phien.as_deref() == Some(tab.phien.as_str()) => {
                 if let Some(nghe) = t.nghe.as_mut() {
                     let ds = nghe.xu_ly_cdp(ev, luc);
+                    let co_file = ds.iter().any(|e| e.loai == "upload_attachment");
                     t.day(ds);
+                    if co_file {
+                        self.co_file.notify_all();
+                    }
                 }
             }
             _ => {}

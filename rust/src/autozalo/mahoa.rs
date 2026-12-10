@@ -77,8 +77,8 @@ fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
-pub(crate) fn md5_hex(s: &str) -> String {
-    hex(&Md5::digest(s.as_bytes()))
+pub(crate) fn md5_hex(s: impl AsRef<[u8]>) -> String {
+    hex(&Md5::digest(s.as_ref()))
 }
 
 /// AES-CBC, IV 0, PKCS7; khoá 16/24/32 byte (CryptoJS chọn AES-128/192/256 theo độ dài khoá).

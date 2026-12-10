@@ -4,12 +4,13 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
+use base64::Engine;
 use productplanner::autozalo::chrome::TabZalo;
 use productplanner::autozalo::ham::chung::LoiZalo;
 use productplanner::autozalo::ham::{goi_ham, BoNgheHam, LoiGoi, MoiTruong};
 use productplanner::autozalo::mahoa::{giai_aes, so_lon_thanh_chuoi};
 use productplanner::autozalo::phien::NguCanh;
-use productplanner::autozalo::vanchuyen::{bieu_thuc_fetch, YeuCauHttp};
+use productplanner::autozalo::vanchuyen::{bieu_thuc_fetch, GiaTriForm, PhanForm, ThanHttp, YeuCauHttp};
 use serde_json::{json, Value};
 
 use super::{ChromeGia, HeThongGia};
@@ -54,8 +55,52 @@ pub fn cac_ca(ham: &str) -> Vec<Value> {
 
 fn bieu_thuc(yc: &Value) -> String {
     let method: &'static str = if yc["method"] == "GET" { "GET" } else { "POST" };
-    let ra = YeuCauHttp { url: chuoi(&yc["url"]), method, body: yc["body"].as_str().map(str::to_owned) };
-    bieu_thuc_fetch(&ra, Duration::from_secs(30))
+    let body = match yc.get("multipart").and_then(Value::as_array) {
+        Some(ds) => Some(ThanHttp::Multipart(ds.iter().map(phan_form).collect())),
+        None => yc["body"].as_str().map(|s| ThanHttp::Form(s.to_owned())),
+    };
+    bieu_thuc_fetch(&YeuCauHttp { url: chuoi(&yc["url"]), method, body }, Duration::from_secs(30))
+}
+
+/// Một phần multipart đã ghi (`{ten, gia_tri}` hoặc `{ten, ten_tep, mime, base64}`, dạng của zalo_gia.py).
+fn phan_form(p: &Value) -> PhanForm {
+    let ten = chuoi(&p["ten"]);
+    match p["base64"].as_str() {
+        Some(b) => PhanForm {
+            ten,
+            gia_tri: GiaTriForm::Tep {
+                ten_tep: chuoi(&p["ten_tep"]),
+                mime: chuoi(&p["mime"]),
+                du_lieu: base64::engine::general_purpose::STANDARD.decode(b).unwrap(),
+            },
+        },
+        None => PhanForm { ten, gia_tri: GiaTriForm::Chuoi(chuoi(&p["gia_tri"])) },
+    }
+}
+
+/// Bộ nghe giả theo fixture: `file_done` đã ghi của ca (từ khung WebSocket mẫu `khung_1_601_0_file_done.json`) trả cho
+/// đúng `fileId` đó; không có thì báo lỗi như hết giờ.
+pub struct NgheFixture(Option<Value>);
+
+impl NgheFixture {
+    pub fn cua_ca(ca: &Value) -> Self {
+        Self(ca.get("file_done").cloned())
+    }
+}
+
+impl BoNgheHam for NgheFixture {
+    fn dung_nghe(&self) {}
+
+    fn cho_file_done(&self, file_id: &str, _: Duration) -> Result<Value, String> {
+        match &self.0 {
+            Some(v) if chuoi_so(&v["fileId"]) == file_id => Ok(v.clone()),
+            _ => Err(format!("fixture không có file_done của {file_id}")),
+        }
+    }
+}
+
+fn chuoi_so(v: &Value) -> String {
+    v.as_str().map_or_else(|| v.to_string(), str::to_owned)
 }
 
 /// Merge sâu `phu` vào `goc` như `gopSau` của oracle (đối tượng gộp từng khoá, giá trị khác thay hẳn).
@@ -101,8 +146,8 @@ pub fn chay(ham: &str, ca: &Value, nc: &NguCanh) -> (Result<Value, LoiGoi>, Chro
     chay_nghe(ham, ca, nc, None)
 }
 
-/// Như `chay`, có bộ nghe (`logout` dừng nghe sau khi đăng xuất).
-pub fn chay_nghe(ham: &str, ca: &Value, nc: &NguCanh, nghe: Option<&dyn BoNgheHam>) -> (Result<Value, LoiGoi>, ChromeGia) {
+/// Chrome giả có tab Zalo, mỗi yêu cầu đã ghi của ca (đúng biểu thức fetch) nhận đúng phản hồi đã ghi.
+pub fn chrome_cho_ca(ca: &Value) -> ChromeGia {
     let c = ChromeGia::tab_zalo();
     for yc in ca["yeu_cau"].as_array().unwrap() {
         let bt = bieu_thuc(yc);
@@ -110,9 +155,18 @@ pub fn chay_nghe(ham: &str, ca: &Value, nc: &NguCanh, nghe: Option<&dyn BoNgheHa
         c.tra_loi_khi("Runtime.evaluate", move |p| p["expression"] == bt.as_str(),
                       Ok(json!({"result": {"type": "object", "value": gia_tri}})));
     }
+    c
+}
+
+/// Như `chay`, có bộ nghe (`logout` dừng nghe sau khi đăng xuất). Không truyền mà ca có `file_done` thì dùng
+/// `NgheFixture` của ca.
+pub fn chay_nghe(ham: &str, ca: &Value, nc: &NguCanh, nghe: Option<&dyn BoNgheHam>) -> (Result<Value, LoiGoi>, ChromeGia) {
+    let c = chrome_cho_ca(ca);
     let he = he_thong_cua_ca(ca);
     let t = tab();
     let nc = ngu_canh_cua_ca(ca, nc);
+    let fixture = NgheFixture::cua_ca(ca);
+    let nghe = nghe.or(fixture.0.is_some().then_some(&fixture as &dyn BoNgheHam));
     let kq = goi_ham(&MoiTruong { kenh: &c, tab: &t, nc: &nc, he: &he, nghe }, ham, &ca["dau_vao"]);
     (kq, c)
 }
@@ -138,6 +192,9 @@ pub fn yeu_cau_tu(bt: &str) -> (String, String, Option<String>) {
         serde_json::Deserializer::from_str(&bt[i..]).into_iter::<Value>().next().unwrap().unwrap()
     };
     let i = bt.find("const body = ").unwrap() + "const body = ".len();
+    if bt[i..].starts_with("new FormData()") {
+        return (chuoi(&lay("fetch(")), chuoi(&lay("method: ")), None); // multipart: params trong URL
+    }
     let body: Value = serde_json::from_str(&bt[i..i + bt[i..].find(";\n").unwrap()]).unwrap();
     (chuoi(&lay("fetch(")), chuoi(&lay("method: ")), body.as_str().map(str::to_owned))
 }

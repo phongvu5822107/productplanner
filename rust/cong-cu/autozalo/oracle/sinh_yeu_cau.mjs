@@ -56,6 +56,36 @@ const serviceMap = new Proxy({}, {
   },
 });
 
+/** `content-type` trong headers của zca-js (đối tượng thường sau `Object.assign`, hoặc Headers). */
+const loaiNoiDung = (headers) =>
+  headers instanceof Headers ? headers.get("content-type")
+    : Object.entries(headers ?? {}).find(([k]) => k.toLowerCase() === "content-type")?.[1] ?? null;
+
+/** Thân multipart/form-data (npm form-data của zca-js) → [{ten, gia_tri} | {ten, ten_tep, mime, base64}] theo thứ tự,
+ *  cùng dạng `giai_multipart` của zalo_gia.py (mime viết thường, thiếu thì "text/plain"). */
+function giaiMultipart(loai, than) {
+  const ranh = /boundary=(?:"([^"]+)"|([^;\s]+))/.exec(loai);
+  const vach = Buffer.from(`--${ranh[1] ?? ranh[2]}`);
+  const ra = [];
+  let i = than.indexOf(vach);
+  while (i !== -1) {
+    const dau = i + vach.length;
+    if (than.subarray(dau, dau + 2).toString() === "--") break;
+    const ke = than.indexOf(vach, dau);
+    const phan = than.subarray(dau + 2, ke - 2); // bỏ CRLF sau vạch và trước vạch kế
+    const tach = phan.indexOf("\r\n\r\n");
+    const dauPhan = phan.subarray(0, tach).toString("utf8");
+    const duLieu = phan.subarray(tach + 4);
+    const ten = /name="([^"]*)"/.exec(dauPhan)[1];
+    const tenTep = /filename="([^"]*)"/.exec(dauPhan)?.[1];
+    const mime = (/content-type:\s*([^\r\n;]+)/i.exec(dauPhan)?.[1] ?? "text/plain").trim().toLowerCase();
+    ra.push(tenTep == null ? { ten, gia_tri: duLieu.toString("utf8") }
+      : { ten, ten_tep: tenTep, mime, base64: duLieu.toString("base64") });
+    i = ke;
+  }
+  return ra;
+}
+
 const thamSoGiaiMa = (yc) => {
   const p = yc.body != null ? new URLSearchParams(yc.body).get("params") : new URL(yc.url).searchParams.get("params");
   return p == null ? null : u.decodeAES(KHOA, p);
@@ -67,7 +97,14 @@ const thamSoGiaiMa = (yc) => {
 let yeuCau = [];
 let traLoi = null;
 const fetchGia = async (url, opts = {}) => {
-  const yc = { url, method: opts.method ?? "GET", body: opts.body == null ? null : String(opts.body) };
+  const loai = loaiNoiDung(opts.headers);
+  const yc = { url, method: opts.method ?? "GET" };
+  if (loai?.startsWith("multipart/form-data")) {
+    yc.body = null;
+    yc.multipart = giaiMultipart(loai, Buffer.from(opts.body));
+  } else {
+    yc.body = opts.body == null ? null : String(opts.body);
+  }
   yc.tham_so_giai_ma = thamSoGiaiMa(yc);
   const tl = traLoi?.(yc);
   if (tl == null) throw new Error("yêu cầu ngoài dự kiến: " + url);
@@ -86,7 +123,28 @@ Object.assign(ctx, {
   uid: UID, imei: IMEI, userAgent: UA, language: "vi", secretKey: KHOA, cookie: new CookieJar(),
   zpwServiceMap: serviceMap, settings: CAI_DAT, extraVer: EXTRA_VER, loginInfo: {},
 });
+// uploadCallbacks: Map thường (CallbacksMap của zca-js hẹn giờ xoá 5 phút, giữ tiến trình sống).
+Object.assign(ctx, { uploadCallbacks: new Map() });
 Object.assign(ctx.options, { polyfill: fetchGia, logging: false, checkUpdate: false });
+
+/** Kích thước ảnh PNG (IHDR); ảnh khác hoặc hỏng → null. */
+function kichThuocPng(b) {
+  return b.length >= 24 && b.subarray(1, 4).toString() === "PNG" ? { width: b.readUInt32BE(16), height: b.readUInt32BE(20) } : null;
+}
+
+/** Tham số tệp của AutoZalo `{ten, mime, base64}` → AttachmentSource của zca-js `{data, filename, metadata}` (đệ quy
+ *  qua mảng, đối tượng); ảnh có width/height. */
+function sangTepZca(v) {
+  if (Array.isArray(v)) return v.map(sangTepZca);
+  if (v && typeof v === "object") {
+    if (typeof v.base64 === "string" && typeof v.ten === "string" && typeof v.mime === "string") {
+      const data = Buffer.from(v.base64, "base64");
+      return { data, filename: v.ten, metadata: { totalSize: data.length, ...(kichThuocPng(data) ?? {}) } };
+    }
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sangTepZca(x)]));
+  }
+  return v;
+}
 const api = new API(ctx, serviceMap, WS);
 
 /** Merge sâu `phu` vào `goc` (đối tượng thường), trả `goc`. */
@@ -95,6 +153,19 @@ function gopSau(goc, phu) {
     goc[k] = v && typeof v === "object" && !Array.isArray(v) && goc[k] && typeof goc[k] === "object" ? gopSau(goc[k], v) : v;
   }
   return goc;
+}
+
+/** Đưa `goc` về đúng `sao` mà giữ nguyên các đối tượng con (factory của zca-js giữ tham chiếu, vd. `sharefile` của
+ *  uploadAttachment): khoá thừa bị xoá, giá trị khác được ghi lại. */
+function khoiPhuc(goc, sao) {
+  for (const k of Object.keys(goc)) if (!(k in sao)) delete goc[k];
+  for (const [k, v] of Object.entries(sao)) {
+    if (v && typeof v === "object" && !Array.isArray(v) && goc[k] && typeof goc[k] === "object" && !Array.isArray(goc[k])) {
+      khoiPhuc(goc[k], v);
+    } else {
+      goc[k] = v;
+    }
+  }
 }
 
 /** Tên tham số theo thứ tự trong chữ ký ở danh mục (tách ở dấu phẩy ngoài cùng). */
@@ -125,22 +196,44 @@ for (const [ham, cacCa] of Object.entries(CA)) {
     yeuCau = [];
     traLoi = ca.tra_loi ?? (() => (ca.du_lieu != null ? { du_lieu: ca.du_lieu } : ca.loi != null ? { loi: ca.loi } : null));
     // `nc`: ghi đè ngữ cảnh cho riêng ca (chỉ `settings`, merge sâu), ghi vào fixture thành `ngu_canh_rieng`.
-    const caiDatCu = ctx.settings;
-    if (ca.nc?.settings) ctx.settings = gopSau(structuredClone(caiDatCu), ca.nc.settings);
+    // `nc.settings` gộp thẳng vào ctx.settings (factory của zca-js giữ tham chiếu tới đối tượng con), xong thì khôi phục
+    const caiDatCu = structuredClone(ctx.settings);
+    if (ca.nc?.settings) gopSau(ctx.settings, ca.nc.settings);
     gioHienTai = ca.gio_ms ?? GIO_MAC_DINH;
     let kq, loi = null;
     try {
-      // `chay(api, dau_vao)`: ca tự gọi (vd. `custom` đăng ký hàm "gọi thô" rồi gọi nó, plan P3 R1).
-      kq = await (ca.chay ? ca.chay(api, ca.dau_vao) : api[ham](...ten.map((t) => ca.dau_vao[t])));
+      // `chay(api, dau_vao)`: ca tự gọi (vd. `custom` đăng ký hàm "gọi thô" rồi gọi nó, plan P3 R1). Tham số tệp đổi
+      // sang AttachmentSource của zca-js.
+      const vao = sangTepZca(ca.dau_vao);
+      let xong = false;
+      const hua = (async () => {
+        try {
+          return await (ca.chay ? ca.chay(api, vao) : api[ham](...ten.map((t) => vao[t])));
+        } finally {
+          xong = true;
+        }
+      })();
+      // `file_done` (uploadAttachment): zca-js đăng ký callback sau khi khúc cuối trả về fileId; gọi callback như
+      // khung WebSocket `file_done` tới
+      while (ca.file_done != null && !xong) {
+        await new Promise((r) => setImmediate(r));
+        const cb = ctx.uploadCallbacks.get(String(ca.file_done.fileId));
+        if (cb) {
+          ctx.uploadCallbacks.delete(String(ca.file_done.fileId));
+          cb(ca.file_done);
+        }
+      }
+      kq = await hua;
     } catch (e) {
       loi = e;
     } finally {
-      ctx.settings = caiDatCu;
+      khoiPhuc(ctx.settings, caiDatCu);
       gioHienTai = GIO_MAC_DINH;
     }
     const muc = { dau_vao: ca.dau_vao };
     if (ca.gio_ms != null) muc.gio_ms = ca.gio_ms;
     if (ca.nc) muc.ngu_canh_rieng = ca.nc;
+    if (ca.file_done != null) muc.file_done = ca.file_done;
     muc.yeu_cau = yeuCau.map(({ yc }) => yc);
     const cacLoi = yeuCau.filter(({ tl }) => tl.loi != null);
     if (loi != null && yeuCau.length === 0 && loi instanceof ZaloApiError) {

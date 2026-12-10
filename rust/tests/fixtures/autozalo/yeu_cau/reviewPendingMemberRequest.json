@@ -8,9 +8,7 @@
   {
    "dau_vao": {
     "payload": {
-     "members": [
-      "100000000000000094"
-     ],
+     "members": "100000000000000094",
      "isApprove": true
     },
     "groupId": "1000000000000000019"

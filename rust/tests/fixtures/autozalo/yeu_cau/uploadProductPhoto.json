@@ -1,0 +1,46 @@
+{
+ "ham": "uploadProductPhoto",
+ "tham_so": [
+  "file"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "file": {
+     "ten": "anh_2x3.png",
+     "mime": "image/png",
+     "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAHElEQVR42mM4wWDzH4QZTsgBGXIghg2QYWPzHwCmCwzHZ7Nv5gAAAABJRU5ErkJggg=="
+    }
+   },
+   "yeu_cau": [
+    {
+     "url": "https://file.zalo.test/api/product/upload/photo?zpw_ver=701&zpw_type=30&params=itFWvaf5cy%2FL%2B5PCfclLTX4JsNfdZMmG3wTckwvlwYIKa%2BhpY1z7qWnRCW%2BL8TBrF3NP30ourN02P4KnP6W8fi7INLjp9Zp65RTLCak9CuCMjpNqB8Ou5RlaLHUsjP68Jh37ajQ3NKgNtr7nH7E2YPPOMtw89LBkCtJM5luDTM71heryIN2kihoCw6DHrZndZ2JF5J%2FZnttVQ8PgoBU2LOwEEtzslOUFZAbfI9dCQ1hsJoRTowGY2mRpsB1rESWjO0H5FJ5KQt2JFnRxwVLb8FlMqAOnAfmi9CJumwLxg6M%3D",
+     "method": "POST",
+     "body": null,
+     "multipart": [
+      {
+       "ten": "chunkContent",
+       "ten_tep": "undefined",
+       "mime": "application/octet-stream",
+       "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAHElEQVR42mM4wWDzH4QZTsgBGXIghg2QYWPzHwCmCwzHZ7Nv5gAAAABJRU5ErkJggg=="
+      }
+     ],
+     "tham_so_giai_ma": "{\"totalChunk\":1,\"fileName\":\"Base64_Img_Picker_1793845800000.jpg\",\"clientId\":1793845800000,\"totalSize\":85,\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"chunkId\":1,\"featureId\":1}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65L0x0UMP5+gT0l0X45CXJ6K6+sSshkeoAdGJBJLQSLnYcanmnoqOlNRv+nUSAxBVp9t/U7gpcWSJTWvSR6pT9n50CoePCU6jaLFP8HWmqoDEqtfZO3QALj9HDnoWJBqI/I5Sbzwbq5Kl9jwVRHhb9ZMIIzONLuS88O9AblwRzhr4667fDEYrCPJCMNbdA7P1dpjJa7Xv5pWQ9d0ijlYUlMd4XoWmjBZyZiHA00dWXrxMcL7hA/hRHBLCFgBBNWWFgCR0ybzEZYqJwch0oPM/3uo4EKIoMZaJZT59BQ6IiyZvgIaUYbro5urfuOOybPLREhW7d5+nfSxegYBZSzJoT9IFrXHcPBrK2wOQ7Cy/+yRUjm/AZiautkc8LOY9I4kyFgw/YhHIDdISVzrE/eap2N\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "normalUrl": "https://f21-zpc.zdn.vn/jpg/6300000000000000011.jpg",
+    "photoId": "6300000000000000011",
+    "finished": 1,
+    "hdUrl": "https://f21-zpc.zdn.vn/jpg/hd/6300000000000000011.jpg",
+    "thumbUrl": "https://f21-zpc.zdn.vn/jpg/thumb/6300000000000000011.jpg",
+    "clientFileId": 1793845800000,
+    "chunkId": 1
+   }
+  }
+ ]
+}

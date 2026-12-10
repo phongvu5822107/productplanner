@@ -28,3 +28,11 @@ test('gia_tri_gui_server',()=>{
  expect(dungThamSo(ps,{count:'abc'}).loi).toBe('count phải là số');
  expect(dungThamSo(ps,{options:'{'}).loi).toBe('JSON của options hỏng');
 });
+test('tep_gui_ten_mime_base64',()=>{
+ // R3: tệp vào server dạng {ten, mime, base64}; ô tệp không lưu trong form (chuỗi), lỗi tệp chặn lời gọi
+ const ps=tachThamSo('avatarSource: AttachmentSource, groupId: string');
+ const tep={ten:'a.png',mime:'image/png',base64:'iVBORw0KGgo='};
+ expect(dungThamSo(ps,{groupId:'1'},{avatarSource:tep})).toEqual({thamSo:{avatarSource:tep,groupId:'1'},loi:null});
+ expect(dungThamSo(ps,{groupId:'1'})).toEqual({thamSo:{groupId:'1'},loi:null});
+ expect(dungThamSo(ps,{groupId:'1'},{avatarSource:'Tệp lon.png quá 10 MB'}).loi).toBe('Tệp lon.png quá 10 MB');
+});

@@ -13,7 +13,7 @@ use productplanner::autozalo::ham::chung::{dich_vu, goi_ma_hoa, ma_hoa_form, tao
 use productplanner::autozalo::ham::{da_port, goi_ham, LoiGoi, MoiTruong};
 use productplanner::autozalo::mahoa::{giai_aes, giai_phan_hoi, ma_hoa_aes, so_lon_thanh_chuoi, MaHoaThamSo};
 use productplanner::autozalo::phien::{doc_phien_ban_api, dung_ngu_canh, NguCanh};
-use productplanner::autozalo::vanchuyen::{bieu_thuc_fetch, goi_http, YeuCauHttp, LOI_TAB_DANG_TAI, LOI_TRANG_LOI_MANG};
+use productplanner::autozalo::vanchuyen::{bieu_thuc_fetch, goi_http, ThanHttp, YeuCauHttp, LOI_TAB_DANG_TAI, LOI_TRANG_LOI_MANG};
 use serde_json::{json, Value};
 
 const BA_MUOI_GIAY: Duration = Duration::from_secs(30);
@@ -269,7 +269,7 @@ fn bieu_thuc_fetch_kiem_origin_va_timeout() {
     let c = chrome_zalo();
     c.tra_loi("Runtime.evaluate", Ok(ket_qua_fetch(200, "{\"error_code\":0}")));
     let yc = YeuCauHttp { url: "https://tt-group-wpa.chat.zalo.me/api/group/getmg-v2?zpw_ver=701&zpw_type=30".into(),
-                          method: "POST", body: Some("params=AB%2B%2F%3D".into()) };
+                          method: "POST", body: Some(ThanHttp::Form("params=AB%2B%2F%3D".into())) };
     let ph = goi_http(&c, &tab(), &yc, BA_MUOI_GIAY).unwrap();
     assert_eq!((ph.status, ph.text.as_str()), (200, "{\"error_code\":0}"));
     let (phien, _, p) = c.da_goi().into_iter().rfind(|(_, m, _)| m == "Runtime.evaluate").unwrap();
@@ -392,7 +392,7 @@ fn goi_ma_hoa_get_post_va_khong_tham_so() {
     let tham_so = json!({"gridVerMap": "{\"123\":0}"});
     goi_ma_hoa(&c, &tab(), &nc, "https://tt-group-wpa.chat.zalo.me/api/group/getmg-v2", "POST", Some(&tham_so), true).unwrap();
     let body = ma_hoa_form(&[("params", ma_hoa_aes(&nc.zpw_enk, &tham_so.to_string()).unwrap())]);
-    let yc = YeuCauHttp { url: "https://tt-group-wpa.chat.zalo.me/api/group/getmg-v2?zpw_ver=701&zpw_type=30".into(), method: "POST", body: Some(body) };
+    let yc = YeuCauHttp { url: "https://tt-group-wpa.chat.zalo.me/api/group/getmg-v2?zpw_ver=701&zpw_type=30".into(), method: "POST", body: Some(ThanHttp::Form(body)) };
     assert_eq!(cac_fetch(&c).last().unwrap(), &bieu_thuc_fetch(&yc, BA_MUOI_GIAY));
 
     goi_ma_hoa(&c, &tab(), &nc, "https://tt-group-wpa.chat.zalo.me/api/group/x", "GET", None, true).unwrap();

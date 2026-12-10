@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import type {Ham} from '../services/types';
 import {NHAN_KHOA} from '../lib/danhMuc';
-import {tachThamSo} from '../lib/thamSo';
+import {tachThamSo,type GiaTriTep} from '../lib/thamSo';
 import {FormThamSo} from './FormThamSo';
 import {NhanHam} from './DanhSachHam';
 
@@ -13,7 +13,8 @@ const CHROME:Record<string,string>={
 
 /** Cột giữa: thông tin hàm (nhãn, nhóm, nguồn zca-js, endpoint), lý do khoá, form tham số, nút Chạy / Huỷ. Hàm nhóm
  *  Phá huỷ đã mở (`can_xac_nhan`) phải gõ đúng tên hàm mới chạy được. */
-export function ChiTietHam({ham,form,onForm,dangChay,onChay,onHuy}:{ham:Ham;form:Record<string,string>;onForm:(f:Record<string,string>)=>void;
+export function ChiTietHam({ham,form,onForm,tep,onTep,phienTep,dangChay,onChay,onHuy}:{ham:Ham;form:Record<string,string>;
+ onForm:(f:Record<string,string>)=>void;tep:Record<string,GiaTriTep>;onTep:(ten:string,t:GiaTriTep|null)=>void;phienTep:number;
  dangChay:boolean;onChay:(xacNhan?:string)=>void;onHuy:()=>void}){
  const [xacNhan,setXacNhan]=useState('');
  const ds=ham.tham_so?tachThamSo(ham.tham_so):[];
@@ -37,7 +38,8 @@ export function ChiTietHam({ham,form,onForm,dangChay,onChay,onHuy}:{ham:Ham;form
   </div>
   <div className="the">
    <h2>Tham số</h2>
-   {ds.length?<FormThamSo ds={ds} giaTri={form} onDoi={onForm}/>:<div className="muted">Không có tham số.</div>}
+   {ds.length?<FormThamSo ds={ds} giaTri={form} onDoi={onForm} khoa={ham.khoa} tep={tep} onTep={onTep} phienTep={phienTep}/>
+    :<div className="muted">Không có tham số.</div>}
    {hoiTen&&<div className="xac-nhan">
     <label htmlFor="xac-nhan">Gõ đúng tên hàm "{ham.ten}" để chạy (nhóm Phá huỷ)</label>
     <input id="xac-nhan" className="mono" autoComplete="off" value={xacNhan} onChange={e=>setXacNhan(e.target.value)}/>

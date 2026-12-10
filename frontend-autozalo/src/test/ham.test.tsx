@@ -77,3 +77,40 @@ test('nhat_ky_hien_cac_lan_goi',async()=>{
  expect(await screen.findByText('phoneNumber(10)')).toBeInTheDocument();
  expect(screen.getByText('gioi_han')).toBeInTheDocument();
 });
+/** Mẫu danh mục với một hàm đã mở khoá (chạy được). */
+function moKhoa(ten:string){
+ const dm=JSON.parse(JSON.stringify(danhMuc)) as typeof danhMuc;
+ Object.assign(dm.ham.find(x=>x.ten===ten)!,{trang_thai_ham:'chay',ly_do_khoa:null});
+ return dm;
+}
+test('o_tep_bat_cho_ham_mo_khoa_duoc',async()=>{
+ await moApp();
+ chonHam('changeAccountAvatar');
+ expect(screen.getByLabelText(/^avatarSource/)).toBeEnabled();
+ chonHam('uploadAttachment');
+ expect(screen.getByLabelText(/^sources/)).toBeDisabled();
+});
+test('tep_qua_lon_bao_loi_khong_goi',async()=>{
+ const goi=await moApp({autozalo_danh_muc:moKhoa('changeAccountAvatar'),autozalo_goi:{ok:true,ket_qua:''}});
+ chonHam('changeAccountAvatar');
+ const lon=new File([new Uint8Array(11*1024*1024)],'lon.png',{type:'image/png'});
+ fireEvent.change(screen.getByLabelText(/^avatarSource/),{target:{files:[lon]}});
+ expect(await screen.findByText(/lon\.png quá 10 MB/,{selector:'[role=alert]'})).toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button',{name:'Chạy'}));
+ // lỗi hiện cả ở cột kết quả, không gọi server
+ await waitFor(()=>expect(screen.getAllByText(/lon\.png quá 10 MB/)).toHaveLength(2));
+ expect(goi.some(g=>g.ten==='autozalo_goi')).toBe(false);
+});
+test('khong_luu_tep_vao_session',async()=>{
+ const goi=await moApp({autozalo_danh_muc:moKhoa('changeAccountAvatar'),autozalo_goi:{ok:true,ket_qua:''}});
+ chonHam('changeAccountAvatar');
+ const anh=new File([new Uint8Array([137,80,78,71,13,10,26,10])],'a.png',{type:'image/png'});
+ fireEvent.change(screen.getByLabelText(/^avatarSource/),{target:{files:[anh]}});
+ await screen.findByText(/a\.png/,{selector:'small'});
+ fireEvent.click(screen.getByRole('button',{name:'Chạy'}));
+ await waitFor(()=>expect(goi.find(g=>g.ten==='autozalo_goi')?.body).toMatchObject(
+  {ham:'changeAccountAvatar',tham_so:{avatarSource:{ten:'a.png',mime:'image/png',base64:'iVBORw0KGgo='}}}));
+ const luu=Array.from({length:sessionStorage.length},(_,i)=>sessionStorage.getItem(sessionStorage.key(i)!)).join('');
+ expect(luu).not.toContain('iVBORw0KGgo');
+ expect(luu).toContain('changeAccountAvatar');
+});

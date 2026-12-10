@@ -181,6 +181,10 @@
   "custom": {
    "tham_so": "service: string, path: string, method: \"GET\" | \"POST\" = \"GET\", params?: Record<string, unknown>",
    "ly_do": "R1 (plan P3): zca-js custom nhận callback JS để định nghĩa API mới nên không port nguyên nghĩa; bản port là \"gọi thô\": URL = service map[service][0] + path, params mã hoá như mọi hàm, kết quả giải mã. Vẫn khoá Nâng cao."
+  },
+  "uploadProductPhoto": {
+   "tham_so": "file: AttachmentSource",
+   "ly_do": "R3 (plan P3): giao diện chỉ hiện ô chọn tệp cho tham số kiểu AttachmentSource; zca-js nhận payload {file} nên bản port nhận thẳng tham số file (tệp {ten, mime, base64}), cùng một yêu cầu gửi Zalo."
   }
  },
  "zalo_da_bo": {

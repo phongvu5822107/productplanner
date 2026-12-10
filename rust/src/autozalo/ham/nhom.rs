@@ -9,6 +9,7 @@ use super::{
     chuoi_bat_buoc, chuoi_duoc_rong, doi_tuong, doi_tuong_bat_buoc, khac_rong_hoac, mot_hay_nhieu_chuoi, parse_kieu_js, LoiGoi,
     MoiTruong, ANH_NHO,
 };
+use super::tai_len::{doc_tep, goi_multipart, gio_phut_ngay, hoac_1080, kiem_anh, phan_tep, url_co_params};
 use crate::autozalo::mo_hinh::la_truthy;
 use crate::autozalo::vanchuyen::YeuCauHttp;
 use crate::autozalo::mahoa::json_kieu_js;
@@ -331,4 +332,22 @@ pub fn remove_user_from_group(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi
 /// `upgradeGroupToCommunity(groupId)`: GET `/api/group/upgrade/community`, khoá `grId`.
 pub fn upgrade_group_to_community(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     ghi_nhom(mt, "GET", "/api/group/upgrade/community", json!({"grId": chuoi_bat_buoc(p, "groupId")?, "language": mt.nc.language}))
+}
+
+/// `changeGroupAvatar(avatarSource, groupId)` (P3 Task 12): POST multipart `${file}/api/group/upavatar` (params trong
+/// URL); `clientId` = "g" + groupId + giờ máy `HH:MM dd/mm/YYYY`; ảnh như changeAccountAvatar.
+pub fn change_group_avatar(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let tep = doc_tep(p, "avatarSource")?;
+    let nhom = chuoi_bat_buoc(p, "groupId")?;
+    let (rong, cao) = kiem_anh(mt.nc, &tep)?;
+    let ts = json!({
+        "grid": nhom,
+        "avatarSize": 120,
+        "clientId": format!("g{nhom}{}", gio_phut_ngay(mt.he)),
+        "imei": mt.nc.imei,
+        "originWidth": hoac_1080(rong),
+        "originHeight": hoac_1080(cao),
+    });
+    let url = url_co_params(mt, "file", "/api/group/upavatar", &ts)?;
+    Ok(goi_multipart(mt, url, vec![phan_tep("fileContent", "blob", "image/jpeg", tep.du_lieu)])?)
 }

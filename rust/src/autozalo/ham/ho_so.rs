@@ -9,7 +9,8 @@ use super::{
     MoiTruong, ANH_NHO,
 };
 use crate::autozalo::mo_hinh::la_truthy;
-use crate::autozalo::vanchuyen::YeuCauHttp;
+use super::tai_len::{doc_tep, goi_multipart, gio_phut_ngay, hoac_1080, kiem_anh, phan_tep, url_co_params};
+use crate::autozalo::vanchuyen::{ThanHttp, YeuCauHttp};
 use crate::autozalo::mahoa::json_kieu_js;
 
 /// `fetchAccountInfo()`: GET `${profile}/api/social/profile/me-v2`.
@@ -149,7 +150,7 @@ pub fn update_profile_bio(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     let ma = ma_hoa_tham_so(mt.nc, &json!({"status": chuoi_duoc_rong(p, "status")?}))?;
     let co_ban = tao_url(&format!("{}/api/social/profile/status", dich_vu(mt.nc, "profile")?), &[], true, mt.nc);
     let url = tao_url(&co_ban, &[("params", ma.clone())], true, mt.nc);
-    let yc = YeuCauHttp { url, method: "POST", body: Some(ma_hoa_form(&[("params", ma)])) };
+    let yc = YeuCauHttp { url, method: "POST", body: Some(ThanHttp::Form(ma_hoa_form(&[("params", ma)]))) };
     Ok(goi_va_giai(mt.kenh, mt.tab, mt.nc, &yc, true)?)
 }
 
@@ -171,4 +172,23 @@ pub fn update_settings(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     ts.insert(chuoi_bat_buoc(p, "type")?, so_duoc_0(p, "value")?);
     let url = "https://wpa.chat.zalo.me/api/setting/update";
     Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, url, "GET", Some(&Value::Object(ts)), true)?)
+}
+
+// P3 Task 12: có tệp (khoá mặc định).
+
+/// `changeAccountAvatar(avatarSource)`: POST multipart `${file}/api/profile/upavatar` (params trong URL); ảnh là phần
+/// `fileContent` tên "blob", `image/jpeg` như zca-js; `clientId` = uid + giờ máy `HH:MM dd/mm/YYYY`.
+pub fn change_account_avatar(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let tep = doc_tep(p, "avatarSource")?;
+    let (rong, cao) = kiem_anh(mt.nc, &tep)?;
+    let (rong, cao) = (hoac_1080(rong), hoac_1080(cao));
+    let meta = json!({"origin": {"width": rong, "height": cao}, "processed": {"width": rong, "height": cao, "size": tep.du_lieu.len()}});
+    let ts = json!({
+        "avatarSize": 120,
+        "clientId": format!("{}{}", mt.nc.uid, gio_phut_ngay(mt.he)),
+        "language": mt.nc.language,
+        "metaData": json_kieu_js(&meta),
+    });
+    let url = url_co_params(mt, "file", "/api/profile/upavatar", &ts)?;
+    Ok(goi_multipart(mt, url, vec![phan_tep("fileContent", "blob", "image/jpeg", tep.du_lieu)])?)
 }

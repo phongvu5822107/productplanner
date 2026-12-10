@@ -8,7 +8,7 @@ use crate::autozalo::cdp::KenhChrome;
 use crate::autozalo::chrome::TabZalo;
 use crate::autozalo::mahoa::{giai_aes, json_kieu_js, ma_hoa_aes};
 use crate::autozalo::phien::NguCanh;
-use crate::autozalo::vanchuyen::{goi_http, PhanHoiHttp, YeuCauHttp};
+use crate::autozalo::vanchuyen::{goi_http, PhanHoiHttp, ThanHttp, YeuCauHttp};
 
 use super::LoiGoi;
 
@@ -165,7 +165,7 @@ pub fn goi_ma_hoa(
     let (url_goi, body) = match tham_so {
         None => (co_ban, None),
         Some(p) if method == "GET" => (tao_url(&co_ban, &[("params", ma_hoa_tham_so(nc, p)?)], true, nc), None),
-        Some(p) => (co_ban, Some(ma_hoa_form(&[("params", ma_hoa_tham_so(nc, p)?)]))),
+        Some(p) => (co_ban, Some(ThanHttp::Form(ma_hoa_form(&[("params", ma_hoa_tham_so(nc, p)?)])))),
     };
     goi_va_giai(k, tab, nc, &YeuCauHttp { url: url_goi, method, body }, giai_ma_ket_qua)
 }
@@ -179,7 +179,7 @@ pub fn goi_form_tho(
     method: &'static str,
     cap: &[(&str, String)],
 ) -> Result<PhanHoiHttp, LoiZalo> {
-    let body = (!cap.is_empty()).then(|| ma_hoa_form(cap));
+    let body = (!cap.is_empty()).then(|| ThanHttp::Form(ma_hoa_form(cap)));
     goi_http(k, tab, &YeuCauHttp { url: url.to_owned(), method, body }, HET_GIO_GOI).map_err(LoiZalo::Tab)
 }
 

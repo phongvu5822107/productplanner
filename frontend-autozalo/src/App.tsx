@@ -8,7 +8,7 @@ import {SuKien} from './components/SuKien';
 import {ThanhTrangThai} from './components/ThanhTrangThai';
 import {usePoll} from './hooks/usePoll';
 import {az} from './services/api';
-import {dungThamSo,tachThamSo} from './lib/thamSo';
+import {dungThamSo,tachThamSo,type GiaTriTep} from './lib/thamSo';
 import {docTrangThai,luuTrangThai,trangThaiRong,type TrangThai} from './services/trangThai';
 import type {DanhMuc,Poll,SuKien as MotSuKien,TrangThaiAz,TrangThaiNghe} from './services/types';
 
@@ -29,6 +29,9 @@ export default function App(){
  const [dangLam,setDangLam]=useState(false);const [loiThanh,setLoiThanh]=useState('');
  const [suKien,setSuKien]=useState<MotSuKien[]>([]);const [caiDatMo,setCaiDatMo]=useState(false);
  const since=useRef(0);const ngheCu=useRef<TrangThaiNghe|null>(null);const xanhCu=useRef<boolean|null>(null);
+ // ô tệp: chỉ trong bộ nhớ (không vào sessionStorage cùng `tt`); đổi hàm hay xoá form thì bỏ
+ const [tep,setTep]=useState<Record<string,GiaTriTep>>({});const [phienTep,setPhienTep]=useState(0);
+ const boTep=()=>{setTep({});setPhienTep(n=>n+1)};
  useEffect(()=>{luuTrangThai(tt)},[tt]);
  const taiTrangThai=()=>az.trangThai().then(t=>{
   ngheCu.current=t.nghe;
@@ -54,7 +57,7 @@ export default function App(){
  const dangChay=chay.loai==='dang_chay';
  const chayHam=async(xacNhan?:string)=>{
   if(!ham||dangChay)return;
-  const {thamSo,loi}=dungThamSo(ham.tham_so?tachThamSo(ham.tham_so):[],tt.form);
+  const {thamSo,loi}=dungThamSo(ham.tham_so?tachThamSo(ham.tham_so):[],tt.form,tep);
   if(loi){setChay({loai:'loi',ham:ham.ten,loi:new Error(loi),ms:0});return}
   const id=moiIdGoi();const tu=performance.now();
   setChay({loai:'dang_chay',ham:ham.ten,id});
@@ -79,12 +82,14 @@ export default function App(){
   </header>
   <div className="main">
    <aside className="col trai" aria-label="Danh sách hàm">
-    {dm?<DanhSachHam ham={dm.ham} chon={tt.ham} onChon={ten=>setTt(t=>t.ham===ten?t:{...t,ham:ten,form:{}})}
+    {dm?<DanhSachHam ham={dm.ham} chon={tt.ham} onChon={ten=>{if(ten!==tt.ham)boTep();setTt(t=>t.ham===ten?t:{...t,ham:ten,form:{}})}}
       cuon={tt.cuon.ds??0} onCuon={y=>setTt(t=>({...t,cuon:{...t.cuon,ds:y}}))}/>
      :<div className={loiTai?'loi':'muted trong'} role={loiTai?'alert':undefined}>{loiTai||'Đang tải danh mục…'}</div>}
    </aside>
    <section className="giua">
-    {ham?<ChiTietHam key={ham.ten} ham={ham} form={tt.form} onForm={form=>setTt(t=>({...t,form}))} dangChay={dangChay}
+    {ham?<ChiTietHam key={ham.ten} ham={ham} form={tt.form} onForm={form=>{if(!Object.keys(form).length)boTep();setTt(t=>({...t,form}))}}
+      tep={tep} onTep={(ten,t)=>setTep(ds=>{const {[ten]:_bo,...con}=ds;return t===null?con:{...con,[ten]:t}})} phienTep={phienTep}
+      dangChay={dangChay}
       onChay={x=>void chayHam(x)} onHuy={huy}/>
      :tt.ham&&!dm?<p className="muted">Đang tải {tt.ham}…</p>:<p className="muted">Chọn một hàm ở cột trái.</p>}
    </section>

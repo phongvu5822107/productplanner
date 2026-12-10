@@ -233,7 +233,7 @@ pub fn goi(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
     let la_ghi = nhom_khoa(ham) != NhomKhoa::Doc;
     let chua_ro = |thong_bao: String| if la_ghi { format!("{thong_bao}{CHUA_RO}") } else { thong_bao };
     let he = app.he.clone();
-    let tay_nghe = app.autozalo.tay_dung_nghe(he.clone());
+    let tay_nghe = app.autozalo.tay_nghe(he.clone());
     let ten_ham = ten.clone();
     let tx_viec = tx.clone();
     drop(tx);

@@ -22,10 +22,30 @@ const HET_GIO_LENH: Duration = Duration::from_secs(10);
 /// CDP chờ lâu hơn `AbortSignal.timeout` một chút để lỗi hết giờ đến từ trong tab (rõ hơn).
 const DU_CDP: Duration = Duration::from_secs(5);
 
+/// Thân yêu cầu: form urlencoded đã dựng sẵn, hoặc multipart (dựng `FormData` trong tab, trình duyệt tự đặt
+/// `content-type` có boundary).
+#[derive(Debug, Clone, PartialEq)]
+pub enum ThanHttp {
+    Form(String),
+    Multipart(Vec<PhanForm>),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct PhanForm {
+    pub ten: String,
+    pub gia_tri: GiaTriForm,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum GiaTriForm {
+    Chuoi(String),
+    Tep { ten_tep: String, mime: String, du_lieu: Vec<u8> },
+}
+
 pub struct YeuCauHttp {
     pub url: String,
     pub method: &'static str,
-    pub body: Option<String>,
+    pub body: Option<ThanHttp>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -84,7 +104,11 @@ fn chay(k: &dyn KenhChrome, tab: &TabZalo, bieu_thuc: &str, het_gio: Duration) -
 /// Biểu thức chạy trong tab cho một yêu cầu HTTP (công khai để test so khớp nguyên văn).
 pub fn bieu_thuc_fetch(yc: &YeuCauHttp, het_gio: Duration) -> String {
     let chuoi = |s: &str| Value::String(s.to_owned()).to_string();
-    let body = yc.body.as_deref().map_or("null".to_owned(), chuoi);
+    let body = match &yc.body {
+        None => "null".to_owned(),
+        Some(ThanHttp::Form(s)) => chuoi(s),
+        Some(ThanHttp::Multipart(phan)) => return bieu_thuc_multipart(yc, phan, het_gio),
+    };
     format!(
         r#"(async () => {{
   if (location.origin !== "https://chat.zalo.me") return {{ loi_origin: location.origin }};
@@ -92,6 +116,38 @@ pub fn bieu_thuc_fetch(yc: &YeuCauHttp, het_gio: Duration) -> String {
   const r = await fetch({url}, {{ method: {method}, body: body ?? undefined, credentials: "include",
     signal: AbortSignal.timeout({ms}),
     headers: body !== null ? {{ "content-type": "application/x-www-form-urlencoded" }} : {{}} }});
+  return {{ status: r.status, text: await r.text() }};
+}})()"#,
+        url = chuoi(&yc.url),
+        method = chuoi(yc.method),
+        ms = het_gio.as_millis(),
+    )
+}
+
+/// Biểu thức `fetch` với thân multipart: mỗi phần tệp là `Blob` (bytes qua base64, đúng `mime`) kèm tên tệp; không đặt
+/// `content-type` để trình duyệt tự thêm boundary.
+fn bieu_thuc_multipart(yc: &YeuCauHttp, phan: &[PhanForm], het_gio: Duration) -> String {
+    use base64::Engine;
+    let chuoi = |s: &str| Value::String(s.to_owned()).to_string();
+    let them: String = phan
+        .iter()
+        .map(|p| match &p.gia_tri {
+            GiaTriForm::Chuoi(v) => format!("\n  body.append({}, {});", chuoi(&p.ten), chuoi(v)),
+            GiaTriForm::Tep { ten_tep, mime, du_lieu } => format!(
+                "\n  body.append({}, new Blob([Uint8Array.from(atob({}), (c) => c.charCodeAt(0))], {{ type: {} }}), {});",
+                chuoi(&p.ten),
+                chuoi(&base64::engine::general_purpose::STANDARD.encode(du_lieu)),
+                chuoi(mime),
+                chuoi(ten_tep)
+            ),
+        })
+        .collect();
+    format!(
+        r#"(async () => {{
+  if (location.origin !== "https://chat.zalo.me") return {{ loi_origin: location.origin }};
+  const body = new FormData();{them}
+  const r = await fetch({url}, {{ method: {method}, body, credentials: "include",
+    signal: AbortSignal.timeout({ms}) }});
   return {{ status: r.status, text: await r.text() }};
 }})()"#,
         url = chuoi(&yc.url),

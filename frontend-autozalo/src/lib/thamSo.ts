@@ -2,6 +2,10 @@
  *  danh sách tham số; loại ô nhập theo kiểu; giá trị các ô → tham số gửi `autozalo_goi` (ô trống = không gửi, server
  *  dùng mặc định của zca-js). */
 export type ThamSo={ten:string;tuyChon:boolean;kieu:string;macDinh:string};
+/** Tệp đã đọc ở ô chọn tệp, gửi server dạng `{ten, mime, base64}` (R3). Không lưu vào sessionStorage. */
+export type TepDoc={ten:string;mime:string;base64:string};
+/** Ô tệp: tệp đã đọc, hoặc chuỗi lỗi (vd. quá dung lượng) để chặn lời gọi. */
+export type GiaTriTep=TepDoc|string;
 export type LoaiO='chon_bool'|'chon_thread'|'so'|'chu'|'tep'|'json';
 
 /** Vị trí các dấu `phan_cach` ở cấp ngoài cùng (bỏ qua trong `<>()[]{}` và mũi tên `=>`). */
@@ -44,11 +48,18 @@ export function loaiO(kieu:string):LoaiO{
 /** `ThreadType` của zca-js. */
 const THREAD:Record<string,number>={User:0,Group:1};
 
-/** Giá trị các ô → tham số gửi server; lỗi đầu tiên (số sai, JSON hỏng) thì `loi` khác null. */
-export function dungThamSo(ds:ThamSo[],form:Record<string,string>):{thamSo:Record<string,unknown>;loi:string|null}{
+/** Giá trị các ô → tham số gửi server; lỗi đầu tiên (số sai, JSON hỏng, tệp lỗi) thì `loi` khác null. Ô tệp lấy từ
+ *  `tep` (không nằm trong `form`). */
+export function dungThamSo(ds:ThamSo[],form:Record<string,string>,tep:Record<string,GiaTriTep>={}):{thamSo:Record<string,unknown>;loi:string|null}{
  const thamSo:Record<string,unknown>={};
  const json=(p:ThamSo,chuoi:string)=>{try{thamSo[p.ten]=JSON.parse(chuoi);return null}catch{return `JSON của ${p.ten} hỏng`}};
  for(const p of ds){
+  if(loaiO(p.kieu)==='tep'){
+   const t=tep[p.ten];
+   if(typeof t==='string')return {thamSo,loi:t};
+   if(t)thamSo[p.ten]=t;
+   continue;
+  }
   const chuoi=(form[p.ten]??'').trim();
   if(chuoi==='')continue;
   let loi:string|null=null;
@@ -57,7 +68,6 @@ export function dungThamSo(ds:ThamSo[],form:Record<string,string>):{thamSo:Recor
    case 'chon_thread':thamSo[p.ten]=THREAD[chuoi]??Number(chuoi);break;
    case 'so':{const n=Number(chuoi);if(Number.isFinite(n))thamSo[p.ten]=n;else loi=`${p.ten} phải là số`;break}
    case 'chu':if(p.kieu.includes('[]')&&chuoi.startsWith('['))loi=json(p,chuoi);else thamSo[p.ten]=chuoi;break;
-   case 'tep':break;
    case 'json':loi=json(p,chuoi);break;
   }
   if(loi)return {thamSo,loi};

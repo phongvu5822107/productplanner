@@ -10,6 +10,7 @@ pub mod kinh_doanh;
 pub mod nhom;
 pub mod phien_ham;
 pub mod sticker;
+pub mod tai_len;
 pub mod tin_nhan;
 
 use serde_json::Value;
@@ -31,9 +32,17 @@ pub struct MoiTruong<'a> {
     pub nghe: Option<&'a dyn BoNgheHam>,
 }
 
-/// Bộ nghe sự kiện nhìn từ hàm: `logout` dừng nghe sau khi đăng xuất (như `api.listener.stop()` của zca-js, R2).
+/// Bộ nghe sự kiện nhìn từ hàm: `logout` dừng nghe sau khi đăng xuất (như `api.listener.stop()` của zca-js, R2);
+/// `uploadAttachment` chờ khung `file_done` của tệp vừa tải (R4).
 pub trait BoNgheHam {
     fn dung_nghe(&self);
+
+    /// Dữ liệu `{fileUrl, fileId}` của khung `file_done` có `fileId` này (kể cả khung tới trước khi gọi), chờ tối đa
+    /// `het_gio`. Mặc định: không nghe được sự kiện.
+    fn cho_file_done(&self, file_id: &str, het_gio: std::time::Duration) -> Result<Value, String> {
+        let _ = het_gio;
+        Err(format!("không nghe sự kiện nên không chờ được file_done của {file_id}"))
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -222,6 +231,11 @@ const BANG: &[(&str, FnHam)] = &[
     ("sendLink", tin_nhan::send_link),
     ("sendBankCard", kinh_doanh::send_bank_card),
     ("forwardMessage", tin_nhan::forward_message),
+    // P3 Task 12: có tệp (khoá mặc định; uploadAttachment thuộc nhóm Gửi tin khoá cứng)
+    ("changeAccountAvatar", ho_so::change_account_avatar),
+    ("changeGroupAvatar", nhom::change_group_avatar),
+    ("uploadProductPhoto", kinh_doanh::upload_product_photo),
+    ("uploadAttachment", tin_nhan::upload_attachment),
 ];
 
 /// `JSON.parse(x)` của JS trên giá trị JSON `x`: chuỗi thì parse (chính xác, số lớn không làm tròn); null / số /

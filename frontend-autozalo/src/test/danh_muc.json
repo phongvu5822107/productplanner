@@ -3413,7 +3413,7 @@
       "nhom": "Kinh doanh",
       "khoa": "cong_khai",
       "mo_ta": "Upload product photo for api quick message, product catalog or custom local storage",
-      "tham_so": "payload: UploadProductPhotoPayload",
+      "tham_so": "file: AttachmentSource",
       "endpoint": [
         "file:/api/product/upload/photo"
       ],

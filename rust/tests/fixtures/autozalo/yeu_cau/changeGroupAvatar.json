@@ -1,0 +1,40 @@
+{
+ "ham": "changeGroupAvatar",
+ "tham_so": [
+  "avatarSource",
+  "groupId"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "avatarSource": {
+     "ten": "anh_2x3.png",
+     "mime": "image/png",
+     "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAHElEQVR42mM4wWDzH4QZTsgBGXIghg2QYWPzHwCmCwzHZ7Nv5gAAAABJRU5ErkJggg=="
+    },
+    "groupId": "1000000000000000019"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://file.zalo.test/api/group/upavatar?zpw_ver=701&zpw_type=30&params=rtZoKXwyElQJeKMyDvGRm%2BjEeGIhu%2FO3baNBrJjQYrVl8kPWndmGroqOqd80pY0qBDVmsv1MB2V1K9Wp3zcl%2B%2Br8NsewdvU58UG3wHRi2KIXGlGL%2BTVl0lkImp5gEPyFe6kZGqkfD6UGjAOYpuoesuebHEQklxjaxpASWWvtARJ2pmQLfN7sNYdb34hwGEE3d1f8AAGK61I0HZv6OPGTRkCUJ6bppD%2F30N%2Bmo8BsFz6yH9TyTmHG3VPBeZ75wyPLaGn73CxoTmb0bsvduksJlOIGefkPCIZE3ZLrvi7TQXk%3D",
+     "method": "POST",
+     "body": null,
+     "multipart": [
+      {
+       "ten": "fileContent",
+       "ten_tep": "blob",
+       "mime": "image/jpeg",
+       "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAHElEQVR42mM4wWDzH4QZTsgBGXIghg2QYWPzHwCmCwzHZ7Nv5gAAAABJRU5ErkJggg=="
+      }
+     ],
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"avatarSize\":120,\"clientId\":\"g100000000000000001909:30 05/11/2026\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\",\"originWidth\":2,\"originHeight\":3}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd65MH7MctT8dosxBvx4dmAG1\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": ""
+  }
+ ]
+}
