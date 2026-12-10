@@ -219,7 +219,7 @@ const BANG: &[(&str, FnHam)] = &[
     ("keepAlive", phien_ham::keep_alive),
     ("custom", phien_ham::custom),
     ("logout", phien_ham::logout),
-    // P3 Task 11: ghi, Tin nhắn không có tệp (khoá mặc định; nhóm Gửi tin khoá cứng)
+    // P3 Task 11: ghi, Tin nhắn không có tệp (khoá mặc định; nhóm Gửi tin)
     ("addReaction", tin_nhan::add_reaction),
     ("sendDeliveredEvent", tin_nhan::send_delivered_event),
     ("sendSeenEvent", tin_nhan::send_seen_event),
@@ -231,12 +231,12 @@ const BANG: &[(&str, FnHam)] = &[
     ("sendLink", tin_nhan::send_link),
     ("sendBankCard", kinh_doanh::send_bank_card),
     ("forwardMessage", tin_nhan::forward_message),
-    // P3 Task 12: có tệp (khoá mặc định; uploadAttachment thuộc nhóm Gửi tin khoá cứng)
+    // P3 Task 12: có tệp (khoá mặc định; uploadAttachment thuộc nhóm Gửi tin)
     ("changeAccountAvatar", ho_so::change_account_avatar),
     ("changeGroupAvatar", nhom::change_group_avatar),
     ("uploadProductPhoto", kinh_doanh::upload_product_photo),
     ("uploadAttachment", tin_nhan::upload_attachment),
-    // P3 Task 13: nhóm Gửi tin (khoá cứng)
+    // P3 Task 13: nhóm Gửi tin
     ("sendMessage", tin_nhan::send_message),
     ("sendVideo", tin_nhan::send_video),
     ("sendVoice", tin_nhan::send_voice),

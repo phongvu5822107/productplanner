@@ -323,7 +323,7 @@ pub fn update_quick_message(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> 
     ghi(mt, "quick_message", "GET", "/api/quickmessage/update", ts)
 }
 
-/// `sendBankCard(payload, threadId, type = User)` (Gửi tin, khoá cứng; P3 Task 11): POST `${zimsg}/api/transfer/card`.
+/// `sendBankCard(payload, threadId, type = User)` (Gửi tin; P3 Task 11): POST `${zimsg}/api/transfer/card`.
 /// `nameAccBank` viết hoa như `toUpperCase` của JS, thiếu hoặc rỗng → "---".
 pub fn send_bank_card(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     let tt = doi_tuong_bat_buoc(p, "payload")?;

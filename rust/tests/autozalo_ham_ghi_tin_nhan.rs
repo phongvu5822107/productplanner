@@ -26,7 +26,7 @@ fn ghi_tin_nhan_van_khoa() {
 }
 
 #[test]
-fn gui_tin_khoa_cung() {
+fn gui_tin_khoa_mac_dinh_mo_duoc() {
     let t = tempfile::tempdir().unwrap();
     let h = productplanner::server::build(0, productplanner::paths::Paths::tai(t.path(), None, None),
                                           std::sync::Arc::new(HeThongGia::moi()), false).unwrap();
@@ -36,14 +36,15 @@ fn gui_tin_khoa_cung() {
     for (k, v) in [("gioi_han.moi_giay", json!(1000)), ("gioi_han.don_toi_da", json!(1000))] {
         assert_eq!(h.app.goi("autozalo_cai_dat_set", &json!({"khoa": k, "gia_tri": v})).1, 200);
     }
-    let (kq, ma) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.gui", "gia_tri": true, "xac_nhan": "Gửi tin/file"}));
-    assert_eq!((ma, kq["error"].clone()), (400, json!("Khoá cứng trong bản này")), "{kq}");
     for ham in GUI {
         let ca = &cac_ca(ham)[0];
         let (kq, _) = h.app.goi("autozalo_goi", &json!({"ham": ham, "tham_so": ca["dau_vao"], "xac_nhan": ham}));
         assert!(kq["error"].as_str().is_some_and(|e| e.starts_with("Đang khoá")), "{ham}: {kq}");
     }
-    assert!(c.da_goi().is_empty(), "nhóm Gửi tin khoá cứng không tạo lệnh CDP nào");
+    assert!(c.da_goi().is_empty(), "nhóm Gửi tin đang khoá không tạo lệnh CDP nào");
+    // R11: mở được bằng đúng tên nhóm
+    let (kq, ma) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.gui", "gia_tri": true, "xac_nhan": "Gửi tin/file"}));
+    assert_eq!((ma, kq["mo_khoa"]["gui"].clone()), (200, json!(true)), "{kq}");
 }
 
 #[test]

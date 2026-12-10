@@ -2,7 +2,7 @@
 //! String(mảng) của JS = các phần tử nối bằng dấu phẩy. P3: `getGiphyCategories.ts`, `getGiphyGifDictionaries.ts`,
 //! `getGiphyGifTrending.ts`, `getStickerCategories.ts`, `getStickerCategoryDetail.ts`, `getStickerCategoryInfo.ts`,
 //! `getStickerSuggestedKeywords.ts`, `getTenorStickerMapping.ts`, `searchGiphyGif.ts`, `searchSticker.ts` dùng
-//! `zpwServiceMap.sticker[0]`; tất cả GET, trả nguyên `data`. Gửi (P3 Task 11, nhóm Gửi tin khoá cứng): `sendSticker`.
+//! `zpwServiceMap.sticker[0]`; tất cả GET, trả nguyên `data`. Gửi (P3 Task 11, nhóm Gửi tin): `sendSticker`.
 use serde_json::{json, Map, Value};
 
 use super::chung::{dich_vu, goi_ma_hoa, loai_hoi_thoai, tao_url, LoaiHoiThoai, LoiZalo};
@@ -136,7 +136,7 @@ pub fn search_sticker(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     doc_sticker(mt, "/api/message/sticker/search", ts)
 }
 
-/// `sendSticker(sticker, threadId, type = User)` (Gửi tin, khoá cứng): POST `${chat}/api/message/sticker` (`toid`) hay
+/// `sendSticker(sticker, threadId, type = User)` (Gửi tin): POST `${chat}/api/message/sticker` (`toid`) hay
 /// `${group}/api/group/sticker` (`grid`), thêm `nretry=0`. `sticker.id`, `sticker.type` khác 0; `sticker.cateId` được 0.
 pub fn send_sticker(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     let st = doi_tuong_bat_buoc(p, "sticker")?;

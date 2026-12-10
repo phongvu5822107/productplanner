@@ -1,7 +1,7 @@
 //! Hàm về tin nhắn (zca-js, P3: các hàm đọc `getCloudMessage.ts`, `parseLink.ts`, `scanURL.ts`). Không có
 //! `getGroupChatHistory`: Zalo đã gỡ `/api/group/history` khỏi web (404; zca-js #356), dùng `getCloudMessage` (R10).
 //! Ghi (P3 Task 11, khoá mặc định): `addReaction`, `sendDeliveredEvent`, `sendSeenEvent`, `sendTypingEvent`,
-//! `deleteMessage`, `undo`; nhóm Gửi tin (khoá cứng): `sendCard`, `sendLink`, `forwardMessage`.
+//! `deleteMessage`, `undo`; nhóm Gửi tin: `sendCard`, `sendLink`, `forwardMessage`.
 use serde_json::{json, Map, Value};
 
 use super::chung::{dich_vu, goi_ma_hoa, goi_va_giai, loai_hoi_thoai, ma_hoa_tham_so, tao_url, LoaiHoiThoai};
@@ -85,7 +85,7 @@ pub fn scan_url(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, "POST", Some(&ts), true)?)
 }
 
-// P3 Task 11: ghi tin nhắn không có tệp (khoá mặc định; nhóm Gửi tin khoá cứng).
+// P3 Task 11: ghi tin nhắn không có tệp (khoá mặc định; nhóm Gửi tin).
 
 /// POST `${dich_vu}<duong_dan>` (tham số trong body); `url_them` thêm vào URL trước `zpw_ver` (vd. `nretry=0`).
 fn gui(mt: &MoiTruong, dv: &str, duong_dan: &str, url_them: &[(&str, String)], ts: Value) -> Result<Value, LoiGoi> {
@@ -374,7 +374,7 @@ fn chuoi_tuy_chon(o: &Value, ten: &str) -> Result<Option<String>, LoiGoi> {
     }
 }
 
-/// `sendCard(options, threadId, type = User)` (Gửi tin, khoá cứng): `getQR(userId)` trước, rồi POST
+/// `sendCard(options, threadId, type = User)` (Gửi tin): `getQR(userId)` trước, rồi POST
 /// `${file}/api/message/forward` hay `/api/group/forward` với `msgInfo` là chuỗi JSON `{contactUid, qrCodeUrl?,
 /// phone?}`; `clientId` là chuỗi `epoch_ms`.
 pub fn send_card(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
@@ -413,7 +413,7 @@ pub fn send_card(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     gui(mt, "file", duong_dan, &[], Value::Object(ts))
 }
 
-/// `sendLink(options, threadId, type = User)` (Gửi tin, khoá cứng): `parseLink(link)` trước, rồi POST
+/// `sendLink(options, threadId, type = User)` (Gửi tin): `parseLink(link)` trước, rồi POST
 /// `${chat}/api/message/link` hay `${group}/api/group/sendlink` (thêm `nretry=0`). `msg` có chữ (sau `trim`) thì giữ,
 /// thêm `" " + link` nếu chưa chứa link; không thì là link. Trường xem trước thiếu thì bỏ khoá như zca-js.
 pub fn send_link(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
@@ -463,7 +463,7 @@ pub fn send_link(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     gui(mt, dv, duong_dan, &nretry(), Value::Object(ts))
 }
 
-/// `forwardMessage(payload, threadIds, type = User)` (Gửi tin, khoá cứng): POST `${file}/api/message/mforward` hay
+/// `forwardMessage(payload, threadIds, type = User)` (Gửi tin): POST `${file}/api/message/mforward` hay
 /// `/api/group/mforward` tới nhiều hội thoại; `reference` (tin gốc) thành `msgInfo.reference` và `decorLog`.
 pub fn forward_message(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     let tt = doi_tuong_bat_buoc(p, "payload")?;
@@ -508,7 +508,7 @@ pub fn forward_message(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     gui(mt, "file", duong_dan, &[], Value::Object(ts))
 }
 
-// P3 Task 12: uploadAttachment (nhóm Gửi tin khoá cứng).
+// P3 Task 12: uploadAttachment (nhóm Gửi tin).
 
 #[derive(Clone, Copy, PartialEq)]
 enum LoaiTep {
@@ -560,7 +560,7 @@ fn la_tru_mot(v: &Value) -> bool {
     v.as_str() == Some("-1") || v.as_f64() == Some(-1.0)
 }
 
-/// `uploadAttachment(sources, threadId, type = User)` (Gửi tin, khoá cứng): mỗi tệp `{ten, mime, base64}` chia khúc
+/// `uploadAttachment(sources, threadId, type = User)` (Gửi tin): mỗi tệp `{ten, mime, base64}` chia khúc
 /// `sharefile.chunk_size_file`, gửi lần lượt từng khúc (multipart `chunkContent`) tới `${file}/api/{message|group}/
 /// {photo_original|asyncfile}/upload?type=2|11&params=…`; tab mất hay lỗi ở khúc nào thì dừng ngay. Ảnh (jpg, jpeg, png,
 /// webp) trả ngay từ phản hồi; tệp khác chờ `file_done` của `fileId` (≤ 60 s từ khúc cuối, R4) rồi trả kèm `fileUrl`,
@@ -669,7 +669,7 @@ fn tai_tep_len(mt: &MoiTruong, ds: Vec<Tep>, id: &str, nhom: bool) -> Result<Vec
     Ok(ket_qua)
 }
 
-// P3 Task 13: sendMessage, sendVideo, sendVoice (nhóm Gửi tin khoá cứng).
+// P3 Task 13: sendMessage, sendVideo, sendVoice (nhóm Gửi tin).
 
 /// `getClientMessageType` của zca-js: loại tin của tin được trích dẫn.
 fn loai_tin_khach(msg_type: &Value) -> i64 {
@@ -1017,7 +1017,7 @@ fn tin_tep(mt: &MoiTruong, nd: &Value, tep: Vec<Tep>, msg: &str, mentions: Optio
     cac_tin.into_iter().map(|(url, body)| gui_da_dung(mt, url, body)).collect()
 }
 
-/// `sendMessage(message, threadId, type = User)` (Gửi tin, khoá cứng): `message` là chuỗi hoặc `{msg, styles?,
+/// `sendMessage(message, threadId, type = User)` (Gửi tin): `message` là chuỗi hoặc `{msg, styles?,
 /// urgency?, quote?, mentions?, attachments?, ttl?}`. Có tệp: tin chữ gửi riêng trước (khi tệp không làm chú thích được
 /// hoặc có trích dẫn), rồi tải tệp và gửi các tin tệp; không tệp: một tin chữ. Kết quả `{message, attachment: […]}`.
 /// Mọi tham số kiểm trước khi gửi yêu cầu đầu tiên.
@@ -1093,7 +1093,7 @@ fn url_http(o: &Value, ten: &str) -> Result<String, LoiGoi> {
     Ok(s)
 }
 
-/// `sendVideo(options, threadId, type = User)` (Gửi tin, khoá cứng): `HEAD` tới `videoUrl` trong tab lấy dung lượng (lỗi
+/// `sendVideo(options, threadId, type = User)` (Gửi tin): `HEAD` tới `videoUrl` trong tab lấy dung lượng (lỗi
 /// hay bị chặn → 0), rồi POST `${file}/api/{message|group}/forward` với `msgInfo` là chuỗi JSON của video.
 pub fn send_video(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     let tc = doi_tuong_bat_buoc(p, "options")?;
@@ -1129,7 +1129,7 @@ pub fn send_video(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     gui(mt, "file", duong_dan, &[], Value::Object(ts))
 }
 
-/// `sendVoice(options, threadId, type = User)` (Gửi tin, khoá cứng): `HEAD` tới `voiceUrl` lấy dung lượng (lỗi → 0),
+/// `sendVoice(options, threadId, type = User)` (Gửi tin): `HEAD` tới `voiceUrl` lấy dung lượng (lỗi → 0),
 /// rồi POST `${file}/api/{message|group}/forward`.
 pub fn send_voice(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     let tc = doi_tuong_bat_buoc(p, "options")?;

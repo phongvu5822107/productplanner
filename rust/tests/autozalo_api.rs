@@ -318,19 +318,26 @@ fn danh_muc_co_trang_thai_ham_va_mo_khoa() {
     // P3 port dần: hết hàm Đọc chưa port thì không còn khoá "chua_port"
     let so = |k: &str| m.get(k).copied().unwrap_or(0);
     assert_eq!((so("khoa"), so("chrome"), so("chay") + so("chua_port")), (98, 3, 70));
-    // mở nhóm phải gõ đúng tên; Gửi tin/file khoá cứng
+    // mở nhóm phải gõ đúng tên; Gửi tin/file mở được như nhóm khác (R11)
     let (kq, ma) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.rieng", "gia_tri": true, "xac_nhan": "ghi rieng tu"}));
     assert_eq!(ma, 400, "{kq}");
-    let (kq, _) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.gui", "gia_tri": true, "xac_nhan": "Gửi tin/file"}));
-    assert_eq!(kq["error"], "Khoá cứng trong bản này");
+    let (kq, ma) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.gui", "gia_tri": true, "xac_nhan": "Gửi tin/file"}));
+    assert_eq!(ma, 200, "{kq}");
+    assert_eq!(kq["mo_khoa"]["gui"], true);
+    assert_eq!(kq["nhom_khoa"][0].get("mo_duoc"), None, "{kq}");
+    let m = dem(&h);
+    assert_eq!((m["khoa"], m["chay"]), (89, 79));
     let (kq, ma) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.rieng", "gia_tri": true, "xac_nhan": "Ghi riêng tư"}));
     assert_eq!(ma, 200, "{kq}");
     assert_eq!(kq["mo_khoa"]["rieng"], true);
     let m = dem(&h);
-    assert_eq!(m["khoa"], 81);
+    assert_eq!(m["khoa"], 72);
     // khoá lại không cần xác nhận
     let (kq, _) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.rieng", "gia_tri": false}));
     assert_eq!(kq["mo_khoa"]["rieng"], false);
+    assert_eq!(dem(&h)["khoa"], 89);
+    let (kq, _) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.gui", "gia_tri": false}));
+    assert_eq!(kq["mo_khoa"]["gui"], false);
     assert_eq!(dem(&h)["khoa"], 98);
     // giá trị sai, khoá lạ
     assert_eq!(h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "gioi_han.moi_giay", "gia_tri": -1})).1, 400);

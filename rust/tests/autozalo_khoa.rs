@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use productplanner::autozalo::danh_muc::{danh_muc, tim_ham, NhomKhoa};
 use productplanner::autozalo::gioi_han::GioiHan;
 use productplanner::autozalo::kho::CaiDat;
-use productplanner::autozalo::khoa::{khoa_lai_nhom, kiem_khoa, mo_khoa_nhom, LoiKhoa, KHOA_CUNG_GUI};
+use productplanner::autozalo::khoa::{khoa_lai_nhom, kiem_khoa, mo_khoa_nhom, LoiKhoa};
 
 fn ham(ten: &str) -> &'static serde_json::Value {
     tim_ham(ten).unwrap_or_else(|| panic!("không có hàm {ten}"))
@@ -33,24 +33,37 @@ fn mac_dinh_98_ham_bi_khoa_3_chrome() {
     assert_eq!(kiem_khoa(ham("getAllGroups"), &cd, None), Ok(()));
 }
 
+/// R11 (10/12/2026): Gửi tin/file là nhóm khoá thường: mặc định khoá, mở bằng đúng tên nhóm, khoá lại thì chặn ngay.
 #[test]
-fn gui_khong_mo_duoc_ke_ca_khi_cai_dat_co_gui() {
-    assert!(KHOA_CUNG_GUI);
+fn gui_mo_duoc_nhu_nhom_khac() {
     let mut cd = CaiDat::default();
-    assert_eq!(mo_khoa_nhom(&mut cd, NhomKhoa::Gui, "Gửi tin/file"), Err("Khoá cứng trong bản này".to_string()));
-    assert!(cd.mo_khoa.is_empty());
-    cd.mo_khoa.insert(NhomKhoa::Gui); // chèn tay (vd. sửa DB) vẫn không mở được
-    for ten in ["sendMessage", "sendSticker", "sendVoice", "sendVideo", "forwardMessage"] {
-        if let Some(h) = tim_ham(ten).filter(|h| h["khoa"] == "gui") {
-            assert_eq!(kiem_khoa(h, &cd, Some(ten)), Err(LoiKhoa::DangKhoa(NhomKhoa::Gui)), "{ten}");
-        }
-    }
     let gui: Vec<_> = danh_muc()["ham"].as_array().unwrap().iter().filter(|h| h["khoa"] == "gui").collect();
     assert_eq!(gui.len(), 9);
-    for h in gui {
-        assert_eq!(kiem_khoa(h, &cd, h["ten"].as_str()), Err(LoiKhoa::DangKhoa(NhomKhoa::Gui)), "{}", h["ten"]);
+    for h in &gui {
+        assert_eq!(kiem_khoa(h, &cd, None), Err(LoiKhoa::DangKhoa(NhomKhoa::Gui)), "{}", h["ten"]);
     }
+    assert!(mo_khoa_nhom(&mut cd, NhomKhoa::Gui, "gui tin").is_err());
+    assert!(cd.mo_khoa.is_empty());
+    assert_eq!(mo_khoa_nhom(&mut cd, NhomKhoa::Gui, " Gửi tin/file "), Ok(()));
+    for h in &gui {
+        assert_eq!(kiem_khoa(h, &cd, None), Ok(()), "{}", h["ten"]);
+    }
+    khoa_lai_nhom(&mut cd, NhomKhoa::Gui);
+    assert_eq!(kiem_khoa(ham("sendMessage"), &cd, None), Err(LoiKhoa::DangKhoa(NhomKhoa::Gui)));
     assert!(mo_khoa_nhom(&mut cd, NhomKhoa::Chrome, "Chrome đảm nhiệm").is_err());
+}
+
+/// Review Focus 1 của plan R11: bộ gõ kiểu tổ hợp (NFD) vẫn mở được nhóm.
+#[test]
+fn mo_khoa_chap_nhan_ten_nhom_nfd() {
+    use unicode_normalization::UnicodeNormalization;
+    let mut cd = CaiDat::default();
+    for n in [NhomKhoa::Rieng, NhomKhoa::Gui, NhomKhoa::PhaHuy] {
+        let nfd: String = n.nhan().nfd().collect();
+        assert_ne!(nfd, n.nhan(), "tên nhóm có dấu nên NFD phải khác");
+        assert_eq!(mo_khoa_nhom(&mut cd, n, &nfd), Ok(()), "{}", n.nhan());
+        assert!(cd.mo_khoa.contains(&n));
+    }
 }
 
 #[test]

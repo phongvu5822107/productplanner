@@ -1,6 +1,6 @@
 //! Plan P3 Task 13: nhóm Gửi tin (khoá cứng) khớp zca-js @7d514b9 (fixture `yeu_cau/`, nhóm `gui_tin`): sendMessage (chữ,
 //! styles, mentions, quote, urgency, ttl, tệp đính kèm theo đúng thứ tự zca-js), sendVideo, sendVoice (HEAD trong tab
-//! lấy content-length; lỗi hay bị chặn → fileSize 0). Khoá cứng: mở nhóm bị từ chối, 0 lệnh CDP.
+//! lấy content-length; lỗi hay bị chặn → fileSize 0). Khoá (R11): mặc định khoá, mở bằng đúng tên nhóm, khoá lại thì chặn.
 mod common;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -24,25 +24,58 @@ fn gui_tin_van_khoa() {
     yeu_cau::kiem_van_khoa(&DS);
 }
 
-#[test]
-fn gui_tin_khoa_cung_3_ham() {
+/// App thật (route) có Chrome giả theo `ca`, giới hạn tần suất nới rộng, nhóm Gửi tin/file đã mở bằng đúng tên (R11).
+fn app_mo_gui(ca: &serde_json::Value) -> (tempfile::TempDir, productplanner::server::ServerHandle, ChromeGia) {
     let t = tempfile::tempdir().unwrap();
     let h = productplanner::server::build(0, productplanner::paths::Paths::tai(t.path(), None, None),
-                                          std::sync::Arc::new(HeThongGia::moi()), false).unwrap();
+                                          Arc::new(HeThongGia::moi()), false).unwrap();
     h.app.autozalo.dat_cong(std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port());
-    let c = ChromeGia::tab_zalo();
-    h.app.autozalo.dat_cho_test(std::sync::Arc::new(c.clone()), tab(), ngu_canh());
+    let c = yeu_cau::chrome_cho_ca(ca);
+    h.app.autozalo.dat_cho_test(Arc::new(c.clone()), tab(), ngu_canh_cua_ca(ca, &ngu_canh()));
     for (k, v) in [("gioi_han.moi_giay", json!(1000)), ("gioi_han.don_toi_da", json!(1000))] {
         assert_eq!(h.app.goi("autozalo_cai_dat_set", &json!({"khoa": k, "gia_tri": v})).1, 200);
     }
+    // chưa mở: bị chặn, không lệnh CDP nào
+    let (kq, _) = h.app.goi("autozalo_goi", &json!({"ham": "sendMessage", "tham_so": ca["dau_vao"]}));
+    assert!(kq["error"].as_str().is_some_and(|e| e.starts_with("Đang khoá")), "{kq}");
+    assert!(c.da_goi().is_empty());
     let (kq, ma) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.gui", "gia_tri": true, "xac_nhan": "Gửi tin/file"}));
-    assert_eq!((ma, kq["error"].clone()), (400, json!("Khoá cứng trong bản này")), "{kq}");
-    for ham in DS {
-        let ca = &cac_ca(ham)[0];
-        let (kq, _) = h.app.goi("autozalo_goi", &json!({"ham": ham, "tham_so": ca["dau_vao"], "xac_nhan": ham}));
-        assert!(kq["error"].as_str().is_some_and(|e| e.starts_with("Đang khoá")), "{ham}: {kq}");
-    }
-    assert!(c.da_goi().is_empty(), "nhóm Gửi tin khoá cứng không tạo lệnh CDP nào");
+    assert_eq!(ma, 200, "{kq}");
+    (t, h, c)
+}
+
+/// Ca sendMessage chỉ có chữ, gửi tới bạn bè (một yêu cầu `sms`).
+fn ca_tin_chu() -> serde_json::Value {
+    cac_ca("sendMessage").into_iter()
+        .find(|c| c.get("ket_qua_mong_doi").is_some() && c["yeu_cau"].as_array().is_some_and(|a| a.len() == 1)
+              && c["yeu_cau"][0]["url"].as_str().unwrap().contains("/api/message/sms"))
+        .unwrap()
+}
+
+/// Review Focus 5 của plan R11: mở nhóm rồi chạy qua route → đúng như zca-js.
+#[test]
+fn gui_tin_mo_khoa_thi_chay_duoc() {
+    let ca = ca_tin_chu();
+    let (_t, h, c) = app_mo_gui(&ca);
+    let (kq, _) = h.app.goi("autozalo_goi", &json!({"ham": "sendMessage", "tham_so": ca["dau_vao"]}));
+    let mut mong = ca["ket_qua_mong_doi"].clone();
+    productplanner::autozalo::mahoa::so_lon_thanh_chuoi(&mut mong);
+    assert_eq!((kq["ok"].clone(), kq["ket_qua"].clone()), (json!(true), mong), "{kq}");
+    assert_eq!(c.cac_fetch().len(), 1);
+}
+
+/// Review Focus 2 của plan R11: khoá lại thì lời gọi kế tiếp bị chặn ngay, không thêm lệnh CDP.
+#[test]
+fn gui_tin_mo_roi_khoa_lai() {
+    let ca = ca_tin_chu();
+    let (_t, h, c) = app_mo_gui(&ca);
+    assert_eq!(h.app.goi("autozalo_goi", &json!({"ham": "sendMessage", "tham_so": ca["dau_vao"]})).0["ok"], true);
+    let (kq, ma) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.gui", "gia_tri": false}));
+    assert_eq!((ma, kq["mo_khoa"]["gui"].clone()), (200, json!(false)), "{kq}");
+    let truoc = c.da_goi().len();
+    let (kq, _) = h.app.goi("autozalo_goi", &json!({"ham": "sendMessage", "tham_so": ca["dau_vao"]}));
+    assert!(kq["error"].as_str().is_some_and(|e| e.starts_with("Đang khoá")), "{kq}");
+    assert_eq!(c.da_goi().len(), truoc, "đã khoá lại thì không lệnh CDP nào");
 }
 
 #[test]

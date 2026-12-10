@@ -417,8 +417,8 @@ fn cai_dat_json(cd: &CaiDat) -> Value {
         if matches!(n, NhomKhoa::Doc | NhomKhoa::Chrome) {
             continue;
         }
-        mo_khoa.insert(n.ma().into(), json!(cd.mo_khoa.contains(&n) && n != NhomKhoa::Gui));
-        nhom.push(json!({"ma": n.ma(), "nhan": n.nhan(), "mo_duoc": n != NhomKhoa::Gui}));
+        mo_khoa.insert(n.ma().into(), json!(cd.mo_khoa.contains(&n)));
+        nhom.push(json!({"ma": n.ma(), "nhan": n.nhan()}));
     }
     json!({
         "mo_khoa": mo_khoa,
