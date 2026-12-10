@@ -1,9 +1,9 @@
 # Spec: AutoZalo — port zca-js sang Rust, chạy qua Chrome Automating
 
-04/12/2026 · Phong · Đã duyệt 05/12/2026 · Sửa sau review 05/12/2026 (mô tả mốc zca-js, quy ước số, cách đọc apiVersion, khoá theo socket, sự kiện vòng đời, vòng nền không tự mở tab, đánh thức tab, lọc sự kiện CDP) · Sửa 08/12/2026 theo rà soát P3 (R1–R8: `custom` gọi thô, `logout` qua tab, ô chọn tệp, hạn chờ `file_done`, tiêu chí checklist, bộ thử Chrome thật, đồng hồ của bộ đối chiếu) · Sửa 09/12/2026 theo cổng đọc P3 (R9: Kết nối xử lý tab ở trang lỗi mạng hoặc đang tải; R10: xoá 3 hàm mà Zalo Web đã bỏ endpoint, còn 171 hàm)
+04/12/2026 · Phong · Đã duyệt 05/12/2026 · Sửa sau review 05/12/2026 (mô tả mốc zca-js, quy ước số, cách đọc apiVersion, khoá theo socket, sự kiện vòng đời, vòng nền không tự mở tab, đánh thức tab, lọc sự kiện CDP) · Sửa 08/12/2026 theo rà soát P3 (R1–R8: `custom` gọi thô, `logout` qua tab, ô chọn tệp, hạn chờ `file_done`, tiêu chí checklist, bộ thử Chrome thật, đồng hồ của bộ đối chiếu) · Sửa 09/12/2026 theo cổng đọc P3 (R9: Kết nối xử lý tab ở trang lỗi mạng hoặc đang tải; R10: xoá 3 hàm mà Zalo Web đã bỏ endpoint, còn 171 hàm) · Sửa 10/12/2026 (R11: bỏ khoá cứng nhóm Gửi tin/file, nhóm này mở trong Cài đặt như các nhóm ghi khác; hạn chờ lời gọi có tệp; `sendMessage` báo rõ tin chữ đã gửi)
 
 Mẫu giao diện: `docs/superpowers/specs/2026-12-04-autozalo-mau-giao-dien.html` (mở bằng trình duyệt, bản tĩnh)
-Plan thực thi: `docs/superpowers/plans/2026-12-05-autozalo-p0-p2.md` (P0–P2), `docs/superpowers/plans/2026-12-08-autozalo-p3.md` (P3); P4, P5 viết plan riêng
+Plan thực thi: `docs/superpowers/plans/2026-12-05-autozalo-p0-p2.md` (P0–P2), `docs/superpowers/plans/2026-12-08-autozalo-p3.md` (P3), `docs/superpowers/plans/2026-12-10-autozalo-mo-khoa-gui.md` (R11); P4, P5 viết plan riêng
 
 ## Bối cảnh & mục tiêu
 
@@ -13,13 +13,13 @@ Lý do (theo người dùng):
 
 - Thấy và dùng được toàn bộ chức năng hiện có của zca-js qua giao diện riêng.
 - Hành vi mạng phải y như trình duyệt của người dùng; không giả lập trình duyệt trong Rust.
-- An toàn trước: gửi tin/file port đủ nhưng khoá; biết khi zca-js đổi để port theo.
+- An toàn trước: mọi hàm ghi port đủ nhưng khoá mặc định, người dùng tự mở theo nhóm (gửi tin/file khoá cứng tới 10/12/2026, R11); biết khi zca-js đổi để port theo.
 
 **Mục tiêu**
 
 1. Port đủ zca-js tại commit `7d514b9` (27/11/2026; là v2.4.0 cộng 2 commit sửa đăng nhập, chưa có trên npm): 174 hàm và 17 sự kiện. Trừ 3 hàm Zalo Web đã bỏ endpoint (R10), AutoZalo có 171 hàm.
 2. Giao diện tương tác hiện đủ 171 hàm và 17 sự kiện. Hàm đọc chạy được; hàm ghi hiện đủ form nhưng khoá.
-3. 9 hàm gửi tin/file port đủ nhưng khoá cứng trong bản này.
+3. 9 hàm gửi tin/file port đủ; khoá mặc định như các nhóm ghi khác, người dùng mở trong Cài đặt (R11, 10/12/2026; trước đó khoá cứng).
 4. Kiểm tra cập nhật repo zca-js, chỉ ra hàm nào của bản port đã lệch so với upstream.
 5. Không ảnh hưởng Product Planner, FlowDeck và workflow MISA đang dùng chung Chrome Automating.
 
@@ -129,8 +129,9 @@ Nguyên tắc:
 - Một lời gọi = `autozalo_goi {ham, tham_so}` → kiểm khoá → kiểm giới hạn → `ham/*` dựng URL và tham số (như zca-js) → `mahoa` mã hoá → `vanchuyen` chạy `fetch(url, {method, body, headers: {"content-type": "application/x-www-form-urlencoded"}, credentials: "include"})` trong tab bằng `Runtime.evaluate` (awaitPromise, isolated world) → trả `{status, text}` → giải mã → `mo_hinh` dựng kết quả như zca-js trả.
 - Header Origin, Referer, Cookie, User-Agent do Chrome tự đặt; AutoZalo không đặt.
 - Trước mỗi lần chạy code trong tab, kiểm URL của target vẫn là `https://chat.zalo.me/…`; tab đã đi trang khác thì không chạy, báo "Tab Zalo không còn ở chat.zalo.me". Biểu thức JS còn tự kiểm `location.origin` ngay trước `fetch`, và `fetch` có `AbortSignal.timeout(30000)`.
-- Upload (ảnh, file, video): bytes chuyển vào tab theo khúc (base64, tối đa `settings.features.sharefile.chunk_size_file`), trang dựng `Blob`/`FormData` rồi `fetch`. File chờ `file_done` từ `nghe.rs`, tối đa 60 s mỗi tệp tính từ khúc cuối (zca-js chờ không hạn); hết giờ báo lỗi.
-- Tham số tệp từ giao diện: `{"ten", "mime", "base64"}` (mảng khi hàm nhận nhiều tệp). Ô chọn tệp bật cho hàm có tệp không thuộc nhóm Gửi tin/file (`changeAccountAvatar`, `changeGroupAvatar`, `uploadProductPhoto`); ảnh tối đa `sharefile.max_size_photo` MB, kiểm ở giao diện và ở backend trước khi chạm Chrome; nội dung tệp không lưu vào `sessionStorage`.
+- Upload (ảnh, file, video): bytes chuyển vào tab theo khúc (base64, tối đa `settings.features.sharefile.chunk_size_file`), trang dựng `Blob`/`FormData` rồi `fetch`. File chờ `file_done` từ `nghe.rs`, tối đa 60 s mỗi tệp tính từ khúc cuối (zca-js chờ không hạn); hết giờ báo lỗi. Hạn chờ của route cho lời gọi có tệp là 30 s cộng 60 s mỗi tệp (R11), để việc tải và chờ `file_done` không bị cắt ở 30 s.
+- `sendMessage` có tệp gửi tin chữ riêng trước khi tệp không làm chú thích được (như zca-js); tin chữ đã đi mà phần tệp hỏng thì lỗi ghi rõ "tin chữ đã gửi" kèm `msgId`, để người dùng không gửi lại cả tin (R11).
+- Tham số tệp từ giao diện: `{"ten", "mime", "base64"}` (mảng khi hàm nhận nhiều tệp). Ô chọn tệp bật cho mọi hàm có tệp (`changeAccountAvatar`, `changeGroupAvatar`, `uploadProductPhoto`; từ R11 cả `uploadAttachment` của nhóm Gửi tin/file); ảnh tối đa `sharefile.max_size_photo` MB, kiểm ở giao diện và ở backend trước khi chạm Chrome; nội dung tệp không lưu vào `sessionStorage`.
 - `logout` gọi `id.zalo.me` (khác origin) và nạp các URL `setsid`: chạy qua tab như mọi hàm, không đặt `Referer` (trình duyệt tự đặt); trình duyệt chặn (CORS) thì báo lỗi rõ. Chạy thật là đăng xuất chính Chrome Automating.
 - Hàm zca-js mà Zalo Web không còn endpoint (R10). Cổng đọc 09/12/2026 thấy `getCloseFriends` (`profile:/api/social/friend/getclosedfriends`), `getFriendOnlines` (`profile:/api/social/friend/onlines`), `getGroupChatHistory` (`group:/api/group/history`) báo "Failed to fetch".
   - Gốc: máy chủ trả trang 404 của nginx, không kèm `Access-Control-Allow-Origin`, nên trình duyệt báo lỗi CORS. zca-js ghi nhận ở #356 với `getGroupChatHistory`, đánh dấu `@deprecated` và thay bằng `getCloudMessage`.
@@ -160,7 +161,7 @@ Khoá áp cho request do AutoZalo tạo ra. Hành vi của chính Zalo Web trong
 | Nhóm khoá | Số hàm | Mặc định | Mở được không |
 | --- | --- | --- | --- |
 | Đọc | 70 (67 hàm đọc + `getContext`, `getCookie`, `getOwnId`; 73 trước R10) | Mở | — |
-| Gửi tin/file | 9 | Khoá | **Không** trong bản này (hằng số trong code; mở cần spec mới) |
+| Gửi tin/file | 9 | Khoá | Có, như các nhóm dưới (R11, 10/12/2026: bỏ khoá cứng) |
 | Ghi riêng tư (ghim, tắt thông báo, nhãn, ẩn/lưu trữ hội thoại, tin nhắn nhanh, biệt danh…) | 17 | Khoá | Có, trong Cài đặt, gõ tên nhóm để xác nhận |
 | Ghi công khai (reaction, kết bạn, nhóm, bình chọn, ghi chú, nhắc hẹn, hồ sơ, trạng thái đã xem/đang gõ…) | 51 | Khoá | Có, như trên |
 | Phá huỷ (giải tán nhóm, xoá hội thoại, thu hồi, xoá nhắc hẹn, huỷ kết bạn, chặn, rời nhóm, chuyển trưởng nhóm, đăng xuất…) | 18 | Khoá | Có, như trên; thêm xác nhận gõ tên hàm cho từng lần gọi |
@@ -168,6 +169,7 @@ Khoá áp cho request do AutoZalo tạo ra. Hành vi của chính Zalo Web trong
 | Nâng cao (`custom`) | 1 | Khoá | Có, như trên |
 | Chrome đảm nhiệm (`login`, `loginQR`, `listen`) | 3 | — | Không gọi như hàm; hiện thành ô trạng thái Đăng nhập / Nhận tin |
 
+- R11 (10/12/2026): người dùng đổi ý, bỏ hẳn khoá cứng nhóm Gửi tin/file (bỏ cả hằng số trong code). Giữ nguyên: mặc định khoá; mở và khoá lại do người dùng tự làm trong Cài đặt, gõ tên nhóm để xác nhận; Phá huỷ vẫn gõ tên hàm cho từng lần gọi; giới hạn 1 lời gọi/giây, dồn tối đa 3. Lần đầu dùng hàm ghi: thử trên "Cloud của tôi" hoặc nhóm thử chỉ có người dùng và tài khoản phụ, không thử trên hội thoại khách hàng.
 - Hàm bị khoá trả `{"error": "Đang khoá: <nhóm>", "khoa": "<nhóm>"}`, không chạm tới Chrome. Test: gọi đủ 98 hàm bị khoá qua `ChromeGia` ở trạng thái mặc định → số `fetch` = 0.
 - `getCookie` chỉ trả tên cookie và hạn dùng, không trả giá trị.
 - `custom` của zca-js nhận callback JS (định nghĩa API mới) nên không port nguyên nghĩa; bản port là "gọi thô": `service, path, method = "GET", params?` → URL `service map[service][0] + path`, `params` mã hoá như mọi hàm, kết quả giải mã. Vẫn thuộc nhóm Nâng cao (khoá).
@@ -287,6 +289,7 @@ Sáu phase nối tiếp, mỗi phase một nhánh git, merge khi `cargo test`, `
 | Id 64-bit mất chính xác trong JavaScript | Trả lời/thu hồi nhầm tin | Id ra giao diện dạng chuỗi; test |
 | Panic trong `nghe` kéo sập server | Mất cả Product Planner | `catch_unwind` quanh vòng đọc khung; ghi lỗi, nối lại |
 | Phân loại khoá sai (hàm ghi bị xếp vào Đọc) | Hàm ghi chạy khi tưởng đã khoá | Rà tay 174 hàm ở P1; test đối chiếu danh sách hàm ghi với method/endpoint |
+| Mở nhóm Gửi tin/file (R11) | Gửi nhầm người, gửi lặp, Zalo coi là spam | Mặc định khoá, người dùng tự mở; 1 lời gọi/giây; huỷ hay hết giờ dừng hẳn lời gọi; lỗi ghi rõ phần đã gửi; thử trước trên Cloud của tôi hoặc nhóm thử |
 
 **Đã chốt (04/12/2026)**
 
@@ -299,7 +302,7 @@ Sáu phase nối tiếp, mỗi phase một nhánh git, merge khi `cargo test`, `
 | Đăng nhập | Người dùng quét QR trong Chrome Automating; profile `chrome-debug-profile` |
 | Giả lập trình duyệt (`wreq`) | Tạm dừng |
 | Phạm vi | Toàn bộ zca-js tại `7d514b9`: 174 hàm (trừ 3 hàm Zalo đã bỏ, R10), 17 sự kiện, cả `syncMessages` (P5) |
-| Khoá | Mức B; gửi tin/file khoá cứng trong bản này |
+| Khoá | Mức B; gửi tin/file khoá cứng trong bản này (bỏ 10/12/2026, R11: mở được trong Cài đặt như các nhóm ghi khác) |
 | Kiểm tra cập nhật | Hằng ngày + nút; chỉ báo và lập phiếu, không tự port |
 | FlowDeck | Không có node/trigger Zalo trong spec này |
 | Nơi lưu doc | `productplanner/docs/superpowers/` (`specs/`, `plans/`) |
