@@ -74,6 +74,7 @@ button.sw{border:0;padding:0;cursor:pointer}button.sw[disabled]{cursor:not-allow
 .go-ten{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:2px 0 10px 46px}.go-ten input{width:220px}
 .hop h2.muc{margin-top:16px}.o-so{width:110px}.dong input.mono{flex:2}
 .nut-cuoi{text-align:right;margin-top:12px}
+.nut-cuoi .btn+.btn{margin-left:8px}tr.uu-tien td{font-weight:600}.hop details{margin-top:14px}.hop details ul{margin:6px 0 0;padding-left:18px}
 tr.dong-su-kien{cursor:pointer}tr.dong-su-kien:hover{background:var(--bg)}
 .cac-ev{display:inline-flex;gap:4px;flex-wrap:wrap}
 h1.mono{font-size:20px}

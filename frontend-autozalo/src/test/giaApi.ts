@@ -19,6 +19,7 @@ export function giaApi(traLoi:Record<string,unknown>={}):LanGoi[]{
   autozalo_danh_muc:danhMuc,autozalo_nhat_ky:{items:[]},autozalo_huy:{ok:true,da_huy:true},
   autozalo_trang_thai:trangThai('dang_nghe'),autozalo_poll:{events:[],next:0,trang_thai:'dang_nghe'},ui_settings:{values:{}},
   autozalo_cai_dat_get:CAI_DAT,
+  autozalo_cap_nhat_lich_su:{moc:trangThai('dang_nghe').moc,lan_kiem:null,moi_nhat:null,cac_lan:[]},
  };
  vi.stubGlobal('fetch',vi.fn(async(url:string,init?:RequestInit)=>{
   const ten=String(url).replace(/^\/api\//,'');

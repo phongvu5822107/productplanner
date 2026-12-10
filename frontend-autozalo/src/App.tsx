@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {AppSwitch} from './components/AppSwitch';
 import {CaiDat} from './components/CaiDat';
+import {CapNhatZca} from './components/CapNhatZca';
 import {ChiTietHam} from './components/ChiTietHam';
 import {DanhSachHam} from './components/DanhSachHam';
 import {KetQua,type TrangThaiChay} from './components/KetQua';
@@ -28,6 +29,7 @@ export default function App(){
  const [trangThai,setTrangThai]=useState<TrangThaiAz|null>(null);
  const [dangLam,setDangLam]=useState(false);const [loiThanh,setLoiThanh]=useState('');
  const [suKien,setSuKien]=useState<MotSuKien[]>([]);const [caiDatMo,setCaiDatMo]=useState(false);
+ const [capNhatMo,setCapNhatMo]=useState(false);
  const since=useRef(0);const ngheCu=useRef<TrangThaiNghe|null>(null);const xanhCu=useRef<boolean|null>(null);
  // ô tệp: chỉ trong bộ nhớ (không vào sessionStorage cùng `tt`); đổi hàm hay xoá form thì bỏ
  const [tep,setTep]=useState<Record<string,GiaTriTep>>({});const [phienTep,setPhienTep]=useState(0);
@@ -78,7 +80,7 @@ export default function App(){
   <header className="top">
    <AppSwitch hienTai="autozalo" truocKhiDi={()=>luuTrangThai(tt)}/>
    <ThanhTrangThai tt={trangThai} dangLam={dangLam} loi={loiThanh} onKetNoi={()=>void lam(az.ketNoi)} onDangNhap={()=>void lam(az.dangNhap)}
-    onBatDauNghe={()=>void lam(az.batDauNghe)} onCaiDat={()=>setCaiDatMo(true)}/>
+    onBatDauNghe={()=>void lam(az.batDauNghe)} onCapNhat={()=>setCapNhatMo(true)} onCaiDat={()=>setCaiDatMo(true)}/>
   </header>
   <div className="main">
    <aside className="col trai" aria-label="Danh sách hàm">
@@ -100,5 +102,6 @@ export default function App(){
     onAn={an=>setTt(t=>({...t,locSuKien:an}))}/>
   </section>
   {caiDatMo&&<CaiDat dm={dm} cong={trangThai?.cong} onDong={()=>setCaiDatMo(false)} onDoiKhoa={()=>void taiDanhMuc()}/>}
+  {capNhatMo&&<CapNhatZca onDong={()=>setCapNhatMo(false)} onDaKiem={()=>void taiTrangThai()}/>}
  </div>;
 }

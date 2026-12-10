@@ -120,8 +120,16 @@ giải mã sự kiện chỉ nằm trong bộ nhớ.
   đã gửi (msgId …)" để không gửi lại cả tin.
 - **Giới hạn tần suất** (Cài đặt): 1 lời gọi/giây, dồn tối đa 3; tra số điện thoại (`findUser`,
   `findUserByUsername`, `getMultiUsersByPhones`) tối đa 10 lần/giờ.
+- **Cập nhật zca-js** (nút trên thanh trên): so `main` của zca-js với mốc đã port bằng `curl` (tối đa 3 lời gọi GitHub
+  và 1 lời gọi npm, không token), liệt kê commit mới và file nguồn lệch kèm module Rust cần port lại (file lõi ưu tiên).
+  Tự kiểm mỗi ngày: lần đầu vòng nền chạy sau 08:00 mà hôm nay chưa kiểm được; lỗi thì thử lại sau 1 giờ; nút
+  **Kiểm tra ngay** chạy lúc nào cũng được. Khay báo một lần cho mỗi commit mới có file nguồn đổi; nút hiện số file
+  lệch. **Lập phiếu port** ghi `outputs/autozalo_port_<YYMMDD>.md` (commit, link so sánh, bảng file, diff). Port xong
+  thì sửa `MOC`, `PHIEN_BAN` trong `rust/cong-cu/autozalo/gen_danh_muc.py` rồi sinh lại `danh_muc.json`; test
+  `moc_khop_gen_danh_muc` giữ hai nơi khớp nhau. Bộ thử GitHub thật: `cargo test --test autozalo_cap_nhat_that -- --ignored`.
 - **Dữ liệu** `data/autozalo.db`: sự kiện (giữ 30 ngày / 50.000 dòng, tắt lưu được trong Cài đặt),
-  nhật ký gọi 2.000 dòng gần nhất (chỉ tên tham số và độ dài, không có số điện thoại hay nội dung),
+  nhật ký gọi 2.000 dòng gần nhất (chỉ tên tham số và độ dài, không có số điện thoại hay nội dung), lần kiểm zca-js có
+  thay đổi (100 dòng gần nhất),
   cài đặt.
 - `/autozalo/` và mọi route `autozalo_*` chỉ truy cập tại máy (403 qua Tailscale).
 - **Kiểm thử**:
@@ -130,7 +138,8 @@ giải mã sự kiện chỉ nằm trong bộ nhớ.
 
 Thiết kế và lộ trình: `docs/superpowers/specs/2026-12-04-autozalo-design.md`,
 `docs/superpowers/plans/2026-12-05-autozalo-p0-p2.md`, `docs/superpowers/plans/2026-12-08-autozalo-p3.md`
-(P3: 167/171 hàm đã port; chưa port `listen`, `login`, `loginQR` do Chrome đảm nhiệm, và `syncMessages`).
+(P3: 167/171 hàm đã port; chưa port `listen`, `login`, `loginQR` do Chrome đảm nhiệm, và `syncMessages`),
+`docs/superpowers/plans/2026-12-10-autozalo-p4.md` (P4: kiểm cập nhật zca-js).
 
 ## Clone dữ liệu
 
