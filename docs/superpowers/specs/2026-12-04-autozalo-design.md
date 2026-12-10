@@ -199,6 +199,14 @@ Khoá áp cho request do AutoZalo tạo ra. Hành vi của chính Zalo Web trong
 - Lịch: lần đầu vòng nền chạy sau 08:00 mà hôm nay chưa kiểm thành công; lỗi thì thử lại sau 1 giờ; nút **Kiểm tra ngay** chạy lúc nào cũng được. `az.cai_dat` giữ `cap_nhat.lan_kiem` (lúc, tự động/tay, kết quả) và `cap_nhat.da_bao` (head đã báo khay). Khay báo một lần cho mỗi `head` mới.
 - `autozalo_cap_nhat_kiem` chạy ngoài khoá DB (`LOCAL_ONLY`) vì chờ mạng; `autozalo_trang_thai` thêm `cap_nhat` (lần kiểm cuối, head, số file lệch).
 - Nghiệm thu thật: bộ thử `autozalo_cap_nhat_that` (bỏ qua mặc định) gọi GitHub thật với mốc giả `602ff32` (bản npm 2.4.0; manifest mốc thay blob 3 file về bản `602ff32`) → 2 commit (`1a718e1`, `7d514b9`), 3 file đổi: `src/apis/login.ts`, `src/apis/loginQR.ts` (Chrome đảm nhiệm), `src/zalo.ts` (lõi, ưu tiên).
+- Chốt thêm khi viết plan P4 (10/12/2026):
+  - Gọi npm dùng `Accept: application/json`; npm lỗi không làm hỏng lần kiểm (bản npm hiện "—").
+  - Trường `rust` của hàm là danh sách module (đường dẫn dưới `rust/src/`); `nguon_rust` ghi đè được cả file API: `login.ts`, `loginQR.ts` → `autozalo/phien.rs`, `listen.ts` → `autozalo/nghe.rs`, `syncMessages.ts` → "P5"; `update.ts` → `autozalo/cap_nhat.rs`.
+  - Khay chỉ báo khi `head` mới có file nguồn lệch; commit chỉ đổi file ngoài `src/` không báo. Kiểm tay hay tự động đều báo theo cùng quy tắc.
+  - `az.cap_nhat` giữ 100 dòng gần nhất; chỉ dòng mới nhất giữ diff. Lần kiểm lỗi giữ kết quả thành công gần nhất (`head`, số file lệch) trong `cap_nhat.lan_kiem`.
+  - Kết quả so với mốc khác mốc hiện tại (sau khi cập nhật app), hoặc khi lần kiểm thành công gần nhất thấy `main` đã về mốc, thì không hiện và không lập phiếu.
+  - Máy không có curl: vòng nền bỏ qua, nút **Kiểm tra ngay** báo lỗi. Kiểm tự động chạy ở luồng riêng, không chặn vòng nền; mỗi lúc chỉ một lần kiểm.
+  - Phiếu cùng ngày ghi đè. Nút trên thanh trên hiện "Cập nhật zca-js (n)" khi lần kiểm gần nhất thấy n file lệch.
 
 ## Giao diện
 
@@ -223,10 +231,10 @@ Xem bản tĩnh `2026-12-04-autozalo-mau-giao-dien.html` (đủ 174 hàm, 17 s�
 | Bảng | Cột | Ghi chú |
 | --- | --- | --- |
 | `meta` | key, value | `schema_version = 1` |
-| `cai_dat` | key, value | `mo_khoa.<nhóm>`, `gioi_han.*`, `chrome.shortcut`, `luu_su_kien` |
+| `cai_dat` | key, value | `mo_khoa.<nhóm>`, `gioi_han.*`, `chrome.shortcut`, `luu_su_kien`, `cap_nhat.lan_kiem`, `cap_nhat.da_bao` |
 | `su_kien` | id, luc, loai, thread_id, thread_type, tu_uid, tom_tat, du_lieu_json | 30 ngày / 50.000 dòng |
 | `goi` | id, luc, ham, ket_qua (`ok`/`loi`/`khoa`/`gioi_han`), ma_loi, thoi_gian_ms, tham_so_rut_gon | giữ 2.000 dòng |
-| `cap_nhat` | id, luc, head, head_luc, npm, thay_doi_json | mọi lần kiểm có thay đổi |
+| `cap_nhat` | id, luc, head, head_luc, npm, thay_doi_json | mọi lần kiểm có thay đổi; giữ 100 dòng, chỉ dòng mới nhất giữ diff |
 
 Không lưu cookie, `zpw_enk`, `imei`.
 
