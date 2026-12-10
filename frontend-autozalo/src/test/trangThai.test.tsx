@@ -112,12 +112,35 @@ test('mo_khoa_can_go_ten_nhom',async()=>{
  await waitFor(()=>expect(goi.filter(g=>g.ten==='autozalo_danh_muc')).toHaveLength(2)); // danh mục tải lại theo khoá mới
 });
 
-test('gui_khong_bat_duoc',async()=>{
- giaApi();render(<App/>);
+test('gui_mo_bang_ten_nhom',async()=>{
+ const goi=giaApi();render(<App/>);
  fireEvent.click(await screen.findByRole('button',{name:'Cài đặt'}));
  const hop=await screen.findByRole('dialog',{name:'Cài đặt AutoZalo'});
  const gui=await within(hop).findByRole('switch',{name:'Gửi tin/file'});
- expect(gui).toBeDisabled();expect(gui).not.toBeChecked();expect(within(hop).getByText('Khoá cứng')).toBeInTheDocument();
+ expect(gui).toBeEnabled();expect(gui).not.toBeChecked();expect(within(hop).queryByText('Khoá cứng')).toBeNull();
+ fireEvent.click(gui);
+ const o=within(hop).getByLabelText('Gõ đúng "Gửi tin/file" để mở nhóm này');
+ const nut=within(hop).getByRole('button',{name:'Mở khoá'});
+ fireEvent.change(o,{target:{value:'Gửi tin/file'}});expect(nut).toBeEnabled();fireEvent.click(nut);
+ await waitFor(()=>expect(goi.find(g=>g.ten==='autozalo_cai_dat_set')?.body).toEqual({khoa:'mo_khoa.gui',gia_tri:true,xac_nhan:'Gửi tin/file'}));
+});
+test('mo_khoa_go_ten_to_hop',async()=>{
+ // Review Focus 1 (R11): bộ gõ kiểu tổ hợp (NFD) vẫn mở được; gửi đi tên đã chuẩn hoá NFC
+ const goi=giaApi();render(<App/>);
+ fireEvent.click(await screen.findByRole('button',{name:'Cài đặt'}));
+ const hop=await screen.findByRole('dialog',{name:'Cài đặt AutoZalo'});
+ fireEvent.click(await within(hop).findByRole('switch',{name:'Ghi riêng tư'}));
+ const o=within(hop).getByLabelText('Gõ đúng "Ghi riêng tư" để mở nhóm này');
+ const nut=within(hop).getByRole('button',{name:'Mở khoá'});
+ const nfd='Ghi riêng tư'.normalize('NFD');expect(nfd).not.toBe('Ghi riêng tư');
+ fireEvent.change(o,{target:{value:nfd}});expect(nut).toBeEnabled();fireEvent.click(nut);
+ await waitFor(()=>expect(goi.find(g=>g.ten==='autozalo_cai_dat_set')?.body).toEqual({khoa:'mo_khoa.rieng',gia_tri:true,xac_nhan:'Ghi riêng tư'}));
+});
+test('doc_luon_mo_8_switch',async()=>{
+ giaApi();render(<App/>);
+ fireEvent.click(await screen.findByRole('button',{name:'Cài đặt'}));
+ const hop=await screen.findByRole('dialog',{name:'Cài đặt AutoZalo'});
+ await within(hop).findByRole('switch',{name:'Gửi tin/file'});
  const doc=within(hop).getByRole('switch',{name:'Đọc'});expect(doc).toBeChecked();expect(doc).toBeDisabled();
  expect(within(hop).getAllByRole('switch')).toHaveLength(8); // 7 nhóm khoá + lưu sự kiện
  fireEvent.click(within(hop).getByRole('button',{name:'Đóng'}));

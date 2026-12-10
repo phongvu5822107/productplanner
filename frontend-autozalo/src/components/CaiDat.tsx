@@ -2,9 +2,12 @@ import {useEffect,useState} from 'react';
 import {az} from '../services/api';
 import type {CaiDat as CaiDatAz,DanhMuc} from '../services/types';
 
-/** Hộp Cài đặt: khoá theo nhóm (Đọc luôn mở, Gửi tin/file khoá cứng, nhóm khác mở bằng cách gõ đúng tên nhóm; khoá lại
- *  không cần gõ), giới hạn tần suất, shortcut Chrome Automating, lưu sự kiện. Đổi khoá thì gọi `onDoiKhoa` để tải lại
+/** Hộp Cài đặt: khoá theo nhóm (Đọc luôn mở; mọi nhóm ghi, cả Gửi tin/file từ R11, mở bằng cách gõ đúng tên nhóm, so
+ *  theo NFC để bộ gõ kiểu tổ hợp cũng khớp; khoá lại không cần gõ), giới hạn tần suất, shortcut Chrome Automating, lưu sự kiện. Đổi khoá thì gọi `onDoiKhoa` để tải lại
  *  danh mục (trạng thái từng hàm đổi theo). */
+/** Chuẩn hoá chuỗi gõ tay để so tên nhóm: bỏ khoảng trắng hai đầu, dạng NFC. */
+const nfc=(s:string)=>s.trim().normalize('NFC');
+
 export function CaiDat({dm,cong,onDong,onDoiKhoa}:{dm:DanhMuc|null;cong:number|undefined;onDong:()=>void;onDoiKhoa:()=>void}){
  const [cd,setCd]=useState<CaiDatAz|null>(null);const [loi,setLoi]=useState('');
  const [dangGo,setDangGo]=useState<string|null>(null);const [go,setGo]=useState('');
@@ -13,7 +16,7 @@ export function CaiDat({dm,cong,onDong,onDoiKhoa}:{dm:DanhMuc|null;cong:number|u
  const ghi=async(khoa:string,giaTri:unknown,xacNhan?:string)=>{
   try{setCd(await az.caiDatSet(khoa,giaTri,xacNhan));setLoi('');return true}catch(e){setLoi((e as Error).message);return false}
  };
- const moKhoa=async(ma:string)=>{if(await ghi(`mo_khoa.${ma}`,true,go.trim())){setDangGo(null);setGo('');onDoiKhoa()}};
+ const moKhoa=async(ma:string)=>{if(await ghi(`mo_khoa.${ma}`,true,nfc(go))){setDangGo(null);setGo('');onDoiKhoa()}};
  const khoaLai=async(ma:string)=>{if(await ghi(`mo_khoa.${ma}`,false))onDoiKhoa()};
  const o=(khoa:string,nhan:string,giaTri:number|string,so:boolean)=><label className="dong" key={khoa}>
   <span className="sp">{nhan}</span>
@@ -34,15 +37,15 @@ export function CaiDat({dm,cong,onDong,onDoiKhoa}:{dm:DanhMuc|null;cong:number|u
      const mo=cd.mo_khoa[n.ma]===true;
      return <div key={n.ma}>
       <div className="dong">
-       <button type="button" role="switch" aria-checked={mo} aria-label={n.nhan} className={`sw${mo?' on':''}${n.mo_duoc?'':' cung'}`}
-        disabled={!n.mo_duoc} onClick={()=>{if(mo)void khoaLai(n.ma);else{setDangGo(dangGo===n.ma?null:n.ma);setGo('')}}}/>
+       <button type="button" role="switch" aria-checked={mo} aria-label={n.nhan} className={`sw${mo?' on':''}`}
+        onClick={()=>{if(mo)void khoaLai(n.ma);else{setDangGo(dangGo===n.ma?null:n.ma);setGo('')}}}/>
        <span className="k" style={{background:`var(--${n.ma})`}}>{n.nhan}</span><span className="sp">{dem(n.ma)} hàm</span>
-       <span className="muted">{n.mo_duoc?(mo?'đang mở':'đang khoá'):'Khoá cứng'}</span>
+       <span className="muted">{mo?'đang mở':'đang khoá'}</span>
       </div>
       {dangGo===n.ma&&<div className="go-ten">
        <label htmlFor={`go-${n.ma}`}>Gõ đúng "{n.nhan}" để mở nhóm này</label>
        <input id={`go-${n.ma}`} autoComplete="off" value={go} onChange={e=>setGo(e.target.value)}/>
-       <button type="button" className="btn chinh" disabled={go.trim()!==n.nhan} onClick={()=>void moKhoa(n.ma)}>Mở khoá</button>
+       <button type="button" className="btn chinh" disabled={nfc(go)!==nfc(n.nhan)} onClick={()=>void moKhoa(n.ma)}>Mở khoá</button>
        <button type="button" className="btn" onClick={()=>setDangGo(null)}>Thôi</button>
       </div>}
      </div>;

@@ -17,10 +17,10 @@ export function docTep(f:File):Promise<TepDoc>{
 
 const kb=(n:number)=>`${Math.max(1,Math.round(n/1024)).toLocaleString('vi-VN')} KB`;
 
-/** Ô nhập cho từng tham số theo kiểu (lib/thamSo.ts: loaiO). Ô chọn tệp bật cho hàm có tệp không thuộc nhóm Gửi tin/file
- *  (khoá cứng); tệp đọc vào `tep` (không lưu sessionStorage), quá ANH_TOI_DA_MB thì báo lỗi ngay. */
-export function FormThamSo({ds,giaTri,onDoi,khoa,tep,onTep,phienTep}:{ds:ThamSo[];giaTri:Record<string,string>;
- onDoi:(form:Record<string,string>)=>void;khoa:string;tep:Record<string,GiaTriTep>;onTep:(ten:string,t:GiaTriTep|null)=>void;
+/** Ô nhập cho từng tham số theo kiểu (lib/thamSo.ts: loaiO). Ô chọn tệp bật cho mọi hàm có tệp (cả nhóm Gửi tin/file
+ *  từ R11); tệp đọc vào `tep` (không lưu sessionStorage), quá ANH_TOI_DA_MB thì báo lỗi ngay. */
+export function FormThamSo({ds,giaTri,onDoi,tep,onTep,phienTep}:{ds:ThamSo[];giaTri:Record<string,string>;
+ onDoi:(form:Record<string,string>)=>void;tep:Record<string,GiaTriTep>;onTep:(ten:string,t:GiaTriTep|null)=>void;
  phienTep:number}){
  const chonTep=async(ten:string,f:File|undefined)=>{
   if(!f){onTep(ten,null);return}
@@ -36,7 +36,6 @@ export function FormThamSo({ds,giaTri,onDoi,khoa,tep,onTep,phienTep}:{ds:ThamSo[
    case 'chon_bool':o=<select id={id} value={v} onChange={doi}><option value="">{macDinh}</option><option value="false">false</option><option value="true">true</option></select>;break;
    case 'chon_thread':o=<select id={id} value={v} onChange={doi}><option value="">{macDinh}</option><option value="User">User</option><option value="Group">Group</option></select>;break;
    case 'tep':{
-    if(khoa==='gui'){o=<input id={id} type="file" disabled title="Gửi tin/file khoá cứng trong bản này"/>;break}
     const t=tep[p.ten];
     o=<div className="o-tep">
      <input key={`${p.ten}-${phienTep}`} id={id} type="file" onChange={e=>void chonTep(p.ten,e.target.files?.[0])}/>

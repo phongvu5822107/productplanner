@@ -105,8 +105,9 @@ giải mã sự kiện chỉ nằm trong bộ nhớ.
   Chrome (vd. máy vừa ngủ dậy chưa có mạng) thì Kết nối tự tải lại tab; tab đang tải thì app tự nối khi tải xong.
   Dòng lỗi của nút bấm tự xoá khi ba chip Chrome, Zalo, Nhận tin chuyển xanh.
 - **Khoá theo nhóm (mức B)**: Đọc 70 hàm luôn mở và đều chạy được (nghiệm thu cổng đọc P3, 09/12/2026; hàm ra
-  lỗi nghiệp vụ của Zalo, vd. tài khoản thường không có catalog, vẫn tính là chạy); Gửi tin/file 9 hàm **khoá cứng**; Ghi riêng tư 17, Ghi công khai 51, Phá huỷ 18, Phiên 2, Nâng cao 1
-  mở trong **Cài đặt** bằng cách gõ đúng tên nhóm (Phá huỷ còn hỏi lại tên hàm mỗi lần chạy); 3 hàm
+  lỗi nghiệp vụ của Zalo, vd. tài khoản thường không có catalog, vẫn tính là chạy); Gửi tin/file 9, Ghi riêng tư 17, Ghi công khai 51, Phá huỷ 18, Phiên 2, Nâng cao 1
+  mở trong **Cài đặt** bằng cách gõ đúng tên nhóm (so theo NFC, bộ gõ kiểu tổ hợp cũng khớp; Phá huỷ còn hỏi lại tên
+  hàm mỗi lần chạy). Gửi tin/file hết khoá cứng từ R11 (10/12/2026), mặc định vẫn khoá như các nhóm khác; 3 hàm
   Chrome đảm nhiệm (`listen`, `login`, `loginQR`). 98 hàm ghi đã port đủ ở P3 (request khớp zca-js) nhưng vẫn
   khoá tới khi mở nhóm; còn `syncMessages` (nhóm Phiên) chưa port, mở nhóm Phiên thì hiện "Chưa port". Hàm khoá,
   hàm chưa port không gửi gì tới Zalo. Hàm ghi đứt giữa chừng (mất tab, hết giờ, huỷ) báo kèm "chưa rõ Zalo đã
@@ -114,8 +115,9 @@ giải mã sự kiện chỉ nằm trong bộ nhớ.
   còn lại (vd. `logout` có 3 bước).
 - **Ô chọn tệp**: tham số kiểu tệp (`AttachmentSource`: ảnh đại diện, ảnh nhóm, ảnh sản phẩm, `uploadAttachment`)
   hiện ô chọn tệp. Tệp được đọc trong trang và chỉ giữ trong bộ nhớ (không lưu); quá 10 MB thì báo ngay. Server
-  kiểm lại theo giới hạn `sharefile` của phiên Zalo; tệp thường chờ sự kiện `file_done` của tab tối đa 60 s.
-  Hàm nhóm Gửi tin/file khoá cứng nên ô tệp tắt.
+  kiểm lại theo giới hạn `sharefile` của phiên Zalo; tệp thường chờ sự kiện `file_done` của tab tối đa 60 s. Lời gọi
+  có tệp được chờ 30 s cộng 60 s mỗi tệp. `sendMessage` gửi tin chữ trước mà phần tệp hỏng thì lỗi ghi rõ "tin chữ
+  đã gửi (msgId …)" để không gửi lại cả tin.
 - **Giới hạn tần suất** (Cài đặt): 1 lời gọi/giây, dồn tối đa 3; tra số điện thoại (`findUser`,
   `findUserByUsername`, `getMultiUsersByPhones`) tối đa 10 lần/giờ.
 - **Dữ liệu** `data/autozalo.db`: sự kiện (giữ 30 ngày / 50.000 dòng, tắt lưu được trong Cài đặt),

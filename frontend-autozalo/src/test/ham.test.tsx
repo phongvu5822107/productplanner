@@ -27,13 +27,17 @@ test('ham_khoa_nut_tat_va_ly_do',async()=>{
  expect(screen.getByRole('heading',{name:'sendMessage'})).toBeInTheDocument();
  expect(screen.getByRole('button',{name:'Chạy'})).toBeDisabled();
  expect(screen.getByText(/Đang khoá — Gửi tin\/file/)).toBeInTheDocument();
+ // R11: nhóm Gửi tin mở được trong Cài đặt như các nhóm khác
+ expect(screen.getByText(/Mở trong Cài đặt → Khoá theo nhóm \(gõ tên nhóm để xác nhận\)\./,{selector:'.the *'})).toBeInTheDocument();
+ expect(screen.queryByText(/Khoá cứng/)).toBeNull();
 });
 test('ham_chua_port_nut_tat',async()=>{
  // sau P3 không còn hàm Đọc chưa port: đánh dấu tay một hàm trong mẫu để thử giao diện
  await moApp({autozalo_danh_muc:{...danhMuc,ham:danhMuc.ham.map(h=>h.ten==='getAliasList'?{...h,trang_thai_ham:'chua_port'}:h)}});
  chonHam('getAliasList');
  expect(screen.getByRole('button',{name:'Chạy'})).toBeDisabled();
- expect(screen.getByText(/Chưa port \(P3\)/,{selector:'.the *'})).toBeInTheDocument();
+ expect(screen.getByText(/^Chưa port\.$/,{selector:'.the *'})).toBeInTheDocument();
+ expect(screen.queryByText(/\(P3\)/)).toBeNull();
 });
 test('chay_goi_autozalo_goi_dung_tham_so',async()=>{
  const goi=await moApp({autozalo_goi:{ok:true,ket_qua:{changed_profiles:{'123':{displayName:'Thử'}}}}});
@@ -87,8 +91,13 @@ test('o_tep_bat_cho_ham_mo_khoa_duoc',async()=>{
  await moApp();
  chonHam('changeAccountAvatar');
  expect(screen.getByLabelText(/^avatarSource/)).toBeEnabled();
+});
+test('o_tep_bat_cho_nhom_gui',async()=>{
+ // R11: nhóm Gửi tin/file không còn khoá cứng nên ô tệp bật như mọi nhóm
+ await moApp();
  chonHam('uploadAttachment');
- expect(screen.getByLabelText(/^sources/)).toBeDisabled();
+ const o=screen.getByLabelText(/^sources/);
+ expect(o).toBeEnabled();expect(o).not.toHaveAttribute('title');
 });
 test('tep_qua_lon_bao_loi_khong_goi',async()=>{
  const goi=await moApp({autozalo_danh_muc:moKhoa('changeAccountAvatar'),autozalo_goi:{ok:true,ket_qua:''}});

@@ -33,12 +33,12 @@ export function ChiTietHam({ham,form,onForm,tep,onTep,phienTep,dangChay,onChay,o
    </div>
    {ham.trang_thai_ham==='chrome'&&<div className="khoa chrome"><b>Chrome đảm nhiệm.</b> {CHROME[ham.ten]??''}</div>}
    {ham.trang_thai_ham==='khoa'&&<div className="khoa"><b>Đang khoá — {NHAN_KHOA[ham.khoa]??ham.khoa}.</b>{' '}
-    {ham.khoa==='gui'?'Khoá cứng trong bản này.':'Mở trong Cài đặt → Khoá theo nhóm (gõ tên nhóm để xác nhận).'} Không gửi gì tới Zalo.</div>}
-   {ham.trang_thai_ham==='chua_port'&&<div className="khoa chua-port"><b>Chưa port (P3).</b> Hàm có trong zca-js nhưng AutoZalo chưa làm; không gửi gì tới Zalo.</div>}
+    Mở trong Cài đặt → Khoá theo nhóm (gõ tên nhóm để xác nhận). Không gửi gì tới Zalo.</div>}
+   {ham.trang_thai_ham==='chua_port'&&<div className="khoa chua-port"><b>Chưa port.</b> Hàm có trong zca-js nhưng AutoZalo chưa làm; không gửi gì tới Zalo.</div>}
   </div>
   <div className="the">
    <h2>Tham số</h2>
-   {ds.length?<FormThamSo ds={ds} giaTri={form} onDoi={onForm} khoa={ham.khoa} tep={tep} onTep={onTep} phienTep={phienTep}/>
+   {ds.length?<FormThamSo ds={ds} giaTri={form} onDoi={onForm} tep={tep} onTep={onTep} phienTep={phienTep}/>
     :<div className="muted">Không có tham số.</div>}
    {hoiTen&&<div className="xac-nhan">
     <label htmlFor="xac-nhan">Gõ đúng tên hàm "{ham.ten}" để chạy (nhóm Phá huỷ)</label>

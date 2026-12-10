@@ -14,6 +14,6 @@ export type SuKien={so?:number;id?:number;loai:string;luc:number;thread_id:strin
 export type Poll={events:SuKien[];next:number;trang_thai:TrangThaiNghe};
 export type DongNhatKy={id:number;luc:number;ham:string;ket_qua:'ok'|'loi'|'khoa'|'gioi_han';ma_loi:number|null;thoi_gian_ms:number|null;
  tham_so_rut_gon:string|null};
-export type NhomKhoaCaiDat={ma:string;nhan:string;mo_duoc:boolean};
+export type NhomKhoaCaiDat={ma:string;nhan:string};
 export type CaiDat={mo_khoa:Record<string,boolean>;nhom_khoa:NhomKhoaCaiDat[];gioi_han:{moi_giay:number;don_toi_da:number;tra_sdt_moi_gio:number};
  chrome:{shortcut:string|null};luu_su_kien:boolean};
