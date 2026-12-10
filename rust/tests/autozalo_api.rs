@@ -432,10 +432,10 @@ fn moi_route_autozalo_chi_tai_may() {
     let (_t, h) = app();
     let thread = common::chay_server(&h);
     let ten: Vec<&str> = api::routes().iter().map(|(t, _)| *t).filter(|t| t.starts_with("autozalo_")).collect();
-    assert_eq!(ten.len(), 15);
+    assert_eq!(ten.len(), 16);
     let only = ten.iter().filter(|t| api::LOCAL_ONLY.contains(t)).count();
     let db = ten.iter().filter(|t| api::LOCAL_DB.contains(t)).count();
-    assert_eq!((only, db), (9, 6));
+    assert_eq!((only, db), (9, 7));
     for t in ten {
         assert_eq!(post(h.addr, t, &json!({}), &[("Tailscale-User-Login", "test@example.com")]).ma, 403, "{t}");
     }

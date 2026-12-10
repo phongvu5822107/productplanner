@@ -47,6 +47,7 @@ export const az={
  caiDatSet:(khoa:string,gia_tri:unknown,xac_nhan?:string)=>goiApi<CaiDat>('autozalo_cai_dat_set',{khoa,gia_tri,xac_nhan}),
  capNhatKiem:()=>goiApi<KetQuaCapNhat>('autozalo_cap_nhat_kiem'),
  capNhatLichSu:()=>goiApi<LichSuCapNhat>('autozalo_cap_nhat_lich_su'),
+ phieuPort:()=>goiApi<Ok&{tep:string}>('autozalo_phieu_port'),
  uiSettings:()=>goiApi<{values:Record<string,unknown>}>('ui_settings'),
  uiSettingsSet:(values:Record<string,unknown>)=>goiApi<{values:Record<string,unknown>}>('ui_settings_set',{values}),
 };

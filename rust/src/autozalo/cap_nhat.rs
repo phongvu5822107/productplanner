@@ -531,3 +531,70 @@ pub fn xet_tu_dong(app: &AppState) {
         eprintln!("AutoZalo: không mở được luồng kiểm cập nhật zca-js: {e}");
     }
 }
+
+// --- Phiếu port ---
+
+pub const LOI_KHONG_CO_THAY_DOI: &str = "Không có thay đổi để lập phiếu";
+
+/// "2026-11-27T13:59:35Z" → "27/11/2026" (cắt chuỗi, không đổi múi giờ); chuỗi lạ thì giữ nguyên.
+fn ngay_vn(s: &str) -> String {
+    let b = s.as_bytes();
+    match (s.get(0..4), s.get(5..7), s.get(8..10)) {
+        (Some(nam), Some(thang), Some(ngay)) if b.get(4) == Some(&b'-') && b.get(7) == Some(&b'-') => {
+            format!("{ngay}/{thang}/{nam}")
+        }
+        _ => s.to_string(),
+    }
+}
+
+fn bay_ky_tu(s: &str) -> &str {
+    s.get(..7).unwrap_or(s)
+}
+
+/// Phiếu port (markdown) từ JSON một lần kiểm đã lưu (`KetQuaKiem::json(true)`): commit mới, link so sánh, bảng file
+/// lệch kèm phần Rust cần port lại, diff từng file, và các bước cập nhật mốc sau khi port.
+pub fn phieu_port(kq: &Value, ngay: NaiveDate) -> String {
+    let chu = |v: &Value| v.as_str().unwrap_or_default().to_string();
+    let rong = Vec::new();
+    let commit = kq["commit"].as_array().unwrap_or(&rong);
+    let file = kq["file"].as_array().unwrap_or(&rong);
+    let tong = kq["tong_commit"].as_u64().unwrap_or(commit.len() as u64);
+    let mut md = format!("# Phiếu port zca-js — {}\n\n", ngay.format("%d/%m/%Y"));
+    md += &format!("- Mốc đã port: `{}` ({})\n", bay_ky_tu(&chu(&kq["moc"])), chu(&kq["moc_phien_ban"]));
+    md += &format!("- Mới nhất trên main: `{}` · {} · {}\n", bay_ky_tu(&chu(&kq["head"])), ngay_vn(&chu(&kq["head_luc"])),
+                   chu(&kq["head_tieu_de"]));
+    md += &format!("- Bản npm: {}\n", kq["npm"].as_str().unwrap_or("—"));
+    md += &format!("- So sánh: {}\n\n", chu(&kq["so_sanh"]));
+    md += &format!("## Commit mới ({tong})\n\n");
+    for c in commit {
+        md += &format!("- `{}` {} — {}\n", bay_ky_tu(&chu(&c["sha"])), ngay_vn(&chu(&c["luc"])), chu(&c["tieu_de"]));
+    }
+    if (commit.len() as u64) < tong {
+        // Dòng trống trước ghi chú: không bị dính vào mục cuối của danh sách khi hiển thị markdown.
+        md += &format!("\n(GitHub chỉ trả {}/{tong} commit — xem link so sánh)\n", commit.len());
+    }
+    md += &format!("\n## File lệch ({})\n\n| File zca-js | Trạng thái | Ảnh hưởng |\n| --- | --- | --- |\n", file.len());
+    for f in file {
+        md += &format!("| `{}` | {} | {} |\n", chu(&f["duong"]), chu(&f["trang_thai"]), chu(&f["anh_huong"]));
+    }
+    if kq["cay_cat_bot"].as_bool() == Some(true) {
+        md += "\n(GitHub cắt bớt cây file: danh sách có thể thiếu)\n";
+    }
+    md += "\n## Diff\n\n";
+    for f in file {
+        let duong = chu(&f["duong"]);
+        md += &format!("### `{duong}` ({})\n\n", chu(&f["trang_thai"]));
+        match kq["patch"][duong.as_str()].as_str() {
+            // 4 dấu backtick: diff có sẵn ``` vẫn không vỡ khung
+            Some(p) => md += &format!("````diff\n{}\n````\n\n", p.trim_end_matches('\n')),
+            None => md += "GitHub không trả diff cho file này — xem link so sánh.\n\n",
+        }
+    }
+    md += "## Sau khi port\n\n\
+           1. Port theo bảng trên, file lõi trước.\n\
+           2. Sửa `MOC` và `PHIEN_BAN` trong `rust/cong-cu/autozalo/gen_danh_muc.py`, chạy lại với repo zca-js ở commit mới \
+           để sinh `rust/src/autozalo/danh_muc.json`.\n\
+           3. Ghi lại mẫu danh mục của giao diện: `CAP_NHAT_MAU=1 cargo test --test autozalo_api mau_danh_muc`.\n\
+           4. Chạy `cargo test` (gồm `moc_khop_gen_danh_muc`) và bộ thử Chrome thật.\n";
+    md
+}

@@ -9,7 +9,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use common::{HeThongGia, LanGoi};
-use productplanner::autozalo::cap_nhat::{den_gio_kiem, file_lech, kiem, LanKiem, Moc, LOI_GIOI_HAN, LOI_KHONG_CO_CURL};
+use productplanner::autozalo::cap_nhat::{den_gio_kiem, file_lech, kiem, phieu_port, LanKiem, Moc, LOI_GIOI_HAN, LOI_KHONG_CO_CURL};
 use productplanner::autozalo::danh_muc::danh_muc;
 use productplanner::autozalo::kho;
 use productplanner::autozalo::nen::{mot_vong, MayNen};
@@ -547,4 +547,93 @@ fn nen_khong_co_curl_khong_kiem() {
     thread::sleep(Duration::from_millis(300));
     assert_eq!(so_lan_curl(&he), 0);
     assert_eq!(goi(&h, "autozalo_cap_nhat_lich_su").0["lan_kiem"], Value::Null);
+}
+
+// --- Task 5: phiếu port ---
+
+#[test]
+fn phieu_port_du_muc() {
+    let kq = json!({
+        "moc": MOC_GIA, "moc_phien_ban": "2.4.0+602ff32", "head": MOC_THAT, "head_luc": "2026-11-27T13:59:35Z",
+        "head_tieu_de": "feat(login): adjust to latest Zalo Web behavior", "npm": null, "khong_doi": false,
+        "commit": [
+            {"sha": C_1A7, "luc": "2026-11-24T04:01:36Z", "tieu_de": "feat(loginQR): adapt to current Zalo QR login behavior"},
+            {"sha": MOC_THAT, "luc": "2026-11-27T13:59:35Z", "tieu_de": "feat(login): adjust to latest Zalo Web behavior"},
+        ],
+        "tong_commit": 3,
+        "file": [
+            {"duong": "src/zalo.ts", "trang_thai": "đổi", "anh_huong": "Lõi — ưu tiên: autozalo/phien.rs", "uu_tien": true},
+            {"duong": "src/apis/login.ts", "trang_thai": "đổi", "anh_huong": "Hàm login (Chrome đảm nhiệm) → autozalo/phien.rs", "uu_tien": false},
+        ],
+        "cay_cat_bot": true,
+        "so_sanh": "https://github.com/RFS-ADRENO/zca-js/compare/602ff32d8b1f352631aa99f53a9fa206d896c3e1...7d514b9c1b761521d5763a391858efe64b291430",
+        "patch": {"src/zalo.ts": "@@ -1 +1 @@\n-a\n+b"},
+    });
+    let md = phieu_port(&kq, chrono::NaiveDate::from_ymd_opt(2026, 12, 10).unwrap());
+    let doan = [
+        "# Phiếu port zca-js — 10/12/2026\n",
+        "- Mốc đã port: `602ff32` (2.4.0+602ff32)\n",
+        "- Mới nhất trên main: `7d514b9` · 27/11/2026 · feat(login): adjust to latest Zalo Web behavior\n",
+        "- Bản npm: —\n",
+        "- So sánh: https://github.com/RFS-ADRENO/zca-js/compare/602ff32d8b1f352631aa99f53a9fa206d896c3e1...7d514b9c1b761521d5763a391858efe64b291430\n",
+        "## Commit mới (3)\n",
+        "- `1a718e1` 24/11/2026 — feat(loginQR): adapt to current Zalo QR login behavior\n",
+        "(GitHub chỉ trả 2/3 commit — xem link so sánh)\n",
+        "## File lệch (2)\n",
+        "| `src/zalo.ts` | đổi | Lõi — ưu tiên: autozalo/phien.rs |\n",
+        "(GitHub cắt bớt cây file: danh sách có thể thiếu)\n",
+        "## Diff\n",
+        "### `src/zalo.ts` (đổi)\n\n````diff\n@@ -1 +1 @@\n-a\n+b\n````\n",
+        "### `src/apis/login.ts` (đổi)\n\nGitHub không trả diff cho file này — xem link so sánh.\n",
+        "## Sau khi port\n",
+        "2. Sửa `MOC` và `PHIEN_BAN` trong `rust/cong-cu/autozalo/gen_danh_muc.py`",
+    ];
+    let mut truoc = 0;
+    for d in doan {
+        let vi_tri = md.find(d).unwrap_or_else(|| panic!("thiếu {d:?} trong:\n{md}"));
+        assert!(vi_tri >= truoc, "sai thứ tự ở {d:?}:\n{md}");
+        truoc = vi_tri;
+    }
+}
+
+#[test]
+fn route_phieu_ghi_tep_trong_outputs() {
+    let (t, h, _he) = app_github(HEAD_X, &cay_3_file(), compare_3_file());
+    assert_eq!(goi(&h, "autozalo_cap_nhat_kiem").1, 200);
+    let (kq, ma) = goi(&h, "autozalo_phieu_port");
+    assert_eq!(ma, 200, "{kq}");
+    let tep = t.path().join("outputs").join("autozalo_port_261105.md");
+    assert_eq!(kq, json!({"ok": true, "tep": tep.to_string_lossy()}));
+    let nd = std::fs::read_to_string(&tep).unwrap();
+    assert!(nd.starts_with("# Phiếu port zca-js — 05/11/2026\n"), "{nd}");
+    for d in ["## File lệch (3)\n", "@@ utils @@", "@@ getGroupInfo @@", "@@ sendLove @@"] {
+        assert!(nd.contains(d), "thiếu {d:?}");
+    }
+    std::fs::write(&tep, "cũ").unwrap();
+    assert_eq!(goi(&h, "autozalo_phieu_port"), (kq, 200), "cùng ngày thì ghi đè cùng tệp");
+    assert!(std::fs::read_to_string(&tep).unwrap().starts_with("# Phiếu port zca-js"));
+}
+
+#[test]
+fn phieu_khong_co_thay_doi() {
+    let khong = (json!({"error": "Không có thay đổi để lập phiếu"}), 400);
+    let (t, h, he) = app_github(MOC_THAT, &manifest_that(), compare_3_file());
+    assert_eq!(goi(&h, "autozalo_phieu_port"), khong, "chưa kiểm lần nào");
+    assert_eq!(goi(&h, "autozalo_cap_nhat_kiem").1, 200);
+    assert_eq!(goi(&h, "autozalo_phieu_port"), khong, "main vẫn ở mốc");
+    // Kết quả so với mốc cũ (app đã lên mốc mới) không dùng để lập phiếu
+    let cu = json!({"moc": "0".repeat(40), "head": HEAD_X, "file": [{"duong": "src/utils.ts", "trang_thai": "đổi",
+                    "anh_huong": "Lõi — ưu tiên: autozalo/mahoa.rs", "uu_tien": true}]});
+    h.app
+        .run_locked(|c| c.execute("INSERT INTO az.cap_nhat(luc, head, thay_doi_json) VALUES (1, ?, ?)", rusqlite::params![HEAD_X, cu.to_string()]))
+        .unwrap();
+    github_gia(&he, MOC_THAT, &manifest_that(), compare_3_file());
+    assert_eq!(goi(&h, "autozalo_phieu_port"), khong, "dòng của mốc khác");
+    // head khác mốc nhưng không file nguồn nào lệch
+    let (t2, h2, _) = app_github(HEAD_X, &manifest_that(), compare_3_file());
+    assert_eq!(goi(&h2, "autozalo_cap_nhat_kiem").1, 200);
+    assert_eq!(goi(&h2, "autozalo_phieu_port"), khong, "không có file nguồn lệch");
+    for g in [t.path(), t2.path()] {
+        assert!(!g.join("outputs/autozalo_port_261105.md").exists());
+    }
 }

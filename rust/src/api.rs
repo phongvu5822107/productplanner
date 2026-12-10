@@ -1106,6 +1106,7 @@ static ROUTES: &[(&str, Route)] = &[
     ("autozalo_cai_dat_set", crate::autozalo::api::cai_dat_set),
     ("autozalo_cap_nhat_kiem", crate::autozalo::api::cap_nhat_kiem),
     ("autozalo_cap_nhat_lich_su", crate::autozalo::api::cap_nhat_lich_su),
+    ("autozalo_phieu_port", crate::autozalo::api::phieu_port_route),
 ];
 
 pub fn routes() -> &'static [(&'static str, Route)] {
@@ -1131,7 +1132,7 @@ pub const LOCAL_DB: &[&str] = &["set_source", "export",
     "dat_hang_review", "dat_hang_xuat", "dat_hang_lich_su", "dat_hang_mo", "dat_hang_xoa_lan",
     "pl_tinh", "pl_xuat", "pl_mo",
     "autozalo_su_kien_list", "autozalo_su_kien_xoa", "autozalo_nhat_ky", "autozalo_cai_dat_get", "autozalo_cai_dat_set",
-    "autozalo_cap_nhat_lich_su"];
+    "autozalo_cap_nhat_lich_su", "autozalo_phieu_port"];
 
 /// `api.handle`: (kết quả, mã HTTP).
 pub fn handle(ctx: &mut Ctx, name: &str, payload: &Value) -> (Value, u16) {

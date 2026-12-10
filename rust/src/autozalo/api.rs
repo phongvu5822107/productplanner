@@ -1,5 +1,5 @@
 //! Route AutoZalo (`autozalo_*`), đều chỉ-tại-máy: 9 route LOCAL_ONLY (chạy ngoài khoá DB, đọc/ghi DB bằng
-//! `run_locked` ngắn, không giữ khoá DB khi chờ Chrome hay mạng) và 6 route LOCAL_DB. Thứ tự cho mọi lời gọi hàm Zalo:
+//! `run_locked` ngắn, không giữ khoá DB khi chờ Chrome hay mạng) và 7 route LOCAL_DB. Thứ tự cho mọi lời gọi hàm Zalo:
 //! tìm hàm → kiểm khoá → giới hạn tần suất → đã port chưa → sau cùng mới nối Chrome.
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
@@ -533,4 +533,21 @@ pub fn cap_nhat_kiem(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
 /// `{}` → `{moc, lan_kiem, moi_nhat, cac_lan}` cho khung Cập nhật zca-js.
 pub fn cap_nhat_lich_su(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
     Ok(cap_nhat::lich_su_json(conn(ctx)?, danh_muc()))
+}
+
+/// `{}` → lập phiếu port từ kết quả kiểm hiện hành: ghi (đè) `outputs/autozalo_port_<YYMMDD>.md`, trả `{ok, tep}`.
+/// Không có file nguồn lệch (chưa kiểm, `main` ở mốc, kết quả của mốc khác) → `{"error"}`.
+pub fn phieu_port_route(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    let c = conn(ctx)?;
+    let moc = danh_muc()["commit"].as_str().unwrap_or_default();
+    let Some(kq) = cap_nhat::hien_hanh(c, moc).filter(|v| v["file"].as_array().is_some_and(|a| !a.is_empty())) else {
+        return Ok(loi(cap_nhat::LOI_KHONG_CO_THAY_DOI));
+    };
+    let ngay = ctx.app.he.hom_nay();
+    let thu_muc = &ctx.app.paths.out;
+    let tep = thu_muc.join(format!("autozalo_port_{}.md", ngay.format("%y%m%d")));
+    if let Err(e) = std::fs::create_dir_all(thu_muc).and_then(|_| std::fs::write(&tep, cap_nhat::phieu_port(&kq, ngay))) {
+        return Ok(loi(format!("Không ghi được phiếu {}: {e}", tep.display())));
+    }
+    Ok(json!({"ok": true, "tep": tep.to_string_lossy()}))
 }
