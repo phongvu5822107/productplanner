@@ -15,6 +15,8 @@ const NGAY_MS: i64 = 86_400_000;
 const GIU_NGAY: i64 = 30;
 const GIU_SU_KIEN: i64 = 50_000;
 const GIU_GOI: i64 = 2_000;
+/// Lần kiểm cập nhật zca-js có thay đổi (P4).
+const GIU_CAP_NHAT: i64 = 100;
 
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS az.meta(key TEXT PRIMARY KEY, value TEXT);
@@ -124,11 +126,12 @@ pub fn ghi_goi(conn: &Connection, luc: i64, ham: &str, ket_qua: &str, ma_loi: Op
     Ok(())
 }
 
-/// Xoá sự kiện quá 30 ngày hoặc ngoài 50.000 dòng mới nhất; nhật ký gọi ngoài 2.000 dòng mới nhất.
+/// Xoá sự kiện quá 30 ngày hoặc ngoài 50.000 dòng mới nhất; nhật ký gọi ngoài 2.000 dòng mới nhất; lần kiểm cập nhật
+/// zca-js ngoài 100 dòng mới nhất.
 pub fn don_dep(conn: &Connection, bay_gio_ms: i64) -> rusqlite::Result<()> {
     let tx = conn.unchecked_transaction()?;
     tx.execute("DELETE FROM az.su_kien WHERE luc < ?", [bay_gio_ms - GIU_NGAY * NGAY_MS])?;
-    for (bang, giu) in [("su_kien", GIU_SU_KIEN), ("goi", GIU_GOI)] {
+    for (bang, giu) in [("su_kien", GIU_SU_KIEN), ("goi", GIU_GOI), ("cap_nhat", GIU_CAP_NHAT)] {
         let moc: Option<i64> = tx
             .query_row(&format!("SELECT id FROM az.{bang} ORDER BY id DESC LIMIT 1 OFFSET ?"), [giu], |r| r.get(0))
             .optional()?;

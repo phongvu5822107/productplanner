@@ -299,11 +299,11 @@ fn test_cong_chia_se_bang_cong_server() {
 fn test_ba_route_chi_dung_tai_may() {
     // Ngoài ba route Tailscale: bom_check, bom_claude_login, open_export, source_pick, bảy route FlowDeck
     // không đụng DB (dừng run, poll sự kiện, tự khởi động, hộp thoại chọn file/thư mục, thông
-    // tin máy) và tám route AutoZalo chờ Chrome (đọc/ghi DB bằng run_locked ngắn). Các route flow_* còn lại
-    // và năm route autozalo_* còn lại nằm trong LOCAL_DB.
+    // tin máy) và chín route AutoZalo chờ Chrome hoặc mạng (đọc/ghi DB bằng run_locked ngắn). Các route flow_* còn
+    // lại và sáu route autozalo_* còn lại nằm trong LOCAL_DB.
     let mut lo: Vec<&str> = api::LOCAL_ONLY.to_vec();
     lo.sort();
-    assert_eq!(lo, ["autozalo_bat_dau_nghe", "autozalo_dang_nhap", "autozalo_danh_muc", "autozalo_goi", "autozalo_huy",
+    assert_eq!(lo, ["autozalo_bat_dau_nghe", "autozalo_cap_nhat_kiem", "autozalo_dang_nhap", "autozalo_danh_muc", "autozalo_goi", "autozalo_huy",
                     "autozalo_ket_noi", "autozalo_poll", "autozalo_trang_thai",
                     "bom_check", "bom_claude_login",
                     "flow_autostart_get", "flow_autostart_set", "flow_pick_file", "flow_pick_folder", "flow_poll",

@@ -174,3 +174,16 @@ fn ghi_5000_su_kien_toi_da_25_giao_dich() {
     let so = commit.load(Ordering::SeqCst);
     assert!((1..=25).contains(&so), "{so} giao dịch");
 }
+
+#[test]
+fn don_dep_giu_100_dong_cap_nhat() {
+    // P4: bảng kiểm cập nhật zca-js chỉ giữ 100 lần kiểm gần nhất.
+    let (_t, conn) = mo();
+    for i in 0..105i64 {
+        conn.execute("INSERT INTO az.cap_nhat(luc, head, thay_doi_json) VALUES (?, 'h', '{}')", [i]).unwrap();
+    }
+    don_dep(&conn, 1_000).unwrap();
+    assert_eq!(dem(&conn, "cap_nhat"), 100);
+    let nho_nhat: i64 = conn.query_row("SELECT MIN(id) FROM az.cap_nhat", [], |r| r.get(0)).unwrap();
+    assert_eq!(nho_nhat, 6);
+}

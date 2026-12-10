@@ -4,10 +4,16 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
+use chrono::{NaiveDate, NaiveDateTime};
+use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
 
+use super::danh_muc::danh_muc;
+use super::kho;
+use crate::api::AppState;
 use crate::he_thong::{ChayOpt, HeThong};
 
 /// Kho zca-js trên GitHub (spec: commit mốc lấy từ nhánh `main` của kho này).
@@ -273,4 +279,220 @@ pub fn kiem(he: &dyn HeThong, dm: &Value, moc: &Moc) -> Result<KetQuaKiem, Strin
     kq.patch = patch;
     kq.npm = goi_json(he, &curl, URL_NPM).ok().and_then(|v| v["version"].as_str().map(str::to_string));
     Ok(kq)
+}
+
+// --- Lưu lần kiểm (az.cap_nhat, az.cai_dat), báo khay ---
+
+pub const LOI_DANG_KIEM: &str = "Đang kiểm tra cập nhật zca-js, thử lại sau ít giây";
+pub const TIEU_DE_KHAY: &str = "AutoZalo: zca-js có cập nhật";
+const KHOA_LAN_KIEM: &str = "cap_nhat.lan_kiem";
+const KHOA_DA_BAO: &str = "cap_nhat.da_bao";
+const DANG_GIO: &str = "%Y-%m-%dT%H:%M:%S";
+const DANG_NGAY: &str = "%Y-%m-%d";
+/// Số lần kiểm có thay đổi trả về cho khung Lịch sử.
+const SO_LAN_LICH_SU: i64 = 20;
+
+/// Lần kiểm gần nhất (`az.cai_dat` khoá `cap_nhat.lan_kiem`). `moc`, `head`, `so_file`, `npm`, `ngay_ok` là của lần
+/// thành công gần nhất: lần lỗi chỉ đổi `luc`, `gio`, `tu_dong`, `ok`, `loi`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct LanKiem {
+    pub luc: i64,
+    /// Giờ máy lúc kiểm (lịch 08:00 dựa vào giờ máy).
+    pub gio: NaiveDateTime,
+    pub tu_dong: bool,
+    pub ok: bool,
+    pub loi: Option<String>,
+    pub ngay_ok: Option<NaiveDate>,
+    pub moc: Option<String>,
+    pub head: Option<String>,
+    pub so_file: usize,
+    pub npm: Option<String>,
+}
+
+impl LanKiem {
+    pub fn json(&self) -> Value {
+        json!({
+            "luc": self.luc, "gio": self.gio.format(DANG_GIO).to_string(), "tu_dong": self.tu_dong, "ok": self.ok,
+            "loi": self.loi, "ngay_ok": self.ngay_ok.map(|d| d.format(DANG_NGAY).to_string()), "moc": self.moc,
+            "head": self.head, "so_file": self.so_file, "npm": self.npm,
+        })
+    }
+
+    pub fn tu_json(v: &Value) -> Option<LanKiem> {
+        let chuoi = |k: &str| v[k].as_str().map(str::to_string);
+        Some(LanKiem {
+            luc: v["luc"].as_i64()?,
+            gio: NaiveDateTime::parse_from_str(v["gio"].as_str()?, DANG_GIO).ok()?,
+            tu_dong: v["tu_dong"].as_bool().unwrap_or(false),
+            ok: v["ok"].as_bool()?,
+            loi: chuoi("loi"),
+            ngay_ok: v["ngay_ok"].as_str().and_then(|s| NaiveDate::parse_from_str(s, DANG_NGAY).ok()),
+            moc: chuoi("moc"),
+            head: chuoi("head"),
+            so_file: v["so_file"].as_u64().and_then(|n| usize::try_from(n).ok()).unwrap_or(0),
+            npm: chuoi("npm"),
+        })
+    }
+}
+
+fn doc_khoa(conn: &Connection, khoa: &str) -> Option<Value> {
+    let gia_tri: Option<String> =
+        conn.query_row("SELECT value FROM az.cai_dat WHERE key = ?", [khoa], |r| r.get(0)).optional().ok().flatten()?;
+    serde_json::from_str(&gia_tri?).ok()
+}
+
+/// Lần kiểm gần nhất; chưa có hoặc hỏng → `None`.
+pub fn doc_lan_kiem(conn: &Connection) -> Option<LanKiem> {
+    LanKiem::tu_json(&doc_khoa(conn, KHOA_LAN_KIEM)?)
+}
+
+/// Kết quả hiện hành (JSON của dòng `az.cap_nhat` mới nhất, có thể kèm `patch`), trừ khi dòng đó so với mốc khác
+/// `moc` (app đã lên mốc mới) hoặc lần kiểm thành công gần nhất thấy `main` đã về mốc.
+pub fn hien_hanh(conn: &Connection, moc: &str) -> Option<Value> {
+    let dong: Option<String> = conn
+        .query_row("SELECT thay_doi_json FROM az.cap_nhat ORDER BY id DESC LIMIT 1", [], |r| r.get(0))
+        .optional()
+        .ok()
+        .flatten()?;
+    let v: Value = serde_json::from_str(&dong?).ok()?;
+    if v["moc"].as_str() != Some(moc) || doc_lan_kiem(conn).and_then(|lk| lk.head).as_deref() == Some(moc) {
+        return None;
+    }
+    Some(v)
+}
+
+fn cac_lan(conn: &Connection) -> Vec<Value> {
+    let Ok(mut st) = conn.prepare("SELECT luc, head, head_luc, npm, thay_doi_json FROM az.cap_nhat ORDER BY id DESC LIMIT ?")
+    else {
+        return Vec::new();
+    };
+    let dong = st.query_map([SO_LAN_LICH_SU], |r| {
+        Ok((r.get::<_, i64>(0)?, r.get::<_, Option<String>>(1)?, r.get::<_, Option<String>>(2)?,
+            r.get::<_, Option<String>>(3)?, r.get::<_, Option<String>>(4)?))
+    });
+    let Ok(dong) = dong else { return Vec::new() };
+    dong.flatten()
+        .map(|(luc, head, head_luc, npm, j)| {
+            let v: Value = j.and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(Value::Null);
+            let so_file = v["file"].as_array().map_or(0, Vec::len);
+            json!({"luc": luc, "gio": v["gio"], "head": head, "head_luc": head_luc, "npm": npm, "so_file": so_file})
+        })
+        .collect()
+}
+
+/// Route `autozalo_cap_nhat_lich_su`: mốc, lần kiểm gần nhất, kết quả hiện hành (bỏ diff), các lần có thay đổi.
+pub fn lich_su_json(conn: &Connection, dm: &Value) -> Value {
+    let moc = dm["commit"].as_str().unwrap_or_default();
+    let moi_nhat = hien_hanh(conn, moc).map(|mut v| {
+        if let Some(o) = v.as_object_mut() {
+            o.remove("patch");
+        }
+        v
+    });
+    json!({
+        "moc": {"commit": dm["commit"], "phien_ban": dm["phien_ban"]},
+        "lan_kiem": doc_lan_kiem(conn).map(|lk| lk.json()),
+        "moi_nhat": moi_nhat,
+        "cac_lan": cac_lan(conn),
+    })
+}
+
+/// `cap_nhat` của `autozalo_trang_thai`: tóm tắt lần kiểm gần nhất; số file lệch tính 0 nếu lần đó so với mốc khác.
+pub fn tom_tat(conn: &Connection, moc: &str) -> Value {
+    let Some(lk) = doc_lan_kiem(conn) else { return Value::Null };
+    let so_file = if lk.moc.as_deref() == Some(moc) { lk.so_file } else { 0 };
+    let j = lk.json();
+    json!({"luc": j["luc"], "gio": j["gio"], "ok": j["ok"], "tu_dong": j["tu_dong"], "loi": j["loi"], "head": j["head"],
+           "so_file": so_file})
+}
+
+/// Cờ "đang kiểm" giữ trong lúc kiểm; tự nhả khi xong, kể cả khi panic.
+struct GiuCo<'a>(&'a AtomicBool);
+
+impl Drop for GiuCo<'_> {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::SeqCst);
+    }
+}
+
+fn giu_co(co: &AtomicBool) -> Option<GiuCo<'_>> {
+    co.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).ok().map(|_| GiuCo(co))
+}
+
+/// Ghi một lần kiểm thành công; trả `true` khi cần báo khay (head mới có file nguồn lệch).
+fn luu_thanh_cong(c: &Connection, kq: &KetQuaKiem, lk: &LanKiem) -> rusqlite::Result<bool> {
+    let tx = c.unchecked_transaction()?;
+    if !kq.khong_doi() {
+        let mut v = kq.json(true);
+        v["gio"] = json!(lk.gio.format(DANG_GIO).to_string());
+        tx.execute(
+            "INSERT INTO az.cap_nhat(luc, head, head_luc, npm, thay_doi_json) VALUES (?, ?, ?, ?, ?)",
+            params![lk.luc, kq.head, kq.head_luc, kq.npm, v.to_string()],
+        )?;
+        // Chỉ dòng mới nhất giữ diff.
+        tx.execute(
+            "UPDATE az.cap_nhat SET thay_doi_json = CASE WHEN json_valid(thay_doi_json) \
+             THEN json_remove(thay_doi_json, '$.patch') ELSE thay_doi_json END WHERE id < ?",
+            [tx.last_insert_rowid()],
+        )?;
+    }
+    kho::ghi_cai_dat(&tx, KHOA_LAN_KIEM, &lk.json())?;
+    let da_bao = doc_khoa(&tx, KHOA_DA_BAO).and_then(|v| v.as_str().map(str::to_string));
+    let can_bao = !kq.file.is_empty() && da_bao.as_deref() != Some(kq.head.as_str());
+    if can_bao {
+        kho::ghi_cai_dat(&tx, KHOA_DA_BAO, &json!(kq.head))?;
+    }
+    tx.commit()?;
+    Ok(can_bao)
+}
+
+/// Kiểm và lưu (nút Kiểm tra ngay, hoặc vòng nền khi `tu_dong`). Mỗi lúc chỉ một lần kiểm. Lỗi thì ghi lần kiểm lỗi
+/// mà vẫn giữ kết quả thành công trước đó. Trả kết quả không kèm diff.
+pub fn kiem_va_luu(app: &AppState, tu_dong: bool) -> Result<Value, String> {
+    let Some(_giu) = giu_co(&app.autozalo.kiem_cap_nhat) else {
+        return Err(LOI_DANG_KIEM.into());
+    };
+    let he = &*app.he;
+    let dm = danh_muc();
+    let ket_qua = kiem(he, dm, &Moc::tu_danh_muc(dm));
+    let (luc, gio) = (he.epoch_ms(), he.bay_gio());
+    match ket_qua {
+        Ok(kq) => {
+            let lk = LanKiem {
+                luc,
+                gio,
+                tu_dong,
+                ok: true,
+                loi: None,
+                ngay_ok: Some(he.hom_nay()),
+                moc: Some(kq.moc.clone()),
+                head: Some(kq.head.clone()),
+                so_file: kq.file.len(),
+                npm: kq.npm.clone(),
+            };
+            let can_bao =
+                app.run_locked(|c| luu_thanh_cong(c, &kq, &lk)).map_err(|e| format!("Không ghi được lần kiểm vào autozalo.db: {e}"))?;
+            if can_bao {
+                let so_loi = kq.file.iter().filter(|f| f.uu_tien).count();
+                let noi_dung = format!(
+                    "{} commit mới, {} file nguồn lệch ({so_loi} file lõi). Mở AutoZalo → Cập nhật zca-js để lập phiếu port.",
+                    kq.tong_commit,
+                    kq.file.len()
+                );
+                he.thong_bao(TIEU_DE_KHAY, &noi_dung);
+            }
+            Ok(kq.json(false))
+        }
+        Err(loi) => {
+            let ghi = app.run_locked(|c| {
+                let mut lk = doc_lan_kiem(c).unwrap_or_default();
+                (lk.luc, lk.gio, lk.tu_dong, lk.ok, lk.loi) = (luc, gio, tu_dong, false, Some(loi.clone()));
+                kho::ghi_cai_dat(c, KHOA_LAN_KIEM, &lk.json())
+            });
+            if let Err(e) = ghi {
+                eprintln!("AutoZalo: ghi lần kiểm zca-js lỗi: {e}");
+            }
+            Err(loi)
+        }
+    }
 }

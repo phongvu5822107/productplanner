@@ -3,12 +3,18 @@
 mod common;
 
 use std::collections::BTreeMap;
-use std::time::Duration;
+use std::net::TcpListener;
+use std::sync::{mpsc, Arc, Mutex};
+use std::thread;
+use std::time::{Duration, Instant};
 
 use common::{HeThongGia, LanGoi};
-use productplanner::autozalo::cap_nhat::{file_lech, kiem, Moc, LOI_GIOI_HAN, LOI_KHONG_CO_CURL};
+use productplanner::autozalo::cap_nhat::{file_lech, kiem, LanKiem, Moc, LOI_GIOI_HAN, LOI_KHONG_CO_CURL};
 use productplanner::autozalo::danh_muc::danh_muc;
+use productplanner::autozalo::kho;
 use productplanner::he_thong::KetQuaLenh;
+use productplanner::paths::Paths;
+use productplanner::server::{self, ServerHandle};
 use serde_json::{json, Value};
 
 const MOC_THAT: &str = "7d514b9c1b761521d5763a391858efe64b291430";
@@ -266,4 +272,203 @@ fn kiem_cat_bot_va_thieu_diff() {
     assert!(kq.json(false).get("patch").is_none());
     assert_eq!(kq.json(true)["patch"], json!({"src/apis/login.ts": "@@ src/apis/login.ts @@", "src/apis/loginQR.ts": "@@ src/apis/loginQR.ts @@"}));
     assert_eq!(kq.json(false)["cay_cat_bot"], json!(true));
+}
+
+// --- Task 3: lưu lần kiểm, route kiểm và lịch sử, báo khay ---
+
+const HEAD_X: &str = "1111111111111111111111111111111111111111";
+const HEAD_Y: &str = "2222222222222222222222222222222222222222";
+const BAO_3_FILE: &str = "3 commit mới, 3 file nguồn lệch (1 file lõi). Mở AutoZalo → Cập nhật zca-js để lập phiếu port.";
+
+/// App thật (server::build) trên thư mục tạm, HeThongGia có GitHub giả.
+fn app_github(head: &str, cay: &BTreeMap<String, String>, compare: Value) -> (tempfile::TempDir, Arc<ServerHandle>, Arc<HeThongGia>) {
+    let he = Arc::new(HeThongGia::moi());
+    github_gia(&he, head, cay, compare);
+    let t = tempfile::tempdir().unwrap();
+    let h = Arc::new(server::build(0, Paths::tai(t.path(), None, None), he.clone(), false).unwrap());
+    h.app.autozalo.dat_cong(TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port());
+    (t, h, he)
+}
+
+/// Manifest thật với 3 file lệch: 1 file lõi đổi, 1 hàm đổi, 1 hàm mới.
+fn cay_3_file() -> BTreeMap<String, String> {
+    let mut cay = manifest_that();
+    cay.insert("src/utils.ts".into(), "b".repeat(40));
+    cay.insert("src/apis/getGroupInfo.ts".into(), "b".repeat(40));
+    cay.insert("src/apis/sendLove.ts".into(), "c".repeat(40));
+    cay
+}
+
+fn compare_3_file() -> Value {
+    let c = |sha: char, tieu_de: &str| json!({"sha": sha.to_string().repeat(40), "commit": {"message": tieu_de, "committer": {"date": "2026-12-09T01:02:03Z"}}});
+    json!({
+        "total_commits": 3,
+        "commits": [c('a', "fix(utils): một"), c('b', "feat(group): hai"), c('c', "feat: sendLove")],
+        "files": [
+            {"filename": "src/utils.ts", "status": "modified", "patch": "@@ utils @@"},
+            {"filename": "src/apis/getGroupInfo.ts", "status": "modified", "patch": "@@ getGroupInfo @@"},
+            {"filename": "src/apis/sendLove.ts", "status": "added", "patch": "@@ sendLove @@"},
+        ],
+    })
+}
+
+fn cac_thong_bao(he: &HeThongGia) -> Vec<(String, String)> {
+    he.da_goi()
+        .into_iter()
+        .filter_map(|g| match g {
+            LanGoi::ThongBao(t, n) => Some((t, n)),
+            _ => None,
+        })
+        .collect()
+}
+
+fn goi(h: &ServerHandle, route: &str) -> (Value, u16) {
+    h.app.goi(route, &json!({}))
+}
+
+fn so_dong(h: &ServerHandle) -> i64 {
+    h.app.run_locked(|c| c.query_row("SELECT COUNT(*) FROM az.cap_nhat", [], |r| r.get(0))).unwrap()
+}
+
+fn cho_toi(mo_ta: &str, dk: impl Fn() -> bool) {
+    let dau = Instant::now();
+    while !dk() {
+        assert!(dau.elapsed() < Duration::from_secs(5), "chờ quá 5 s: {mo_ta}");
+        thread::sleep(Duration::from_millis(10));
+    }
+}
+
+#[test]
+fn route_kiem_luu_va_lich_su() {
+    let (_t, h, _he) = app_github(HEAD_X, &cay_3_file(), compare_3_file());
+    assert_eq!(goi(&h, "autozalo_trang_thai").0["cap_nhat"], Value::Null, "chưa kiểm lần nào");
+    let ls = goi(&h, "autozalo_cap_nhat_lich_su").0;
+    assert_eq!((ls["lan_kiem"].clone(), ls["moi_nhat"].clone(), ls["cac_lan"].clone()), (Value::Null, Value::Null, json!([])));
+    let (kq, ma) = goi(&h, "autozalo_cap_nhat_kiem");
+    assert_eq!(ma, 200, "{kq}");
+    assert_eq!(kq["file"].as_array().unwrap().len(), 3);
+    assert!(kq.get("patch").is_none(), "route không trả diff");
+    let (ls, ma) = goi(&h, "autozalo_cap_nhat_lich_su");
+    assert_eq!(ma, 200);
+    assert_eq!(ls["moc"], json!({"commit": MOC_THAT, "phien_ban": "2.4.0+7d514b9"}));
+    assert_eq!(ls["moi_nhat"]["head"], HEAD_X);
+    assert_eq!(ls["moi_nhat"]["file"][0]["duong"], "src/utils.ts");
+    assert!(ls["moi_nhat"].get("patch").is_none());
+    assert_eq!(ls["cac_lan"], json!([{"luc": 1793845800000i64, "gio": "2026-11-05T09:30:00", "head": HEAD_X,
+                                      "head_luc": "2026-12-09T03:04:05Z", "npm": "2.4.1", "so_file": 3}]));
+    assert_eq!(ls["lan_kiem"], json!({"luc": 1793845800000i64, "gio": "2026-11-05T09:30:00", "tu_dong": false, "ok": true,
+                                      "loi": null, "ngay_ok": "2026-11-05", "moc": MOC_THAT, "head": HEAD_X, "so_file": 3,
+                                      "npm": "2.4.1"}));
+    assert_eq!(goi(&h, "autozalo_trang_thai").0["cap_nhat"],
+               json!({"luc": 1793845800000i64, "gio": "2026-11-05T09:30:00", "ok": true, "tu_dong": false, "loi": null,
+                      "head": HEAD_X, "so_file": 3}));
+}
+
+#[test]
+fn route_kiem_bao_khay_mot_lan_moi_head() {
+    let (_t, h, he) = app_github(HEAD_X, &cay_3_file(), compare_3_file());
+    for _ in 0..2 {
+        assert_eq!(goi(&h, "autozalo_cap_nhat_kiem").1, 200);
+    }
+    assert_eq!(cac_thong_bao(&he), [("AutoZalo: zca-js có cập nhật".to_string(), BAO_3_FILE.to_string())]);
+    let da_bao: String =
+        h.app.run_locked(|c| c.query_row("SELECT value FROM az.cai_dat WHERE key = 'cap_nhat.da_bao'", [], |r| r.get(0))).unwrap();
+    assert_eq!(da_bao, format!("\"{HEAD_X}\""), "đã báo lưu trong DB: mở lại app không báo lại");
+    github_gia(&he, HEAD_Y, &cay_3_file(), compare_3_file());
+    assert_eq!(goi(&h, "autozalo_cap_nhat_kiem").1, 200);
+    assert_eq!(cac_thong_bao(&he).len(), 2, "head mới thì báo lại");
+    assert_eq!(so_dong(&h), 3);
+    let (co_diff, lon_nhat): (Vec<i64>, i64) = h.app.run_locked(|c| {
+        let mut st = c.prepare("SELECT id FROM az.cap_nhat WHERE json_type(thay_doi_json, '$.patch') IS NOT NULL").unwrap();
+        let ids = st.query_map([], |r| r.get(0)).unwrap().map(Result::unwrap).collect();
+        (ids, c.query_row("SELECT MAX(id) FROM az.cap_nhat", [], |r| r.get(0)).unwrap())
+    });
+    assert_eq!(co_diff, [lon_nhat], "chỉ dòng mới nhất giữ diff");
+}
+
+#[test]
+fn head_khong_doi_file_nguon_khong_bao() {
+    let (_t, h, he) = app_github(HEAD_X, &manifest_that(), compare_3_file());
+    let (kq, ma) = goi(&h, "autozalo_cap_nhat_kiem");
+    assert_eq!(ma, 200, "{kq}");
+    assert_eq!((kq["file"].clone(), kq["khong_doi"].clone()), (json!([]), json!(false)));
+    assert!(cac_thong_bao(&he).is_empty(), "commit không đổi file nguồn thì không báo");
+    assert_eq!(so_dong(&h), 1);
+}
+
+#[test]
+fn route_kiem_khong_doi() {
+    let (_t, h, he) = app_github(MOC_THAT, &manifest_that(), compare_3_file());
+    let (kq, ma) = goi(&h, "autozalo_cap_nhat_kiem");
+    assert_eq!((ma, kq["khong_doi"].clone()), (200, json!(true)), "{kq}");
+    assert_eq!(so_dong(&h), 0, "không đổi thì không ghi az.cap_nhat");
+    let ls = goi(&h, "autozalo_cap_nhat_lich_su").0;
+    assert_eq!((ls["lan_kiem"]["head"].clone(), ls["lan_kiem"]["ok"].clone(), ls["moi_nhat"].clone()),
+               (json!(MOC_THAT), json!(true), Value::Null));
+    assert_eq!(so_lan_curl(&he), 1);
+    assert!(cac_thong_bao(&he).is_empty());
+}
+
+#[test]
+fn route_kiem_loi_giu_ket_qua_cu() {
+    let (_t, h, he) = app_github(HEAD_X, &cay_3_file(), compare_3_file());
+    assert_eq!(goi(&h, "autozalo_cap_nhat_kiem").1, 200);
+    he.dat_tra_loi(|_, _| ok("{}\n403".into()));
+    let (kq, ma) = goi(&h, "autozalo_cap_nhat_kiem");
+    assert_eq!((kq["error"].clone(), ma), (json!("GitHub đang giới hạn số lần gọi, thử lại sau"), 400));
+    let ls = goi(&h, "autozalo_cap_nhat_lich_su").0;
+    let lk = &ls["lan_kiem"];
+    assert_eq!((lk["ok"].clone(), lk["loi"].clone(), lk["head"].clone(), lk["so_file"].clone(), lk["ngay_ok"].clone()),
+               (json!(false), json!("GitHub đang giới hạn số lần gọi, thử lại sau"), json!(HEAD_X), json!(3), json!("2026-11-05")));
+    assert_eq!(ls["moi_nhat"]["head"], HEAD_X, "vẫn hiện kết quả thành công trước đó");
+    let tt = goi(&h, "autozalo_trang_thai").0;
+    assert_eq!((tt["cap_nhat"]["so_file"].clone(), tt["cap_nhat"]["ok"].clone()), (json!(3), json!(false)));
+    assert_eq!(so_dong(&h), 1);
+}
+
+#[test]
+fn route_kiem_dang_chay_thi_tu_choi() {
+    let (_t, h, he) = app_github(HEAD_X, &cay_3_file(), compare_3_file());
+    let (tx, rx) = mpsc::channel::<()>();
+    let rx = Mutex::new(Some(rx));
+    let (cay, cmp) = (cay_3_file(), compare_3_file());
+    he.dat_tra_loi(move |lenh, _| {
+        let cho = rx.lock().unwrap().take();
+        if let Some(r) = cho {
+            let _ = r.recv();
+        }
+        ok(format!("{}\n200", than(lenh.last().unwrap(), HEAD_X, &cay, &cmp)))
+    });
+    let h2 = h.clone();
+    let phu = thread::spawn(move || h2.app.goi("autozalo_cap_nhat_kiem", &json!({})));
+    cho_toi("lời gọi curl đầu tiên", || so_lan_curl(&he) == 1);
+    let (kq, ma) = goi(&h, "autozalo_cap_nhat_kiem");
+    assert_eq!((kq["error"].clone(), ma), (json!("Đang kiểm tra cập nhật zca-js, thử lại sau ít giây"), 400));
+    assert_eq!(so_lan_curl(&he), 1, "không gọi GitHub song song");
+    tx.send(()).unwrap();
+    let (kq, ma) = phu.join().unwrap();
+    assert_eq!(ma, 200, "{kq}");
+    assert_eq!(so_lan_curl(&he), 4);
+}
+
+#[test]
+fn lich_su_an_ket_qua_cu() {
+    let (_t, h, _he) = app_github(HEAD_X, &cay_3_file(), compare_3_file());
+    let chen = |v: Value| {
+        h.app
+            .run_locked(|c| {
+                c.execute("INSERT INTO az.cap_nhat(luc, head, thay_doi_json) VALUES (1, ?, ?)",
+                          rusqlite::params![v["head"].as_str(), v.to_string()])
+            })
+            .unwrap();
+    };
+    chen(json!({"moc": "0".repeat(40), "head": HEAD_X, "file": []}));
+    let ls = goi(&h, "autozalo_cap_nhat_lich_su").0;
+    assert_eq!(ls["moi_nhat"], Value::Null, "kết quả so với mốc khác mốc hiện tại");
+    assert_eq!(ls["cac_lan"].as_array().unwrap().len(), 1);
+    chen(json!({"moc": MOC_THAT, "head": HEAD_Y, "file": []}));
+    assert_eq!(goi(&h, "autozalo_cap_nhat_lich_su").0["moi_nhat"]["head"], HEAD_Y);
+    let lk = LanKiem { ok: true, moc: Some(MOC_THAT.into()), head: Some(MOC_THAT.into()), ..Default::default() };
+    h.app.run_locked(|c| kho::ghi_cai_dat(c, "cap_nhat.lan_kiem", &lk.json())).unwrap();
+    assert_eq!(goi(&h, "autozalo_cap_nhat_lich_su").0["moi_nhat"], Value::Null, "main đã về mốc");
 }

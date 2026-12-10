@@ -1,5 +1,5 @@
-//! Route AutoZalo (`autozalo_*`), đều chỉ-tại-máy: 8 route LOCAL_ONLY (chạy ngoài khoá DB, đọc/ghi DB bằng
-//! `run_locked` ngắn, không giữ khoá DB khi chờ Chrome) và 5 route LOCAL_DB. Thứ tự cho mọi lời gọi hàm Zalo:
+//! Route AutoZalo (`autozalo_*`), đều chỉ-tại-máy: 9 route LOCAL_ONLY (chạy ngoài khoá DB, đọc/ghi DB bằng
+//! `run_locked` ngắn, không giữ khoá DB khi chờ Chrome hay mạng) và 6 route LOCAL_DB. Thứ tự cho mọi lời gọi hàm Zalo:
 //! tìm hàm → kiểm khoá → giới hạn tần suất → đã port chưa → sau cùng mới nối Chrome.
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
@@ -14,6 +14,7 @@ use super::danh_muc::{danh_muc, loi_khong_co_ham, nhom_khoa, tim_ham, NhomKhoa};
 use super::ham::chung::LoiZalo;
 use super::ham::tai_len::HET_GIO_FILE_DONE;
 use super::ham::{da_port, goi_ham, LoiGoi, MoiTruong};
+use super::cap_nhat;
 use super::kho::{self, CaiDat};
 use super::khoa::{khoa_lai_nhom, kiem_khoa, mo_khoa_nhom, LoiKhoa};
 use super::mahoa::so_lon_thanh_chuoi;
@@ -44,7 +45,15 @@ fn trang_thai_json(ctx: &Ctx) -> Value {
         "ten": Value::Null,
         "cong": az.cong(),
         "moc": {"commit": dm["commit"], "phien_ban": dm["phien_ban"]},
+        "cap_nhat": cap_nhat_tom_tat(ctx, dm["commit"].as_str().unwrap_or_default()),
     })
+}
+
+fn cap_nhat_tom_tat(ctx: &Ctx, moc: &str) -> Value {
+    match ctx.conn {
+        Some(c) => cap_nhat::tom_tat(c, moc),
+        None => ctx.app.run_locked(|c| cap_nhat::tom_tat(c, moc)),
+    }
 }
 
 /// `{}` → trạng thái Chrome (cổng CDP) / tab / đăng nhập / nghe (không có giá trị bí mật nào).
@@ -510,4 +519,18 @@ pub fn cai_dat_set(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
         ctx.app.autozalo.cap_nhat_gioi_han(&cd);
     }
     Ok(cai_dat_json(&cd))
+}
+
+/// `{}` → kiểm `main` của zca-js ngay (nút Kiểm tra ngay, P4): kết quả không kèm diff; lỗi (mạng, GitHub giới hạn,
+/// đang có lần kiểm khác) → `{"error"}`. LOCAL_ONLY: chờ mạng ngoài khoá DB.
+pub fn cap_nhat_kiem(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    Ok(match cap_nhat::kiem_va_luu(ctx.app, false) {
+        Ok(v) => v,
+        Err(e) => loi(e),
+    })
+}
+
+/// `{}` → `{moc, lan_kiem, moi_nhat, cac_lan}` cho khung Cập nhật zca-js.
+pub fn cap_nhat_lich_su(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    Ok(cap_nhat::lich_su_json(conn(ctx)?, danh_muc()))
 }

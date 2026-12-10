@@ -146,6 +146,8 @@ pub struct TrangThaiAutoZalo {
     dang_goi: Mutex<HashMap<String, Sender<TinGoi>>>,
     pub(crate) dung: Arc<AtomicBool>,
     pub(crate) luong: Mutex<Option<JoinHandle<()>>>,
+    /// Đang kiểm cập nhật zca-js (P4): mỗi lúc chỉ một lần kiểm, tay hay tự động.
+    pub(crate) kiem_cap_nhat: AtomicBool,
 }
 
 impl Default for TrangThaiAutoZalo {
@@ -170,6 +172,7 @@ impl Default for TrangThaiAutoZalo {
             dang_goi: Mutex::new(HashMap::new()),
             dung: Arc::new(AtomicBool::new(false)),
             luong: Mutex::new(None),
+            kiem_cap_nhat: AtomicBool::new(false),
         }
     }
 }
