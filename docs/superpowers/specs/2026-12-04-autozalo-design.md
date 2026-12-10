@@ -1,9 +1,9 @@
 # Spec: AutoZalo — port zca-js sang Rust, chạy qua Chrome Automating
 
-04/12/2026 · Phong · Đã duyệt 05/12/2026 · Sửa sau review 05/12/2026 (mô tả mốc zca-js, quy ước số, cách đọc apiVersion, khoá theo socket, sự kiện vòng đời, vòng nền không tự mở tab, đánh thức tab, lọc sự kiện CDP) · Sửa 08/12/2026 theo rà soát P3 (R1–R8: `custom` gọi thô, `logout` qua tab, ô chọn tệp, hạn chờ `file_done`, tiêu chí checklist, bộ thử Chrome thật, đồng hồ của bộ đối chiếu) · Sửa 09/12/2026 theo cổng đọc P3 (R9: Kết nối xử lý tab ở trang lỗi mạng hoặc đang tải; R10: xoá 3 hàm mà Zalo Web đã bỏ endpoint, còn 171 hàm) · Sửa 10/12/2026 (R11: bỏ khoá cứng nhóm Gửi tin/file, nhóm này mở trong Cài đặt như các nhóm ghi khác; hạn chờ lời gọi có tệp; `sendMessage` báo rõ tin chữ đã gửi)
+04/12/2026 · Phong · Đã duyệt 05/12/2026 · Sửa sau review 05/12/2026 (mô tả mốc zca-js, quy ước số, cách đọc apiVersion, khoá theo socket, sự kiện vòng đời, vòng nền không tự mở tab, đánh thức tab, lọc sự kiện CDP) · Sửa 08/12/2026 theo rà soát P3 (R1–R8: `custom` gọi thô, `logout` qua tab, ô chọn tệp, hạn chờ `file_done`, tiêu chí checklist, bộ thử Chrome thật, đồng hồ của bộ đối chiếu) · Sửa 09/12/2026 theo cổng đọc P3 (R9: Kết nối xử lý tab ở trang lỗi mạng hoặc đang tải; R10: xoá 3 hàm mà Zalo Web đã bỏ endpoint, còn 171 hàm) · Sửa 10/12/2026 (R11: bỏ khoá cứng nhóm Gửi tin/file, nhóm này mở trong Cài đặt như các nhóm ghi khác; hạn chờ lời gọi có tệp; `sendMessage` báo rõ tin chữ đã gửi) · Sửa 10/12/2026 (P4: chi tiết kiểm tra cập nhật zca-js — map file sang module Rust, hàm mới, diff trong phiếu port, lịch và cách gọi `curl.exe`)
 
 Mẫu giao diện: `docs/superpowers/specs/2026-12-04-autozalo-mau-giao-dien.html` (mở bằng trình duyệt, bản tĩnh)
-Plan thực thi: `docs/superpowers/plans/2026-12-05-autozalo-p0-p2.md` (P0–P2), `docs/superpowers/plans/2026-12-08-autozalo-p3.md` (P3), `docs/superpowers/plans/2026-12-10-autozalo-mo-khoa-gui.md` (R11); P4, P5 viết plan riêng
+Plan thực thi: `docs/superpowers/plans/2026-12-05-autozalo-p0-p2.md` (P0–P2), `docs/superpowers/plans/2026-12-08-autozalo-p3.md` (P3), `docs/superpowers/plans/2026-12-10-autozalo-mo-khoa-gui.md` (R11), `docs/superpowers/plans/2026-12-10-autozalo-p4.md` (P4); P5 viết plan riêng
 
 ## Bối cảnh & mục tiêu
 
@@ -187,6 +187,18 @@ Khoá áp cho request do AutoZalo tạo ra. Hành vi của chính Zalo Web trong
 - Kết quả lưu `az.cap_nhat`; giao diện có khung **Cập nhật zca-js**: hàm nào lệch (map file → hàm qua `nguon` trong danh mục), file lõi đổi đánh dấu "ưu tiên"; khay báo một lần cho mỗi commit mới.
 - Nút **Lập phiếu port** ghi `outputs/autozalo_port_<YYMMDD>.md`: commit, link compare, file đổi, module Rust tương ứng. Port xong thì người port cập nhật mốc trong `danh_muc.json`; test kiểm mốc và danh mục khớp nhau.
 - Tối đa 4 lời gọi GitHub mỗi lần, dưới hạn mức 60 lần/giờ không cần token.
+
+**Chi tiết P4 (duyệt 10/12/2026)**
+
+- Lệnh gọi: `curl.exe -sS -L --max-time 20 -H "Accept: application/vnd.github+json" -H "User-Agent: ProductPlanner-AutoZalo" -w "\n%{http_code}" <url>` qua `HeThong::chay`, ẩn cửa sổ. Mã HTTP khác 200 hoặc curl lỗi → lần kiểm lỗi, báo nguyên nhân; GitHub trả 403/429 → "GitHub đang giới hạn số lần gọi, thử lại sau". Bản npm lấy ở `https://registry.npmjs.org/zca-js/latest` (nhỏ, có `version`) thay vì cả tài liệu gói.
+- File lệch: so blob của cây `head` (file trong `src/` trừ `index.ts`) với manifest mốc → `đổi`, `mới`, `xoá`. Ảnh hưởng của từng file:
+  - `src/apis/<ten>.ts` có trong danh mục → "Hàm <ten> → <module Rust>". Module lấy từ trường `rust` của hàm trong `danh_muc.json`, do `gen_danh_muc.py` sinh từ bảng hàm ở `rust/src/autozalo/ham/mod.rs`; hàm Chrome đảm nhiệm và hàm Zalo đã bỏ ghi rõ như vậy.
+  - File API mới → "Hàm mới <ten>, chưa có trong danh mục".
+  - File lõi (ngoài `src/apis/`) → "Lõi — ưu tiên: <module>", theo bảng `nguon_rust` trong `nhan_vi.json` (vd. `src/utils.ts` → `mahoa.rs`, `vanchuyen.rs`, `ham/chung.rs`; `src/sync/*` → "P5"). File không có trong bảng → "chưa có module Rust".
+- Phiếu port: commit (sha, ngày, tiêu đề), link compare, bảng file lệch kèm ảnh hưởng, và đoạn diff (`patch`) của từng file lấy từ lời gọi compare (không tốn thêm lời gọi; GitHub cắt bớt diff file lớn thì phiếu ghi "xem link compare"). Không có thay đổi thì không lập phiếu, báo "Không có thay đổi để lập phiếu".
+- Lịch: lần đầu vòng nền chạy sau 08:00 mà hôm nay chưa kiểm thành công; lỗi thì thử lại sau 1 giờ; nút **Kiểm tra ngay** chạy lúc nào cũng được. `az.cai_dat` giữ `cap_nhat.lan_kiem` (lúc, tự động/tay, kết quả) và `cap_nhat.da_bao` (head đã báo khay). Khay báo một lần cho mỗi `head` mới.
+- `autozalo_cap_nhat_kiem` chạy ngoài khoá DB (`LOCAL_ONLY`) vì chờ mạng; `autozalo_trang_thai` thêm `cap_nhat` (lần kiểm cuối, head, số file lệch).
+- Nghiệm thu thật: bộ thử `autozalo_cap_nhat_that` (bỏ qua mặc định) gọi GitHub thật với mốc giả `602ff32` (bản npm 2.4.0; manifest mốc thay blob 3 file về bản `602ff32`) → 2 commit (`1a718e1`, `7d514b9`), 3 file đổi: `src/apis/login.ts`, `src/apis/loginQR.ts` (Chrome đảm nhiệm), `src/zalo.ts` (lõi, ưu tiên).
 
 ## Giao diện
 
