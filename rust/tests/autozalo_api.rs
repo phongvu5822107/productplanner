@@ -340,6 +340,29 @@ fn danh_muc_co_trang_thai_ham_va_mo_khoa() {
     assert_eq!(cd["luu_su_kien"], true);
 }
 
+/// Cổng P3: mặc định 70 hàm chạy được, không còn hàm "chưa port" hiện ra, 98 khoá, 3 Chrome đảm nhiệm; mở nhóm Phiên thì
+/// keepAlive chạy được, syncMessages (chưa port) hiện "chua_port".
+#[test]
+fn danh_muc_sau_p3() {
+    let (_t, h) = app();
+    let trang_thai = |h: &ServerHandle| -> std::collections::BTreeMap<String, String> {
+        let (dm, _) = h.app.goi("autozalo_danh_muc", &json!({}));
+        dm["ham"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|f| (f["ten"].as_str().unwrap().to_owned(), f["trang_thai_ham"].as_str().unwrap().to_owned()))
+            .collect()
+    };
+    let dem = |m: &std::collections::BTreeMap<String, String>, k: &str| m.values().filter(|v| *v == k).count();
+    let m = trang_thai(&h);
+    assert_eq!((dem(&m, "chay"), dem(&m, "chua_port"), dem(&m, "khoa"), dem(&m, "chrome")), (70, 0, 98, 3));
+    let (kq, ma) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.phien", "gia_tri": true, "xac_nhan": "Phiên"}));
+    assert_eq!(ma, 200, "{kq}");
+    let m = trang_thai(&h);
+    assert_eq!((m["keepAlive"].as_str(), m["syncMessages"].as_str()), ("chay", "chua_port"));
+}
+
 #[test]
 fn goi_bi_gioi_han_tra_cho_ms() {
     let (_t, h) = app();

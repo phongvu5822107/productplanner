@@ -107,8 +107,14 @@ giải mã sự kiện chỉ nằm trong bộ nhớ.
 - **Khoá theo nhóm (mức B)**: Đọc 70 hàm luôn mở và đều chạy được (nghiệm thu cổng đọc P3, 09/12/2026; hàm ra
   lỗi nghiệp vụ của Zalo, vd. tài khoản thường không có catalog, vẫn tính là chạy); Gửi tin/file 9 hàm **khoá cứng**; Ghi riêng tư 17, Ghi công khai 51, Phá huỷ 18, Phiên 2, Nâng cao 1
   mở trong **Cài đặt** bằng cách gõ đúng tên nhóm (Phá huỷ còn hỏi lại tên hàm mỗi lần chạy); 3 hàm
-  Chrome đảm nhiệm (`listen`, `login`, `loginQR`). Hàm ghi đang được port ở P3; hàm khoá, hàm chưa làm không
-  gửi gì tới Zalo.
+  Chrome đảm nhiệm (`listen`, `login`, `loginQR`). 98 hàm ghi đã port đủ ở P3 (request khớp zca-js) nhưng vẫn
+  khoá tới khi mở nhóm; còn `syncMessages` (nhóm Phiên) chưa port, mở nhóm Phiên thì hiện "Chưa port". Hàm khoá,
+  hàm chưa port không gửi gì tới Zalo. Hàm ghi đứt giữa chừng (mất tab, hết giờ, huỷ) báo kèm "chưa rõ Zalo đã
+  thực hiện hay chưa" và không tự thử lại.
+- **Ô chọn tệp**: tham số kiểu tệp (`AttachmentSource`: ảnh đại diện, ảnh nhóm, ảnh sản phẩm, `uploadAttachment`)
+  hiện ô chọn tệp. Tệp được đọc trong trang và chỉ giữ trong bộ nhớ (không lưu); quá 10 MB thì báo ngay. Server
+  kiểm lại theo giới hạn `sharefile` của phiên Zalo; tệp thường chờ sự kiện `file_done` của tab tối đa 60 s.
+  Hàm nhóm Gửi tin/file khoá cứng nên ô tệp tắt.
 - **Giới hạn tần suất** (Cài đặt): 1 lời gọi/giây, dồn tối đa 3; tra số điện thoại (`findUser`,
   `findUserByUsername`, `getMultiUsersByPhones`) tối đa 10 lần/giờ.
 - **Dữ liệu** `data/autozalo.db`: sự kiện (giữ 30 ngày / 50.000 dòng, tắt lưu được trong Cài đặt),
@@ -117,11 +123,11 @@ giải mã sự kiện chỉ nằm trong bộ nhớ.
 - `/autozalo/` và mọi route `autozalo_*` chỉ truy cập tại máy (403 qua Tailscale).
 - **Kiểm thử**:
   - `cargo test` đối chiếu request của từng hàm (URL, phương thức, tham số trước mã hoá, kết quả) với zca-js thật. Fixture nằm ở `rust/tests/fixtures/autozalo/yeu_cau/`, sinh bằng `rust/cong-cu/autozalo/oracle/`.
-  - Bộ thử Chrome thật phát lại mọi fixture qua Chrome headless và một Zalo giả: `cargo test --test autozalo_chrome_that -- --ignored --nocapture`. Cần Chrome, Python 3 và openssl; không tự tìm thấy thì đặt `AUTOZALO_CHROME`, `AUTOZALO_PYTHON`, `AUTOZALO_OPENSSL`. Thiếu công cụ thì bộ thử in "bỏ qua".
+  - Bộ thử Chrome thật phát lại mọi fixture qua Chrome headless và một Zalo giả (165 hàm: 167 hàm đã port trừ `getContext`, `getCookie`, hai hàm không gửi request): `cargo test --test autozalo_chrome_that -- --ignored --nocapture`. Cần Chrome, Python 3 và openssl; không tự tìm thấy thì đặt `AUTOZALO_CHROME`, `AUTOZALO_PYTHON`, `AUTOZALO_OPENSSL`. Thiếu công cụ thì bộ thử in "bỏ qua".
 
 Thiết kế và lộ trình: `docs/superpowers/specs/2026-12-04-autozalo-design.md`,
 `docs/superpowers/plans/2026-12-05-autozalo-p0-p2.md`, `docs/superpowers/plans/2026-12-08-autozalo-p3.md`
-(P3 đang làm: xong 70 hàm Đọc, tiếp theo các hàm ghi).
+(P3: 167/171 hàm đã port; chưa port `listen`, `login`, `loginQR` do Chrome đảm nhiệm, và `syncMessages`).
 
 ## Clone dữ liệu
 

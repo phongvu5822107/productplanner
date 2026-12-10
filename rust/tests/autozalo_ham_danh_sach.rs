@@ -51,6 +51,21 @@ fn moi_ham_da_port_deu_co_fixture() {
     }
 }
 
+/// Cổng P3: mọi hàm của danh mục (171) đã port, trừ 4 hàm chưa làm (đăng nhập, nghe, đồng bộ tin).
+#[test]
+fn du_167_ham() {
+    let ham = danh_muc()["ham"].as_array().unwrap();
+    assert_eq!(ham.len(), 171, "danh mục 171 hàm");
+    let mong_doi: BTreeSet<&str> = ham
+        .iter()
+        .map(|h| h["ten"].as_str().unwrap())
+        .filter(|t| !["login", "loginQR", "listen", "syncMessages"].contains(t))
+        .collect();
+    let da_port: BTreeSet<&str> = cac_ham_da_port().into_iter().collect();
+    assert_eq!(da_port, mong_doi);
+    assert_eq!(da_port.len(), 167);
+}
+
 #[test]
 fn doc_du_70_ham() {
     let da_port = cac_ham_da_port();
