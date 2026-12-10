@@ -526,18 +526,33 @@ fn nen_tu_kiem_moi_ngay_mot_lan() {
 
 #[test]
 fn nen_kiem_khong_chan_vong() {
+    // Mạng treo: mọi lời gọi curl chờ tới khi "mở cổng". Vòng nền vẫn phải trả về trong lúc lần kiểm còn chờ.
     let he = Arc::new(HeThongGia::moi());
     he.lenh.lock().unwrap().insert("curl".into(), CURL.into());
+    let (mo_cong, cong) = mpsc::channel::<()>();
+    let cong = Mutex::new(cong);
     let (cay, cmp) = (cay_3_file(), compare_3_file());
     he.dat_tra_loi(move |lenh, _| {
-        thread::sleep(Duration::from_millis(500));
+        let _ = cong.lock().unwrap().recv(); // hết chờ khi `mo_cong` bị bỏ
         ok(format!("{}\n200", than(lenh.last().unwrap(), HEAD_X, &cay, &cmp)))
     });
-    let (_t, h, _he) = app_voi(he);
-    let dau = Instant::now();
-    mot_vong(&h.app, &mut MayNen::moi(), 0);
-    assert!(dau.elapsed() < Duration::from_millis(300), "vòng nền bị chặn {:?}", dau.elapsed());
-    cho_toi("lần kiểm chậm xong", || lan_kiem_xong(&h));
+    let (_t, h, he) = app_voi(he);
+    // Cổng CDP nhận kết nối mà không trả lời (như Windows chờ lâu khi nối cổng đóng): bước thử nối Chrome của vòng nền
+    // tự mất vài giây, không liên quan tới lần kiểm cập nhật.
+    let im = TcpListener::bind("127.0.0.1:0").unwrap();
+    h.app.autozalo.dat_cong(im.local_addr().unwrap().port());
+    let (xong, cho_xong) = mpsc::channel();
+    let app = h.app.clone();
+    thread::spawn(move || {
+        mot_vong(&app, &mut MayNen::moi(), 0);
+        let _ = xong.send(());
+    });
+    assert!(cho_xong.recv_timeout(Duration::from_secs(8)).is_ok(), "vòng nền bị chặn bởi lần kiểm đang chờ mạng");
+    cho_toi("lần kiểm đã bắt đầu", || so_lan_curl(&he) == 1);
+    assert_eq!(goi(&h, "autozalo_cap_nhat_lich_su").0["lan_kiem"], Value::Null, "lần kiểm vẫn đang chờ mạng");
+    drop(mo_cong);
+    cho_toi("lần kiểm xong sau khi có mạng", || lan_kiem_xong(&h));
+    drop(im);
 }
 
 #[test]
