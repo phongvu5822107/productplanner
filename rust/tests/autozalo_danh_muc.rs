@@ -140,3 +140,67 @@ fn he_thong_gia_dat_duoc_dong_ho_va_ngau_nhien() {
     assert_eq!(ht.ngau_nhien_hex(4), "a1b2");
     assert_eq!(ht.ngau_nhien_hex(9), "a1b2c3a1b");
 }
+
+// --- P4: danh mục ghi module Rust cho từng file zca-js, mốc khớp gen_danh_muc.py ---
+
+fn goc_src() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src")
+}
+
+fn chuoi(v: &serde_json::Value) -> Vec<String> {
+    v.as_array().unwrap_or_else(|| panic!("không phải mảng: {v}")).iter().map(|x| x.as_str().unwrap().to_string()).collect()
+}
+
+#[test]
+fn moc_khop_gen_danh_muc() {
+    // Port xong mà quên sửa một trong hai nơi (MOC/PHIEN_BAN của gen_danh_muc.py, commit/phien_ban của danh_muc.json)
+    // thì test này hỏng.
+    let py = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("cong-cu/autozalo/gen_danh_muc.py"))
+        .unwrap();
+    let moc = regex::Regex::new(r#"MOC = "([0-9a-f]{40})""#).unwrap().captures(&py).expect("thiếu MOC")[1].to_string();
+    let pb = regex::Regex::new(r#"PHIEN_BAN = "([^"]+)""#).unwrap().captures(&py).expect("thiếu PHIEN_BAN")[1].to_string();
+    let d = danh_muc();
+    assert_eq!(d["commit"].as_str(), Some(moc.as_str()));
+    assert_eq!(d["phien_ban"].as_str(), Some(pb.as_str()));
+    assert!(pb.ends_with(&format!("+{}", &moc[..7])), "{pb}");
+}
+
+#[test]
+fn moi_ham_co_module_rust() {
+    for h in ham() {
+        let ten = h["ten"].as_str().unwrap();
+        let rust = chuoi(&h["rust"]);
+        assert!(!rust.is_empty(), "{ten}: rust rỗng");
+        for m in rust.iter().filter(|m| m.ends_with(".rs")) {
+            assert!(goc_src().join(m).is_file(), "{ten}: {m} không có");
+        }
+        if productplanner::autozalo::ham::da_port(ten) {
+            assert!(rust.len() == 1 && rust[0].starts_with("autozalo/ham/"), "{ten}: {rust:?}");
+        }
+    }
+    let rust_cua = |ten: &str| chuoi(&tim_ham(ten).unwrap()["rust"]);
+    assert_eq!(rust_cua("getGroupInfo"), ["autozalo/ham/nhom.rs"]);
+    assert_eq!(rust_cua("sendMessage"), ["autozalo/ham/tin_nhan.rs"]);
+    assert_eq!(rust_cua("loginQR"), ["autozalo/phien.rs"]);
+    assert_eq!(rust_cua("listen"), ["autozalo/nghe.rs"]);
+    assert_eq!(rust_cua("syncMessages"), ["P5"]);
+}
+
+#[test]
+fn moi_file_loi_co_nguon_rust() {
+    let d = danh_muc();
+    let manifest: Vec<&String> = d["manifest"].as_object().unwrap().keys().collect();
+    let bang = d["nguon_rust"].as_object().expect("thiếu nguon_rust");
+    let khop = |khoa: &str, duong: &str| khoa == duong || (khoa.ends_with('/') && duong.starts_with(khoa));
+    for duong in manifest.iter().filter(|p| !p.starts_with("src/apis/")) {
+        assert!(bang.keys().any(|k| khop(k, duong)), "{duong}: chưa có trong nguon_rust");
+    }
+    for (khoa, ds) in bang {
+        assert!(manifest.iter().any(|p| khop(khoa, p)), "{khoa}: không khớp file nào của manifest");
+        let ds = chuoi(ds);
+        assert!(!ds.is_empty(), "{khoa}: rỗng");
+        for m in ds.iter().filter(|m| m.ends_with(".rs")) {
+            assert!(goc_src().join(m).is_file(), "{khoa}: {m} không có");
+        }
+    }
+}

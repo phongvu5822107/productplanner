@@ -1,5 +1,5 @@
 {
- "_mo_ta": "Nhãn tiếng Việt cho 171 hàm zca-js (174 trừ 3 hàm trong zalo_da_bo) và ghi đè phân loại khoá sau khi rà tay (mỗi ghi đè có ly_do). zalo_da_bo: hàm zca-js mà Zalo Web đã bỏ endpoint, không đưa vào danh mục (tên → lý do). gen_danh_muc.py đọc file này.",
+ "_mo_ta": "Nhãn tiếng Việt cho 171 hàm zca-js (174 trừ 3 hàm trong zalo_da_bo) và ghi đè phân loại khoá sau khi rà tay (mỗi ghi đè có ly_do). zalo_da_bo: hàm zca-js mà Zalo Web đã bỏ endpoint, không đưa vào danh mục (tên → lý do). gen_danh_muc.py đọc file này. nguon_rust: file zca-js (hoặc tiền tố thư mục kết thúc bằng /) → module Rust tương ứng (đường dẫn dưới rust/src/, hoặc ghi chú như P5); với file API, khoá ở đây thay cho module lấy từ bảng hàm của rust/src/autozalo/ham/mod.rs.",
  "nhan": {
   "acceptFriendRequest": "Chấp nhận lời mời kết bạn",
   "addGroupBlockedMember": "Chặn thành viên khỏi nhóm",
@@ -191,5 +191,49 @@
   "getCloseFriends": "Zalo Web trả 404 cho profile:/api/social/friend/getclosedfriends (cổng đọc P3, 09/12/2026, R10)",
   "getFriendOnlines": "Zalo Web trả 404 cho profile:/api/social/friend/onlines (cổng đọc P3, 09/12/2026, R10)",
   "getGroupChatHistory": "Zalo đã gỡ group:/api/group/history khỏi web: 404 (cổng đọc P3, 09/12/2026, R10); zca-js đánh dấu @deprecated (#356), dùng getCloudMessage"
+ },
+ "nguon_rust": {
+  "src/utils.ts": [
+   "autozalo/mahoa.rs",
+   "autozalo/vanchuyen.rs",
+   "autozalo/ham/chung.rs"
+  ],
+  "src/zalo.ts": [
+   "autozalo/phien.rs"
+  ],
+  "src/context.ts": [
+   "autozalo/phien.rs"
+  ],
+  "src/apiVersion.ts": [
+   "autozalo/phien.rs"
+  ],
+  "src/apis.ts": [
+   "autozalo/ham/mod.rs"
+  ],
+  "src/update.ts": [
+   "autozalo/cap_nhat.rs"
+  ],
+  "src/Errors/": [
+   "autozalo/ham/mod.rs",
+   "autozalo/ham/chung.rs"
+  ],
+  "src/models/": [
+   "autozalo/mo_hinh.rs"
+  ],
+  "src/sync/": [
+   "P5"
+  ],
+  "src/apis/login.ts": [
+   "autozalo/phien.rs"
+  ],
+  "src/apis/loginQR.ts": [
+   "autozalo/phien.rs"
+  ],
+  "src/apis/listen.ts": [
+   "autozalo/nghe.rs"
+  ],
+  "src/apis/syncMessages.ts": [
+   "P5"
+  ]
  }
 }

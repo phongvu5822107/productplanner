@@ -16,6 +16,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/acceptFriendRequest.ts",
       "blob": "0d1f9a9155aec54fce4640c2b32393344425c286",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -36,6 +39,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/addGroupBlockedMember.ts",
       "blob": "6e514fd4a983dc7b28366d5419d794c620af9bf9",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -56,6 +62,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/addGroupDeputy.ts",
       "blob": "fd73a81bb5008a18acede9b899bc0efd6f5c2068",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -76,6 +85,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/addPollOptions.ts",
       "blob": "8a8be159621d93c0c2dd4abe9fc67fbe8a6f5848",
+      "rust": [
+        "autozalo/ham/binh_chon.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -96,6 +108,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/addQuickMessage.ts",
       "blob": "df6c5c62a70e334026cde1f3846efb9856376fda",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi riêng tư",
       "can_xac_nhan": false
@@ -117,6 +132,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/addReaction.ts",
       "blob": "91b009402b9e9b8d4bca54318a47f9d833544671",
+      "rust": [
+        "autozalo/ham/tin_nhan.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -137,6 +155,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/addUnreadMark.ts",
       "blob": "583bc74bd76a43ebcf356e25fbb014166888d4a2",
+      "rust": [
+        "autozalo/ham/hoi_thoai.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi riêng tư",
       "can_xac_nhan": false
@@ -157,6 +178,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/addUserToGroup.ts",
       "blob": "f50c85d50f01fd57adeb2679f241b44d1ad88010",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -177,6 +201,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/blockUser.ts",
       "blob": "166c3add573eca7f13ac900126a67e3977a026e7",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phá huỷ",
       "can_xac_nhan": false
@@ -197,6 +224,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/blockViewFeed.ts",
       "blob": "e5a02239ac6ad26882a2914f33833f526dab6ed6",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi riêng tư",
       "can_xac_nhan": false
@@ -217,6 +247,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/changeAccountAvatar.ts",
       "blob": "2be9960d10d7bf8a5605545436f952761757ad97",
+      "rust": [
+        "autozalo/ham/ho_so.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -237,6 +270,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/changeFriendAlias.ts",
       "blob": "899cf687e103be3ce95327ff7bbe6475a1b16f9f",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi riêng tư",
       "can_xac_nhan": false
@@ -257,6 +293,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/changeGroupAvatar.ts",
       "blob": "e9301a1c88082bd1353990c17bb9f123690e04b9",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -277,6 +316,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/changeGroupName.ts",
       "blob": "0719d87398b7d3a1628510c80bd68cd061ed1921",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -297,6 +339,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/changeGroupOwner.ts",
       "blob": "ba482071f12f6a66ac07cfaccac27f796a030428",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phá huỷ",
       "can_xac_nhan": false
@@ -317,6 +362,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/createAutoReply.ts",
       "blob": "2c071acc09a683d0bf9ecc2599754c12ea719e30",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -337,6 +385,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/createBankAccount.ts",
       "blob": "e097bbd0fc00b97319bd2aca9a2b02cc07e87e3a",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -357,6 +408,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/createCatalog.ts",
       "blob": "a031d7af5c3933b9d9f25a7bef307e4debdce141",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -377,6 +431,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/createGroup.ts",
       "blob": "8b56fcc82c4365a35f45c6095a6f2030193d23b7",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -397,6 +454,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/createNote.ts",
       "blob": "af8d37f2790b42d8226b9602d8044038455013e0",
+      "rust": [
+        "autozalo/ham/binh_chon.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -417,6 +477,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/createPoll.ts",
       "blob": "343e2dae78e114d8f37856d6c31800eaa0e614b3",
+      "rust": [
+        "autozalo/ham/binh_chon.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -437,6 +500,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/createProductCatalog.ts",
       "blob": "8588a58104ae4fa1d75eed7ceac1f86ac6783b03",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -458,6 +524,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/createReminder.ts",
       "blob": "9cb535f870c7fc01ca80b432ff3a3439b80def47",
+      "rust": [
+        "autozalo/ham/binh_chon.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -476,6 +545,9 @@
       "ma_hoa_tham_so": false,
       "nguon": "src/apis/custom.ts",
       "blob": "5ce4382a13911b618983a09f01cb3943fdd58d42",
+      "rust": [
+        "autozalo/ham/phien_ham.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Nâng cao",
       "can_xac_nhan": false
@@ -496,6 +568,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/decryptGlobalID.ts",
       "blob": "74033642083d332aeb029dbba7e67abe933ead74",
+      "rust": [
+        "autozalo/ham/ho_so.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -516,6 +591,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/deleteAutoReply.ts",
       "blob": "e02dac2c93ad9e0b999dd996282f1ab7b8495c23",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -536,6 +614,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/deleteAvatar.ts",
       "blob": "1e4afd97f1f66e71513ce7fb8bdb88b359eb9aa0",
+      "rust": [
+        "autozalo/ham/ho_so.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phá huỷ",
       "can_xac_nhan": false
@@ -556,6 +637,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/deleteBankAccount.ts",
       "blob": "98ee922bb7e5299c6ad9142b6895e2185cecfc51",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phá huỷ",
       "can_xac_nhan": false
@@ -576,6 +660,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/deleteCatalog.ts",
       "blob": "0f913b42ed1a8b3a95e3c2da678c5916fbeeb44b",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phá huỷ",
       "can_xac_nhan": false
@@ -597,6 +684,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/deleteChat.ts",
       "blob": "0daff36b2b031b194c306aa22afa5c84be07740b",
+      "rust": [
+        "autozalo/ham/hoi_thoai.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phá huỷ",
       "can_xac_nhan": false
@@ -617,6 +707,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/deleteGroupInviteBox.ts",
       "blob": "e7bfabca3e121b97292c3ddf4217e7c065eb1e79",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phá huỷ",
       "can_xac_nhan": false
@@ -638,6 +731,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/deleteMessage.ts",
       "blob": "2226b74d6d66b35b709b8fa7eaf83a95b3d09cd6",
+      "rust": [
+        "autozalo/ham/tin_nhan.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phá huỷ",
       "can_xac_nhan": false
@@ -658,6 +754,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/deleteProductCatalog.ts",
       "blob": "e7de2267320a5d4956163f9a6a8bee916d6c5967",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phá huỷ",
       "can_xac_nhan": false
@@ -678,6 +777,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/disableGroupLink.ts",
       "blob": "b9f54313d5d77e57f623291b3d18c1c9721b1e4b",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -698,6 +800,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/disperseGroup.ts",
       "blob": "c46c943aa0c4973c627d52149e44b49651d21cfe",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phá huỷ",
       "can_xac_nhan": false
@@ -718,6 +823,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/editNote.ts",
       "blob": "6b17a608a0f166a66a4d6a02982132d682251af4",
+      "rust": [
+        "autozalo/ham/binh_chon.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -739,6 +847,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/editReminder.ts",
       "blob": "3a39cff65ad02e31556873ce7701bfea6c184b40",
+      "rust": [
+        "autozalo/ham/binh_chon.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -759,6 +870,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/enableGroupLink.ts",
       "blob": "6c40100fe3a98a01e5c928e25ef992543b0cd686",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -779,6 +893,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/encryptGlobalID.ts",
       "blob": "d4a5d5da47e34c1ae6c1d16c02c343f926c1209e",
+      "rust": [
+        "autozalo/ham/ho_so.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -799,6 +916,9 @@
       "ma_hoa_tham_so": false,
       "nguon": "src/apis/fetchAccountInfo.ts",
       "blob": "307d41d1e2182cec23f9ca4bcc146119a48c0cc8",
+      "rust": [
+        "autozalo/ham/ho_so.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -819,6 +939,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/findUser.ts",
       "blob": "cfa3ccf8b217fa6e7525de86669da75c03edc4b1",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -839,6 +962,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/findUserByUsername.ts",
       "blob": "964a67c63562da3c09f5a9d8f4cb0c6fe2cd4373",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -860,6 +986,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/forwardMessage.ts",
       "blob": "7259388daf7ba0d0249087422cb03398d3008014",
+      "rust": [
+        "autozalo/ham/tin_nhan.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Gửi tin/file",
       "can_xac_nhan": false
@@ -880,6 +1009,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getAliasList.ts",
       "blob": "8e24d73df1077205b081d0c82ebe4ac83bc0d650",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -900,6 +1032,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getAllFriends.ts",
       "blob": "9fbe138569d9fc92bef582fa916329c89365616a",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -920,6 +1055,9 @@
       "ma_hoa_tham_so": false,
       "nguon": "src/apis/getAllGroups.ts",
       "blob": "6899ec06e54e020b1f1332b1637df6934200aeea",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -940,6 +1078,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getArchivedChatList.ts",
       "blob": "fac826a216c7881112114c09a36b1555f7a2b215",
+      "rust": [
+        "autozalo/ham/hoi_thoai.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -960,6 +1101,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getAutoDeleteChat.ts",
       "blob": "eeff5fa51d5743983484ba9bd5f0039a8df87c13",
+      "rust": [
+        "autozalo/ham/hoi_thoai.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -980,6 +1124,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getAutoReplyList.ts",
       "blob": "3ad39163a0b902035f6967e8ef2a76de837fdf34",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1000,6 +1147,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getAvatarList.ts",
       "blob": "efe331bbffc96ad5590b3dcaac70cd005b00400b",
+      "rust": [
+        "autozalo/ham/ho_so.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1020,6 +1170,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getAvatarUrlProfile.ts",
       "blob": "8e5689a80803d6349435839e74762194090ecfc2",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1041,6 +1194,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getBizAccount.ts",
       "blob": "c6257237e84d51af0e4c90f88867a61461a3b68c",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1061,6 +1217,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getCatalogList.ts",
       "blob": "7757199179efdd7dab89aa7ff939b464e96cacb7",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1082,6 +1241,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getCloudMessage.ts",
       "blob": "439f6ae81a179a8c9e81ea4dd9bc85e62fd37c06",
+      "rust": [
+        "autozalo/ham/tin_nhan.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1100,6 +1262,9 @@
       "ma_hoa_tham_so": false,
       "nguon": "src/apis/getContext.ts",
       "blob": "e224ad7f28573a9e0f9e4f3525317412942bb939",
+      "rust": [
+        "autozalo/ham/phien_ham.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1118,6 +1283,9 @@
       "ma_hoa_tham_so": false,
       "nguon": "src/apis/getCookie.ts",
       "blob": "913cec61cf7f8acc14b3dd9a9c383f6753a9fc49",
+      "rust": [
+        "autozalo/ham/phien_ham.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1138,6 +1306,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getExtraFriendInfo.ts",
       "blob": "0c943a6f8b53370ee61c9524a19e8b9c4fd55dbb",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1158,6 +1329,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getExtraGroupInfo.ts",
       "blob": "8af7944ca7400aa80d2e2c6662a35da67b7562e7",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1178,6 +1352,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getFriendBoardList.ts",
       "blob": "7cd20de71efdee4d5b3f3da5a954b6ceed733c98",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1198,6 +1375,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getFriendRecommendations.ts",
       "blob": "7bf8ab0876563bba28777e1f3e586f07590b12b9",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1218,6 +1398,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getFriendRequestStatus.ts",
       "blob": "db3453321161ef577bdceae6d7702d8e58f60a65",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1238,6 +1421,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getFullAvatar.ts",
       "blob": "013fa54ca027e0d0345a6958bb757d7381feb002",
+      "rust": [
+        "autozalo/ham/ho_so.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1258,6 +1444,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getGiphyCategories.ts",
       "blob": "bf613995a768f99d7f9574ab36ee79d47cb29132",
+      "rust": [
+        "autozalo/ham/sticker.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1278,6 +1467,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getGiphyGifDictionaries.ts",
       "blob": "fc45af400b7c25ff92df6be86a44070cbfd9fb21",
+      "rust": [
+        "autozalo/ham/sticker.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1298,6 +1490,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getGiphyGifTrending.ts",
       "blob": "b87b20a544745d172947b854676ba5413e5be45a",
+      "rust": [
+        "autozalo/ham/sticker.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1318,6 +1513,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getGroupBlockedMember.ts",
       "blob": "b704f96dde2672663fe81df0f5e36383dd31b010",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1338,6 +1536,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getGroupInfo.ts",
       "blob": "ad8b0cf53dea9d53e9f04d02bc171e7e4e347732",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1358,6 +1559,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getGroupInviteBoxInfo.ts",
       "blob": "dd203e499ae85e0b1ec4c45c5dc2689330d1e8a3",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1378,6 +1582,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getGroupInviteBoxList.ts",
       "blob": "2f21908678211d6b024359eaad6be134d4e234be",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1398,6 +1605,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getGroupLinkDetail.ts",
       "blob": "faccb8ea13a3e03b1d1d9b8e63f2f79c03644d75",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1418,6 +1628,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getGroupLinkInfo.ts",
       "blob": "8b95de52ea8238be7e967524490f87eb5a911b49",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1438,6 +1651,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getGroupMembersInfo.ts",
       "blob": "107e13229215872b17dc6db1dea29026a80f2eff",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1458,6 +1674,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getHiddenConversations.ts",
       "blob": "69e5ddd68ccd359857c9987189ce3641bc372457",
+      "rust": [
+        "autozalo/ham/hoi_thoai.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1478,6 +1697,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getLabels.ts",
       "blob": "16e1ce8fc21a9c133feea293477873c57db734a5",
+      "rust": [
+        "autozalo/ham/hoi_thoai.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1498,6 +1720,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getListBank.ts",
       "blob": "e1b11f4d444ff616ed8607c6da5591a4e0b8b0ad",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1518,6 +1743,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getListBankAccount.ts",
       "blob": "b59406212a802cd9bd6b75bdcbfc10f751e4d0b4",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1538,6 +1766,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getListBoard.ts",
       "blob": "39a8459d265d588f36ae5bc1e727c928d17e2562",
+      "rust": [
+        "autozalo/ham/binh_chon.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1558,6 +1789,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getListDevice.ts",
       "blob": "aa99e6b99b202e8cce325191b8d3499d4f8a92c4",
+      "rust": [
+        "autozalo/ham/ho_so.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1579,6 +1813,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getListReminder.ts",
       "blob": "4b92d19a2bdb8f99df522407e7c087e93cf5cbda",
+      "rust": [
+        "autozalo/ham/binh_chon.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1599,6 +1836,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getMiniProfiles.ts",
       "blob": "084cf96c73bef59331013cd2830dd0569e0ed9a7",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1619,6 +1859,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getMultiUsersByPhones.ts",
       "blob": "345cf2e352d63b1906ebaefea96956d3be20bb72",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1639,6 +1882,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getMute.ts",
       "blob": "d83311faf21f1d565288cdca190f2f1e111e6c14",
+      "rust": [
+        "autozalo/ham/ho_so.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1657,6 +1903,9 @@
       "ma_hoa_tham_so": false,
       "nguon": "src/apis/getOwnId.ts",
       "blob": "e6ad33970027ee825487238b5eb3618fe57de34f",
+      "rust": [
+        "autozalo/ham/phien_ham.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1677,6 +1926,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getPendingGroupMembers.ts",
       "blob": "51c9b0a4a295c79f6392fb351bf4afca67c8c300",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1697,6 +1949,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getPinConversations.ts",
       "blob": "2e013ed41d482170c152b95a527e6a929959479a",
+      "rust": [
+        "autozalo/ham/hoi_thoai.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1717,6 +1972,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getPollDetail.ts",
       "blob": "62468d63d5da5e57e42c009dddb50d237e814c53",
+      "rust": [
+        "autozalo/ham/binh_chon.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1737,6 +1995,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getProductCatalogList.ts",
       "blob": "e7d3c55b1e8d1effe6229fef5b79a63336b2a2e4",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1757,6 +2018,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getQR.ts",
       "blob": "2302b9fffd0717af58e712b57ed47279c57a0bd1",
+      "rust": [
+        "autozalo/ham/ho_so.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1777,6 +2041,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getQuickMessageList.ts",
       "blob": "9a168c25488425c0c16a7381931a1ca141d183d2",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1797,6 +2064,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getRelatedFriendGroup.ts",
       "blob": "514d34f98fc16fddcc370b219cc4229e4a962ae4",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1817,6 +2087,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getReminder.ts",
       "blob": "a624b7a7d1f1e106fc9fee66e899030b5f6a15f4",
+      "rust": [
+        "autozalo/ham/binh_chon.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1837,6 +2110,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getReminderResponses.ts",
       "blob": "54bb8c56982963769986dc11b97acf3009ed8ff6",
+      "rust": [
+        "autozalo/ham/binh_chon.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1857,6 +2133,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getSentFriendRequest.ts",
       "blob": "af0748a74c43f1faba9a063b670e54ec7c7991c0",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1877,6 +2156,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getSettings.ts",
       "blob": "4cf61c8155b2642dd007e384ffce358b4142f524",
+      "rust": [
+        "autozalo/ham/ho_so.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1897,6 +2179,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getStickerCategories.ts",
       "blob": "bfba20bdd15184063c97fc0200351f40358141f3",
+      "rust": [
+        "autozalo/ham/sticker.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1917,6 +2202,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getStickerCategoryDetail.ts",
       "blob": "395948d4632e8f82c3ff49ef352d7f83bfe8f344",
+      "rust": [
+        "autozalo/ham/sticker.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1937,6 +2225,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getStickerCategoryInfo.ts",
       "blob": "c40615935bbcf6621246e45213d24b9cbf2594fc",
+      "rust": [
+        "autozalo/ham/sticker.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1957,6 +2248,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getStickerSuggestedKeywords.ts",
       "blob": "b16268edd99c9eb9e5e8399635054f317d223321",
+      "rust": [
+        "autozalo/ham/sticker.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1977,6 +2271,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getStickers.ts",
       "blob": "0fa97a6067e5cf255a74de904648bf30ba30b94c",
+      "rust": [
+        "autozalo/ham/sticker.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -1997,6 +2294,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getStickersDetail.ts",
       "blob": "f41e956faf5e16a9d057c592068f54b178215e95",
+      "rust": [
+        "autozalo/ham/sticker.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -2017,6 +2317,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getTenorStickerMapping.ts",
       "blob": "e41155df0823d02d84535eceb55152d868f9efe1",
+      "rust": [
+        "autozalo/ham/sticker.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -2037,6 +2340,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getUnreadMark.ts",
       "blob": "b9f6a5e37a3a92e79cb438b9dce6cd0563c49dea",
+      "rust": [
+        "autozalo/ham/hoi_thoai.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -2057,6 +2363,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/getUserInfo.ts",
       "blob": "d94df79901fb22019cdaede6efcf5f8795c2ac17",
+      "rust": [
+        "autozalo/ham/ho_so.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -2077,6 +2386,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/inviteUserToGroups.ts",
       "blob": "68d3424e3a8d45160b99f363af7f0ea62eb52b78",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -2097,6 +2409,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/joinGroupInviteBox.ts",
       "blob": "1123e9c3fba7577d4a28b517053da261ef1aa228",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -2117,6 +2432,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/joinGroupLink.ts",
       "blob": "f9b2bb49c4d79139f92389507f098d0beaab5d80",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -2137,6 +2455,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/keepAlive.ts",
       "blob": "a6e9ed4434585b2f9db6b63ac355312e61f7b8ad",
+      "rust": [
+        "autozalo/ham/phien_ham.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phiên",
       "can_xac_nhan": false
@@ -2157,6 +2478,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/lastOnline.ts",
       "blob": "2d6fca8bedf88cac885dda8a3db6830b02677566",
+      "rust": [
+        "autozalo/ham/ho_so.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -2177,6 +2501,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/leaveGroup.ts",
       "blob": "901c102d00ea927db885e8c77c92e24ccb5a4deb",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phá huỷ",
       "can_xac_nhan": false
@@ -2197,6 +2524,9 @@
       "ma_hoa_tham_so": false,
       "nguon": "src/apis/listen.ts",
       "blob": "7a893db6602b71ed0fb4b5b61ae3735d4d4ac07e",
+      "rust": [
+        "autozalo/nghe.rs"
+      ],
       "trang_thai_ham": "chrome",
       "ly_do_khoa": "Chrome đảm nhiệm: dùng ô Đăng nhập / Nhận tin",
       "can_xac_nhan": false
@@ -2217,6 +2547,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/lockPoll.ts",
       "blob": "205ed906b8c4ef45c96bb7577b2bd0f52ebbbc95",
+      "rust": [
+        "autozalo/ham/binh_chon.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -2238,6 +2571,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/login.ts",
       "blob": "4eb6fdf4e00e9804d61cd6a78a3758a1c2a2c7da",
+      "rust": [
+        "autozalo/phien.rs"
+      ],
       "trang_thai_ham": "chrome",
       "ly_do_khoa": "Chrome đảm nhiệm: dùng ô Đăng nhập / Nhận tin",
       "can_xac_nhan": false
@@ -2266,6 +2602,9 @@
       "ma_hoa_tham_so": false,
       "nguon": "src/apis/loginQR.ts",
       "blob": "d39b362912f2fab7209c59707fbedb2577c2f399",
+      "rust": [
+        "autozalo/phien.rs"
+      ],
       "trang_thai_ham": "chrome",
       "ly_do_khoa": "Chrome đảm nhiệm: dùng ô Đăng nhập / Nhận tin",
       "can_xac_nhan": false
@@ -2290,6 +2629,9 @@
       "ma_hoa_tham_so": false,
       "nguon": "src/apis/logout.ts",
       "blob": "067e40cc26412ff62d64642b75afb2f019faeb3f",
+      "rust": [
+        "autozalo/ham/phien_ham.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phá huỷ",
       "can_xac_nhan": false
@@ -2310,6 +2652,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/lostFocus.ts",
       "blob": "558c397f411093cef024b014f89a7406667b0c38",
+      "rust": [
+        "autozalo/ham/phien_ham.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -2330,6 +2675,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/parseLink.ts",
       "blob": "808763ee8cee0fd73e23591f0ee107c04a2f4196",
+      "rust": [
+        "autozalo/ham/tin_nhan.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -2350,6 +2698,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/registerCatalog.ts",
       "blob": "50521ce45e1156539226c2b8d9e8e3f276a4c938",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -2370,6 +2721,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/rejectFriendRequest.ts",
       "blob": "045c4e9886efd7fb6b454bfef75a0299849846b8",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -2390,6 +2744,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/removeFriend.ts",
       "blob": "046b02617a7e6108d9013fe229661b751959bbaf",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phá huỷ",
       "can_xac_nhan": false
@@ -2410,6 +2767,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/removeFriendAlias.ts",
       "blob": "f1059e3249a9f60f0611c3a2a78152fe30bb16a6",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi riêng tư",
       "can_xac_nhan": false
@@ -2430,6 +2790,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/removeGroupBlockedMember.ts",
       "blob": "a02ed4dc928e7f29939c9b2c4338d98ac8fcf6d1",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -2450,6 +2813,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/removeGroupDeputy.ts",
       "blob": "8f4658f0b38a64d68911dc8e984761a31f17d0aa",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -2470,6 +2836,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/removeQuickMessage.ts",
       "blob": "056e77c6ef3cf7d6b5e6fd10901f83ff9154ff87",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi riêng tư",
       "can_xac_nhan": false
@@ -2491,6 +2860,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/removeReminder.ts",
       "blob": "df822b28c0dabb495bc7cd05ca03a378d609a2e6",
+      "rust": [
+        "autozalo/ham/binh_chon.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phá huỷ",
       "can_xac_nhan": false
@@ -2511,6 +2883,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/removeUnreadMark.ts",
       "blob": "c1a5729346369a4ea6be70c8dc867c32ab8e6358",
+      "rust": [
+        "autozalo/ham/hoi_thoai.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi riêng tư",
       "can_xac_nhan": false
@@ -2531,6 +2906,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/removeUserFromGroup.ts",
       "blob": "d8f0129f666159348387ab6ba0cbb9da5862f937",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phá huỷ",
       "can_xac_nhan": false
@@ -2551,6 +2929,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/resetHiddenConversPin.ts",
       "blob": "31a13568ee5deeb3d9c452b8bf762d0fc003ef04",
+      "rust": [
+        "autozalo/ham/hoi_thoai.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi riêng tư",
       "can_xac_nhan": false
@@ -2571,6 +2952,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/reuseAvatar.ts",
       "blob": "a0ba850c41649941b30320690e2ef65d5b59ee5f",
+      "rust": [
+        "autozalo/ham/ho_so.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -2591,6 +2975,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/reviewPendingMemberRequest.ts",
       "blob": "01af4996981fb6840d57fe488ec835df03661355",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -2611,6 +2998,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/scanURL.ts",
       "blob": "abe21a0ffa1b7a23307a3a3977d7104e5db70a16",
+      "rust": [
+        "autozalo/ham/tin_nhan.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -2631,6 +3021,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/searchGiphyGif.ts",
       "blob": "b79e946e612b6ed7029e6b9e3ad968cf1c4cf0e9",
+      "rust": [
+        "autozalo/ham/sticker.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -2651,6 +3044,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/searchSticker.ts",
       "blob": "5c7e6b91390dabcf613fcbeae11c15b62ec61621",
+      "rust": [
+        "autozalo/ham/sticker.rs"
+      ],
       "trang_thai_ham": "chay",
       "ly_do_khoa": null,
       "can_xac_nhan": false
@@ -2671,6 +3067,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/sendBankCard.ts",
       "blob": "e10d146d46b6f73334d33e143835dc32e1292ce7",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Gửi tin/file",
       "can_xac_nhan": false
@@ -2692,6 +3091,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/sendCard.ts",
       "blob": "dad3476bb12ae7a2cf8d15acbfb19c072ffa0b01",
+      "rust": [
+        "autozalo/ham/tin_nhan.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Gửi tin/file",
       "can_xac_nhan": false
@@ -2713,6 +3115,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/sendDeliveredEvent.ts",
       "blob": "fd808c5e6433fb51c1e47201957aa00c07b92fad",
+      "rust": [
+        "autozalo/ham/tin_nhan.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -2733,6 +3138,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/sendFriendRequest.ts",
       "blob": "63cac0e0e6a5a603fe897829861c1e1e99fb7bea",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -2754,6 +3162,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/sendLink.ts",
       "blob": "64895bb19e4843d50f5c8b94e6707ae7162279e6",
+      "rust": [
+        "autozalo/ham/tin_nhan.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Gửi tin/file",
       "can_xac_nhan": false
@@ -2777,6 +3188,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/sendMessage.ts",
       "blob": "5e16481a9b95cdd3eb0d6a688e9ffc9aa1de0c9b",
+      "rust": [
+        "autozalo/ham/tin_nhan.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Gửi tin/file",
       "can_xac_nhan": false
@@ -2798,6 +3212,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/sendReport.ts",
       "blob": "9375669ca0aa988bb06e817ef403489542c80199",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phá huỷ",
       "can_xac_nhan": false
@@ -2819,6 +3236,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/sendSeenEvent.ts",
       "blob": "b9724cae0ead08b4bbf7fbeb7f70f274410951c7",
+      "rust": [
+        "autozalo/ham/tin_nhan.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -2840,6 +3260,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/sendSticker.ts",
       "blob": "6b1a330ca8b31d8149234366e8801bb092d28749",
+      "rust": [
+        "autozalo/ham/sticker.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Gửi tin/file",
       "can_xac_nhan": false
@@ -2861,6 +3284,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/sendTypingEvent.ts",
       "blob": "21b06b8ea27c124a9a4814a1407de1bb9f23c24f",
+      "rust": [
+        "autozalo/ham/tin_nhan.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -2882,6 +3308,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/sendVideo.ts",
       "blob": "3dd335f96370e4d5f4d52b5c76ef956cb154f3a4",
+      "rust": [
+        "autozalo/ham/tin_nhan.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Gửi tin/file",
       "can_xac_nhan": false
@@ -2903,6 +3332,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/sendVoice.ts",
       "blob": "823338b03335d29609a57f5d80b213944a8f3e61",
+      "rust": [
+        "autozalo/ham/tin_nhan.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Gửi tin/file",
       "can_xac_nhan": false
@@ -2923,6 +3355,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/setHiddenConversations.ts",
       "blob": "b6ec740f4761945eb6a4478a806c63686aab4077",
+      "rust": [
+        "autozalo/ham/hoi_thoai.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi riêng tư",
       "can_xac_nhan": false
@@ -2943,6 +3378,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/setMute.ts",
       "blob": "e1ae07378bedbb008ba067caa22352a176e530bc",
+      "rust": [
+        "autozalo/ham/hoi_thoai.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi riêng tư",
       "can_xac_nhan": false
@@ -2963,6 +3401,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/setPinnedConversations.ts",
       "blob": "587e359d67c4d9ea07a2756d8a01726241b052f2",
+      "rust": [
+        "autozalo/ham/hoi_thoai.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi riêng tư",
       "can_xac_nhan": false
@@ -2983,6 +3424,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/sharePoll.ts",
       "blob": "a689c96a69260b3682bbc3effb6f57041d0b6251",
+      "rust": [
+        "autozalo/ham/binh_chon.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -3001,6 +3445,9 @@
       "ma_hoa_tham_so": false,
       "nguon": "src/apis/syncMessages.ts",
       "blob": "707b6fd32f0ffaf50bd879e0da81cb28384838a6",
+      "rust": [
+        "P5"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phiên",
       "can_xac_nhan": false
@@ -3021,6 +3468,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/unblockUser.ts",
       "blob": "002f6a895dd8b0d0c30c598c027fe5276aafedc2",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -3042,6 +3492,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/undo.ts",
       "blob": "7873e0db6bd272b426d7e060f12eabb8a010ca29",
+      "rust": [
+        "autozalo/ham/tin_nhan.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phá huỷ",
       "can_xac_nhan": false
@@ -3062,6 +3515,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/undoFriendRequest.ts",
       "blob": "6fec1db40ce73a414441bfb2309d337843c0a3df",
+      "rust": [
+        "autozalo/ham/ban_be.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -3083,6 +3539,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/updateActiveStatus.ts",
       "blob": "3e4020d926f94a691e9e0fb0d4d2cfefa3af4455",
+      "rust": [
+        "autozalo/ham/ho_so.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -3103,6 +3562,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/updateArchivedChatList.ts",
       "blob": "7748248495bd6a7d5af3a507ec7f18fffe98f6fb",
+      "rust": [
+        "autozalo/ham/hoi_thoai.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi riêng tư",
       "can_xac_nhan": false
@@ -3123,6 +3585,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/updateAutoDeleteChat.ts",
       "blob": "d4cd536d5e17141e477552181f78625238d7e18f",
+      "rust": [
+        "autozalo/ham/hoi_thoai.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -3143,6 +3608,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/updateAutoReply.ts",
       "blob": "a64ada145ba94bf47caac839f9c8f8f93566c364",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -3163,6 +3631,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/updateBankAccount.ts",
       "blob": "82d1a1927c569499d562cbbc61d2ca27aeba535b",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -3183,6 +3654,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/updateCatalog.ts",
       "blob": "45b4c2a26521833747b4fd0a143c1bba45050fa0",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -3203,6 +3677,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/updateGroupSettings.ts",
       "blob": "f3c94d2cbf313068698fe683c6814889a2d401ea",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -3223,6 +3700,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/updateHiddenConversPin.ts",
       "blob": "e5de8158e0a83d2f9b542b99011468d23e803f23",
+      "rust": [
+        "autozalo/ham/hoi_thoai.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi riêng tư",
       "can_xac_nhan": false
@@ -3243,6 +3723,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/updateLabels.ts",
       "blob": "cdb8c1ac433ce769dac708ec85edebe79a589674",
+      "rust": [
+        "autozalo/ham/hoi_thoai.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi riêng tư",
       "can_xac_nhan": false
@@ -3263,6 +3746,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/updateLang.ts",
       "blob": "4d9f2467f3689151b46d1c1e3c47fdc9431fc934",
+      "rust": [
+        "autozalo/ham/ho_so.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi riêng tư",
       "can_xac_nhan": false
@@ -3283,6 +3769,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/updateProductCatalog.ts",
       "blob": "40b6f077faa71647fe8438f6317f7b4927ccb058",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -3303,6 +3792,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/updateProfile.ts",
       "blob": "05720f9c9d162ff9236e7cf7ce718bcc63f84424",
+      "rust": [
+        "autozalo/ham/ho_so.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -3323,6 +3815,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/updateProfileBio.ts",
       "blob": "22d953396a8bfdb8194ea52555edfbe8058e8d31",
+      "rust": [
+        "autozalo/ham/ho_so.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -3343,6 +3838,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/updateQuickMessage.ts",
       "blob": "98ffedce45e3fb15aec394f7a583d610b6919543",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi riêng tư",
       "can_xac_nhan": false
@@ -3363,6 +3861,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/updateSettings.ts",
       "blob": "06c263aa9f2aa3676bd076fb6b56333102f0c701",
+      "rust": [
+        "autozalo/ham/ho_so.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi riêng tư",
       "can_xac_nhan": false
@@ -3383,6 +3884,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/upgradeGroupToCommunity.ts",
       "blob": "9ab57d1355f0aaa4b94581e0399004693df62d80",
+      "rust": [
+        "autozalo/ham/nhom.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Phá huỷ",
       "can_xac_nhan": false
@@ -3403,6 +3907,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/uploadAttachment.ts",
       "blob": "9cffb9abe518838b70d40044d84c2c18c818cbe6",
+      "rust": [
+        "autozalo/ham/tin_nhan.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Gửi tin/file",
       "can_xac_nhan": false
@@ -3423,6 +3930,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/uploadProductPhoto.ts",
       "blob": "3cdbb8df6f99afff4809f268d29bb775d8a80658",
+      "rust": [
+        "autozalo/ham/kinh_doanh.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
@@ -3443,6 +3953,9 @@
       "ma_hoa_tham_so": true,
       "nguon": "src/apis/votePoll.ts",
       "blob": "56208c12c331e8b6bffc5dda18674ab04f3a5a6e",
+      "rust": [
+        "autozalo/ham/binh_chon.rs"
+      ],
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false

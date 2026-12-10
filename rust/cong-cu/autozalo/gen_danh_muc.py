@@ -10,6 +10,9 @@ Dùng: python3 rust/cong-cu/autozalo/gen_danh_muc.py <repo zca-js @7d514b9> rust
 - Bỏ các hàm trong `zalo_da_bo` của nhan_vi.json (Zalo Web đã bỏ endpoint, R10): 174 hàm zca-js → 171 hàm.
   Manifest vẫn giữ blob của mọi file nguồn (mốc không đổi).
 - `manifest`: blob SHA của 213 file trong src/ trừ src/index.ts; `su_kien`: 17 sự kiện của ListenerEvents.
+- `rust` (P4): module Rust của từng hàm, lấy từ bảng hàm `BANG` trong rust/src/autozalo/ham/mod.rs, hoặc từ
+  `nguon_rust` của nhan_vi.json nếu file API có khoá ở đó; `nguon_rust` chép nguyên vào danh mục để kiểm cập nhật
+  zca-js map file lõi (ngoài src/apis/) sang module Rust.
 """
 import json
 import re
@@ -22,6 +25,7 @@ PHIEN_BAN = "2.4.0+7d514b9"
 GOC = Path(__file__).resolve().parents[3]
 SPEC = GOC / "docs" / "superpowers" / "specs" / "2026-12-04-autozalo-design.md"
 NHAN_VI = Path(__file__).resolve().parent / "nhan_vi.json"
+RUST_SRC = GOC / "rust" / "src"
 NHAN_KHOA = {"Đọc (mở)": "doc", "Gửi tin/file": "gui", "Ghi riêng tư": "rieng", "Ghi công khai": "cong_khai",
              "Phá huỷ": "pha_huy", "Phiên": "phien", "Nâng cao": "nang_cao", "Chrome đảm nhiệm": "chrome"}
 
@@ -87,6 +91,18 @@ def endpoints(src: str) -> list:
     return ra
 
 
+def bang_ham() -> dict:
+    """{tên hàm: "autozalo/ham/<module>.rs"} từ bảng `BANG` của rust/src/autozalo/ham/mod.rs (các hàm đã port)."""
+    s = (RUST_SRC / "autozalo" / "ham" / "mod.rs").read_text(encoding="utf-8")
+    khoi = re.search(r"const BANG: &\[\(&str, FnHam\)\] = &\[(.*?)\n\];", s, re.S).group(1)
+    return {ten: f"autozalo/ham/{mod}.rs" for ten, mod in re.findall(r'\("(\w+)",\s*(\w+)::\w+\)', khoi)}
+
+
+def khop_nguon(khoa: str, duong: str) -> bool:
+    """Khoá `nguon_rust` khớp đường dẫn: bằng nhau, hoặc khoá là tiền tố thư mục (kết thúc bằng /)."""
+    return khoa == duong or (khoa.endswith("/") and duong.startswith(khoa))
+
+
 def main(repo: Path, ra: Path) -> None:
     head = git(repo, "rev-parse", "HEAD").strip()
     if head != MOC:
@@ -99,6 +115,8 @@ def main(repo: Path, ra: Path) -> None:
     nv = json.loads(NHAN_VI.read_text(encoding="utf-8"))
     ham = []
     bo = set(nv["zalo_da_bo"])
+    bang = bang_ham()
+    nguon_rust = nv["nguon_rust"]
     for f in sorted((repo / "src" / "apis").glob("*.ts")):
         ten = f.stem
         if ten in bo:
@@ -118,6 +136,7 @@ def main(repo: Path, ra: Path) -> None:
             "ma_hoa_tham_so": "encodeAES(" in src,
             "nguon": f"src/apis/{f.name}",
             "blob": blob[f"src/apis/{f.name}"],
+            "rust": nguon_rust.get(f"src/apis/{f.name}", [bang[ten]] if ten in bang else []),
         })
     listen = (repo / "src" / "apis" / "listen.ts").read_text(encoding="utf-8")
     khoi = re.search(r"interface ListenerEvents \{(.*?)\n\}", listen, re.S).group(1)
@@ -127,8 +146,17 @@ def main(repo: Path, ra: Path) -> None:
     assert set(b) - bo == {h["ten"] for h in ham}, set(b) - bo ^ {h["ten"] for h in ham}
     assert len(su_kien) == 17 and len(manifest) == 213, (len(su_kien), len(manifest))
     assert set(nv["nhan"]) == {h["ten"] for h in ham}
+    assert all(h["rust"] for h in ham), [h["ten"] for h in ham if not h["rust"]]
+    assert set(bang) <= {h["ten"] for h in ham}, set(bang) - {h["ten"] for h in ham}
+    mod = {m for h in ham for m in h["rust"]} | {m for ds in nguon_rust.values() for m in ds}
+    thieu_mod = sorted(m for m in mod if m.endswith(".rs") and not (RUST_SRC / m).is_file())
+    assert not thieu_mod, thieu_mod
+    khoa_la = [k for k in nguon_rust if not any(khop_nguon(k, p) for p in manifest)]
+    assert not khoa_la, khoa_la
+    loi_thieu = [p for p in manifest if not p.startswith("src/apis/") and not any(khop_nguon(k, p) for k in nguon_rust)]
+    assert not loi_thieu, loi_thieu
     out = {"commit": head, "phien_ban": PHIEN_BAN, "ham": ham, "su_kien": su_kien, "manifest": manifest,
-           "zalo_da_bo": nv["zalo_da_bo"]}
+           "zalo_da_bo": nv["zalo_da_bo"], "nguon_rust": nguon_rust}
     ra.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     from collections import Counter
     print("ham", len(ham), "su_kien", len(su_kien), "manifest", len(manifest))
