@@ -12,6 +12,7 @@ use super::cdp::{KenhChrome, SuKienCdp};
 use super::chrome::dua_tab_len;
 use super::danh_muc::{danh_muc, loi_khong_co_ham, nhom_khoa, tim_ham, NhomKhoa};
 use super::ham::chung::LoiZalo;
+use super::ham::tai_len::HET_GIO_FILE_DONE;
 use super::ham::{da_port, goi_ham, LoiGoi, MoiTruong};
 use super::kho::{self, CaiDat};
 use super::khoa::{khoa_lai_nhom, kiem_khoa, mo_khoa_nhom, LoiKhoa};
@@ -187,6 +188,38 @@ impl KenhChrome for KenhCuaLoiGoi {
     // `dong` giữ mặc định (không làm gì): kết nối CDP là của cả app, lời gọi không được đóng nó.
 }
 
+/// Hạn chờ của route cho một lời gọi: 30 s, cộng 60 s cho mỗi tệp `{ten, mime, base64}` có trong tham số (tìm sâu),
+/// để việc tải theo khúc và chờ `file_done` không bị cắt ở 30 s (R11).
+#[doc(hidden)]
+pub fn han_cho_goi(tham_so: &Value) -> Duration {
+    fn so_tep(v: &Value) -> u32 {
+        match v {
+            Value::Object(o) if ["ten", "mime", "base64"].iter().all(|k| o.get(*k).is_some_and(Value::is_string)) => 1,
+            Value::Object(o) => o.values().map(so_tep).sum(),
+            Value::Array(a) => a.iter().map(so_tep).sum(),
+            _ => 0,
+        }
+    }
+    HET_GIO_GOI + HET_GIO_FILE_DONE * so_tep(tham_so)
+}
+
+/// `(thông báo, mã lỗi)` của một lỗi hàm cho route: ghi chú "chưa rõ" khi yêu cầu có thể đã tới Zalo (hàm ghi), phần
+/// đã gửi (`DaGuiMotPhan`) nối sau cùng.
+fn mo_ta_loi_goi(e: &LoiGoi, ten: &str, la_ghi: bool) -> (String, Option<i64>) {
+    match e {
+        LoiGoi::ThamSo(s) => (format!("Tham số: {s}"), None),
+        LoiGoi::Zalo(z) => {
+            let (tb, ma) = mo_ta_loi_zalo(z);
+            (if la_ghi && co_the_da_gui(z) { format!("{tb}{CHUA_RO}") } else { tb }, ma)
+        }
+        LoiGoi::ChuaPort => (format!("Chưa port: {ten}"), None),
+        LoiGoi::DaGuiMotPhan { da_gui, loi } => {
+            let (tb, ma) = mo_ta_loi_goi(loi, ten, la_ghi);
+            (format!("{tb} — {da_gui}"), ma)
+        }
+    }
+}
+
 /// Lỗi xảy ra khi yêu cầu có thể đã gửi đi: lỗi trong tab lúc chạy `fetch` (trừ các lỗi kiểm tab trước khi gửi) hoặc
 /// phản hồi tới mà không giải mã được.
 fn co_the_da_gui(e: &LoiZalo) -> bool {
@@ -265,6 +298,7 @@ pub fn goi(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
     }
     let la_ghi = nhom_khoa(ham) != NhomKhoa::Doc;
     let chua_ro = |thong_bao: String| if la_ghi { format!("{thong_bao}{CHUA_RO}") } else { thong_bao };
+    let han = han_cho_goi(&tham_so);
     let he = app.he.clone();
     let tay_nghe = app.autozalo.tay_nghe(he.clone());
     let ten_ham = ten.clone();
@@ -282,7 +316,7 @@ pub fn goi(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
         }
         return Ok(loi(format!("Không tạo được luồng gọi hàm: {e}")));
     }
-    let nhan = rx.recv_timeout(HET_GIO_GOI);
+    let nhan = rx.recv_timeout(han);
     if !matches!(nhan, Ok(TinGoi::Xong(_))) {
         thoi.store(true, Ordering::SeqCst); // huỷ, hết giờ: luồng chạy hàm không gửi thêm gì
     }
@@ -296,15 +330,7 @@ pub fn goi(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
             json!({"ok": true, "ket_qua": v})
         }
         Ok(TinGoi::Xong(Err(e))) => {
-            let (thong_bao, ma_loi) = match &e {
-                LoiGoi::ThamSo(s) => (format!("Tham số: {s}"), None),
-                LoiGoi::Zalo(z) if co_the_da_gui(z) => {
-                    let (tb, ma) = mo_ta_loi_zalo(z);
-                    (chua_ro(tb), ma)
-                }
-                LoiGoi::Zalo(z) => mo_ta_loi_zalo(z),
-                LoiGoi::ChuaPort => (format!("Chưa port: {ten}"), None),
-            };
+            let (thong_bao, ma_loi) = mo_ta_loi_goi(&e, &ten, la_ghi);
             ghi("loi", ma_loi);
             let mut v = json!({"error": thong_bao});
             if let Some(m) = ma_loi {
@@ -318,7 +344,7 @@ pub fn goi(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
         }
         Err(RecvTimeoutError::Timeout) => {
             ghi("loi", None);
-            loi(chua_ro(format!("Hết giờ: {} s chưa có kết quả", HET_GIO_GOI.as_secs())))
+            loi(chua_ro(format!("Hết giờ: {} s chưa có kết quả", han.as_secs())))
         }
         Err(RecvTimeoutError::Disconnected) => {
             ghi("loi", None);

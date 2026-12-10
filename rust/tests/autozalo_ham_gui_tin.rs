@@ -96,6 +96,52 @@ fn mat_tab_giua_chung_dung_ngay() {
     assert_eq!(c.cac_fetch().len(), 1, "chỉ yêu cầu tải ảnh, không gửi tin");
 }
 
+/// Ca có chữ và tệp `.txt` (`sms` → `asyncfile/upload` → `asyncfile/msg`): tin chữ đi trước, rồi mất tab.
+fn ca_chu_va_tep_txt() -> serde_json::Value {
+    cac_ca("sendMessage").into_iter()
+        .find(|c| c["yeu_cau"].as_array().is_some_and(|a| a.len() == 3 && a[1]["url"].as_str().unwrap().contains("asyncfile/upload")))
+        .unwrap()
+}
+
+/// R11 (Review Focus 4): tin chữ đã gửi mà phần tệp hỏng → lỗi ghi rõ phần đã gửi kèm msgId.
+#[test]
+fn tin_chu_da_gui_thi_bao_ro() {
+    let ca = ca_chu_va_tep_txt();
+    let c = yeu_cau::chrome_cho_ca(&ca);
+    let dem = Arc::new(AtomicUsize::new(0));
+    c.tra_loi_khi("Target.getTargetInfo", move |_| dem.fetch_add(1, Ordering::SeqCst) >= 1,
+                  Err("No target with given id found".into()));
+    let nc = ngu_canh_cua_ca(&ca, &ngu_canh());
+    let he = yeu_cau::he_thong_cua_ca(&ca);
+    let nghe = NgheFixture::cua_ca(&ca);
+    let kq = goi_ham(&MoiTruong { kenh: &c, tab: &tab(), nc: &nc, he: &he, nghe: Some(&nghe) }, "sendMessage", &ca["dau_vao"]);
+    let msg_id = ca["ket_qua_mong_doi"]["message"]["msgId"].to_string();
+    match kq {
+        Err(LoiGoi::DaGuiMotPhan { da_gui, loi }) => {
+            assert!(da_gui.contains("tin chữ đã gửi") && da_gui.contains(&msg_id), "{da_gui}");
+            assert!(matches!(*loi, LoiGoi::Zalo(LoiZalo::Tab(_))), "{loi:?}");
+        }
+        khac => panic!("mong DaGuiMotPhan, được {khac:?}"),
+    }
+    assert_eq!(c.cac_fetch().len(), 1, "chỉ tin chữ đã đi");
+}
+
+/// R11: qua route, thông báo lỗi nối phần đã gửi; nhật ký ghi `loi`.
+#[test]
+fn mot_phan_noi_vao_thong_bao_route() {
+    let ca = ca_chu_va_tep_txt();
+    let (_t, h, c) = app_mo_gui(&ca);
+    let dem = Arc::new(AtomicUsize::new(0));
+    c.tra_loi_khi("Target.getTargetInfo", move |_| dem.fetch_add(1, Ordering::SeqCst) >= 1,
+                  Err("No target with given id found".into()));
+    let (kq, _) = h.app.goi("autozalo_goi", &json!({"ham": "sendMessage", "tham_so": ca["dau_vao"]}));
+    let msg_id = ca["ket_qua_mong_doi"]["message"]["msgId"].to_string();
+    let loi = kq["error"].as_str().unwrap_or_default();
+    assert!(loi.contains(&format!("tin chữ đã gửi (msgId {msg_id})")), "{kq}");
+    let (nk, _) = h.app.goi("autozalo_nhat_ky", &json!({}));
+    assert_eq!(nk["items"][0]["ket_qua"], "loi", "{nk}");
+}
+
 #[test]
 fn head_bi_chan_thi_file_size_0() {
     // Ca fixture có fileSize 0; thay HEAD bằng lỗi trong tab (CORS chặn, mất mạng): vẫn gửi đúng như vậy.

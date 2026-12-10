@@ -615,6 +615,18 @@ fn ham_ghi_dut_giua_chung_bao_chua_ro() {
     assert_eq!(t.join().unwrap().0["error"], format!("Đã huỷ{CHUA_RO}"));
 }
 
+/// R11 (Review Focus 3): lời gọi có tệp chờ 30 s cộng 60 s mỗi tệp (tải theo khúc, chờ `file_done`).
+#[test]
+fn han_cho_tinh_theo_so_tep() {
+    use productplanner::autozalo::api::han_cho_goi;
+    let tep = json!({"ten": "a.txt", "mime": "text/plain", "base64": "YQ=="});
+    assert_eq!(han_cho_goi(&json!({"groupId": "1"})), Duration::from_secs(30));
+    assert_eq!(han_cho_goi(&json!({"sources": tep, "threadId": "1"})), Duration::from_secs(90));
+    assert_eq!(han_cho_goi(&json!({"message": {"msg": "x", "attachments": [tep, tep]}, "threadId": "1"})),
+               Duration::from_secs(150));
+    assert_eq!(han_cho_goi(&json!(null)), Duration::from_secs(30));
+}
+
 #[test]
 fn huy_thi_ham_nhieu_buoc_khong_gui_tiep() {
     // spec: "huỷ được". Route thôi chờ (huỷ, hết giờ) thì luồng chạy hàm không được gửi tiếp các bước còn lại: logout có 3

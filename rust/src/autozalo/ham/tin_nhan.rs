@@ -1070,13 +1070,22 @@ pub fn send_message(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
         let co_mo_ta = tep.len() == 1 && ["jpg", "jpeg", "png", "webp"].contains(&duoi_tep(&tep[0].ten));
         let trich = nd.get("quote").is_some_and(la_truthy);
         let (mut msg_tep, mut mentions_tep) = (msg.clone(), nd.get("mentions").cloned());
-        if !msg.is_empty() && (!co_mo_ta || trich) {
+        let da_gui_chu = !msg.is_empty() && (!co_mo_ta || trich);
+        if da_gui_chu {
             let (url, body) = tin_chu(mt, &nd, &id, nhom)?;
             kq["message"] = gui_da_dung(mt, url, body)?;
             msg_tep.clear();
             mentions_tep = None;
         }
-        kq["attachment"] = json!(tin_tep(mt, &nd, tep, &msg_tep, mentions_tep.as_ref(), &id, nhom)?);
+        kq["attachment"] = match tin_tep(mt, &nd, tep, &msg_tep, mentions_tep.as_ref(), &id, nhom) {
+            Ok(ds) => json!(ds),
+            // R11: tin chữ đã đi mà phần tệp hỏng → báo rõ để người dùng không gửi lại cả tin
+            Err(loi) if da_gui_chu => {
+                let da_gui = format!("tin chữ đã gửi (msgId {}), phần tệp chưa gửi xong", chuoi_kieu_js(&kq["message"]["msgId"]));
+                return Err(LoiGoi::DaGuiMotPhan { da_gui, loi: Box::new(loi) });
+            }
+            Err(loi) => return Err(loi),
+        };
     } else {
         let (url, body) = tin_chu(mt, &nd, &id, nhom)?;
         kq["message"] = gui_da_dung(mt, url, body)?;

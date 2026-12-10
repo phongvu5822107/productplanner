@@ -50,6 +50,9 @@ pub enum LoiGoi {
     ThamSo(String),
     Zalo(LoiZalo),
     ChuaPort,
+    /// Lỗi xảy ra sau khi một phần đã gửi tới Zalo (vd. tin chữ của `sendMessage` đã đi, phần tệp hỏng): `da_gui` mô
+    /// tả phần đã gửi, `loi` là lỗi gốc. Route nối `da_gui` vào thông báo để người dùng không gửi lại cả lời gọi.
+    DaGuiMotPhan { da_gui: String, loi: Box<LoiGoi> },
 }
 
 impl From<LoiZalo> for LoiGoi {
