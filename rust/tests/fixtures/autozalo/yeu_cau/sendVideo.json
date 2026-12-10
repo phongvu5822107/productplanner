@@ -1,0 +1,199 @@
+{
+ "ham": "sendVideo",
+ "tham_so": [
+  "options",
+  "threadId",
+  "type"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "options": {
+     "videoUrl": "https://video.zalo.test/v/clip.mp4",
+     "thumbnailUrl": "https://video.zalo.test/v/clip.jpg"
+    },
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://video.zalo.test/v/clip.mp4",
+     "method": "HEAD",
+     "body": null,
+     "tham_so_giai_ma": null,
+     "phan_hoi": {
+      "status": 200,
+      "text": "",
+      "headers": {
+       "content-length": "5242880"
+      }
+     }
+    },
+    {
+     "url": "https://file.zalo.test/api/message/forward?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=uFueyxCpbhZIJRO00bAdzGaiB1H5R%2Fzqq0AWkGCQcxtAvUbjm62yb42KBlD99yl6vbGloeAqfQYpmtoBhC2ijmAl33lkg8Fuq5SB%2F0mJ4EzJEEwnrrLx84csTMfsl2y4EbJdpe95y5E27kfsF87EFad9rsEIZotQiHGhY%2BlB4o0k2ekJrpVUHCJVBcT82j5G2OZ8%2Bpltp52aa%2FwWCNxBk3fv30SCdeKug0T%2Brh%2FHD4TotaIlxk6x4mDqJv%2FQ52ktGT6uyj%2BF%2FnG12mrFKJi%2BlDbC8IKwqay4pijKH%2F%2FwRIG9jxcYGAVKGFMTl1E%2FOKFcRiovwAR7Cy8k9UefwcI9YcpHIsimvt5MzITzDjHW%2BeZLTmdlWbF4CIqSFK37Tn4SYODAEznShtL3nwNUGGpfL4DoaOrG6L9nqs5MRzDxlnICNmsgn6KNsoFkFTfp7DXhnHd2UvjvnMiroiSiVnAmjPN%2BwLJWFN5ZYP66pdeTHXVtb0GdyeMCY9eyav%2B%2BOnpg1X2FEWQF5E%2BR3N1jzZdET8nemo4jOE3fd6LK5wvkUvJ3XWgP8L7VeXR5JRiLh8e1Yqmil3ciNnDMAkabESk15gDbqOMLOayeaAditMSe%2Fq8orCSkvlp7P55F3dtriy6G1raKgZ5xn71BWwyFDNyP%2FQ3%2F48pLCHUciCOgpmWYZrg%3D",
+     "tham_so_giai_ma": "{\"toId\":\"100000000000000094\",\"clientId\":\"1793845800000\",\"ttl\":0,\"zsource\":704,\"msgType\":5,\"msgInfo\":\"{\\\"videoUrl\\\":\\\"https://video.zalo.test/v/clip.mp4\\\",\\\"thumbUrl\\\":\\\"https://video.zalo.test/v/clip.jpg\\\",\\\"duration\\\":0,\\\"width\\\":1280,\\\"height\\\":720,\\\"fileSize\\\":5242880,\\\"properties\\\":{\\\"color\\\":-1,\\\"size\\\":-1,\\\"type\\\":1003,\\\"subType\\\":0,\\\"ext\\\":{\\\"sSrcType\\\":-1,\\\"sSrcStr\\\":\\\"\\\",\\\"msg_warning_type\\\":0}},\\\"title\\\":\\\"\\\"}\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64DjmZWhBoIndRpkJjWqAjHrKCLRYLiTn15uKffJTIX8Y81Nu8v30eZ7Fv4M3LQQDo=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "msgId": 6866134540821
+   }
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "msg": "Clip mới",
+     "videoUrl": "https://video.zalo.test/v/clip.mp4",
+     "thumbnailUrl": "https://video.zalo.test/v/clip.jpg",
+     "duration": 15000,
+     "width": 720,
+     "height": 1280,
+     "ttl": 86400000
+    },
+    "threadId": "1000000000000000019",
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://video.zalo.test/v/clip.mp4",
+     "method": "HEAD",
+     "body": null,
+     "tham_so_giai_ma": null,
+     "phan_hoi": {
+      "status": 200,
+      "text": "",
+      "headers": {
+       "content-length": "1048576"
+      }
+     }
+    },
+    {
+     "url": "https://file.zalo.test/api/group/forward?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=rtZoKXwyElQJeKMyDvGRm8b6K9hNjc3uL3D1Ah%2BvZRe4ejp0h%2B84jDmlOg2JJ1RybkAGRDKeYfaBdQWojhVPO5rjAK%2FqV9n2L6Kmey19Ynaowta8dSNMor5dvqEZlYrIXSGU%2BfwXoMVZ%2BYH4T52Wm3cnDeOgT8P0WLQMStIMHCr0EPiM1WXTCphlrYf8pfrOCV5g1aSfxbBducZgrMQGmlDaLmWQr9hj8Yfjrn3iT3mpacia4Cj4x98UZEkTwyCwxtgm5xmyhzbyq7CZP%2B8W6wVJSs6WnqaR4x1xy5qtqM4wRcdvu8yU46jKniARS3gQkGSGJArq3yjbCUTimR%2BcXSZcp7gsp34vpXInM%2BTBdvSx4tiCNkbCtj85%2F7fmoAAFDDQO5GlO0UG3wWfRCC%2FfGVmaOm8P4IaiKd%2Fs644nmdOx3QbMWIDj6UrX1I1q4XoaCwMY9YBHfanMzqw1113enMbFlRM7R2SNtqPOtVHBjjO2P%2B6Q%2BR2zeDl3cTOkNzbMoHlL2CFAUwvpfgSXgOWndDJzjrCx55Su%2Bo%2Fz%2F03%2FpGQPZeat5F%2BZG598MPETDqkeRwpU4g7qXh1eb4c%2BsR%2F7iOsSCLaPCPneH6H10H5FjeAu69GMKnJ4cKzi%2BCW9U2OljE0yE8eUGSOZAZn0Kj7NWIj1j6TVeHRMeQ6o0BEN0%2FFaXhuQT5HyZlgSGRNBcagQrVDPZdxahhX33LbSGYa0eA%3D%3D",
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"visibility\":0,\"clientId\":\"1793845800000\",\"ttl\":86400000,\"zsource\":704,\"msgType\":5,\"msgInfo\":\"{\\\"videoUrl\\\":\\\"https://video.zalo.test/v/clip.mp4\\\",\\\"thumbUrl\\\":\\\"https://video.zalo.test/v/clip.jpg\\\",\\\"duration\\\":15000,\\\"width\\\":720,\\\"height\\\":1280,\\\"fileSize\\\":1048576,\\\"properties\\\":{\\\"color\\\":-1,\\\"size\\\":-1,\\\"type\\\":1003,\\\"subType\\\":0,\\\"ext\\\":{\\\"sSrcType\\\":-1,\\\"sSrcStr\\\":\\\"\\\",\\\"msg_warning_type\\\":0}},\\\"title\\\":\\\"Clip mới\\\"}\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64DjmZWhBoIndRpkJjWqAjHeVzC1LOMKvxIBB0q0Y28clsYkvd9sUgsAAazVdu2fJKU6JHmKTNeNZYCIeVHnJSDpEH9fAJqOIUxQlkvyIHVgQ==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "msgId": 6866134540822,
+    "so_lon_thu": "7161991069879535952"
+   }
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "videoUrl": "https://video.zalo.test/v/clip.mp4",
+     "thumbnailUrl": "https://video.zalo.test/v/clip.jpg"
+    },
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://video.zalo.test/v/clip.mp4",
+     "method": "HEAD",
+     "body": null,
+     "tham_so_giai_ma": null,
+     "phan_hoi": {
+      "status": 200,
+      "text": "",
+      "headers": {}
+     }
+    },
+    {
+     "url": "https://file.zalo.test/api/message/forward?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=uFueyxCpbhZIJRO00bAdzGaiB1H5R%2Fzqq0AWkGCQcxtAvUbjm62yb42KBlD99yl6vbGloeAqfQYpmtoBhC2ijmAl33lkg8Fuq5SB%2F0mJ4EzJEEwnrrLx84csTMfsl2y4EbJdpe95y5E27kfsF87EFad9rsEIZotQiHGhY%2BlB4o0k2ekJrpVUHCJVBcT82j5G2OZ8%2Bpltp52aa%2FwWCNxBk3fv30SCdeKug0T%2Brh%2FHD4TotaIlxk6x4mDqJv%2FQ52ktGT6uyj%2BF%2FnG12mrFKJi%2BlDbC8IKwqay4pijKH%2F%2FwRIG9jxcYGAVKGFMTl1E%2FOKFcRiovwAR7Cy8k9UefwcI9YW6Vg6BSmoR8uxQohfM4HijmFBovGvtVNSQplk7eKdND5i1gxt%2F4e3mXXKeCtuLfpcb6RM34Cu%2FWtywt4flwpz1pixTRUeDgh80%2FqUP30qir3BoQUmzHurYyu8fvW9oc5vsukfALYIoqD6ur74%2Faq4mzgsWERyaEK1sfzXO0wxCQBzqRmLPUrvwp1%2BnpI04m5Vs60C0GmABEFQCpwQaaHdzqUb19RWOvlVkBjZrBItLTRdIccpOILtF7bIhrbf5rPNFYnvleP7pxNsTA4pjQ6od0kVgQVpnX6PKHdLWDAvqCE%2FH0zfpaEAfEWtikz6hTCE9zb4HGF2pS2Bz6olPlK%2Fc%3D",
+     "tham_so_giai_ma": "{\"toId\":\"100000000000000094\",\"clientId\":\"1793845800000\",\"ttl\":0,\"zsource\":704,\"msgType\":5,\"msgInfo\":\"{\\\"videoUrl\\\":\\\"https://video.zalo.test/v/clip.mp4\\\",\\\"thumbUrl\\\":\\\"https://video.zalo.test/v/clip.jpg\\\",\\\"duration\\\":0,\\\"width\\\":1280,\\\"height\\\":720,\\\"fileSize\\\":0,\\\"properties\\\":{\\\"color\\\":-1,\\\"size\\\":-1,\\\"type\\\":1003,\\\"subType\\\":0,\\\"ext\\\":{\\\"sSrcType\\\":-1,\\\"sSrcStr\\\":\\\"\\\",\\\"msg_warning_type\\\":0}},\\\"title\\\":\\\"\\\"}\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64DjmZWhBoIndRpkJjWqAjHtgBNfQ5J7GXRwT3ftvFuxyFXlG6jzg+KtnsGJk9UowE=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "msgId": 6866134540823
+   }
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "videoUrl": "https://video.zalo.test/v/clip.mp4",
+     "thumbnailUrl": "https://video.zalo.test/v/clip.jpg"
+    },
+    "threadId": "1000000000000000019",
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://video.zalo.test/v/clip.mp4",
+     "method": "HEAD",
+     "body": null,
+     "tham_so_giai_ma": null,
+     "phan_hoi": {
+      "status": 404,
+      "text": ""
+     }
+    },
+    {
+     "url": "https://file.zalo.test/api/group/forward?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=rtZoKXwyElQJeKMyDvGRm8b6K9hNjc3uL3D1Ah%2BvZRe4ejp0h%2B84jDmlOg2JJ1RybkAGRDKeYfaBdQWojhVPO5xVodhJmmTRl9MkBxPgHJgjBDHbusHaRKLW8qJtW8bEuH5V4mudoMBFCb4tFXIu6wasRbEHJu0XhBGbB0K%2FCHifOODDCb16Uhr6is%2FA4kQbb0v69qoJXMN0POIfIy4kGjfu2ug50W5cx2417NHIFG5ibtAgCE4hGBzlexi7h5QtW3LFqGjvbN9fBYJ0i7GDhg8rAXrTf31zvlqHVGk%2BJN5cPqVyk0leCRvyZQdRV0W0xJuz%2BzF%2FAVX4uSpuzrSqjtiKq9W2tM7%2F0ziySy%2BO6kheJzVA3cr0pZiz%2F5d0oBd1m3mF3ZYwfxs5jmrh3TpYU4lxXso1u0nV2r0G1MPUkJ2S0P47uCq9EvYU6SoN2UPBeBew3LdVY2z%2BEMgI%2FJFGfpAGx8P5lO6rLdIVkUHyU3lJEic%2FylXFXB7CUCAtMiTuIBPr4NRizNYhnYaboCi1%2FV0ZVgR%2BRRLU2xPVsqKTItBPMXpBQO2%2BmpXhatBfid3PDE2SvsJC8U8NJdoF%2BwQ9tBOI3ac%2B0KIPeAWEjPZLcz7chUq%2BdwPfvBIBcl3fG3687jK96JKFgHlNoFAjWkXsIAlFKb6xIFDfujeru7Er0iG6%2Bs3Ua%2FWawyh2MPQ97rny",
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"visibility\":0,\"clientId\":\"1793845800000\",\"ttl\":0,\"zsource\":704,\"msgType\":5,\"msgInfo\":\"{\\\"videoUrl\\\":\\\"https://video.zalo.test/v/clip.mp4\\\",\\\"thumbUrl\\\":\\\"https://video.zalo.test/v/clip.jpg\\\",\\\"duration\\\":0,\\\"width\\\":1280,\\\"height\\\":720,\\\"fileSize\\\":0,\\\"properties\\\":{\\\"color\\\":-1,\\\"size\\\":-1,\\\"type\\\":1003,\\\"subType\\\":0,\\\"ext\\\":{\\\"sSrcType\\\":-1,\\\"sSrcStr\\\":\\\"\\\",\\\"msg_warning_type\\\":0}},\\\"title\\\":\\\"\\\"}\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64DjmZWhBoIndRpkJjWqAjHqdRrsuX7s9ymB1cMdpNJWqsiaMEE46TmOcZ1CGbW9rA=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "msgId": 6866134540824
+   }
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "videoUrl": "https://video.zalo.test/v/clip.mp4",
+     "thumbnailUrl": "https://video.zalo.test/v/clip.jpg"
+    },
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://video.zalo.test/v/clip.mp4",
+     "method": "HEAD",
+     "body": null,
+     "tham_so_giai_ma": null,
+     "phan_hoi": {
+      "status": 200,
+      "text": "",
+      "headers": {
+       "content-length": "4096"
+      }
+     }
+    },
+    {
+     "url": "https://file.zalo.test/api/message/forward?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=uFueyxCpbhZIJRO00bAdzGaiB1H5R%2Fzqq0AWkGCQcxtAvUbjm62yb42KBlD99yl6vbGloeAqfQYpmtoBhC2ijmAl33lkg8Fuq5SB%2F0mJ4EzJEEwnrrLx84csTMfsl2y4EbJdpe95y5E27kfsF87EFad9rsEIZotQiHGhY%2BlB4o0k2ekJrpVUHCJVBcT82j5G2OZ8%2Bpltp52aa%2FwWCNxBk3fv30SCdeKug0T%2Brh%2FHD4TotaIlxk6x4mDqJv%2FQ52ktGT6uyj%2BF%2FnG12mrFKJi%2BlDbC8IKwqay4pijKH%2F%2FwRIG9jxcYGAVKGFMTl1E%2FOKFcRiovwAR7Cy8k9UefwcI9YfYC25hHxlMqoCb6ibbAQ08geNj6LmI7XtFLkj%2FhvownPnJLy8ybJ6tEwGE5I1JO4fRhKzNkbd9UYwtMAaliF9X%2BXfAOkRRRPnFV2%2BvjdPIykJ4IflMyMDxc%2BrvuMkRrOBuyNXTNgQs3RZ0yyXI9cqlpR0O5Jt9WfxbzcuWxs8j8Ps%2F9X0KVWZ8mf4OO0grTUKIOznz%2BfmvINRux9W82WlS6nS8BiIN%2BkbSI0zkzwoXFHp%2FlGHGzKM0bMqchNWodHtnDtXrHaWwJ4%2BHM%2Byunt%2BLm2nBIrqUKZnLdZa6mE985BMe%2BIoycItGAhM%2ByAMTd1aIEXdvZ0MwS0etGq0ersVI%3D",
+     "tham_so_giai_ma": "{\"toId\":\"100000000000000094\",\"clientId\":\"1793845800000\",\"ttl\":0,\"zsource\":704,\"msgType\":5,\"msgInfo\":\"{\\\"videoUrl\\\":\\\"https://video.zalo.test/v/clip.mp4\\\",\\\"thumbUrl\\\":\\\"https://video.zalo.test/v/clip.jpg\\\",\\\"duration\\\":0,\\\"width\\\":1280,\\\"height\\\":720,\\\"fileSize\\\":4096,\\\"properties\\\":{\\\"color\\\":-1,\\\"size\\\":-1,\\\"type\\\":1003,\\\"subType\\\":0,\\\"ext\\\":{\\\"sSrcType\\\":-1,\\\"sSrcStr\\\":\\\"\\\",\\\"msg_warning_type\\\":0}},\\\"title\\\":\\\"\\\"}\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"SXcUtXQN0za9V6RWjriUjxMG5CIlDi7c167xyjd7n8KtRoWAW1q+/f+sQdzVza8lfgDBXD66TUL+8sNfJdmxhw==\"}"
+     }
+    }
+   ],
+   "loi_mong_doi": {
+    "ma": 112,
+    "thong_bao": "Video không hợp lệ"
+   }
+  }
+ ]
+}

@@ -10,7 +10,7 @@ use productplanner::autozalo::ham::chung::LoiZalo;
 use productplanner::autozalo::ham::{goi_ham, BoNgheHam, LoiGoi, MoiTruong};
 use productplanner::autozalo::mahoa::{giai_aes, so_lon_thanh_chuoi};
 use productplanner::autozalo::phien::NguCanh;
-use productplanner::autozalo::vanchuyen::{bieu_thuc_fetch, GiaTriForm, PhanForm, ThanHttp, YeuCauHttp};
+use productplanner::autozalo::vanchuyen::{bieu_thuc_fetch, bieu_thuc_head, GiaTriForm, PhanForm, ThanHttp, YeuCauHttp};
 use serde_json::{json, Value};
 
 use super::{ChromeGia, HeThongGia};
@@ -54,6 +54,9 @@ pub fn cac_ca(ham: &str) -> Vec<Value> {
 }
 
 fn bieu_thuc(yc: &Value) -> String {
+    if yc["method"] == "HEAD" {
+        return bieu_thuc_head(&chuoi(&yc["url"]), Duration::from_secs(30));
+    }
     let method: &'static str = if yc["method"] == "GET" { "GET" } else { "POST" };
     let body = match yc.get("multipart").and_then(Value::as_array) {
         Some(ds) => Some(ThanHttp::Multipart(ds.iter().map(phan_form).collect())),
@@ -151,7 +154,12 @@ pub fn chrome_cho_ca(ca: &Value) -> ChromeGia {
     let c = ChromeGia::tab_zalo();
     for yc in ca["yeu_cau"].as_array().unwrap() {
         let bt = bieu_thuc(yc);
-        let gia_tri = json!({"status": yc["phan_hoi"]["status"], "text": yc["phan_hoi"]["text"]});
+        let ph = &yc["phan_hoi"];
+        let gia_tri = if yc["method"] == "HEAD" {
+            json!({"status": ph["status"], "content_length": ph["headers"]["content-length"]})
+        } else {
+            json!({"status": ph["status"], "text": ph["text"]})
+        };
         c.tra_loi_khi("Runtime.evaluate", move |p| p["expression"] == bt.as_str(),
                       Ok(json!({"result": {"type": "object", "value": gia_tri}})));
     }
@@ -191,7 +199,9 @@ pub fn yeu_cau_tu(bt: &str) -> (String, String, Option<String>) {
         let i = bt.find(sau).unwrap_or_else(|| panic!("thiếu {sau:?} trong {bt}")) + sau.len();
         serde_json::Deserializer::from_str(&bt[i..]).into_iter::<Value>().next().unwrap().unwrap()
     };
-    let i = bt.find("const body = ").unwrap() + "const body = ".len();
+    let Some(i) = bt.find("const body = ").map(|i| i + "const body = ".len()) else {
+        return (chuoi(&lay("fetch(")), chuoi(&lay("method: ")), None); // HEAD: không thân
+    };
     if bt[i..].starts_with("new FormData()") {
         return (chuoi(&lay("fetch(")), chuoi(&lay("method: ")), None); // multipart: params trong URL
     }

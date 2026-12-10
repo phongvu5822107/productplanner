@@ -169,6 +169,31 @@ pub fn goi_http(k: &dyn KenhChrome, tab: &TabZalo, yc: &YeuCauHttp, het_gio: Dur
     Ok(PhanHoiHttp { status, text })
 }
 
+/// Biểu thức `HEAD` không cookie (như `utils.request(url, {method: "HEAD"}, raw = true)` của zca-js): trả status và
+/// `content-length` (header được phép đọc khác origin).
+pub fn bieu_thuc_head(url: &str, het_gio: Duration) -> String {
+    format!(
+        r#"(async () => {{
+  if (location.origin !== "https://chat.zalo.me") return {{ loi_origin: location.origin }};
+  const r = await fetch({url}, {{ method: "HEAD", signal: AbortSignal.timeout({ms}) }});
+  return {{ status: r.status, content_length: r.headers.get("content-length") }};
+}})()"#,
+        url = Value::String(url.to_owned()),
+        ms = het_gio.as_millis(),
+    )
+}
+
+/// Dung lượng tệp ở `url` theo `content-length` của `HEAD` chạy trong tab (sendVideo, sendVoice). Lỗi, bị CORS chặn,
+/// không 2xx hay không có header → `None` (zca-js để `fileSize` 0).
+pub fn kich_thuoc_url(k: &dyn KenhChrome, tab: &TabZalo, url: &str, het_gio: Duration) -> Option<u64> {
+    kiem_tab(k, tab).ok()?;
+    let v = chay(k, tab, &bieu_thuc_head(url, het_gio), het_gio + DU_CDP).ok()?;
+    if !(200..300).contains(&v["status"].as_u64()?) {
+        return None;
+    }
+    v["content_length"].as_str()?.trim().parse().ok()
+}
+
 /// Đọc một giá trị trong tab (vd. `localStorage`, `navigator.userAgent`); cùng điều kiện như `goi_http`.
 pub fn doc_trong_tab(k: &dyn KenhChrome, tab: &TabZalo, bieu_thuc: &str) -> Result<Value, String> {
     kiem_tab(k, tab)?;

@@ -92,8 +92,8 @@ const thamSoGiaiMa = (yc) => {
 };
 
 // Mỗi yêu cầu: ghi {url, method, body, tham_so_giai_ma}; `traLoi(yc)` của ca chọn {du_lieu} (thành công) hoặc {loi}
-// (lỗi lớp trong), phản hồi mã hoá bằng khoá phiên như Zalo; hoặc {tho: {status?, text}}: phản hồi thô, không phong bì
-// mã hoá (keepAlive, các bước của logout).
+// (lỗi lớp trong), phản hồi mã hoá bằng khoá phiên như Zalo; hoặc {tho: {status?, text, headers?}}: phản hồi thô,
+// không phong bì mã hoá (keepAlive, các bước của logout, HEAD của sendVideo/sendVoice).
 let yeuCau = [];
 let traLoi = null;
 const fetchGia = async (url, opts = {}) => {
@@ -109,13 +109,14 @@ const fetchGia = async (url, opts = {}) => {
   const tl = traLoi?.(yc);
   if (tl == null) throw new Error("yêu cầu ngoài dự kiến: " + url);
   if (tl.tho != null) {
-    yc.phan_hoi = { status: tl.tho.status ?? 200, text: tl.tho.text };
+    yc.phan_hoi = { status: tl.tho.status ?? 200, text: tl.tho.text ?? "" };
+    if (tl.tho.headers != null) yc.phan_hoi.headers = tl.tho.headers;
   } else {
     const trong = tl.du_lieu != null ? `{"error_code":0,"error_message":"","data":${tl.du_lieu}}` : JSON.stringify(tl.loi);
     yc.phan_hoi = { status: 200, text: JSON.stringify({ error_code: 0, error_message: "", data: u.encodeAES(KHOA, trong) }) };
   }
   yeuCau.push({ yc, tl });
-  return new Response(yc.phan_hoi.text, { status: yc.phan_hoi.status });
+  return new Response(yc.phan_hoi.text, { status: yc.phan_hoi.status, headers: yc.phan_hoi.headers ?? {} });
 };
 
 const ctx = createContext(30, 701);
@@ -127,9 +128,11 @@ Object.assign(ctx, {
 Object.assign(ctx, { uploadCallbacks: new Map() });
 Object.assign(ctx.options, { polyfill: fetchGia, logging: false, checkUpdate: false });
 
-/** Kích thước ảnh PNG (IHDR); ảnh khác hoặc hỏng → null. */
+/** Kích thước ảnh PNG (IHDR) hoặc GIF (màn hình logic); ảnh khác hoặc hỏng → null. */
 function kichThuocPng(b) {
-  return b.length >= 24 && b.subarray(1, 4).toString() === "PNG" ? { width: b.readUInt32BE(16), height: b.readUInt32BE(20) } : null;
+  if (b.length >= 24 && b.subarray(1, 4).toString() === "PNG") return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+  if (b.length >= 10 && b.subarray(0, 4).toString() === "GIF8") return { width: b.readUInt16LE(6), height: b.readUInt16LE(8) };
+  return null;
 }
 
 /** Tham số tệp của AutoZalo `{ten, mime, base64}` → AttachmentSource của zca-js `{data, filename, metadata}` (đệ quy

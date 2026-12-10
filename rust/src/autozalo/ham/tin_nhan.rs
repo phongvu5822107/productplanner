@@ -9,8 +9,10 @@ use super::{
     chuoi_bat_buoc, co_bat_buoc, doi_tuong, doi_tuong_bat_buoc, khac_rong_hoac, mot_hay_nhieu_chuoi, parse_kieu_js,
     so_hoac, LoiGoi, MoiTruong,
 };
-use super::chung::LoiZalo;
+use super::chung::{goi_va_giai as goi_yeu_cau, LoiZalo, HET_GIO_GOI};
 use super::tai_len::{goi_multipart, kich_thuoc_anh, mot_tep, phan_tep, sharefile, Tep, HET_GIO_FILE_DONE};
+use crate::autozalo::vanchuyen::{kich_thuoc_url, ThanHttp};
+use super::chung::ma_hoa_form;
 use crate::autozalo::mahoa::{chuoi_kieu_js, json_kieu_js, la_khoang_trang_js, md5_hex, parse_int_js};
 use crate::autozalo::mo_hinh::{la_truthy, tin_nhan};
 use crate::autozalo::phien::NguCanh;
@@ -524,6 +526,35 @@ fn duoi_tep(ten: &str) -> &str {
     }
 }
 
+/// Kiểm một tệp trước khi tải, như uploadAttachment của zca-js (đuôi trong `restricted_ext_file`, quá
+/// `max_size_share_file_v3` MB) cộng tệp rỗng và ảnh không đọc được kích thước. Trả loại tệp theo đuôi (chữ thường) và
+/// kích thước ảnh.
+fn kiem_tep(sf: &Value, tep: &Tep) -> Result<(LoaiTep, Option<(u32, u32)>), LoiGoi> {
+    let duoi = duoi_tep(&tep.ten).to_lowercase();
+    let cam = sf["restricted_ext_file"].as_array().is_some_and(|a| a.iter().any(|x| x.as_str() == Some(duoi.as_str())));
+    if cam {
+        return Err(LoiGoi::ThamSo(format!("File extension \"{duoi}\" is not allowed")));
+    }
+    if tep.du_lieu.is_empty() {
+        return Err(LoiGoi::ThamSo(format!("Tệp {} rỗng", tep.ten)));
+    }
+    if sf["max_size_share_file_v3"].as_f64().is_some_and(|mb| tep.du_lieu.len() as f64 > mb * 1024.0 * 1024.0) {
+        return Err(LoiGoi::ThamSo(format!("File {} size exceed maximum size of {}MB", tep.ten,
+                                          chuoi_kieu_js(&sf["max_size_share_file_v3"]))));
+    }
+    let loai = match duoi.as_str() {
+        "jpg" | "jpeg" | "png" | "webp" => LoaiTep::Anh,
+        "mp4" => LoaiTep::Video,
+        _ => LoaiTep::Khac,
+    };
+    let kich = match loai {
+        LoaiTep::Anh => Some(kich_thuoc_anh(&tep.du_lieu)
+            .ok_or_else(|| LoiGoi::ThamSo(format!("Không đọc được kích thước ảnh {}", tep.ten)))?),
+        _ => None,
+    };
+    Ok((loai, kich))
+}
+
 /// `fileId`/`photoId` bằng "-1" theo `!=` của JS (chuỗi "-1" hoặc số -1).
 fn la_tru_mot(v: &Value) -> bool {
     v.as_str() == Some("-1") || v.as_f64() == Some(-1.0)
@@ -548,34 +579,23 @@ pub fn upload_attachment(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
     }
     let id = chuoi_bat_buoc(p, "threadId")?;
     let nhom = loai_hoi_thoai(p, "type")? == LoaiHoiThoai::Nhom;
+    Ok(Value::Array(tai_tep_len(mt, ds, &id, nhom)?))
+}
+
+/// Phần tải tệp của uploadAttachment (sendMessage dùng lại cho tệp không phải GIF, như zca-js gọi
+/// `api.uploadAttachment`): kiểm từng tệp, gửi lần lượt từng khúc, kết quả theo tệp.
+fn tai_tep_len(mt: &MoiTruong, ds: Vec<Tep>, id: &str, nhom: bool) -> Result<Vec<Value>, LoiGoi> {
+    let sf = sharefile(mt.nc);
+    if sf["max_file"].as_f64().is_some_and(|n| ds.len() as f64 > n) {
+        return Err(LoiGoi::ThamSo(format!("Exceed maximum file of {}", chuoi_kieu_js(&sf["max_file"]))));
+    }
     let khuc = sf["chunk_size_file"].as_f64().filter(|x| *x >= 1.0).map(|x| x as usize).ok_or_else(|| {
         LoiGoi::ThamSo("Phiên thiếu sharefile.chunk_size_file".into())
     })?;
-    let cam: Vec<&str> = sf["restricted_ext_file"].as_array().map_or_else(Vec::new, |a| a.iter().filter_map(Value::as_str).collect());
     let mut client_id = mt.he.epoch_ms();
     let mut viec = Vec::new();
     for tep in ds {
-        let duoi = duoi_tep(&tep.ten).to_lowercase();
-        if cam.contains(&duoi.as_str()) {
-            return Err(LoiGoi::ThamSo(format!("File extension \"{duoi}\" is not allowed")));
-        }
-        if tep.du_lieu.is_empty() {
-            return Err(LoiGoi::ThamSo(format!("Tệp {} rỗng", tep.ten)));
-        }
-        if sf["max_size_share_file_v3"].as_f64().is_some_and(|mb| tep.du_lieu.len() as f64 > mb * 1024.0 * 1024.0) {
-            return Err(LoiGoi::ThamSo(format!("File {} size exceed maximum size of {}MB", tep.ten,
-                                              chuoi_kieu_js(&sf["max_size_share_file_v3"]))));
-        }
-        let loai = match duoi.as_str() {
-            "jpg" | "jpeg" | "png" | "webp" => LoaiTep::Anh,
-            "mp4" => LoaiTep::Video,
-            _ => LoaiTep::Khac,
-        };
-        let kich = if loai == LoaiTep::Anh {
-            Some(kich_thuoc_anh(&tep.du_lieu).ok_or_else(|| LoiGoi::ThamSo(format!("Không đọc được kích thước ảnh {}", tep.ten)))?)
-        } else {
-            None
-        };
+        let (loai, kich) = kiem_tep(sf, &tep)?;
         let mut ts = Map::new();
         ts.insert(if nhom { "grid" } else { "toid" }.into(), json!(id));
         ts.insert("totalChunk".into(), json!(tep.du_lieu.len().div_ceil(khuc)));
@@ -646,5 +666,492 @@ pub fn upload_attachment(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
         }
         ket_qua.push(Value::Object(r));
     }
-    Ok(Value::Array(ket_qua))
+    Ok(ket_qua)
+}
+
+// P3 Task 13: sendMessage, sendVideo, sendVoice (nhóm Gửi tin khoá cứng).
+
+/// `getClientMessageType` của zca-js: loại tin của tin được trích dẫn.
+fn loai_tin_khach(msg_type: &Value) -> i64 {
+    match msg_type.as_str().unwrap_or("") {
+        "chat.voice" => 31,
+        "chat.photo" => 32,
+        "chat.sticker" => 36,
+        "chat.doodle" => 37,
+        "chat.recommended" | "chat.link" => 38,
+        "chat.video.msg" => 44,
+        "share.file" => 46,
+        "chat.gif" => 49,
+        "chat.location.new" => 43,
+        _ => 1,
+    }
+}
+
+/// Chèn `o[k]` khi có (JS `undefined` thì `removeUndefinedKeys` bỏ khoá; `null` giữ).
+fn chen_neu_co(ts: &mut Map<String, Value>, ten: &str, o: &Value, k: &str) {
+    if let Some(v) = o.get(k) {
+        ts.insert(ten.into(), v.clone());
+    }
+}
+
+/// `handleMentions`: chỉ nhóm; bỏ mention có `pos < 0`, `uid` rỗng hay `len ≤ 0` (thiếu cũng bỏ, như JS); `pos`/`len` có
+/// mà không phải số → lỗi (JS ép kiểu); `type` 1 khi `uid` là "-1" (cả nhóm); tổng `len` vượt độ dài tin (đơn vị UTF-16
+/// như JS) → lỗi.
+fn xu_ly_mention(nhom: bool, msg: &str, mentions: Option<&Value>) -> Result<Vec<Value>, LoiGoi> {
+    let ds = match mentions {
+        None | Some(Value::Null) => return Ok(Vec::new()),
+        Some(Value::Array(a)) => a,
+        Some(_) => return Err(LoiGoi::ThamSo("mentions phải là mảng {pos, uid, len}".into())),
+    };
+    if !nhom {
+        return Ok(Vec::new());
+    }
+    let mut tong = 0.0;
+    let mut ra = Vec::new();
+    for m in ds {
+        for k in ["pos", "len"] {
+            if !matches!(m.get(k), None | Some(Value::Null) | Some(Value::Number(_))) {
+                return Err(LoiGoi::ThamSo(format!("mentions: {k} phải là số")));
+            }
+        }
+        let (pos, len) = (m["pos"].as_f64(), m["len"].as_f64());
+        if pos.is_some_and(|x| x >= 0.0) && la_truthy(&m["uid"]) && len.is_some_and(|x| x > 0.0) {
+            tong += len.unwrap_or(0.0);
+            let tat_ca = m["uid"].as_str() == Some("-1") || m["uid"].as_f64() == Some(-1.0);
+            ra.push(json!({"pos": m["pos"], "uid": m["uid"], "len": m["len"], "type": i32::from(tat_ca)}));
+        }
+    }
+    if tong > msg.encode_utf16().count() as f64 {
+        return Err(LoiGoi::ThamSo("Invalid mentions: total mention characters exceed message length".into()));
+    }
+    Ok(ra)
+}
+
+/// `handleStyles`: `textProperties` = JSON `{styles, ver: 0}`; mỗi kiểu giữ thứ tự khoá, bỏ `indentSize`, `ind_$` thành
+/// `ind_<indentSize ?? 1>0`.
+fn them_kieu_chu(ts: &mut Map<String, Value>, styles: Option<&Value>) -> Result<(), LoiGoi> {
+    let ds = match styles {
+        None | Some(Value::Null) => return Ok(()),
+        Some(Value::Array(a)) if a.iter().all(Value::is_object) => a,
+        Some(_) => return Err(LoiGoi::ThamSo("styles phải là mảng {start, len, st}".into())),
+    };
+    let kieu: Vec<Value> = ds
+        .iter()
+        .map(|e| {
+            let mut k = Map::new();
+            for (ten, v) in e.as_object().into_iter().flatten() {
+                match ten.as_str() {
+                    "indentSize" => {}
+                    "st" if v.as_str() == Some("ind_$") => {
+                        let lui = match e.get("indentSize") {
+                            None | Some(Value::Null) => "1".to_owned(),
+                            Some(x) => chuoi_kieu_js(x),
+                        };
+                        k.insert("st".into(), json!(format!("ind_{lui}0")));
+                    }
+                    _ => {
+                        k.insert(ten.clone(), v.clone());
+                    }
+                }
+            }
+            Value::Object(k)
+        })
+        .collect();
+    ts.insert("textProperties".into(), json!(json_kieu_js(&json!({"styles": kieu, "ver": 0}))));
+    Ok(())
+}
+
+/// `handleUrgency`: `urgency` 1 (quan trọng) hoặc 2 (khẩn) → `metaData: {urgency}`; 0 hoặc thiếu → không thêm.
+fn them_khan(ts: &mut Map<String, Value>, urgency: Option<&Value>) -> Result<(), LoiGoi> {
+    match urgency {
+        None | Some(Value::Null) => Ok(()),
+        Some(v) if v.as_f64() == Some(0.0) => Ok(()),
+        Some(v) if matches!(v.as_f64(), Some(x) if x == 1.0 || x == 2.0) => {
+            ts.insert("metaData".into(), json!({"urgency": v}));
+            Ok(())
+        }
+        Some(_) => Err(LoiGoi::ThamSo("urgency phải là 0 (thường), 1 (quan trọng) hoặc 2 (khẩn)".into())),
+    }
+}
+
+/// `prepareQMSG`: tin việc cần làm lấy `params.item.content`, còn lại "".
+fn noi_dung_trich_viec(q: &Value) -> Result<Option<Value>, LoiGoi> {
+    let params = &q["content"]["params"];
+    if q["msgType"] == "chat.todo" && params.is_string() {
+        let v = parse_kieu_js(Some(params))?;
+        return Ok(v["item"].get("content").cloned());
+    }
+    Ok(Some(json!("")))
+}
+
+/// `prepareQMSGAttach`: nội dung chữ → `propertyExt`; việc cần làm → thuộc tính cố định; còn lại nội dung kèm
+/// `thumbUrl`, `oriUrl`, `normalUrl`.
+fn dinh_kem_trich(q: &Value) -> Option<Value> {
+    if q["content"].is_string() {
+        return q.get("propertyExt").cloned();
+    }
+    if q["msgType"] == "chat.todo" {
+        return Some(json!({"properties": {"color": 0, "size": 0, "type": 0, "subType": 0,
+                                          "ext": "{\"shouldParseLinkOrContact\":0}"}}));
+    }
+    let mut o = q["content"].as_object().cloned().unwrap_or_default();
+    for (k, nguon) in [("thumbUrl", "thumb"), ("oriUrl", "href"), ("normalUrl", "href")] {
+        match q["content"].get(nguon) {
+            Some(v) => {
+                o.insert(k.into(), v.clone());
+            }
+            None => {
+                o.shift_remove(k);
+            }
+        }
+    }
+    Some(Value::Object(o))
+}
+
+/// Tin chữ của sendMessage (`handleMessage`): POST form tới `${chat}/api/message/{sms|quote}` hay
+/// `${group}/api/group/{sendmsg|mention|quote}` (thêm `nretry=0`).
+fn tin_chu(mt: &MoiTruong, nd: &Value, id: &str, nhom: bool) -> Result<(String, ThanHttp), LoiGoi> {
+    let msg = match nd.get("msg") {
+        Some(Value::String(s)) if !s.is_empty() => s.clone(),
+        _ => return Err(LoiGoi::ThamSo("Missing message content".into())),
+    };
+    let mentions = xu_ly_mention(nhom, &msg, nd.get("mentions"))?;
+    let trich = match nd.get("quote") {
+        None | Some(Value::Null) => None,
+        Some(q @ Value::Object(_)) => Some(q),
+        Some(_) => return Err(LoiGoi::ThamSo("quote phải là tin được trích (như sự kiện message)".into())),
+    };
+    if let Some(q) = trich {
+        if !q["content"].is_string() && q["msgType"] == "webchat" {
+            return Err(LoiGoi::ThamSo("This kind of `webchat` quote type is not available".into()));
+        }
+        if q["msgType"] == "group.poll" {
+            return Err(LoiGoi::ThamSo("The `group.poll` quote type is not available".into()));
+        }
+    }
+    let mention = (!mentions.is_empty() && nhom).then(|| json_kieu_js(&json!(mentions)));
+    let ttl = so_hoac(nd, "ttl", json!(0))?;
+    let mut ts = Map::new();
+    let duong_dan = match trich {
+        Some(q) => {
+            ts.insert(if nhom { "grid" } else { "toid" }.into(), json!(id));
+            ts.insert("message".into(), json!(msg));
+            ts.insert("clientId".into(), json!(mt.he.epoch_ms()));
+            if let Some(m) = &mention {
+                ts.insert("mentionInfo".into(), json!(m));
+            }
+            chen_neu_co(&mut ts, "qmsgOwner", q, "uidFrom");
+            chen_neu_co(&mut ts, "qmsgId", q, "msgId");
+            chen_neu_co(&mut ts, "qmsgCliId", q, "cliMsgId");
+            ts.insert("qmsgType".into(), json!(loai_tin_khach(&q["msgType"])));
+            chen_neu_co(&mut ts, "qmsgTs", q, "ts");
+            let qmsg = if q["content"].is_string() { Some(q["content"].clone()) } else { noi_dung_trich_viec(q)? };
+            if let Some(v) = qmsg {
+                ts.insert("qmsg".into(), v);
+            }
+            if nhom {
+                ts.insert("visibility".into(), json!(0));
+                if let Some(d) = dinh_kem_trich(q) {
+                    ts.insert("qmsgAttach".into(), json!(json_kieu_js(&d)));
+                }
+            } else {
+                ts.insert("imei".into(), json!(mt.nc.imei));
+            }
+            chen_neu_co(&mut ts, "qmsgTTL", q, "ttl");
+            ts.insert("ttl".into(), ttl);
+            "quote"
+        }
+        None => {
+            ts.insert("message".into(), json!(msg));
+            ts.insert("clientId".into(), json!(mt.he.epoch_ms()));
+            if let Some(m) = &mention {
+                ts.insert("mentionInfo".into(), json!(m));
+            }
+            if !nhom {
+                ts.insert("imei".into(), json!(mt.nc.imei));
+            }
+            ts.insert("ttl".into(), ttl);
+            if nhom {
+                ts.insert("visibility".into(), json!(0));
+            }
+            ts.insert(if nhom { "grid" } else { "toid" }.into(), json!(id));
+            match (nhom, mention.is_some()) {
+                (true, true) => "mention",
+                (true, false) => "sendmsg",
+                (false, _) => "sms",
+            }
+        }
+    };
+    them_kieu_chu(&mut ts, nd.get("styles"))?;
+    them_khan(&mut ts, nd.get("urgency"))?;
+    let goc = if nhom { format!("{}/api/group", dich_vu(mt.nc, "group")?) } else { format!("{}/api/message", dich_vu(mt.nc, "chat")?) };
+    let url = tao_url(&format!("{goc}/{duong_dan}"), &nretry(), true, mt.nc);
+    let body = ThanHttp::Form(ma_hoa_form(&[("params", ma_hoa_tham_so(mt.nc, &Value::Object(ts))?)]));
+    Ok((url, body))
+}
+
+/// Gửi một yêu cầu đã dựng (form hoặc multipart) và xử lý như `resolveResponse`.
+fn gui_da_dung(mt: &MoiTruong, url: String, body: ThanHttp) -> Result<Value, LoiGoi> {
+    Ok(goi_yeu_cau(mt.kenh, mt.tab, mt.nc, &YeuCauHttp { url, method: "POST", body: Some(body) }, true)?)
+}
+
+/// Kiểm một GIF của sendMessage (không qua uploadAttachment): quá `max_size_share_file_v3` MB như zca-js, cộng tệp rỗng
+/// và không đọc được kích thước. Trả (rộng, cao).
+fn kiem_gif(sf: &Value, g: &Tep) -> Result<(u32, u32), LoiGoi> {
+    if g.du_lieu.is_empty() {
+        return Err(LoiGoi::ThamSo(format!("Tệp {} rỗng", g.ten)));
+    }
+    if sf["max_size_share_file_v3"].as_f64().is_some_and(|mb| g.du_lieu.len() as f64 > mb * 1024.0 * 1024.0) {
+        return Err(LoiGoi::ThamSo(format!("File {} size exceed maximum size of {}MB", g.ten,
+                                          chuoi_kieu_js(&sf["max_size_share_file_v3"]))));
+    }
+    kich_thuoc_anh(&g.du_lieu).ok_or_else(|| LoiGoi::ThamSo(format!("Không đọc được kích thước ảnh {}", g.ten)))
+}
+
+/// Tin tệp của sendMessage (`handleAttachment`): tải các tệp không phải GIF (như uploadAttachment), dựng tin ảnh/tệp, mỗi
+/// GIF upthumb rồi dựng tin GIF multipart; xong mới gửi lần lượt các tin theo thứ tự đó.
+#[allow(clippy::too_many_arguments)]
+fn tin_tep(mt: &MoiTruong, nd: &Value, tep: Vec<Tep>, msg: &str, mentions: Option<&Value>, id: &str, nhom: bool)
+           -> Result<Vec<Value>, LoiGoi> {
+    let co_mo_ta = tep.len() == 1 && ["jpg", "jpeg", "png", "webp"].contains(&duoi_tep(&tep[0].ten));
+    let (gif, khac): (Vec<Tep>, Vec<Tep>) = tep.into_iter().partition(|t| duoi_tep(&t.ten) == "gif");
+    let so_khac = khac.len();
+    let tai = if khac.is_empty() { Vec::new() } else { tai_tep_len(mt, khac, id, nhom)? };
+    let bo_cuc = mt.he.epoch_ms().to_string();
+    let mentions = xu_ly_mention(nhom, msg, mentions)?;
+    let mention_hop_le = !mentions.is_empty() && nhom && so_khac == 1;
+    let trich = nd.get("quote").is_some_and(la_truthy);
+    let nhieu = so_khac > 1;
+    let ttl = so_hoac(nd, "ttl", json!(0))?;
+    let mut client_id = mt.he.epoch_ms();
+    let mut thu_tu = 0;
+    let goc_tep = format!("{}/api/{}/", dich_vu(mt.nc, "file")?, if nhom { "group" } else { "message" });
+    let mut cac_tin: Vec<(String, ThanHttp)> = Vec::new();
+    for a in &tai {
+        let mut ts = Map::new();
+        let loai = a["fileType"].as_str().unwrap_or("");
+        let dich = if nhom { "grid" } else { "toid" };
+        match loai {
+            "image" => {
+                chen_neu_co(&mut ts, "photoId", a, "photoId");
+                ts.insert("clientId".into(), json!(client_id.to_string()));
+                client_id += 1;
+                ts.insert("desc".into(), json!(msg));
+                chen_neu_co(&mut ts, "width", a, "width");
+                chen_neu_co(&mut ts, "height", a, "height");
+                ts.insert(dich.into(), json!(id));
+                chen_neu_co(&mut ts, "rawUrl", a, "normalUrl");
+                chen_neu_co(&mut ts, "hdUrl", a, "hdUrl");
+                chen_neu_co(&mut ts, "thumbUrl", a, "thumbUrl");
+                chen_neu_co(&mut ts, if nhom { "oriUrl" } else { "normalUrl" }, a, "normalUrl");
+                ts.insert("hdSize".into(), json!(chuoi_kieu_js(&a["totalSize"])));
+                ts.insert("zsource".into(), json!(-1));
+                ts.insert("ttl".into(), ttl.clone());
+                ts.insert("jcp".into(), json!("{\"convertible\":\"jxl\"}"));
+                if nhieu {
+                    ts.insert("groupLayoutId".into(), json!(bo_cuc));
+                    ts.insert("isGroupLayout".into(), json!(1));
+                    ts.insert("idInGroup".into(), json!(thu_tu));
+                    thu_tu += 1;
+                    ts.insert("totalItemInGroup".into(), json!(tai.len()));
+                    ts.insert("extMsgProp".into(), json!(format!("{{\"groupMediaMsg\":{{\"groupLayoutId\":\"{bo_cuc}\"}}}}")));
+                }
+                if mention_hop_le && co_mo_ta && !trich {
+                    ts.insert("mentionInfo".into(), json!(json_kieu_js(&json!(mentions))));
+                }
+            }
+            "video" | "others" => {
+                chen_neu_co(&mut ts, "fileId", a, "fileId");
+                chen_neu_co(&mut ts, "checksum", a, "checksum");
+                ts.insert("checksumSha".into(), json!(""));
+                ts.insert("extention".into(), json!(duoi_tep(a["fileName"].as_str().unwrap_or(""))));
+                chen_neu_co(&mut ts, "totalSize", a, "totalSize");
+                chen_neu_co(&mut ts, "fileName", a, "fileName");
+                chen_neu_co(&mut ts, "clientId", a, "clientFileId");
+                ts.insert("fType".into(), json!(1));
+                ts.insert("fileCount".into(), json!(0));
+                ts.insert("fdata".into(), json!("{}"));
+                ts.insert(dich.into(), json!(id));
+                chen_neu_co(&mut ts, "fileUrl", a, "fileUrl");
+                ts.insert("zsource".into(), json!(-1));
+                ts.insert("ttl".into(), ttl.clone());
+            }
+            _ => return Err(LoiZalo::Zalo { ma: -1, thong_bao: "Zalo không trả kết quả tải tệp".into() }.into()),
+        }
+        them_khan(&mut ts, nd.get("urgency"))?;
+        let duong = if loai == "image" { "photo_original/send" } else { "asyncfile/msg" };
+        let url = tao_url(&format!("{goc_tep}{duong}"), &nretry(), true, mt.nc);
+        cac_tin.push((url, ThanHttp::Form(ma_hoa_form(&[("params", ma_hoa_tham_so(mt.nc, &Value::Object(ts))?)]))));
+    }
+    let sf = sharefile(mt.nc);
+    for g in gif {
+        let (rong, cao) = kiem_gif(sf, &g)?;
+        // upthumb luôn qua đường dẫn tin riêng (`serviceURLs.attachment[ThreadType.User]` của zca-js)
+        let ts_anh = json!({"clientId": mt.he.epoch_ms(), "imei": mt.nc.imei});
+        let url_anh = tao_url(&format!("{}/api/message/upthumb", dich_vu(mt.nc, "file")?),
+                              &[("params", ma_hoa_tham_so(mt.nc, &ts_anh)?)], true, mt.nc);
+        let anh = goi_multipart(mt, url_anh, vec![phan_tep("fileContent", "blob", "image/png", g.du_lieu.clone())])?;
+        let mut ts = Map::new();
+        ts.insert("clientId".into(), json!(mt.he.epoch_ms().to_string()));
+        ts.insert("fileName".into(), json!(g.ten));
+        ts.insert("totalSize".into(), json!(g.du_lieu.len()));
+        ts.insert("width".into(), json!(rong));
+        ts.insert("height".into(), json!(cao));
+        ts.insert("msg".into(), json!(msg));
+        ts.insert("type".into(), json!(1));
+        ts.insert("ttl".into(), ttl.clone());
+        if nhom {
+            ts.insert("visibility".into(), json!(0));
+        }
+        ts.insert(if nhom { "grid" } else { "toid" }.into(), json!(id));
+        chen_neu_co(&mut ts, "thumb", &anh, "url");
+        ts.insert("checksum".into(), json!(md5_hex(&g.du_lieu)));
+        ts.insert("totalChunk".into(), json!(1));
+        ts.insert("chunkId".into(), json!(1));
+        them_khan(&mut ts, nd.get("urgency"))?;
+        let url = tao_url(&format!("{goc_tep}gif"),
+                          &[("nretry", "0".into()), ("params", ma_hoa_tham_so(mt.nc, &Value::Object(ts))?), ("type", "1".into())],
+                          true, mt.nc);
+        cac_tin.push((url, ThanHttp::Multipart(vec![phan_tep("chunkContent", &g.ten, "application/octet-stream", g.du_lieu)])));
+    }
+    cac_tin.into_iter().map(|(url, body)| gui_da_dung(mt, url, body)).collect()
+}
+
+/// `sendMessage(message, threadId, type = User)` (Gửi tin, khoá cứng): `message` là chuỗi hoặc `{msg, styles?,
+/// urgency?, quote?, mentions?, attachments?, ttl?}`. Có tệp: tin chữ gửi riêng trước (khi tệp không làm chú thích được
+/// hoặc có trích dẫn), rồi tải tệp và gửi các tin tệp; không tệp: một tin chữ. Kết quả `{message, attachment: […]}`.
+/// Mọi tham số kiểm trước khi gửi yêu cầu đầu tiên.
+pub fn send_message(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let nd = match p.get("message") {
+        Some(Value::String(s)) if !s.is_empty() => json!({"msg": s}),
+        Some(v @ Value::Object(_)) => v.clone(),
+        None | Some(Value::Null) | Some(Value::String(_)) => return Err(LoiGoi::ThamSo("Missing message content".into())),
+        Some(_) => return Err(LoiGoi::ThamSo("message phải là chuỗi hoặc {msg, …}".into())),
+    };
+    let id = match p.get("threadId") {
+        None | Some(Value::Null) | Some(Value::String(_)) => {
+            chuoi_bat_buoc(p, "threadId").map_err(|_| LoiGoi::ThamSo("Missing threadId".into()))?
+        }
+        Some(_) => chuoi_bat_buoc(p, "threadId")?,
+    };
+    let nhom = loai_hoi_thoai(p, "type")? == LoaiHoiThoai::Nhom;
+    let msg = chuoi_tuy_chon(&nd, "msg")?.unwrap_or_default();
+    let tep: Vec<Tep> = match nd.get("attachments") {
+        None | Some(Value::Null) => Vec::new(),
+        Some(Value::Array(a)) => a.iter().map(|v| mot_tep(v, "attachments")).collect::<Result<_, _>>()?,
+        Some(v) => vec![mot_tep(v, "attachments")?],
+    };
+    if msg.is_empty() && tep.is_empty() {
+        return Err(LoiGoi::ThamSo("Missing message content".into()));
+    }
+    let sf = sharefile(mt.nc);
+    if sf["max_file"].as_f64().is_some_and(|n| tep.len() as f64 > n) {
+        return Err(LoiGoi::ThamSo(format!("Exceed maximum file of {}", chuoi_kieu_js(&sf["max_file"]))));
+    }
+    // kiểm trước các phần zca-js chỉ kiểm khi dựng tin (mentions, kiểu chữ, độ khẩn, trích dẫn, ttl, ảnh)
+    xu_ly_mention(nhom, &msg, nd.get("mentions"))?;
+    them_kieu_chu(&mut Map::new(), nd.get("styles"))?;
+    them_khan(&mut Map::new(), nd.get("urgency"))?;
+    so_hoac(&nd, "ttl", json!(0))?;
+    if !msg.is_empty() {
+        tin_chu(mt, &nd, &id, nhom)?;
+    }
+    // tệp: kiểm hết trước cả tin chữ (zca-js gửi chữ trước rồi mới kiểm tệp); GIF không qua uploadAttachment nên chỉ
+    // kiểm dung lượng và kích thước ảnh
+    for t in &tep {
+        if duoi_tep(&t.ten) == "gif" {
+            kiem_gif(sf, t)?;
+        } else {
+            kiem_tep(sf, t)?;
+        }
+    }
+    let mut kq = json!({"message": null, "attachment": []});
+    if !tep.is_empty() {
+        let co_mo_ta = tep.len() == 1 && ["jpg", "jpeg", "png", "webp"].contains(&duoi_tep(&tep[0].ten));
+        let trich = nd.get("quote").is_some_and(la_truthy);
+        let (mut msg_tep, mut mentions_tep) = (msg.clone(), nd.get("mentions").cloned());
+        if !msg.is_empty() && (!co_mo_ta || trich) {
+            let (url, body) = tin_chu(mt, &nd, &id, nhom)?;
+            kq["message"] = gui_da_dung(mt, url, body)?;
+            msg_tep.clear();
+            mentions_tep = None;
+        }
+        kq["attachment"] = json!(tin_tep(mt, &nd, tep, &msg_tep, mentions_tep.as_ref(), &id, nhom)?);
+    } else {
+        let (url, body) = tin_chu(mt, &nd, &id, nhom)?;
+        kq["message"] = gui_da_dung(mt, url, body)?;
+    }
+    Ok(kq)
+}
+
+/// URL tải về (video, ghi âm): chuỗi `http://` hoặc `https://`.
+fn url_http(o: &Value, ten: &str) -> Result<String, LoiGoi> {
+    let s = chuoi_bat_buoc(o, ten)?;
+    if !(s.starts_with("https://") || s.starts_with("http://")) {
+        return Err(LoiGoi::ThamSo(format!("{ten} phải là URL http(s)")));
+    }
+    Ok(s)
+}
+
+/// `sendVideo(options, threadId, type = User)` (Gửi tin, khoá cứng): `HEAD` tới `videoUrl` trong tab lấy dung lượng (lỗi
+/// hay bị chặn → 0), rồi POST `${file}/api/{message|group}/forward` với `msgInfo` là chuỗi JSON của video.
+pub fn send_video(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let tc = doi_tuong_bat_buoc(p, "options")?;
+    let video = url_http(&tc, "videoUrl")?;
+    let anh = chuoi_bat_buoc(&tc, "thumbnailUrl")?;
+    let tieu_de = chuoi_tuy_chon(&tc, "msg")?.unwrap_or_default();
+    let (ttl, dai, rong, cao) = (so_hoac(&tc, "ttl", json!(0))?, so_hoac(&tc, "duration", json!(0))?,
+                                 so_hoac(&tc, "width", json!(1280))?, so_hoac(&tc, "height", json!(720))?);
+    let id = chuoi_bat_buoc(p, "threadId")?;
+    let nhom = loai_hoi_thoai(p, "type")? == LoaiHoiThoai::Nhom;
+    let client_id = mt.he.epoch_ms().to_string();
+    let co = kich_thuoc_url(mt.kenh, mt.tab, &video, HET_GIO_GOI).unwrap_or(0);
+    let thong_tin = json!({
+        "videoUrl": video, "thumbUrl": anh, "duration": dai, "width": rong, "height": cao, "fileSize": co,
+        "properties": {"color": -1, "size": -1, "type": 1003, "subType": 0,
+                       "ext": {"sSrcType": -1, "sSrcStr": "", "msg_warning_type": 0}},
+        "title": tieu_de,
+    });
+    let mut ts = Map::new();
+    if nhom {
+        ts.insert("grid".into(), json!(id));
+        ts.insert("visibility".into(), json!(0));
+    } else {
+        ts.insert("toId".into(), json!(id));
+    }
+    ts.insert("clientId".into(), json!(client_id));
+    ts.insert("ttl".into(), ttl);
+    ts.insert("zsource".into(), json!(704));
+    ts.insert("msgType".into(), json!(5));
+    ts.insert("msgInfo".into(), json!(json_kieu_js(&thong_tin)));
+    ts.insert("imei".into(), json!(mt.nc.imei));
+    let duong_dan = if nhom { "/api/group/forward" } else { "/api/message/forward" };
+    gui(mt, "file", duong_dan, &[], Value::Object(ts))
+}
+
+/// `sendVoice(options, threadId, type = User)` (Gửi tin, khoá cứng): `HEAD` tới `voiceUrl` lấy dung lượng (lỗi → 0),
+/// rồi POST `${file}/api/{message|group}/forward`.
+pub fn send_voice(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
+    let tc = doi_tuong_bat_buoc(p, "options")?;
+    let am = url_http(&tc, "voiceUrl")?;
+    let ttl = so_hoac(&tc, "ttl", json!(0))?;
+    let id = chuoi_bat_buoc(p, "threadId")?;
+    let nhom = loai_hoi_thoai(p, "type")? == LoaiHoiThoai::Nhom;
+    let client_id = mt.he.epoch_ms().to_string();
+    let co = kich_thuoc_url(mt.kenh, mt.tab, &am, HET_GIO_GOI).unwrap_or(0);
+    let mut ts = Map::new();
+    if nhom {
+        ts.insert("grid".into(), json!(id));
+        ts.insert("visibility".into(), json!(0));
+    } else {
+        ts.insert("toId".into(), json!(id));
+    }
+    ts.insert("ttl".into(), ttl);
+    ts.insert("zsource".into(), json!(-1));
+    ts.insert("msgType".into(), json!(3));
+    ts.insert("clientId".into(), json!(client_id));
+    ts.insert("msgInfo".into(), json!(json_kieu_js(&json!({"voiceUrl": am, "m4aUrl": am, "fileSize": co}))));
+    ts.insert("imei".into(), json!(mt.nc.imei));
+    let duong_dan = if nhom { "/api/group/forward" } else { "/api/message/forward" };
+    gui(mt, "file", duong_dan, &[], Value::Object(ts))
 }

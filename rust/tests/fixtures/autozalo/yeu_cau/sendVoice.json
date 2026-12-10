@@ -1,0 +1,83 @@
+{
+ "ham": "sendVoice",
+ "tham_so": [
+  "options",
+  "threadId",
+  "type"
+ ],
+ "ca": [
+  {
+   "dau_vao": {
+    "options": {
+     "voiceUrl": "https://voice.zalo.test/a/loi_nhan.m4a"
+    },
+    "threadId": "100000000000000094"
+   },
+   "yeu_cau": [
+    {
+     "url": "https://voice.zalo.test/a/loi_nhan.m4a",
+     "method": "HEAD",
+     "body": null,
+     "tham_so_giai_ma": null,
+     "phan_hoi": {
+      "status": 200,
+      "text": "",
+      "headers": {
+       "content-length": "20480"
+      }
+     }
+    },
+    {
+     "url": "https://file.zalo.test/api/message/forward?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=uFueyxCpbhZIJRO00bAdzG45QEMh8MeUZzk7wUvDDn8INdyXTpn3NaqznM7TrC54pFp%2FDwBSldBEFgQEz7sEDavJf%2B%2FWDgWgYYiNwu%2B5Ei9QONTzPUXLxYOlrrd3w4Fk5vwwO%2BoK57t%2Br%2Bocf5z1sQ4wKlwhkcywDeaMOFywrzC60bD2jQaJYZUvqC%2FBvd9O7UbFmufL9u1ivp%2Fd221zsxgeGh8tHxRN7RNZPk03szFqowIO3G7QpLQdYoK27fRtSKCBXUvHke%2FUzdeI1U0jPqd8PP1Ek7HKpldyRwXv1z%2FoRApnzQxDVjPX4jg9BcVZ5vpy1hrPv9lubrWs338EF2XpC6HjHZ1LklhvaT1mhoJNQIcW%2Bwss%2BSAVKHW6HFgnsBZBWO%2FFJeREu2TanHDBrZA%2B5dAZv1pULHWrdA8sC0M%3D",
+     "tham_so_giai_ma": "{\"toId\":\"100000000000000094\",\"ttl\":0,\"zsource\":-1,\"msgType\":3,\"clientId\":\"1793845800000\",\"msgInfo\":\"{\\\"voiceUrl\\\":\\\"https://voice.zalo.test/a/loi_nhan.m4a\\\",\\\"m4aUrl\\\":\\\"https://voice.zalo.test/a/loi_nhan.m4a\\\",\\\"fileSize\\\":20480}\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64DjmZWhBoIndRpkJjWqAjHrmn/UCl9Ay+lPF40vxeLgMM4ars0j1Idwe8D+Sn2i2s=\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "msgId": "6866134540831"
+   }
+  },
+  {
+   "dau_vao": {
+    "options": {
+     "voiceUrl": "https://voice.zalo.test/a/loi_nhan.m4a",
+     "ttl": 3600000
+    },
+    "threadId": "1000000000000000019",
+    "type": 1
+   },
+   "yeu_cau": [
+    {
+     "url": "https://voice.zalo.test/a/loi_nhan.m4a",
+     "method": "HEAD",
+     "body": null,
+     "tham_so_giai_ma": null,
+     "phan_hoi": {
+      "status": 200,
+      "text": "",
+      "headers": {}
+     }
+    },
+    {
+     "url": "https://file.zalo.test/api/group/forward?zpw_ver=701&zpw_type=30",
+     "method": "POST",
+     "body": "params=rtZoKXwyElQJeKMyDvGRm8b6K9hNjc3uL3D1Ah%2BvZReTqDLloMNqfUhU%2B1hSOKezAh%2BINxSeMpGW4gawmSmcrhyZTja65EfVTpWILds8NHbxGszHXzj2OFHrTdkDRYbreL%2F9gFWVkIi10S4yoLckpW%2BrbjetgkpOzbKh6U5y8IuWcXYm1F9cBLfLctTywUlc8bcE5IlkrFIj7CYgBmyv2RTJ9G5OnWYhrNAUpPPrXIq2HfFuQ8klLHq59kn3vZVTIbaGp%2F7NKgcrVsrtnLtMXwLdpm3Gn5EnnOO0TnFcdGVIQATxK49gsTnw7QBGty95fg0NTQHXsLurpLKextnsPNBIGQSbtk%2BGf448KmMV9LcSquvbZB2Isaw%2Btmbtvg5LXUMcID8lTBvuEeskxCPleB2YISQBt9BPml49sZFRTg6pwbFSvFmdIbb4b8zZMOrg",
+     "tham_so_giai_ma": "{\"grid\":\"1000000000000000019\",\"visibility\":0,\"ttl\":3600000,\"zsource\":-1,\"msgType\":3,\"clientId\":\"1793845800000\",\"msgInfo\":\"{\\\"voiceUrl\\\":\\\"https://voice.zalo.test/a/loi_nhan.m4a\\\",\\\"m4aUrl\\\":\\\"https://voice.zalo.test/a/loi_nhan.m4a\\\",\\\"fileSize\\\":0}\",\"imei\":\"f1e2d3c4-b5a6-4789-9abc-def012345678-0123456789abcdef0123456789abcdef\"}",
+     "phan_hoi": {
+      "status": 200,
+      "text": "{\"error_code\":0,\"error_message\":\"\",\"data\":\"wTi9BdyvAqfhsVmlieAQTDgQaUaT2BL7v1/tkWTZd64DjmZWhBoIndRpkJjWqAjHrmn/UCl9Ay+lPF40vxeLgGZaodxoNhogKpwAh7h6IhRDN/1excIS+21sgqvHljepWa08QuvPl3B01iZBy9vfBA==\"}"
+     }
+    }
+   ],
+   "ket_qua_mong_doi": {
+    "msgId": "6866134540832",
+    "so_lon_thu": "7161991069879535952"
+   }
+  }
+ ]
+}

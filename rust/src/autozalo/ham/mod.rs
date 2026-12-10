@@ -236,6 +236,10 @@ const BANG: &[(&str, FnHam)] = &[
     ("changeGroupAvatar", nhom::change_group_avatar),
     ("uploadProductPhoto", kinh_doanh::upload_product_photo),
     ("uploadAttachment", tin_nhan::upload_attachment),
+    // P3 Task 13: nhóm Gửi tin (khoá cứng)
+    ("sendMessage", tin_nhan::send_message),
+    ("sendVideo", tin_nhan::send_video),
+    ("sendVoice", tin_nhan::send_voice),
 ];
 
 /// `JSON.parse(x)` của JS trên giá trị JSON `x`: chuỗi thì parse (chính xác, số lớn không làm tròn); null / số /
