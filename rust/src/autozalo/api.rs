@@ -1,11 +1,14 @@
 //! Route AutoZalo (`autozalo_*`), đều chỉ-tại-máy: 8 route LOCAL_ONLY (chạy ngoài khoá DB, đọc/ghi DB bằng
 //! `run_locked` ngắn, không giữ khoá DB khi chờ Chrome) và 5 route LOCAL_DB. Thứ tự cho mọi lời gọi hàm Zalo:
 //! tìm hàm → kiểm khoá → giới hạn tần suất → đã port chưa → sau cùng mới nối Chrome.
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Map, Value};
 
+use super::cdp::{KenhChrome, SuKienCdp};
 use super::chrome::dua_tab_len;
 use super::danh_muc::{danh_muc, loi_khong_co_ham, nhom_khoa, tim_ham, NhomKhoa};
 use super::ham::chung::LoiZalo;
@@ -154,6 +157,36 @@ fn mo_ta_loi_zalo(e: &LoiZalo) -> (String, Option<i64>) {
 /// preflight nên Zalo có thể đã xử lý dù trình duyệt chặn đọc phản hồi (spec, Gọi hàm, R10). Không tự thử lại.
 const CHUA_RO: &str = " — chưa rõ Zalo đã thực hiện hay chưa: kiểm tra trên Zalo trước khi gọi lại";
 
+/// Kênh CDP riêng của một lời gọi: khi route thôi chờ (huỷ, hết giờ) thì từ chối mọi lệnh sau đó, để hàm nhiều bước
+/// (logout, tải tệp theo khúc, gửi tin kèm tệp) không gửi tiếp phần còn lại lúc người dùng đã được báo là dừng. Lệnh đang
+/// chạy dở vẫn chạy hết (yêu cầu có thể đã tới Zalo: route báo "chưa rõ").
+struct KenhCuaLoiGoi {
+    kenh: Arc<dyn KenhChrome>,
+    thoi: Arc<AtomicBool>,
+}
+
+impl KenhChrome for KenhCuaLoiGoi {
+    fn lenh(&self, phien: Option<&str>, method: &str, params: Value, het_gio: Duration) -> Result<Value, String> {
+        if self.thoi.load(Ordering::SeqCst) {
+            return Err("Lời gọi đã dừng (huỷ hoặc hết giờ): không gửi tiếp".into());
+        }
+        self.kenh.lenh(phien, method, params, het_gio)
+    }
+    fn nhan_su_kien(&self, cho: Duration) -> Option<SuKienCdp> {
+        self.kenh.nhan_su_kien(cho)
+    }
+    fn con_song(&self) -> bool {
+        self.kenh.con_song()
+    }
+    fn the_gioi(&self, phien: &str) -> Option<i64> {
+        self.kenh.the_gioi(phien)
+    }
+    fn dat_the_gioi(&self, phien: &str, id: Option<i64>) {
+        self.kenh.dat_the_gioi(phien, id)
+    }
+    // `dong` giữ mặc định (không làm gì): kết nối CDP là của cả app, lời gọi không được đóng nó.
+}
+
 /// Lỗi xảy ra khi yêu cầu có thể đã gửi đi: lỗi trong tab lúc chạy `fetch` (trừ các lỗi kiểm tab trước khi gửi) hoặc
 /// phản hồi tới mà không giải mã được.
 fn co_the_da_gui(e: &LoiZalo) -> bool {
@@ -237,8 +270,10 @@ pub fn goi(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
     let ten_ham = ten.clone();
     let tx_viec = tx.clone();
     drop(tx);
+    let thoi = Arc::new(AtomicBool::new(false));
+    let kenh = KenhCuaLoiGoi { kenh, thoi: thoi.clone() };
     let tao = std::thread::Builder::new().name("autozalo-goi".into()).spawn(move || {
-        let mt = MoiTruong { kenh: kenh.as_ref(), tab: &tab, nc: &nc, he: he.as_ref(), nghe: Some(&tay_nghe) };
+        let mt = MoiTruong { kenh: &kenh, tab: &tab, nc: &nc, he: he.as_ref(), nghe: Some(&tay_nghe) };
         let _ = tx_viec.send(TinGoi::Xong(goi_ham(&mt, &ten_ham, &tham_so)));
     });
     if let Err(e) = tao {
@@ -248,6 +283,9 @@ pub fn goi(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
         return Ok(loi(format!("Không tạo được luồng gọi hàm: {e}")));
     }
     let nhan = rx.recv_timeout(HET_GIO_GOI);
+    if !matches!(nhan, Ok(TinGoi::Xong(_))) {
+        thoi.store(true, Ordering::SeqCst); // huỷ, hết giờ: luồng chạy hàm không gửi thêm gì
+    }
     if let Some(id) = &id_goi {
         app.autozalo.bo_dang_ky_goi(id);
     }

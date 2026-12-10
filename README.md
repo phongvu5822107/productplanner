@@ -110,7 +110,8 @@ giải mã sự kiện chỉ nằm trong bộ nhớ.
   Chrome đảm nhiệm (`listen`, `login`, `loginQR`). 98 hàm ghi đã port đủ ở P3 (request khớp zca-js) nhưng vẫn
   khoá tới khi mở nhóm; còn `syncMessages` (nhóm Phiên) chưa port, mở nhóm Phiên thì hiện "Chưa port". Hàm khoá,
   hàm chưa port không gửi gì tới Zalo. Hàm ghi đứt giữa chừng (mất tab, hết giờ, huỷ) báo kèm "chưa rõ Zalo đã
-  thực hiện hay chưa" và không tự thử lại.
+  thực hiện hay chưa" và không tự thử lại; huỷ hay hết giờ thì lời gọi dừng ở bước đang chạy, không gửi tiếp các bước
+  còn lại (vd. `logout` có 3 bước).
 - **Ô chọn tệp**: tham số kiểu tệp (`AttachmentSource`: ảnh đại diện, ảnh nhóm, ảnh sản phẩm, `uploadAttachment`)
   hiện ô chọn tệp. Tệp được đọc trong trang và chỉ giữ trong bộ nhớ (không lưu); quá 10 MB thì báo ngay. Server
   kiểm lại theo giới hạn `sharefile` của phiên Zalo; tệp thường chờ sự kiện `file_done` của tab tối đa 60 s.

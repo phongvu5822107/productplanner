@@ -70,6 +70,9 @@ fn tham_so_sai_ghi_kd_phien_khong_goi_zalo() {
         ("custom", json!({"service": "group", "path": ".evil.test/x"})),
         ("custom", json!({"service": "group", "path": "/api/x", "method": "PUT"})),
         ("custom", json!({"service": "group", "path": "/api/x", "params": "a=1"})),
+        // id gõ không ngoặc kép: trình duyệt đã làm tròn (> 2^53), không gửi id sai đi
+        ("custom", json!({"service": "group", "path": "/api/x", "params": {"grid": 1000000000000000019_u64}})),
+        ("custom", json!({"service": "group", "path": "/api/x", "params": {"ds": [{"id": 1e19}]}})),
     ] {
         let (kq, chrome) = yeu_cau::chay(ham, &json!({"dau_vao": dau_vao, "yeu_cau": []}), &nc);
         assert!(matches!(kq, Err(LoiGoi::ThamSo(_))), "{ham} {dau_vao}: {kq:?}");

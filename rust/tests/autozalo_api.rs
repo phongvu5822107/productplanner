@@ -609,6 +609,41 @@ fn ham_ghi_dut_giua_chung_bao_chua_ro() {
 }
 
 #[test]
+fn huy_thi_ham_nhieu_buoc_khong_gui_tiep() {
+    // spec: "huỷ được". Route thôi chờ (huỷ, hết giờ) thì luồng chạy hàm không được gửi tiếp các bước còn lại: logout có 3
+    // bước (lấy token, đăng xuất, gọi setsid); huỷ lúc bước đầu còn chạy → không có bước đăng xuất.
+    let (_t, h) = app();
+    noi_lo_luot(&h);
+    let (kq, ma) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.pha_huy", "gia_tri": true, "xac_nhan": "Phá huỷ"}));
+    assert_eq!(ma, 200, "{kq}");
+    let c = chrome_zalo();
+    for (url, text) in [
+        ("https://id.zalo.me/jr/logout-token", r#"{"error_code":0,"data":{"token":"tk"}}"#),
+        ("https://id.zalo.me/account/logout", r#"<script>x = {listSetSidUrls: ["https://oa.zalo.me/setsid?a=1"]}</script>"#),
+        ("https://oa.zalo.me/setsid", ""),
+    ] {
+        c.tra_loi_khi("Runtime.evaluate", move |p| p["expression"].as_str().unwrap_or("").contains(url),
+                      Ok(json!({"result": {"type": "object", "value": {"status": 200, "text": text}}})));
+    }
+    c.cham(Duration::from_millis(150));
+    h.app.autozalo.dat_cho_test(Arc::new(c.clone()), tab(), nc(&khoa_gia(), "imei-gia"));
+    let app = h.app.clone();
+    let t = thread::spawn(move || app.goi("autozalo_goi", &json!({"ham": "logout", "tham_so": {}, "xac_nhan": "logout", "id_goi": "g-dx"})));
+    thread::sleep(Duration::from_millis(60));
+    assert_eq!(h.app.goi("autozalo_huy", &json!({"id_goi": "g-dx"})).0["da_huy"], true);
+    assert!(t.join().unwrap().0["error"].as_str().is_some_and(|e| e.starts_with("Đã huỷ")));
+    // chờ luồng chạy hàm dừng hẳn (không còn lệnh CDP mới trong 1 s)
+    let mut truoc = usize::MAX;
+    while c.da_goi().len() != truoc {
+        truoc = c.da_goi().len();
+        thread::sleep(Duration::from_secs(1));
+    }
+    let fetch = c.cac_fetch();
+    assert!(!fetch.iter().any(|f| f.contains("account/logout") || f.contains("setsid")), "{fetch:?}");
+    assert_eq!(h.app.goi("autozalo_trang_thai", &json!({})).0["nghe"], "dang_nghe", "chưa đăng xuất thì không dừng nghe");
+}
+
+#[test]
 fn logout_qua_route_dung_nghe() {
     // R2: logout qua tab thành công thì dừng bộ nghe như khi mất phiên (tay dừng nghe của route).
     let (_t, h) = app();

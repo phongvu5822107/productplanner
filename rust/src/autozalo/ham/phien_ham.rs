@@ -75,8 +75,25 @@ pub fn custom(mt: &MoiTruong, p: &Value) -> Result<Value, LoiGoi> {
         Some(v @ Value::Object(_)) => Some(v),
         Some(_) => return Err(LoiGoi::ThamSo("params phải là đối tượng JSON".into())),
     };
+    if let Some(n) = ts.and_then(so_vuot_2_mu_53) {
+        return Err(LoiGoi::ThamSo(format!(
+            "params có số {n} vượt 2^53: id phải để trong ngoặc kép (số lớn đã mất chữ số khi nhập)"
+        )));
+    }
     let url = format!("{}{duong_dan}", dich_vu(mt.nc, &dv)?);
     Ok(goi_ma_hoa(mt.kenh, mt.tab, mt.nc, &url, method, ts, true)?)
+}
+
+/// Số đầu tiên (tìm sâu) có trị tuyệt đối vượt 2^53 − 1: số nguyên lớn hơn không biểu diễn đúng trong JS, gần như chắc
+/// là id gõ thiếu ngoặc kép (trình duyệt đã làm tròn khi đọc JSON). zca-js gửi nguyên; ở đây chặn để không gửi id sai.
+fn so_vuot_2_mu_53(v: &Value) -> Option<String> {
+    const TOI_DA: f64 = 9_007_199_254_740_991.0;
+    match v {
+        Value::Number(n) if n.as_f64().is_some_and(|x| x.abs() > TOI_DA) => Some(n.to_string()),
+        Value::Array(a) => a.iter().find_map(so_vuot_2_mu_53),
+        Value::Object(o) => o.values().find_map(so_vuot_2_mu_53),
+        _ => None,
+    }
 }
 
 const URL_MA_DANG_XUAT: &str = "https://id.zalo.me/jr/logout-token";
