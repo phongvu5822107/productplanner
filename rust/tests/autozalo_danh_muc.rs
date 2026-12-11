@@ -1,5 +1,5 @@
-//! Danh mục 171 hàm zca-js @7d514b9 (rust/src/autozalo/danh_muc.json; zca-js có 174, bỏ 3 hàm Zalo đã gỡ khỏi web, R10)
-//! và hai hàm HeThong mới.
+//! Danh mục 173 hàm (171 hàm zca-js @7d514b9 trừ 3 hàm Zalo đã gỡ khỏi web, R10, cộng 2 hàm listener P5)
+//! trong rust/src/autozalo/danh_muc.json, và hai hàm HeThong mới.
 mod common;
 
 use std::collections::HashMap;
@@ -13,9 +13,9 @@ fn ham() -> &'static Vec<serde_json::Value> {
 }
 
 #[test]
-fn du_171_ham_17_su_kien_dung_moc() {
+fn du_173_ham_17_su_kien_dung_moc() {
     let d = danh_muc();
-    assert_eq!(ham().len(), 171);
+    assert_eq!(ham().len(), 173);
     assert_eq!(d["su_kien"].as_array().unwrap().len(), 17);
     assert_eq!(d["commit"], "7d514b9c1b761521d5763a391858efe64b291430");
     assert_eq!(d["phien_ban"], "2.4.0+7d514b9");
@@ -31,12 +31,12 @@ fn dem_theo_nhom_khoa() {
         *dem.entry(nhom_khoa(h)).or_default() += 1;
     }
     let mong = [(NhomKhoa::Doc, 70), (NhomKhoa::Gui, 9), (NhomKhoa::Rieng, 17), (NhomKhoa::CongKhai, 51),
-                (NhomKhoa::PhaHuy, 18), (NhomKhoa::Phien, 2), (NhomKhoa::NangCao, 1), (NhomKhoa::Chrome, 3)];
+                (NhomKhoa::PhaHuy, 18), (NhomKhoa::Phien, 4), (NhomKhoa::NangCao, 1), (NhomKhoa::Chrome, 3)];
     for (nhom, so) in mong {
         assert_eq!(dem.get(&nhom).copied().unwrap_or(0), so, "{nhom:?}");
     }
     let khoa: usize = mong.iter().filter(|(n, _)| !matches!(n, NhomKhoa::Doc | NhomKhoa::Chrome)).map(|(_, s)| s).sum();
-    assert_eq!(khoa, 98);
+    assert_eq!(khoa, 100);
 }
 
 #[test]
@@ -68,7 +68,10 @@ fn moi_ham_co_nhan_vi_va_nguon_trong_manifest() {
         let ten = h["ten"].as_str().unwrap();
         assert!(!h["nhan"].as_str().unwrap_or("").trim().is_empty(), "{ten} thiếu nhãn");
         let nguon = h["nguon"].as_str().unwrap();
-        assert_eq!(nguon, format!("src/apis/{ten}.ts"));
+        // hai hàm listener của P5 nằm chung file listen.ts
+        if !matches!(ten, "requestOldMessages" | "requestOldReactions") {
+            assert_eq!(nguon, format!("src/apis/{ten}.ts"));
+        }
         assert_eq!(manifest.get(nguon), Some(&h["blob"]), "{ten}: blob khác manifest");
         assert_eq!(h["blob"].as_str().unwrap().len(), 40);
         assert!(!h["nhom"].as_str().unwrap_or("").is_empty(), "{ten} thiếu nhóm");
@@ -202,5 +205,23 @@ fn moi_file_loi_co_nguon_rust() {
         for m in ds.iter().filter(|m| m.ends_with(".rs")) {
             assert!(goc_src().join(m).is_file(), "{khoa}: {m} không có");
         }
+    }
+}
+
+#[test]
+fn hai_ham_listener() {
+    for (ten, cmd, nhan) in [("requestOldMessages", "510/511", "Bù tin lỡ (tin)"), ("requestOldReactions", "610/611", "Bù tin lỡ (bày tỏ)")] {
+        let h = tim_ham(ten).unwrap_or_else(|| panic!("{ten} chưa có trong danh mục"));
+        assert_eq!(h["nhan"], nhan);
+        assert_eq!(h["nhom"], "Tin nhắn");
+        assert_eq!(h["khoa"], "phien");
+        assert_eq!(h["tham_so"], "threadType: ThreadType, lastMsgId: string | null = null");
+        assert!(h["mo_ta"].as_str().unwrap().contains(cmd), "{}", h["mo_ta"]);
+        assert_eq!(h["endpoint"], serde_json::json!([]));
+        assert_eq!(h["phuong_thuc"], serde_json::json!(["WS"]));
+        assert_eq!(h["ma_hoa_tham_so"], false);
+        assert_eq!(h["nguon"], "src/apis/listen.ts");
+        assert_eq!(h["blob"], danh_muc()["manifest"]["src/apis/listen.ts"]);
+        assert_eq!(h["rust"], serde_json::json!(["autozalo/ham/tin_cu.rs"]));
     }
 }

@@ -1,4 +1,4 @@
-//! Danh mục 171 hàm (174 của zca-js trừ 3 hàm Zalo đã bỏ, R10) và 17 sự kiện của zca-js @7d514b9 (`danh_muc.json`, sinh bằng
+//! Danh mục 173 hàm (174 của zca-js trừ 3 hàm Zalo đã bỏ, R10, cộng 2 hàm listener P5) và 17 sự kiện của zca-js @7d514b9 (`danh_muc.json`, sinh bằng
 //! `rust/cong-cu/autozalo/gen_danh_muc.py`): tên, nhãn tiếng Việt, nhóm giao diện, nhóm khoá, endpoint,
 //! blob SHA của file nguồn (mốc kiểm tra cập nhật).
 use std::sync::OnceLock;

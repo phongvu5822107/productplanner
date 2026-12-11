@@ -3959,6 +3959,48 @@
       "trang_thai_ham": "khoa",
       "ly_do_khoa": "Đang khoá: Ghi công khai",
       "can_xac_nhan": false
+    },
+    {
+      "ten": "requestOldMessages",
+      "nhan": "Bù tin lỡ (tin)",
+      "nhom": "Tin nhắn",
+      "khoa": "phien",
+      "mo_ta": "Bù tin lỡ: tin sau mốc lastMsgId của mọi hội thoại cùng loại (cmd 510/511)",
+      "tham_so": "threadType: ThreadType, lastMsgId: string | null = null",
+      "endpoint": [],
+      "phuong_thuc": [
+        "WS"
+      ],
+      "ma_hoa_tham_so": false,
+      "nguon": "src/apis/listen.ts",
+      "blob": "7a893db6602b71ed0fb4b5b61ae3735d4d4ac07e",
+      "rust": [
+        "autozalo/ham/tin_cu.rs"
+      ],
+      "trang_thai_ham": "khoa",
+      "ly_do_khoa": "Đang khoá: Phiên",
+      "can_xac_nhan": false
+    },
+    {
+      "ten": "requestOldReactions",
+      "nhan": "Bù tin lỡ (bày tỏ)",
+      "nhom": "Tin nhắn",
+      "khoa": "phien",
+      "mo_ta": "Bù tin lỡ: bày tỏ sau mốc lastMsgId của mọi hội thoại cùng loại (cmd 610/611)",
+      "tham_so": "threadType: ThreadType, lastMsgId: string | null = null",
+      "endpoint": [],
+      "phuong_thuc": [
+        "WS"
+      ],
+      "ma_hoa_tham_so": false,
+      "nguon": "src/apis/listen.ts",
+      "blob": "7a893db6602b71ed0fb4b5b61ae3735d4d4ac07e",
+      "rust": [
+        "autozalo/ham/tin_cu.rs"
+      ],
+      "trang_thai_ham": "khoa",
+      "ly_do_khoa": "Đang khoá: Phiên",
+      "can_xac_nhan": false
     }
   ],
   "su_kien": [

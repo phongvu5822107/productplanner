@@ -7,8 +7,10 @@ Dùng: python3 rust/cong-cu/autozalo/gen_danh_muc.py <repo zca-js @7d514b9> rust
 - `nhom`, `khoa`: Phụ lục B của spec (docs/superpowers/specs/2026-12-04-autozalo-design.md), rồi ghi đè theo
   `ghi_de` trong nhan_vi.json (mỗi ghi đè có `ly_do`); `ghi_de` cũng ghi đè được `tham_so` (`custom`: chữ ký "gọi
   thô" của bản port, plan P3 R1); `nhan`: nhãn tiếng Việt trong nhan_vi.json.
-- Bỏ các hàm trong `zalo_da_bo` của nhan_vi.json (Zalo Web đã bỏ endpoint, R10): 174 hàm zca-js → 171 hàm.
+- Bỏ các hàm trong `zalo_da_bo` của nhan_vi.json (Zalo Web đã bỏ endpoint, R10): 174 hàm zca-js → 171 hàm API.
   Manifest vẫn giữ blob của mọi file nguồn (mốc không đổi).
+- Cộng 2 hàm listener `requestOldMessages`, `requestOldReactions` (`ham_listener` của nhan_vi.json, P5): không có file
+  apis/ riêng (nằm trong `listen.ts`), nối sau các hàm API → 173 hàm. Phương thức `WS`, không endpoint HTTP.
 - `manifest`: blob SHA của 213 file trong src/ trừ src/index.ts; `su_kien`: 17 sự kiện của ListenerEvents.
 - `rust` (P4): module Rust của từng hàm, lấy từ bảng hàm `BANG` trong rust/src/autozalo/ham/mod.rs, hoặc từ
   `nguon_rust` của nhan_vi.json nếu file API có khoá ở đó; `nguon_rust` chép nguyên vào danh mục để kiểm cập nhật
@@ -139,11 +141,31 @@ def main(repo: Path, ra: Path) -> None:
             "rust": nguon_rust.get(f"src/apis/{f.name}", [bang[ten]] if ten in bang else []),
         })
     listen = (repo / "src" / "apis" / "listen.ts").read_text(encoding="utf-8")
+    n_api = len(ham)
+    for ten, hl in nv["ham_listener"].items():
+        assert ten in bang, f"{ten} chưa có trong BANG"
+        assert f"{ten}(" in listen, f"listen.ts không có {ten}"
+        ham.append({
+            "ten": ten,
+            "nhan": nv["nhan"][ten],
+            "nhom": hl["nhom"],
+            "khoa": hl["khoa"],
+            "mo_ta": hl["mo_ta"],
+            "tham_so": hl["tham_so"],
+            "endpoint": [],
+            "phuong_thuc": ["WS"],
+            "ma_hoa_tham_so": False,
+            "nguon": "src/apis/listen.ts",
+            "blob": blob["src/apis/listen.ts"],
+            "rust": [bang[ten]],
+        })
     khoi = re.search(r"interface ListenerEvents \{(.*?)\n\}", listen, re.S).group(1)
     su_kien = [{"ten": e, "du_lieu": d} for e, d in re.findall(r"^\s+([a-z_]+): \[(.*?)\];", khoi, re.M)]
     manifest = {p: blob[p] for p in sorted(blob) if p != "src/index.ts"}
-    assert bo <= set(b) and len(ham) == len(b) - len(bo) == 171, (len(ham), bo - set(b))
-    assert set(b) - bo == {h["ten"] for h in ham}, set(b) - bo ^ {h["ten"] for h in ham}
+    assert bo <= set(b) and n_api == len(b) - len(bo) == 171, (n_api, bo - set(b))
+    assert len(b) == 174, len(b)  # Phụ lục B vẫn đúng 174 dòng
+    assert len(ham) == 173, len(ham)
+    assert set(b) - bo == {h["ten"] for h in ham[:n_api]}, set(b) - bo ^ {h["ten"] for h in ham[:n_api]}
     assert len(su_kien) == 17 and len(manifest) == 213, (len(su_kien), len(manifest))
     assert set(nv["nhan"]) == {h["ten"] for h in ham}
     assert all(h["rust"] for h in ham), [h["ten"] for h in ham if not h["rust"]]

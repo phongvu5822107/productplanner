@@ -117,7 +117,7 @@ fn khoa_chrome_chua_port_khong_tao_lenh_cdp_nao() {
             }
         }
         let da_port_doc = ham.iter().filter(|f| f["khoa"] == "doc" && da_port(f["ten"].as_str().unwrap())).count();
-        assert_eq!((khoa, chrome, chua_port + da_port_doc), (98, 3, 70));
+        assert_eq!((khoa, chrome, chua_port + da_port_doc), (100, 3, 70));
         assert_eq!(chua_port, 70 - da_port_doc); // P3 port dần các hàm đọc
         assert!(c.da_goi().is_empty(), "không lệnh CDP nào: {:?}", c.da_goi());
         assert_eq!(so_lan_mo(&he), 0);
@@ -317,7 +317,7 @@ fn danh_muc_co_trang_thai_ham_va_mo_khoa() {
     let m = dem(&h);
     // P3 port dần: hết hàm Đọc chưa port thì không còn khoá "chua_port"
     let so = |k: &str| m.get(k).copied().unwrap_or(0);
-    assert_eq!((so("khoa"), so("chrome"), so("chay") + so("chua_port")), (98, 3, 70));
+    assert_eq!((so("khoa"), so("chrome"), so("chay") + so("chua_port")), (100, 3, 70));
     // mở nhóm phải gõ đúng tên; Gửi tin/file mở được như nhóm khác (R11)
     let (kq, ma) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.rieng", "gia_tri": true, "xac_nhan": "ghi rieng tu"}));
     assert_eq!(ma, 400, "{kq}");
@@ -326,19 +326,19 @@ fn danh_muc_co_trang_thai_ham_va_mo_khoa() {
     assert_eq!(kq["mo_khoa"]["gui"], true);
     assert_eq!(kq["nhom_khoa"][0].get("mo_duoc"), None, "{kq}");
     let m = dem(&h);
-    assert_eq!((m["khoa"], m["chay"]), (89, 79));
+    assert_eq!((m["khoa"], m["chay"]), (91, 79));
     let (kq, ma) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.rieng", "gia_tri": true, "xac_nhan": "Ghi riêng tư"}));
     assert_eq!(ma, 200, "{kq}");
     assert_eq!(kq["mo_khoa"]["rieng"], true);
     let m = dem(&h);
-    assert_eq!(m["khoa"], 72);
+    assert_eq!(m["khoa"], 74);
     // khoá lại không cần xác nhận
     let (kq, _) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.rieng", "gia_tri": false}));
     assert_eq!(kq["mo_khoa"]["rieng"], false);
-    assert_eq!(dem(&h)["khoa"], 89);
+    assert_eq!(dem(&h)["khoa"], 91);
     let (kq, _) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.gui", "gia_tri": false}));
     assert_eq!(kq["mo_khoa"]["gui"], false);
-    assert_eq!(dem(&h)["khoa"], 98);
+    assert_eq!(dem(&h)["khoa"], 100);
     // giá trị sai, khoá lạ
     assert_eq!(h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "gioi_han.moi_giay", "gia_tri": -1})).1, 400);
     assert_eq!(h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "la", "gia_tri": 1})).1, 400);
@@ -347,7 +347,7 @@ fn danh_muc_co_trang_thai_ham_va_mo_khoa() {
     assert_eq!(cd["luu_su_kien"], true);
 }
 
-/// Cổng P3: mặc định 70 hàm chạy được, không còn hàm "chưa port" hiện ra, 98 khoá, 3 Chrome đảm nhiệm; mở nhóm Phiên thì
+/// Cổng P3: mặc định 70 hàm chạy được, không còn hàm "chưa port" hiện ra, 100 khoá, 3 Chrome đảm nhiệm; mở nhóm Phiên thì
 /// keepAlive chạy được, syncMessages (chưa port) hiện "chua_port".
 #[test]
 fn danh_muc_sau_p3() {
@@ -363,7 +363,7 @@ fn danh_muc_sau_p3() {
     };
     let dem = |m: &std::collections::BTreeMap<String, String>, k: &str| m.values().filter(|v| *v == k).count();
     let m = trang_thai(&h);
-    assert_eq!((dem(&m, "chay"), dem(&m, "chua_port"), dem(&m, "khoa"), dem(&m, "chrome")), (70, 0, 98, 3));
+    assert_eq!((dem(&m, "chay"), dem(&m, "chua_port"), dem(&m, "khoa"), dem(&m, "chrome")), (70, 0, 100, 3));
     let (kq, ma) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.phien", "gia_tri": true, "xac_nhan": "Phiên"}));
     assert_eq!(ma, 200, "{kq}");
     let m = trang_thai(&h);

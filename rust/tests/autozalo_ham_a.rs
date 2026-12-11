@@ -118,7 +118,7 @@ fn ham_chua_port_tra_chua_port() {
         assert_eq!(goi_ham(&mt, ten, &json!({})), Err(LoiGoi::ChuaPort), "{ten}");
         chua_port += 1;
     }
-    assert_eq!(chua_port, 171 - da.len() - 3);
+    assert_eq!(chua_port, 173 - da.len() - 3);
     assert!(c.da_goi().is_empty(), "{:?}", c.da_goi());
     assert!(matches!(goi_ham(&mt, "khongCoHam", &json!({})), Err(LoiGoi::ThamSo(_))));
 }

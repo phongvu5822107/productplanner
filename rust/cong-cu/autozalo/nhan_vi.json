@@ -1,5 +1,5 @@
 {
- "_mo_ta": "Nhãn tiếng Việt cho 171 hàm zca-js (174 trừ 3 hàm trong zalo_da_bo) và ghi đè phân loại khoá sau khi rà tay (mỗi ghi đè có ly_do). zalo_da_bo: hàm zca-js mà Zalo Web đã bỏ endpoint, không đưa vào danh mục (tên → lý do). gen_danh_muc.py đọc file này. nguon_rust: file zca-js (hoặc tiền tố thư mục kết thúc bằng /) → module Rust tương ứng (đường dẫn dưới rust/src/, hoặc ghi chú như P5); với file API, khoá ở đây thay cho module lấy từ bảng hàm của rust/src/autozalo/ham/mod.rs.",
+ "_mo_ta": "Nhãn tiếng Việt cho 173 hàm (171 hàm zca-js = 174 trừ 3 hàm trong zalo_da_bo, cộng 2 hàm listener trong ham_listener) và ghi đè phân loại khoá sau khi rà tay (mỗi ghi đè có ly_do). zalo_da_bo: hàm zca-js mà Zalo Web đã bỏ endpoint, không đưa vào danh mục (tên → lý do). ham_listener: hai hàm gọi tay của listener (listen.ts, P5) không phải file apis/ riêng — gen_danh_muc.py nối vào sau các hàm API. gen_danh_muc.py đọc file này. nguon_rust: file zca-js (hoặc tiền tố thư mục kết thúc bằng /) → module Rust tương ứng (đường dẫn dưới rust/src/, hoặc ghi chú như P5); với file API, khoá ở đây thay cho module lấy từ bảng hàm của rust/src/autozalo/ham/mod.rs.",
  "nhan": {
   "acceptFriendRequest": "Chấp nhận lời mời kết bạn",
   "addGroupBlockedMember": "Chặn thành viên khỏi nhóm",
@@ -127,6 +127,8 @@
   "removeReminder": "Xoá nhắc hẹn",
   "removeUnreadMark": "Bỏ đánh dấu chưa đọc",
   "removeUserFromGroup": "Mời ra khỏi nhóm",
+  "requestOldMessages": "Bù tin lỡ (tin)",
+  "requestOldReactions": "Bù tin lỡ (bày tỏ)",
   "resetHiddenConversPin": "Đặt lại mã PIN hội thoại ẩn",
   "reuseAvatar": "Dùng lại ảnh đại diện cũ",
   "reviewPendingMemberRequest": "Duyệt thành viên chờ",
@@ -185,6 +187,20 @@
   "uploadProductPhoto": {
    "tham_so": "file: AttachmentSource",
    "ly_do": "R3 (plan P3): giao diện chỉ hiện ô chọn tệp cho tham số kiểu AttachmentSource; zca-js nhận payload {file} nên bản port nhận thẳng tham số file (tệp {ten, mime, base64}), cùng một yêu cầu gửi Zalo."
+  }
+ },
+ "ham_listener": {
+  "requestOldMessages": {
+   "nhom": "Tin nhắn",
+   "khoa": "phien",
+   "tham_so": "threadType: ThreadType, lastMsgId: string | null = null",
+   "mo_ta": "Bù tin lỡ: tin sau mốc lastMsgId của mọi hội thoại cùng loại (cmd 510/511)"
+  },
+  "requestOldReactions": {
+   "nhom": "Tin nhắn",
+   "khoa": "phien",
+   "tham_so": "threadType: ThreadType, lastMsgId: string | null = null",
+   "mo_ta": "Bù tin lỡ: bày tỏ sau mốc lastMsgId của mọi hội thoại cùng loại (cmd 610/611)"
   }
  },
  "zalo_da_bo": {

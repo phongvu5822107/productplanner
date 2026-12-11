@@ -11,6 +11,7 @@ pub mod nhom;
 pub mod phien_ham;
 pub mod sticker;
 pub mod tai_len;
+pub mod tin_cu;
 pub mod tin_nhan;
 
 use std::time::Duration;
@@ -249,6 +250,8 @@ const BANG: &[(&str, FnHam)] = &[
     ("keepAlive", phien_ham::keep_alive),
     ("custom", phien_ham::custom),
     ("logout", phien_ham::logout),
+    ("requestOldMessages", tin_cu::request_old_messages),
+    ("requestOldReactions", tin_cu::request_old_reactions),
     // P3 Task 11: ghi, Tin nhắn không có tệp (khoá mặc định; nhóm Gửi tin)
     ("addReaction", tin_nhan::add_reaction),
     ("sendDeliveredEvent", tin_nhan::send_delivered_event),
