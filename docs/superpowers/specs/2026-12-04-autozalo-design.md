@@ -1,6 +1,6 @@
 # Spec: AutoZalo — port zca-js sang Rust, chạy qua Chrome Automating
 
-04/12/2026 · Phong · Đã duyệt 05/12/2026 · Sửa sau review 05/12/2026 (mô tả mốc zca-js, quy ước số, cách đọc apiVersion, khoá theo socket, sự kiện vòng đời, vòng nền không tự mở tab, đánh thức tab, lọc sự kiện CDP) · Sửa 08/12/2026 theo rà soát P3 (R1–R8: `custom` gọi thô, `logout` qua tab, ô chọn tệp, hạn chờ `file_done`, tiêu chí checklist, bộ thử Chrome thật, đồng hồ của bộ đối chiếu) · Sửa 09/12/2026 theo cổng đọc P3 (R9: Kết nối xử lý tab ở trang lỗi mạng hoặc đang tải; R10: xoá 3 hàm mà Zalo Web đã bỏ endpoint, còn 171 hàm) · Sửa 10/12/2026 (R11: bỏ khoá cứng nhóm Gửi tin/file, nhóm này mở trong Cài đặt như các nhóm ghi khác; hạn chờ lời gọi có tệp; `sendMessage` báo rõ tin chữ đã gửi) · Sửa 10/12/2026 (P4: chi tiết kiểm tra cập nhật zca-js — map file sang module Rust, hàm mới, diff trong phiếu port, lịch và cách gọi `curl.exe`) · Sửa 11/12/2026 (P5: viết lại mục tiêu và cổng; chi tiết kênh gửi WebSocket, bù tin lỡ tự động khi nối lại tab, đồng bộ từ điện thoại lưu DB; làm trọn một lần)
+04/12/2026 · Phong · Đã duyệt 05/12/2026 · Sửa sau review 05/12/2026 (mô tả mốc zca-js, quy ước số, cách đọc apiVersion, khoá theo socket, sự kiện vòng đời, vòng nền không tự mở tab, đánh thức tab, lọc sự kiện CDP) · Sửa 08/12/2026 theo rà soát P3 (R1–R8: `custom` gọi thô, `logout` qua tab, ô chọn tệp, hạn chờ `file_done`, tiêu chí checklist, bộ thử Chrome thật, đồng hồ của bộ đối chiếu) · Sửa 09/12/2026 theo cổng đọc P3 (R9: Kết nối xử lý tab ở trang lỗi mạng hoặc đang tải; R10: xoá 3 hàm mà Zalo Web đã bỏ endpoint, còn 171 hàm) · Sửa 10/12/2026 (R11: bỏ khoá cứng nhóm Gửi tin/file, nhóm này mở trong Cài đặt như các nhóm ghi khác; hạn chờ lời gọi có tệp; `sendMessage` báo rõ tin chữ đã gửi) · Sửa 10/12/2026 (P4: chi tiết kiểm tra cập nhật zca-js — map file sang module Rust, hàm mới, diff trong phiếu port, lịch và cách gọi `curl.exe`) · Sửa 11/12/2026 (P5: viết lại mục tiêu và cổng; chi tiết kênh gửi WebSocket, bù tin lỡ tự động khi nối lại tab, đồng bộ từ điện thoại lưu DB; làm trọn một lần) · Sửa 11/12/2026 (P5 làm thẳng trên `main`, không tạo nhánh; test nghiệm thu chạy trên máy có Chrome Automating)
 
 Mẫu giao diện: `docs/superpowers/specs/2026-12-04-autozalo-mau-giao-dien.html` (mở bằng trình duyệt, bản tĩnh)
 Plan thực thi: `docs/superpowers/plans/2026-12-05-autozalo-p0-p2.md` (P0–P2), `docs/superpowers/plans/2026-12-08-autozalo-p3.md` (P3), `docs/superpowers/plans/2026-12-10-autozalo-mo-khoa-gui.md` (R11), `docs/superpowers/plans/2026-12-10-autozalo-p4.md` (P4); P5 viết plan riêng
@@ -258,7 +258,7 @@ Mọi route `autozalo_*` khai báo trong `LOCAL_ONLY` (không đụng DB) hoặc
 
 ## Lộ trình & nghiệm thu
 
-Sáu phase nối tiếp, mỗi phase một nhánh git, merge khi `cargo test`, `kiem-windows.sh`, `npm test` của cả ba frontend xanh.
+Sáu phase nối tiếp, mỗi phase một nhánh git (riêng P5 làm thẳng trên `main`, chốt 11/12/2026), merge khi `cargo test`, `kiem-windows.sh`, `npm test` của cả ba frontend xanh.
 
 1. **P0 — Thử khả thi (cổng chặn).** Script bỏ đi sau, chạy trên Windows (Python thư viện chuẩn, nối Chrome bằng CDP trực tiếp qua `cdp_tho.py` sao từ `Auto/automation_erp`; sửa 05/12/2026), ở `outputs/autozalo-p0/`. Người dùng đăng nhập Zalo trong Chrome Automating trước.
     1. Nối 9222, tìm/mở tab `chat.zalo.me`; đọc `z_uuid`, UA.
@@ -279,7 +279,7 @@ Sáu phase nối tiếp, mỗi phase một nhánh git, merge khi `cargo test`, `
     - Bộ đối chiếu cố định `Date.now()` = `1793845800000` (bằng đồng hồ của `HeThongGia`) cho các hàm dùng giờ (`clientId`, `ts`). `getBizAccount` chỉ có một request (`catalog.zalo.me` ở Phụ lục B là chú thích kiểu của zca-js).
 5. **P4 — Cập nhật zca-js.** `cap_nhat.rs`, khung Cập nhật, phiếu port, README (mục AutoZalo).
     - Cổng: với mốc giả cũ hơn `main`, báo đúng danh sách file và hàm lệch.
-6. **P5 — Kênh gửi WebSocket, bù tin lỡ, đồng bộ từ điện thoại.** Làm trọn một lần, một nhánh (chốt 11/12/2026, không tách); chi tiết ở mục **P5** trước Phụ lục A. Gửi khung qua chính WebSocket của tab (`Runtime.queryObjects`, dự phòng chèn script); bù tin lỡ tự động theo mốc của AutoZalo; `requestOldMessages`, `requestOldReactions` gọi tay; `syncMessages` chạy `libzproto` trong tab, giải zstd và protobuf trong Rust, lưu DB. Vẫn khoá theo nhóm.
+6. **P5 — Kênh gửi WebSocket, bù tin lỡ, đồng bộ từ điện thoại.** Làm trọn một lần, không tách, thẳng trên `main` (chốt 11/12/2026); test nghiệm thu chạy trên máy có Chrome Automating; chi tiết ở mục **P5** trước Phụ lục A. Gửi khung qua chính WebSocket của tab (`Runtime.queryObjects`, dự phòng chèn script); bù tin lỡ tự động theo mốc của AutoZalo; `requestOldMessages`, `requestOldReactions` gọi tay; `syncMessages` chạy `libzproto` trong tab, giải zstd và protobuf trong Rust, lưu DB. Vẫn khoá theo nhóm.
     - Bước đầu: quan sát khung Zalo Web tự gửi rồi gửi thử một khung (cổng chặn, như P0).
     - Cổng:
         - Bù tin lỡ: bật công tắc, thoát hẳn app (tab vẫn mở), từ điện thoại nhắn 1 tin 1-1, 1 tin nhóm và thả 1 reaction, mở lại app → sau khi Nhận tin xanh, đủ các mục đó hiện trong Sự kiện, có dấu "Bù:", không trùng; mở lại app lần nữa không thêm dòng nào.
@@ -343,7 +343,7 @@ Sáu phase nối tiếp, mỗi phase một nhánh git, merge khi `cargo test`, `
 | Kiểm tra cập nhật | Hằng ngày + nút; chỉ báo và lập phiếu, không tự port |
 | FlowDeck | Không có node/trigger Zalo trong spec này |
 | Nơi lưu doc | `productplanner/docs/superpowers/` (`specs/`, `plans/`) |
-| P5 (11/12/2026) | Làm trọn một lần: kênh gửi, bù tin lỡ, `requestOldMessages`/`requestOldReactions`, `syncMessages` |
+| P5 (11/12/2026) | Làm trọn một lần: kênh gửi, bù tin lỡ, `requestOldMessages`/`requestOldReactions`, `syncMessages`; code thẳng trên `main`, không tạo nhánh; test nghiệm thu chạy trên máy có Chrome Automating |
 | Bù tin lỡ (11/12/2026) | Tự động mỗi lần app nối lại tab, theo mốc của AutoZalo; công tắc **Tự bù tin lỡ**, mặc định tắt |
 | Kết quả `syncMessages` (11/12/2026) | Lưu vào `data/autozalo.db`, xem lại trong giao diện; giữ tới khi người dùng xoá |
 | Kênh gửi (11/12/2026) | `Runtime.queryObjects` tìm WebSocket của trang; dự phòng chèn script |
@@ -352,7 +352,7 @@ Sáu phase nối tiếp, mỗi phase một nhánh git, merge khi `cargo test`, `
 
 ## P5 — Kênh gửi WebSocket, bù tin lỡ, đồng bộ từ điện thoại
 
-Viết 11/12/2026 sau khi đối chiếu `src/apis/listen.ts`, `src/apis/syncMessages.ts`, `src/sync/*` của zca-js tại `7d514b9` với mẫu P0. Làm trọn một lần, một nhánh (không tách). Mọi khung và mọi request vẫn đi qua tab `chat.zalo.me` của Chrome Automating; Rust không mở kết nối nào tới Zalo.
+Viết 11/12/2026 sau khi đối chiếu `src/apis/listen.ts`, `src/apis/syncMessages.ts`, `src/sync/*` của zca-js tại `7d514b9` với mẫu P0. Làm trọn một lần, không tách, code làm thẳng trên `main` (không tạo nhánh); test nghiệm thu chạy trên máy có Chrome Automating. Mọi khung và mọi request vẫn đi qua tab `chat.zalo.me` của Chrome Automating; Rust không mở kết nối nào tới Zalo.
 
 ### Hiện trạng và chỗ spec cũ hiểu sai
 
@@ -370,7 +370,7 @@ Viết 11/12/2026 sau khi đối chiếu `src/apis/listen.ts`, `src/apis/syncMes
 
 ### Bước đầu: quan sát rồi mới gửi (cổng chặn)
 
-Chạy trên Windows với Zalo thật; ghi vào `outputs/autozalo-p5/` (git-ignored), che như P0.
+Chạy trên máy có Chrome Automating đã đăng nhập Zalo; ghi vào `outputs/autozalo-p5/` (git-ignored), che như P0.
 
 1. Không gửi gì: tải lại tab Zalo, ghi các khung Zalo Web tự gửi (`Network.webSocketFrameSent`) với cmd 510, 511, 610, 611 và câu trả lời. Chốt: dùng socket nào khi có nhiều socket; khung gửi là JSON thô hay mã hoá; khoá và dạng id yêu cầu (`req_id` hay `reqId`); nghĩa của `first`, `lastId`, `preIds`; cách Zalo Web lật trang khi `more = 1`.
 2. Chốt mốc theo hàng đợi: khung trực tiếp nào (501/551, 521, 612…) ứng với hàng đợi nào (`510_1`, `511_1`, `610_1`, `611_1`), mốc nằm ở trường nào.
