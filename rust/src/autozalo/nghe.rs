@@ -529,7 +529,13 @@ impl BoNghe {
                 self.ghi_moc(&format!("{cmd}_1"), &d);
                 if cua_autozalo || self.bu {
                     for r in ds {
-                        ra.push(danh_dau_bu(su_kien_bay_to(&uid, r, nhom, luc)?));
+                        let mut r = r;
+                        // zca-js không parse `content` ở 610/611: chuỗi thì parse, đối tượng giữ nguyên
+                        let nd = parse_neu_chuoi(r.get("content").unwrap_or(&Value::Null)).map_err(Some)?;
+                        if let Some(o) = r.as_object_mut() {
+                            o.insert("content".into(), nd);
+                        }
+                        ra.push(danh_dau_bu(dung("reaction", luc, mo_hinh::reaction(&uid, r, nhom))));
                     }
                 } else {
                     let ds: Vec<Value> = ds.into_iter().map(|r| mo_hinh::reaction(&uid, r, nhom)).collect();

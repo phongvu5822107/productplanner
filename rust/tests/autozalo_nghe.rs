@@ -535,3 +535,18 @@ fn moc_bo_qua_gia_tri_khong_phai_so() {
     bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 501, 0, &tin_501("1000000000093", "x"))), 11); // không có trường
     assert!(bn.lay_moc().is_empty());
 }
+
+#[test]
+fn bay_to_cu_content_la_doi_tuong() {
+    let k = khoa_gia(5);
+    let mut bn = bo_nghe_san(Some(&k));
+    bn.dang_cho(611, "az_2");
+    let nd = json!({"rMsg": [{"gMsgID": 1000000000080u64, "cMsgID": 6, "msgType": 1}], "rIcon": "/-heart", "rType": 5, "source": 6});
+    let r = json!({"msgId": "1000000000081", "uidFrom": "8123456789012345678", "idTo": "9000000000000000001", "cliMsgId": "7",
+        "content": nd, "ts": "1733300000123"});
+    let goi = json!({"error_code": 0, "error_message": "", "data": {"reqId": "az_2", "lastActionId": "99", "reactGroups": [r], "reacts": []}});
+    let ev = bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 611, 1, &goi.to_string())), 10);
+    assert_eq!(loai(&ev), vec!["reaction"]);
+    assert_eq!(ev[0].du_lieu["bu"], json!(true));
+    assert_eq!(ev[0].du_lieu["data"]["content"], nd);
+}
