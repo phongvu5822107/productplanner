@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 use productplanner::autozalo::cdp::{giu_su_kien, KenhChrome, SuKienCdp};
 use serde_json::{json, Value};
 
+type SuKienKhiGoi = Box<dyn Fn(&Value) -> Vec<SuKienCdp> + Send + Sync>;
 type DieuKien = Box<dyn Fn(&Value) -> bool + Send + Sync>;
 
 struct Luat {
@@ -24,6 +25,7 @@ struct Trong {
     co_su_kien: Condvar,
     cham: Mutex<Duration>,
     the_gioi: Mutex<std::collections::HashMap<String, i64>>,
+    khi_goi: Mutex<Vec<(String, SuKienKhiGoi)>>,
 }
 
 #[derive(Clone, Default)]
@@ -90,6 +92,39 @@ impl ChromeGia {
                          Ok(json!({"result": {"type": "object", "value": {"status": status, "text": text}}})));
     }
 
+    /// Tab có một WebSocket Zalo đang mở tại `url`: `WebSocket.prototype` → `PROTO`, `queryObjects` → `ARR`,
+    /// danh sách `[[url, 1]]`, phần tử → `WS1`; lệnh `.send(` trả `true` và nhớ khung (xem `cac_khung_gui`).
+    pub fn co_socket_zalo(&self, url: &str) {
+        let ham = |p: &Value| p["functionDeclaration"].as_str().unwrap_or("").to_owned();
+        self.tra_loi_khi("Runtime.evaluate", |p| p["expression"].as_str() == Some("WebSocket.prototype"),
+                         Ok(json!({"result": {"type": "object", "objectId": "PROTO"}})));
+        self.tra_loi("Runtime.queryObjects", Ok(json!({"objects": {"type": "object", "objectId": "ARR"}})));
+        self.tra_loi_khi("Runtime.callFunctionOn", move |p| ham(p).contains("readyState]"),
+                         Ok(json!({"result": {"value": [[url, 1]]}})));
+        self.tra_loi_khi("Runtime.callFunctionOn", |p| p["functionDeclaration"].as_str().unwrap_or("").contains("this[i]"),
+                         Ok(json!({"result": {"type": "object", "objectId": "WS1"}})));
+        self.tra_loi_khi("Runtime.callFunctionOn", |p| p["functionDeclaration"].as_str().unwrap_or("").contains(".send("),
+                         Ok(json!({"result": {"type": "boolean", "value": true}})));
+    }
+
+    /// Các khung đã gửi qua lệnh `.send(` (giải base64 đối số đầu), theo thứ tự.
+    pub fn cac_khung_gui(&self) -> Vec<Vec<u8>> {
+        use base64::Engine;
+        self.da_goi()
+            .into_iter()
+            .filter(|(_, m, p)| m == "Runtime.callFunctionOn" && p["functionDeclaration"].as_str().unwrap_or("").contains(".send("))
+            .map(|(_, _, p)| {
+                let b = p["arguments"][0]["value"].as_str().unwrap_or("");
+                base64::engine::general_purpose::STANDARD.decode(b).unwrap_or_default()
+            })
+            .collect()
+    }
+
+    /// Sau khi trả lời một lệnh `method`, đẩy các sự kiện `f(params)` (qua `giu_su_kien` như `day_su_kien`).
+    pub fn khi_goi(&self, method: &str, f: impl Fn(&Value) -> Vec<SuKienCdp> + Send + Sync + 'static) {
+        self.trong.khi_goi.lock().unwrap().push((method.to_owned(), Box::new(f)));
+    }
+
     /// Các biểu thức `fetch` đã chạy trong tab, theo thứ tự.
     pub fn cac_fetch(&self) -> Vec<String> {
         self.da_goi()
@@ -109,16 +144,26 @@ impl KenhChrome for ChromeGia {
             return Err(format!("CDP {method}: hết giờ sau {} ms", het_gio.as_millis()));
         }
         std::thread::sleep(cham);
-        let luat = self.trong.luat.lock().unwrap();
-        let khop = luat
-            .iter()
-            .rev()
-            .find(|l| l.method == method && l.dieu_kien.as_ref().is_some_and(|d| d(&params)))
-            .or_else(|| luat.iter().rev().find(|l| l.method == method && l.dieu_kien.is_none()));
-        match khop {
-            Some(l) => l.ket_qua.clone(),
-            None => Ok(json!({})),
+        let ket_qua = {
+            let luat = self.trong.luat.lock().unwrap();
+            let khop = luat
+                .iter()
+                .rev()
+                .find(|l| l.method == method && l.dieu_kien.as_ref().is_some_and(|d| d(&params)))
+                .or_else(|| luat.iter().rev().find(|l| l.method == method && l.dieu_kien.is_none()));
+            match khop {
+                Some(l) => l.ket_qua.clone(),
+                None => Ok(json!({})),
+            }
+        };
+        let su_kien: Vec<SuKienCdp> = {
+            let cb = self.trong.khi_goi.lock().unwrap();
+            cb.iter().filter(|(m, _)| m == method).flat_map(|(_, f)| f(&params)).collect()
+        };
+        for s in su_kien {
+            self.day_su_kien(s);
         }
+        ket_qua
     }
 
     fn nhan_su_kien(&self, cho: Duration) -> Option<SuKienCdp> {

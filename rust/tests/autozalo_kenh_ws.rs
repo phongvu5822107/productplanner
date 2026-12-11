@@ -68,3 +68,93 @@ fn tin_cu_khong_moc_gui_null() {
     let dong_bo = YeuCauWs::dong_bo(592, json!({"a": 1}));
     assert_eq!((dong_bo.cmd, dong_bo.sub, dong_bo.kieu), (592, 0, KieuKhung::SendRequest));
 }
+
+// ---- Task 3: tìm socket và gửi qua CDP ----
+mod common;
+use common::chrome_gia::ChromeGia;
+use productplanner::autozalo::chrome::TabZalo;
+use productplanner::autozalo::kenh_ws::{LOI_KHONG_THAY_SOCKET, gui, tha, tim_socket};
+
+fn tab() -> TabZalo {
+    TabZalo { target_id: "T-ZALO".into(), phien: "S-ZALO".into() }
+}
+
+fn hosts() -> Vec<String> {
+    vec!["ws1-msg.chat.zalo.me".to_string()]
+}
+
+fn lenh_runtime(c: &ChromeGia) -> Vec<(Option<String>, String, Value)> {
+    c.da_goi().into_iter().filter(|(_, m, _)| m.starts_with("Runtime.")).collect()
+}
+
+#[test]
+fn tim_socket_qua_query_objects() {
+    let c = ChromeGia::tab_zalo();
+    c.co_socket_zalo("wss://ws1-msg.chat.zalo.me/?zpw_ver=1");
+    assert_eq!(tim_socket(&c, &tab(), &hosts()), Ok("WS1".to_string()));
+    let l = lenh_runtime(&c);
+    assert_eq!(l.len(), 4);
+    assert!(l.iter().all(|(p, _, _)| p.as_deref() == Some("S-ZALO")));
+    assert_eq!(l[0].1, "Runtime.evaluate");
+    assert_eq!(l[0].2, json!({"expression": "WebSocket.prototype", "objectGroup": "autozalo-ws"}));
+    assert!(l[0].2.get("contextId").is_none());
+    assert_eq!(l[1].1, "Runtime.queryObjects");
+    assert_eq!(l[1].2, json!({"prototypeObjectId": "PROTO", "objectGroup": "autozalo-ws"}));
+    assert_eq!(l[2].1, "Runtime.callFunctionOn");
+    assert_eq!(l[2].2, json!({"objectId": "ARR",
+        "functionDeclaration": "function () { return this.map((s) => [s.url, s.readyState]); }",
+        "returnByValue": true}));
+    assert_eq!(l[3].1, "Runtime.callFunctionOn");
+    assert_eq!(l[3].2, json!({"objectId": "ARR", "functionDeclaration": "function (i) { return this[i]; }",
+        "arguments": [{"value": 0}], "objectGroup": "autozalo-ws"}));
+}
+
+#[test]
+fn tim_socket_bo_socket_khac_host_va_dong() {
+    let c = ChromeGia::tab_zalo();
+    c.co_socket_zalo("x");
+    c.tra_loi_khi("Runtime.callFunctionOn", |p| p["functionDeclaration"].as_str().unwrap_or("").contains("readyState]"),
+        Ok(json!({"result": {"value": [["wss://khac.example/", 1], ["wss://ws1-msg.chat.zalo.me/", 3], ["wss://ws1-msg.chat.zalo.me/", 1]]}})));
+    assert_eq!(tim_socket(&c, &tab(), &hosts()), Ok("WS1".to_string()));
+    let l = lenh_runtime(&c);
+    assert_eq!(l[3].2["arguments"], json!([{"value": 2}]));
+}
+
+#[test]
+fn khong_co_socket_bao_loi() {
+    let c = ChromeGia::tab_zalo();
+    c.co_socket_zalo("x");
+    c.tra_loi_khi("Runtime.callFunctionOn", |p| p["functionDeclaration"].as_str().unwrap_or("").contains("readyState]"),
+        Ok(json!({"result": {"value": []}})));
+    assert_eq!(tim_socket(&c, &tab(), &hosts()), Err(LOI_KHONG_THAY_SOCKET.to_string()));
+    assert_eq!(lenh_runtime(&c).len(), 3);
+}
+
+#[test]
+fn gui_dua_base64_vao_send() {
+    let c = ChromeGia::tab_zalo();
+    c.co_socket_zalo("wss://ws1-msg.chat.zalo.me/");
+    assert_eq!(gui(&c, &tab(), "WS1", &[1, 254, 1, 1, 123]), Ok(()));
+    assert_eq!(c.cac_khung_gui(), vec![vec![1u8, 254, 1, 1, 123]]);
+    let l = lenh_runtime(&c);
+    assert_eq!(l[0].2["objectId"], "WS1");
+    assert_eq!(l[0].2["returnByValue"], true);
+    assert_eq!(l[0].0.as_deref(), Some("S-ZALO"));
+}
+
+#[test]
+fn gui_loi_trong_tab_bao_loi() {
+    let c = ChromeGia::tab_zalo();
+    c.tra_loi("Runtime.callFunctionOn", Ok(json!({"exceptionDetails": {"exception": {"description": "Error: socket đóng"}}})));
+    let e = gui(&c, &tab(), "WS1", &[1]).unwrap_err();
+    assert!(e.contains("socket đóng"), "{e}");
+}
+
+#[test]
+fn tha_giai_phong_nhom() {
+    let c = ChromeGia::tab_zalo();
+    tha(&c, &tab());
+    let l = lenh_runtime(&c);
+    assert_eq!(l[0].1, "Runtime.releaseObjectGroup");
+    assert_eq!(l[0].2, json!({"objectGroup": "autozalo-ws"}));
+}

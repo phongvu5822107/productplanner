@@ -73,7 +73,7 @@ fn tao_the_gioi(k: &dyn KenhChrome, tab: &TabZalo) -> Result<i64, String> {
     Ok(id)
 }
 
-fn mo_ta_ngoai_le(ct: &Value) -> String {
+pub(crate) fn mo_ta_ngoai_le(ct: &Value) -> String {
     let mo_ta = ct["exception"]["description"].as_str().or_else(|| ct["text"].as_str()).unwrap_or("lỗi JS");
     format!("Lỗi trong tab Zalo: {}", mo_ta.lines().next().unwrap_or(""))
 }

@@ -144,7 +144,7 @@ fn loi(luc: i64, id: &str, thong_bao: &str) -> SuKienZalo {
 }
 
 /// Host (chữ thường, bỏ cổng) của URL `ws(s)://host[:cổng]/…`; chuỗi không có `://` coi là host.
-fn host(url: &str) -> String {
+pub(crate) fn host(url: &str) -> String {
     let r = url.split_once("://").map_or(url, |(_, r)| r);
     let h = r.split(['/', '?', '#']).next().unwrap_or("");
     h.split(':').next().unwrap_or("").to_ascii_lowercase()

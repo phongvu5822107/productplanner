@@ -1,6 +1,11 @@
 //! Kênh gửi WebSocket của Zalo Web (P5): dựng khung gửi đúng từng byte như `sendWs`/`sendRequest` của zca-js
 //! @7d514b9 (`listen.ts`), và chỉ cho gửi 7 lệnh trong danh sách trắng.
+use super::cdp::KenhChrome;
+use super::chrome::TabZalo;
 use super::mahoa::{dung_khung, json_kieu_js};
+use super::nghe::host;
+use super::vanchuyen::mo_ta_ngoai_le;
+use base64::Engine;
 use serde_json::{Map, Value, json};
 use std::time::Duration;
 
@@ -77,4 +82,78 @@ pub fn dung_khung_gui(yc: &YeuCauWs, id: &str) -> Result<Vec<u8>, String> {
         }
     };
     Ok(dung_khung(1, yc.cmd, yc.sub, &json_kieu_js(&than)))
+}
+
+/// Nhóm đối tượng CDP giữ socket (giải phóng một lần bằng `tha`).
+pub const NHOM_DOI_TUONG: &str = "autozalo-ws";
+pub const LOI_KHONG_THAY_SOCKET: &str = "Không thấy WebSocket Zalo đang mở trong tab";
+
+/// Tìm WebSocket đang mở (`readyState == 1`) tới một trong `hosts` của trang (main world) qua
+/// `Runtime.queryObjects`; trả objectId của socket.
+pub fn tim_socket(k: &dyn KenhChrome, tab: &TabZalo, hosts: &[String]) -> Result<String, String> {
+    let p = Some(tab.phien.as_str());
+    let lay = |kq: &Value, duong: &str, ten: &str| -> Result<String, String> {
+        if let Some(ct) = kq.get("exceptionDetails") {
+            return Err(mo_ta_ngoai_le(ct));
+        }
+        kq[duong]
+            .get("objectId")
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+            .ok_or_else(|| format!("Chrome không trả objectId của {ten}"))
+    };
+    let proto = k.lenh(p, "Runtime.evaluate", json!({"expression": "WebSocket.prototype", "objectGroup": NHOM_DOI_TUONG}), HET_GIO_WS)?;
+    let proto = lay(&proto, "result", "WebSocket.prototype")?;
+    let mang = k.lenh(p, "Runtime.queryObjects", json!({"prototypeObjectId": proto, "objectGroup": NHOM_DOI_TUONG}), HET_GIO_WS)?;
+    let mang = lay(&mang, "objects", "danh sách WebSocket")?;
+    let ds = k.lenh(
+        p,
+        "Runtime.callFunctionOn",
+        json!({"objectId": mang, "functionDeclaration": "function () { return this.map((s) => [s.url, s.readyState]); }", "returnByValue": true}),
+        HET_GIO_WS,
+    )?;
+    if let Some(ct) = ds.get("exceptionDetails") {
+        return Err(mo_ta_ngoai_le(ct));
+    }
+    let hosts: Vec<String> = hosts.iter().map(|h| host(h)).collect();
+    let vi_tri = ds["result"]["value"]
+        .as_array()
+        .and_then(|a| {
+            a.iter().position(|s| {
+                s[1].as_i64() == Some(1) && s[0].as_str().is_some_and(|u| hosts.contains(&host(u)))
+            })
+        })
+        .ok_or_else(|| LOI_KHONG_THAY_SOCKET.to_string())?;
+    let sk = k.lenh(
+        p,
+        "Runtime.callFunctionOn",
+        json!({"objectId": mang, "functionDeclaration": "function (i) { return this[i]; }", "arguments": [{"value": vi_tri}], "objectGroup": NHOM_DOI_TUONG}),
+        HET_GIO_WS,
+    )?;
+    lay(&sk, "result", "WebSocket")
+}
+
+/// Gửi một khung nhị phân lên socket (objectId từ `tim_socket`).
+pub fn gui(k: &dyn KenhChrome, tab: &TabZalo, socket: &str, khung: &[u8]) -> Result<(), String> {
+    let b64 = base64::engine::general_purpose::STANDARD.encode(khung);
+    let kq = k.lenh(
+        Some(&tab.phien),
+        "Runtime.callFunctionOn",
+        json!({
+            "objectId": socket,
+            "functionDeclaration": "function (b) { if (this.readyState !== 1) throw new Error(\"socket đóng\"); this.send(Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer); return true; }",
+            "arguments": [{"value": b64}],
+            "returnByValue": true,
+        }),
+        HET_GIO_WS,
+    )?;
+    match kq.get("exceptionDetails") {
+        Some(ct) => Err(mo_ta_ngoai_le(ct)),
+        None => Ok(()),
+    }
+}
+
+/// Giải phóng nhóm đối tượng đã giữ; bỏ qua lỗi.
+pub fn tha(k: &dyn KenhChrome, tab: &TabZalo) {
+    let _ = k.lenh(Some(&tab.phien), "Runtime.releaseObjectGroup", json!({"objectGroup": NHOM_DOI_TUONG}), HET_GIO_WS);
 }
