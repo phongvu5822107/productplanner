@@ -94,6 +94,12 @@ struct Trong {
     tra_loi_ws: VecDeque<(Instant, TraLoiWs)>,
     /// Chính `TrangThaiAutoZalo::co_file`: báo người đang chờ mỗi khi có câu trả lời mới.
     bao: Arc<Condvar>,
+    /// Có khoá mới chưa bù (đặt khi `day` thấy `cipher_key`).
+    can_bu: bool,
+    /// Lúc bắt đầu lần bù trước (đồng hồ truyền vào `xet_bu`).
+    bu_lan_truoc: Option<i64>,
+    /// Kết quả lần bù gần nhất (`KetQuaBu::json`).
+    bu_gan_nhat: Option<Value>,
 }
 
 /// Giữ khung `file_done` trong bao lâu.
@@ -106,6 +112,9 @@ impl Trong {
         // socket đóng, tab rời đi, khoá mới (socket mới): objectId đã nhớ không còn đúng socket
         if ds.iter().any(|e| matches!(e.loai, "disconnected" | "closed" | "cipher_key")) {
             self.quen_socket();
+        }
+        if ds.iter().any(|e| e.loai == "cipher_key") {
+            self.can_bu = true;
         }
         for e in &ds {
             if e.loai != "upload_attachment" {
@@ -207,6 +216,8 @@ pub struct TrangThaiAutoZalo {
     pub(crate) kiem_cap_nhat: AtomicBool,
     /// Công tắc Tự bù tin lỡ trong bộ nhớ (áp cho mọi `BoNghe`, kể cả cái dựng sau).
     bu_bat: AtomicBool,
+    /// Đang có một lần bù chạy (mỗi lúc một lần).
+    pub(crate) dang_bu: AtomicBool,
 }
 
 impl Default for TrangThaiAutoZalo {
@@ -232,6 +243,9 @@ impl Default for TrangThaiAutoZalo {
                 lan_doi_socket: 0,
                 tra_loi_ws: VecDeque::new(),
                 bao: co_file.clone(),
+                can_bu: false,
+                bu_lan_truoc: None,
+                bu_gan_nhat: None,
             })),
             co_file,
             gioi_han: Arc::new(Mutex::new(None)),
@@ -241,6 +255,7 @@ impl Default for TrangThaiAutoZalo {
             luong: Mutex::new(None),
             kiem_cap_nhat: AtomicBool::new(false),
             bu_bat: AtomicBool::new(false),
+            dang_bu: AtomicBool::new(false),
         }
     }
 }
@@ -482,7 +497,13 @@ impl TrangThaiAutoZalo {
     /// Dòng trạng thái trên khay (đọc nhanh, không chờ Chrome).
     pub fn dong_khay(&self) -> String {
         match self.trang_thai() {
-            TrangThaiChung::DangNghe => "AutoZalo: đang nghe",
+            TrangThaiChung::DangNghe => {
+                return match self.bu_gan_nhat() {
+                    Some(v) if v["thieu"].as_array().is_some_and(|t| !t.is_empty()) => "AutoZalo: đang nghe · bù thiếu".into(),
+                    Some(v) => format!("AutoZalo: đang nghe · bù {} tin", v["tin"].as_u64().unwrap_or(0)),
+                    None => "AutoZalo: đang nghe".into(),
+                };
+            }
             TrangThaiChung::ChuaDangNhap => "AutoZalo: chưa đăng nhập",
             TrangThaiChung::MatChrome => "AutoZalo: mất Chrome",
             TrangThaiChung::Tat => "AutoZalo: tắt",
@@ -490,6 +511,51 @@ impl TrangThaiAutoZalo {
             TrangThaiChung::BiDa => "AutoZalo: Zalo Web mở ở nơi khác",
         }
         .into()
+    }
+
+    /// Kết quả lần bù gần nhất (`KetQuaBu::json`), chưa bù lần nào → `None`.
+    pub fn bu_gan_nhat(&self) -> Option<Value> {
+        self.khoa().bu_gan_nhat.clone()
+    }
+
+    pub(crate) fn dat_bu_gan_nhat(&self, v: Value) {
+        self.khoa().bu_gan_nhat = Some(v);
+    }
+
+    pub(crate) fn can_bu_hien_tai(&self) -> bool {
+        self.khoa().can_bu
+    }
+
+    pub(crate) fn dat_can_bu(&self, can: bool) {
+        self.khoa().can_bu = can;
+    }
+
+    /// Mốc đã gom, chưa ghi DB (bản sao).
+    pub(crate) fn moc_cho_ghi_hien_tai(&self) -> BTreeMap<String, String> {
+        self.khoa().moc_cho_ghi.clone()
+    }
+
+    /// Dựng bộ giới hạn tần suất từ cài đặt `cd` nếu chưa có (đã có thì giữ nguyên).
+    pub(crate) fn dam_bao_gioi_han(&self, cd: &kho::CaiDat) {
+        self.gioi_han.lock().unwrap_or_else(|e| e.into_inner()).get_or_insert_with(|| GioiHan::moi(cd));
+    }
+
+    /// Nhận bắt đầu một lần bù lúc `bay_gio_ms`: có `can_bu`, không lần nào đang chạy, và cách lần trước đủ
+    /// `CACH_TOI_THIEU_MS` → ghi lúc bắt đầu, xoá `can_bu`, đặt `dang_bu`, `true`. Ngược lại `false` (giữ `can_bu`).
+    pub(crate) fn bat_dau_bu(&self, bay_gio_ms: i64) -> bool {
+        let mut t = self.khoa();
+        if !t.can_bu {
+            return false;
+        }
+        if t.bu_lan_truoc.is_some_and(|l| (0..super::bu_tin::CACH_TOI_THIEU_MS).contains(&(bay_gio_ms - l))) {
+            return false;
+        }
+        if self.dang_bu.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {
+            return false;
+        }
+        t.can_bu = false;
+        t.bu_lan_truoc = Some(bay_gio_ms);
+        true
     }
 
     /// Sự kiện trong bộ đệm có số thứ tự > `since`, và số thứ tự mới nhất.
@@ -902,6 +968,7 @@ pub fn mot_vong(app: &AppState, may: &mut MayNen, bay_gio_ms: i64) {
         }
     }
     kiem_thieu_khoa(app, bay_gio_ms);
+    super::bu_tin::xet_bu(app, bay_gio_ms);
     if may.den_luc_xet_cap_nhat(bay_gio_ms) {
         super::cap_nhat::xet_tu_dong(app);
     }

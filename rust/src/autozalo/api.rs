@@ -47,6 +47,7 @@ fn trang_thai_json(ctx: &Ctx) -> Value {
         "cong": az.cong(),
         "moc": {"commit": dm["commit"], "phien_ban": dm["phien_ban"]},
         "cap_nhat": cap_nhat_tom_tat(ctx, dm["commit"].as_str().unwrap_or_default()),
+        "bu": az.bu_gan_nhat(),
     })
 }
 
