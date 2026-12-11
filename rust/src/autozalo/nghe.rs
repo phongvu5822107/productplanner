@@ -1,14 +1,27 @@
 //! Nhận sự kiện Zalo từ WebSocket của chính tab (thay listener của zca-js, không tự mở socket): sự kiện CDP
 //! `Network.webSocket*` → giải khung như `listen.ts` + `decodeEventData` → 17 sự kiện (Phụ lục A của spec).
 //! Trạng thái giữ theo từng socket (`requestId`): host có trong `zpw_ws` không, khoá GCM. `selfListen` luôn bật.
+//! P5: khớp câu trả lời cho lệnh AutoZalo gửi lên socket (như `resolvePendingRequest` của zca-js).
 use std::collections::{HashMap, HashSet, VecDeque};
 
 use base64::Engine;
 use serde_json::{json, Value};
 
 use super::cdp::SuKienCdp;
+use super::kenh_ws::CMD_DUOC_GUI;
 use super::mahoa::{chuoi_kieu_js, giai_su_kien, so_lon_thanh_chuoi, tieu_de_khung};
 use super::mo_hinh;
+
+/// Câu trả lời của Zalo cho một lệnh AutoZalo gửi lên WebSocket.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TraLoiWs {
+    pub id: String,
+    pub cmd: u16,
+    /// Gói đã giải (cả `error_code` và `data`), hoặc lỗi khi socket đóng trước khi có trả lời.
+    pub ket_qua: Result<Value, String>,
+}
+
+pub const LOI_SOCKET_DONG: &str = "WebSocket Zalo đã đóng trước khi có trả lời";
 
 /// Số ký tự tối đa của `tom_tat`.
 pub const TOM_TAT_TOI_DA: usize = 120;
@@ -187,12 +200,76 @@ pub struct BoNghe {
     hosts: HashSet<String>,
     socket: HashMap<String, Socket>,
     bi_da: bool,
+    /// Lệnh AutoZalo đang chờ trả lời: (id, cmd), cũ nhất trước.
+    cho: Vec<(String, u16)>,
+    /// Câu trả lời đã khớp (và lỗi socket đóng) chưa được lấy.
+    tra_loi: Vec<TraLoiWs>,
 }
 
 impl BoNghe {
     /// `uid` của tài khoản đang đăng nhập; `ws_hosts` = `zpw_ws` của phiên.
     pub fn moi(uid: &str, ws_hosts: &[String]) -> Self {
-        Self { uid: uid.to_owned(), hosts: ws_hosts.iter().map(|u| host(u)).collect(), socket: HashMap::new(), bi_da: false }
+        Self {
+            uid: uid.to_owned(),
+            hosts: ws_hosts.iter().map(|u| host(u)).collect(),
+            socket: HashMap::new(),
+            bi_da: false,
+            cho: Vec::new(),
+            tra_loi: Vec::new(),
+        }
+    }
+
+    /// Lệnh `cmd` id `id` vừa gửi lên (trước khi gửi, để câu trả lời tới sớm vẫn khớp).
+    pub fn dang_cho(&mut self, cmd: u16, id: &str) {
+        self.cho.retain(|(i, _)| i != id);
+        self.cho.push((id.to_owned(), cmd));
+    }
+
+    /// Thôi chờ `id` (hết giờ, gửi hỏng): câu trả lời tới sau không còn được khớp.
+    pub fn bo_cho(&mut self, id: &str) {
+        self.cho.retain(|(i, _)| i != id);
+    }
+
+    /// Lấy (và bỏ khỏi bộ nghe) các câu trả lời đã khớp từ lần lấy trước.
+    pub fn lay_tra_loi(&mut self) -> Vec<TraLoiWs> {
+        std::mem::take(&mut self.tra_loi)
+    }
+
+    /// Socket Zalo đóng hoặc tab rời đi: mọi lệnh đang chờ báo `LOI_SOCKET_DONG` ngay.
+    fn huy_cho(&mut self) {
+        let cho = std::mem::take(&mut self.cho);
+        self.tra_loi.extend(cho.into_iter().map(|(id, cmd)| TraLoiWs { id, cmd, ket_qua: Err(LOI_SOCKET_DONG.to_owned()) }));
+    }
+
+    /// Khung `(cmd, sub)` có thể là câu trả lời cho lệnh AutoZalo (như `resolvePendingRequest`): id = chuỗi đầu tiên trong
+    /// `[giải.data.reqId, giải.reqId, gói.reqId]`; id đang chờ cùng cmd → khớp; không có id → lệnh cũ nhất cùng cmd; có id
+    /// mà không chờ → của Zalo Web, bỏ qua. Gói không giải được thì không khớp (lệnh chờ tới hết giờ như zca-js).
+    fn khop_tra_loi(&mut self, id_socket: &str, cmd: u16, parsed: &Value) {
+        if !self.cho.iter().any(|(_, c)| *c == cmd) {
+            return;
+        }
+        let giai = if parsed["data"].is_string() && parsed["encrypt"].is_number() {
+            let khoa = self.socket.get(id_socket).and_then(|s| s.khoa.as_deref());
+            match giai_su_kien(parsed, khoa) {
+                Ok(v) => v,
+                Err(_) => return,
+            }
+        } else {
+            parsed.clone()
+        };
+        // `reqId ? … : candidates[0]` của zca-js: chuỗi rỗng coi như không có id
+        let id = [&giai["data"]["reqId"], &giai["reqId"], &parsed["reqId"]]
+            .into_iter()
+            .find_map(Value::as_str)
+            .filter(|s| !s.is_empty());
+        let vi_tri = match id {
+            Some(id) => self.cho.iter().position(|(i, c)| i == id && *c == cmd),
+            None => self.cho.iter().position(|(_, c)| *c == cmd),
+        };
+        if let Some(i) = vi_tri {
+            let (id, cmd) = self.cho.remove(i);
+            self.tra_loi.push(TraLoiWs { id, cmd, ket_qua: Ok(giai) });
+        }
     }
 
     pub fn trang_thai(&self) -> TrangThaiNghe {
@@ -209,10 +286,11 @@ impl BoNghe {
         }
     }
 
-    /// Tab đóng hoặc rời chat.zalo.me: mọi socket và khoá mất; phát `closed`.
+    /// Tab đóng hoặc rời chat.zalo.me: mọi socket và khoá mất, lệnh đang chờ báo lỗi (`lay_tra_loi`); phát `closed`.
     pub fn tab_roi_di(&mut self, luc: i64) -> Vec<SuKienZalo> {
         self.socket.clear();
         self.bi_da = false;
+        self.huy_cho();
         vec![vong_doi("closed", luc, json!({}), "Tab Zalo đã đóng hoặc rời chat.zalo.me")]
     }
 
@@ -236,7 +314,10 @@ impl BoNghe {
                 vec![loi(luc, id, p["errorMessage"].as_str().unwrap_or("lỗi khung WebSocket"))]
             }
             "Network.webSocketClosed" => match self.socket.remove(id) {
-                Some(s) if s.la_zalo => vec![vong_doi("disconnected", luc, json!({"requestId": id}), "WebSocket Zalo đã đóng")],
+                Some(s) if s.la_zalo => {
+                    self.huy_cho();
+                    vec![vong_doi("disconnected", luc, json!({"requestId": id}), "WebSocket Zalo đã đóng")]
+                }
                 _ => vec![],
             },
             "Network.webSocketFrameReceived" => self.khung(id, &p["response"], luc),
@@ -307,6 +388,9 @@ impl BoNghe {
             }
             self.bi_da = false;
             ra.push(vong_doi("cipher_key", luc, json!({"requestId": id}), "Đã nhận khoá giải mã sự kiện"));
+        }
+        if CMD_DUOC_GUI.iter().any(|&(c, s, _)| (c, s) == (cmd, sub)) {
+            self.khop_tra_loi(id, cmd, parsed);
         }
         match (v, cmd, sub) {
             (1, 501 | 551 | 521, 0) => {

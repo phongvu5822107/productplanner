@@ -13,12 +13,15 @@ pub mod sticker;
 pub mod tai_len;
 pub mod tin_nhan;
 
+use std::time::Duration;
+
 use serde_json::Value;
 
 use self::chung::LoiZalo;
 use super::cdp::KenhChrome;
 use super::chrome::TabZalo;
 use super::danh_muc::{loi_khong_co_ham, tim_ham};
+use super::kenh_ws::YeuCauWs;
 use super::mo_hinh::la_truthy;
 use super::phien::NguCanh;
 use crate::he_thong::HeThong;
@@ -32,16 +35,40 @@ pub struct MoiTruong<'a> {
     pub nghe: Option<&'a dyn BoNgheHam>,
 }
 
+/// Bộ nghe không có kênh gửi WebSocket (mặc định của `BoNgheHam`).
+pub const LOI_KHONG_CO_KENH_WS: &str = "Không có kênh gửi WebSocket (AutoZalo chưa nghe tab Zalo)";
+
 /// Bộ nghe sự kiện nhìn từ hàm: `logout` dừng nghe sau khi đăng xuất (như `api.listener.stop()` của zca-js, R2);
-/// `uploadAttachment` chờ khung `file_done` của tệp vừa tải (R4).
+/// `uploadAttachment` chờ khung `file_done` của tệp vừa tải (R4); hàm P5 gửi lệnh lên WebSocket của tab rồi chờ câu trả
+/// lời, mỗi khung xin lượt của giới hạn tần suất chung.
 pub trait BoNgheHam {
     fn dung_nghe(&self);
 
     /// Dữ liệu `{fileUrl, fileId}` của khung `file_done` có `fileId` này (kể cả khung tới trước khi gọi), chờ tối đa
     /// `het_gio`. Mặc định: không nghe được sự kiện.
-    fn cho_file_done(&self, file_id: &str, het_gio: std::time::Duration) -> Result<Value, String> {
+    fn cho_file_done(&self, file_id: &str, het_gio: Duration) -> Result<Value, String> {
         let _ = het_gio;
         Err(format!("không nghe sự kiện nên không chờ được file_done của {file_id}"))
+    }
+
+    /// Gửi `yc` lên WebSocket Zalo của tab qua `kenh` của lời gọi rồi chờ câu trả lời cùng id, tối đa `het_gio` → gói đã
+    /// giải (`{error_code, error_message, data}`). Mặc định: không có kênh gửi.
+    fn gui_ws(&self, kenh: &dyn KenhChrome, tab: &TabZalo, yc: &YeuCauWs, het_gio: Duration) -> Result<Value, String> {
+        let _ = (kenh, tab, yc, het_gio);
+        Err(LOI_KHONG_CO_KENH_WS.to_owned())
+    }
+
+    /// Như `gui_ws` nhưng qua kết nối CDP của app, nên gửi được cả khi lời gọi đã bị huỷ (kênh của lời gọi từ chối mọi
+    /// lệnh). Chỉ dùng cho 591 (kết thúc phiên đồng bộ). Mặc định: không có kênh gửi.
+    fn gui_ws_thang(&self, yc: &YeuCauWs, het_gio: Duration) -> Result<Value, String> {
+        let _ = (yc, het_gio);
+        Err(LOI_KHONG_CO_KENH_WS.to_owned())
+    }
+
+    /// Chờ một lượt của giới hạn tần suất chung cho `ham`, tối đa `han`. Mặc định: không giới hạn.
+    fn cho_luot(&self, ham: &str, han: Duration) -> Result<(), String> {
+        let _ = (ham, han);
+        Ok(())
     }
 }
 

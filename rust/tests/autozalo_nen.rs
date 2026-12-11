@@ -4,16 +4,22 @@ mod common;
 
 use std::net::TcpListener;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{mpsc, Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use base64::engine::general_purpose::STANDARD;
+use base64::Engine;
+use common::khung_ws::{doc_khung_gui, khoa_gia, khung_khoa, khung_ma_hoa, nhan};
 use common::{ChromeGia, HeThongGia, LanGoi};
 use productplanner::autozalo::cdp::SuKienCdp;
-use productplanner::autozalo::ham::BoNgheHam;
+use productplanner::autozalo::ham::{BoNgheHam, LOI_KHONG_CO_KENH_WS};
 use productplanner::autozalo::chrome::TabZalo;
-use productplanner::autozalo::nen::{chay_nen, mot_vong, HanhDongNen, MayNen, TrangThaiChung};
+use productplanner::autozalo::kenh_ws::{YeuCauWs, HET_GIO_WS, LOI_CMD_CAM};
+use productplanner::autozalo::nen::{chay_nen, mot_vong, HanhDongNen, MayNen, TrangThaiChung, LOI_CHUA_CO_KHOA};
+use productplanner::autozalo::nghe::LOI_SOCKET_DONG;
 use productplanner::autozalo::phien::NguCanh;
+use productplanner::he_thong::HeThongThat;
 use productplanner::paths::Paths;
 use productplanner::server::{self, ServerHandle};
 use serde_json::{json, Value};
@@ -395,4 +401,236 @@ fn xet_cap_nhat_moi_phut() {
     assert!(!m.den_luc_xet_cap_nhat(30_000));
     assert!(m.den_luc_xet_cap_nhat(60_000));
     assert!(!m.den_luc_xet_cap_nhat(90_000));
+}
+
+// ---- P5 Task 4: gửi lên WebSocket của tab rồi chờ câu trả lời ----
+
+const URL_WS: &str = "wss://ws1-msg.chat.zalo.me/?zpw_ver=701";
+
+/// Chrome giả có tab Zalo đã đăng nhập (ẩn) và một WebSocket Zalo đang mở; socket `R1` đã nhận khoá `khoa`.
+fn dang_nghe(h: &ServerHandle, khoa: &str) -> (ChromeGia, MayNen) {
+    let c = chrome(true);
+    c.co_socket_zalo(URL_WS);
+    noi(h, &c);
+    let mut m = MayNen::moi();
+    c.day_su_kien(nhan("R1", &khung_khoa(khoa)));
+    mot_vong(&h.app, &mut m, 0);
+    assert!(loai_su_kien(h).contains(&"cipher_key".to_string()));
+    (c, m)
+}
+
+fn la_lenh_send(p: &Value) -> bool {
+    p["functionDeclaration"].as_str().unwrap_or("").contains(".send(")
+}
+
+/// Khung trong lệnh `.send(`: tiêu đề và id AutoZalo đặt (`req_id` của sendWs, `reqId` của sendRequest).
+fn khung_cua_lenh(p: &Value) -> ((u8, u16, u8), Value) {
+    let (tieu_de, than) = doc_khung_gui(&STANDARD.decode(p["arguments"][0]["value"].as_str().unwrap()).unwrap());
+    (tieu_de, than.get("req_id").or_else(|| than.get("reqId")).cloned().unwrap_or(Value::Null))
+}
+
+/// Zalo giả: mỗi khung AutoZalo gửi lên được trả bằng một khung cùng cmd/sub, trên socket và khoá đang ở `nguon`,
+/// `data.reqId` = id của khung gửi (`co_id` sai: không có id).
+fn zalo_tra_loi(c: &ChromeGia, nguon: Arc<Mutex<(String, String)>>, co_id: bool) {
+    c.khi_goi("Runtime.callFunctionOn", move |p| {
+        if !la_lenh_send(p) {
+            return vec![];
+        }
+        let ((_, cmd, sub), id) = khung_cua_lenh(p);
+        let mut data = json!({"msgs": [], "more": 0});
+        if co_id {
+            data["reqId"] = id;
+        }
+        let (socket, khoa) = nguon.lock().unwrap().clone();
+        let goi = json!({"error_code": 0, "error_message": "", "data": data}).to_string();
+        vec![nhan(&socket, &khung_ma_hoa(&khoa, cmd, sub, &goi))]
+    });
+}
+
+fn dong_ws(id: &str) -> SuKienCdp {
+    SuKienCdp { phien: Some("S-ZALO".into()), method: "Network.webSocketClosed".into(), params: json!({"requestId": id, "timestamp": 3.5}) }
+}
+
+/// Chạy `f` trên luồng phụ; luồng test chạy vòng nền (sự kiện CDP chỉ được xử lý ở đó) tới khi `f` xong.
+fn chay_va_bom<T: Send + 'static>(h: &ServerHandle, m: &mut MayNen, f: impl FnOnce() -> T + Send + 'static) -> (T, Duration) {
+    let (tx, rx) = mpsc::channel();
+    let bat_dau = Instant::now();
+    thread::spawn(move || {
+        let _ = tx.send(f());
+    });
+    loop {
+        mot_vong(&h.app, m, 0);
+        match rx.recv_timeout(Duration::from_millis(5)) {
+            Ok(kq) => return (kq, bat_dau.elapsed()),
+            Err(mpsc::RecvTimeoutError::Timeout) => assert!(bat_dau.elapsed() < Duration::from_secs(20), "luồng phụ không xong"),
+            Err(mpsc::RecvTimeoutError::Disconnected) => panic!("luồng phụ panic"),
+        }
+    }
+}
+
+fn gui_va_cho_bom(h: &ServerHandle, c: &ChromeGia, m: &mut MayNen, yc: YeuCauWs, het_gio: Duration) -> (Result<Value, String>, Duration) {
+    let (app, c2) = (h.app.clone(), c.clone());
+    chay_va_bom(h, m, move || app.autozalo.gui_va_cho(&c2, &tab(), &yc, het_gio))
+}
+
+#[test]
+fn gui_va_cho_khop_tra_loi() {
+    let (_t, h) = app();
+    let k = khoa_gia(5);
+    let (c, mut m) = dang_nghe(&h, &k);
+    zalo_tra_loi(&c, Arc::new(Mutex::new(("R1".into(), k.clone()))), true);
+    let (kq, _) = gui_va_cho_bom(&h, &c, &mut m, YeuCauWs::tin_cu(510, Some("7161991069879535951")), HET_GIO_WS);
+    assert_eq!(kq, Ok(json!({"error_code": 0, "error_message": "", "data": {"msgs": [], "more": 0, "reqId": "az_1"}})));
+    let gui = c.cac_khung_gui();
+    assert_eq!(gui.len(), 1);
+    assert_eq!(doc_khung_gui(&gui[0]),
+               ((1, 510, 1), json!({"first": true, "lastId": "7161991069879535951", "preIds": [], "req_id": "az_1"})));
+    // sendRequest (590): id ở `reqId`, câu trả lời cùng id
+    let (kq, _) = gui_va_cho_bom(&h, &c, &mut m, YeuCauWs::dong_bo(590, json!({"syncId": "s1"})), HET_GIO_WS);
+    assert_eq!(kq.map(|v| v["data"]["reqId"].clone()), Ok(json!("az_2")));
+    assert_eq!(doc_khung_gui(&c.cac_khung_gui()[1]), ((1, 590, 0), json!({"data": {"syncId": "s1"}, "reqId": "az_2"})));
+}
+
+#[test]
+fn gui_va_cho_chua_co_khoa_bao_loi() {
+    let (_t, h) = app();
+    let c = chrome(false); // tab đang hiện: không tự tải lại
+    c.co_socket_zalo(URL_WS);
+    noi(&h, &c);
+    let yc = YeuCauWs::tin_cu(510, None);
+    assert_eq!(h.app.autozalo.gui_va_cho(&c, &tab(), &yc, HET_GIO_WS), Err(LOI_CHUA_CO_KHOA.to_string()));
+    assert!(c.da_goi().is_empty(), "không lệnh CDP nào: {:?}", c.da_goi());
+    // nối khi socket đã mở (thiếu khoá): vẫn chưa gửi
+    let mut m = MayNen::moi();
+    c.day_su_kien(nhan("R9", &khung_ma_hoa(&khoa_gia(5), 501, 0, r#"{"error_code":0,"error_message":"","data":{"msgs":[]}}"#)));
+    mot_vong(&h.app, &mut m, 0);
+    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::ThieuKhoa);
+    assert_eq!(h.app.autozalo.gui_va_cho(&c, &tab(), &yc, HET_GIO_WS), Err(LOI_CHUA_CO_KHOA.to_string()));
+    assert!(c.cac_khung_gui().is_empty());
+    assert_eq!(dem(&c, "Runtime.queryObjects"), 0);
+}
+
+#[test]
+fn gui_va_cho_het_gio_bo_cho() {
+    let (_t, h) = app();
+    let k = khoa_gia(5);
+    let (c, mut m) = dang_nghe(&h, &k);
+    // Zalo không trả lời
+    let (kq, t) = gui_va_cho_bom(&h, &c, &mut m, YeuCauWs::tin_cu(510, None), Duration::from_millis(300));
+    assert_eq!(kq, Err("Hết giờ: Zalo chưa trả lời lệnh 510 sau 0.3 s".to_string()));
+    assert!(t >= Duration::from_millis(300) && t < Duration::from_secs(2), "{t:?}");
+    // az_1 đã thôi chờ: câu trả lời (không id) tới sau thuộc lệnh đang chờ az_2, không bị az_1 (cũ hơn) lấy mất
+    zalo_tra_loi(&c, Arc::new(Mutex::new(("R1".into(), k.clone()))), false);
+    let (kq, _) = gui_va_cho_bom(&h, &c, &mut m, YeuCauWs::tin_cu(510, None), Duration::from_secs(2));
+    assert_eq!(kq.map(|v| v["error_code"].clone()), Ok(json!(0)));
+    assert_eq!(c.cac_khung_gui().iter().map(|b| doc_khung_gui(b).1["req_id"].clone()).collect::<Vec<_>>(),
+               vec![json!("az_1"), json!("az_2")]);
+}
+
+#[test]
+fn socket_dong_giua_chung_bao_ngay() {
+    // socket Zalo đóng khi lệnh đang chờ: báo lỗi ngay, không chờ hết 10 s
+    let (_t, h) = app();
+    let (c, mut m) = dang_nghe(&h, &khoa_gia(5));
+    c.khi_goi("Runtime.callFunctionOn", |p| if la_lenh_send(p) { vec![dong_ws("R1")] } else { vec![] });
+    let (kq, t) = gui_va_cho_bom(&h, &c, &mut m, YeuCauWs::tin_cu(510, None), HET_GIO_WS);
+    assert_eq!(kq, Err(LOI_SOCKET_DONG.to_string()));
+    assert!(t < Duration::from_secs(1), "{t:?}");
+    // tab đóng khi lệnh đang chờ (bộ nghe bị bỏ): cũng báo ngay
+    let (_t2, h) = app();
+    let (c, mut m) = dang_nghe(&h, &khoa_gia(5));
+    c.khi_goi("Runtime.callFunctionOn", |p| {
+        if la_lenh_send(p) { vec![su_kien_target("Target.targetDestroyed", json!({"targetId": "T-ZALO"}))] } else { vec![] }
+    });
+    let (kq, t) = gui_va_cho_bom(&h, &c, &mut m, YeuCauWs::dong_bo(590, json!({})), HET_GIO_WS);
+    assert_eq!(kq, Err(LOI_SOCKET_DONG.to_string()));
+    assert!(t < Duration::from_secs(1), "{t:?}");
+}
+
+#[test]
+fn socket_doi_thi_tim_lai() {
+    let (_t, h) = app();
+    let (k1, k2) = (khoa_gia(5), khoa_gia(11));
+    let (c, mut m) = dang_nghe(&h, &k1);
+    let nguon = Arc::new(Mutex::new(("R1".to_string(), k1.clone())));
+    zalo_tra_loi(&c, nguon.clone(), true);
+    for _ in 0..2 {
+        let (kq, _) = gui_va_cho_bom(&h, &c, &mut m, YeuCauWs::tin_cu(511, None), HET_GIO_WS);
+        assert!(kq.is_ok(), "{kq:?}");
+    }
+    assert_eq!(dem(&c, "Runtime.queryObjects"), 1, "socket đã tìm thì nhớ lại");
+    assert_eq!(dem(&c, "Runtime.releaseObjectGroup"), 1);
+    // Zalo Web nối lại: socket mới R2 nhận khoá mới
+    c.day_su_kien(nhan("R2", &khung_khoa(&k2)));
+    mot_vong(&h.app, &mut m, 0);
+    *nguon.lock().unwrap() = ("R2".to_string(), k2.clone());
+    let truoc = c.da_goi().len();
+    let (kq, _) = gui_va_cho_bom(&h, &c, &mut m, YeuCauWs::tin_cu(511, None), HET_GIO_WS);
+    assert_eq!(kq.map(|v| v["data"]["reqId"].clone()), Ok(json!("az_3")));
+    let sau: Vec<String> = c.da_goi()[truoc..].iter().map(|(_, m, _)| m.clone()).filter(|m| m != "Runtime.callFunctionOn").collect();
+    assert_eq!(sau, vec!["Runtime.releaseObjectGroup", "Runtime.evaluate", "Runtime.queryObjects"],
+               "bỏ nhóm đối tượng cũ rồi tìm lại socket");
+    // gửi hỏng (socket đã nhớ không gửi được): báo lỗi ngay, lần sau tìm lại socket
+    let hong = Arc::new(AtomicBool::new(true));
+    let h2 = hong.clone();
+    c.tra_loi_khi("Runtime.callFunctionOn", move |p| la_lenh_send(p) && h2.load(Ordering::SeqCst),
+                  Ok(json!({"exceptionDetails": {"exception": {"description": "Error: socket đóng"}}})));
+    let (kq, t) = gui_va_cho_bom(&h, &c, &mut m, YeuCauWs::tin_cu(511, None), HET_GIO_WS);
+    assert!(kq.as_ref().unwrap_err().contains("socket đóng"), "{kq:?}");
+    assert!(t < Duration::from_secs(1), "{t:?}");
+    hong.store(false, Ordering::SeqCst);
+    let (kq, _) = gui_va_cho_bom(&h, &c, &mut m, YeuCauWs::tin_cu(511, None), HET_GIO_WS);
+    assert!(kq.is_ok(), "{kq:?}");
+    assert_eq!(dem(&c, "Runtime.queryObjects"), 3, "gửi hỏng thì bỏ socket đã nhớ");
+}
+
+#[test]
+fn cho_luot_doi_luot() {
+    // Bộ giới hạn mặc định (1 lời gọi/giây, dồn 3) dựng ở lần xin đầu; đồng hồ thật để lượt hồi theo thời gian.
+    let (_t, h) = app();
+    let az = &h.app.autozalo;
+    let t = Instant::now();
+    for _ in 0..3 {
+        assert_eq!(az.cho_luot("ws:510", &HeThongThat, Duration::from_secs(5)), Ok(()));
+    }
+    assert!(t.elapsed() < Duration::from_millis(200), "3 lượt dồn đi ngay: {:?}", t.elapsed());
+    // hết lượt, hạn 100 ms không đủ đợi lượt sau (~1 s): báo ngay
+    let t = Instant::now();
+    assert_eq!(az.cho_luot("ws:510", &HeThongThat, Duration::from_millis(100)), Err("Giới hạn tần suất: chờ quá 0 s".to_string()));
+    assert!(t.elapsed() < Duration::from_millis(200), "{:?}", t.elapsed());
+    // hạn đủ: đợi ~1 s rồi được
+    let t = Instant::now();
+    assert_eq!(az.cho_luot("ws:510", &HeThongThat, Duration::from_secs(5)), Ok(()));
+    assert!(t.elapsed() >= Duration::from_millis(700) && t.elapsed() < Duration::from_secs(2), "{:?}", t.elapsed());
+}
+
+#[test]
+fn tay_nghe_gui_ws_va_gui_ws_thang() {
+    let (_t, h) = app();
+    let k = khoa_gia(5);
+    let (c, mut m) = dang_nghe(&h, &k);
+    zalo_tra_loi(&c, Arc::new(Mutex::new(("R1".into(), k.clone()))), true);
+    let nghe = Arc::new(h.app.autozalo.tay_nghe(Arc::new(HeThongThat)));
+    // gui_ws: qua kênh được truyền vào
+    let (n2, c2) = (nghe.clone(), c.clone());
+    let (kq, _) = chay_va_bom(&h, &mut m, move || n2.gui_ws(&c2, &tab(), &YeuCauWs::tin_cu(610, None), HET_GIO_WS));
+    assert_eq!(kq.map(|v| v["data"]["reqId"].clone()), Ok(json!("az_1")));
+    // gui_ws_thang: qua kết nối CDP và tab của app; chỉ cho 591
+    let n2 = nghe.clone();
+    let (kq, _) = chay_va_bom(&h, &mut m, move || {
+        n2.gui_ws_thang(&YeuCauWs::dong_bo(591, json!({"syncId": "s1", "toDevice": 0, "reason": 0})), HET_GIO_WS)
+    });
+    assert_eq!(kq.map(|v| v["data"]["reqId"].clone()), Ok(json!("az_2")));
+    assert_eq!(nghe.gui_ws_thang(&YeuCauWs::tin_cu(510, None), HET_GIO_WS), Err(LOI_CMD_CAM.to_string()));
+    assert_eq!(c.cac_khung_gui().iter().map(|b| doc_khung_gui(b).0).collect::<Vec<_>>(), vec![(1, 610, 1), (1, 591, 0)]);
+    assert_eq!(nghe.cho_luot("decryptGlobalID", Duration::from_secs(5)), Ok(()));
+    // mặc định của BoNgheHam: không có kênh gửi, không giới hạn
+    struct KhongNghe;
+    impl BoNgheHam for KhongNghe {
+        fn dung_nghe(&self) {}
+    }
+    let yc = YeuCauWs::dong_bo(591, json!({}));
+    assert_eq!(KhongNghe.gui_ws(&c, &tab(), &yc, HET_GIO_WS), Err(LOI_KHONG_CO_KENH_WS.to_string()));
+    assert_eq!(KhongNghe.gui_ws_thang(&yc, HET_GIO_WS), Err(LOI_KHONG_CO_KENH_WS.to_string()));
+    assert_eq!(KhongNghe.cho_luot("x", Duration::ZERO), Ok(()));
 }

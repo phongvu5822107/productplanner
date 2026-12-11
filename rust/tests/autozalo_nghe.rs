@@ -1,18 +1,18 @@
 //! Nhận sự kiện từ khung WebSocket của tab (autozalo::nghe, autozalo::mo_hinh). Đối chiếu: mỗi tệp
 //! `fixtures/autozalo/khung/*.json` là một khung đã đưa qua `Listener` thật của zca-js (sinh_khung.mjs) cùng các
-//! sự kiện nó phát ra; Rust phải phát đúng các sự kiện đó.
-use std::collections::BTreeSet;
-use std::io::Write;
+//! sự kiện nó phát ra; Rust phải phát đúng các sự kiện đó. P5: khớp câu trả lời cho lệnh AutoZalo gửi lên.
+mod common;
 
-use aes_gcm::aead::array::Array;
-use aes_gcm::aead::consts::U16;
-use aes_gcm::aead::{Aead, KeyInit, Payload};
-use aes_gcm::AesGcm;
+use std::collections::BTreeSet;
+
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
+use common::khung_ws::{khoa_gia, khung_khoa, khung_ma_hoa, nhan};
 use productplanner::autozalo::cdp::SuKienCdp;
 use productplanner::autozalo::mahoa::dung_khung;
-use productplanner::autozalo::nghe::{quyet_dinh_tai_lai, BoDem, BoNghe, HanhDongTaiLai, SuKienZalo, TrangThaiNghe};
+use productplanner::autozalo::nghe::{
+    quyet_dinh_tai_lai, BoDem, BoNghe, HanhDongTaiLai, SuKienZalo, TraLoiWs, TrangThaiNghe, LOI_SOCKET_DONG,
+};
 use serde_json::{json, Value};
 
 const WS: &str = "wss://ws1-msg.chat.zalo.me";
@@ -28,35 +28,8 @@ fn bat_tay(id: &str, status: u16) -> SuKienCdp {
     cdp("Network.webSocketHandshakeResponseReceived",
         json!({"requestId": id, "timestamp": 1.5, "response": {"status": status, "statusText": "Switching Protocols"}}))
 }
-fn nhan(id: &str, b64: &str) -> SuKienCdp {
-    cdp("Network.webSocketFrameReceived",
-        json!({"requestId": id, "timestamp": 2.5, "response": {"opcode": 2, "mask": false, "payloadData": b64}}))
-}
 fn dong(id: &str) -> SuKienCdp {
     cdp("Network.webSocketClosed", json!({"requestId": id, "timestamp": 3.5}))
-}
-fn khung_khoa(khoa: &str) -> String {
-    STANDARD.encode(dung_khung(1, 1, 1, &json!({"key": khoa, "encrypt": 2, "data": "", "error_code": 0, "error_message": ""}).to_string()))
-}
-
-/// Khung encrypt 2: zlib → AES-GCM (IV 16, AAD 16) bằng `khoa`, như Zalo gửi.
-fn khung_ma_hoa(khoa: &str, cmd: u16, sub: u8, ban_ro: &str) -> String {
-    let mut z = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
-    z.write_all(ban_ro.as_bytes()).unwrap();
-    let nen = z.finish().unwrap();
-    let k = STANDARD.decode(khoa).unwrap();
-    let iv = [7u8; 16];
-    let aad = [9u8; 16];
-    let ma = AesGcm::<aes::Aes256, U16>::new_from_slice(&k)
-        .unwrap()
-        .encrypt(Array::<u8, U16>::slice_as_array(&iv).unwrap(), Payload { msg: &nen, aad: &aad })
-        .unwrap();
-    let goi = STANDARD.encode([&iv[..], &aad[..], &ma[..]].concat());
-    STANDARD.encode(dung_khung(1, cmd, sub, &json!({"encrypt": 2, "data": goi, "error_code": 0, "error_message": ""}).to_string()))
-}
-
-fn khoa_gia(n: u8) -> String {
-    STANDARD.encode((0u8..32).map(|i| i.wrapping_mul(n).wrapping_add(3)).collect::<Vec<_>>())
 }
 
 fn tin_501(msg_id: &str, content: &str) -> String {
@@ -322,4 +295,143 @@ fn tom_tat_toi_da_120_ky_tu() {
     assert_eq!(ev[0].tom_tat.chars().count(), 120);
     assert!(dai.starts_with(&ev[0].tom_tat));
     assert_eq!(ev[0].du_lieu["data"]["content"], dai.as_str());
+}
+
+// ---- P5 Task 4: khớp câu trả lời cho lệnh AutoZalo gửi lên WebSocket ----
+
+/// Gói (đã giải) Zalo trả cho 510/511: `reqId` trong `data` khi có.
+fn tra_loi_510(req_id: Option<&str>) -> Value {
+    let mut data = json!({"msgs": [], "more": 0, "lastActionId": "7161991069879535951"});
+    if let Some(id) = req_id {
+        data["reqId"] = json!(id);
+    }
+    json!({"error_code": 0, "error_message": "", "data": data})
+}
+
+fn loai(ev: &[SuKienZalo]) -> Vec<&'static str> {
+    ev.iter().map(|e| e.loai).collect()
+}
+
+fn cac_id(tl: &[TraLoiWs]) -> Vec<&str> {
+    tl.iter().map(|t| t.id.as_str()).collect()
+}
+
+#[test]
+fn khop_tra_loi_theo_id() {
+    let k = khoa_gia(5);
+    let mut bn = bo_nghe_san(Some(&k));
+    bn.dang_cho(510, "az_1");
+    let goi = tra_loi_510(Some("az_1"));
+    let ev = bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 510, 1, &goi.to_string())), 10);
+    assert_eq!(loai(&ev), vec!["old_messages"], "sự kiện cũ vẫn phát (Task 7 đổi)");
+    let tl = bn.lay_tra_loi();
+    assert_eq!(tl, vec![TraLoiWs { id: "az_1".into(), cmd: 510, ket_qua: Ok(goi.clone()) }]);
+    assert_eq!(tl[0].ket_qua.as_ref().unwrap()["error_code"], 0);
+    // đã lấy, đã khớp: câu trả lời lặp lại không khớp nữa
+    assert!(bn.lay_tra_loi().is_empty());
+    bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 510, 1, &goi.to_string())), 11);
+    assert!(bn.lay_tra_loi().is_empty());
+    // id ở gói đã giải (ngoài `data`), như thứ tự của resolvePendingRequest
+    bn.dang_cho(590, "az_2");
+    let goi = json!({"error_code": 0, "error_message": "", "reqId": "az_2", "data": {"err": 0}});
+    bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 590, 0, &goi.to_string())), 12);
+    assert_eq!(bn.lay_tra_loi(), vec![TraLoiWs { id: "az_2".into(), cmd: 590, ket_qua: Ok(goi) }]);
+    // id chỉ ở gói ngoài (gói không mã hoá); `data.reqId` đứng trước `reqId` ngoài
+    bn.dang_cho(592, "az_3");
+    bn.dang_cho(592, "az_4");
+    let ngoai = |than: &str| STANDARD.encode(dung_khung(1, 592, 0,
+        &json!({"encrypt": 0, "data": than, "error_code": 0, "error_message": "", "reqId": "az_4"}).to_string()));
+    bn.xu_ly_cdp(&nhan("R1", &ngoai(r#"{"error_code":0,"data":{}}"#)), 13);
+    assert_eq!(cac_id(&bn.lay_tra_loi()), vec!["az_4"]);
+    bn.dang_cho(592, "az_5");
+    bn.xu_ly_cdp(&nhan("R1", &ngoai(r#"{"error_code":0,"data":{"reqId":"az_3"}}"#)), 14);
+    assert_eq!(cac_id(&bn.lay_tra_loi()), vec!["az_3"]);
+}
+
+#[test]
+fn tra_loi_khong_id_lay_yeu_cau_cu_nhat() {
+    let k = khoa_gia(5);
+    let mut bn = bo_nghe_san(Some(&k));
+    bn.dang_cho(590, "az_1");
+    bn.dang_cho(590, "az_2");
+    bn.dang_cho(510, "az_3");
+    let goi = json!({"error_code": 0, "error_message": "", "data": {"err": 0}}).to_string();
+    bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 590, 0, &goi)), 10);
+    assert_eq!(cac_id(&bn.lay_tra_loi()), vec!["az_1"]);
+    bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 590, 0, &goi)), 11);
+    assert_eq!(cac_id(&bn.lay_tra_loi()), vec!["az_2"]);
+    // hết lệnh 590 đang chờ: lệnh 510 không bị lấy
+    bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 590, 0, &goi)), 12);
+    assert!(bn.lay_tra_loi().is_empty());
+    bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 510, 1, &tra_loi_510(None).to_string())), 13);
+    let tl = bn.lay_tra_loi();
+    assert_eq!((cac_id(&tl), tl[0].cmd), (vec!["az_3"], 510));
+}
+
+#[test]
+fn tra_loi_cua_zalo_web_khong_lay() {
+    let k = khoa_gia(5);
+    let mut bn = bo_nghe_san(Some(&k));
+    let cua_zalo_web = khung_ma_hoa(&k, 510, 1, &tra_loi_510(Some("req_9")).to_string());
+    // không có lệnh nào chờ
+    assert_eq!(loai(&bn.xu_ly_cdp(&nhan("R1", &cua_zalo_web), 10)), vec!["old_messages"]);
+    assert!(bn.lay_tra_loi().is_empty());
+    // AutoZalo đang chờ lệnh cùng cmd: id khác thì không lấy, lệnh vẫn chờ
+    bn.dang_cho(510, "az_1");
+    assert_eq!(loai(&bn.xu_ly_cdp(&nhan("R1", &cua_zalo_web), 11)), vec!["old_messages"]);
+    assert!(bn.lay_tra_loi().is_empty());
+    bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 510, 1, &tra_loi_510(Some("az_1")).to_string())), 12);
+    assert_eq!(cac_id(&bn.lay_tra_loi()), vec!["az_1"]);
+    // cmd ngoài danh sách gửi (501) không bao giờ là câu trả lời
+    bn.dang_cho(510, "az_2");
+    bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 501, 0, &tin_501("1000000000061", "x"))), 13);
+    assert!(bn.lay_tra_loi().is_empty());
+}
+
+#[test]
+fn dong_socket_tra_loi_loi_ngay() {
+    let k = khoa_gia(5);
+    let mut bn = bo_nghe_san(Some(&k));
+    bn.dang_cho(510, "az_1");
+    bn.dang_cho(590, "az_2");
+    // socket không phải Zalo đóng: không ảnh hưởng
+    bn.xu_ly_cdp(&tao_ws("R5", "wss://khac.example/"), 9);
+    assert!(bn.xu_ly_cdp(&dong("R5"), 10).is_empty());
+    assert!(bn.lay_tra_loi().is_empty());
+    // socket Zalo đóng: mọi lệnh đang chờ báo lỗi ngay
+    assert_eq!(loai(&bn.xu_ly_cdp(&dong("R1"), 11)), vec!["disconnected"]);
+    let loi = || Err(LOI_SOCKET_DONG.to_string());
+    assert_eq!(bn.lay_tra_loi(), vec![
+        TraLoiWs { id: "az_1".into(), cmd: 510, ket_qua: loi() },
+        TraLoiWs { id: "az_2".into(), cmd: 590, ket_qua: loi() },
+    ]);
+    // không còn gì chờ: câu trả lời tới sau không khớp
+    bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 510, 1, &tra_loi_510(Some("az_1")).to_string())), 12);
+    assert!(bn.lay_tra_loi().is_empty());
+    // tab rời đi: như socket đóng
+    let mut bn = bo_nghe_san(Some(&k));
+    bn.dang_cho(611, "az_3");
+    assert_eq!(loai(&bn.tab_roi_di(20)), vec!["closed"]);
+    assert_eq!(bn.lay_tra_loi(), vec![TraLoiWs { id: "az_3".into(), cmd: 611, ket_qua: loi() }]);
+}
+
+#[test]
+fn bo_cho_thi_khong_khop() {
+    let k = khoa_gia(5);
+    let mut bn = bo_nghe_san(Some(&k));
+    bn.dang_cho(510, "az_1");
+    bn.bo_cho("az_1");
+    bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 510, 1, &tra_loi_510(Some("az_1")).to_string())), 10);
+    bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 510, 1, &tra_loi_510(None).to_string())), 11);
+    assert!(bn.lay_tra_loi().is_empty());
+    // đã thôi chờ thì socket đóng cũng không báo gì
+    bn.xu_ly_cdp(&dong("R1"), 12);
+    assert!(bn.lay_tra_loi().is_empty());
+    // bỏ một lệnh không đụng lệnh khác
+    let mut bn = bo_nghe_san(Some(&k));
+    bn.dang_cho(510, "az_2");
+    bn.dang_cho(510, "az_3");
+    bn.bo_cho("az_2");
+    bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 510, 1, &tra_loi_510(None).to_string())), 13);
+    assert_eq!(cac_id(&bn.lay_tra_loi()), vec!["az_3"]);
 }

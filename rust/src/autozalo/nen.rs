@@ -1,6 +1,7 @@
 //! Chạy nền AutoZalo: một luồng nối Chrome Automating khi nó đang chạy (không tự mở Chrome, không tạo tab), gắn vào
 //! tab Zalo có sẵn, dựng ngữ cảnh phiên, nghe sự kiện WebSocket của tab, ghi lô vào `az.su_kien`, dọn dẹp mỗi ngày.
 //! Trạng thái nằm trong một Mutex nhưng không bao giờ giữ Mutex khi chờ Chrome (dòng khay đọc không bị chặn).
+//! P5: gửi lệnh lên WebSocket của tab rồi chờ câu trả lời (`gui_va_cho`), chờ lượt giới hạn tần suất (`cho_luot`).
 use std::collections::{HashMap, VecDeque};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
@@ -17,13 +18,16 @@ use super::chrome::{
     TrangThaiTab,
 };
 use super::gioi_han::GioiHan;
-use super::ham::{BoNgheHam, LoiGoi};
+use super::ham::{BoNgheHam, LoiGoi, LOI_KHONG_CO_KENH_WS};
+use super::kenh_ws::{self, dung_khung_gui, YeuCauWs, LOI_CMD_CAM, TIEN_TO_ID};
 use super::kho;
-use super::nghe::{quyet_dinh_tai_lai, BoDem, BoNghe, HanhDongTaiLai, SuKienZalo, TrangThaiNghe};
+use super::nghe::{quyet_dinh_tai_lai, BoDem, BoNghe, HanhDongTaiLai, SuKienZalo, TraLoiWs, TrangThaiNghe};
 use super::phien::{dung_ngu_canh, NguCanh};
 use super::vanchuyen::{doc_trong_tab, kiem_trang_khi_ket_noi};
 use crate::api::AppState;
 use crate::he_thong::HeThong;
+
+pub const LOI_CHUA_CO_KHOA: &str = "Chưa có khoá giải mã sự kiện Zalo: bấm Bắt đầu nhận tin";
 
 const NHIP_NOI_MS: i64 = 30_000;
 const NHIP_THUC_MS: i64 = 60_000;
@@ -77,13 +81,29 @@ struct Trong {
     /// Khung `file_done` (sự kiện `upload_attachment`) 60 s gần nhất: (lúc, fileId, `{fileUrl, fileId}`), để
     /// uploadAttachment lấy được cả khung tới trước khi kịp chờ (R4).
     file_done: VecDeque<(i64, String, Value)>,
+    /// Số đếm cho id lệnh AutoZalo gửi lên WebSocket (`az_1`, `az_2`…).
+    dem_id: u64,
+    /// objectId của WebSocket Zalo trong trang, tìm một lần rồi dùng lại; bỏ khi socket đổi.
+    socket_ws: Option<String>,
+    /// Số lần `socket_ws` bị bỏ: socket tìm được giữa lúc socket đổi thì không nhớ lại.
+    lan_doi_socket: u64,
+    /// Câu trả lời đã khớp, chờ `gui_va_cho` lấy (lúc nhận; bỏ sau 60 s nếu không ai lấy).
+    tra_loi_ws: VecDeque<(Instant, TraLoiWs)>,
+    /// Chính `TrangThaiAutoZalo::co_file`: báo người đang chờ mỗi khi có câu trả lời mới.
+    bao: Arc<Condvar>,
 }
 
 /// Giữ khung `file_done` trong bao lâu.
 const GIU_FILE_DONE_MS: i64 = 60_000;
+/// Giữ câu trả lời WebSocket chưa ai lấy trong bao lâu.
+const GIU_TRA_LOI_WS: Duration = Duration::from_secs(60);
 
 impl Trong {
     fn day(&mut self, ds: Vec<SuKienZalo>) {
+        // socket đóng, tab rời đi, khoá mới (socket mới): objectId đã nhớ không còn đúng socket
+        if ds.iter().any(|e| matches!(e.loai, "disconnected" | "closed" | "cipher_key")) {
+            self.quen_socket();
+        }
         for e in &ds {
             if e.loai != "upload_attachment" {
                 continue;
@@ -106,10 +126,28 @@ impl Trong {
         }
     }
 
-    /// Tab rời chat.zalo.me (đăng xuất, đi trang khác): bỏ ngữ cảnh và bộ nghe, phát `closed`; giữ tab.
+    fn quen_socket(&mut self) {
+        self.socket_ws = None;
+        self.lan_doi_socket += 1;
+    }
+
+    /// Câu trả lời bộ nghe vừa khớp: giữ cho `gui_va_cho` (bỏ mục quá 60 s), báo người đang chờ.
+    fn nhan_tra_loi(&mut self, ds: Vec<TraLoiWs>) {
+        if ds.is_empty() {
+            return;
+        }
+        let bay_gio = Instant::now();
+        self.tra_loi_ws.retain(|(luc, _)| bay_gio.duration_since(*luc) < GIU_TRA_LOI_WS);
+        self.tra_loi_ws.extend(ds.into_iter().map(|t| (bay_gio, t)));
+        self.bao.notify_all();
+    }
+
+    /// Tab rời chat.zalo.me (đăng xuất, đi trang khác): bỏ ngữ cảnh và bộ nghe, phát `closed`; lệnh WebSocket đang chờ
+    /// báo lỗi ngay thay vì chờ hết giờ; giữ tab.
     fn roi_chat(&mut self, luc: i64) {
         if let Some(mut nghe) = self.nghe.take() {
             let ds = nghe.tab_roi_di(luc);
+            self.nhan_tra_loi(nghe.lay_tra_loi());
             self.day(ds);
         }
         self.nc = None;
@@ -138,10 +176,14 @@ pub struct TrangThaiAutoZalo {
     bat: AtomicBool,
     cong: AtomicU16,
     trong: Arc<Mutex<Trong>>,
-    /// Báo có khung `file_done` mới cho lời gọi đang chờ (`TayNghe::cho_file_done`).
+    /// Báo cho lời gọi đang chờ: khung `file_done` mới (`TayNghe::cho_file_done`), câu trả lời WebSocket mới
+    /// (`gui_va_cho`).
     co_file: Arc<Condvar>,
-    /// Giới hạn tần suất (dựng từ cài đặt lần đầu cần; đổi cài đặt giới hạn thì dựng lại).
-    gioi_han: Mutex<Option<GioiHan>>,
+    /// Giới hạn tần suất (dựng từ cài đặt lần đầu cần; đổi cài đặt giới hạn thì dựng lại), dùng chung với `TayNghe`.
+    gioi_han: Arc<Mutex<Option<GioiHan>>>,
+    /// Xếp hàng các lần gửi lên WebSocket: tìm lại socket (`tha` rồi `tim_socket`) không làm hỏng objectId của lần gửi
+    /// khác. Không phải khoá `Trong`: giữ được khi gửi lệnh CDP.
+    khoa_gui_ws: Arc<Mutex<()>>,
     /// Lời gọi đang chờ theo `id_goi` (để huỷ).
     dang_goi: Mutex<HashMap<String, Sender<TinGoi>>>,
     pub(crate) dung: Arc<AtomicBool>,
@@ -152,6 +194,7 @@ pub struct TrangThaiAutoZalo {
 
 impl Default for TrangThaiAutoZalo {
     fn default() -> Self {
+        let co_file = Arc::new(Condvar::new());
         Self {
             bat: AtomicBool::new(true),
             cong: AtomicU16::new(9222),
@@ -166,9 +209,15 @@ impl Default for TrangThaiAutoZalo {
                 lan_kiem_khoa: None,
                 can_noi_ngay: false,
                 file_done: VecDeque::new(),
+                dem_id: 0,
+                socket_ws: None,
+                lan_doi_socket: 0,
+                tra_loi_ws: VecDeque::new(),
+                bao: co_file.clone(),
             })),
-            co_file: Arc::new(Condvar::new()),
-            gioi_han: Mutex::new(None),
+            co_file,
+            gioi_han: Arc::new(Mutex::new(None)),
+            khoa_gui_ws: Arc::new(Mutex::new(())),
             dang_goi: Mutex::new(HashMap::new()),
             dung: Arc::new(AtomicBool::new(false)),
             luong: Mutex::new(None),
@@ -177,13 +226,19 @@ impl Default for TrangThaiAutoZalo {
     }
 }
 
-/// Bộ nghe đưa cho hàm (`MoiTruong.nghe`): `logout` dừng nghe (R2), `uploadAttachment` chờ `file_done` (R4). Luồng chạy
-/// hàm sống riêng (`'static`) nên giữ `Arc` tới trạng thái trong; sự kiện `closed` mang giờ của `HeThong`.
+/// Bộ nghe đưa cho hàm (`MoiTruong.nghe`): `logout` dừng nghe (R2), `uploadAttachment` chờ `file_done` (R4), hàm P5 gửi
+/// lệnh lên WebSocket rồi chờ trả lời. Luồng chạy hàm sống riêng (`'static`) nên giữ `Arc` tới trạng thái trong; sự kiện
+/// `closed` và giới hạn tần suất dùng giờ của `HeThong`.
 pub struct TayNghe {
     trong: Arc<Mutex<Trong>>,
     co_file: Arc<Condvar>,
+    gioi_han: Arc<Mutex<Option<GioiHan>>>,
+    khoa_gui_ws: Arc<Mutex<()>>,
     he: Arc<dyn HeThong>,
 }
+
+/// Hạn chờ lượt giới hạn tần suất trước mỗi khung `TayNghe` gửi lên.
+const HAN_CHO_LUOT_WS: Duration = Duration::from_secs(30);
 
 impl BoNgheHam for TayNghe {
     /// Dừng bộ nghe như khi tab rời chat.zalo.me: bỏ ngữ cảnh và bộ nghe, phát `closed`; giữ tab.
@@ -207,6 +262,130 @@ impl BoNgheHam for TayNghe {
             t = self.co_file.wait_timeout(t, con).unwrap_or_else(|e| e.into_inner()).0;
         }
     }
+
+    /// Chờ lượt `ws:<cmd>` (tối đa 30 s) rồi gửi-chờ qua `kenh` của lời gọi (lời gọi đã dừng thì kênh từ chối gửi).
+    fn gui_ws(&self, kenh: &dyn KenhChrome, tab: &TabZalo, yc: &YeuCauWs, het_gio: Duration) -> Result<Value, String> {
+        self.cho_luot(&format!("ws:{}", yc.cmd), HAN_CHO_LUOT_WS)?;
+        gui_roi_cho(&self.trong, &self.co_file, &self.khoa_gui_ws, kenh, tab, yc, het_gio)
+    }
+
+    /// Như `gui_ws` qua kết nối CDP và tab của app (không qua kênh của lời gọi): chỉ cho 591, lệnh khác bị chặn.
+    fn gui_ws_thang(&self, yc: &YeuCauWs, het_gio: Duration) -> Result<Value, String> {
+        if yc.cmd != 591 {
+            return Err(LOI_CMD_CAM.to_owned());
+        }
+        let (kenh, tab) = {
+            let t = self.trong.lock().unwrap_or_else(|e| e.into_inner());
+            (t.kenh.clone().filter(|k| k.con_song()), t.tab.clone())
+        };
+        let (Some(kenh), Some(tab)) = (kenh, tab) else {
+            return Err(LOI_KHONG_CO_KENH_WS.to_owned());
+        };
+        self.cho_luot(&format!("ws:{}", yc.cmd), HAN_CHO_LUOT_WS)?;
+        gui_roi_cho(&self.trong, &self.co_file, &self.khoa_gui_ws, kenh.as_ref(), &tab, yc, het_gio)
+    }
+
+    fn cho_luot(&self, ham: &str, han: Duration) -> Result<(), String> {
+        doi_luot(&self.gioi_han, ham, self.he.as_ref(), han)
+    }
+}
+
+/// Gửi `yc` lên WebSocket Zalo của tab rồi chờ câu trả lời cùng id (`TrangThaiAutoZalo::gui_va_cho`, `TayNghe`). Không
+/// giữ khoá `Trong` khi gửi lệnh CDP hay khi chờ: ghi lệnh chờ dưới khoá, nhả, gửi, rồi chờ trên `co_tra_loi`.
+fn gui_roi_cho(
+    trong: &Mutex<Trong>,
+    co_tra_loi: &Condvar,
+    khoa_gui: &Mutex<()>,
+    kenh: &dyn KenhChrome,
+    tab: &TabZalo,
+    yc: &YeuCauWs,
+    het_gio: Duration,
+) -> Result<Value, String> {
+    let khoa = || trong.lock().unwrap_or_else(|e| e.into_inner());
+    // Ghi lệnh chờ trước khi gửi: câu trả lời tới sớm (trước khi kịp chờ) vẫn khớp. Chưa lệnh CDP nào.
+    let (id, khung, hosts) = {
+        let mut g = khoa();
+        let t = &mut *g;
+        if t.nghe.as_ref().map(BoNghe::trang_thai) != Some(TrangThaiNghe::DangNghe) {
+            return Err(LOI_CHUA_CO_KHOA.to_owned());
+        }
+        t.dem_id += 1;
+        let id = format!("{TIEN_TO_ID}{}", t.dem_id);
+        let khung = dung_khung_gui(yc, &id)?;
+        if let Some(n) = t.nghe.as_mut() {
+            n.dang_cho(yc.cmd, &id);
+        }
+        (id, khung, t.nc.as_ref().map(|n| n.ws.clone()).unwrap_or_default())
+    };
+    {
+        // Mỗi lúc một lần gửi: lần khác không `tha` mất objectId đang dùng.
+        let _hang = khoa_gui.lock().unwrap_or_else(|e| e.into_inner());
+        let (da_nho, lan) = {
+            let t = khoa();
+            (t.socket_ws.clone(), t.lan_doi_socket)
+        };
+        let socket = match da_nho {
+            Some(s) => Ok(s),
+            None => {
+                kenh_ws::tha(kenh, tab);
+                let tim = kenh_ws::tim_socket(kenh, tab, &hosts);
+                if let Ok(s) = &tim {
+                    let mut t = khoa();
+                    if t.lan_doi_socket == lan {
+                        t.socket_ws = Some(s.clone());
+                    }
+                }
+                tim
+            }
+        };
+        if let Err(e) = socket.and_then(|s| kenh_ws::gui(kenh, tab, &s, &khung)) {
+            let mut t = khoa();
+            if let Some(n) = t.nghe.as_mut() {
+                n.bo_cho(&id);
+            }
+            t.quen_socket();
+            return Err(e);
+        }
+    }
+    let han = Instant::now() + het_gio;
+    let mut t = khoa();
+    loop {
+        if let Some(i) = t.tra_loi_ws.iter().position(|(_, tl)| tl.id == id)
+            && let Some((_, tl)) = t.tra_loi_ws.remove(i)
+        {
+            return tl.ket_qua;
+        }
+        let con = han.saturating_duration_since(Instant::now());
+        if con.is_zero() {
+            if let Some(n) = t.nghe.as_mut() {
+                n.bo_cho(&id);
+            }
+            return Err(format!("Hết giờ: Zalo chưa trả lời lệnh {} sau {} s", yc.cmd, het_gio.as_secs_f64()));
+        }
+        t = co_tra_loi.wait_timeout(t, con).unwrap_or_else(|e| e.into_inner()).0;
+    }
+}
+
+/// Chờ một lượt của giới hạn tần suất chung cho `ham`: hết lượt thì ngủ đúng số ms bộ giới hạn báo (không giữ khoá khi
+/// ngủ) rồi xin lại; biết trước sẽ chờ quá `han` thì báo lỗi ngay. Chưa có bộ giới hạn thì dựng theo cài đặt mặc định.
+fn doi_luot(gioi_han: &Mutex<Option<GioiHan>>, ham: &str, he: &dyn HeThong, han: Duration) -> Result<(), String> {
+    let bat_dau = Instant::now();
+    loop {
+        let bay_gio = he.epoch_ms();
+        let xin = gioi_han
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get_or_insert_with(|| GioiHan::moi(&kho::CaiDat::default()))
+            .xin(ham, bay_gio);
+        let cho = match xin {
+            Ok(()) => return Ok(()),
+            Err(ms) => Duration::from_millis(ms),
+        };
+        if bat_dau.elapsed() + cho > han {
+            return Err(format!("Giới hạn tần suất: chờ quá {} s", han.as_secs()));
+        }
+        std::thread::sleep(cho);
+    }
 }
 
 impl TrangThaiAutoZalo {
@@ -217,7 +396,25 @@ impl TrangThaiAutoZalo {
     /// Bộ nghe cho `MoiTruong.nghe` của route `autozalo_goi` (test dùng trực tiếp).
     #[doc(hidden)]
     pub fn tay_nghe(&self, he: Arc<dyn HeThong>) -> TayNghe {
-        TayNghe { trong: self.trong.clone(), co_file: self.co_file.clone(), he }
+        TayNghe {
+            trong: self.trong.clone(),
+            co_file: self.co_file.clone(),
+            gioi_han: self.gioi_han.clone(),
+            khoa_gui_ws: self.khoa_gui_ws.clone(),
+            he,
+        }
+    }
+
+    /// Gửi `yc` lên WebSocket Zalo của tab rồi chờ câu trả lời cùng id, tối đa `het_gio` → gói đã giải
+    /// (`{error_code, error_message, data}`). Chưa có khoá giải mã sự kiện → `LOI_CHUA_CO_KHOA`, không lệnh CDP nào. Câu
+    /// trả lời chỉ tới khi vòng nền chạy (`chay_nen`; test: `mot_vong`), nên không gọi từ luồng nền.
+    pub fn gui_va_cho(&self, kenh: &dyn KenhChrome, tab: &TabZalo, yc: &YeuCauWs, het_gio: Duration) -> Result<Value, String> {
+        gui_roi_cho(&self.trong, &self.co_file, &self.khoa_gui_ws, kenh, tab, yc, het_gio)
+    }
+
+    /// Chờ một lượt của giới hạn tần suất chung cho `ham` (giờ của `he`), tối đa `han`.
+    pub fn cho_luot(&self, ham: &str, he: &dyn HeThong, han: Duration) -> Result<(), String> {
+        doi_luot(&self.gioi_han, ham, he, han)
     }
 
     pub fn bat(&self) -> bool {
@@ -350,6 +547,7 @@ impl TrangThaiAutoZalo {
         t.da_tu_tai_lai = false;
         t.lan_kiem_khoa = None;
         t.can_noi_ngay = false;
+        t.quen_socket();
     }
 
     /// Một sự kiện CDP: vòng đời tab (Target.*) và khung WebSocket của tab Zalo.
@@ -372,8 +570,10 @@ impl TrangThaiAutoZalo {
             m if m.starts_with("Network.webSocket") && ev.phien.as_deref() == Some(tab.phien.as_str()) => {
                 if let Some(nghe) = t.nghe.as_mut() {
                     let ds = nghe.xu_ly_cdp(ev, luc);
+                    let tra_loi = nghe.lay_tra_loi();
                     let co_file = ds.iter().any(|e| e.loai == "upload_attachment");
                     t.day(ds);
+                    t.nhan_tra_loi(tra_loi);
                     if co_file {
                         self.co_file.notify_all();
                     }

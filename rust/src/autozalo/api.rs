@@ -185,8 +185,9 @@ impl KenhChrome for KenhCuaLoiGoi {
     fn nhan_su_kien(&self, cho: Duration) -> Option<SuKienCdp> {
         self.kenh.nhan_su_kien(cho)
     }
+    /// Lời gọi đã dừng thì coi như mất kênh: hàm chạy lâu (đồng bộ từ điện thoại) biết lời gọi đã bị huỷ mà dừng.
     fn con_song(&self) -> bool {
-        self.kenh.con_song()
+        !self.thoi.load(Ordering::SeqCst) && self.kenh.con_song()
     }
     fn the_gioi(&self, phien: &str) -> Option<i64> {
         self.kenh.the_gioi(phien)
