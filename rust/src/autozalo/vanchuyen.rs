@@ -194,11 +194,17 @@ pub fn kich_thuoc_url(k: &dyn KenhChrome, tab: &TabZalo, url: &str, het_gio: Dur
     v["content_length"].as_str()?.trim().parse().ok()
 }
 
+/// Chạy `bieu_thuc` trong isolated world của tab Zalo, chờ tối đa `het_gio`; cùng điều kiện như `goi_http` (kiểm URL
+/// tab, đánh thức tab, rồi chạy).
+pub(crate) fn chay_trong_tab(k: &dyn KenhChrome, tab: &TabZalo, bieu_thuc: &str, het_gio: Duration) -> Result<Value, String> {
+    kiem_tab(k, tab)?;
+    let _ = danh_thuc_tab(k, tab); // đánh thức hỏng không làm hỏng lời gọi
+    chay(k, tab, bieu_thuc, het_gio)
+}
+
 /// Đọc một giá trị trong tab (vd. `localStorage`, `navigator.userAgent`); cùng điều kiện như `goi_http`.
 pub fn doc_trong_tab(k: &dyn KenhChrome, tab: &TabZalo, bieu_thuc: &str) -> Result<Value, String> {
-    kiem_tab(k, tab)?;
-    let _ = danh_thuc_tab(k, tab);
-    chay(k, tab, bieu_thuc, HET_GIO_LENH)
+    chay_trong_tab(k, tab, bieu_thuc, HET_GIO_LENH)
 }
 
 /// Trang đang hiện trong tab theo `location.href`. Khác URL của target: trang lỗi mạng và trang đang tải dở vẫn báo URL

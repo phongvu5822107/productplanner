@@ -7,6 +7,7 @@ pub mod cdp;
 pub mod chrome;
 pub mod danh_muc;
 pub mod dong_bo_proto;
+pub mod dong_bo_tab;
 pub mod gioi_han;
 pub mod ham;
 pub mod kenh_ws;

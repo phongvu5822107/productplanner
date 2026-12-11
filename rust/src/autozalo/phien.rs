@@ -149,16 +149,31 @@ fn noi_dung(k: &dyn KenhChrome, tab: &TabZalo, frame_id: &str, url: &str) -> Opt
     }
 }
 
+/// Cây tài nguyên tab đã tải (`Page.getResourceTree`; bật Page trước vì `getResourceContent` cần).
+fn cay_tai_nguyen(k: &dyn KenhChrome, tab: &TabZalo) -> Option<Value> {
+    let phien = Some(tab.phien.as_str());
+    let _ = k.lenh(phien, "Page.enable", json!({}), HET_GIO_LENH);
+    k.lenh(phien, "Page.getResourceTree", json!({}), HET_GIO_LENH).ok()
+}
+
+/// HTML của frame chính trong cây tài nguyên.
+fn html_khung_chinh(k: &dyn KenhChrome, tab: &TabZalo, cay: &Value) -> Option<String> {
+    let khung = &cay["frameTree"]["frame"];
+    noi_dung(k, tab, khung["id"].as_str()?, khung["url"].as_str()?)
+}
+
+/// HTML frame chính của tab như tab đã tải (không tải lại qua mạng).
+pub(crate) fn html_trang(k: &dyn KenhChrome, tab: &TabZalo) -> Option<String> {
+    html_khung_chinh(k, tab, &cay_tai_nguyen(k, tab)?)
+}
+
 /// apiType/apiVersion từ bundle tab đã tải (`Page.getResourceTree` + `Page.getResourceContent`, như
 /// `fetchApiVersion` của zca-js nhưng không tải lại qua mạng). Không đọc được → 30/695.
 pub fn doc_phien_ban_api(k: &dyn KenhChrome, tab: &TabZalo) -> (i64, i64) {
     let mac_dinh = (API_TYPE_MAC_DINH, API_VERSION_MAC_DINH);
-    let phien = Some(tab.phien.as_str());
-    let _ = k.lenh(phien, "Page.enable", json!({}), HET_GIO_LENH); // getResourceContent cần Page đã bật
-    let Ok(cay) = k.lenh(phien, "Page.getResourceTree", json!({}), HET_GIO_LENH) else { return mac_dinh };
-    let khung = &cay["frameTree"]["frame"];
-    let Some(fid) = khung["id"].as_str() else { return mac_dinh };
-    let html = khung["url"].as_str().and_then(|u| noi_dung(k, tab, fid, u)).unwrap_or_default();
+    let Some(cay) = cay_tai_nguyen(k, tab) else { return mac_dinh };
+    let Some(fid) = cay["frameTree"]["frame"]["id"].as_str() else { return mac_dinh };
+    let html = html_khung_chinh(k, tab, &cay).unwrap_or_default();
     let ten = ten_bundle(&html);
     let mut scripts: Vec<&str> = cay["frameTree"]["resources"]
         .as_array()
