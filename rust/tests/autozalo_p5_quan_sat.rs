@@ -5,6 +5,7 @@
 //!     cargo test --test autozalo_p5_quan_sat p5_quan_sat_thu_dong -- --ignored --nocapture
 //!
 //! Ghi `outputs/autozalo-p5/quan_sat.json`. Các hàm `mo_zalo_that`, `cau_truc`, `ghi_ket_qua` được Task 5 dùng lại.
+//! Cổng nạp libzproto (`p5_nap_libzproto`, Task 11) ghi `outputs/autozalo-p5/nap.json`.
 use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
@@ -12,10 +13,12 @@ use std::time::{Duration, Instant};
 use base64::Engine;
 use productplanner::autozalo::cdp::{dia_chi_ws, KenhChrome, KetNoiCdp};
 use productplanner::autozalo::chrome::{tim_tab, TabZalo};
+use productplanner::autozalo::dong_bo_tab::{dong_lan, khoa_tam, mo_lan, nap, tim_worker, NguonHtml};
 use productplanner::autozalo::kenh_ws::{dung_khung_gui, gui, tha, tim_socket, YeuCauWs, TIEN_TO_ID};
 use productplanner::autozalo::nghe::{BoNghe, TrangThaiNghe};
 use productplanner::autozalo::mahoa::{giai_su_kien, tieu_de_khung};
 use productplanner::autozalo::phien::{dung_ngu_canh, NguCanh};
+use productplanner::autozalo::vanchuyen::doc_trong_tab;
 use productplanner::he_thong::HeThongThat;
 use regex::Regex;
 use serde_json::{json, Map, Value};
@@ -281,4 +284,51 @@ fn p5_gui_thu_mot_khung() {
     ghi_ket_qua("gui_thu", &json!({"socket_host": host_dung, "socket_object": socket.len(), "tra_loi": cau}));
     assert_eq!(giai["error_code"].as_i64(), Some(0), "error_code của trả lời 510 khác 0");
     println!("Xem tab Zalo: không báo lỗi, không có tin trùng, vẫn nhắn được");
+}
+
+/// Cổng nạp libzproto (P5 Task 11, Ruling 6): CSP thật của chat.zalo.me có để WebAssembly chạy trong isolated world
+/// AutoZalo không, và HTML (tìm tên script worker) lấy được từ đâu. Chỉ nạp libzproto rồi sinh khoá tại chỗ với id bỏ đi
+/// (`mo_lan`, `khoa_tam`, rồi `dong_lan`): không gửi khung WebSocket nào, không yêu cầu nào tới điện thoại, không tải lại
+/// tab. `nap.json` chỉ ghi độ dài khoá công khai, không ghi khoá.
+#[test]
+#[ignore = "cần Chrome Automating 9222 đã đăng nhập Zalo; chạy: cargo test --test autozalo_p5_quan_sat p5_nap_libzproto -- --ignored --nocapture"]
+fn p5_nap_libzproto() {
+    let Some((k, tab, _nc)) = mo_zalo_that() else { return };
+    // cùng cách `nap` tìm script worker
+    let html = match tim_worker(&k, &tab) {
+        Ok((_, NguonHtml::Cache)) => "cache",
+        Ok((_, NguonHtml::Dom)) => "dom",
+        Err(_) => "khong_doc_duoc",
+    };
+    let user_agent = doc_trong_tab(&k, &tab, "navigator.userAgent").ok().filter(Value::is_string).unwrap_or(Value::Null);
+    let do_dai = |b64: &str| base64::engine::general_purpose::STANDARD.decode(b64).ok().map(|b| b.len());
+
+    let (ket_qua_nap, ik_do_dai, ek_do_dai, loi_khoa) = match nap(&k, &tab) {
+        Err(e) => (e, None, None, None),
+        Ok(()) => {
+            const ID_LAN: &str = "az_cong_nap";
+            let ik = mo_lan(&k, &tab, ID_LAN);
+            let ek = ik.as_ref().ok().map(|_| khoa_tam(&k, &tab, ID_LAN, "az_cong_nap_sync"));
+            dong_lan(&k, &tab, ID_LAN);
+            let loi = match (&ik, &ek) {
+                (Err(e), _) | (_, Some(Err(e))) => Some(e.clone()),
+                _ => None,
+            };
+            let ek_do_dai = ek.and_then(Result::ok).and_then(|s| do_dai(&s));
+            ("ok".to_owned(), ik.ok().and_then(|s| do_dai(&s)), ek_do_dai, loi)
+        }
+    };
+    let kq = json!({
+        "nap": ket_qua_nap,
+        "html": html,
+        "ik_do_dai": ik_do_dai,
+        "ek_do_dai": ek_do_dai,
+        "user_agent": user_agent,
+        // lỗi của mo_lan/khoa_tam khi nạp được mà không sinh được khoá (không chứa khoá)
+        "loi_khoa": loi_khoa,
+    });
+    println!("{}", serde_json::to_string_pretty(&kq).unwrap());
+    ghi_ket_qua("nap", &kq);
+    assert_eq!(kq["nap"], "ok", "nạp libzproto lỗi, xem nap.json");
+    assert!(ik_do_dai.is_some_and(|n| n > 0) && ek_do_dai.is_some_and(|n| n > 0), "không sinh được khoá, xem nap.json");
 }

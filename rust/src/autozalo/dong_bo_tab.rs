@@ -13,13 +13,17 @@ use serde_json::{json, Value};
 use super::cdp::KenhChrome;
 use super::chrome::TabZalo;
 use super::phien::html_trang;
-use super::vanchuyen::chay_trong_tab;
+use super::vanchuyen::{chay_trong_tab, doc_trong_tab};
 
 /// Định nghĩa `globalThis.__azZproto` (nap, moLan, khoaTam, giaiLo, dongLan) trong isolated world.
 pub const JS_ZPROTO: &str = include_str!("js/zproto.js");
 pub const LOI_LIBZPROTO: &str = "libzproto của Zalo Web không còn khớp bản port";
 pub const LOI_TAI_LAI_GIUA_CHUNG: &str = "Tab Zalo tải lại giữa lúc đồng bộ, chạy lại";
 const LOI_KET_QUA_LA: &str = "libzproto trong tab trả kết quả không đúng dạng";
+const LOI_KHONG_DOC_HTML: &str = "Không đọc được HTML của tab Zalo";
+/// HTML đang hiện trong tab; trang chưa phải chat.zalo.me (vd. trang lỗi mạng của Chrome) → `null`.
+const BIEU_THUC_HTML_DOM: &str =
+    r#"(location.origin === "https://chat.zalo.me" ? document.documentElement.outerHTML : null)"#;
 const URL_ZALO_WEB: &str = "https://chat.zalo.me/";
 /// Hạn mỗi lời gọi (tải script worker và wasm, hay tải một lô); `zproto.js` tự dừng tải ở 55 s.
 const HET_GIO: Duration = Duration::from_secs(60);
@@ -86,12 +90,41 @@ fn khoa_cong_khai(v: Value, ham: &str) -> Result<String, String> {
     }
 }
 
-/// Nạp libzproto trong tab (một lần cho mỗi isolated world): tên script worker lấy từ HTML tab đã tải, phần còn lại như
+/// Nơi `tim_worker` thấy tên script worker.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NguonHtml {
+    /// HTML frame chính Chrome còn giữ trong cache (`Page.getResourceContent`).
+    Cache,
+    /// HTML đang hiện trong tab (`document.documentElement.outerHTML` qua isolated world).
+    Dom,
+}
+
+/// Tên `sync-v2-worker.<hash>.js` của tab, không tải gì qua mạng: tìm trong HTML frame chính Chrome còn giữ trong cache;
+/// không đọc được (Chrome không giữ HTML trả `Cache-Control: no-store`) hay không có tên thì tìm trong HTML đang hiện
+/// trong tab. Cả hai không được: không đọc được HTML nào → "Không đọc được HTML của tab Zalo"; có HTML mà không có tên
+/// → `LOI_LIBZPROTO`.
+pub fn tim_worker(k: &dyn KenhChrome, tab: &TabZalo) -> Result<(String, NguonHtml), String> {
+    let cache = html_trang(k, tab);
+    if let Some(ten) = cache.as_deref().and_then(ten_worker) {
+        return Ok((ten, NguonHtml::Cache));
+    }
+    let dom = match doc_trong_tab(k, tab, BIEU_THUC_HTML_DOM) {
+        Ok(Value::String(html)) => Some(html),
+        _ => None,
+    };
+    if let Some(ten) = dom.as_deref().and_then(ten_worker) {
+        return Ok((ten, NguonHtml::Dom));
+    }
+    if cache.is_none() && dom.is_none() {
+        return Err(LOI_KHONG_DOC_HTML.to_owned());
+    }
+    Err(format!("{LOI_LIBZPROTO}: không thấy sync-v2-worker.<hash>.js trong HTML của chat.zalo.me"))
+}
+
+/// Nạp libzproto trong tab (một lần cho mỗi isolated world): tên script worker theo `tim_worker`, phần còn lại như
 /// `loadZProto` của zca-js nhưng chạy trong tab.
 pub fn nap(k: &dyn KenhChrome, tab: &TabZalo) -> Result<(), String> {
-    let html = html_trang(k, tab).ok_or("Không đọc được HTML của tab Zalo")?;
-    let ten = ten_worker(&html)
-        .ok_or_else(|| format!("{LOI_LIBZPROTO}: không thấy sync-v2-worker.<hash>.js trong HTML của chat.zalo.me"))?;
+    let (ten, _) = tim_worker(k, tab)?;
     goi(k, tab, "nap", &[json!(format!("{URL_ZALO_WEB}{ten}"))], None).map(|_| ())
 }
 

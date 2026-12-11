@@ -7,7 +7,8 @@ use common::ChromeGia;
 use productplanner::autozalo::cdp::KenhChrome;
 use productplanner::autozalo::chrome::TabZalo;
 use productplanner::autozalo::dong_bo_tab::{
-    dong_lan, giai_lo, khoa_tam, mo_lan, nap, ten_worker, JS_ZPROTO, LOI_LIBZPROTO, LOI_TAI_LAI_GIUA_CHUNG,
+    dong_lan, giai_lo, khoa_tam, mo_lan, nap, ten_worker, tim_worker, NguonHtml, JS_ZPROTO, LOI_LIBZPROTO,
+    LOI_TAI_LAI_GIUA_CHUNG,
 };
 use productplanner::autozalo::vanchuyen::LOI_DONG_TAB;
 use serde_json::{json, Value};
@@ -105,6 +106,58 @@ fn nap_doc_html_roi_chay_js() {
         co_html(&c, "sync-v2-worker.ab12.js");
         assert!(nap(&c, &tab()).is_err(), "{la}");
     }
+}
+
+/// Các biểu thức gọi `__azZproto` đã chạy (không tính lần đọc HTML trong tab).
+fn cac_lenh_zproto(c: &ChromeGia) -> Vec<String> {
+    cac_bieu_thuc(c).into_iter().filter(|b| b.contains("__azZproto")).collect()
+}
+
+/// Tab mà biểu thức đọc HTML (`outerHTML`) trả `html`, lệnh `__azZproto` trả `{}`; `Page.getResourceContent` của frame
+/// chính hỏng như khi Chrome không giữ HTML trong cache (`Cache-Control: no-store`).
+fn tab_khong_cache(html: Value) -> ChromeGia {
+    let c = tab_tra(json!({}));
+    c.tra_loi("Page.getResourceTree", Ok(json!({"frameTree": {"frame": {"id": "F1", "url": "https://chat.zalo.me/"}, "resources": []}})));
+    c.tra_loi("Page.getResourceContent", Err("CDP Page.getResourceContent: Content unavailable. Resource was not cached (-32000)".into()));
+    c.tra_loi_khi("Runtime.evaluate", |p| bieu_thuc(p).contains("outerHTML"), Ok(json!({"result": {"type": "string", "value": html}})));
+    c
+}
+
+#[test]
+fn nap_doc_html_trong_tab_khi_khong_co_cache() {
+    let c = tab_khong_cache(json!(r#"<html><head><link rel="prefetch" href="/sync-v2-worker.cd34.js"></head><body>…</body></html>"#));
+    assert_eq!(tim_worker(&c, &tab()).unwrap(), ("sync-v2-worker.cd34.js".to_owned(), NguonHtml::Dom));
+    let c = tab_khong_cache(json!(r#"<html><head><link rel="prefetch" href="/sync-v2-worker.cd34.js"></head><body>…</body></html>"#));
+    nap(&c, &tab()).unwrap();
+    let bt = cac_bieu_thuc(&c);
+    assert_eq!(bt.len(), 2, "đọc HTML trong tab rồi mới chạy zproto.js: {bt:?}");
+    // đọc HTML qua isolated world (như mọi lời gọi trong tab), chỉ khi trang đúng là chat.zalo.me
+    assert!(bt[0].contains("document.documentElement.outerHTML") && bt[0].contains(r#"location.origin === "https://chat.zalo.me""#), "{}", bt[0]);
+    assert!(!bt[0].contains("__azZproto"));
+    assert!(bt[1].ends_with(r#"} return await __azZproto.nap("https://chat.zalo.me/sync-v2-worker.cd34.js"); })()"#));
+    let ctx: Vec<Value> = c.da_goi().into_iter().filter(|(_, m, _)| m == "Runtime.evaluate").map(|(_, _, p)| p["contextId"].clone()).collect();
+    assert_eq!(ctx, vec![json!(5), json!(5)]);
+    assert!(vi_tri(&c, "Page.getResourceContent") < vi_tri(&c, "Runtime.evaluate"), "thử cache trước");
+
+    // HTML trong cache có mà không có tên worker → cũng tìm trong tab
+    let c = tab_khong_cache(json!("<html>sync-v2-worker.ef56.js</html>"));
+    co_html(&c, "<html><p>bản HTML không có tên worker</p></html>");
+    assert_eq!(tim_worker(&c, &tab()).unwrap(), ("sync-v2-worker.ef56.js".to_owned(), NguonHtml::Dom));
+
+    // cache có tên worker → không đọc trong tab
+    let c = tab_tra(json!({}));
+    co_html(&c, "<html>sync-v2-worker.ab12.js</html>");
+    assert_eq!(tim_worker(&c, &tab()).unwrap(), ("sync-v2-worker.ab12.js".to_owned(), NguonHtml::Cache));
+    assert!(cac_bieu_thuc(&c).is_empty());
+
+    // cả hai đều không được: lỗi như cũ, không chạy zproto.js
+    let c = tab_khong_cache(Value::Null); // trang đang hiện chưa phải chat.zalo.me
+    assert_eq!(nap(&c, &tab()).unwrap_err(), "Không đọc được HTML của tab Zalo");
+    assert!(cac_lenh_zproto(&c).is_empty());
+    let c = tab_khong_cache(json!("<html>không có</html>"));
+    let e = nap(&c, &tab()).unwrap_err();
+    assert!(e.starts_with(&format!("{LOI_LIBZPROTO}: ")) && e.contains("sync-v2-worker"), "{e}");
+    assert!(cac_lenh_zproto(&c).is_empty());
 }
 
 #[test]
@@ -237,19 +290,18 @@ fn libzproto_khong_khop_bao_ro() {
     co_html(&c, "sync-v2-worker.ab12.js");
     assert_eq!(nap(&c, &tab()).unwrap_err(), LOI_LIBZPROTO);
 
-    // HTML không còn tên worker: báo ngay, không chạy gì trong tab
+    // HTML (cache lẫn trong tab) không còn tên worker: báo ngay, không chạy zproto.js
     let c = tab_tra(json!({}));
     co_html(&c, r#"<html><script src="/main.0123.js"></script></html>"#);
     let e = nap(&c, &tab()).unwrap_err();
     assert!(e.starts_with(&format!("{LOI_LIBZPROTO}: ")) && e.contains("sync-v2-worker"), "{e}");
-    assert!(cac_bieu_thuc(&c).is_empty());
+    assert!(cac_lenh_zproto(&c).is_empty());
 
-    // không đọc được HTML trang: lỗi khác, cũng không chạy gì
+    // không đọc được HTML trang: lỗi khác, cũng không chạy zproto.js
     let c = tab_tra(json!({}));
     c.tra_loi("Page.getResourceTree", Err("Agent is not enabled.".into()));
-    let e = nap(&c, &tab()).unwrap_err();
-    assert!(!e.starts_with(LOI_LIBZPROTO), "{e}");
-    assert!(cac_bieu_thuc(&c).is_empty());
+    assert_eq!(nap(&c, &tab()).unwrap_err(), "Không đọc được HTML của tab Zalo");
+    assert!(cac_lenh_zproto(&c).is_empty());
 }
 
 #[test]
