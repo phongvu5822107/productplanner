@@ -11,6 +11,8 @@ const requireZca = createRequire(path.join(process.env.ZCA_DIST, "..", "package.
 const { CookieJar } = requireZca("tough-cookie");
 const { Listener } = await zca("apis/listen.js");
 const { createContext } = await zca("context.js");
+const zcaProto = await zca("sync/proto.js");
+const zlib = (await import("node:zlib")).default;
 
 const DICH = path.join(FIXTURE, "p5");
 fs.mkdirSync(DICH, { recursive: true });
@@ -64,7 +66,87 @@ function khungGui() {
   console.log(`khung_gui.json: ${ca.length} ca`);
 }
 
-const PHAN = { khung_gui: khungGui };
+// ---- proto: khúc đồng bộ protobuf + zstd (Task 10) ----
+const MA = {
+  v: (n) => { n = BigInt.asUintN(64, BigInt(n)); const o = []; do { let b = Number(n & 0x7fn); n >>= 7n; if (n) b |= 0x80; o.push(b); } while (n); return Buffer.from(o); },
+  tag: (f, w) => MA.v((f << 3) | w),
+  vi: (f, n) => Buffer.concat([MA.tag(f, 0), MA.v(n)]),
+  by: (f, b) => Buffer.concat([MA.tag(f, 2), MA.v(b.length), b]),
+  st: (f, s) => MA.by(f, Buffer.from(s, "utf8")),
+  sub: (f, ...p) => MA.by(f, Buffer.concat(p)),
+};
+const cat = (...p) => Buffer.concat(p);
+const LB = cat(MA.vi(21, 7), MA.tag(22, 1), Buffer.alloc(8, 9), MA.tag(23, 5), Buffer.alloc(4, 3), MA.st(24, "bỏ qua"));
+const LA = cat(MA.vi(15, 7), MA.tag(14, 1), Buffer.alloc(8, 9), MA.tag(13, 5), Buffer.alloc(4, 3), MA.st(12, "bỏ qua"));
+
+function protoCases() {
+  const ct = zcaProto;
+  const hoiThoai = [], tin = [], hong = [], zstd = [];
+  const ht = (ten, b) => hoiThoai.push({ ten, b64: b.toString("base64"), mong: sao(ct.decodeConversationChunk(new Uint8Array(b))) });
+  const t = (ten, b) => tin.push({ ten, b64: b.toString("base64"), mong: sao(ct.decodeMessageChunk(new Uint8Array(b))) });
+  const conv = (id, ...r) => MA.sub(2, MA.st(1, id), ...r);
+  ht("rong", Buffer.alloc(0));
+  ht("mac_dinh", conv(""));
+  ht("day_du", cat(MA.vi(1, 2),
+    conv("Cuộc trò chuyện 💬 số 1", MA.vi(2, 2), MA.vi(3, 1), MA.vi(4, 1760000000123), MA.vi(5, "9223372036854775807"), MA.vi(6, "18446744073709551615")), LA,
+    conv("c2", MA.vi(2, 1), MA.vi(3, 0), MA.vi(4, 5), MA.vi(5, "7161991069879535951")), LA));
+  ht("id_lon_va_trung_so", cat(MA.vi(1, 3), conv("x", MA.vi(5, 9007199254740993n), MA.vi(5, 9007199254740995n), MA.vi(6, 2n ** 64n - 1n), MA.vi(2, 1), MA.vi(2, 2))));
+  ht("ghi_de_va_sai_wire", cat(MA.vi(1, 1), MA.vi(1, 5), conv("a", MA.vi(2, 1), MA.vi(2, 2)), MA.sub(2, MA.vi(3, 1), MA.vi(3, 0), MA.st(9, "x"))));
+  ht("bom_va_utf8_hong", MA.sub(2, MA.by(1, Buffer.from([0xef, 0xbb, 0xbf, 0x41, 0xff, 0xc3, 0x28]))));
+  ht("tag_trong_lan_truong_cut", cat(MA.tag(14, 1), Buffer.alloc(3, 1)));
+
+  const meta = MA.sub(8,
+    MA.sub(1, MA.st(1, "photo"), MA.st(2, "{\"w\":1}"), MA.st(3, "act"), MA.st(4, "{}"), MA.st(5, "Ảnh"), MA.st(6, "https://x/y"), MA.st(7, "https://x/t"),
+      MA.st(8, "mô tả 😀"), MA.vi(9, 3), MA.vi(10, -2), MA.vi(11, 4), MA.st(12, "r"), MA.st(13, "zd"), MA.st(14, "zm"), LB),
+    MA.sub(1, MA.st(1, "file")),
+    MA.sub(1),
+    MA.sub(2, MA.st(1, "-1"), MA.vi(2, 0), MA.vi(3, 5), MA.vi(4, 1)),
+    MA.sub(2, MA.st(1, "8000000000000000001"), MA.vi(2, 6), MA.vi(3, 3), MA.vi(4, 0)),
+    MA.sub(2),
+    MA.sub(3, MA.vi(1, -1), MA.st(2, "ref")),
+    MA.sub(4, MA.st(1, "att"), MA.st(2, "own"), MA.vi(3, 1760000000000), MA.st(4, "từ"), MA.vi(5, "9007199254740993"), MA.vi(6, "7161991069879535951"), MA.st(7, "trích dẫn"), MA.vi(8, -3), MA.vi(9, 60), MA.st(10, "một phần")),
+    MA.sub(5, MA.vi(1, 18), MA.vi(2, -16777216), MA.vi(3, 1), MA.vi(4, 2), MA.st(5, "ext")),
+    MA.vi(6, 86400));
+  const tinDayDu = cat(MA.st(1, "noised-sender"), MA.vi(2, "7161991069879535951"), MA.vi(3, 4), MA.vi(4, -7), MA.vi(5, 1760000000999),
+    MA.vi(6, -9007199254740993n), MA.st(7, "Xin chào 🌏 \u00e9\u0301"), meta, LA);
+  t("rong", Buffer.alloc(0));
+  t("mac_dinh", MA.sub(2, MA.st(1, "group/1")));
+  t("khong_meta", cat(MA.vi(1, 2), MA.sub(2, MA.st(1, "oneone/9"), MA.sub(2, MA.st(1, "s"), MA.vi(6, 5), MA.vi(2, 2n ** 64n - 1n), MA.vi(4, 2n ** 31n), MA.vi(4, 2n ** 32n + 5n)), MA.sub(2, MA.st(7, "c")))));
+  t("day_du", cat(MA.vi(1, 2), MA.sub(2, MA.st(1, "group/8000000000000000001"), MA.sub(2, tinDayDu), MA.sub(2, MA.st(1, "b"), MA.vi(6, 0), MA.vi(6, 2n ** 63n))), LA,
+    MA.sub(2, MA.st(1, "oneone/5"), MA.sub(2, MA.st(1, "c"), MA.sub(8, MA.vi(6, 0)))), LA));
+  t("meta_ghi_de", cat(MA.sub(2, MA.st(1, "p"), MA.sub(2, MA.sub(8, MA.sub(5, MA.vi(1, 1)), MA.sub(5, MA.vi(2, 2)), MA.vi(9, 1), MA.sub(3, MA.st(2, "d")), MA.sub(3, MA.vi(1, 2)))))));
+
+  const h = (ten, b) => {
+    let loi = null;
+    try { ct.decodeMessageChunk(new Uint8Array(b)); } catch (e) { loi = String(e.message); }
+    if (loi === null) throw new Error("ca hỏng lại giải được: " + ten);
+    hong.push({ ten, b64: b.toString("base64"), loi });
+  };
+  h("varint_cut", Buffer.from([0x08, 0x80]));
+  h("tag_cut", Buffer.from([0x80]));
+  h("varint_qua_dai", Buffer.from([0x08, ...Array(11).fill(0xff), 0x01]));
+  h("truong_cut", Buffer.from([0x12, 0x05, 0x01, 0x02]));
+  h("wire_type_3", Buffer.from([0x4b]));
+  h("wire_type_4", Buffer.from([0x4c]));
+  h("wire_type_6_truong_la", Buffer.from([0xfe, 0x01]));
+  h("long_cut", cat(MA.tag(2, 2), MA.v(10), MA.st(1, "ab")));
+  h("long_sai_ben_trong", cat(MA.sub(2, MA.st(1, "g"), MA.by(2, Buffer.from([0x0b])))));
+  h("do_dai_khong_lo", cat(MA.tag(2, 2), MA.v(2n ** 40n)));
+  h("long_varint_cut", cat(MA.sub(2, MA.sub(2, Buffer.from([0x30, 0x80])))));
+
+  const nho = Buffer.from("Xin chào Zalo 👋");
+  const lon = Buffer.from("Cuộc trò chuyện tiếng Việt có dấu 😀 ".repeat(5000));
+  const ngau = Buffer.from(Array.from({ length: 70000 }, (_, i) => (i * 2654435761 >>> 24) & 255));
+  for (const [ten, ro] of [["rong", Buffer.alloc(0)], ["nho", nho], ["lap_lai", lon], ["ngau_nhien", ngau], ["mot_byte", Buffer.from([0])]]) {
+    zstd.push({ ten, nen_b64: zlib.zstdCompressSync(ro).toString("base64"), ro_b64: ro.toString("base64") });
+  }
+  zstd.push({ ten: "hai_khung", nen_b64: Buffer.concat([zlib.zstdCompressSync(nho), zlib.zstdCompressSync(Buffer.from("tiếp"))]).toString("base64"), ro_b64: Buffer.concat([nho, Buffer.from("tiếp")]).toString("base64") });
+  const out = { hoi_thoai: hoiThoai, tin, zstd, hong };
+  fs.writeFileSync(path.join(DICH, "proto.json"), JSON.stringify(out, null, 2) + "\n");
+  console.log(`proto.json: ${hoiThoai.length} hoi_thoai, ${tin.length} tin, ${zstd.length} zstd, ${hong.length} hong`);
+}
+
+const PHAN = { khung_gui: khungGui, proto: protoCases };
 const ten = process.argv[2];
 if (!PHAN[ten]) {
   console.error(`dùng: node sinh_p5.mjs <${Object.keys(PHAN).join("|")}>`);

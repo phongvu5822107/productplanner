@@ -50,6 +50,8 @@ md-5 = "0.11"
 base64 = "0.23"
 flate2 = "1"
 imagesize = "0.15"
+# AutoZalo P5: giải zstd của dữ liệu đồng bộ (syncMessages), Rust thuần, không C/TLS.
+ruzstd = "0.9"
 
 # Cửa sổ / khay chỉ có trên Windows; trên Linux ProductPlanner không lệnh con = server.
 [target.'cfg(windows)'.dependencies]
