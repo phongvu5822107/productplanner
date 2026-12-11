@@ -12,6 +12,8 @@ use std::time::{Duration, Instant};
 use base64::Engine;
 use productplanner::autozalo::cdp::{dia_chi_ws, KenhChrome, KetNoiCdp};
 use productplanner::autozalo::chrome::{tim_tab, TabZalo};
+use productplanner::autozalo::kenh_ws::{dung_khung_gui, gui, tha, tim_socket, YeuCauWs, TIEN_TO_ID};
+use productplanner::autozalo::nghe::{BoNghe, TrangThaiNghe};
 use productplanner::autozalo::mahoa::{giai_su_kien, tieu_de_khung};
 use productplanner::autozalo::phien::{dung_ngu_canh, NguCanh};
 use productplanner::he_thong::HeThongThat;
@@ -168,4 +170,115 @@ fn p5_quan_sat_thu_dong() {
         })
         .collect();
     ghi_ket_qua("quan_sat", &json!({"so_socket_zalo": so_zalo, "so_khung": so_khung, "khung": khung}));
+}
+
+/// `lastActionId` trong câu trả lời 510 (số lớn đã đổi thành chuỗi), nếu có.
+fn lay_last_action_id(giai: &Value) -> Option<String> {
+    let mut g = giai.clone();
+    productplanner::autozalo::mahoa::so_lon_thanh_chuoi(&mut g);
+    match &g["data"]["lastActionId"] {
+        Value::String(s) if !s.is_empty() => Some(s.clone()),
+        Value::Number(n) => Some(n.to_string()),
+        _ => None,
+    }
+}
+
+#[test]
+#[ignore = "cần Chrome Automating 9222 đã đăng nhập Zalo; chạy: cargo test --test autozalo_p5_quan_sat p5_gui_thu_mot_khung -- --ignored --nocapture"]
+fn p5_gui_thu_mot_khung() {
+    let Some((k, tab, nc)) = mo_zalo_that() else { return };
+    let phien = Some(tab.phien.as_str());
+    let het = Duration::from_secs(10);
+    k.lenh(phien, "Network.enable", json!({}), het).expect("Network.enable");
+    k.lenh(phien, "Page.reload", json!({}), het).expect("Page.reload");
+
+    let mut nghe = BoNghe::moi(&nc.uid, &nc.ws);
+    // requestId → (host socket Zalo, khoá GCM)
+    let mut khoa: HashMap<String, (String, Option<String>)> = HashMap::new();
+    let mut last_id: Option<String> = None;
+    let mut host_dung = String::new();
+    let luc = || std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64);
+
+    // Một bước bơm: đưa sự kiện cho BoNghe và tự giải 510/1 Zalo Web nhận để lấy lastActionId.
+    let mut bom = |nghe: &mut BoNghe, last_id: &mut Option<String>, host_dung: &mut String, cho: Duration| {
+        let Some(ev) = k.nhan_su_kien(cho) else { return };
+        if ev.phien.as_deref() != phien {
+            return;
+        }
+        nghe.xu_ly_cdp(&ev, luc());
+        let p = &ev.params;
+        let Some(id) = p["requestId"].as_str() else { return };
+        match ev.method.as_str() {
+            "Network.webSocketCreated" => {
+                if let Some(u) = p["url"].as_str().filter(|u| nc.ws.iter().any(|w| host(w) == host(u))) {
+                    host_dung.clone_from(&host(u));
+                    khoa.insert(id.to_owned(), (host(u), None));
+                }
+            }
+            "Network.webSocketClosed" => {
+                khoa.remove(id);
+            }
+            "Network.webSocketFrameReceived" if khoa.contains_key(id) => {
+                let r = &p["response"];
+                if r["opcode"].as_u64() != Some(2) {
+                    return;
+                }
+                let Some(b) =
+                    r["payloadData"].as_str().and_then(|s| base64::engine::general_purpose::STANDARD.decode(s).ok())
+                else {
+                    return;
+                };
+                let Some((v, cmd, sub)) = tieu_de_khung(&b) else { return };
+                let than: Value = serde_json::from_slice(&b[4..]).unwrap_or(Value::Null);
+                if (v, cmd, sub) == (1, 1, 1) {
+                    if let (Some(key), Some(s)) = (than["key"].as_str(), khoa.get_mut(id)) {
+                        s.1 = Some(key.to_owned());
+                    }
+                } else if cmd == 510 && last_id.is_none() {
+                    let key = khoa.get(id).and_then(|s| s.1.clone());
+                    if let Ok(g) = giai_su_kien(&than, key.as_deref()) {
+                        *last_id = lay_last_action_id(&g);
+                    }
+                }
+            }
+            _ => {}
+        }
+    };
+
+    let han = Instant::now() + Duration::from_secs(60);
+    while Instant::now() < han && !(nghe.trang_thai() == TrangThaiNghe::DangNghe && last_id.is_some()) {
+        bom(&mut nghe, &mut last_id, &mut host_dung, Duration::from_secs(1));
+    }
+    if nghe.trang_thai() != TrangThaiNghe::DangNghe || last_id.is_none() {
+        panic!(
+            "sau 60 giây: trạng thái nghe {:?}, có lastActionId: {} (cần khoá GCM từ khung 1/1/1 và câu trả lời 510 của Zalo Web)",
+            nghe.trang_thai(),
+            last_id.is_some()
+        );
+    }
+    let moc = last_id.clone().unwrap();
+
+    let id = format!("{TIEN_TO_ID}gui_thu_1");
+    let khung = dung_khung_gui(&YeuCauWs::tin_cu(510, Some(&moc)), &id).expect("dựng khung 510");
+    nghe.dang_cho(510, &id);
+    let socket = tim_socket(&k, &tab, &nc.ws).expect("tim_socket");
+    let ket_qua_gui = gui(&k, &tab, &socket, &khung);
+
+    let mut tra_loi = None;
+    let han = Instant::now() + Duration::from_secs(10);
+    if ket_qua_gui.is_ok() {
+        while tra_loi.is_none() && Instant::now() < han {
+            bom(&mut nghe, &mut last_id, &mut host_dung, Duration::from_secs(1));
+            tra_loi = nghe.lay_tra_loi().into_iter().find(|t| t.id == id);
+        }
+    }
+    tha(&k, &tab);
+    ket_qua_gui.expect("gửi khung 510");
+    let tl = tra_loi.expect("không có trả lời 510 trong 10 giây");
+    let giai = tl.ket_qua.expect("trả lời 510 lỗi");
+    let cau = cau_truc(&giai);
+    println!("trả lời 510 (cấu trúc): {}", serde_json::to_string_pretty(&cau).unwrap());
+    ghi_ket_qua("gui_thu", &json!({"socket_host": host_dung, "socket_object": socket.len(), "tra_loi": cau}));
+    assert_eq!(giai["error_code"].as_i64(), Some(0), "error_code của trả lời 510 khác 0");
+    println!("Xem tab Zalo: không báo lỗi, không có tin trùng, vẫn nhắn được");
 }
