@@ -1,0 +1,161 @@
+[
+  {
+    "ten": "510_khong_moc",
+    "cmd": 510,
+    "sub": 1,
+    "kieu": "SendWs",
+    "data": {
+      "first": true,
+      "lastId": null,
+      "preIds": []
+    },
+    "id": "req_0",
+    "khung_b64": "Af4BAXsiZmlyc3QiOnRydWUsImxhc3RJZCI6bnVsbCwicHJlSWRzIjpbXSwicmVxX2lkIjoicmVxXzAifQ=="
+  },
+  {
+    "ten": "510_co_moc",
+    "cmd": 510,
+    "sub": 1,
+    "kieu": "SendWs",
+    "data": {
+      "first": true,
+      "lastId": "7161991069879535951",
+      "preIds": []
+    },
+    "id": "req_1",
+    "khung_b64": "Af4BAXsiZmlyc3QiOnRydWUsImxhc3RJZCI6IjcxNjE5OTEwNjk4Nzk1MzU5NTEiLCJwcmVJZHMiOltdLCJyZXFfaWQiOiJyZXFfMSJ9"
+  },
+  {
+    "ten": "511_khong_moc",
+    "cmd": 511,
+    "sub": 1,
+    "kieu": "SendWs",
+    "data": {
+      "first": true,
+      "lastId": null,
+      "preIds": []
+    },
+    "id": "req_2",
+    "khung_b64": "Af8BAXsiZmlyc3QiOnRydWUsImxhc3RJZCI6bnVsbCwicHJlSWRzIjpbXSwicmVxX2lkIjoicmVxXzIifQ=="
+  },
+  {
+    "ten": "511_co_moc",
+    "cmd": 511,
+    "sub": 1,
+    "kieu": "SendWs",
+    "data": {
+      "first": true,
+      "lastId": "7161991069879535951",
+      "preIds": []
+    },
+    "id": "req_3",
+    "khung_b64": "Af8BAXsiZmlyc3QiOnRydWUsImxhc3RJZCI6IjcxNjE5OTEwNjk4Nzk1MzU5NTEiLCJwcmVJZHMiOltdLCJyZXFfaWQiOiJyZXFfMyJ9"
+  },
+  {
+    "ten": "610_khong_moc",
+    "cmd": 610,
+    "sub": 1,
+    "kieu": "SendWs",
+    "data": {
+      "first": true,
+      "lastId": null,
+      "preIds": []
+    },
+    "id": "req_4",
+    "khung_b64": "AWICAXsiZmlyc3QiOnRydWUsImxhc3RJZCI6bnVsbCwicHJlSWRzIjpbXSwicmVxX2lkIjoicmVxXzQifQ=="
+  },
+  {
+    "ten": "610_co_moc",
+    "cmd": 610,
+    "sub": 1,
+    "kieu": "SendWs",
+    "data": {
+      "first": true,
+      "lastId": "7161991069879535951",
+      "preIds": []
+    },
+    "id": "req_5",
+    "khung_b64": "AWICAXsiZmlyc3QiOnRydWUsImxhc3RJZCI6IjcxNjE5OTEwNjk4Nzk1MzU5NTEiLCJwcmVJZHMiOltdLCJyZXFfaWQiOiJyZXFfNSJ9"
+  },
+  {
+    "ten": "611_khong_moc",
+    "cmd": 611,
+    "sub": 1,
+    "kieu": "SendWs",
+    "data": {
+      "first": true,
+      "lastId": null,
+      "preIds": []
+    },
+    "id": "req_6",
+    "khung_b64": "AWMCAXsiZmlyc3QiOnRydWUsImxhc3RJZCI6bnVsbCwicHJlSWRzIjpbXSwicmVxX2lkIjoicmVxXzYifQ=="
+  },
+  {
+    "ten": "611_co_moc",
+    "cmd": 611,
+    "sub": 1,
+    "kieu": "SendWs",
+    "data": {
+      "first": true,
+      "lastId": "7161991069879535951",
+      "preIds": []
+    },
+    "id": "req_7",
+    "khung_b64": "AWMCAXsiZmlyc3QiOnRydWUsImxhc3RJZCI6IjcxNjE5OTEwNjk4Nzk1MzU5NTEiLCJwcmVJZHMiOltdLCJyZXFfaWQiOiJyZXFfNyJ9"
+  },
+  {
+    "ten": "590_dong_bo",
+    "cmd": 590,
+    "sub": 0,
+    "kieu": "SendRequest",
+    "data": {
+      "syncId": "AbCdEfGh0123456789AbCdEfGh012345",
+      "syncType": 0,
+      "ek": "a2V5LXRhbS1naWE=",
+      "ik": "aWstZ2lh",
+      "toDevice": 0,
+      "tempKey": "",
+      "deviceName": "Chrome - Máy tính của Tôi ✓",
+      "req": {
+        "type": 1,
+        "priority": 1,
+        "queries": [
+          {
+            "type": 1,
+            "version": "0"
+          }
+        ],
+        "batchSize": 2000
+      },
+      "ver": 1,
+      "ussidx": "12345678901234567"
+    },
+    "id": "req_8",
+    "khung_b64": "AU4CAHsiZGF0YSI6eyJzeW5jSWQiOiJBYkNkRWZHaDAxMjM0NTY3ODlBYkNkRWZHaDAxMjM0NSIsInN5bmNUeXBlIjowLCJlayI6ImEyVjVMWFJoYlMxbmFXRT0iLCJpayI6ImFXc3RaMmxoIiwidG9EZXZpY2UiOjAsInRlbXBLZXkiOiIiLCJkZXZpY2VOYW1lIjoiQ2hyb21lIC0gTcOheSB0w61uaCBj4bunYSBUw7RpIOKckyIsInJlcSI6eyJ0eXBlIjoxLCJwcmlvcml0eSI6MSwicXVlcmllcyI6W3sidHlwZSI6MSwidmVyc2lvbiI6IjAifV0sImJhdGNoU2l6ZSI6MjAwMH0sInZlciI6MSwidXNzaWR4IjoiMTIzNDU2Nzg5MDEyMzQ1NjcifSwicmVxSWQiOiJyZXFfOCJ9"
+  },
+  {
+    "ten": "591_ket_thuc",
+    "cmd": 591,
+    "sub": 0,
+    "kieu": "SendRequest",
+    "data": {
+      "syncId": "AbCdEfGh0123456789AbCdEfGh012345",
+      "toDevice": 0,
+      "reason": 1
+    },
+    "id": "req_9",
+    "khung_b64": "AU8CAHsiZGF0YSI6eyJzeW5jSWQiOiJBYkNkRWZHaDAxMjM0NTY3ODlBYkNkRWZHaDAxMjM0NSIsInRvRGV2aWNlIjowLCJyZWFzb24iOjF9LCJyZXFJZCI6InJlcV85In0="
+  },
+  {
+    "ten": "592_idle",
+    "cmd": 592,
+    "sub": 0,
+    "kieu": "SendRequest",
+    "data": {
+      "syncId": "AbCdEfGh0123456789AbCdEfGh012345",
+      "toDevice": 0
+    },
+    "id": "req_10",
+    "khung_b64": "AVACAHsiZGF0YSI6eyJzeW5jSWQiOiJBYkNkRWZHaDAxMjM0NTY3ODlBYkNkRWZHaDAxMjM0NSIsInRvRGV2aWNlIjowfSwicmVxSWQiOiJyZXFfMTAifQ=="
+  }
+]
