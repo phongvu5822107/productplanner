@@ -238,9 +238,12 @@ fn chua_co_moc_thi_khong_bu() {
     bat_bu(&h2);
     let (c2, mut m2) = noi(&h2, &k, trong_tra());
     day_khoa(&c2, &k);
-    cho_bu(&h2, &mut m2, 0, 1);
     assert!(c2.cac_khung_gui().is_empty());
-    assert_eq!(dong_bu(&h2), vec![("ok".to_owned(), "tin 0, bày tỏ 0, trang 0, đủ".to_owned())]);
+    bom(&h2, &mut m2, 0, 150);
+    assert!(c2.cac_khung_gui().is_empty());
+    assert!(dong_bu(&h2).is_empty());
+    assert!(h2.app.autozalo.bu_gan_nhat().is_none());
+    assert!(!h2.app.autozalo.dong_khay().contains("bù"), "{}", h2.app.autozalo.dong_khay());
 }
 
 #[test]

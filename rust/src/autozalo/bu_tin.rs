@@ -87,6 +87,20 @@ fn evict(data: &Value, hang_doi: &str) -> bool {
     }
 }
 
+/// Mốc đang có cho từng hàng đợi: lớn nhất của DB và lô chờ ghi.
+fn moc_hien_co(app: &AppState) -> std::collections::BTreeMap<String, String> {
+    let mut moc = app.run_locked(kho::doc_moc);
+    for (h, m) in app.autozalo.moc_cho_ghi_hien_tai() {
+        match moc.get(&h) {
+            Some(cu) if kho::so_sanh_so(&m, cu) != Ordering::Greater => {}
+            _ => {
+                moc.insert(h, m);
+            }
+        }
+    }
+    moc
+}
+
 /// Một lần bù từ các mốc đang có (DB và lô chờ ghi, lấy lớn nhất). Không giữ khoá nào khi chờ Chrome.
 pub fn chay_bu(app: &AppState, bay_gio_ms: i64) -> KetQuaBu {
     let mut kq = KetQuaBu { luc: bay_gio_ms, tin: 0, bay_to: 0, trang: 0, thieu: Vec::new(), loi: None };
@@ -97,15 +111,7 @@ pub fn chay_bu(app: &AppState, bay_gio_ms: i64) -> KetQuaBu {
     };
     let cd = app.run_locked(kho::doc_cai_dat);
     az.dam_bao_gioi_han(&cd);
-    let mut moc = app.run_locked(kho::doc_moc);
-    for (h, m) in az.moc_cho_ghi_hien_tai() {
-        match moc.get(&h) {
-            Some(cu) if kho::so_sanh_so(&m, cu) != Ordering::Greater => {}
-            _ => {
-                moc.insert(h, m);
-            }
-        }
-    }
+    let moc = moc_hien_co(app);
     for (hang_doi, cmd) in HANG_DOI {
         let Some(mut hien) = moc.get(hang_doi).cloned() else { continue };
         for trang in 0..TRANG_TOI_DA {
@@ -158,6 +164,12 @@ pub(crate) fn xet_bu(app: &AppState, bay_gio_ms: i64) {
     }
     let cd = app.run_locked(kho::doc_cai_dat);
     if !cd.bu_bat || !cd.luu_su_kien {
+        az.dat_can_bu(false);
+        return;
+    }
+    // chưa hàng đợi nào có mốc (lần đầu): không phải lần bù, chỉ chờ ghi mốc
+    let moc = moc_hien_co(app);
+    if !HANG_DOI.iter().any(|(h, _)| moc.contains_key(*h)) {
         az.dat_can_bu(false);
         return;
     }
