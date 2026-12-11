@@ -2,7 +2,8 @@
 //! tab Zalo có sẵn, dựng ngữ cảnh phiên, nghe sự kiện WebSocket của tab, ghi lô vào `az.su_kien`, dọn dẹp mỗi ngày.
 //! Trạng thái nằm trong một Mutex nhưng không bao giờ giữ Mutex khi chờ Chrome (dòng khay đọc không bị chặn).
 //! P5: gửi lệnh lên WebSocket của tab rồi chờ câu trả lời (`gui_va_cho`), chờ lượt giới hạn tần suất (`cho_luot`).
-use std::collections::{HashMap, VecDeque};
+use std::cmp::Ordering as SoSanh;
+use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
 use std::sync::mpsc::Sender;
@@ -73,6 +74,8 @@ struct Trong {
     nghe: Option<BoNghe>,
     bo_dem: BoDem,
     cho_ghi: Vec<SuKienZalo>,
+    /// Mốc bù (hàng đợi → lastActionId lớn nhất) chờ ghi cùng lô.
+    moc_cho_ghi: BTreeMap<String, String>,
     /// Đã tự tải lại tab để bắt khoá trong lần nối này.
     da_tu_tai_lai: bool,
     lan_kiem_khoa: Option<i64>,
@@ -123,6 +126,18 @@ impl Trong {
         if self.cho_ghi.len() > CHO_GHI_TOI_DA {
             let thua = self.cho_ghi.len() - CHO_GHI_TOI_DA;
             self.cho_ghi.drain(..thua);
+        }
+    }
+
+    /// Gộp mốc vào `moc_cho_ghi`, mỗi hàng đợi giữ giá trị lớn nhất (so số).
+    fn gop_moc(&mut self, moc: Vec<(String, String)>) {
+        for (hang_doi, m) in moc {
+            match self.moc_cho_ghi.get(&hang_doi) {
+                Some(cu) if kho::so_sanh_so(&m, cu) != SoSanh::Greater => {}
+                _ => {
+                    self.moc_cho_ghi.insert(hang_doi, m);
+                }
+            }
         }
     }
 
@@ -190,6 +205,8 @@ pub struct TrangThaiAutoZalo {
     pub(crate) luong: Mutex<Option<JoinHandle<()>>>,
     /// Đang kiểm cập nhật zca-js (P4): mỗi lúc chỉ một lần kiểm, tay hay tự động.
     pub(crate) kiem_cap_nhat: AtomicBool,
+    /// Công tắc Tự bù tin lỡ trong bộ nhớ (áp cho mọi `BoNghe`, kể cả cái dựng sau).
+    bu_bat: AtomicBool,
 }
 
 impl Default for TrangThaiAutoZalo {
@@ -205,6 +222,7 @@ impl Default for TrangThaiAutoZalo {
                 nghe: None,
                 bo_dem: BoDem::moi(BO_DEM),
                 cho_ghi: Vec::new(),
+                moc_cho_ghi: BTreeMap::new(),
                 da_tu_tai_lai: false,
                 lan_kiem_khoa: None,
                 can_noi_ngay: false,
@@ -222,6 +240,7 @@ impl Default for TrangThaiAutoZalo {
             dung: Arc::new(AtomicBool::new(false)),
             luong: Mutex::new(None),
             kiem_cap_nhat: AtomicBool::new(false),
+            bu_bat: AtomicBool::new(false),
         }
     }
 }
@@ -537,10 +556,24 @@ impl TrangThaiAutoZalo {
         self.khoa().nc.as_ref().map(|n| n.uid.clone())
     }
 
+    /// Bật/tắt Tự bù tin lỡ: nhớ trong bộ nhớ và áp cho `BoNghe` hiện có.
+    pub fn dat_bu(&self, bat: bool) {
+        self.bu_bat.store(bat, Ordering::SeqCst);
+        if let Some(n) = self.khoa().nghe.as_mut() {
+            n.dat_bu(bat);
+        }
+    }
+
+    fn nghe_moi(&self, nc: &NguCanh) -> BoNghe {
+        let mut n = BoNghe::moi(&nc.uid, &nc.ws);
+        n.dat_bu(self.bu_bat.load(Ordering::SeqCst));
+        n
+    }
+
     #[doc(hidden)]
     pub fn dat_cho_test(&self, k: Arc<dyn KenhChrome>, tab: TabZalo, nc: NguCanh) {
         let mut t = self.khoa();
-        t.nghe = Some(BoNghe::moi(&nc.uid, &nc.ws));
+        t.nghe = Some(self.nghe_moi(&nc));
         t.kenh = Some(k);
         t.tab = Some(tab);
         t.nc = Some(nc);
@@ -571,6 +604,8 @@ impl TrangThaiAutoZalo {
                 if let Some(nghe) = t.nghe.as_mut() {
                     let ds = nghe.xu_ly_cdp(ev, luc);
                     let tra_loi = nghe.lay_tra_loi();
+                    let moc = nghe.lay_moc();
+                    t.gop_moc(moc);
                     let co_file = ds.iter().any(|e| e.loai == "upload_attachment");
                     t.day(ds);
                     t.nhan_tra_loi(tra_loi);
@@ -759,9 +794,11 @@ pub(crate) fn dam_bao_ngu_canh(
     match trang_thai_tab(kenh.as_ref(), &tab) {
         TrangThaiTab::DaDangNhap => {
             let nc = dung_ngu_canh(kenh.as_ref(), &tab, app.he.as_ref())?;
+            let bu_bat = app.run_locked(|c| kho::doc_cai_dat(c).bu_bat);
+            az.bu_bat.store(bu_bat, Ordering::SeqCst);
             {
                 let mut t = az.khoa();
-                t.nghe = Some(BoNghe::moi(&nc.uid, &nc.ws));
+                t.nghe = Some(az.nghe_moi(&nc));
                 t.nc = Some(nc.clone());
             }
             let _ = kenh.lenh(Some(&tab.phien), "Network.enable", json!({}), HET_GIO_LENH);
@@ -822,11 +859,16 @@ fn kiem_thieu_khoa(app: &AppState, luc: i64) {
 }
 
 fn ghi_lo(app: &AppState) {
-    let ds = std::mem::take(&mut app.autozalo.khoa().cho_ghi);
-    if ds.is_empty() || !app.run_locked(|c| kho::doc_cai_dat(c).luu_su_kien) {
+    let (ds, moc) = {
+        let mut t = app.autozalo.khoa();
+        (std::mem::take(&mut t.cho_ghi), std::mem::take(&mut t.moc_cho_ghi))
+    };
+    if (ds.is_empty() && moc.is_empty()) || !app.run_locked(|c| kho::doc_cai_dat(c).luu_su_kien) {
         return;
     }
-    if let Err(e) = app.run_locked(|c| kho::ghi_su_kien(c, &ds)) {
+    let moc: Vec<(String, String)> = moc.into_iter().collect();
+    let bay_gio = app.he.epoch_ms();
+    if let Err(e) = app.run_locked(|c| kho::ghi_lo(c, &ds, &moc, bay_gio)) {
         eprintln!("AutoZalo: không ghi được sự kiện vào autozalo.db: {e}");
     }
 }
@@ -842,7 +884,7 @@ pub fn mot_vong(app: &AppState, may: &mut MayNen, bay_gio_ms: i64) {
     let (dang_noi, so_cho_ghi, noi_ngay) = {
         let mut t = az.khoa();
         let noi = t.kenh.as_ref().is_some_and(|k| k.con_song()) && t.tab.is_some() && t.nc.is_some();
-        (noi, t.cho_ghi.len(), std::mem::take(&mut t.can_noi_ngay))
+        (noi, t.cho_ghi.len() + t.moc_cho_ghi.len(), std::mem::take(&mut t.can_noi_ngay))
     };
     let viec = may.buoc(bay_gio_ms, dang_noi, so_cho_ghi);
     if noi_ngay || viec.contains(&HanhDongNen::ThuNoi) {

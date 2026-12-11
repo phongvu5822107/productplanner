@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use common::HeThongGia;
 use productplanner::autozalo::danh_muc::NhomKhoa;
-use productplanner::autozalo::kho::{attach, doc_cai_dat, don_dep, ghi_cai_dat, ghi_goi, ghi_su_kien, CaiDat};
+use productplanner::autozalo::kho::{attach, doc_cai_dat, doc_moc, don_dep, ghi_cai_dat, ghi_goi, ghi_lo, ghi_su_kien, khoa_trung, CaiDat};
 use productplanner::autozalo::nen::{HanhDongNen, MayNen};
 use productplanner::autozalo::nghe::SuKienZalo;
 use productplanner::paths::Paths;
@@ -39,13 +39,13 @@ fn dem(conn: &Connection, bang: &str) -> i64 {
 }
 
 #[test]
-fn attach_tao_5_bang_schema_az() {
+fn attach_tao_9_bang_schema_az() {
     let (t, conn) = mo();
     let mut st = conn.prepare("SELECT name FROM az.sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").unwrap();
     let bang: Vec<String> = st.query_map([], |r| r.get(0)).unwrap().map(Result::unwrap).collect();
-    assert_eq!(bang, ["cai_dat", "cap_nhat", "goi", "meta", "su_kien"]);
+    assert_eq!(bang, ["cai_dat", "cap_nhat", "da_thay", "dong_bo", "dong_bo_hoi_thoai", "dong_bo_tin", "goi", "meta", "su_kien"]);
     let ver: String = conn.query_row("SELECT value FROM az.meta WHERE key = 'schema_version'", [], |r| r.get(0)).unwrap();
-    assert_eq!(ver, "1");
+    assert_eq!(ver, "2");
     // attach lại (mở lần hai) không lỗi, giữ dữ liệu
     ghi_su_kien(&conn, &[su_kien(BAY_GIO, 1)]).unwrap();
     assert_eq!(attach(&conn, &t.path().join("autozalo.db")).get("ok"), Some(&json!(true)));
@@ -76,7 +76,7 @@ fn attach_cung_bom_dh_flow() {
 fn cai_dat_mac_dinh() {
     let (_t, conn) = mo();
     let cd = doc_cai_dat(&conn);
-    assert_eq!(cd, CaiDat { mo_khoa: BTreeSet::new(), moi_giay: 1.0, don_toi_da: 3, tra_sdt_moi_gio: 10, shortcut: None, luu_su_kien: true });
+    assert_eq!(cd, CaiDat { mo_khoa: BTreeSet::new(), moi_giay: 1.0, don_toi_da: 3, tra_sdt_moi_gio: 10, shortcut: None, luu_su_kien: true, bu_bat: false });
     for (k, v) in [
         ("mo_khoa.rieng", json!(true)),
         ("mo_khoa.pha_huy", json!(true)),
@@ -86,6 +86,7 @@ fn cai_dat_mac_dinh() {
         ("gioi_han.tra_sdt_moi_gio", json!(4)),
         ("chrome.shortcut", json!("D:/Auto/Chrome.lnk")),
         ("luu_su_kien", json!(false)),
+        ("bu.bat", json!(true)),
     ] {
         ghi_cai_dat(&conn, k, &v).unwrap();
     }
@@ -94,13 +95,14 @@ fn cai_dat_mac_dinh() {
     assert_eq!((cd.moi_giay, cd.don_toi_da, cd.tra_sdt_moi_gio), (0.5, 5, 4));
     assert_eq!(cd.shortcut, Some(PathBuf::from("D:/Auto/Chrome.lnk")));
     assert!(!cd.luu_su_kien);
+    assert!(cd.bu_bat);
     // giá trị hỏng → mặc định; ghi lại cùng khoá thì đè
     ghi_cai_dat(&conn, "gioi_han.moi_giay", &json!("abc")).unwrap();
     ghi_cai_dat(&conn, "gioi_han.don_toi_da", &json!(0)).unwrap();
     ghi_cai_dat(&conn, "chrome.shortcut", &json!("")).unwrap();
     let cd = doc_cai_dat(&conn);
     assert_eq!((cd.moi_giay, cd.don_toi_da, cd.shortcut), (1.0, 3, None));
-    assert_eq!(dem(&conn, "cai_dat"), 8);
+    assert_eq!(dem(&conn, "cai_dat"), 9);
 }
 
 #[test]
@@ -186,4 +188,79 @@ fn don_dep_giu_100_dong_cap_nhat() {
     assert_eq!(dem(&conn, "cap_nhat"), 100);
     let nho_nhat: i64 = conn.query_row("SELECT MIN(id) FROM az.cap_nhat", [], |r| r.get(0)).unwrap();
     assert_eq!(nho_nhat, 6);
+}
+
+fn tin(luc: i64, msg_id: &str) -> SuKienZalo {
+    SuKienZalo { loai: "message", luc, thread_id: Some("1".into()), thread_type: Some("user"), tu_uid: Some("8123".into()),
+                 tom_tat: "tin".into(), du_lieu: json!({"data": {"msgId": msg_id}}) }
+}
+
+#[test]
+fn attach_len_v1_len_ban_2() {
+    let t = tempfile::tempdir().unwrap();
+    let tep = t.path().join("autozalo.db");
+    {
+        let c = Connection::open(&tep).unwrap();
+        c.execute_batch("CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT); INSERT INTO meta VALUES('schema_version','1');").unwrap();
+    }
+    let conn = productplanner::db::open_db(&t.path().join("productplanner.db")).unwrap();
+    assert_eq!(attach(&conn, &tep).get("ok"), Some(&json!(true)));
+    let ver: String = conn.query_row("SELECT value FROM az.meta WHERE key = 'schema_version'", [], |r| r.get(0)).unwrap();
+    assert_eq!(ver, "2");
+    assert_eq!(dem(&conn, "da_thay"), 0);
+}
+
+#[test]
+fn khoa_trung_theo_loai() {
+    assert_eq!(khoa_trung(&tin(1, "123")), Some("tin:123".into()));
+    let mut u = tin(1, "5");
+    u.loai = "undo";
+    assert_eq!(khoa_trung(&u), Some("tin:5".into()));
+    let mut r = tin(1, "5");
+    r.loai = "reaction";
+    r.du_lieu = json!({"data": {"actionId": "77"}});
+    assert_eq!(khoa_trung(&r), Some("bay_to:77".into()));
+    r.du_lieu = json!({"data": {}});
+    assert_eq!(khoa_trung(&r), None);
+    let mut k = tin(1, "5");
+    k.loai = "typing";
+    assert_eq!(khoa_trung(&k), None);
+    assert_eq!(khoa_trung(&su_kien(1, 1)), None);
+}
+
+#[test]
+fn ghi_lo_khong_ghi_trung() {
+    let (_t, conn) = mo();
+    let lo = [tin(BAY_GIO, "100"), tin(BAY_GIO, "100"), tin(BAY_GIO, "101")];
+    assert_eq!(ghi_lo(&conn, &lo, &[], BAY_GIO).unwrap(), 2);
+    assert_eq!(dem(&conn, "su_kien"), 2);
+    assert_eq!(ghi_lo(&conn, &[tin(BAY_GIO, "100")], &[], BAY_GIO).unwrap(), 0);
+    assert_eq!(dem(&conn, "su_kien"), 2);
+    assert_eq!(dem(&conn, "da_thay"), 2);
+    // sự kiện không có khoá trùng luôn được ghi
+    assert_eq!(ghi_lo(&conn, &[su_kien(BAY_GIO, 1), su_kien(BAY_GIO, 1)], &[], BAY_GIO).unwrap(), 2);
+    assert_eq!(dem(&conn, "su_kien"), 4);
+}
+
+#[test]
+fn ghi_lo_moc_lon_nhat() {
+    let (_t, conn) = mo();
+    let m = |h: &str, v: &str| (h.to_string(), v.to_string());
+    ghi_lo(&conn, &[], &[m("510_1", "99"), m("510_1", "100"), m("510_1", "7"), m("511_1", "5")], BAY_GIO).unwrap();
+    assert_eq!(doc_moc(&conn), [m("510_1", "100"), m("511_1", "5")].into_iter().collect());
+    // nhỏ hơn thì bỏ; so số chứ không so chuỗi ("9" > "100" theo chuỗi); chuỗi không phải số bị bỏ
+    ghi_lo(&conn, &[], &[m("510_1", "9"), m("510_1", "abc"), m("511_1", ""), m("511_1", "12x"), m("610_1", "0")], BAY_GIO).unwrap();
+    assert_eq!(doc_moc(&conn), [m("510_1", "100"), m("511_1", "5"), m("610_1", "0")].into_iter().collect());
+    ghi_lo(&conn, &[], &[m("510_1", "7161991069879535952"), m("510_1", "0100")], BAY_GIO).unwrap();
+    assert_eq!(doc_moc(&conn)["510_1"], "7161991069879535952");
+    assert_eq!(dem(&conn, "su_kien"), 0);
+}
+
+#[test]
+fn don_dep_da_thay_30_ngay() {
+    let (_t, conn) = mo();
+    conn.execute("INSERT INTO az.da_thay(khoa, luc) VALUES('tin:cu', ?), ('tin:moi', ?)", [BAY_GIO - 31 * NGAY, BAY_GIO - NGAY]).unwrap();
+    don_dep(&conn, BAY_GIO).unwrap();
+    let con: Vec<String> = conn.prepare("SELECT khoa FROM az.da_thay").unwrap().query_map([], |r| r.get(0)).unwrap().map(Result::unwrap).collect();
+    assert_eq!(con, ["tin:moi"]);
 }

@@ -1,6 +1,7 @@
 //! Route AutoZalo (`autozalo_*`), đều chỉ-tại-máy: 9 route LOCAL_ONLY (chạy ngoài khoá DB, đọc/ghi DB bằng
 //! `run_locked` ngắn, không giữ khoá DB khi chờ Chrome hay mạng) và 7 route LOCAL_DB. Thứ tự cho mọi lời gọi hàm Zalo:
 //! tìm hàm → kiểm khoá → giới hạn tần suất → đã port chưa → sau cùng mới nối Chrome.
+use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::Arc;
@@ -446,7 +447,7 @@ pub fn nhat_ky(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
     Ok(json!({"items": items}))
 }
 
-fn cai_dat_json(cd: &CaiDat) -> Value {
+fn cai_dat_json(cd: &CaiDat, moc: BTreeMap<String, String>) -> Value {
     let mut mo_khoa = Map::new();
     let mut nhom = Vec::new();
     for n in NhomKhoa::TAT_CA {
@@ -462,12 +463,14 @@ fn cai_dat_json(cd: &CaiDat) -> Value {
         "gioi_han": {"moi_giay": cd.moi_giay, "don_toi_da": cd.don_toi_da, "tra_sdt_moi_gio": cd.tra_sdt_moi_gio},
         "chrome": {"shortcut": cd.shortcut.as_ref().map(|p| p.to_string_lossy().into_owned())},
         "luu_su_kien": cd.luu_su_kien,
+        "bu": {"bat": cd.bu_bat, "moc": moc},
     })
 }
 
 /// `{}` → cài đặt AutoZalo.
 pub fn cai_dat_get(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
-    Ok(cai_dat_json(&kho::doc_cai_dat(conn(ctx)?)))
+    let c = conn(ctx)?;
+    Ok(cai_dat_json(&kho::doc_cai_dat(c), kho::doc_moc(c)))
 }
 
 /// `{khoa, gia_tri, xac_nhan?}`: mở khoá nhóm phải gõ đúng tên nhóm (`xac_nhan`); khoá lại thì không cần.
@@ -512,14 +515,25 @@ pub fn cai_dat_set(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
             Some(b) => json!(b),
             None => return Ok(loi("luu_su_kien nhận true/false")),
         },
+        "bu.bat" => match gia_tri.as_bool() {
+            Some(true) if !cd.luu_su_kien => return Ok(loi("Bật Lưu sự kiện trước khi bật Tự bù tin lỡ")),
+            Some(b) => json!(b),
+            None => return Ok(loi("bu.bat nhận true/false")),
+        },
         _ => return Ok(loi(format!("Khoá cài đặt không hợp lệ: {khoa}"))),
     };
     kho::ghi_cai_dat(c, &khoa, &ghi).map_err(sq)?;
+    if khoa == "luu_su_kien" && ghi == json!(false) {
+        kho::ghi_cai_dat(c, "bu.bat", &json!(false)).map_err(sq)?;
+    }
     let cd = kho::doc_cai_dat(c);
     if khoa.starts_with("gioi_han.") {
         ctx.app.autozalo.cap_nhat_gioi_han(&cd);
     }
-    Ok(cai_dat_json(&cd))
+    if khoa == "luu_su_kien" || khoa == "bu.bat" {
+        ctx.app.autozalo.dat_bu(cd.bu_bat);
+    }
+    Ok(cai_dat_json(&cd, kho::doc_moc(conn(ctx)?)))
 }
 
 /// `{}` → kiểm `main` của zca-js ngay (nút Kiểm tra ngay, P4): kết quả không kèm diff; lỗi (mạng, GitHub giới hạn,

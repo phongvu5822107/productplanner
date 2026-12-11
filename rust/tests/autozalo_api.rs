@@ -685,3 +685,35 @@ fn logout_qua_route_dung_nghe() {
     let tt = h.app.goi("autozalo_trang_thai", &json!({})).0;
     assert_eq!((tt["dang_nhap"].clone(), tt["nghe"].clone()), (json!(false), json!("chua_dang_nhap")), "{tt}");
 }
+
+// ---- P5 Task 8: công tắc Tự bù tin lỡ ----
+
+#[test]
+fn cai_dat_bu_can_luu_su_kien() {
+    let (_t, h) = app();
+    let dat = |k: &str, v: bool| h.app.goi("autozalo_cai_dat_set", &json!({"khoa": k, "gia_tri": v}));
+    assert_eq!(dat("luu_su_kien", false).1, 200);
+    let (kq, ma) = dat("bu.bat", true);
+    assert_eq!(ma, 400, "{kq}");
+    assert_eq!(kq["error"], "Bật Lưu sự kiện trước khi bật Tự bù tin lỡ");
+    assert_eq!(h.app.goi("autozalo_cai_dat_get", &json!({})).0["bu"]["bat"], false);
+    assert_eq!(dat("luu_su_kien", true).1, 200);
+    let (kq, ma) = dat("bu.bat", true);
+    assert_eq!(ma, 200, "{kq}");
+    assert_eq!(kq["bu"]["bat"], true);
+    // tắt Lưu sự kiện thì Tự bù tin lỡ tắt theo
+    let (kq, _) = dat("luu_su_kien", false);
+    assert_eq!((kq["luu_su_kien"].clone(), kq["bu"]["bat"].clone()), (json!(false), json!(false)));
+    assert_eq!(dat("bu.bat", false).1, 200);
+    assert_eq!(h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "bu.bat", "gia_tri": "x"})).1, 400);
+}
+
+#[test]
+fn cai_dat_co_bu_va_moc() {
+    let (_t, h) = app();
+    let (cd, _) = h.app.goi("autozalo_cai_dat_get", &json!({}));
+    assert_eq!(cd["bu"], json!({"bat": false, "moc": {}}));
+    h.app.run_locked(|c| productplanner::autozalo::kho::ghi_lo(c, &[], &[("510_1".into(), "123".into())], 1_793_845_800_000).unwrap());
+    let (cd, _) = h.app.goi("autozalo_cai_dat_get", &json!({}));
+    assert_eq!(cd["bu"], json!({"bat": false, "moc": {"510_1": "123"}}));
+}
