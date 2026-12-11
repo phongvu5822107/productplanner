@@ -23,6 +23,9 @@ pub struct TraLoiWs {
 
 pub const LOI_SOCKET_DONG: &str = "WebSocket Zalo đã đóng trước khi có trả lời";
 
+/// Tiền tố `tom_tat` của sự kiện bù (từ câu trả lời 510/511/610/611).
+pub const TIEN_TO_BU: &str = "Bù: ";
+
 /// Số ký tự tối đa của `tom_tat`.
 pub const TOM_TAT_TOI_DA: usize = 120;
 
@@ -181,6 +184,51 @@ fn parse_neu_chuoi(v: &Value) -> Result<Value, String> {
     }
 }
 
+/// Hàng đợi (mốc) của khung trực tiếp: 501/551 → `510_1`, 521 → `511_1` (bảng "Kết quả quan sát"; đổi ở đây nếu cổng
+/// kiểm chứng cho kết quả khác). Câu trả lời 510/511/610/611 luôn là `"<cmd>_1"`.
+fn hang_doi_truc_tiep(cmd: u16) -> Option<&'static str> {
+    match cmd {
+        501 | 551 => Some("510_1"),
+        521 => Some("511_1"),
+        _ => None,
+    }
+}
+
+/// `data.lastActionId` khi là chuỗi toàn chữ số khác rỗng (số JSON nguyên không âm cũng nhận, đổi thành chuỗi chữ số).
+fn moc_cua(d: &Value) -> Option<String> {
+    let m = match &d["lastActionId"] {
+        Value::String(s) => s.clone(),
+        Value::Number(n) if n.is_u64() => n.to_string(),
+        _ => return None,
+    };
+    (!m.is_empty() && m.bytes().all(|b| b.is_ascii_digit())).then_some(m)
+}
+
+/// Sự kiện bù: đánh dấu `du_lieu.bu` và thêm `TIEN_TO_BU` vào `tom_tat`.
+fn danh_dau_bu(mut ev: SuKienZalo) -> SuKienZalo {
+    ev.du_lieu["bu"] = json!(true);
+    ev.tom_tat = cat(&format!("{TIEN_TO_BU}{}", ev.tom_tat));
+    ev
+}
+
+/// Tin (nhánh 501/551/521): `undo` khi `content.deleteMsg`, ngược lại `message`.
+fn su_kien_tin(uid: &str, msg: Value, nhom: bool, luc: i64) -> SuKienZalo {
+    if msg["content"].as_object().is_some_and(|o| o.contains_key("deleteMsg")) {
+        dung("undo", luc, mo_hinh::thu_hoi(uid, msg, nhom))
+    } else {
+        dung("message", luc, mo_hinh::tin_nhan(uid, msg, nhom))
+    }
+}
+
+/// Bày tỏ (nhánh 612): `content` là chuỗi JSON.
+fn su_kien_bay_to(uid: &str, mut r: Value, nhom: bool, luc: i64) -> Result<SuKienZalo, LoiKhung> {
+    let nd = parse_js(r.get("content")).map_err(Some)?;
+    if let Some(o) = r.as_object_mut() {
+        o.insert("content".into(), nd);
+    }
+    Ok(dung("reaction", luc, mo_hinh::reaction(uid, r, nhom)))
+}
+
 /// Lỗi khi xử lý một khung: `None` = thiếu khoá (không phát gì, trạng thái ThieuKhoa), `Some` = phát `error`.
 type LoiKhung = Option<String>;
 
@@ -204,6 +252,10 @@ pub struct BoNghe {
     cho: Vec<(String, u16)>,
     /// Câu trả lời đã khớp (và lỗi socket đóng) chưa được lấy.
     tra_loi: Vec<TraLoiWs>,
+    /// Câu trả lời 510/511/610/611 của Zalo Web cũng tách thành sự kiện bù (thay vì `old_*`).
+    bu: bool,
+    /// Mốc (hàng đợi, lastActionId) tích luỹ từ khung trực tiếp và câu trả lời, chưa được lấy.
+    moc: Vec<(String, String)>,
 }
 
 impl BoNghe {
@@ -216,6 +268,24 @@ impl BoNghe {
             bi_da: false,
             cho: Vec::new(),
             tra_loi: Vec::new(),
+            bu: false,
+            moc: Vec::new(),
+        }
+    }
+
+    /// Bật/tắt tách câu trả lời của Zalo Web thành sự kiện bù (của AutoZalo thì luôn tách).
+    pub fn dat_bu(&mut self, bat: bool) {
+        self.bu = bat;
+    }
+
+    /// Lấy (và xoá) các mốc `(hàng đợi, lastActionId)` tích luỹ từ lần lấy trước.
+    pub fn lay_moc(&mut self) -> Vec<(String, String)> {
+        std::mem::take(&mut self.moc)
+    }
+
+    fn ghi_moc(&mut self, hang_doi: &str, d: &Value) {
+        if let Some(m) = moc_cua(d) {
+            self.moc.push((hang_doi.to_owned(), m));
         }
     }
 
@@ -244,15 +314,16 @@ impl BoNghe {
     /// Khung `(cmd, sub)` có thể là câu trả lời cho lệnh AutoZalo (như `resolvePendingRequest`): id = chuỗi đầu tiên trong
     /// `[giải.data.reqId, giải.reqId, gói.reqId]`; id đang chờ cùng cmd → khớp; không có id → lệnh cũ nhất cùng cmd; có id
     /// mà không chờ → của Zalo Web, bỏ qua. Gói không giải được thì không khớp (lệnh chờ tới hết giờ như zca-js).
-    fn khop_tra_loi(&mut self, id_socket: &str, cmd: u16, parsed: &Value) {
+    /// Trả `true` khi khung khớp một lệnh đang chờ (câu trả lời của AutoZalo).
+    fn khop_tra_loi(&mut self, id_socket: &str, cmd: u16, parsed: &Value) -> bool {
         if !self.cho.iter().any(|(_, c)| *c == cmd) {
-            return;
+            return false;
         }
         let giai = if parsed["data"].is_string() && parsed["encrypt"].is_number() {
             let khoa = self.socket.get(id_socket).and_then(|s| s.khoa.as_deref());
             match giai_su_kien(parsed, khoa) {
                 Ok(v) => v,
-                Err(_) => return,
+                Err(_) => return false,
             }
         } else {
             parsed.clone()
@@ -269,7 +340,9 @@ impl BoNghe {
         if let Some(i) = vi_tri {
             let (id, cmd) = self.cho.remove(i);
             self.tra_loi.push(TraLoiWs { id, cmd, ket_qua: Ok(giai) });
+            return true;
         }
+        false
     }
 
     pub fn trang_thai(&self) -> TrangThaiNghe {
@@ -389,19 +462,16 @@ impl BoNghe {
             self.bi_da = false;
             ra.push(vong_doi("cipher_key", luc, json!({"requestId": id}), "Đã nhận khoá giải mã sự kiện"));
         }
-        if CMD_DUOC_GUI.iter().any(|&(c, s, _)| (c, s) == (cmd, sub)) {
-            self.khop_tra_loi(id, cmd, parsed);
-        }
+        let cua_autozalo = CMD_DUOC_GUI.iter().any(|&(c, s, _)| (c, s) == (cmd, sub)) && self.khop_tra_loi(id, cmd, parsed);
         match (v, cmd, sub) {
             (1, 501 | 551 | 521, 0) => {
                 let nhom = cmd == 521;
                 let d = self.giai(id, parsed)?;
                 for msg in mang(&d, if nhom { "groupMsgs" } else { "msgs" })? {
-                    if msg["content"].as_object().is_some_and(|o| o.contains_key("deleteMsg")) {
-                        ra.push(dung("undo", luc, mo_hinh::thu_hoi(&uid, msg, nhom)));
-                    } else {
-                        ra.push(dung("message", luc, mo_hinh::tin_nhan(&uid, msg, nhom)));
-                    }
+                    ra.push(su_kien_tin(&uid, msg, nhom, luc));
+                }
+                if let Some(h) = hang_doi_truc_tiep(cmd) {
+                    self.ghi_moc(h, &d);
                 }
             }
             (1, 601, 0) => {
@@ -443,32 +513,42 @@ impl BoNghe {
             (_, 612, _) => {
                 let d = self.giai(id, parsed)?;
                 for (khoa, nhom) in [("reacts", false), ("reactGroups", true)] {
-                    for mut r in mang(&d, khoa)? {
-                        let nd = parse_js(r.get("content")).map_err(Some)?;
-                        if let Some(o) = r.as_object_mut() {
-                            o.insert("content".into(), nd);
-                        }
-                        ra.push(dung("reaction", luc, mo_hinh::reaction(&uid, r, nhom)));
+                    let ds = mang(&d, khoa)?;
+                    if !ds.is_empty() {
+                        self.ghi_moc(if nhom { "611_1" } else { "610_1" }, &d);
+                    }
+                    for r in ds {
+                        ra.push(su_kien_bay_to(&uid, r, nhom, luc)?);
                     }
                 }
             }
             (_, 610 | 611, _) => {
                 let nhom = cmd == 611;
                 let d = self.giai(id, parsed)?;
-                let ds: Vec<Value> = mang(&d, if nhom { "reactGroups" } else { "reacts" })?
-                    .into_iter()
-                    .map(|r| mo_hinh::reaction(&uid, r, nhom))
-                    .collect();
-                ra.push(dung("old_reactions", luc, json!({"reactions": ds, "isGroup": nhom})));
+                let ds = mang(&d, if nhom { "reactGroups" } else { "reacts" })?;
+                self.ghi_moc(&format!("{cmd}_1"), &d);
+                if cua_autozalo || self.bu {
+                    for r in ds {
+                        ra.push(danh_dau_bu(su_kien_bay_to(&uid, r, nhom, luc)?));
+                    }
+                } else {
+                    let ds: Vec<Value> = ds.into_iter().map(|r| mo_hinh::reaction(&uid, r, nhom)).collect();
+                    ra.push(dung("old_reactions", luc, json!({"reactions": ds, "isGroup": nhom})));
+                }
             }
             (_, 510 | 511, 1) => {
                 let nhom = cmd == 511;
                 let d = self.giai(id, parsed)?;
-                let ds: Vec<Value> = mang(&d, if nhom { "groupMsgs" } else { "msgs" })?
-                    .into_iter()
-                    .map(|m| mo_hinh::tin_nhan(&uid, m, nhom))
-                    .collect();
-                ra.push(dung("old_messages", luc, json!({"messages": ds, "type": i32::from(nhom)})));
+                let ds = mang(&d, if nhom { "groupMsgs" } else { "msgs" })?;
+                self.ghi_moc(&format!("{cmd}_1"), &d);
+                if cua_autozalo || self.bu {
+                    for m in ds {
+                        ra.push(danh_dau_bu(su_kien_tin(&uid, m, nhom, luc)));
+                    }
+                } else {
+                    let ds: Vec<Value> = ds.into_iter().map(|m| mo_hinh::tin_nhan(&uid, m, nhom)).collect();
+                    ra.push(dung("old_messages", luc, json!({"messages": ds, "type": i32::from(nhom)})));
+                }
             }
             (_, 602, 0) => {
                 let d = self.giai(id, parsed)?;
