@@ -1,5 +1,6 @@
 //! Bộ nghe giả cho hàm P5 (`BoNgheHam`): trả câu trả lời WebSocket đã đặt theo thứ tự, ghi mọi `YeuCauWs` đã gửi
-//! (`gui_ws_thang` ghi thêm vào `da_gui_thang`), phát sự kiện đồng bộ đã đặt cho `cho_dong_bo` và ghi các tiến trình.
+//! (`gui_ws_thang` ghi thêm vào `da_gui_thang`), phát sự kiện đồng bộ đã đặt cho `cho_dong_bo`, ghi các tiến trình và các
+//! lượt giới hạn tần suất đã xin.
 //! `Clone` dùng chung trạng thái.
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
@@ -22,6 +23,7 @@ struct Trong {
     su_kien_dong_bo: Mutex<VecDeque<Value>>,
     da_lay: Mutex<usize>,
     tien_trinh: Mutex<Vec<Value>>,
+    luot: Mutex<Vec<String>>,
 }
 
 #[derive(Clone, Default)]
@@ -64,6 +66,11 @@ impl NgheWsGia {
         self.trong.tien_trinh.lock().unwrap().clone()
     }
 
+    /// Tên các lượt giới hạn tần suất đã xin qua `cho_luot`, theo thứ tự.
+    pub fn cac_luot(&self) -> Vec<String> {
+        self.trong.luot.lock().unwrap().clone()
+    }
+
     fn gui(&self, yc: &YeuCauWs) -> Result<Value, String> {
         self.trong.da_gui.lock().unwrap().push(yc.clone());
         self.trong.tra_loi.lock().unwrap().pop_front().unwrap_or_else(|| Err("NgheWsGia: hết câu trả lời".to_owned()))
@@ -82,7 +89,8 @@ impl BoNgheHam for NgheWsGia {
         self.gui(yc)
     }
 
-    fn cho_luot(&self, _: &str, _: Duration) -> Result<(), String> {
+    fn cho_luot(&self, ham: &str, _: Duration) -> Result<(), String> {
+        self.trong.luot.lock().unwrap().push(ham.to_owned());
         Ok(())
     }
 

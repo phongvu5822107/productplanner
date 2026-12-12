@@ -18,8 +18,9 @@ const P1: [&str; 18] = [
     "getPinConversations", "getArchivedChatList", "getMute", "getUnreadMark", "getQuickMessageList", "getListBoard",
 ];
 /// Hàm đã port không có fixture: zca-js trả đối tượng nội bộ (ngữ cảnh, cookie jar).
-/// getContext, getCookie trả đối tượng nội bộ; hai hàm listener P5 kiểm riêng (`autozalo_ham_tin_cu.rs`).
-const KHONG_FIXTURE: [&str; 4] = ["getContext", "getCookie", "requestOldMessages", "requestOldReactions"];
+/// getContext, getCookie trả đối tượng nội bộ; hai hàm listener P5 kiểm riêng (`autozalo_ham_tin_cu.rs`); syncMessages
+/// đối chiếu bằng fixture riêng `p5/tron.json` (`autozalo_dong_bo.rs`).
+const KHONG_FIXTURE: [&str; 5] = ["getContext", "getCookie", "requestOldMessages", "requestOldReactions", "syncMessages"];
 
 #[test]
 fn kiem_ham_p1_qua_helper() {
@@ -90,19 +91,19 @@ fn id_so_lon_bi_chan_o_moi_ham() {
     assert!(lot.is_empty(), "id số lọt qua:\n{}", lot.join("\n"));
 }
 
-/// Cổng P3: mọi hàm của danh mục (173) đã port, trừ 4 hàm chưa làm (đăng nhập, nghe, đồng bộ tin).
+/// Sau P5: mọi hàm của danh mục (173) đã port, trừ 3 hàm Chrome đảm nhiệm (đăng nhập, nghe).
 #[test]
-fn du_169_ham() {
+fn du_170_ham() {
     let ham = danh_muc()["ham"].as_array().unwrap();
     assert_eq!(ham.len(), 173, "danh mục 173 hàm");
     let mong_doi: BTreeSet<&str> = ham
         .iter()
         .map(|h| h["ten"].as_str().unwrap())
-        .filter(|t| !["login", "loginQR", "listen", "syncMessages"].contains(t))
+        .filter(|t| !["login", "loginQR", "listen"].contains(t))
         .collect();
     let da_port: BTreeSet<&str> = cac_ham_da_port().into_iter().collect();
     assert_eq!(da_port, mong_doi);
-    assert_eq!(da_port.len(), 169);
+    assert_eq!(da_port.len(), 170);
 }
 
 #[test]

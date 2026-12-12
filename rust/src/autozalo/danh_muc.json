@@ -3004,7 +3004,7 @@
    "nguon": "src/apis/syncMessages.ts",
    "blob": "707b6fd32f0ffaf50bd879e0da81cb28384838a6",
    "rust": [
-    "P5"
+    "autozalo/ham/dong_bo.rs"
    ]
   },
   {
@@ -3815,9 +3815,6 @@
   ],
   "src/apis/listen.ts": [
    "autozalo/nghe.rs"
-  ],
-  "src/apis/syncMessages.ts": [
-   "P5"
   ]
  }
 }

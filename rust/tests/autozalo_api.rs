@@ -348,7 +348,7 @@ fn danh_muc_co_trang_thai_ham_va_mo_khoa() {
 }
 
 /// Cổng P3: mặc định 70 hàm chạy được, không còn hàm "chưa port" hiện ra, 100 khoá, 3 Chrome đảm nhiệm; mở nhóm Phiên thì
-/// keepAlive chạy được, syncMessages (chưa port) hiện "chua_port".
+/// keepAlive và syncMessages (port ở P5) chạy được.
 #[test]
 fn danh_muc_sau_p3() {
     let (_t, h) = app();
@@ -367,7 +367,7 @@ fn danh_muc_sau_p3() {
     let (kq, ma) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.phien", "gia_tri": true, "xac_nhan": "Phiên"}));
     assert_eq!(ma, 200, "{kq}");
     let m = trang_thai(&h);
-    assert_eq!((m["keepAlive"].as_str(), m["syncMessages"].as_str()), ("chay", "chua_port"));
+    assert_eq!((m["keepAlive"].as_str(), m["syncMessages"].as_str()), ("chay", "chay"));
 }
 
 #[test]

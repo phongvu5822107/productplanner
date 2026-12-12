@@ -186,7 +186,7 @@ fn moi_ham_co_module_rust() {
     assert_eq!(rust_cua("sendMessage"), ["autozalo/ham/tin_nhan.rs"]);
     assert_eq!(rust_cua("loginQR"), ["autozalo/phien.rs"]);
     assert_eq!(rust_cua("listen"), ["autozalo/nghe.rs"]);
-    assert_eq!(rust_cua("syncMessages"), ["P5"]);
+    assert_eq!(rust_cua("syncMessages"), ["autozalo/ham/dong_bo.rs"]);
 }
 
 #[test]

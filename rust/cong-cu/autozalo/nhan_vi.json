@@ -247,9 +247,6 @@
   ],
   "src/apis/listen.ts": [
    "autozalo/nghe.rs"
-  ],
-  "src/apis/syncMessages.ts": [
-   "P5"
   ]
  }
 }

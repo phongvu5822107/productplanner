@@ -1,6 +1,7 @@
 //! Bộ điều phối hàm zca-js đã port: tên hàm → `FnHam`. Hàm có trong danh mục mà chưa port → `ChuaPort`
 //! (không tạo lệnh CDP nào). P1 port 20 hàm Đọc (plan P0–P2 Task 11–12); P3 port phần còn lại theo nhóm
-//! (plan `2026-12-08-autozalo-p3.md`), trừ `syncMessages` (P5) và 3 hàm Chrome đảm nhiệm.
+//! (plan `2026-12-08-autozalo-p3.md`), trừ 3 hàm Chrome đảm nhiệm; P5 port `requestOldMessages`, `requestOldReactions`,
+//! `syncMessages`.
 pub mod ban_be;
 pub mod binh_chon;
 pub mod chung;
@@ -265,6 +266,7 @@ const BANG: &[(&str, FnHam)] = &[
     ("logout", phien_ham::logout),
     ("requestOldMessages", tin_cu::request_old_messages),
     ("requestOldReactions", tin_cu::request_old_reactions),
+    ("syncMessages", dong_bo::sync_messages),
     // P3 Task 11: ghi, Tin nhắn không có tệp (khoá mặc định; nhóm Gửi tin)
     ("addReaction", tin_nhan::add_reaction),
     ("sendDeliveredEvent", tin_nhan::send_delivered_event),

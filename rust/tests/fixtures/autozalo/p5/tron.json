@@ -1,0 +1,342 @@
+{
+  "tuy_chon": {
+    "from": 1764000000000,
+    "deviceName": "Máy AutoZalo",
+    "confirmTimeout": 5000,
+    "batchTimeout": 5000
+  },
+  "phien": [
+    [
+      {
+        "act": "transfer_status",
+        "data": {
+          "syncId": "<sync>",
+          "status": 4
+        }
+      },
+      {
+        "act": "upload_batch",
+        "data": {
+          "syncId": "<sync>",
+          "idx": 0,
+          "isLast": true,
+          "err": 0,
+          "msgUrl": "https://f21-org.zdn.test/sync/tron-0.bin",
+          "batchType": 2,
+          "scopes": [
+            {
+              "partition": "p0"
+            }
+          ]
+        }
+      }
+    ],
+    [
+      {
+        "act": "transfer_status",
+        "data": {
+          "syncId": "<sync>",
+          "status": 3
+        }
+      },
+      {
+        "act": "transfer_status",
+        "data": {
+          "syncId": "<sync>",
+          "status": 4
+        }
+      },
+      {
+        "act": "upload_batch",
+        "data": {
+          "syncId": "<sync>",
+          "idx": 0,
+          "isLast": false,
+          "err": 0,
+          "msgUrl": "https://f21-org.zdn.test/sync/tron-1.bin",
+          "batchType": 2,
+          "scopes": [
+            {
+              "partition": "p0"
+            }
+          ]
+        }
+      },
+      {
+        "act": "transfer_error",
+        "data": {
+          "syncId": "<sync>",
+          "idx": 1,
+          "isLast": false,
+          "errorCode": 9,
+          "scopes": [
+            {
+              "partition": "oneone/nz-q"
+            }
+          ]
+        }
+      },
+      {
+        "act": "upload_batch",
+        "data": {
+          "syncId": "<sync>",
+          "idx": 2,
+          "isLast": true,
+          "err": 0,
+          "msgUrl": "https://f21-org.zdn.test/sync/tron-2.bin",
+          "batchType": 1,
+          "scopes": [
+            {
+              "partition": "p2"
+            }
+          ]
+        }
+      }
+    ]
+  ],
+  "lo_tep_b64": {
+    "https://f21-org.zdn.test/sync/tron-0.bin": "TgAAACi1L/0gSi0CALQDCAESIgoEbnotMRABGAEg4Ivdka8zKIKAwPaku+L1YzASIgoEbnotZxACGAAgoKbpka8zKIqhpumRrzMCAI8qDDTMJ0cAAAAotS/9IEr1AQAEAwgBEiIKBG56LTEQARgBILCS4JGvMyiDgMD2pLvi9WMwcRABGAAggOTKlIDkypGvMwQAoAQId1QGoGE+AQ==",
+    "https://f21-org.zdn.test/sync/tron-1.bin": "kQAAACi1L/0gtEUEACQHCAESrwEKC29uZW9uZS9uei0xEi8KBG56LTEQoPHQka8zGAQgASgwgYDA9qS74vVjOgtDaMOgbyBi4bqhbhJvCgVuei1tZRDgi90FIAEoMIIQQ8OzIHRyw61jaCBk4bqrbkI4IjYKABIYIgVC4bqhbkABBwByEAZ4eUMbVenmMplVhWcP5Qk=",
+    "https://f21-org.zdn.test/sync/tron-2.bin": "6AAAACi1L/1gLgD1BgBUCwgBEtwBCgpncm91cC9uei1nEmAKBG56LTEQoabpka8zGAMgASigMIqAwPaku+L1YzoSQFThuqV0IGPhuqMgQELhuqFuQigSCgoCLTEQABgHIAESDAgYBCAAeBAAGAAgABIvMhCAmeMwADoTVGluIGNoxrBhIGPDsyBtc2dJZBI7HyAoYuG6o24gc2F1KRJLCgtvbmVvbmUxEjyg8dAEMIEYQ2jDoG8gYiAoxJHDoyBz4butYSkQAFsLXGwKXS6AXWAH5CA2VoPkqGpICHdcw5aBNLgnJmsnOIvdFjI="
+  },
+  "ik": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+  "gui": [
+    {
+      "cmd": 590,
+      "data": {
+        "syncId": "<sync>",
+        "syncType": 0,
+        "ek": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8=",
+        "ik": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+        "toDevice": 0,
+        "tempKey": "",
+        "deviceName": "Máy AutoZalo",
+        "req": {
+          "type": "conversation",
+          "priority": 0,
+          "queries": [
+            {
+              "partition": "",
+              "from": 1764000000000,
+              "to": 9007199254740991,
+              "limit": 2147483647
+            }
+          ],
+          "batchSize": 2000
+        },
+        "ver": 1,
+        "ussidx": 0
+      }
+    },
+    {
+      "cmd": 591,
+      "data": {
+        "syncId": "<sync>",
+        "toDevice": 0,
+        "reason": 1
+      }
+    },
+    {
+      "cmd": 590,
+      "data": {
+        "syncId": "<sync>",
+        "syncType": 0,
+        "ek": "gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp8=",
+        "ik": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+        "toDevice": 0,
+        "tempKey": "",
+        "deviceName": "Máy AutoZalo",
+        "req": {
+          "type": "message",
+          "priority": 2,
+          "queries": [
+            {
+              "partition": "oneone/nz-1",
+              "from": 1764000000000,
+              "to": 1765000350000,
+              "limit": 2147483647
+            },
+            {
+              "partition": "group/nz-g",
+              "from": 1764000000000,
+              "to": 1765000500000,
+              "limit": 2147483647
+            },
+            {
+              "partition": "oneone/nz-q",
+              "from": 1764000000000,
+              "to": 1765000000000,
+              "limit": 2147483647
+            }
+          ],
+          "batchSize": 2000
+        },
+        "ver": 1,
+        "ussidx": 1
+      }
+    },
+    {
+      "cmd": 591,
+      "data": {
+        "syncId": "<sync>",
+        "toDevice": 0,
+        "reason": 1
+      }
+    }
+  ],
+  "giai_id": [
+    [
+      "nz-1",
+      "nz-g",
+      "nz-q",
+      "nz-me",
+      "nz-x",
+      "nz-2"
+    ]
+  ],
+  "tra_id": {
+    "nz-1": "1000000000000000001",
+    "nz-g": "2000000000000000002",
+    "nz-me": "8000000000000000001",
+    "nz-2": ""
+  },
+  "tien_trinh": [
+    {
+      "type": "device_status",
+      "status": 4
+    },
+    {
+      "type": "conversations",
+      "total": 3
+    },
+    {
+      "type": "device_status",
+      "status": 3
+    },
+    {
+      "type": "device_status",
+      "status": 4
+    },
+    {
+      "type": "messages",
+      "conversations": 3,
+      "totalConversations": 3,
+      "messages": 4
+    }
+  ],
+  "ket_qua": {
+    "conversations": [
+      {
+        "threadId": "2000000000000000002",
+        "type": 1,
+        "lastTs": 1765000500000,
+        "lastMsgId": "7200000000000000010",
+        "lastCliMsgId": "1765000500001",
+        "respondedByMe": false,
+        "partition": "group/nz-g",
+        "messages": [
+          {
+            "msgId": "0",
+            "cliMsgId": "1765000400000",
+            "uidFrom": null,
+            "ts": 1765000400000,
+            "msgType": 1,
+            "status": 3,
+            "content": "Tin chưa có msgId (bản sau)"
+          },
+          {
+            "msgId": "7200000000000000010",
+            "cliMsgId": "1765000500001",
+            "uidFrom": "1000000000000000001",
+            "ts": 1765000500000,
+            "msgType": 1,
+            "status": 3,
+            "content": "@Tất cả @Bạn",
+            "meta": {
+              "attachs": [],
+              "mentions": [
+                {
+                  "uid": "-1",
+                  "pos": 0,
+                  "len": 7,
+                  "type": 1
+                },
+                {
+                  "uid": "1000000000000000001",
+                  "pos": 8,
+                  "len": 4,
+                  "type": 0
+                },
+                {
+                  "uid": "nz-x",
+                  "pos": 0,
+                  "len": 0,
+                  "type": 0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "threadId": "1000000000000000001",
+        "type": 0,
+        "lastTs": 1765000350000,
+        "lastMsgId": "7200000000000000003",
+        "lastCliMsgId": "1765000350000",
+        "respondedByMe": true,
+        "partition": "oneone/nz-1",
+        "messages": [
+          {
+            "msgId": "7200000000000000001",
+            "cliMsgId": "1765000100000",
+            "uidFrom": "1000000000000000001",
+            "ts": 1765000100000,
+            "msgType": 1,
+            "status": 4,
+            "content": "Chào bạn (đã sửa)"
+          },
+          {
+            "msgId": "7200000000000000002",
+            "cliMsgId": "1765000300000",
+            "uidFrom": "8000000000000000001",
+            "ts": 1765000300000,
+            "msgType": 1,
+            "status": 5,
+            "content": "Có trích dẫn",
+            "meta": {
+              "attachs": [],
+              "mentions": [],
+              "quote": {
+                "attach": "",
+                "ownerId": "1000000000000000001",
+                "ts": 1765000100000,
+                "fromD": "Bạn",
+                "cliMsgId": "1765000100000",
+                "globalMsgId": "7200000000000000001",
+                "msg": "Chào bạn",
+                "cliMsgType": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "threadId": null,
+        "type": 0,
+        "lastTs": 1765000000000,
+        "lastMsgId": "7200000000000000020",
+        "lastCliMsgId": "1765000000000",
+        "respondedByMe": false,
+        "partition": "oneone/nz-q",
+        "messages": []
+      }
+    ],
+    "errors": [
+      {
+        "partition": "oneone/nz-q",
+        "code": 9
+      }
+    ]
+  }
+}
