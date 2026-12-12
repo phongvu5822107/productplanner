@@ -90,9 +90,10 @@ README của `automation_erp`, mục 5.
 
 ## AutoZalo
 
-Mục thứ ba của dropdown tên ứng dụng (chỉ tại máy). Bảng điều khiển cho **171 hàm của zca-js 2.4.0**
+Mục thứ ba của dropdown tên ứng dụng (chỉ tại máy). Bảng điều khiển cho **173 hàm**: 171 hàm của zca-js 2.4.0
 (commit mốc `7d514b9`; zca-js có 174 hàm, bỏ `getCloseFriends`, `getFriendOnlines`, `getGroupChatHistory` vì
-Zalo Web đã gỡ endpoint, trả 404; lịch sử chat nhóm dùng `getCloudMessage`): chạy hàm qua **Zalo Web trong tab `chat.zalo.me` của Chrome Automating**
+Zalo Web đã gỡ endpoint, trả 404; lịch sử chat nhóm dùng `getCloudMessage`) cộng 2 hàm gọi tay của listener
+(`requestOldMessages`, `requestOldReactions`). Chạy hàm qua **Zalo Web trong tab `chat.zalo.me` của Chrome Automating**
 (CDP cổng 9222, như workflow MISA), và hiện **sự kiện trực tiếp** đọc từ WebSocket của tab. AutoZalo
 không tự đăng nhập, không nối thẳng tới Zalo, không giữ cookie; khoá phiên (`zpw_enk`), imei và khoá
 giải mã sự kiện chỉ nằm trong bộ nhớ.
@@ -108,9 +109,8 @@ giải mã sự kiện chỉ nằm trong bộ nhớ.
   lỗi nghiệp vụ của Zalo, vd. tài khoản thường không có catalog, vẫn tính là chạy); Gửi tin/file 9, Ghi riêng tư 17, Ghi công khai 51, Phá huỷ 18, Phiên 2, Nâng cao 1
   mở trong **Cài đặt** bằng cách gõ đúng tên nhóm (so theo NFC, bộ gõ kiểu tổ hợp cũng khớp; Phá huỷ còn hỏi lại tên
   hàm mỗi lần chạy). Gửi tin/file hết khoá cứng từ R11 (10/12/2026), mặc định vẫn khoá như các nhóm khác; 3 hàm
-  Chrome đảm nhiệm (`listen`, `login`, `loginQR`). 98 hàm ghi đã port đủ ở P3 (request khớp zca-js) nhưng vẫn
-  khoá tới khi mở nhóm; còn `syncMessages` (nhóm Phiên) chưa port, mở nhóm Phiên thì hiện "Chưa port". Hàm khoá,
-  hàm chưa port không gửi gì tới Zalo. Hàm ghi đứt giữa chừng (mất tab, hết giờ, huỷ) báo kèm "chưa rõ Zalo đã
+  Chrome đảm nhiệm (`listen`, `login`, `loginQR`). Đã port 170/173 hàm (mọi hàm trừ 3 hàm Chrome đảm nhiệm); hàm ghi
+  vẫn khoá tới khi mở nhóm. Hàm khoá không gửi gì tới Zalo. Hàm ghi đứt giữa chừng (mất tab, hết giờ, huỷ) báo kèm "chưa rõ Zalo đã
   thực hiện hay chưa" và không tự thử lại; huỷ hay hết giờ thì lời gọi dừng ở bước đang chạy, không gửi tiếp các bước
   còn lại (vd. `logout` có 3 bước).
 - **Ô chọn tệp**: tham số kiểu tệp (`AttachmentSource`: ảnh đại diện, ảnh nhóm, ảnh sản phẩm, `uploadAttachment`)
@@ -119,7 +119,25 @@ giải mã sự kiện chỉ nằm trong bộ nhớ.
   có tệp được chờ 30 s cộng 60 s mỗi tệp. `sendMessage` gửi tin chữ trước mà phần tệp hỏng thì lỗi ghi rõ "tin chữ
   đã gửi (msgId …)" để không gửi lại cả tin.
 - **Giới hạn tần suất** (Cài đặt): 1 lời gọi/giây, dồn tối đa 3; tra số điện thoại (`findUser`,
-  `findUserByUsername`, `getMultiUsersByPhones`) tối đa 10 lần/giờ.
+  `findUserByUsername`, `getMultiUsersByPhones`) tối đa 10 lần/giờ. Mỗi khung AutoZalo gửi lên WebSocket và mỗi lần
+  `decryptGlobalID` bên trong `syncMessages` cũng xin một lượt (không có lượt thì đợi).
+- **Kênh gửi WebSocket (P5)**: AutoZalo gửi khung lên chính WebSocket của tab Zalo (tìm socket bằng
+  `Runtime.queryObjects`, gửi bằng `Runtime.callFunctionOn`), không mở kết nối riêng tới Zalo. Chỉ 7 lệnh được gửi:
+  510/511/610/611 (xin tin / bày tỏ cũ) và 590/591/592 (phiên đồng bộ); lệnh khác bị chặn. Id yêu cầu có tiền tố `az_`;
+  câu trả lời khớp theo id, chờ tối đa 10 s.
+- **Tự bù tin lỡ** (Cài đặt, mặc định tắt, chỉ bật được khi đang lưu sự kiện): mỗi lần app có khoá mới của tab (nối
+  lại tab, tab tải lại), AutoZalo xin Zalo gửi lại tin và bày tỏ từ mốc đã ghi của từng hàng đợi (`510_1`, `511_1`,
+  `610_1`, `611_1`), tối đa 20 trang mỗi hàng đợi, hai lần bù cách nhau ít nhất 60 s. Tin bù hiện trong Sự kiện với dấu
+  "Bù:", không ghi trùng. Di chuột lên chip Nhận tin để xem lần bù gần nhất. `requestOldMessages`,
+  `requestOldReactions` (nhóm Phiên) gọi tay được.
+- **Đồng bộ từ điện thoại** (`syncMessages`, nhóm Phiên): Nhận tin phải đang xanh và điện thoại phải online (có thể
+  phải bấm xác nhận trên điện thoại, máy hiện tên `deviceName`, mặc định "Chrome - Windows"). Tham số `options`:
+  `from` (mặc định 0 giờ 14 ngày trước), `messages` (mặc định có lấy tin), `confirmTimeout`, `batchTimeout`. Khung Kết
+  quả hiện tiến trình (vd. "Hãy xác nhận trên điện thoại", "12 hội thoại", "340 tin (12/12 hội thoại)"); bấm Huỷ thì
+  báo huỷ cho điện thoại. Giải mã chạy bằng libzproto của Zalo Web ngay trong tab: khoá riêng không rời tab. Kết quả lưu
+  vào `autozalo.db` (đồng bộ lại thì ghi đè, không nhân đôi), route chỉ trả bản tóm tắt; xem lại bằng nút **Đồng bộ**
+  trên thanh trên (hội thoại → tin), xoá bằng **Xoá dữ liệu đồng bộ** trong Cài đặt (bấm hai lần). Mỗi lúc một lần đồng
+  bộ, hạn tổng 30 phút.
 - **Cập nhật zca-js** (nút trên thanh trên): so `main` của zca-js với mốc đã port bằng `curl` (tối đa 3 lời gọi GitHub
   và 1 lời gọi npm, không token), liệt kê commit mới và file nguồn lệch kèm module Rust cần port lại (file lõi ưu tiên).
   Tự kiểm mỗi ngày: lần đầu vòng nền chạy sau 08:00 mà hôm nay chưa kiểm được; lỗi thì thử lại sau 1 giờ; nút
@@ -129,17 +147,19 @@ giải mã sự kiện chỉ nằm trong bộ nhớ.
   `moc_khop_gen_danh_muc` giữ hai nơi khớp nhau. Bộ thử GitHub thật: `cargo test --test autozalo_cap_nhat_that -- --ignored`.
 - **Dữ liệu** `data/autozalo.db`: sự kiện (giữ 30 ngày / 50.000 dòng, tắt lưu được trong Cài đặt),
   nhật ký gọi 2.000 dòng gần nhất (chỉ tên tham số và độ dài, không có số điện thoại hay nội dung), lần kiểm zca-js có
-  thay đổi (100 dòng gần nhất),
-  cài đặt.
+  thay đổi (100 dòng gần nhất), mốc bù tin lỡ, dữ liệu đồng bộ từ điện thoại (`dong_bo`, `dong_bo_hoi_thoai`,
+  `dong_bo_tin`; giữ tới khi xoá), cài đặt.
 - `/autozalo/` và mọi route `autozalo_*` chỉ truy cập tại máy (403 qua Tailscale).
 - **Kiểm thử**:
   - `cargo test` đối chiếu request của từng hàm (URL, phương thức, tham số trước mã hoá, kết quả) với zca-js thật. Fixture nằm ở `rust/tests/fixtures/autozalo/yeu_cau/`, sinh bằng `rust/cong-cu/autozalo/oracle/`.
-  - Bộ thử Chrome thật phát lại mọi fixture qua Chrome headless và một Zalo giả (165 hàm: 167 hàm đã port trừ `getContext`, `getCookie`, hai hàm không gửi request): `cargo test --test autozalo_chrome_that -- --ignored --nocapture`. Cần Chrome, Python 3 và openssl; không tự tìm thấy thì đặt `AUTOZALO_CHROME`, `AUTOZALO_PYTHON`, `AUTOZALO_OPENSSL`. Thiếu công cụ thì bộ thử in "bỏ qua".
+  - P5 đối chiếu khung gửi, giải protobuf/zstd, một phiên đồng bộ và trọn `syncMessages` với zca-js (fixture `rust/tests/fixtures/autozalo/p5/`, sinh bằng `sinh_p5.mjs khung_gui|proto|phien|tron`); libzproto của Zalo không có trong repo nên giải mã thật chỉ kiểm khi nghiệm thu.
+  - Bộ thử Chrome thật phát lại mọi fixture qua Chrome headless và một Zalo giả (165 hàm: 170 hàm đã port trừ `getContext`, `getCookie` — không gửi request — và 3 hàm P5 đi qua WebSocket), và gửi khung 510/590 lên WebSocket của trang Zalo giả: `cargo test --test autozalo_chrome_that -- --ignored --nocapture`. Cần Chrome, Python 3 và openssl; không tự tìm thấy thì đặt `AUTOZALO_CHROME`, `AUTOZALO_PYTHON`, `AUTOZALO_OPENSSL`. Thiếu công cụ thì bộ thử in "bỏ qua".
 
 Thiết kế và lộ trình: `docs/superpowers/specs/2026-12-04-autozalo-design.md`,
 `docs/superpowers/plans/2026-12-05-autozalo-p0-p2.md`, `docs/superpowers/plans/2026-12-08-autozalo-p3.md`
 (P3: 167/171 hàm đã port; chưa port `listen`, `login`, `loginQR` do Chrome đảm nhiệm, và `syncMessages`),
-`docs/superpowers/plans/2026-12-10-autozalo-p4.md` (P4: kiểm cập nhật zca-js).
+`docs/superpowers/plans/2026-12-10-autozalo-p4.md` (P4: kiểm cập nhật zca-js), `docs/superpowers/plans/2026-12-11-autozalo-p5.md`
+(P5: kênh gửi WebSocket, bù tin lỡ, `syncMessages`; tiến độ ở `docs/autozalo-p5-tien-do.md`).
 
 ## Clone dữ liệu
 
@@ -277,6 +297,7 @@ khung Review. Nút **Excel|Clone**, Xuất file, BOM, P&L, Đặt hàng và côn
 | Lần xuất phiếu đặt hàng | `data/dat_hang.db` | **Không** |
 | Workflow, lịch, lịch sử chạy và cài đặt FlowDeck | `data/flow.db` | **Không** |
 | Sự kiện, nhật ký gọi và cài đặt AutoZalo | `data/autozalo.db` | **Không** (sự kiện chỉ giữ 30 ngày) |
+| Dữ liệu đồng bộ từ điện thoại của AutoZalo (`syncMessages`) | `data/autozalo.db` (bảng `dong_bo*`) | **Không** (điện thoại không còn tin thì không lấy lại được) |
 | Bản sao `flow.db` trước khi gỡ clone định kỳ (tạo một lần khi nâng cấp) | `data/_backup/flow-<yyyymmdd-HHMMSS>.db` | Chỉ để khôi phục; xoá được khi FlowDeck đã chạy ổn |
 | File đã xuất | `outputs/`: `ketqua-`, `BOM_<tên>_`, `DNMH_TrinhChieu_`, `DNMH_TrinhKy_`, `check_ERP_`, `PL_` + `YYMMDD.xlsx` (trùng tên thì thêm `-2`, `-3`, không ghi đè) | — |
 
@@ -349,7 +370,7 @@ cd frontend-autozalo && npm run dev     # cổng 5197; /api → 8760
 
 AutoZalo đối chiếu với chính zca-js @7d514b9: `rust/cong-cu/autozalo/oracle/` dựng zca-js
 (`./dung_zca.sh /tmp/zca && npm ci`) rồi sinh fixture trong `rust/tests/fixtures/autozalo/`
-(`ZCA_DIST=/tmp/zca/dist node sinh_vector.mjs`, `sinh_khung.mjs`, `sinh_yeu_cau.mjs a` / `b`). Mẫu danh
+(`ZCA_DIST=/tmp/zca/dist node sinh_vector.mjs`, `sinh_khung.mjs`, `sinh_yeu_cau.mjs a` / `b`, `sinh_p5.mjs <phần>`). Mẫu danh
 mục của giao diện (`frontend-autozalo/src/test/danh_muc.json`) là đầu ra thật của route; port thêm hàm
 thì ghi lại bằng `CAP_NHAT_MAU=1 cargo test --test autozalo_api mau_danh_muc`.
 
@@ -373,7 +394,8 @@ LibreOffice.
 | Cửa sổ, khay, một-bản-chạy | `rust/src/desktop/` |
 | Tailscale | `rust/src/tailscale.rs` |
 | AutoZalo: route, khoá, giới hạn, nối Chrome, nghe sự kiện, `autozalo.db` | `rust/src/autozalo/` (`api.rs`, `khoa.rs`, `gioi_han.rs`, `chrome.rs`, `nghe.rs`, `kho.rs`) |
-| AutoZalo: các hàm zca-js đã port · danh mục 171 hàm | `rust/src/autozalo/ham/` · `rust/src/autozalo/danh_muc.json` |
+| AutoZalo: kênh gửi WebSocket · tự bù tin lỡ · đồng bộ từ điện thoại | `rust/src/autozalo/kenh_ws.rs` · `bu_tin.rs` · `ham/dong_bo.rs`, `dong_bo_tab.rs` + `js/zproto.js` (libzproto trong tab), `dong_bo_proto.rs` (zstd, protobuf) |
+| AutoZalo: các hàm zca-js đã port · danh mục 173 hàm | `rust/src/autozalo/ham/` · `rust/src/autozalo/danh_muc.json` |
 | Giao diện AutoZalo | `frontend-autozalo/src/` |
 | Setting giao diện được lưu (`ui.*`: khoá nào, giá trị nào hợp lệ) | `rust/src/ui_settings.rs` |
 | Thiết kế giao diện: danh sách · màu từng thiết kế · token gốc | `frontend/src/design/`, `frontend/public/designs/`, `frontend/src/styles/tokens.css` |

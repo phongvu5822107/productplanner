@@ -2200,7 +2200,9 @@
    "nguon": "src/apis/listen.ts",
    "blob": "7a893db6602b71ed0fb4b5b61ae3735d4d4ac07e",
    "rust": [
-    "autozalo/nghe.rs"
+    "autozalo/nghe.rs",
+    "autozalo/kenh_ws.rs",
+    "autozalo/bu_tin.rs"
    ]
   },
   {
@@ -3805,7 +3807,9 @@
    "autozalo/mo_hinh.rs"
   ],
   "src/sync/": [
-   "P5"
+   "autozalo/dong_bo_proto.rs",
+   "autozalo/dong_bo_tab.rs",
+   "autozalo/ham/dong_bo.rs"
   ],
   "src/apis/login.ts": [
    "autozalo/phien.rs"
@@ -3814,7 +3818,9 @@
    "autozalo/phien.rs"
   ],
   "src/apis/listen.ts": [
-   "autozalo/nghe.rs"
+   "autozalo/nghe.rs",
+   "autozalo/kenh_ws.rs",
+   "autozalo/bu_tin.rs"
   ]
  }
 }

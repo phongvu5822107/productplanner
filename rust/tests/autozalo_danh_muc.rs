@@ -185,7 +185,8 @@ fn moi_ham_co_module_rust() {
     assert_eq!(rust_cua("getGroupInfo"), ["autozalo/ham/nhom.rs"]);
     assert_eq!(rust_cua("sendMessage"), ["autozalo/ham/tin_nhan.rs"]);
     assert_eq!(rust_cua("loginQR"), ["autozalo/phien.rs"]);
-    assert_eq!(rust_cua("listen"), ["autozalo/nghe.rs"]);
+    assert_eq!(rust_cua("listen"), ["autozalo/nghe.rs", "autozalo/kenh_ws.rs", "autozalo/bu_tin.rs"]);
+    assert_eq!(rust_cua("requestOldMessages"), ["autozalo/ham/tin_cu.rs"]);
     assert_eq!(rust_cua("syncMessages"), ["autozalo/ham/dong_bo.rs"]);
 }
 
@@ -202,6 +203,7 @@ fn moi_file_loi_co_nguon_rust() {
         assert!(manifest.iter().any(|p| khop(khoa, p)), "{khoa}: không khớp file nào của manifest");
         let ds = chuoi(ds);
         assert!(!ds.is_empty(), "{khoa}: rỗng");
+        assert!(ds.iter().all(|m| m.ends_with(".rs")), "{khoa}: {ds:?} — sau P5 mọi file lõi đều có module Rust");
         for m in ds.iter().filter(|m| m.ends_with(".rs")) {
             assert!(goc_src().join(m).is_file(), "{khoa}: {m} không có");
         }

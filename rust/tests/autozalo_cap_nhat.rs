@@ -135,7 +135,7 @@ fn file_lech_phan_loai_va_anh_huong() {
     assert_eq!(ds, mong(&[
         ("src/foo.ts", "mới", "Lõi — ưu tiên: chưa có module Rust", true),
         ("src/models/Foo.ts", "mới", "Lõi — ưu tiên: autozalo/mo_hinh.rs", true),
-        ("src/sync/zproto.ts", "đổi", "Lõi — ưu tiên: P5", true),
+        ("src/sync/zproto.ts", "đổi", "Lõi — ưu tiên: autozalo/dong_bo_proto.rs, autozalo/dong_bo_tab.rs, autozalo/ham/dong_bo.rs", true),
         ("src/utils.ts", "đổi", "Lõi — ưu tiên: autozalo/mahoa.rs, autozalo/vanchuyen.rs, autozalo/ham/chung.rs", true),
         ("src/apis/getAllGroups.ts", "xoá", "Hàm getAllGroups → autozalo/ham/nhom.rs", false),
         ("src/apis/getCloseFriends.ts", "đổi", "Hàm getCloseFriends (Zalo đã bỏ, không port)", false),

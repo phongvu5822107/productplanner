@@ -1,5 +1,5 @@
 {
- "_mo_ta": "Nhãn tiếng Việt cho 173 hàm (171 hàm zca-js = 174 trừ 3 hàm trong zalo_da_bo, cộng 2 hàm listener trong ham_listener) và ghi đè phân loại khoá sau khi rà tay (mỗi ghi đè có ly_do). zalo_da_bo: hàm zca-js mà Zalo Web đã bỏ endpoint, không đưa vào danh mục (tên → lý do). ham_listener: hai hàm gọi tay của listener (listen.ts, P5) không phải file apis/ riêng — gen_danh_muc.py nối vào sau các hàm API. gen_danh_muc.py đọc file này. nguon_rust: file zca-js (hoặc tiền tố thư mục kết thúc bằng /) → module Rust tương ứng (đường dẫn dưới rust/src/, hoặc ghi chú như P5); với file API, khoá ở đây thay cho module lấy từ bảng hàm của rust/src/autozalo/ham/mod.rs.",
+ "_mo_ta": "Nhãn tiếng Việt cho 173 hàm (171 hàm zca-js = 174 trừ 3 hàm trong zalo_da_bo, cộng 2 hàm listener trong ham_listener) và ghi đè phân loại khoá sau khi rà tay (mỗi ghi đè có ly_do). zalo_da_bo: hàm zca-js mà Zalo Web đã bỏ endpoint, không đưa vào danh mục (tên → lý do). ham_listener: hai hàm gọi tay của listener (listen.ts, P5) không phải file apis/ riêng — gen_danh_muc.py nối vào sau các hàm API. gen_danh_muc.py đọc file này. nguon_rust: file zca-js (hoặc tiền tố thư mục kết thúc bằng /) → module Rust tương ứng (đường dẫn dưới rust/src/); với file API, khoá ở đây thay cho module lấy từ bảng hàm của rust/src/autozalo/ham/mod.rs.",
  "nhan": {
   "acceptFriendRequest": "Chấp nhận lời mời kết bạn",
   "addGroupBlockedMember": "Chặn thành viên khỏi nhóm",
@@ -237,7 +237,9 @@
    "autozalo/mo_hinh.rs"
   ],
   "src/sync/": [
-   "P5"
+   "autozalo/dong_bo_proto.rs",
+   "autozalo/dong_bo_tab.rs",
+   "autozalo/ham/dong_bo.rs"
   ],
   "src/apis/login.ts": [
    "autozalo/phien.rs"
@@ -246,7 +248,9 @@
    "autozalo/phien.rs"
   ],
   "src/apis/listen.ts": [
-   "autozalo/nghe.rs"
+   "autozalo/nghe.rs",
+   "autozalo/kenh_ws.rs",
+   "autozalo/bu_tin.rs"
   ]
  }
 }

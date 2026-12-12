@@ -2525,7 +2525,9 @@
       "nguon": "src/apis/listen.ts",
       "blob": "7a893db6602b71ed0fb4b5b61ae3735d4d4ac07e",
       "rust": [
-        "autozalo/nghe.rs"
+        "autozalo/nghe.rs",
+        "autozalo/kenh_ws.rs",
+        "autozalo/bu_tin.rs"
       ],
       "trang_thai_ham": "chrome",
       "ly_do_khoa": "Chrome đảm nhiệm: dùng ô Đăng nhập / Nhận tin",
