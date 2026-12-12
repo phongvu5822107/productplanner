@@ -392,7 +392,12 @@ fn chrome_dong_bo(ik: &str, tep: &serde_json::Map<String, Value>, tra_id: &Value
     c
 }
 
-fn goi_dong_bo(c: &ChromeGia, n: Option<&NgheWsGia>, he: &HeThongGia, p: &Value) -> Result<Value, LoiGoi> {
+/// `syncMessages(options)`: tham số theo tên như mọi hàm (`{"options": {...}}`).
+fn goi_dong_bo(c: &ChromeGia, n: Option<&NgheWsGia>, he: &HeThongGia, tuy_chon: &Value) -> Result<Value, LoiGoi> {
+    goi_tho(c, n, he, &json!({"options": tuy_chon}))
+}
+
+fn goi_tho(c: &ChromeGia, n: Option<&NgheWsGia>, he: &HeThongGia, p: &Value) -> Result<Value, LoiGoi> {
     let (t, nc) = (tab(), ngu_canh());
     let mt = MoiTruong { kenh: c, tab: &t, nc: &nc, he, nghe: n.map(|n| n as &dyn BoNgheHam) };
     goi_ham(&mt, "syncMessages", p)
@@ -612,8 +617,8 @@ fn mac_dinh_tu_14_ngay_truoc() {
     n.su_kien_dong_bo(trang_thai(4));
     n.su_kien_dong_bo(su_kien("transfer_error", json!({"idx": 0, "isLast": true, "errorCode": 1})));
     let c = chrome_dong_bo(IK, &serde_json::Map::new(), &json!({}));
-    let kq = goi_dong_bo(&c, Some(&n), &HeThongGia::moi(), &json!({})).unwrap();
-    assert_eq!(kq, json!({"conversations": [], "errors": [], "tu_ms": 1792602000000_i64}));
+    let kq = goi_tho(&c, Some(&n), &HeThongGia::moi(), &json!({})).unwrap();
+    assert_eq!(kq, json!({"conversations": [], "errors": [], "tu_ms": 1792602000000_i64}), "thiếu options → mặc định");
     let d = &n.da_gui()[0].data;
     assert_eq!((d["req"]["queries"][0]["from"].clone(), d["deviceName"].clone()), (json!(1792602000000_i64), json!("Chrome - Windows")));
     assert!(cac_lan_giai_id(&c).is_empty(), "không có id thì không gọi decryptGlobalID");
@@ -621,13 +626,17 @@ fn mac_dinh_tu_14_ngay_truoc() {
 
 #[test]
 fn tham_so_sai() {
-    for p in [json!({"from": "hôm qua"}), json!({"from": 1.5}), json!({"deviceName": 5}), json!({"messages": "có"}),
-              json!({"confirmTimeout": "60"}), json!({"batchTimeout": -1}), json!([1])] {
+    for tc in [json!({"from": "hôm qua"}), json!({"from": 1.5}), json!({"deviceName": 5}), json!({"messages": "có"}),
+               json!({"confirmTimeout": "60"}), json!({"batchTimeout": -1}), json!([1]), json!("x")] {
         let c = chrome_dong_bo(IK, &serde_json::Map::new(), &json!({}));
         let n = NgheWsGia::moi();
-        assert!(matches!(goi_dong_bo(&c, Some(&n), &HeThongGia::moi(), &p), Err(LoiGoi::ThamSo(_))), "{p}");
-        assert!(c.da_goi().is_empty() && n.da_gui().is_empty(), "{p}: tham số sai không gửi gì");
+        assert!(matches!(goi_dong_bo(&c, Some(&n), &HeThongGia::moi(), &tc), Err(LoiGoi::ThamSo(_))), "{tc}");
+        assert!(c.da_goi().is_empty() && n.da_gui().is_empty(), "{tc}: tham số sai không gửi gì");
     }
+    // tham số không phải đối tượng tên → tham số
+    let c = chrome_dong_bo(IK, &serde_json::Map::new(), &json!({}));
+    assert!(matches!(goi_tho(&c, Some(&NgheWsGia::moi()), &HeThongGia::moi(), &json!([1])), Err(LoiGoi::ThamSo(_))));
+    assert!(c.da_goi().is_empty());
     // không có bộ nghe (kênh gửi WebSocket) → lỗi, không lệnh CDP nào
     let c = chrome_dong_bo(IK, &serde_json::Map::new(), &json!({}));
     assert_eq!(goi_dong_bo(&c, None, &HeThongGia::moi(), &json!({})), Err(LoiGoi::Zalo(LoiZalo::Tab(LOI_KHONG_CO_KENH_WS.into()))));

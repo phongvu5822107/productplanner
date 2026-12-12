@@ -14,6 +14,7 @@ use crate::autozalo::dong_bo_proto::{giai_khuc_hoi_thoai, giai_khuc_tin, giai_zs
 use crate::autozalo::dong_bo_tab;
 use crate::autozalo::kenh_ws::{YeuCauWs, HET_GIO_WS};
 use crate::autozalo::mo_hinh::la_truthy;
+use crate::he_thong::HeThong;
 
 /// Lời gọi bị huỷ (route thôi chờ) giữa lúc đồng bộ.
 pub const LOI_DA_HUY: &str = "Đã huỷ";
@@ -294,7 +295,7 @@ const NHAC_CA_NHOM: &str = "-1";
 /// Hạn chờ lượt giới hạn tần suất trước mỗi lần `decryptGlobalID`.
 const HAN_CHO_LUOT_ID: Duration = Duration::from_secs(60);
 
-/// `SyncMessagesOptions` (không có `onProgress`: tiến trình đi qua `bao_tien_trinh`).
+/// `SyncMessagesOptions` (không có `onProgress`: tiến trình đi qua `bao_tien_trinh`), đọc từ tham số `options`.
 struct TuyChon {
     tu: i64,
     ten_thiet_bi: String,
@@ -330,19 +331,36 @@ fn thoi_han(p: &Value, ten: &str, mac_dinh_ms: u64) -> Result<Duration, LoiGoi> 
 
 /// `defaultFrom()`: 0 giờ (giờ máy) của 14 ngày trước. Độ lệch giờ máy so với UTC lấy từ `bay_gio` và `epoch_ms` (làm
 /// tròn phút).
-fn tu_mac_dinh(mt: &MoiTruong) -> i64 {
-    let bay_gio = mt.he.bay_gio();
-    let lech = bay_gio.and_utc().timestamp_millis() - mt.he.epoch_ms();
+fn tu_mac_dinh(he: &dyn HeThong) -> i64 {
+    let bay_gio = he.bay_gio();
+    let lech = bay_gio.and_utc().timestamp_millis() - he.epoch_ms();
     let lech = (lech as f64 / 60_000.0).round() as i64 * 60_000;
     let moc = (bay_gio.date() - chrono::Days::new(14)).and_time(chrono::NaiveTime::MIN);
     moc.and_utc().timestamp_millis() - lech
 }
 
+/// `options` của `syncMessages(options = {})` trong tham số theo tên `p`: thiếu hoặc `null` → `{}`.
+fn lay_options(p: &Value) -> Result<&Value, LoiGoi> {
+    static RONG: Value = Value::Null;
+    if !(p.is_object() || p.is_null()) {
+        return Err(LoiGoi::ThamSo(format!("tham số của syncMessages phải là đối tượng, được {p}")));
+    }
+    match p.get("options") {
+        None | Some(Value::Null) => Ok(&RONG),
+        Some(o) if o.is_object() => Ok(o),
+        Some(o) => Err(LoiGoi::ThamSo(format!("options phải là đối tượng, được {o}"))),
+    }
+}
+
+/// Mốc `from` của lần đồng bộ với tham số `p` (route ghi vào `dong_bo.tu_ms` cả khi lần đồng bộ lỗi): `options.from` hợp
+/// lệ, không thì mặc định 14 ngày trước.
+pub fn tu_ms(he: &dyn HeThong, p: &Value) -> i64 {
+    lay_options(p).ok().and_then(|o| so_nguyen(o, "from").ok().flatten()).unwrap_or_else(|| tu_mac_dinh(he))
+}
+
 impl TuyChon {
     fn doc(mt: &MoiTruong, p: &Value) -> Result<TuyChon, LoiGoi> {
-        if !(p.is_object() || p.is_null()) {
-            return Err(LoiGoi::ThamSo(format!("tham số của syncMessages phải là đối tượng, được {p}")));
-        }
+        let p = lay_options(p)?;
         let ten_thiet_bi = match tuy_chon(p, "deviceName") {
             None => "Chrome - Windows".to_owned(),
             Some(Value::String(s)) => s.clone(),
@@ -356,7 +374,7 @@ impl TuyChon {
         let tu = so_nguyen(p, "from")?;
         let cho_xac_nhan = thoi_han(p, "confirmTimeout", 120_000)?;
         let cho_lo = thoi_han(p, "batchTimeout", 30_000)?;
-        Ok(TuyChon { tu: tu.unwrap_or_else(|| tu_mac_dinh(mt)), ten_thiet_bi, lay_tin, cho_xac_nhan, cho_lo })
+        Ok(TuyChon { tu: tu.unwrap_or_else(|| tu_mac_dinh(mt.he)), ten_thiet_bi, lay_tin, cho_xac_nhan, cho_lo })
     }
 }
 
