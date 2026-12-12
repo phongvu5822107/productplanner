@@ -18,18 +18,22 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use common::yeu_cau::{cac_ca, he_thong_cua_ca, ngu_canh, ngu_canh_cua_ca, NgheFixture};
+use base64::engine::general_purpose::STANDARD;
+use base64::Engine;
 use common::HeThongGia;
 use productplanner::autozalo::cdp::{dia_chi_ws, KenhChrome, KetNoiCdp};
 use productplanner::autozalo::chrome::{tim_tab, trang_thai_tab, TabZalo, TrangThaiTab};
 use productplanner::autozalo::ham::chung::LoiZalo;
 use productplanner::autozalo::ham::{cac_ham_da_port, goi_ham, LoiGoi, MoiTruong};
+use productplanner::autozalo::kenh_ws::{dung_khung_gui, gui, tha, tim_socket, YeuCauWs};
 use productplanner::autozalo::mahoa::so_lon_thanh_chuoi;
 use productplanner::autozalo::phien::dung_ngu_canh;
 use productplanner::autozalo::vanchuyen::{doc_trong_tab, kiem_trang_khi_ket_noi, LOI_DA_TAI_LAI_TRANG_LOI, LOI_TRANG_LOI_MANG};
 use serde_json::{json, Value};
 
-/// Hàm đã port không gọi mạng theo fixture (zca-js trả đối tượng nội bộ).
-const KHONG_FIXTURE: [&str; 2] = ["getContext", "getCookie"];
+/// Hàm đã port không có fixture `yeu_cau/`: getContext, getCookie (zca-js trả đối tượng nội bộ); ba hàm P5 đi qua
+/// WebSocket của tab (kiểm bằng `chrome_that_gui_khung_websocket` và bộ đối chiếu `p5/`).
+const KHONG_FIXTURE: [&str; 5] = ["getContext", "getCookie", "requestOldMessages", "requestOldReactions", "syncMessages"];
 const MUOI_GIAY: Duration = Duration::from_secs(10);
 /// Các test mở Chrome chạy lần lượt: hai Chrome song song có thể trùng cổng debug (`cong_trong` nhả cổng rồi mới dùng).
 static TUAN_TU: Mutex<()> = Mutex::new(());
@@ -322,4 +326,49 @@ fn zalo_gia_khong_in_loi_khi_bi_cat_ket_noi() {
     let mut ra = String::new();
     loi.read_to_string(&mut ra).unwrap();
     assert!(!ra.contains("Exception occurred"), "Zalo giả in lỗi khi kết nối bị cắt ngang:\n{ra}");
+}
+
+#[test]
+#[ignore = "cần Chrome, Python 3 và openssl; chạy: cargo test --test autozalo_chrome_that -- --ignored"]
+fn chrome_that_gui_khung_websocket() {
+    // P5: trang Zalo giả mở WebSocket như Zalo Web; AutoZalo tìm socket bằng Runtime.queryObjects trong Chrome thật,
+    // gửi khung 510 (sendWs) và 590 (sendRequest) qua chính socket đó; Zalo giả nhận đúng từng byte và trả lời mang id.
+    let _tuan_tu = TUAN_TU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(ct) = mo_chrome_that() else { return };
+    let (k, tab, cong_dk) = (&ct.k, &ct.tab, ct.cong_dk);
+    k.lenh(Some(&tab.phien), "Network.enable", json!({}), MUOI_GIAY).unwrap();
+    let hosts = ["wss://ws1-msg.chat.zalo.me".to_owned()];
+    let socket = cho(Duration::from_secs(15), || tim_socket(k, tab, &hosts).ok()).expect("queryObjects không thấy WebSocket của trang");
+    let khung = [
+        dung_khung_gui(&YeuCauWs::tin_cu(510, None), "az_1").unwrap(),
+        dung_khung_gui(&YeuCauWs::dong_bo(590, json!({"syncId": "AbCdEfGh0123456789AbCdEfGh012345", "syncType": 0, "toDevice": 0,
+                                                       "deviceName": "Chrome - Máy tính ✓"})), "az_2").unwrap(),
+    ];
+    for b in &khung {
+        gui(k, tab, &socket, b).unwrap();
+    }
+    let mut nhan: Vec<String> = Vec::new();
+    cho(MUOI_GIAY, || {
+        nhan.extend(serde_json::from_str::<Vec<String>>(&dieu_khien(cong_dk, "GET", "/ws_da_nhan", None)).unwrap());
+        (nhan.len() >= khung.len()).then_some(())
+    })
+    .expect("Zalo giả không nhận đủ khung");
+    assert_eq!(nhan, khung.iter().map(|b| STANDARD.encode(b)).collect::<Vec<_>>(), "Zalo giả nhận đúng từng byte");
+    let mut tra_loi: Vec<(u16, Value)> = Vec::new();
+    cho(MUOI_GIAY, || {
+        while let Some(ev) = k.nhan_su_kien(Duration::from_millis(100)) {
+            if ev.method != "Network.webSocketFrameReceived" || ev.phien.as_deref() != Some(tab.phien.as_str()) {
+                continue;
+            }
+            let b = STANDARD.decode(ev.params["response"]["payloadData"].as_str().unwrap_or("")).unwrap_or_default();
+            if b.len() > 4 && b[0] == 1 {
+                let goi: Value = serde_json::from_slice(&b[4..]).unwrap();
+                tra_loi.push((u16::from_le_bytes([b[1], b[2]]), goi["data"]["reqId"].clone()));
+            }
+        }
+        (tra_loi.len() >= khung.len()).then_some(())
+    })
+    .expect("CDP không thấy câu trả lời của Zalo giả");
+    assert_eq!(tra_loi, vec![(510, json!("az_1")), (590, json!("az_2"))]);
+    tha(k, tab);
 }
