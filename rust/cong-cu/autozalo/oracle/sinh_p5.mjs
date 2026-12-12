@@ -1,6 +1,6 @@
 // Sinh rust/tests/fixtures/autozalo/p5/*.json (plan AutoZalo P5): chạy `Listener` thật của zca-js @7d514b9 với `ws` giả
 // `{readyState: 1, send}` và ghi lại byte zca-js đưa cho `send`. Mỗi lần chạy nhận tên phần: `khung_gui` (Task 2);
-// các task sau thêm `proto`, `phien`, `tron`.
+// `proto` (Task 10), `phien` (Task 12); `tron` (Task 13).
 // Chạy: ./dung_zca.sh /tmp/zca && npm ci && ZCA_DIST=/tmp/zca/dist node sinh_p5.mjs khung_gui
 import fs from "node:fs";
 import path from "node:path";
@@ -146,10 +146,135 @@ function protoCases() {
   console.log(`proto.json: ${hoiThoai.length} hoi_thoai, ${tin.length} tin, ${zstd.length} zstd, ${hong.length} hong`);
 }
 
-const PHAN = { khung_gui: khungGui, proto: protoCases };
+// ---- phien: một phiên đồng bộ 590/591/592 (Task 12) ----
+// `runSyncSession` thật của zca-js với listener giả (ghi lệnh gửi, phát `sync_event` theo kịch bản sau khi trả lời 590),
+// zproto giả xác định (khoá = byte tăng dần; giải = trả nguyên khúc) và `fetch` giả trả tệp lô. `syncId` trong sự kiện và
+// lệnh gửi ghi là `<sync>`.
+const u32 = (n) => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; };
+/** Tệp lô: mỗi khúc `[u32 LE độ dài][zstd(bản rõ)]` (zproto giả trả nguyên khúc, phần còn lại là zstd). */
+const tepLo = (ro) => Buffer.concat(ro.flatMap((r) => { const nen = zlib.zstdCompressSync(Buffer.from(r, "utf8")); return [u32(nen.length), nen]; }));
+const SYNC = "<sync>";
+const sk = (act, data) => ({ act, data: { syncId: SYNC, ...data } });
+const lo = (idx, batchType, isLast, url, extra = {}) =>
+  sk("upload_batch", { idx, isLast, err: 0, msgUrl: url, batchType, scopes: [{ partition: `p${idx}` }], ...extra });
+const CAU_HINH_PHIEN = {
+  type: "conversation", priority: 0, queries: [{ partition: "", from: 1760000000000, to: 9007199254740991, limit: 2147483647 }],
+  index: 0, deviceName: "Chrome - Windows", confirmTimeout: 5000, batchTimeout: 5000,
+};
+const U = (n) => `https://f21-org.zdn.test/sync/lo-${n}.bin?tk=x`;
+const KICH_BAN_PHIEN = [
+  {
+    ten: "xac_nhan_2_lo",
+    su_kien: [
+      { act: "transfer_status", data: { syncId: "phien-khac", status: 6 } },
+      sk("transfer_status", { status: 3 }),
+      sk("sync_start", { total: 2 }),
+      sk("transfer_status", { status: "4" }),
+      sk("upload_batch", { idx: "0", isLast: true, err: 0, msgUrl: U(9), batchType: 1 }),
+      lo(0, 2, false, U(0)),
+      lo(1, 1, true, U(1)),
+    ],
+    tep: { [U(0)]: ["khúc metadata"], [U(1)]: ["hội thoại 1", "hội thoại 2 😀"] },
+  },
+  {
+    ten: "idle_roi_online",
+    cau_hinh: { type: "message", priority: 2, index: 3, deviceName: "Máy tính của Tôi ✓",
+      queries: [{ partition: "oneone/9", from: 1760000000000, to: 1760000999000, limit: 2147483647 }] },
+    su_kien: [
+      sk("transfer_status", { status: 2 }),
+      sk("transfer_status", { status: 2 }),
+      sk("transfer_status", { status: 1 }),
+      lo(2, 1, true, U(2)),
+      lo(0, 2, false, U(0)),
+      lo(1, 1, false, U(1)),
+    ],
+    tep: { [U(0)]: ["meta"], [U(1)]: ["tin 1"], [U(2)]: ["tin 2", "tin 3"] },
+  },
+  {
+    ten: "tu_choi",
+    su_kien: [sk("transfer_status", { status: 3 }), sk("transfer_status", { status: 6 })],
+    tep: {},
+  },
+  {
+    ten: "lo_loi",
+    su_kien: [
+      sk("transfer_status", { status: 5 }),
+      lo(0, 2, false, U(0)),
+      sk("transfer_error", { idx: 1, isLast: false, errorCode: 5, scopes: [{ partition: "oneone/1" }, { partition: "group/2" }] }),
+      lo(2, 1, false, U(2), { err: 3, scopes: [{ partition: "oneone/3" }] }),
+      lo(3, 1, true, U(3)),
+    ],
+    tep: { [U(0)]: ["meta"], [U(2)]: ["không tải"], [U(3)]: ["tin cuối"] },
+  },
+];
+
+/** Thay `<sync>` (chuỗi đúng bằng) trong `v` bằng `moi`; `nguoc` thì thay `moi` bằng `<sync>`. */
+const thaySync = (v, tu, sang) => JSON.parse(JSON.stringify(v), (k, x) => (k === "syncId" && x === tu ? sang : x));
+
+async function phienCases() {
+  const { runSyncSession } = await zca("sync/session.js");
+  const ca = [];
+  for (const kb of KICH_BAN_PHIEN) {
+    let dem = 0;
+    const khoa = () => Uint8Array.from({ length: 32 }, () => dem++ & 255);
+    const zproto = {
+      generateKeyPair: () => ({ publicKey: khoa(), privateKey: khoa() }),
+      decryptMetadata: (chunk) => ({ plaintext: chunk, sessionRecord: new Uint8Array([1]) }),
+      decryptMessage: (chunk, rec) => { if (!rec) throw new Error("thiếu sessionRecord"); return { plaintext: chunk }; },
+    };
+    const identityKey = zproto.generateKeyPair();
+    const tep = Object.fromEntries(Object.entries(kb.tep).map(([u, ro]) => [u, tepLo(ro)]));
+    const ctx = createContext(30, 701);
+    Object.assign(ctx, { uid: "8000000000000000001", imei: "imei-gia", secretKey: "khoa-gia", userAgent: "UA", cookie: new CookieJar() });
+    Object.assign(ctx.options, {
+      logging: false,
+      polyfill: async (url) => {
+        const b = tep[url];
+        if (!b) return { ok: false, status: 404, headers: new Headers() };
+        return { ok: true, status: 200, headers: new Headers(), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) };
+      },
+    });
+    const gui = [];
+    const nghe = new Set();
+    let syncId = null;
+    const listener = {
+      on: (ev, f) => ev === "sync_event" && nghe.add(f),
+      off: (ev, f) => nghe.delete(f),
+      sendRequest(cmd, sub, data) {
+        if (sub !== 0) throw new Error("sub khác 0");
+        if (cmd === 590) {
+          syncId = data.syncId;
+          kb.su_kien.forEach((e, i) => setTimeout(() => { for (const f of [...nghe]) f(thaySync(e, SYNC, syncId)); }, 5 * (i + 1)));
+        }
+        gui.push({ cmd, data: thaySync(data, syncId, SYNC) });
+        return Promise.resolve({ code: 0, message: "", data: {} });
+      },
+    };
+    const cauHinh = { ...CAU_HINH_PHIEN, ...(kb.cau_hinh ?? {}) };
+    const trangThai = [];
+    let kq = { chunks: [], errors: [] };
+    let thatBai = null;
+    try {
+      kq = await runSyncSession(ctx, listener, zproto, identityKey, { ...cauHinh, onDeviceStatus: (s) => trangThai.push(s) });
+    } catch (e) {
+      thatBai = { thong_bao: String(e.message), ma: e.code ?? null };
+    }
+    if (!/^[A-Za-z0-9]{32}$/.test(syncId)) throw new Error("syncId lạ: " + syncId);
+    ca.push({
+      ten: kb.ten, cau_hinh: cauHinh, su_kien: kb.su_kien,
+      lo_tep_b64: Object.fromEntries(Object.entries(tep).map(([u, b]) => [u, b.toString("base64")])),
+      ik: Buffer.from(identityKey.publicKey).toString("base64"), gui, trang_thai: trangThai,
+      khuc_b64: kq.chunks.map((c) => Buffer.from(c).toString("base64")), loi: sao(kq.errors), that_bai: thatBai,
+    });
+  }
+  fs.writeFileSync(path.join(DICH, "phien.json"), JSON.stringify(ca, null, 2) + "\n");
+  console.log(`phien.json: ${ca.length} kịch bản`);
+}
+
+const PHAN = { khung_gui: khungGui, proto: protoCases, phien: phienCases };
 const ten = process.argv[2];
 if (!PHAN[ten]) {
   console.error(`dùng: node sinh_p5.mjs <${Object.keys(PHAN).join("|")}>`);
   process.exit(1);
 }
-PHAN[ten]();
+await PHAN[ten]();

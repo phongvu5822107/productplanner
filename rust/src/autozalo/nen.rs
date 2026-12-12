@@ -100,10 +100,16 @@ struct Trong {
     bu_lan_truoc: Option<i64>,
     /// Kết quả lần bù gần nhất (`KetQuaBu::json`).
     bu_gan_nhat: Option<Value>,
+    /// Sự kiện `sync_event` 10 phút gần nhất (lúc, `{act, data}`) chờ `syncMessages` lấy theo `syncId`.
+    dong_bo: VecDeque<(i64, Value)>,
+    /// Tiến trình `syncMessages` mới nhất (`TayNghe::bao_tien_trinh`) cho `autozalo_poll`.
+    tien_trinh: Option<Value>,
 }
 
 /// Giữ khung `file_done` trong bao lâu.
 const GIU_FILE_DONE_MS: i64 = 60_000;
+/// Giữ sự kiện `sync_event` chưa ai lấy trong bao lâu.
+const GIU_DONG_BO_MS: i64 = 600_000;
 /// Giữ câu trả lời WebSocket chưa ai lấy trong bao lâu.
 const GIU_TRA_LOI_WS: Duration = Duration::from_secs(60);
 
@@ -127,6 +133,15 @@ impl Trong {
             };
             self.file_done.retain(|(luc, ..)| *luc >= e.luc - GIU_FILE_DONE_MS);
             self.file_done.push_back((e.luc, id, e.du_lieu.clone()));
+        }
+        let mut co_dong_bo = false;
+        for e in ds.iter().filter(|e| e.loai == "sync_event") {
+            self.dong_bo.retain(|(luc, _)| *luc >= e.luc - GIU_DONG_BO_MS);
+            self.dong_bo.push_back((e.luc, e.du_lieu.clone()));
+            co_dong_bo = true;
+        }
+        if co_dong_bo {
+            self.bao.notify_all();
         }
         for e in ds {
             self.bo_dem.them(e.clone());
@@ -246,6 +261,8 @@ impl Default for TrangThaiAutoZalo {
                 can_bu: false,
                 bu_lan_truoc: None,
                 bu_gan_nhat: None,
+                dong_bo: VecDeque::new(),
+                tien_trinh: None,
             })),
             co_file,
             gioi_han: Arc::new(Mutex::new(None)),
@@ -321,6 +338,35 @@ impl BoNgheHam for TayNghe {
 
     fn cho_luot(&self, ham: &str, han: Duration) -> Result<(), String> {
         doi_luot(&self.gioi_han, ham, self.he.as_ref(), han)
+    }
+
+    /// Lấy (và bỏ khỏi bộ đệm) sự kiện đồng bộ đầu tiên của `sync_id`; chưa có thì chờ sự kiện mới, tối đa `het_gio`.
+    fn cho_dong_bo(&self, sync_id: &str, het_gio: Duration) -> Result<Value, String> {
+        let han = Instant::now() + het_gio;
+        let mut t = self.trong.lock().unwrap_or_else(|e| e.into_inner());
+        loop {
+            if let Some(i) = t.dong_bo.iter().position(|(_, v)| cung_sync_id(&v["data"]["syncId"], sync_id)) {
+                return Ok(t.dong_bo.remove(i).map_or(Value::Null, |(_, v)| v));
+            }
+            let con = han.saturating_duration_since(Instant::now());
+            if con.is_zero() {
+                return Err(format!("hết {} s chưa có sự kiện đồng bộ {sync_id}", het_gio.as_secs_f64()));
+            }
+            t = self.co_file.wait_timeout(t, con).unwrap_or_else(|e| e.into_inner()).0;
+        }
+    }
+
+    fn bao_tien_trinh(&self, tien_trinh: Value) {
+        self.trong.lock().unwrap_or_else(|e| e.into_inner()).tien_trinh = Some(tien_trinh);
+    }
+}
+
+/// `data.syncId` của sự kiện khớp `sync_id` (zca-js so `!=`: số cũng được so theo chữ).
+fn cung_sync_id(v: &Value, sync_id: &str) -> bool {
+    match v {
+        Value::String(s) => s == sync_id,
+        Value::Number(n) => n.to_string() == sync_id,
+        _ => false,
     }
 }
 
@@ -449,6 +495,16 @@ impl TrangThaiAutoZalo {
     /// Chờ một lượt của giới hạn tần suất chung cho `ham` (giờ của `he`), tối đa `han`.
     pub fn cho_luot(&self, ham: &str, he: &dyn HeThong, han: Duration) -> Result<(), String> {
         doi_luot(&self.gioi_han, ham, he, han)
+    }
+
+    /// Tiến trình `syncMessages` mới nhất (`autozalo_poll`); không có lần đồng bộ nào đang chạy → `None`.
+    pub fn tien_trinh_dong_bo(&self) -> Option<Value> {
+        self.khoa().tien_trinh.clone()
+    }
+
+    /// Bỏ tiến trình đồng bộ (lời gọi `syncMessages` kết thúc).
+    pub fn xoa_tien_trinh(&self) {
+        self.khoa().tien_trinh = None;
     }
 
     pub fn bat(&self) -> bool {

@@ -4,6 +4,7 @@
 pub mod ban_be;
 pub mod binh_chon;
 pub mod chung;
+pub mod dong_bo;
 pub mod ho_so;
 pub mod hoi_thoai;
 pub mod kinh_doanh;
@@ -70,6 +71,18 @@ pub trait BoNgheHam {
     fn cho_luot(&self, ham: &str, han: Duration) -> Result<(), String> {
         let _ = (ham, han);
         Ok(())
+    }
+
+    /// Lấy sự kiện `sync_event` (`{act, data}`) kế tiếp có `data.syncId == sync_id`, kể cả sự kiện tới trước lúc chờ;
+    /// chưa có thì chờ tối đa `het_gio` rồi báo lỗi. Mặc định: không nghe được sự kiện.
+    fn cho_dong_bo(&self, sync_id: &str, het_gio: Duration) -> Result<Value, String> {
+        let _ = het_gio;
+        Err(format!("không nghe sự kiện nên không chờ được sự kiện đồng bộ {sync_id}"))
+    }
+
+    /// Tiến trình `syncMessages` mới nhất cho giao diện (`autozalo_poll`), không ghi vào sự kiện. Mặc định: bỏ qua.
+    fn bao_tien_trinh(&self, tien_trinh: Value) {
+        let _ = tien_trinh;
     }
 }
 

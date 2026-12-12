@@ -696,3 +696,63 @@ fn khong_ghi_trung_ca_dang_cho() {
     let n: i64 = h.app.run_locked(|c| c.query_row("SELECT COUNT(*) FROM az.su_kien WHERE loai = 'message'", [], |r| r.get(0)).unwrap());
     assert_eq!(n, 1);
 }
+
+// ---- P5 Task 12: sự kiện đồng bộ cho syncMessages, tiến trình đồng bộ ----
+
+/// Khung 601 mang một control `transfer_sync2` (sự kiện `sync_event`).
+fn khung_dong_bo(k: &str, act: &str, data: Value) -> String {
+    let goi = json!({"error_code": 0, "error_message": "", "data": {"controls": [
+        {"content": {"act_type": "transfer_sync2", "act": act, "data": data.to_string()}}]}});
+    khung_ma_hoa(k, 601, 0, &goi.to_string())
+}
+
+#[test]
+fn cho_dong_bo_lay_ca_su_kien_toi_truoc() {
+    let (_t, h) = app();
+    let k = khoa_gia(5);
+    let (c, mut m) = dang_nghe(&h, &k);
+    c.day_su_kien(nhan("R1", &khung_dong_bo(&k, "transfer_status", json!({"syncId": "S1", "status": 3}))));
+    c.day_su_kien(nhan("R1", &khung_dong_bo(&k, "transfer_status", json!({"syncId": "S2", "status": 4}))));
+    mot_vong(&h.app, &mut m, 1_000);
+    let nghe = h.app.autozalo.tay_nghe(Arc::new(HeThongGia::moi()));
+    assert_eq!(nghe.cho_dong_bo("S2", Duration::from_millis(10)),
+               Ok(json!({"act": "transfer_status", "data": {"syncId": "S2", "status": 4}})));
+    assert_eq!(nghe.cho_dong_bo("S1", Duration::from_millis(10)).map(|v| v["data"]["status"].clone()), Ok(json!(3)));
+    assert!(nghe.cho_dong_bo("S1", Duration::from_millis(10)).is_err(), "đã lấy thì không còn");
+    // giữ 10 phút: sự kiện cũ hơn bị bỏ khi có sự kiện mới
+    c.day_su_kien(nhan("R1", &khung_dong_bo(&k, "upload_batch", json!({"syncId": "S3", "idx": 0}))));
+    mot_vong(&h.app, &mut m, 2_000);
+    c.day_su_kien(nhan("R1", &khung_dong_bo(&k, "upload_batch", json!({"syncId": "S4", "idx": 0}))));
+    mot_vong(&h.app, &mut m, 2_000 + 600_001);
+    assert!(nghe.cho_dong_bo("S3", Duration::from_millis(10)).is_err(), "quá 10 phút");
+    assert_eq!(nghe.cho_dong_bo("S4", Duration::from_millis(10)).map(|v| v["act"].clone()), Ok(json!("upload_batch")));
+}
+
+#[test]
+fn cho_dong_bo_thuc_day_khi_khung_toi() {
+    let (_t, h) = app();
+    let k = khoa_gia(5);
+    let (c, mut m) = dang_nghe(&h, &k);
+    let (c2, k2) = (c.clone(), k.clone());
+    let t = thread::spawn(move || {
+        thread::sleep(Duration::from_millis(150));
+        c2.day_su_kien(nhan("R1", &khung_dong_bo(&k2, "transfer_status", json!({"syncId": "S9", "status": 1}))));
+    });
+    let nghe = h.app.autozalo.tay_nghe(Arc::new(HeThongGia::moi()));
+    let (kq, da) = chay_va_bom(&h, &mut m, move || nghe.cho_dong_bo("S9", Duration::from_secs(5)));
+    assert_eq!(kq.map(|v| v["data"]["status"].clone()), Ok(json!(1)));
+    assert!(da < Duration::from_secs(2), "thức dậy khi khung tới, không chờ hết hạn: {da:?}");
+    t.join().unwrap();
+}
+
+#[test]
+fn tien_trinh_dong_bo_va_xoa() {
+    let (_t, h) = app();
+    let nghe = h.app.autozalo.tay_nghe(Arc::new(HeThongGia::moi()));
+    assert_eq!(h.app.autozalo.tien_trinh_dong_bo(), None);
+    nghe.bao_tien_trinh(json!({"loai": "dien_thoai", "trang_thai": 3, "chu": "Hãy xác nhận trên điện thoại"}));
+    nghe.bao_tien_trinh(json!({"loai": "hoi_thoai", "tong": 12}));
+    assert_eq!(h.app.autozalo.tien_trinh_dong_bo(), Some(json!({"loai": "hoi_thoai", "tong": 12})), "giữ tiến trình mới nhất");
+    h.app.autozalo.xoa_tien_trinh();
+    assert_eq!(h.app.autozalo.tien_trinh_dong_bo(), None);
+}

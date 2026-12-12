@@ -1,0 +1,542 @@
+[
+  {
+    "ten": "xac_nhan_2_lo",
+    "cau_hinh": {
+      "type": "conversation",
+      "priority": 0,
+      "queries": [
+        {
+          "partition": "",
+          "from": 1760000000000,
+          "to": 9007199254740991,
+          "limit": 2147483647
+        }
+      ],
+      "index": 0,
+      "deviceName": "Chrome - Windows",
+      "confirmTimeout": 5000,
+      "batchTimeout": 5000
+    },
+    "su_kien": [
+      {
+        "act": "transfer_status",
+        "data": {
+          "syncId": "phien-khac",
+          "status": 6
+        }
+      },
+      {
+        "act": "transfer_status",
+        "data": {
+          "syncId": "<sync>",
+          "status": 3
+        }
+      },
+      {
+        "act": "sync_start",
+        "data": {
+          "syncId": "<sync>",
+          "total": 2
+        }
+      },
+      {
+        "act": "transfer_status",
+        "data": {
+          "syncId": "<sync>",
+          "status": "4"
+        }
+      },
+      {
+        "act": "upload_batch",
+        "data": {
+          "syncId": "<sync>",
+          "idx": "0",
+          "isLast": true,
+          "err": 0,
+          "msgUrl": "https://f21-org.zdn.test/sync/lo-9.bin?tk=x",
+          "batchType": 1
+        }
+      },
+      {
+        "act": "upload_batch",
+        "data": {
+          "syncId": "<sync>",
+          "idx": 0,
+          "isLast": false,
+          "err": 0,
+          "msgUrl": "https://f21-org.zdn.test/sync/lo-0.bin?tk=x",
+          "batchType": 2,
+          "scopes": [
+            {
+              "partition": "p0"
+            }
+          ]
+        }
+      },
+      {
+        "act": "upload_batch",
+        "data": {
+          "syncId": "<sync>",
+          "idx": 1,
+          "isLast": true,
+          "err": 0,
+          "msgUrl": "https://f21-org.zdn.test/sync/lo-1.bin?tk=x",
+          "batchType": 1,
+          "scopes": [
+            {
+              "partition": "p1"
+            }
+          ]
+        }
+      }
+    ],
+    "lo_tep_b64": {
+      "https://f21-org.zdn.test/sync/lo-0.bin?tk=x": "FwAAACi1L/0gDnEAAGtow7pjIG1ldGFkYXRh",
+      "https://f21-org.zdn.test/sync/lo-1.bin?tk=x": "GAAAACi1L/0gD3kAAGjhu5lpIHRob+G6oWkgMR0AAAAotS/9IBShAABo4buZaSB0aG/huqFpIDIg8J+YgA=="
+    },
+    "ik": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "gui": [
+      {
+        "cmd": 590,
+        "data": {
+          "syncId": "<sync>",
+          "syncType": 0,
+          "ek": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8=",
+          "ik": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "toDevice": 0,
+          "tempKey": "",
+          "deviceName": "Chrome - Windows",
+          "req": {
+            "type": "conversation",
+            "priority": 0,
+            "queries": [
+              {
+                "partition": "",
+                "from": 1760000000000,
+                "to": 9007199254740991,
+                "limit": 2147483647
+              }
+            ],
+            "batchSize": 2000
+          },
+          "ver": 1,
+          "ussidx": 0
+        }
+      },
+      {
+        "cmd": 591,
+        "data": {
+          "syncId": "<sync>",
+          "toDevice": 0,
+          "reason": 1
+        }
+      }
+    ],
+    "trang_thai": [
+      3,
+      4
+    ],
+    "khuc_b64": [
+      "a2jDumMgbWV0YWRhdGE=",
+      "aOG7mWkgdGhv4bqhaSAx",
+      "aOG7mWkgdGhv4bqhaSAyIPCfmIA="
+    ],
+    "loi": [],
+    "that_bai": null
+  },
+  {
+    "ten": "idle_roi_online",
+    "cau_hinh": {
+      "type": "message",
+      "priority": 2,
+      "queries": [
+        {
+          "partition": "oneone/9",
+          "from": 1760000000000,
+          "to": 1760000999000,
+          "limit": 2147483647
+        }
+      ],
+      "index": 3,
+      "deviceName": "Máy tính của Tôi ✓",
+      "confirmTimeout": 5000,
+      "batchTimeout": 5000
+    },
+    "su_kien": [
+      {
+        "act": "transfer_status",
+        "data": {
+          "syncId": "<sync>",
+          "status": 2
+        }
+      },
+      {
+        "act": "transfer_status",
+        "data": {
+          "syncId": "<sync>",
+          "status": 2
+        }
+      },
+      {
+        "act": "transfer_status",
+        "data": {
+          "syncId": "<sync>",
+          "status": 1
+        }
+      },
+      {
+        "act": "upload_batch",
+        "data": {
+          "syncId": "<sync>",
+          "idx": 2,
+          "isLast": true,
+          "err": 0,
+          "msgUrl": "https://f21-org.zdn.test/sync/lo-2.bin?tk=x",
+          "batchType": 1,
+          "scopes": [
+            {
+              "partition": "p2"
+            }
+          ]
+        }
+      },
+      {
+        "act": "upload_batch",
+        "data": {
+          "syncId": "<sync>",
+          "idx": 0,
+          "isLast": false,
+          "err": 0,
+          "msgUrl": "https://f21-org.zdn.test/sync/lo-0.bin?tk=x",
+          "batchType": 2,
+          "scopes": [
+            {
+              "partition": "p0"
+            }
+          ]
+        }
+      },
+      {
+        "act": "upload_batch",
+        "data": {
+          "syncId": "<sync>",
+          "idx": 1,
+          "isLast": false,
+          "err": 0,
+          "msgUrl": "https://f21-org.zdn.test/sync/lo-1.bin?tk=x",
+          "batchType": 1,
+          "scopes": [
+            {
+              "partition": "p1"
+            }
+          ]
+        }
+      }
+    ],
+    "lo_tep_b64": {
+      "https://f21-org.zdn.test/sync/lo-0.bin?tk=x": "DQAAACi1L/0gBCEAAG1ldGE=",
+      "https://f21-org.zdn.test/sync/lo-1.bin?tk=x": "DgAAACi1L/0gBSkAAHRpbiAx",
+      "https://f21-org.zdn.test/sync/lo-2.bin?tk=x": "DgAAACi1L/0gBSkAAHRpbiAyDgAAACi1L/0gBSkAAHRpbiAz"
+    },
+    "ik": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "gui": [
+      {
+        "cmd": 590,
+        "data": {
+          "syncId": "<sync>",
+          "syncType": 0,
+          "ek": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8=",
+          "ik": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "toDevice": 0,
+          "tempKey": "",
+          "deviceName": "Máy tính của Tôi ✓",
+          "req": {
+            "type": "message",
+            "priority": 2,
+            "queries": [
+              {
+                "partition": "oneone/9",
+                "from": 1760000000000,
+                "to": 1760000999000,
+                "limit": 2147483647
+              }
+            ],
+            "batchSize": 2000
+          },
+          "ver": 1,
+          "ussidx": 3
+        }
+      },
+      {
+        "cmd": 592,
+        "data": {
+          "syncId": "<sync>",
+          "toDevice": 0
+        }
+      },
+      {
+        "cmd": 591,
+        "data": {
+          "syncId": "<sync>",
+          "toDevice": 0,
+          "reason": 1
+        }
+      }
+    ],
+    "trang_thai": [
+      2,
+      2,
+      1
+    ],
+    "khuc_b64": [
+      "bWV0YQ==",
+      "dGluIDE=",
+      "dGluIDI=",
+      "dGluIDM="
+    ],
+    "loi": [],
+    "that_bai": null
+  },
+  {
+    "ten": "tu_choi",
+    "cau_hinh": {
+      "type": "conversation",
+      "priority": 0,
+      "queries": [
+        {
+          "partition": "",
+          "from": 1760000000000,
+          "to": 9007199254740991,
+          "limit": 2147483647
+        }
+      ],
+      "index": 0,
+      "deviceName": "Chrome - Windows",
+      "confirmTimeout": 5000,
+      "batchTimeout": 5000
+    },
+    "su_kien": [
+      {
+        "act": "transfer_status",
+        "data": {
+          "syncId": "<sync>",
+          "status": 3
+        }
+      },
+      {
+        "act": "transfer_status",
+        "data": {
+          "syncId": "<sync>",
+          "status": 6
+        }
+      }
+    ],
+    "lo_tep_b64": {},
+    "ik": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "gui": [
+      {
+        "cmd": 590,
+        "data": {
+          "syncId": "<sync>",
+          "syncType": 0,
+          "ek": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8=",
+          "ik": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "toDevice": 0,
+          "tempKey": "",
+          "deviceName": "Chrome - Windows",
+          "req": {
+            "type": "conversation",
+            "priority": 0,
+            "queries": [
+              {
+                "partition": "",
+                "from": 1760000000000,
+                "to": 9007199254740991,
+                "limit": 2147483647
+              }
+            ],
+            "batchSize": 2000
+          },
+          "ver": 1,
+          "ussidx": 0
+        }
+      },
+      {
+        "cmd": 591,
+        "data": {
+          "syncId": "<sync>",
+          "toDevice": 0,
+          "reason": 2
+        }
+      }
+    ],
+    "trang_thai": [
+      3,
+      6
+    ],
+    "khuc_b64": [],
+    "loi": [],
+    "that_bai": {
+      "thong_bao": "The sync request was rejected on the phone",
+      "ma": 6
+    }
+  },
+  {
+    "ten": "lo_loi",
+    "cau_hinh": {
+      "type": "conversation",
+      "priority": 0,
+      "queries": [
+        {
+          "partition": "",
+          "from": 1760000000000,
+          "to": 9007199254740991,
+          "limit": 2147483647
+        }
+      ],
+      "index": 0,
+      "deviceName": "Chrome - Windows",
+      "confirmTimeout": 5000,
+      "batchTimeout": 5000
+    },
+    "su_kien": [
+      {
+        "act": "transfer_status",
+        "data": {
+          "syncId": "<sync>",
+          "status": 5
+        }
+      },
+      {
+        "act": "upload_batch",
+        "data": {
+          "syncId": "<sync>",
+          "idx": 0,
+          "isLast": false,
+          "err": 0,
+          "msgUrl": "https://f21-org.zdn.test/sync/lo-0.bin?tk=x",
+          "batchType": 2,
+          "scopes": [
+            {
+              "partition": "p0"
+            }
+          ]
+        }
+      },
+      {
+        "act": "transfer_error",
+        "data": {
+          "syncId": "<sync>",
+          "idx": 1,
+          "isLast": false,
+          "errorCode": 5,
+          "scopes": [
+            {
+              "partition": "oneone/1"
+            },
+            {
+              "partition": "group/2"
+            }
+          ]
+        }
+      },
+      {
+        "act": "upload_batch",
+        "data": {
+          "syncId": "<sync>",
+          "idx": 2,
+          "isLast": false,
+          "err": 3,
+          "msgUrl": "https://f21-org.zdn.test/sync/lo-2.bin?tk=x",
+          "batchType": 1,
+          "scopes": [
+            {
+              "partition": "oneone/3"
+            }
+          ]
+        }
+      },
+      {
+        "act": "upload_batch",
+        "data": {
+          "syncId": "<sync>",
+          "idx": 3,
+          "isLast": true,
+          "err": 0,
+          "msgUrl": "https://f21-org.zdn.test/sync/lo-3.bin?tk=x",
+          "batchType": 1,
+          "scopes": [
+            {
+              "partition": "p3"
+            }
+          ]
+        }
+      }
+    ],
+    "lo_tep_b64": {
+      "https://f21-org.zdn.test/sync/lo-0.bin?tk=x": "DQAAACi1L/0gBCEAAG1ldGE=",
+      "https://f21-org.zdn.test/sync/lo-2.bin?tk=x": "FQAAACi1L/0gDGEAAGtow7RuZyB04bqjaQ==",
+      "https://f21-org.zdn.test/sync/lo-3.bin?tk=x": "EwAAACi1L/0gClEAAHRpbiBjdeG7kWk="
+    },
+    "ik": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "gui": [
+      {
+        "cmd": 590,
+        "data": {
+          "syncId": "<sync>",
+          "syncType": 0,
+          "ek": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8=",
+          "ik": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "toDevice": 0,
+          "tempKey": "",
+          "deviceName": "Chrome - Windows",
+          "req": {
+            "type": "conversation",
+            "priority": 0,
+            "queries": [
+              {
+                "partition": "",
+                "from": 1760000000000,
+                "to": 9007199254740991,
+                "limit": 2147483647
+              }
+            ],
+            "batchSize": 2000
+          },
+          "ver": 1,
+          "ussidx": 0
+        }
+      },
+      {
+        "cmd": 591,
+        "data": {
+          "syncId": "<sync>",
+          "toDevice": 0,
+          "reason": 1
+        }
+      }
+    ],
+    "trang_thai": [
+      5
+    ],
+    "khuc_b64": [
+      "bWV0YQ==",
+      "dGluIGN14buRaQ=="
+    ],
+    "loi": [
+      {
+        "partition": "oneone/1",
+        "code": 5
+      },
+      {
+        "partition": "group/2",
+        "code": 5
+      },
+      {
+        "partition": "oneone/3",
+        "code": 3
+      }
+    ],
+    "that_bai": null
+  }
+]
