@@ -330,3 +330,43 @@ fn hang_doi_dung_bang_quan_sat() {
     assert_eq!(HANG_DOI, [("510_1", 510), ("511_1", 511), ("610_1", 610), ("611_1", 611)]);
     assert_eq!((TRANG_TOI_DA, CACH_TOI_THIEU_MS), (20, 60_000));
 }
+
+// ---- review cuối P5: bù dừng đúng lúc ----
+
+#[test]
+fn moc_dung_yen_thi_dung_lat_trang() {
+    // Zalo trả more = 1 mà lastActionId không tăng: không xin lại cùng một trang tới 20 lần.
+    let (_t, h) = app();
+    bat_bu(&h);
+    dat_moc(&h, "510_1", "100");
+    let k = khoa_gia(5);
+    let kb: KichBan = Arc::new(|_, _, _| json!({"msgs": [], "lastActionId": "500", "more": 1}));
+    let (c, mut m) = noi(&h, &k, kb);
+    day_khoa(&c, &k);
+    cho_bu(&h, &mut m, 0, 1);
+    let khung: Vec<Value> = c.cac_khung_gui().iter().map(|b| doc_khung_gui(b).1).collect();
+    assert_eq!(khung.iter().map(|k| k["lastId"].clone()).collect::<Vec<_>>(), [json!("100"), json!("500")]);
+    assert_eq!(h.app.autozalo.bu_gan_nhat().unwrap()["trang"], json!(2));
+}
+
+#[test]
+fn tat_cong_tac_giua_chung_dung_bu() {
+    // Spec P5 "Coi là hỏng": có khung gửi lên khi công tắc Tự bù tin lỡ đã tắt. Tắt giữa một lần bù → dừng ngay.
+    let (_t, h) = app();
+    bat_bu(&h);
+    dat_moc(&h, "510_1", "100");
+    let k = khoa_gia(5);
+    let app = h.app.clone();
+    let kb: KichBan = Arc::new(move |_, _, n| {
+        if n == 3 {
+            assert_eq!(app.goi("autozalo_cai_dat_set", &json!({"khoa": "bu.bat", "gia_tri": false})).1, 200);
+        }
+        json!({"msgs": [], "lastActionId": (1000 + n).to_string(), "more": 1})
+    });
+    let (c, mut m) = noi(&h, &k, kb);
+    day_khoa(&c, &k);
+    cho_bu(&h, &mut m, 0, 1);
+    assert_eq!(so_khung(&c), 3, "tắt công tắc sau khung thứ 3 thì không gửi thêm");
+    let bu = h.app.autozalo.bu_gan_nhat().unwrap();
+    assert_eq!((bu["trang"].clone(), bu["loi"].clone()), (json!(3), json!("Đã dừng: Tự bù tin lỡ vừa tắt")));
+}

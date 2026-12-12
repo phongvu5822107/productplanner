@@ -708,6 +708,11 @@ impl TrangThaiAutoZalo {
     }
 
     /// Bật/tắt Tự bù tin lỡ: nhớ trong bộ nhớ và áp cho `BoNghe` hiện có.
+    /// Công tắc Tự bù tin lỡ đang bật (trong bộ nhớ, theo cài đặt).
+    pub(crate) fn bu_dang_bat(&self) -> bool {
+        self.bu_bat.load(Ordering::SeqCst)
+    }
+
     pub fn dat_bu(&self, bat: bool) {
         self.bu_bat.store(bat, Ordering::SeqCst);
         if let Some(n) = self.khoa().nghe.as_mut() {

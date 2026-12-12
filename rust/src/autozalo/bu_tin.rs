@@ -55,6 +55,9 @@ impl KetQuaBu {
     }
 }
 
+/// Lần bù dừng vì công tắc Tự bù tin lỡ vừa tắt.
+pub const LOI_DA_TAT: &str = "Đã dừng: Tự bù tin lỡ vừa tắt";
+
 /// `data.more` bằng 1 (số, chuỗi `"1"` hoặc `true`).
 fn con_trang(data: &Value) -> bool {
     match &data["more"] {
@@ -115,6 +118,11 @@ pub fn chay_bu(app: &AppState, bay_gio_ms: i64) -> KetQuaBu {
     for (hang_doi, cmd) in HANG_DOI {
         let Some(mut hien) = moc.get(hang_doi).cloned() else { continue };
         for trang in 0..TRANG_TOI_DA {
+            // công tắc tắt giữa lần bù (hay tắt Lưu sự kiện): không gửi thêm khung nào
+            if !az.bu_dang_bat() {
+                kq.loi = Some(LOI_DA_TAT.to_owned());
+                return kq;
+            }
             let mut yc = YeuCauWs::tin_cu(cmd, Some(&hien));
             if trang > 0 {
                 yc.data["first"] = json!(false);
@@ -146,9 +154,10 @@ pub fn chay_bu(app: &AppState, bay_gio_ms: i64) -> KetQuaBu {
             if !con_trang(data) {
                 break;
             }
+            // mốc phải tăng: Zalo trả more = 1 mà mốc đứng yên (hay lùi) thì dừng, không xin lại cùng trang
             match moc_tiep(data) {
-                Some(m) => hien = m,
-                None => break,
+                Some(m) if kho::so_sanh_so(&m, &hien) == Ordering::Greater => hien = m,
+                _ => break,
             }
         }
     }
