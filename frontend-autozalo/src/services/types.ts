@@ -2,7 +2,9 @@
 export type TrangThaiNghe='tat'|'mat_chrome'|'chua_dang_nhap'|'thieu_khoa'|'dang_nghe'|'bi_da';
 export type Moc={commit:string;phien_ban:string};
 export type TrangThaiAz={chrome:boolean;tab:boolean;dang_nhap:boolean;nghe:TrangThaiNghe;chu:string;uid:string|null;ten:string|null;cong:number;moc:Moc;
- cap_nhat?:TomTatCapNhat|null};
+ cap_nhat?:TomTatCapNhat|null;bu?:KetQuaBu|null};
+/** Lần bù tin lỡ gần nhất (P5): số tin, bày tỏ, trang đã lấy; hàng đợi Zalo đã bỏ bớt (`thieu`); lỗi. */
+export type KetQuaBu={luc:number;tin:number;bay_to:number;trang:number;thieu:string[];loi:string|null};
 export type TrangThaiHam='chay'|'chua_port'|'khoa'|'chrome';
 export type Ham={ten:string;nhan:string;nhom:string;khoa:string;mo_ta:string;tham_so:string;endpoint:string[];phuong_thuc:string[];
  ma_hoa_tham_so:boolean;nguon:string;blob:string;trang_thai_ham:TrangThaiHam;ly_do_khoa:string|null;can_xac_nhan:boolean};
@@ -12,12 +14,26 @@ export type KetQuaGoi={ok:true;ket_qua:unknown};
 export type YeuCauGoi={ham:string;tham_so:Record<string,unknown>;xac_nhan?:string;id_goi?:string};
 export type SuKien={so?:number;id?:number;loai:string;luc:number;thread_id:string|null;thread_type:string|null;tu_uid:string|null;
  tom_tat:string|null;du_lieu:unknown};
-export type Poll={events:SuKien[];next:number;trang_thai:TrangThaiNghe};
+export type Poll={events:SuKien[];next:number;trang_thai:TrangThaiNghe;dong_bo?:TienTrinhDongBo|null};
+/** Tiến trình `syncMessages` đang chạy (route `autozalo_poll`). */
+export type TienTrinhDongBo=
+ |{loai:'dien_thoai';trang_thai:number|null;chu:string}
+ |{loai:'hoi_thoai';tong:number}
+ |{loai:'tin';hoi_thoai:number;tong_hoi_thoai:number;tin:number};
+/** Dữ liệu đồng bộ từ điện thoại lưu trong autozalo.db (route `autozalo_dong_bo_list`, `autozalo_dong_bo_tin`). */
+export type LanDongBo={id:number;bat_dau:number|null;ket_thuc:number|null;tu_ms:number|null;trang_thai:'xong'|'loi'|'huy'|null;
+ so_hoi_thoai:number|null;so_tin:number|null;loi:unknown};
+export type HoiThoaiDongBo={partition:string;thread_id:string|null;thread_type:'user'|'group'|null;last_ts:number|null;
+ last_msg_id:string|null;last_cli_msg_id:string|null;responded_by_me:boolean|null;lan_dong_bo:number|null;so_tin:number};
+export type TinDongBo={partition:string;khoa:string;msg_id:string|null;cli_msg_id:string|null;uid_from:string|null;ts:number|null;
+ msg_type:number|null;status:number|null;content:string|null;meta:unknown;lan_dong_bo:number|null};
+export type DanhSachDongBo={lan:LanDongBo[];hoi_thoai:HoiThoaiDongBo[]};
+export type TrangTinDongBo={items:TinDongBo[];con:boolean};
 export type DongNhatKy={id:number;luc:number;ham:string;ket_qua:'ok'|'loi'|'khoa'|'gioi_han';ma_loi:number|null;thoi_gian_ms:number|null;
  tham_so_rut_gon:string|null};
 export type NhomKhoaCaiDat={ma:string;nhan:string};
 export type CaiDat={mo_khoa:Record<string,boolean>;nhom_khoa:NhomKhoaCaiDat[];gioi_han:{moi_giay:number;don_toi_da:number;tra_sdt_moi_gio:number};
- chrome:{shortcut:string|null};luu_su_kien:boolean};
+ chrome:{shortcut:string|null};luu_su_kien:boolean;bu:{bat:boolean;moc:Record<string,string>}};
 /** Kiểm cập nhật zca-js (P4): một file nguồn lệch mốc và phần Rust cần port lại. */
 export type FileLech={duong:string;trang_thai:'đổi'|'mới'|'xoá';anh_huong:string;uu_tien:boolean};
 export type CommitMoi={sha:string;luc:string;tieu_de:string};

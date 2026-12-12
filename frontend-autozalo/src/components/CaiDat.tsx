@@ -3,19 +3,29 @@ import {az} from '../services/api';
 import type {CaiDat as CaiDatAz,DanhMuc} from '../services/types';
 
 /** Hộp Cài đặt: khoá theo nhóm (Đọc luôn mở; mọi nhóm ghi, cả Gửi tin/file từ R11, mở bằng cách gõ đúng tên nhóm, so
- *  theo NFC để bộ gõ kiểu tổ hợp cũng khớp; khoá lại không cần gõ), giới hạn tần suất, shortcut Chrome Automating, lưu sự kiện. Đổi khoá thì gọi `onDoiKhoa` để tải lại
- *  danh mục (trạng thái từng hàm đổi theo). */
+ *  theo NFC để bộ gõ kiểu tổ hợp cũng khớp; khoá lại không cần gõ), giới hạn tần suất, shortcut Chrome Automating, lưu sự kiện,
+ *  công tắc Tự bù tin lỡ (P5; chỉ bật được khi đang lưu sự kiện) và nút Xoá dữ liệu đồng bộ (bấm hai lần). Đổi khoá thì gọi
+ *  `onDoiKhoa` để tải lại danh mục (trạng thái từng hàm đổi theo). */
 /** Chuẩn hoá chuỗi gõ tay để so tên nhóm: bỏ khoảng trắng hai đầu, dạng NFC. */
 const nfc=(s:string)=>s.trim().normalize('NFC');
 
 export function CaiDat({dm,cong,onDong,onDoiKhoa}:{dm:DanhMuc|null;cong:number|undefined;onDong:()=>void;onDoiKhoa:()=>void}){
  const [cd,setCd]=useState<CaiDatAz|null>(null);const [loi,setLoi]=useState('');
  const [dangGo,setDangGo]=useState<string|null>(null);const [go,setGo]=useState('');
+ const [xacNhanXoa,setXacNhanXoa]=useState(false);const [daXoa,setDaXoa]=useState('');
  useEffect(()=>{az.caiDatGet().then(setCd,(e:Error)=>setLoi(e.message))},[]);
  const dem=(ma:string)=>dm?.ham.filter(h=>h.khoa===ma).length??0;
  const ghi=async(khoa:string,giaTri:unknown,xacNhan?:string)=>{
   try{setCd(await az.caiDatSet(khoa,giaTri,xacNhan));setLoi('');return true}catch(e){setLoi((e as Error).message);return false}
  };
+ // Xoá dữ liệu đồng bộ: bấm lần đầu đổi nút thành "Bấm lần nữa để xoá", lần hai mới xoá
+ const xoaDongBo=async()=>{
+  if(!xacNhanXoa){setXacNhanXoa(true);setDaXoa('');return}
+  setXacNhanXoa(false);
+  try{const r=await az.dongBoXoa();setDaXoa(`Đã xoá ${r.da_xoa.lan} lần đồng bộ, ${r.da_xoa.hoi_thoai} hội thoại, ${r.da_xoa.tin} tin`);setLoi('')}
+  catch(e){setLoi((e as Error).message)}
+ };
+ const moc=Object.entries(cd?.bu?.moc??{});
  const moKhoa=async(ma:string)=>{if(await ghi(`mo_khoa.${ma}`,true,nfc(go))){setDangGo(null);setGo('');onDoiKhoa()}};
  const khoaLai=async(ma:string)=>{if(await ghi(`mo_khoa.${ma}`,false))onDoiKhoa()};
  const o=(khoa:string,nhan:string,giaTri:number|string,so:boolean)=><label className="dong" key={khoa}>
@@ -63,6 +73,23 @@ export function CaiDat({dm,cong,onDong,onDoiKhoa}:{dm:DanhMuc|null;cong:number|u
       onClick={()=>void ghi('luu_su_kien',!cd.luu_su_kien)}/>
      <span className="sp">Lưu sự kiện vào autozalo.db (giữ 30 ngày / 50.000 dòng)</span>
     </div>
+    <h2 className="muc">Bù tin lỡ</h2>
+    <div className="dong">
+     <button type="button" role="switch" aria-checked={cd.bu.bat} aria-label="Tự bù tin lỡ khi nối lại tab" className={`sw${cd.bu.bat?' on':''}`}
+      disabled={!cd.luu_su_kien} onClick={()=>void ghi('bu.bat',!cd.bu.bat)}/>
+     <span className="sp">Tự bù tin lỡ khi nối lại tab: xin Zalo gửi lại tin và bày tỏ từ mốc đã ghi (mỗi lần có khoá mới)</span>
+     {!cd.luu_su_kien&&<span className="muted">Bật Lưu sự kiện trước</span>}
+    </div>
+    <div className="dong"><span className="sp">Mốc đã ghi</span>
+     <span className="mono muted">{moc.length?moc.map(([k,v])=>`${k}: ${v}`).join(' · '):'chưa có'}</span>
+    </div>
+    <h2 className="muc">Đồng bộ từ điện thoại</h2>
+    <div className="dong">
+     <span className="sp">Dữ liệu syncMessages giữ trong autozalo.db tới khi xoá (không dựng lại được nếu điện thoại không còn tin)</span>
+     <button type="button" className={`btn${xacNhanXoa?' nguy':''}`} onClick={()=>void xoaDongBo()}>
+      {xacNhanXoa?'Bấm lần nữa để xoá':'Xoá dữ liệu đồng bộ'}</button>
+    </div>
+    {daXoa&&<div className="muted">{daXoa}</div>}
    </>}
    <div className="nut-cuoi"><button type="button" className="btn" onClick={onDong}>Đóng</button></div>
   </div>

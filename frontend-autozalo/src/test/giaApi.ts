@@ -10,7 +10,7 @@ export const CAI_DAT={mo_khoa:{gui:false,rieng:false,cong_khai:false,pha_huy:fal
  nhom_khoa:[{ma:'gui',nhan:'Gửi tin/file'},{ma:'rieng',nhan:'Ghi riêng tư'},
   {ma:'cong_khai',nhan:'Ghi công khai'},{ma:'pha_huy',nhan:'Phá huỷ'},{ma:'phien',nhan:'Phiên'},
   {ma:'nang_cao',nhan:'Nâng cao'}],
- gioi_han:{moi_giay:1,don_toi_da:3,tra_sdt_moi_gio:10},chrome:{shortcut:null},luu_su_kien:true};
+ gioi_han:{moi_giay:1,don_toi_da:3,tra_sdt_moi_gio:10},chrome:{shortcut:null},luu_su_kien:true,bu:{bat:false,moc:{}}};
 /** Thay `fetch`: POST `/api/<ten>` trả `traLoi[ten]` (giá trị, Promise, hay hàm của body); không có thì mặc định
  *  (danh mục mẫu, nhật ký rỗng…). Giá trị có `error` → HTTP 400 như server. Trả danh sách lần gọi để kiểm. */
 export function giaApi(traLoi:Record<string,unknown>={}):LanGoi[]{

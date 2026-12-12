@@ -136,13 +136,13 @@ test('mo_khoa_go_ten_to_hop',async()=>{
  fireEvent.change(o,{target:{value:nfd}});expect(nut).toBeEnabled();fireEvent.click(nut);
  await waitFor(()=>expect(goi.find(g=>g.ten==='autozalo_cai_dat_set')?.body).toEqual({khoa:'mo_khoa.rieng',gia_tri:true,xac_nhan:'Ghi riêng tư'}));
 });
-test('doc_luon_mo_8_switch',async()=>{
+test('doc_luon_mo_9_switch',async()=>{
  giaApi();render(<App/>);
  fireEvent.click(await screen.findByRole('button',{name:'Cài đặt'}));
  const hop=await screen.findByRole('dialog',{name:'Cài đặt AutoZalo'});
  await within(hop).findByRole('switch',{name:'Gửi tin/file'});
  const doc=within(hop).getByRole('switch',{name:'Đọc'});expect(doc).toBeChecked();expect(doc).toBeDisabled();
- expect(within(hop).getAllByRole('switch')).toHaveLength(8); // 7 nhóm khoá + lưu sự kiện
+ expect(within(hop).getAllByRole('switch')).toHaveLength(9); // 7 nhóm khoá + lưu sự kiện + tự bù tin lỡ (P5)
  fireEvent.click(within(hop).getByRole('button',{name:'Đóng'}));
  expect(screen.queryByRole('dialog')).toBeNull();
 });

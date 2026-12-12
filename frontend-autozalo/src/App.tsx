@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {AppSwitch} from './components/AppSwitch';
 import {CaiDat} from './components/CaiDat';
 import {CapNhatZca} from './components/CapNhatZca';
+import {DongBo} from './components/DongBo';
 import {ChiTietHam} from './components/ChiTietHam';
 import {DanhSachHam} from './components/DanhSachHam';
 import {KetQua,type TrangThaiChay} from './components/KetQua';
@@ -11,7 +12,7 @@ import {usePoll} from './hooks/usePoll';
 import {az} from './services/api';
 import {dungThamSo,tachThamSo,type GiaTriTep} from './lib/thamSo';
 import {docTrangThai,luuTrangThai,trangThaiRong,type TrangThai} from './services/trangThai';
-import type {DanhMuc,Poll,SuKien as MotSuKien,TrangThaiAz,TrangThaiNghe} from './services/types';
+import type {DanhMuc,Poll,SuKien as MotSuKien,TienTrinhDongBo,TrangThaiAz,TrangThaiNghe} from './services/types';
 
 const moiIdGoi=()=>`g-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`;
 /** Số sự kiện giữ trên giao diện (server giữ 2.000 cho poll, lưu đủ trong autozalo.db). */
@@ -29,7 +30,8 @@ export default function App(){
  const [trangThai,setTrangThai]=useState<TrangThaiAz|null>(null);
  const [dangLam,setDangLam]=useState(false);const [loiThanh,setLoiThanh]=useState('');
  const [suKien,setSuKien]=useState<MotSuKien[]>([]);const [caiDatMo,setCaiDatMo]=useState(false);
- const [capNhatMo,setCapNhatMo]=useState(false);
+ const [capNhatMo,setCapNhatMo]=useState(false);const [dongBoMo,setDongBoMo]=useState(false);
+ const [tienTrinh,setTienTrinh]=useState<TienTrinhDongBo|null>(null);
  const since=useRef(0);const ngheCu=useRef<TrangThaiNghe|null>(null);const xanhCu=useRef<boolean|null>(null);
  // ô tệp: chỉ trong bộ nhớ (không vào sessionStorage cùng `tt`); đổi hàm hay xoá form thì bỏ
  const [tep,setTep]=useState<Record<string,GiaTriTep>>({});const [phienTep,setPhienTep]=useState(0);
@@ -52,6 +54,7 @@ export default function App(){
   const p=data as Poll;
   if(p.events.length)setSuKien(ds=>[...[...p.events].reverse(),...ds].slice(0,SU_KIEN_TOI_DA));
   since.current=p.next;
+  setTienTrinh(p.dong_bo??null);
   if(p.trang_thai!==ngheCu.current){ngheCu.current=p.trang_thai;void taiTrangThai()}
  },()=>({since:since.current}));
 
@@ -80,7 +83,8 @@ export default function App(){
   <header className="top">
    <AppSwitch hienTai="autozalo" truocKhiDi={()=>luuTrangThai(tt)}/>
    <ThanhTrangThai tt={trangThai} dangLam={dangLam} loi={loiThanh} onKetNoi={()=>void lam(az.ketNoi)} onDangNhap={()=>void lam(az.dangNhap)}
-    onBatDauNghe={()=>void lam(az.batDauNghe)} onCapNhat={()=>setCapNhatMo(true)} onCaiDat={()=>setCaiDatMo(true)}/>
+    onBatDauNghe={()=>void lam(az.batDauNghe)} onCapNhat={()=>setCapNhatMo(true)} onDongBo={()=>setDongBoMo(true)}
+    onCaiDat={()=>setCaiDatMo(true)}/>
   </header>
   <div className="main">
    <aside className="col trai" aria-label="Danh sách hàm">
@@ -95,7 +99,7 @@ export default function App(){
       onChay={x=>void chayHam(x)} onHuy={huy}/>
      :tt.ham&&!dm?<p className="muted">Đang tải {tt.ham}…</p>:<p className="muted">Chọn một hàm ở cột trái.</p>}
    </section>
-   <aside className="col" aria-label="Kết quả"><KetQua chay={chay} phienNhatKy={phienNhatKy}/></aside>
+   <aside className="col" aria-label="Kết quả"><KetQua chay={chay} phienNhatKy={phienNhatKy} tienTrinh={tienTrinh}/></aside>
   </div>
   <section className="duoi" aria-label="Sự kiện trực tiếp">
    <SuKien ds={suKien} loai={dm?.su_kien.map(s=>s.ten)??[]} uid={trangThai?.uid??null} an={tt.locSuKien}
@@ -103,5 +107,6 @@ export default function App(){
   </section>
   {caiDatMo&&<CaiDat dm={dm} cong={trangThai?.cong} onDong={()=>setCaiDatMo(false)} onDoiKhoa={()=>void taiDanhMuc()}/>}
   {capNhatMo&&<CapNhatZca onDong={()=>setCapNhatMo(false)} onDaKiem={()=>void taiTrangThai()}/>}
+  {dongBoMo&&<DongBo onDong={()=>setDongBoMo(false)}/>}
  </div>;
 }
