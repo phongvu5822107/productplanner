@@ -521,6 +521,11 @@ impl TrangThaiAutoZalo {
         Some(GiuDongBo { co: self.dang_dong_bo.clone(), trong: self.trong.clone() })
     }
 
+    /// Có lần `syncMessages` chưa xong hẳn (kể cả lần đã huỷ mà luồng còn gửi 591).
+    pub fn dang_dong_bo(&self) -> bool {
+        self.dang_dong_bo.load(Ordering::SeqCst)
+    }
+
     /// Tiến trình `syncMessages` mới nhất (`autozalo_poll`); không có lần đồng bộ nào đang chạy → `None`.
     pub fn tien_trinh_dong_bo(&self) -> Option<Value> {
         self.khoa().tien_trinh.clone()

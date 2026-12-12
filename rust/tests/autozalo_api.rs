@@ -917,8 +917,9 @@ fn dong_bo_dang_chay_tu_choi_lan_hai() {
         kq = kq.take().or_else(|| rx.try_recv().ok());
         kq.is_some()
     });
-    // luồng của lần đầu dừng hẳn (gửi 591) thì đồng bộ lại được
+    // luồng của lần đầu dừng hẳn (gửi 591, chờ trả lời) thì mới đồng bộ lại được
     z.bom_toi(|z| z.ly_do_591() == vec![0]);
+    z.bom_toi(|z| !z.h.app.autozalo.dang_dong_bo());
     let rx = z.goi_nen("autozalo_goi", goi_dong_bo(json!({"confirmTimeout": 300}), "g3"));
     let mut kq = None;
     z.bom_toi(|_| {
