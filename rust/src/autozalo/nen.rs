@@ -233,6 +233,8 @@ pub struct TrangThaiAutoZalo {
     bu_bat: AtomicBool,
     /// Đang có một lần bù chạy (mỗi lúc một lần).
     pub(crate) dang_bu: AtomicBool,
+    /// Đang có một lần `syncMessages` (mỗi lúc một lần; giữ bằng `GiuDongBo`).
+    dang_dong_bo: Arc<AtomicBool>,
 }
 
 impl Default for TrangThaiAutoZalo {
@@ -273,6 +275,7 @@ impl Default for TrangThaiAutoZalo {
             kiem_cap_nhat: AtomicBool::new(false),
             bu_bat: AtomicBool::new(false),
             dang_bu: AtomicBool::new(false),
+            dang_dong_bo: Arc::new(AtomicBool::new(false)),
         }
     }
 }
@@ -358,6 +361,20 @@ impl BoNgheHam for TayNghe {
 
     fn bao_tien_trinh(&self, tien_trinh: Value) {
         self.trong.lock().unwrap_or_else(|e| e.into_inner()).tien_trinh = Some(tien_trinh);
+    }
+}
+
+/// Giữ "đang đồng bộ" từ lúc route nhận `syncMessages` tới khi luồng chạy hàm xong hẳn (kể cả sau khi route đã thôi chờ
+/// vì huỷ hay hết giờ: luồng còn gửi 591). Bỏ giữ (kể cả khi luồng panic) thì xoá tiến trình và cho đồng bộ lần sau.
+pub(crate) struct GiuDongBo {
+    co: Arc<AtomicBool>,
+    trong: Arc<Mutex<Trong>>,
+}
+
+impl Drop for GiuDongBo {
+    fn drop(&mut self) {
+        self.trong.lock().unwrap_or_else(|e| e.into_inner()).tien_trinh = None;
+        self.co.store(false, Ordering::SeqCst);
     }
 }
 
@@ -495,6 +512,13 @@ impl TrangThaiAutoZalo {
     /// Chờ một lượt của giới hạn tần suất chung cho `ham` (giờ của `he`), tối đa `han`.
     pub fn cho_luot(&self, ham: &str, he: &dyn HeThong, han: Duration) -> Result<(), String> {
         doi_luot(&self.gioi_han, ham, he, han)
+    }
+
+    /// Bắt đầu một lần `syncMessages`: đang có lần khác → `None`. Giữ `GiuDongBo` tới khi luồng chạy hàm xong hẳn.
+    pub(crate) fn bat_dau_dong_bo(&self) -> Option<GiuDongBo> {
+        self.dang_dong_bo.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).ok()?;
+        self.khoa().tien_trinh = None;
+        Some(GiuDongBo { co: self.dang_dong_bo.clone(), trong: self.trong.clone() })
     }
 
     /// Tiến trình `syncMessages` mới nhất (`autozalo_poll`); không có lần đồng bộ nào đang chạy → `None`.

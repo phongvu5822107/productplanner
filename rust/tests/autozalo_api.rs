@@ -432,10 +432,10 @@ fn moi_route_autozalo_chi_tai_may() {
     let (_t, h) = app();
     let thread = common::chay_server(&h);
     let ten: Vec<&str> = api::routes().iter().map(|(t, _)| *t).filter(|t| t.starts_with("autozalo_")).collect();
-    assert_eq!(ten.len(), 16);
+    assert_eq!(ten.len(), 19);
     let only = ten.iter().filter(|t| api::LOCAL_ONLY.contains(t)).count();
     let db = ten.iter().filter(|t| api::LOCAL_DB.contains(t)).count();
-    assert_eq!((only, db), (9, 7));
+    assert_eq!((only, db), (9, 10));
     for t in ten {
         assert_eq!(post(h.addr, t, &json!({}), &[("Tailscale-User-Login", "test@example.com")]).ma, 403, "{t}");
     }
@@ -716,4 +716,278 @@ fn cai_dat_co_bu_va_moc() {
     h.app.run_locked(|c| productplanner::autozalo::kho::ghi_lo(c, &[], &[("510_1".into(), "123".into())], 1_793_845_800_000).unwrap());
     let (cd, _) = h.app.goi("autozalo_cai_dat_get", &json!({}));
     assert_eq!(cd["bu"], json!({"bat": false, "moc": {"510_1": "123"}}));
+}
+
+// ---- P5 Task 14: syncMessages qua route, lưu autozalo.db, xem lại ----
+
+use common::khung_ws::{doc_khung_gui, khung_khoa, khung_ma_hoa, nhan};
+use productplanner::autozalo::api::{han_cho_goi, han_cho_ham};
+use std::sync::{mpsc, Mutex};
+
+const URL_WS: &str = "wss://ws1-msg.chat.zalo.me/";
+
+fn tron() -> Value {
+    let p = format!("{}/tests/fixtures/autozalo/p5/tron.json", env!("CARGO_MANIFEST_DIR"));
+    serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap()
+}
+
+fn bt(p: &Value) -> String {
+    p["expression"].as_str().unwrap_or("").to_owned()
+}
+
+/// Khúc của tệp lô `[u32 LE độ dài][khúc]…` (base64 từng khúc).
+fn khuc_tep(b64: &str) -> Vec<String> {
+    let b = base64::engine::general_purpose::STANDARD.decode(b64).unwrap();
+    let (mut ra, mut i) = (Vec::new(), 0);
+    while i + 4 <= b.len() {
+        let n = u32::from_le_bytes(b[i..i + 4].try_into().unwrap()) as usize;
+        ra.push(base64::engine::general_purpose::STANDARD.encode(&b[i + 4..i + 4 + n]));
+        i += 4 + n;
+    }
+    ra
+}
+
+/// App đang nghe tab Zalo (khoá sự kiện giả), nhóm Phiên mở, giới hạn tần suất nới, cùng Zalo giả cho `syncMessages`:
+/// mỗi khung 590/591/592 gửi lên được trả lời đúng reqId; sau 590 thứ i phát các sự kiện của `phien[i]` (khung 601
+/// `transfer_sync2`, `syncId` lấy từ khung gửi); tab có libzproto giả (giải lô = trả nguyên khúc của tệp) và
+/// `decryptGlobalID` trả `tra_id`.
+struct ZaloDongBo {
+    _t: tempfile::TempDir,
+    h: Arc<ServerHandle>,
+    c: ChromeGia,
+    m: MayNen,
+}
+
+fn zalo_dong_bo(phien: Vec<Vec<Value>>, fx: &Value) -> ZaloDongBo {
+    let (t, h) = app();
+    noi_lo_luot(&h);
+    let (kq, ma) = h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "mo_khoa.phien", "gia_tri": true, "xac_nhan": "Phiên"}));
+    assert_eq!(ma, 200, "{kq}");
+    let c = chrome_zalo();
+    c.co_socket_zalo(URL_WS);
+    let mut n = nc(&khoa_gia(), "imei-gia");
+    n.service_map["profile"] = json!(["https://tt-profile-wpa.chat.zalo.me"]);
+    h.app.autozalo.dat_cho_test(Arc::new(c.clone()), tab(), n);
+    let kws = common::khung_ws::khoa_gia(5);
+    let mut m = MayNen::moi();
+    c.day_su_kien(nhan("R1", &khung_khoa(&kws)));
+    mot_vong(&h.app, &mut m, 0);
+    // libzproto giả trong tab
+    c.tra_loi("Page.getResourceTree", Ok(json!({"frameTree": {"frame": {"id": "F1", "url": "https://chat.zalo.me/"}, "resources": []}})));
+    c.tra_loi_khi("Page.getResourceContent", |p| p["frameId"] == "F1",
+                  Ok(json!({"content": "<script src=\"/sync-v2-worker.0123abcd.js\"></script>", "base64Encoded": false})));
+    for (ham, gia_tri) in [("nap", json!({})), ("moLan", json!({"ik": fx["ik"]})), ("khoaTam", json!({"ek": "ZWstZ2lh"})), ("dongLan", json!({}))] {
+        let dau = format!("return await __azZproto.{ham}(");
+        c.tra_loi_khi("Runtime.evaluate", move |p| bt(p).contains(&dau), Ok(json!({"result": {"type": "object", "value": gia_tri}})));
+    }
+    for (url, b64) in fx["lo_tep_b64"].as_object().unwrap() {
+        let (u, khuc) = (serde_json::to_string(url).unwrap(), khuc_tep(b64.as_str().unwrap()));
+        c.tra_loi_khi("Runtime.evaluate", move |p| bt(p).contains("return await __azZproto.giaiLo(") && bt(p).contains(&u),
+                      Ok(json!({"result": {"type": "object", "value": {"ban_ro": khuc}}})));
+    }
+    let trong = json!({"error_code": 0, "error_message": "", "data": {"data": fx["tra_id"]}}).to_string();
+    let text = json!({"error_code": 0, "error_message": "", "data": ma_hoa_aes(&khoa_gia(), &trong).unwrap()}).to_string();
+    c.tra_loi_khi("Runtime.evaluate", |p| bt(p).contains("fetch(") && bt(p).contains("/api/gid/decrypt"),
+                  Ok(json!({"result": {"type": "object", "value": {"status": 200, "text": text}}})));
+    // Zalo giả: trả lời mọi khung gửi lên, sau 590 thứ i phát sự kiện của phiên i
+    let dem = Arc::new(Mutex::new(0usize));
+    c.khi_goi("Runtime.callFunctionOn", move |p| {
+        if !p["functionDeclaration"].as_str().unwrap_or("").contains(".send(") {
+            return vec![];
+        }
+        let b = base64::engine::general_purpose::STANDARD.decode(p["arguments"][0]["value"].as_str().unwrap()).unwrap();
+        let ((_, cmd, sub), than) = doc_khung_gui(&b);
+        let goi = json!({"error_code": 0, "error_message": "", "data": {"reqId": than["reqId"]}}).to_string();
+        let mut ra = vec![nhan("R1", &khung_ma_hoa(&kws, cmd, sub, &goi))];
+        if cmd == 590 {
+            let i = {
+                let mut d = dem.lock().unwrap();
+                *d += 1;
+                *d - 1
+            };
+            for e in phien.get(i).into_iter().flatten() {
+                let mut data = e["data"].clone();
+                data["syncId"] = than["data"]["syncId"].clone();
+                let goi = json!({"error_code": 0, "error_message": "", "data": {"controls": [
+                    {"content": {"act_type": "transfer_sync2", "act": e["act"], "data": data.to_string()}}]}});
+                ra.push(nhan("R1", &khung_ma_hoa(&kws, 601, 0, &goi.to_string())));
+            }
+        }
+        ra
+    });
+    ZaloDongBo { _t: t, h, c, m }
+}
+
+impl ZaloDongBo {
+    /// Gọi `route` trên luồng phụ (trả bộ nhận kết quả); vòng nền chạy ở `bom_toi`.
+    fn goi_nen(&self, route: &'static str, p: Value) -> mpsc::Receiver<(Value, u16)> {
+        let (tx, rx) = mpsc::channel();
+        let h = self.h.clone();
+        thread::spawn(move || {
+            let _ = tx.send(h.app.goi(route, &p));
+        });
+        rx
+    }
+
+    /// Chạy vòng nền tới khi `xong()` đúng (tối đa 20 s).
+    fn bom_toi(&mut self, mut xong: impl FnMut(&ZaloDongBo) -> bool) {
+        let bat_dau = Instant::now();
+        while !xong(self) {
+            mot_vong(&self.h.app, &mut self.m, 0);
+            thread::sleep(Duration::from_millis(5));
+            assert!(bat_dau.elapsed() < Duration::from_secs(20), "chờ quá lâu");
+        }
+    }
+
+    /// Gọi route và chạy vòng nền tới khi route trả.
+    fn goi(&mut self, route: &'static str, p: Value) -> (Value, u16) {
+        let rx = self.goi_nen(route, p);
+        let mut kq = None;
+        self.bom_toi(|_| {
+            kq = kq.take().or_else(|| rx.try_recv().ok());
+            kq.is_some()
+        });
+        kq.unwrap()
+    }
+
+    fn dem(&self, bang: &str) -> i64 {
+        self.h.app.run_locked(|c| c.query_row(&format!("SELECT COUNT(*) FROM az.{bang}"), [], |r| r.get(0)).unwrap())
+    }
+
+    /// `reason` của các khung 591 đã gửi lên.
+    fn ly_do_591(&self) -> Vec<i64> {
+        self.c.cac_khung_gui().iter().filter_map(|b| {
+            let ((_, cmd, _), than) = doc_khung_gui(b);
+            (cmd == 591).then(|| than["data"]["reason"].as_i64().unwrap())
+        }).collect()
+    }
+}
+
+/// Lời gọi `syncMessages(options)` qua route (tham số theo tên).
+fn goi_dong_bo(tuy_chon: Value, id_goi: &str) -> Value {
+    json!({"ham": "syncMessages", "tham_so": {"options": tuy_chon}, "id_goi": id_goi})
+}
+
+fn trang_thai_dt(n: i64) -> Value {
+    json!({"act": "transfer_status", "data": {"status": n}})
+}
+
+#[test]
+fn dong_bo_luu_db_va_tra_tom_tat() {
+    let fx = tron();
+    let phien: Vec<Vec<Value>> = serde_json::from_value(fx["phien"].clone()).unwrap();
+    let mut z = zalo_dong_bo(phien, &fx);
+    let (kq, ma) = z.goi("autozalo_goi", goi_dong_bo(fx["tuy_chon"].clone(), "g1"));
+    assert_eq!(ma, 200, "{kq}");
+    assert_eq!(kq, json!({"ok": true, "ket_qua": {"lan": 1, "so_hoi_thoai": 3, "so_tin": 4,
+                                                  "loi": [{"partition": "oneone/nz-q", "code": 9}]}}),
+               "route trả tóm tắt, không trả nguyên tin");
+    assert_eq!((z.dem("dong_bo"), z.dem("dong_bo_hoi_thoai"), z.dem("dong_bo_tin")), (1, 3, 4));
+    let (ds, _) = z.h.app.goi("autozalo_dong_bo_list", &json!({}));
+    assert_eq!((ds["lan"][0]["trang_thai"].clone(), ds["lan"][0]["tu_ms"].clone()), (json!("xong"), fx["tuy_chon"]["from"].clone()));
+    assert_eq!(ds["hoi_thoai"][0]["thread_id"], "2000000000000000002");
+    assert_eq!(z.ly_do_591(), vec![1, 1]);
+    assert_eq!(z.h.app.goi("autozalo_poll", &json!({"since": 0})).0["dong_bo"], Value::Null, "xong thì bỏ tiến trình");
+    let nhat_ky: String = z.h.app.run_locked(|c| c.query_row("SELECT ket_qua FROM az.goi WHERE ham = 'syncMessages'", [], |r| r.get(0)).unwrap());
+    assert_eq!(nhat_ky, "ok");
+}
+
+#[test]
+fn dong_bo_lan_hai_khong_nhan_doi() {
+    let fx = tron();
+    let phien: Vec<Vec<Value>> = serde_json::from_value(fx["phien"].clone()).unwrap();
+    let mut z = zalo_dong_bo([phien.clone(), phien].concat(), &fx);
+    assert_eq!(z.goi("autozalo_goi", goi_dong_bo(fx["tuy_chon"].clone(), "g1")).0["ket_qua"]["lan"], 1);
+    assert_eq!(z.goi("autozalo_goi", goi_dong_bo(fx["tuy_chon"].clone(), "g2")).0["ket_qua"]["so_tin"], 4);
+    assert_eq!((z.dem("dong_bo"), z.dem("dong_bo_hoi_thoai"), z.dem("dong_bo_tin")), (2, 3, 4));
+}
+
+#[test]
+fn dong_bo_dang_chay_tu_choi_lan_hai() {
+    let fx = tron();
+    let mut z = zalo_dong_bo(vec![vec![trang_thai_dt(3)]], &fx);
+    let rx = z.goi_nen("autozalo_goi", goi_dong_bo(json!({}), "g1"));
+    z.bom_toi(|z| z.h.app.autozalo.tien_trinh_dong_bo().is_some_and(|t| t["trang_thai"] == 3));
+    let (kq, _) = z.h.app.goi("autozalo_goi", &goi_dong_bo(json!({}), "g2"));
+    assert_eq!(kq["error"], "Đang đồng bộ");
+    assert_eq!(z.c.cac_khung_gui().len(), 1, "lần hai không gửi gì");
+    assert_eq!(z.h.app.goi("autozalo_huy", &json!({"id_goi": "g1"})).0["da_huy"], true);
+    let mut kq = None;
+    z.bom_toi(|_| {
+        kq = kq.take().or_else(|| rx.try_recv().ok());
+        kq.is_some()
+    });
+    // luồng của lần đầu dừng hẳn (gửi 591) thì đồng bộ lại được
+    z.bom_toi(|z| z.ly_do_591() == vec![0]);
+    let rx = z.goi_nen("autozalo_goi", goi_dong_bo(json!({"confirmTimeout": 300}), "g3"));
+    let mut kq = None;
+    z.bom_toi(|_| {
+        kq = kq.take().or_else(|| rx.try_recv().ok());
+        kq.is_some()
+    });
+    let kq = kq.unwrap().0;
+    assert!(kq["error"].as_str().unwrap().starts_with("Điện thoại không trả lời yêu cầu đồng bộ"), "{kq}");
+}
+
+#[test]
+fn dong_bo_huy_ghi_trang_thai() {
+    let fx = tron();
+    let mut z = zalo_dong_bo(vec![vec![trang_thai_dt(3)]], &fx);
+    let rx = z.goi_nen("autozalo_goi", goi_dong_bo(json!({}), "g1"));
+    z.bom_toi(|z| z.h.app.autozalo.tien_trinh_dong_bo().is_some());
+    assert_eq!(z.h.app.goi("autozalo_huy", &json!({"id_goi": "g1"})).0["da_huy"], true);
+    let (kq, _) = rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    assert!(kq["error"].as_str().unwrap().starts_with("Đã huỷ"), "{kq}");
+    let lan: (String, String) = z.h.app.run_locked(|c| c.query_row("SELECT trang_thai, loi_json FROM az.dong_bo", [], |r| Ok((r.get(0)?, r.get(1)?))).unwrap());
+    assert_eq!(lan.0, "huy");
+    assert_eq!((z.dem("dong_bo_hoi_thoai"), z.dem("dong_bo_tin")), (0, 0));
+    z.bom_toi(|z| z.ly_do_591() == vec![0]);
+    assert_eq!(z.h.app.autozalo.tien_trinh_dong_bo(), None);
+}
+
+#[test]
+fn dong_bo_tin_phan_trang() {
+    let fx = tron();
+    let mut z = zalo_dong_bo(serde_json::from_value(fx["phien"].clone()).unwrap(), &fx);
+    z.goi("autozalo_goi", goi_dong_bo(fx["tuy_chon"].clone(), "g1"));
+    let (trang, ma) = z.h.app.goi("autozalo_dong_bo_tin", &json!({"partition": "oneone/nz-1", "so": 1}));
+    assert_eq!((ma, trang["con"].clone(), trang["items"][0]["ts"].clone()), (200, json!(true), json!(1_765_000_300_000_i64)));
+    let (sau, _) = z.h.app.goi("autozalo_dong_bo_tin", &json!({"partition": "oneone/nz-1", "so": 1, "truoc": 1_765_000_300_000_i64}));
+    assert_eq!((sau["con"].clone(), sau["items"][0]["content"].clone()), (json!(false), json!("Chào bạn (đã sửa)")));
+    // so mặc định 100, kẹp 1–500
+    assert_eq!(z.h.app.goi("autozalo_dong_bo_tin", &json!({"partition": "group/nz-g"})).0["items"].as_array().unwrap().len(), 2);
+    assert_eq!(z.h.app.goi("autozalo_dong_bo_tin", &json!({"partition": "group/nz-g", "so": 0})).0["items"].as_array().unwrap().len(), 1);
+    assert_eq!(z.h.app.goi("autozalo_dong_bo_tin", &json!({})).1, 400, "thiếu partition");
+}
+
+#[test]
+fn dong_bo_xoa_het() {
+    let fx = tron();
+    let mut z = zalo_dong_bo(serde_json::from_value(fx["phien"].clone()).unwrap(), &fx);
+    z.goi("autozalo_goi", goi_dong_bo(fx["tuy_chon"].clone(), "g1"));
+    let (kq, ma) = z.h.app.goi("autozalo_dong_bo_xoa", &json!({}));
+    assert_eq!((kq, ma), (json!({"ok": true, "da_xoa": {"lan": 1, "hoi_thoai": 3, "tin": 4}}), 200));
+    assert_eq!(z.h.app.goi("autozalo_dong_bo_list", &json!({})).0, json!({"lan": [], "hoi_thoai": []}));
+}
+
+#[test]
+fn poll_co_tien_trinh_dong_bo() {
+    let fx = tron();
+    let mut z = zalo_dong_bo(vec![vec![trang_thai_dt(3)]], &fx);
+    assert_eq!(z.h.app.goi("autozalo_poll", &json!({"since": 0})).0["dong_bo"], Value::Null);
+    let rx = z.goi_nen("autozalo_goi", goi_dong_bo(json!({}), "g1"));
+    z.bom_toi(|z| z.h.app.autozalo.tien_trinh_dong_bo().is_some());
+    assert_eq!(z.h.app.goi("autozalo_poll", &json!({"since": 0})).0["dong_bo"],
+               json!({"loai": "dien_thoai", "trang_thai": 3, "chu": "Hãy xác nhận trên điện thoại"}));
+    z.h.app.goi("autozalo_huy", &json!({"id_goi": "g1"}));
+    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    assert_eq!(z.h.app.goi("autozalo_poll", &json!({"since": 0})).0["dong_bo"], Value::Null);
+}
+
+#[test]
+fn han_cho_dong_bo_30_phut() {
+    assert_eq!(han_cho_ham("syncMessages", &json!({})), Duration::from_secs(30 * 60 + 10));
+    let co_tep = json!({"tep": {"ten": "a.png", "mime": "image/png", "base64": "AA=="}});
+    assert_eq!(han_cho_ham("uploadAttachment", &co_tep), han_cho_goi(&co_tep));
+    assert_eq!(han_cho_ham("getOwnId", &json!({})), han_cho_goi(&json!({})));
 }

@@ -264,3 +264,89 @@ fn don_dep_da_thay_30_ngay() {
     let con: Vec<String> = conn.prepare("SELECT khoa FROM az.da_thay").unwrap().query_map([], |r| r.get(0)).unwrap().map(Result::unwrap).collect();
     assert_eq!(con, ["tin:moi"]);
 }
+
+// ---- P5 Task 14: dữ liệu đồng bộ từ điện thoại ----
+
+use productplanner::autozalo::kho::{ds_dong_bo, luu_dong_bo, tin_dong_bo, xoa_dong_bo, LanDongBo};
+use serde_json::Value;
+
+/// Kết quả `syncMessages` của bộ đối chiếu (`p5/tron.json`): 3 hội thoại, 4 tin, 1 lỗi partition.
+fn ket_qua_tron() -> Value {
+    let p = format!("{}/tests/fixtures/autozalo/p5/tron.json", env!("CARGO_MANIFEST_DIR"));
+    let fx: Value = serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap();
+    let mut kq = fx["ket_qua"].clone();
+    kq["tu_ms"] = fx["tuy_chon"]["from"].clone();
+    kq
+}
+
+fn lan(trang_thai: &'static str, loi: Value) -> LanDongBo {
+    LanDongBo { bat_dau: BAY_GIO, ket_thuc: BAY_GIO + 5_000, tu_ms: 1_764_000_000_000, trang_thai, loi }
+}
+
+#[test]
+fn luu_dong_bo_xong_ghi_hoi_thoai_va_tin() {
+    let (_t, c) = mo();
+    let kq = ket_qua_tron();
+    let loi = json!([{"partition": "oneone/nz-q", "code": 9}]);
+    assert_eq!(luu_dong_bo(&c, &lan("xong", kq["errors"].clone()), Some(&kq)).unwrap(),
+               json!({"lan": 1, "so_hoi_thoai": 3, "so_tin": 4, "loi": loi}));
+    assert_eq!((dem(&c, "dong_bo"), dem(&c, "dong_bo_hoi_thoai"), dem(&c, "dong_bo_tin")), (1, 3, 4));
+    let ds = ds_dong_bo(&c).unwrap();
+    assert_eq!(ds["lan"], json!([{"id": 1, "bat_dau": BAY_GIO, "ket_thuc": BAY_GIO + 5_000, "tu_ms": 1_764_000_000_000_i64,
+                                  "trang_thai": "xong", "so_hoi_thoai": 3, "so_tin": 4, "loi": loi}]));
+    let ht = ds["hoi_thoai"].as_array().unwrap();
+    assert_eq!(ht.iter().map(|h| (h["partition"].clone(), h["so_tin"].clone())).collect::<Vec<_>>(),
+               [(json!("group/nz-g"), json!(2)), (json!("oneone/nz-1"), json!(2)), (json!("oneone/nz-q"), json!(0))],
+               "mới nhất trước");
+    assert_eq!(ht[0], json!({"partition": "group/nz-g", "thread_id": "2000000000000000002", "thread_type": "group",
+                             "last_ts": 1_765_000_500_000_i64, "last_msg_id": "7200000000000000010",
+                             "last_cli_msg_id": "1765000500001", "responded_by_me": false, "lan_dong_bo": 1, "so_tin": 2}));
+    assert_eq!((ht[1]["thread_type"].clone(), ht[1]["responded_by_me"].clone(), ht[2]["thread_id"].clone()),
+               (json!("user"), json!(true), Value::Null));
+    // đồng bộ lại: ghi đè theo partition và khoá tin, không nhân đôi
+    assert_eq!(luu_dong_bo(&c, &lan("xong", json!([])), Some(&kq)).unwrap()["lan"], 2);
+    assert_eq!((dem(&c, "dong_bo"), dem(&c, "dong_bo_hoi_thoai"), dem(&c, "dong_bo_tin")), (2, 3, 4));
+    let lan_tin: i64 = c.query_row("SELECT MIN(lan_dong_bo) FROM az.dong_bo_tin", [], |r| r.get(0)).unwrap();
+    assert_eq!(lan_tin, 2);
+    assert_eq!(ds_dong_bo(&c).unwrap()["lan"][0]["id"], 2, "lần mới nhất trước");
+}
+
+#[test]
+fn luu_dong_bo_loi_huy_khong_ghi_du_lieu() {
+    let (_t, c) = mo();
+    for (i, tt) in ["loi", "huy"].into_iter().enumerate() {
+        let thong_bao = json!(format!("lỗi {tt}"));
+        assert_eq!(luu_dong_bo(&c, &lan(tt, thong_bao.clone()), Some(&ket_qua_tron())).unwrap(),
+                   json!({"lan": i + 1, "so_hoi_thoai": 0, "so_tin": 0, "loi": thong_bao}), "{tt}: không ghi dữ liệu dở");
+    }
+    assert_eq!((dem(&c, "dong_bo"), dem(&c, "dong_bo_hoi_thoai"), dem(&c, "dong_bo_tin")), (2, 0, 0));
+    assert_eq!(ds_dong_bo(&c).unwrap()["lan"].as_array().unwrap().iter().map(|l| l["trang_thai"].clone()).collect::<Vec<_>>(),
+               [json!("huy"), json!("loi")]);
+}
+
+#[test]
+fn tin_dong_bo_phan_trang_moi_nhat_truoc() {
+    let (_t, c) = mo();
+    luu_dong_bo(&c, &lan("xong", json!([])), Some(&ket_qua_tron())).unwrap();
+    let trang = tin_dong_bo(&c, "oneone/nz-1", None, 1).unwrap();
+    assert_eq!(trang["con"], true);
+    assert_eq!(trang["items"], json!([{"partition": "oneone/nz-1", "khoa": "7200000000000000002", "msg_id": "7200000000000000002",
+        "cli_msg_id": "1765000300000", "uid_from": "8000000000000000001", "ts": 1_765_000_300_000_i64, "msg_type": 1, "status": 5,
+        "content": "Có trích dẫn", "meta": ket_qua_tron()["conversations"][1]["messages"][1]["meta"], "lan_dong_bo": 1}]));
+    let sau = tin_dong_bo(&c, "oneone/nz-1", Some(1_765_000_300_000), 1).unwrap();
+    assert_eq!((sau["con"].clone(), sau["items"][0]["content"].clone(), sau["items"][0]["meta"].clone()),
+               (json!(false), json!("Chào bạn (đã sửa)"), Value::Null));
+    let nhom = tin_dong_bo(&c, "group/nz-g", None, 100).unwrap();
+    assert_eq!(nhom["items"].as_array().unwrap().iter().map(|t| t["khoa"].clone()).collect::<Vec<_>>(),
+               [json!("7200000000000000010"), json!("c1765000400000")], "msgId \"0\" → khoá c<cliMsgId>");
+    assert_eq!(tin_dong_bo(&c, "oneone/khong-co", None, 10).unwrap(), json!({"items": [], "con": false}));
+}
+
+#[test]
+fn xoa_dong_bo_xoa_het() {
+    let (_t, c) = mo();
+    luu_dong_bo(&c, &lan("xong", json!([])), Some(&ket_qua_tron())).unwrap();
+    assert_eq!(xoa_dong_bo(&c).unwrap(), json!({"ok": true, "da_xoa": {"lan": 1, "hoi_thoai": 3, "tin": 4}}));
+    assert_eq!((dem(&c, "dong_bo"), dem(&c, "dong_bo_hoi_thoai"), dem(&c, "dong_bo_tin")), (0, 0, 0));
+    assert_eq!(ds_dong_bo(&c).unwrap(), json!({"lan": [], "hoi_thoai": []}));
+}

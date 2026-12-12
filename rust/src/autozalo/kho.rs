@@ -317,3 +317,158 @@ pub fn ghi_cai_dat(conn: &Connection, khoa: &str, gia_tri: &Value) -> rusqlite::
     )?;
     Ok(())
 }
+
+// ---- Dữ liệu đồng bộ từ điện thoại (`syncMessages`, P5) ----
+
+/// Một lần đồng bộ để ghi vào `dong_bo`. `trang_thai` ∈ `"xong"`, `"loi"`, `"huy"`; `loi`: lỗi theo partition (xong) hoặc
+/// thông báo lỗi (lỗi, huỷ).
+pub struct LanDongBo {
+    pub bat_dau: i64,
+    pub ket_thuc: i64,
+    pub tu_ms: i64,
+    pub trang_thai: &'static str,
+    pub loi: Value,
+}
+
+/// Khoá tin trong `dong_bo_tin`: `msgId`, hoặc `c<cliMsgId>` khi `msgId` là `"0"`.
+fn khoa_tin_dong_bo(t: &Value) -> String {
+    match t["msgId"].as_str() {
+        Some(m) if m != "0" => m.to_owned(),
+        _ => format!("c{}", t["cliMsgId"].as_str().unwrap_or_default()),
+    }
+}
+
+/// Ghi một lần đồng bộ trong một transaction. `"xong"`: upsert hội thoại (theo partition) và tin (theo partition, khoá
+/// tin) của `ket_qua` (`{conversations, errors}` của `syncMessages`), đồng bộ lại thì ghi đè, không nhân đôi; lỗi hay huỷ
+/// chỉ ghi dòng `dong_bo` (không ghi dữ liệu dở). Trả `{lan, so_hoi_thoai, so_tin, loi}`.
+pub fn luu_dong_bo(conn: &Connection, lan: &LanDongBo, ket_qua: Option<&Value>) -> rusqlite::Result<Value> {
+    let hoi_thoai: &[Value] = match (lan.trang_thai, ket_qua) {
+        ("xong", Some(kq)) => kq["conversations"].as_array().map_or(&[], Vec::as_slice),
+        _ => &[],
+    };
+    let so_tin: usize = hoi_thoai.iter().map(|h| h["messages"].as_array().map_or(0, Vec::len)).sum();
+    let tx = conn.unchecked_transaction()?;
+    tx.execute(
+        "INSERT INTO az.dong_bo(bat_dau, ket_thuc, tu_ms, trang_thai, so_hoi_thoai, so_tin, loi_json) VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        params![lan.bat_dau, lan.ket_thuc, lan.tu_ms, lan.trang_thai, hoi_thoai.len() as i64, so_tin as i64, lan.loi.to_string()],
+    )?;
+    let id = tx.last_insert_rowid();
+    {
+        let mut ht = tx.prepare(
+            "INSERT INTO az.dong_bo_hoi_thoai(partition, thread_id, thread_type, last_ts, last_msg_id, last_cli_msg_id, \
+             responded_by_me, lan_dong_bo) VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) ON CONFLICT(partition) DO UPDATE SET \
+             thread_id = excluded.thread_id, thread_type = excluded.thread_type, last_ts = excluded.last_ts, \
+             last_msg_id = excluded.last_msg_id, last_cli_msg_id = excluded.last_cli_msg_id, \
+             responded_by_me = excluded.responded_by_me, lan_dong_bo = excluded.lan_dong_bo",
+        )?;
+        let mut tin = tx.prepare(
+            "INSERT INTO az.dong_bo_tin(partition, khoa, msg_id, cli_msg_id, uid_from, ts, msg_type, status, content, meta_json, \
+             lan_dong_bo) VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11) ON CONFLICT(partition, khoa) DO UPDATE SET \
+             msg_id = excluded.msg_id, cli_msg_id = excluded.cli_msg_id, uid_from = excluded.uid_from, ts = excluded.ts, \
+             msg_type = excluded.msg_type, status = excluded.status, content = excluded.content, \
+             meta_json = excluded.meta_json, lan_dong_bo = excluded.lan_dong_bo",
+        )?;
+        for h in hoi_thoai {
+            let partition = h["partition"].as_str().unwrap_or_default();
+            let loai = if h["type"] == 1 { "group" } else { "user" };
+            ht.execute(params![
+                partition,
+                h["threadId"].as_str(),
+                loai,
+                h["lastTs"].as_i64(),
+                h["lastMsgId"].as_str(),
+                h["lastCliMsgId"].as_str(),
+                h["respondedByMe"].as_bool().map(i64::from),
+                id
+            ])?;
+            for t in h["messages"].as_array().into_iter().flatten() {
+                tin.execute(params![
+                    partition,
+                    khoa_tin_dong_bo(t),
+                    t["msgId"].as_str(),
+                    t["cliMsgId"].as_str(),
+                    t["uidFrom"].as_str(),
+                    t["ts"].as_i64(),
+                    t["msgType"].as_i64(),
+                    t["status"].as_i64(),
+                    t["content"].as_str(),
+                    t.get("meta").map(Value::to_string),
+                    id
+                ])?;
+            }
+        }
+    }
+    tx.commit()?;
+    Ok(json!({"lan": id, "so_hoi_thoai": hoi_thoai.len(), "so_tin": so_tin, "loi": lan.loi}))
+}
+
+/// `{lan: [50 lần mới nhất], hoi_thoai: [mọi hội thoại đã đồng bộ kèm so_tin, last_ts giảm dần]}`.
+pub fn ds_dong_bo(conn: &Connection) -> rusqlite::Result<Value> {
+    let mut st = conn.prepare(
+        "SELECT id, bat_dau, ket_thuc, tu_ms, trang_thai, so_hoi_thoai, so_tin, loi_json FROM az.dong_bo ORDER BY id DESC LIMIT 50",
+    )?;
+    let lan = st
+        .query_map([], |r| {
+            let loi: Option<String> = r.get(7)?;
+            Ok(json!({
+                "id": r.get::<_, i64>(0)?, "bat_dau": r.get::<_, Option<i64>>(1)?, "ket_thuc": r.get::<_, Option<i64>>(2)?,
+                "tu_ms": r.get::<_, Option<i64>>(3)?, "trang_thai": r.get::<_, Option<String>>(4)?,
+                "so_hoi_thoai": r.get::<_, Option<i64>>(5)?, "so_tin": r.get::<_, Option<i64>>(6)?,
+                "loi": loi.and_then(|s| serde_json::from_str::<Value>(&s).ok()).unwrap_or(Value::Null),
+            }))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let mut st = conn.prepare(
+        "SELECT h.partition, h.thread_id, h.thread_type, h.last_ts, h.last_msg_id, h.last_cli_msg_id, h.responded_by_me, \
+         h.lan_dong_bo, (SELECT COUNT(*) FROM az.dong_bo_tin t WHERE t.partition = h.partition) \
+         FROM az.dong_bo_hoi_thoai h ORDER BY h.last_ts DESC, h.partition",
+    )?;
+    let hoi_thoai = st
+        .query_map([], |r| {
+            Ok(json!({
+                "partition": r.get::<_, String>(0)?, "thread_id": r.get::<_, Option<String>>(1)?,
+                "thread_type": r.get::<_, Option<String>>(2)?, "last_ts": r.get::<_, Option<i64>>(3)?,
+                "last_msg_id": r.get::<_, Option<String>>(4)?, "last_cli_msg_id": r.get::<_, Option<String>>(5)?,
+                "responded_by_me": r.get::<_, Option<i64>>(6)?.map(|x| x != 0),
+                "lan_dong_bo": r.get::<_, Option<i64>>(7)?, "so_tin": r.get::<_, i64>(8)?,
+            }))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(json!({"lan": lan, "hoi_thoai": hoi_thoai}))
+}
+
+/// Tin đã đồng bộ của `partition`, mới nhất trước, `so` tin có `ts` < `truoc` (không có: từ tin mới nhất) →
+/// `{items, con}` (`con`: còn tin cũ hơn).
+pub fn tin_dong_bo(conn: &Connection, partition: &str, truoc: Option<i64>, so: i64) -> rusqlite::Result<Value> {
+    let mut st = conn.prepare(
+        "SELECT partition, khoa, msg_id, cli_msg_id, uid_from, ts, CAST(msg_type AS INTEGER), CAST(status AS INTEGER), \
+         content, meta_json, lan_dong_bo FROM az.dong_bo_tin WHERE partition = ?1 AND (?2 IS NULL OR ts < ?2) \
+         ORDER BY ts DESC, khoa DESC LIMIT ?3",
+    )?;
+    let mut items = st
+        .query_map(params![partition, truoc, so + 1], |r| {
+            let meta: Option<String> = r.get(9)?;
+            Ok(json!({
+                "partition": r.get::<_, String>(0)?, "khoa": r.get::<_, String>(1)?, "msg_id": r.get::<_, Option<String>>(2)?,
+                "cli_msg_id": r.get::<_, Option<String>>(3)?, "uid_from": r.get::<_, Option<String>>(4)?,
+                "ts": r.get::<_, Option<i64>>(5)?, "msg_type": r.get::<_, Option<i64>>(6)?, "status": r.get::<_, Option<i64>>(7)?,
+                "content": r.get::<_, Option<String>>(8)?,
+                "meta": meta.and_then(|s| serde_json::from_str::<Value>(&s).ok()).unwrap_or(Value::Null),
+                "lan_dong_bo": r.get::<_, Option<i64>>(10)?,
+            }))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let con = items.len() as i64 > so;
+    items.truncate(so.max(0) as usize);
+    Ok(json!({"items": items, "con": con}))
+}
+
+/// Xoá mọi dữ liệu đồng bộ (nút Xoá dữ liệu đồng bộ) → `{ok, da_xoa: {lan, hoi_thoai, tin}}`.
+pub fn xoa_dong_bo(conn: &Connection) -> rusqlite::Result<Value> {
+    let tx = conn.unchecked_transaction()?;
+    let tin = tx.execute("DELETE FROM az.dong_bo_tin", [])?;
+    let hoi_thoai = tx.execute("DELETE FROM az.dong_bo_hoi_thoai", [])?;
+    let lan = tx.execute("DELETE FROM az.dong_bo", [])?;
+    tx.commit()?;
+    Ok(json!({"ok": true, "da_xoa": {"lan": lan, "hoi_thoai": hoi_thoai, "tin": tin}}))
+}

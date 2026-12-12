@@ -13,6 +13,7 @@ use super::cdp::{KenhChrome, SuKienCdp};
 use super::chrome::dua_tab_len;
 use super::danh_muc::{danh_muc, loi_khong_co_ham, nhom_khoa, tim_ham, NhomKhoa};
 use super::ham::chung::LoiZalo;
+use super::ham::dong_bo;
 use super::ham::tai_len::HET_GIO_FILE_DONE;
 use super::ham::{da_port, goi_ham, LoiGoi, MoiTruong};
 use super::cap_nhat;
@@ -215,6 +216,15 @@ pub fn han_cho_goi(tham_so: &Value) -> Duration {
     HET_GIO_GOI + HET_GIO_FILE_DONE * so_tep(tham_so)
 }
 
+/// Hạn chờ của route cho hàm `ten`: `syncMessages` chờ hạn tổng 30 phút của lần đồng bộ (cộng 10 s để hàm kịp tự dừng và
+/// báo lỗi trước); hàm khác theo `han_cho_goi`.
+pub fn han_cho_ham(ten: &str, tham_so: &Value) -> Duration {
+    if ten == "syncMessages" {
+        return Duration::from_secs(30 * 60 + 10);
+    }
+    han_cho_goi(tham_so)
+}
+
 /// `(thông báo, mã lỗi)` của một lỗi hàm cho route: ghi chú "chưa rõ" khi yêu cầu có thể đã tới Zalo (hàm ghi), phần
 /// đã gửi (`DaGuiMotPhan`) nối sau cùng.
 fn mo_ta_loi_goi(e: &LoiGoi, ten: &str, la_ghi: bool) -> (String, Option<i64>) {
@@ -290,6 +300,18 @@ pub fn goi(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
         ghi("loi", None);
         return Ok(json!({"error": format!("Chưa port: {ten}"), "chua_port": true}));
     }
+    // 4b. syncMessages: mỗi lúc một lần, giữ tới khi luồng chạy hàm xong hẳn
+    let la_dong_bo = ten == "syncMessages";
+    let giu_dong_bo = match la_dong_bo {
+        false => None,
+        true => match app.autozalo.bat_dau_dong_bo() {
+            Some(g) => Some(g),
+            None => {
+                ghi("loi", None);
+                return Ok(loi("Đang đồng bộ"));
+            }
+        },
+    };
     // 5. sau cùng mới nối Chrome (không mở Chrome, không tạo tab)
     let (kenh, tab, nc) = match app.autozalo.phien_hien_tai() {
         Some(x) => x,
@@ -310,7 +332,8 @@ pub fn goi(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
     }
     let la_ghi = nhom_khoa(ham) != NhomKhoa::Doc;
     let chua_ro = |thong_bao: String| if la_ghi { format!("{thong_bao}{CHUA_RO}") } else { thong_bao };
-    let han = han_cho_goi(&tham_so);
+    let han = han_cho_ham(&ten, &tham_so);
+    let tu_ms = dong_bo::tu_ms(app.he.as_ref(), &tham_so);
     let he = app.he.clone();
     let tay_nghe = app.autozalo.tay_nghe(he.clone());
     let ten_ham = ten.clone();
@@ -319,6 +342,7 @@ pub fn goi(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
     let thoi = Arc::new(AtomicBool::new(false));
     let kenh = KenhCuaLoiGoi { kenh, thoi: thoi.clone() };
     let tao = std::thread::Builder::new().name("autozalo-goi".into()).spawn(move || {
+        let _giu = giu_dong_bo;
         let mt = MoiTruong { kenh: &kenh, tab: &tab, nc: &nc, he: he.as_ref(), nghe: Some(&tay_nghe) };
         let _ = tx_viec.send(TinGoi::Xong(goi_ham(&mt, &ten_ham, &tham_so)));
     });
@@ -335,15 +359,37 @@ pub fn goi(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
     if let Some(id) = &id_goi {
         app.autozalo.bo_dang_ky_goi(id);
     }
-    Ok(match nhan {
-        Ok(TinGoi::Xong(Ok(mut v))) => {
-            ghi("ok", None);
-            so_lon_thanh_chuoi(&mut v);
-            json!({"ok": true, "ket_qua": v})
+    // syncMessages: ghi lần đồng bộ (xong: kèm hội thoại và tin; lỗi, huỷ, hết giờ: chỉ trạng thái), route trả tóm tắt
+    let luu_dong_bo = |trang_thai: &'static str, loi_v: Value, ket_qua: Option<&Value>| -> Result<Value, String> {
+        let lan = kho::LanDongBo { bat_dau: luc, ket_thuc: app.he.epoch_ms(), tu_ms, trang_thai, loi: loi_v };
+        app.run_locked(|c| kho::luu_dong_bo(c, &lan, ket_qua)).map_err(|e| format!("Không lưu được kết quả đồng bộ: {e}"))
+    };
+    let ghi_loi_dong_bo = |trang_thai: &'static str, thong_bao: &str| {
+        if la_dong_bo {
+            if let Err(e) = luu_dong_bo(trang_thai, json!(thong_bao), None) {
+                eprintln!("AutoZalo: {e}");
+            }
         }
+    };
+    let ra = match nhan {
+        Ok(TinGoi::Xong(Ok(mut v))) => match la_dong_bo.then(|| luu_dong_bo("xong", v["errors"].clone(), Some(&v))) {
+            Some(Err(e)) => {
+                ghi("loi", None);
+                loi(e)
+            }
+            tom_tat => {
+                if let Some(Ok(t)) = tom_tat {
+                    v = t;
+                }
+                ghi("ok", None);
+                so_lon_thanh_chuoi(&mut v);
+                json!({"ok": true, "ket_qua": v})
+            }
+        },
         Ok(TinGoi::Xong(Err(e))) => {
             let (thong_bao, ma_loi) = mo_ta_loi_goi(&e, &ten, la_ghi);
             ghi("loi", ma_loi);
+            ghi_loi_dong_bo("loi", &thong_bao);
             let mut v = json!({"error": thong_bao});
             if let Some(m) = ma_loi {
                 v["ma_loi"] = json!(m);
@@ -352,17 +398,25 @@ pub fn goi(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
         }
         Ok(TinGoi::Huy) => {
             ghi("loi", None);
+            ghi_loi_dong_bo("huy", "Đã huỷ");
             loi(chua_ro("Đã huỷ".into()))
         }
         Err(RecvTimeoutError::Timeout) => {
             ghi("loi", None);
-            loi(chua_ro(format!("Hết giờ: {} s chưa có kết quả", han.as_secs())))
+            let thong_bao = format!("Hết giờ: {} s chưa có kết quả", han.as_secs());
+            ghi_loi_dong_bo("loi", &thong_bao);
+            loi(chua_ro(thong_bao))
         }
         Err(RecvTimeoutError::Disconnected) => {
             ghi("loi", None);
+            ghi_loi_dong_bo("loi", "Lỗi khi chạy hàm");
             loi("Lỗi khi chạy hàm")
         }
-    })
+    };
+    if la_dong_bo {
+        app.autozalo.xoa_tien_trinh();
+    }
+    Ok(ra)
 }
 
 /// `{id_goi}` → lời gọi đang chờ trả ngay `{error: "Đã huỷ"}`.
@@ -383,7 +437,8 @@ pub fn poll(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
             v
         })
         .collect();
-    Ok(json!({"events": events, "next": next, "trang_thai": ctx.app.autozalo.trang_thai().ma()}))
+    Ok(json!({"events": events, "next": next, "trang_thai": ctx.app.autozalo.trang_thai().ma(),
+              "dong_bo": ctx.app.autozalo.tien_trinh_dong_bo()}))
 }
 
 fn conn<'a>(ctx: &'a Ctx) -> Result<&'a rusqlite::Connection, Fail> {
@@ -426,6 +481,28 @@ pub fn su_kien_list(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
 pub fn su_kien_xoa(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
     let n = conn(ctx)?.execute("DELETE FROM az.su_kien", []).map_err(sq)?;
     Ok(json!({"ok": true, "da_xoa": n}))
+}
+
+/// `{}` → 50 lần đồng bộ từ điện thoại gần nhất và các hội thoại đã đồng bộ (kèm số tin).
+pub fn dong_bo_list(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    kho::ds_dong_bo(conn(ctx)?).map_err(sq)
+}
+
+/// `{partition, truoc?, so?}` → tin đã đồng bộ của hội thoại, mới nhất trước (`so` mặc định 100, kẹp 1–500; `truoc`: chỉ
+/// tin có `ts` nhỏ hơn).
+pub fn dong_bo_tin(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
+    let partition = p_req(p, "partition")?;
+    let Some(partition) = partition.as_str() else {
+        return Ok(loi("partition phải là chuỗi"));
+    };
+    let truoc = p_get(p, "truoc")?.as_i64();
+    let so = p_get(p, "so")?.as_i64().unwrap_or(100).clamp(1, 500);
+    kho::tin_dong_bo(conn(ctx)?, partition, truoc, so).map_err(sq)
+}
+
+/// `{}` → xoá mọi dữ liệu đồng bộ (`{ok, da_xoa: {lan, hoi_thoai, tin}}`).
+pub fn dong_bo_xoa(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    kho::xoa_dong_bo(conn(ctx)?).map_err(sq)
 }
 
 /// `{}` → 200 dòng nhật ký gọi mới nhất.

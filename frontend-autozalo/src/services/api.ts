@@ -48,6 +48,9 @@ export const az={
  capNhatKiem:()=>goiApi<KetQuaCapNhat>('autozalo_cap_nhat_kiem'),
  capNhatLichSu:()=>goiApi<LichSuCapNhat>('autozalo_cap_nhat_lich_su'),
  phieuPort:()=>goiApi<Ok&{tep:string}>('autozalo_phieu_port'),
+ dongBoList:()=>goiApi<unknown>('autozalo_dong_bo_list'),
+ dongBoTin:(partition:string,truoc?:number,so?:number)=>goiApi<unknown>('autozalo_dong_bo_tin',{partition,truoc,so}),
+ dongBoXoa:()=>goiApi<Ok&{da_xoa:{lan:number;hoi_thoai:number;tin:number}}>('autozalo_dong_bo_xoa'),
  uiSettings:()=>goiApi<{values:Record<string,unknown>}>('ui_settings'),
  uiSettingsSet:(values:Record<string,unknown>)=>goiApi<{values:Record<string,unknown>}>('ui_settings_set',{values}),
 };
