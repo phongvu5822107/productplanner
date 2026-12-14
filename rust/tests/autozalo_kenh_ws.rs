@@ -29,7 +29,12 @@ fn khop_zca_js_moi_khung() {
             kieu: kieu(ca["kieu"].as_str().unwrap()),
             data: ca["data"].clone(),
         };
-        let mong = base64::engine::general_purpose::STANDARD.decode(ca["khung_b64"].as_str().unwrap()).unwrap();
+        let mut mong = base64::engine::general_purpose::STANDARD.decode(ca["khung_b64"].as_str().unwrap()).unwrap();
+        // cổng A/B (14/12/2026): Zalo Web và Zalo dùng `reqId` cho cả sendWs; zca-js đặt `req_id` (Zalo không trả lại id)
+        if yc.kieu == KieuKhung::SendWs {
+            let than = String::from_utf8(mong[4..].to_vec()).unwrap().replace(r#""req_id":"#, r#""reqId":"#);
+            mong = [mong[..4].to_vec(), than.into_bytes()].concat();
+        }
         let khung = dung_khung_gui(&yc, ca["id"].as_str().unwrap()).unwrap();
         assert_eq!(khung, mong, "ca {}", ca["ten"]);
     }
@@ -56,7 +61,7 @@ fn id_sendws_dat_cuoi_data() {
     assert_eq!(&khung[..4], &[1, 0xFE, 0x01, 1]);
     assert_eq!(
         std::str::from_utf8(&khung[4..]).unwrap(),
-        r#"{"first":true,"lastId":"12","preIds":[],"req_id":"az_7"}"#
+        r#"{"first":true,"lastId":"12","preIds":[],"reqId":"az_7"}"#
     );
 }
 

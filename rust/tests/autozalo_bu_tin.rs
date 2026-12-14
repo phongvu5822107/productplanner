@@ -81,7 +81,7 @@ fn zalo_tra_loi(c: &ChromeGia, khoa: &str, kb: KichBan) {
             *e
         };
         let mut data = kb(cmd, &than, n);
-        data["reqId"] = than["req_id"].clone();
+        data["reqId"] = than["reqId"].clone();
         let goi = json!({"error_code": 0, "error_message": "", "data": data}).to_string();
         vec![nhan("R1", &khung_ma_hoa(&khoa, cmd, sub, &goi))]
     });

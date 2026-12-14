@@ -281,8 +281,12 @@ fn p5_gui_thu_mot_khung() {
     let giai = tl.ket_qua.expect("trả lời 510 lỗi");
     let cau = cau_truc(&giai);
     println!("trả lời 510 (cấu trúc): {}", serde_json::to_string_pretty(&cau).unwrap());
-    ghi_ket_qua("gui_thu", &json!({"socket_host": host_dung, "socket_object": socket.len(), "tra_loi": cau}));
+    // Zalo phải trả lại đúng id AutoZalo đặt (không chỉ khớp theo lệnh đang chờ)
+    let id_tra_ve = giai["data"]["reqId"].as_str().map(str::to_owned);
+    ghi_ket_qua("gui_thu", &json!({"socket_host": host_dung, "socket_object": socket.len(), "id_gui": id,
+                                   "id_tra_ve": id_tra_ve, "id_khop": id_tra_ve.as_deref() == Some(id.as_str()), "tra_loi": cau}));
     assert_eq!(giai["error_code"].as_i64(), Some(0), "error_code của trả lời 510 khác 0");
+    assert_eq!(id_tra_ve.as_deref(), Some(id.as_str()), "Zalo không trả lại id {id} trong data.reqId");
     println!("Xem tab Zalo: không báo lỗi, không có tin trùng, vẫn nhắn được");
 }
 

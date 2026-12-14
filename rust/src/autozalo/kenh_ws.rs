@@ -9,7 +9,8 @@ use base64::Engine;
 use serde_json::{Map, Value, json};
 use std::time::Duration;
 
-/// Cách zca-js đặt id vào khung: `SendWs` thêm `req_id` vào data; `SendRequest` bọc `{data, reqId}`.
+/// Cách đặt id vào khung: `SendWs` thêm `reqId` vào data (Zalo Web làm vậy, cổng A/B 14/12/2026; zca-js dùng `req_id` và
+/// Zalo không trả lại id đó); `SendRequest` bọc `{data, reqId}` như zca-js.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KieuKhung {
     SendWs,
@@ -54,13 +55,13 @@ pub const CMD_DUOC_GUI: [(u16, u8, KieuKhung); 7] = [
 ];
 /// Tiền tố id do AutoZalo đặt (zca-js dùng `req_`, để không trùng với id của Zalo Web).
 pub const TIEN_TO_ID: &str = "az_";
-/// Khoá id trong data của `SendWs`.
-pub const KHOA_ID_SENDWS: &str = "req_id";
+/// Khoá id trong data của `SendWs`: `reqId` như Zalo Web (Zalo trả lại trong `data.reqId`).
+pub const KHOA_ID_SENDWS: &str = "reqId";
 /// Hạn chờ trả lời một lệnh gửi.
 pub const HET_GIO_WS: Duration = Duration::from_secs(10);
 pub const LOI_CMD_CAM: &str = "AutoZalo không gửi lệnh này lên WebSocket Zalo";
 
-/// Khung gửi `[1][cmd u16 LE][sub]` + JSON (kiểu `JSON.stringify` của JS), đúng byte với zca-js.
+/// Khung gửi `[1][cmd u16 LE][sub]` + JSON (kiểu `JSON.stringify` của JS), đúng byte với zca-js trừ khoá id của `SendWs`.
 pub fn dung_khung_gui(yc: &YeuCauWs, id: &str) -> Result<Vec<u8>, String> {
     if !CMD_DUOC_GUI.contains(&(yc.cmd, yc.sub, yc.kieu)) {
         return Err(LOI_CMD_CAM.to_string());

@@ -423,10 +423,10 @@ fn la_lenh_send(p: &Value) -> bool {
     p["functionDeclaration"].as_str().unwrap_or("").contains(".send(")
 }
 
-/// Khung trong lệnh `.send(`: tiêu đề và id AutoZalo đặt (`req_id` của sendWs, `reqId` của sendRequest).
+/// Khung trong lệnh `.send(`: tiêu đề và id AutoZalo đặt (`reqId`, cả sendWs lẫn sendRequest).
 fn khung_cua_lenh(p: &Value) -> ((u8, u16, u8), Value) {
     let (tieu_de, than) = doc_khung_gui(&STANDARD.decode(p["arguments"][0]["value"].as_str().unwrap()).unwrap());
-    (tieu_de, than.get("req_id").or_else(|| than.get("reqId")).cloned().unwrap_or(Value::Null))
+    (tieu_de, than.get("reqId").cloned().unwrap_or(Value::Null))
 }
 
 /// Zalo giả: mỗi khung AutoZalo gửi lên được trả bằng một khung cùng cmd/sub, trên socket và khoá đang ở `nguon`,
@@ -484,7 +484,7 @@ fn gui_va_cho_khop_tra_loi() {
     let gui = c.cac_khung_gui();
     assert_eq!(gui.len(), 1);
     assert_eq!(doc_khung_gui(&gui[0]),
-               ((1, 510, 1), json!({"first": true, "lastId": "7161991069879535951", "preIds": [], "req_id": "az_1"})));
+               ((1, 510, 1), json!({"first": true, "lastId": "7161991069879535951", "preIds": [], "reqId": "az_1"})));
     // sendRequest (590): id ở `reqId`, câu trả lời cùng id
     let (kq, _) = gui_va_cho_bom(&h, &c, &mut m, YeuCauWs::dong_bo(590, json!({"syncId": "s1"})), HET_GIO_WS);
     assert_eq!(kq.map(|v| v["data"]["reqId"].clone()), Ok(json!("az_2")));
@@ -523,7 +523,7 @@ fn gui_va_cho_het_gio_bo_cho() {
     zalo_tra_loi(&c, Arc::new(Mutex::new(("R1".into(), k.clone()))), false);
     let (kq, _) = gui_va_cho_bom(&h, &c, &mut m, YeuCauWs::tin_cu(510, None), Duration::from_secs(2));
     assert_eq!(kq.map(|v| v["error_code"].clone()), Ok(json!(0)));
-    assert_eq!(c.cac_khung_gui().iter().map(|b| doc_khung_gui(b).1["req_id"].clone()).collect::<Vec<_>>(),
+    assert_eq!(c.cac_khung_gui().iter().map(|b| doc_khung_gui(b).1["reqId"].clone()).collect::<Vec<_>>(),
                vec![json!("az_1"), json!("az_2")]);
 }
 
