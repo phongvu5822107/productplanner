@@ -71,6 +71,30 @@ fn cau_truc(v: &Value) -> Value {
     }
 }
 
+/// Khoá mang id hàng đợi hay id tin: giữ độ dài và 4 chữ số đầu để so dãy số (P5, mục 4.4 nghiệm thu).
+const KHOA_ID: [&str; 8] = ["lastActionId", "lastId", "actionId", "msgId", "cliMsgId", "realMsgId", "globalMsgId", "ts"];
+
+/// Như `cau_truc`, nhưng giá trị toàn chữ số dưới các khoá `KHOA_ID` ghi thành `dãy(<độ dài>):<4 chữ số đầu>`; mảng giữ
+/// độ dài và tối đa 3 phần tử đầu. Không giữ nội dung tin, tên hay uid.
+fn day_so(v: &Value) -> Value {
+    fn di(v: &Value, khoa: Option<&str>) -> Value {
+        let chu_so = match v {
+            Value::String(s) if !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()) => Some(s.clone()),
+            Value::Number(n) if n.is_u64() => Some(n.to_string()),
+            _ => None,
+        };
+        match (v, chu_so) {
+            (_, Some(d)) if khoa.is_some_and(|k| KHOA_ID.contains(&k)) => {
+                Value::String(format!("dãy({}):{}", d.len(), &d[..d.len().min(4)]))
+            }
+            (Value::Object(o), _) => Value::Object(o.iter().map(|(k, x)| (k.clone(), di(x, Some(k)))).collect::<Map<_, _>>()),
+            (Value::Array(a), _) => json!({"do_dai": a.len(), "dau": a.iter().take(3).map(|x| di(x, None)).collect::<Vec<_>>()}),
+            _ => cau_truc(v),
+        }
+    }
+    di(v, None)
+}
+
 /// Ghi `<repo>/outputs/autozalo-p5/<ten>.json`.
 fn ghi_ket_qua(ten: &str, v: &Value) {
     let thu_muc = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../outputs/autozalo-p5");
@@ -83,6 +107,22 @@ fn ghi_ket_qua(ten: &str, v: &Value) {
 fn host(url: &str) -> String {
     let r = url.split_once("://").map_or(url, |(_, r)| r);
     r.split(['/', '?', '#']).next().unwrap_or("").split(':').next().unwrap_or("").to_ascii_lowercase()
+}
+
+#[test]
+fn day_so_chi_giu_do_dai_va_dau_cua_id() {
+    let vao = json!({"data": {"lastActionId": "14862358458211", "queueStatus": {"510_1": {"lastId": "8596160594056", "ids": []}},
+        "msgs": [{"msgId": "7161991069879535951", "actionId": 8596160594000_u64, "content": "Gọi 0901234567", "uidFrom": "123456789"},
+                 {"msgId": "1"}, {"msgId": "2"}, {"msgId": "3"}]}});
+    let ra = day_so(&vao);
+    assert_eq!(ra["data"]["lastActionId"], "dãy(14):1486");
+    assert_eq!(ra["data"]["queueStatus"]["510_1"]["lastId"], "dãy(13):8596");
+    assert_eq!(ra["data"]["msgs"]["do_dai"], 4);
+    assert_eq!(ra["data"]["msgs"]["dau"].as_array().unwrap().len(), 3, "giữ tối đa 3 phần tử");
+    let tin = &ra["data"]["msgs"]["dau"][0];
+    assert_eq!((tin["msgId"].as_str(), tin["actionId"].as_str()), (Some("dãy(19):7161"), Some("dãy(13):8596")));
+    assert_eq!((tin["content"].as_str(), tin["uidFrom"].as_str()), (Some("chuỗi(14)"), Some("999999999")), "nội dung, uid không giữ");
+    assert!(!ra.to_string().contains("0901234567") && !ra.to_string().contains("123456789"));
 }
 
 #[test]
@@ -335,4 +375,77 @@ fn p5_nap_libzproto() {
     ghi_ket_qua("nap", &kq);
     assert_eq!(kq["nap"], "ok", "nạp libzproto lỗi, xem nap.json");
     assert!(ik_do_dai.is_some_and(|n| n > 0) && ek_do_dai.is_some_and(|n| n > 0), "không sinh được khoá, xem nap.json");
+}
+
+/// Cổng mốc (nghiệm thu P5, mục 4.4): mốc `510_1` AutoZalo ghi từ khung 501/551 có cùng dãy số với id hàng đợi 510 không.
+/// Tải lại tab (bắt khoá), rồi chỉ nghe 120 giây, không gửi gì. Ghi mọi khung 501/551/521/612 và các khung 510/511/610/611
+/// gửi/nhận của Zalo Web dưới dạng `day_so` (độ dài + 4 chữ số đầu của id, không nội dung) vào `quan_sat_moc.json`.
+#[test]
+#[ignore = "cần Chrome Automating 9222 đã đăng nhập Zalo; chạy: cargo test --test autozalo_p5_quan_sat p5_quan_sat_moc -- --ignored --nocapture"]
+fn p5_quan_sat_moc() {
+    let Some((k, tab, nc)) = mo_zalo_that() else { return };
+    let phien = Some(tab.phien.as_str());
+    let het = Duration::from_secs(10);
+    k.lenh(phien, "Network.enable", json!({}), het).expect("Network.enable");
+    k.lenh(phien, "Page.reload", json!({}), het).expect("Page.reload");
+    println!("Trong 120 giây: chờ khoảng 15 giây cho tab tải xong, rồi từ điện thoại nhắn 1 tin 1-1, 1 tin nhóm, thả 1 bày tỏ");
+
+    // requestId → khoá GCM (chỉ socket Zalo)
+    let mut socket: HashMap<String, Option<String>> = HashMap::new();
+    let mut khung: Vec<Value> = Vec::new();
+    let ket_thuc = Instant::now() + Duration::from_secs(120);
+    while let Some(con) = ket_thuc.checked_duration_since(Instant::now()) {
+        let Some(ev) = k.nhan_su_kien(con.min(Duration::from_secs(1))) else { continue };
+        if ev.phien.as_deref() != phien {
+            continue;
+        }
+        let p = &ev.params;
+        let Some(id) = p["requestId"].as_str() else { continue };
+        let gui = match ev.method.as_str() {
+            "Network.webSocketCreated" => {
+                if p["url"].as_str().is_some_and(|u| nc.ws.iter().any(|w| host(w) == host(u))) {
+                    socket.insert(id.to_owned(), None);
+                }
+                continue;
+            }
+            "Network.webSocketFrameSent" => true,
+            "Network.webSocketFrameReceived" => false,
+            _ => continue,
+        };
+        if !socket.contains_key(id) || p["response"]["opcode"].as_u64() != Some(2) {
+            continue;
+        }
+        let Some(b) = p["response"]["payloadData"].as_str().and_then(|s| base64::engine::general_purpose::STANDARD.decode(s).ok())
+        else {
+            continue;
+        };
+        let Some((v, cmd, sub)) = tieu_de_khung(&b) else { continue };
+        let than: Value = serde_json::from_slice(&b[4..]).unwrap_or(Value::Null);
+        if !gui && (v, cmd, sub) == (1, 1, 1) {
+            if let Some(key) = than["key"].as_str() {
+                socket.insert(id.to_owned(), Some(key.to_owned()));
+            }
+            continue;
+        }
+        if !CMD_GIAI.contains(&u64::from(cmd)) {
+            continue;
+        }
+        let noi_dung = if gui {
+            day_so(&than)
+        } else {
+            match giai_su_kien(&than, socket.get(id).cloned().flatten().as_deref()) {
+                Ok(mut g) => {
+                    productplanner::autozalo::mahoa::so_lon_thanh_chuoi(&mut g);
+                    day_so(&g)
+                }
+                Err(e) => json!({"loi": e}),
+            }
+        };
+        let huong = if gui { "gui" } else { "nhan" };
+        println!("{huong:<5} {cmd:>4}/{sub} lastActionId={} lastId={}", noi_dung["data"]["lastActionId"], noi_dung["lastId"]);
+        khung.push(json!({"huong": huong, "tieu_de": [v, cmd, sub], "giay": 120 - con.as_secs(), "noi_dung": noi_dung}));
+    }
+    let co_501 = khung.iter().any(|k| k["huong"] == "nhan" && [501, 551].contains(&k["tieu_de"][1].as_u64().unwrap_or(0)));
+    ghi_ket_qua("quan_sat_moc", &json!({"so_khung": khung.len(), "co_tin_1_1": co_501, "khung": khung}));
+    assert!(co_501, "không thấy khung 501/551 nào: nhắn tin 1-1 trong lúc cổng chạy rồi chạy lại");
 }
