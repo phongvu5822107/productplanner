@@ -98,9 +98,17 @@ Zalo Web đã gỡ endpoint, trả 404; lịch sử chat nhóm dùng `getCloudMe
 không tự đăng nhập, không nối thẳng tới Zalo, không giữ cookie; khoá phiên (`zpw_enk`), imei và khoá
 giải mã sự kiện chỉ nằm trong bộ nhớ.
 
-- **Kết nối**: mở Chrome Automating nếu chưa mở (shortcut trong Cài đặt), gắn tab `chat.zalo.me` có
-  sẵn hoặc mở tab nền. **Đăng nhập**: đưa tab lên trước để quét QR. **Bắt đầu nhận tin (tải lại tab
-  Zalo)** chỉ hiện khi thiếu khoá: tải lại tab một lần để bắt khung khoá đầu tiên. App đang chạy thì
+- **Tab Zalo gắn với AutoZalo** (15/12/2026): tab `chat.zalo.me` chỉ do AutoZalo mở (tab nền riêng; mở `about:blank`,
+  bật nghe rồi mới vào Zalo nên bắt được từ khung đầu tiên). Mở tab riêng thì đóng mọi tab Zalo khác (sót sau crash,
+  tự mở tay); đang giữ tab mà có tab Zalo khác mở ra thì đóng ngay (hai tab Zalo Web đá nhau). Thoát hẳn app hoặc
+  Windows tắt máy → đóng tab Zalo trước (chờ tối đa 2 s). Người dùng đóng tab (hoặc Chrome tắt) → AutoZalo ngắt, không
+  tự mở lại; bấm Kết nối để mở lại. Không còn tab nào nhận tin khi AutoZalo không nghe, nên không có tin lỡ: tin tới
+  lúc app tắt nằm trong hàng đợi Zalo, tab mới mở thì Zalo Web tự xin về và AutoZalo lưu từng tin với dấu "Tin cũ:"
+  (không ghi trùng). Bù tin lỡ theo mốc (P5) đã gỡ.
+- **Kết nối**: mở Chrome Automating nếu chưa mở (shortcut trong Cài đặt), mở tab Zalo riêng nếu chưa có. Mỗi lần chạy
+  app, vòng nền tự mở tab riêng một lần khi Chrome Automating đang chạy (không tự mở Chrome). **Đăng nhập**: đưa tab
+  lên trước để quét QR. **Bắt đầu nhận tin (tải lại tab Zalo)** chỉ hiện khi thiếu khoá: tải lại tab một lần để bắt
+  khung khoá đầu tiên. App đang chạy thì
   tự nối lại 30 s một lần (không tự mở Chrome); tab đang ẩn mà thiếu khoá thì tự tải lại tab một lần
   mỗi lần nối (tab đang hiện thì chờ người bấm, không tải lại khi đang dùng). Tab Zalo đang ở trang lỗi mạng của
   Chrome (vd. máy vừa ngủ dậy chưa có mạng) thì Kết nối tự tải lại tab; tab đang tải thì app tự nối khi tải xong.
@@ -125,11 +133,7 @@ giải mã sự kiện chỉ nằm trong bộ nhớ.
   `Runtime.queryObjects`, gửi bằng `Runtime.callFunctionOn`), không mở kết nối riêng tới Zalo. Chỉ 7 lệnh được gửi:
   510/511/610/611 (xin tin / bày tỏ cũ) và 590/591/592 (phiên đồng bộ); lệnh khác bị chặn. Id yêu cầu có tiền tố `az_`;
   câu trả lời khớp theo id, chờ tối đa 10 s.
-- **Tự bù tin lỡ** (Cài đặt, mặc định tắt, chỉ bật được khi đang lưu sự kiện): mỗi lần app có khoá mới của tab (nối
-  lại tab, tab tải lại), AutoZalo xin Zalo gửi lại tin và bày tỏ từ mốc đã ghi của từng hàng đợi (`510_1`, `511_1`,
-  `610_1`, `611_1`), tối đa 20 trang mỗi hàng đợi, hai lần bù cách nhau ít nhất 60 s. Tin bù hiện trong Sự kiện với dấu
-  "Bù:", không ghi trùng. Di chuột lên chip Nhận tin để xem lần bù gần nhất. `requestOldMessages`,
-  `requestOldReactions` (nhóm Phiên) gọi tay được.
+- `requestOldMessages`, `requestOldReactions` (nhóm Phiên, nhãn "Tin cũ") gọi tay được; tin trả về lưu với dấu "Tin cũ:".
 - **Đồng bộ từ điện thoại** (`syncMessages`, nhóm Phiên): Nhận tin phải đang xanh và điện thoại phải online (có thể
   phải bấm xác nhận trên điện thoại, máy hiện tên `deviceName`, mặc định "Chrome - Windows"). Tham số `options`:
   `from` (mặc định 0 giờ 14 ngày trước), `messages` (mặc định có lấy tin), `confirmTimeout`, `batchTimeout`. Khung Kết
@@ -147,7 +151,7 @@ giải mã sự kiện chỉ nằm trong bộ nhớ.
   `moc_khop_gen_danh_muc` giữ hai nơi khớp nhau. Bộ thử GitHub thật: `cargo test --test autozalo_cap_nhat_that -- --ignored`.
 - **Dữ liệu** `data/autozalo.db`: sự kiện (giữ 30 ngày / 50.000 dòng, tắt lưu được trong Cài đặt),
   nhật ký gọi 2.000 dòng gần nhất (chỉ tên tham số và độ dài, không có số điện thoại hay nội dung), lần kiểm zca-js có
-  thay đổi (100 dòng gần nhất), mốc bù tin lỡ, dữ liệu đồng bộ từ điện thoại (`dong_bo`, `dong_bo_hoi_thoai`,
+  thay đổi (100 dòng gần nhất), dữ liệu đồng bộ từ điện thoại (`dong_bo`, `dong_bo_hoi_thoai`,
   `dong_bo_tin`; giữ tới khi xoá), cài đặt.
 - `/autozalo/` và mọi route `autozalo_*` chỉ truy cập tại máy (403 qua Tailscale).
 - **Kiểm thử**:
@@ -159,7 +163,8 @@ Thiết kế và lộ trình: `docs/superpowers/specs/2026-12-04-autozalo-design
 `docs/superpowers/plans/2026-12-05-autozalo-p0-p2.md`, `docs/superpowers/plans/2026-12-08-autozalo-p3.md`
 (P3: 167/171 hàm đã port; chưa port `listen`, `login`, `loginQR` do Chrome đảm nhiệm, và `syncMessages`),
 `docs/superpowers/plans/2026-12-10-autozalo-p4.md` (P4: kiểm cập nhật zca-js), `docs/superpowers/plans/2026-12-11-autozalo-p5.md`
-(P5: kênh gửi WebSocket, bù tin lỡ, `syncMessages`; tiến độ ở `docs/autozalo-p5-tien-do.md`).
+(P5: kênh gửi WebSocket, `syncMessages`; tiến độ ở `docs/autozalo-p5-tien-do.md`),
+`docs/superpowers/specs/2026-12-15-autozalo-gan-tab-design.md` (gắn tab Zalo, bỏ bù tin lỡ).
 
 ## Clone dữ liệu
 
@@ -394,7 +399,7 @@ LibreOffice.
 | Cửa sổ, khay, một-bản-chạy | `rust/src/desktop/` |
 | Tailscale | `rust/src/tailscale.rs` |
 | AutoZalo: route, khoá, giới hạn, nối Chrome, nghe sự kiện, `autozalo.db` | `rust/src/autozalo/` (`api.rs`, `khoa.rs`, `gioi_han.rs`, `chrome.rs`, `nghe.rs`, `kho.rs`) |
-| AutoZalo: kênh gửi WebSocket · tự bù tin lỡ · đồng bộ từ điện thoại | `rust/src/autozalo/kenh_ws.rs` · `bu_tin.rs` · `ham/dong_bo.rs`, `dong_bo_tab.rs` + `js/zproto.js` (libzproto trong tab), `dong_bo_proto.rs` (zstd, protobuf) |
+| AutoZalo: kênh gửi WebSocket · tab Zalo riêng · đồng bộ từ điện thoại | `rust/src/autozalo/kenh_ws.rs` · `chrome.rs`, `nen.rs` · `ham/dong_bo.rs`, `dong_bo_tab.rs` + `js/zproto.js` (libzproto trong tab), `dong_bo_proto.rs` (zstd, protobuf) |
 | AutoZalo: các hàm zca-js đã port · danh mục 173 hàm | `rust/src/autozalo/ham/` · `rust/src/autozalo/danh_muc.json` |
 | Giao diện AutoZalo | `frontend-autozalo/src/` |
 | Setting giao diện được lưu (`ui.*`: khoá nào, giá trị nào hợp lệ) | `rust/src/ui_settings.rs` |

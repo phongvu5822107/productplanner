@@ -1,5 +1,11 @@
 # AutoZalo P5 — tiến độ (cập nhật 12/12/2026 chiều: xong code Task 12–17, chờ cổng và nghiệm thu)
 
+> **Đổi hướng 15/12/2026:** cổng 2.5 (`bu_thu_510.json`) cho thấy hàng đợi 510 bỏ (`evict`) tin 1-1 đã giao cho tab đang
+> mở, nên bù theo mốc không bù được trường hợp app tắt mà tab vẫn mở (mục 4.4 trượt). Phần bù tin lỡ (Task 7–9: mốc,
+> công tắc, `bu_tin.rs`) và các cổng `p5_quan_sat_moc`, `p5_bu_thu_510` đã gỡ; thay bằng gắn tab Zalo với AutoZalo:
+> spec `docs/superpowers/specs/2026-12-15-autozalo-gan-tab-design.md`, plan `docs/superpowers/plans/2026-12-15-autozalo-gan-tab.md`.
+> Các mục về bù bên dưới là lịch sử.
+
 - Spec: `docs/superpowers/specs/2026-12-04-autozalo-design.md` (mục P5).
 - Plan: `docs/superpowers/plans/2026-12-11-autozalo-p5.md` (17 task + 5b).
 - Cách làm: code thẳng trên `main`. Task 1–11: subagent viết code, Claude (controller) review và debug. Task 12–17 (phiên
