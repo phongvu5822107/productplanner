@@ -1,6 +1,6 @@
 //! Chrome Automating (cổng CDP, mặc định 9222) và tab `chat.zalo.me`. Chỉ mở Chrome khi được phép (người
-//! dùng vào AutoZalo hoặc bấm Kết nối), chỉ gắn vào tab Zalo có sẵn; tab mới chỉ mở khi người dùng bấm
-//! Kết nối (`mo_tab_moi`). Không gửi lệnh nào tới tab khác (MISA, tab của `fetch_misa_stock`).
+//! dùng vào AutoZalo hoặc bấm Kết nối). Tab Zalo chỉ do AutoZalo mở (`mo_tab_rieng`); tab Zalo khác bị đóng
+//! (`dong_tab_zalo_khac`). Không gửi lệnh nào tới tab không phải Zalo (MISA, tab của `fetch_misa_stock`).
 use std::path::{Path, PathBuf};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -104,29 +104,38 @@ fn gan(k: &dyn KenhChrome, target_id: &str) -> Result<TabZalo, String> {
     Ok(TabZalo { target_id: target_id.to_owned(), phien: phien.to_owned() })
 }
 
-/// Gắn (flatten) vào tab Zalo có sẵn: target `page` ở `chat.zalo.me`, không có thì trang `id.zalo.me` đang chờ
-/// đăng nhập về `chat.zalo.me`. Không có tab nào → `Ok(None)`; không bao giờ tạo tab.
-pub fn tim_tab(k: &dyn KenhChrome) -> Result<Option<TabZalo>, String> {
-    let ds = k.lenh(None, "Target.getTargets", json!({}), HET_GIO_LENH)?;
-    let trang: Vec<_> = ds["targetInfos"]
-        .as_array()
-        .map(|a| a.iter().filter(|t| t["type"] == "page").collect())
-        .unwrap_or_default();
-    let url = |t: &serde_json::Value| t["url"].as_str().unwrap_or("").to_owned();
-    let chon = trang
-        .iter()
-        .find(|t| la_chat_zalo(&url(t)))
-        .or_else(|| trang.iter().find(|t| la_id_zalo_ve_chat(&url(t))));
-    let Some(t) = chon else { return Ok(None) };
-    let id = t["targetId"].as_str().ok_or("Target.getTargets: thiếu targetId")?;
-    gan(k, id).map(Some)
+/// Target thuộc Zalo Web: `chat.zalo.me`, hoặc trang đăng nhập `id.zalo.me` sẽ quay về `chat.zalo.me`.
+pub fn la_tab_zalo(url: &str) -> bool {
+    la_chat_zalo(url) || la_id_zalo_ve_chat(url)
 }
 
-/// Mở tab nền `https://chat.zalo.me/` rồi gắn vào. Chỉ dùng khi người dùng bấm Kết nối.
-pub fn mo_tab_moi(k: &dyn KenhChrome) -> Result<TabZalo, String> {
-    let kq = k.lenh(None, "Target.createTarget", json!({"url": "https://chat.zalo.me/", "background": true}), HET_GIO_LENH)?;
+/// Đóng mọi target `page` của Zalo Web (`la_tab_zalo`) trừ `giu`: tab sót sau crash, tab người dùng tự mở. Hai tab
+/// Zalo Web cùng mở thì Zalo đá nhau, nên tab Zalo chỉ do AutoZalo mở. Lỗi đóng từng tab bỏ qua; trả id đã đóng.
+pub fn dong_tab_zalo_khac(k: &dyn KenhChrome, giu: Option<&str>) -> Result<Vec<String>, String> {
+    let ds = k.lenh(None, "Target.getTargets", json!({}), HET_GIO_LENH)?;
+    let mut da_dong = Vec::new();
+    for t in ds["targetInfos"].as_array().map(Vec::as_slice).unwrap_or_default() {
+        let (Some(id), Some(url)) = (t["targetId"].as_str(), t["url"].as_str()) else { continue };
+        if t["type"] != "page" || !la_tab_zalo(url) || Some(id) == giu {
+            continue;
+        }
+        if k.lenh(None, "Target.closeTarget", json!({"targetId": id}), HET_GIO_LENH).is_ok() {
+            da_dong.push(id.to_owned());
+        }
+    }
+    Ok(da_dong)
+}
+
+/// Mở tab riêng của AutoZalo: tab nền `about:blank`, gắn (flatten), bật Page và Network rồi mới điều hướng tới
+/// `https://chat.zalo.me/` — bộ nghe thấy từ khung WebSocket đầu tiên (khung khoá, câu trả lời hàng đợi Zalo Web tự xin).
+pub fn mo_tab_rieng(k: &dyn KenhChrome) -> Result<TabZalo, String> {
+    let kq = k.lenh(None, "Target.createTarget", json!({"url": "about:blank", "background": true}), HET_GIO_LENH)?;
     let id = kq["targetId"].as_str().ok_or("Target.createTarget: thiếu targetId")?;
-    gan(k, id)
+    let tab = gan(k, id)?;
+    k.lenh(Some(&tab.phien), "Page.enable", json!({}), HET_GIO_LENH)?;
+    k.lenh(Some(&tab.phien), "Network.enable", json!({}), HET_GIO_LENH)?;
+    k.lenh(Some(&tab.phien), "Page.navigate", json!({"url": format!("{URL_CHAT}/")}), HET_GIO_LENH)?;
+    Ok(tab)
 }
 
 /// Trạng thái theo URL hiện tại của tab; tab đã đóng (hoặc không hỏi được) → `MatTab`.

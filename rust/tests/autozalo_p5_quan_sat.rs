@@ -6,13 +6,16 @@
 //!
 //! Ghi `outputs/autozalo-p5/quan_sat.json`. Các hàm `mo_zalo_that`, `cau_truc`, `ghi_ket_qua` được Task 5 dùng lại.
 //! Cổng nạp libzproto (`p5_nap_libzproto`, Task 11) ghi `outputs/autozalo-p5/nap.json`.
+mod common;
+
 use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use base64::Engine;
 use productplanner::autozalo::cdp::{dia_chi_ws, KenhChrome, KetNoiCdp};
-use productplanner::autozalo::chrome::{tim_tab, TabZalo};
+use common::tim_tab::tim_tab;
+use productplanner::autozalo::chrome::TabZalo;
 use productplanner::autozalo::dong_bo_tab::{dong_lan, khoa_tam, mo_lan, nap, tim_worker, NguonHtml};
 use productplanner::autozalo::kenh_ws::{dung_khung_gui, gui, tha, tim_socket, YeuCauWs, TIEN_TO_ID};
 use productplanner::autozalo::nghe::{BoNghe, TrangThaiNghe};

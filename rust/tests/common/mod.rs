@@ -13,6 +13,7 @@ pub mod mau_excel;
 pub mod nghe_ws_gia;
 pub mod so_json;
 pub mod so_xlsx;
+pub mod tim_tab;
 pub mod xlsx;
 pub mod yeu_cau;
 

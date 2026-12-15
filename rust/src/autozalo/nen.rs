@@ -15,7 +15,7 @@ use serde_json::{json, Value};
 
 use super::cdp::{KenhChrome, KetNoiCdp, SuKienCdp};
 use super::chrome::{
-    dam_bao_chrome, danh_thuc_tab, la_chat_zalo, mo_tab_moi, tim_tab, trang_thai_tab, CauHinhChrome, LoiChrome, TabZalo,
+    dam_bao_chrome, danh_thuc_tab, dong_tab_zalo_khac, la_chat_zalo, mo_tab_rieng, trang_thai_tab, CauHinhChrome, LoiChrome, TabZalo,
     TrangThaiTab,
 };
 use super::gioi_han::GioiHan;
@@ -906,11 +906,10 @@ pub(crate) fn dam_bao_tab(app: &AppState, duoc_mo: bool, tao_tab: bool, luc: i64
     if let Some(t) = co_tab {
         return Ok((kenh, t));
     }
-    let tim = match tim_tab(kenh.as_ref()) {
-        Ok(Some(t)) => Ok(t),
-        Ok(None) if tao_tab => mo_tab_moi(kenh.as_ref()),
-        Ok(None) => Err("Chưa có tab chat.zalo.me trong Chrome Automating: bấm Kết nối".to_string()),
-        Err(e) => Err(e),
+    let tim = if tao_tab {
+        dong_tab_zalo_khac(kenh.as_ref(), None).and_then(|_| mo_tab_rieng(kenh.as_ref()))
+    } else {
+        Err("Chưa kết nối tab Zalo: bấm Kết nối".to_string())
     };
     let tab = match tim {
         Ok(t) => t,

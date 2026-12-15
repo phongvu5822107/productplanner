@@ -1,5 +1,5 @@
 //! Chrome Automating và tab Zalo (autozalo::chrome): không tự mở Chrome khi không được phép, mở shortcut một
-//! lần khi được phép; chỉ gắn vào tab chat.zalo.me có sẵn (không đụng tab khác, không tự tạo tab).
+//! lần khi được phép; tab Zalo riêng do AutoZalo mở, đóng tab Zalo khác (không đụng tab không phải Zalo).
 mod common;
 
 use std::io::{Read, Write};
@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use common::{ChromeGia, HeThongGia, LanGoi};
 use productplanner::autozalo::chrome::{
-    dam_bao_chrome, danh_thuc_tab, dua_tab_len, mo_tab_moi, tim_tab, trang_thai_tab, CauHinhChrome, LoiChrome, TabZalo,
+    dam_bao_chrome, danh_thuc_tab, dong_tab_zalo_khac, dua_tab_len, la_tab_zalo, mo_tab_rieng, trang_thai_tab, CauHinhChrome, LoiChrome, TabZalo,
     TrangThaiTab,
 };
 use serde_json::{json, Value};
@@ -120,83 +120,69 @@ fn chrome_co(targets: Vec<Value>) -> ChromeGia {
     c
 }
 
-fn lenh_mang(c: &ChromeGia, chuoi: &str) -> Vec<String> {
-    c.da_goi().into_iter().filter(|(_, _, p)| p.to_string().contains(chuoi)).map(|(_, m, _)| m).collect()
-}
 
 #[test]
-fn tim_tab_khong_dung_tab_misa() {
+fn dong_tab_zalo_khac_chi_dong_tab_zalo() {
     let c = chrome_co(vec![
-        target("T-MISA", "page", "https://actapp.misa.vn/app/popup/INReport"),
-        target("T-GIA", "page", "https://chat.zalo.me.evil.example/"),
-        target("T-ZALO", "page", "https://chat.zalo.me/"),
-    ]);
-    let tab = tim_tab(&c).unwrap().unwrap();
-    assert_eq!(tab, TabZalo { target_id: "T-ZALO".into(), phien: "S-ZALO".into() });
-    let goi = c.da_goi();
-    assert_eq!(goi.len(), 2);
-    assert_eq!(goi[0].1, "Target.getTargets");
-    assert_eq!(goi[1], (None, "Target.attachToTarget".to_string(), json!({"targetId": "T-ZALO", "flatten": true})));
-    assert!(lenh_mang(&c, "T-MISA").is_empty());
-    assert!(lenh_mang(&c, "T-GIA").is_empty());
-}
-
-#[test]
-fn tim_tab_bo_qua_service_worker() {
-    let c = chrome_co(vec![target("T-SW", "service_worker", "https://chat.zalo.me/sw.js")]);
-    assert_eq!(tim_tab(&c).unwrap(), None);
-    let c = chrome_co(vec![
-        target("T-SW", "service_worker", "https://chat.zalo.me/sw.js"),
-        target("T-W", "worker", "https://chat.zalo.me/w.js"),
-        target("T-ZALO", "page", "https://chat.zalo.me/?t=1"),
-    ]);
-    assert_eq!(tim_tab(&c).unwrap().unwrap().target_id, "T-ZALO");
-    assert!(lenh_mang(&c, "T-SW").is_empty() && lenh_mang(&c, "T-W").is_empty());
-}
-
-#[test]
-fn tim_tab_nhan_tab_id_zalo_cho_dang_nhap() {
-    let c = chrome_co(vec![
+        target("T-A", "page", "https://chat.zalo.me/"),
+        target("T-B", "page", "https://id.zalo.me/account?continue=https%3A%2F%2Fchat.zalo.me%2F"),
         target("T-KHAC", "page", "https://id.zalo.me/account?continue=https%3A%2F%2Fzalo.me%2Fpc"),
-        target("T-ID", "page", "https://id.zalo.me/account?continue=https%3A%2F%2Fchat.zalo.me%2F"),
+        target("T-M", "page", "https://actapp.misa.vn/app/popup/INReport"),
+        target("T-GIA", "page", "https://chat.zalo.me.evil.example/"),
+        target("T-SW", "service_worker", "https://chat.zalo.me/sw.js"),
+        target("T-GIU", "page", "https://chat.zalo.me/?t=1"),
     ]);
-    assert_eq!(tim_tab(&c).unwrap().unwrap().target_id, "T-ID");
-    assert!(lenh_mang(&c, "T-KHAC").is_empty());
-    // có cả tab chat.zalo.me thì ưu tiên tab đó
-    let c = chrome_co(vec![
-        target("T-ID", "page", "https://id.zalo.me/account?continue=https%3A%2F%2Fchat.zalo.me%2F"),
-        target("T-ZALO", "page", "https://chat.zalo.me/"),
-    ]);
-    assert_eq!(tim_tab(&c).unwrap().unwrap().target_id, "T-ZALO");
+    assert_eq!(dong_tab_zalo_khac(&c, Some("T-GIU")).unwrap(), vec!["T-A".to_string(), "T-B".to_string()]);
+    let dong: Vec<Value> = c.da_goi().into_iter().filter(|(_, m, _)| m == "Target.closeTarget").map(|(_, _, p)| p).collect();
+    assert_eq!(dong, vec![json!({"targetId": "T-A"}), json!({"targetId": "T-B"})]);
+    assert!(c.da_goi().iter().all(|(_, m, _)| m != "Target.attachToTarget" && m != "Target.createTarget"));
 }
 
 #[test]
-fn tim_tab_khong_tao_tab() {
-    let c = chrome_co(vec![target("T-MISA", "page", "https://actapp.misa.vn/")]);
-    assert_eq!(tim_tab(&c).unwrap(), None);
-    let goi = c.da_goi();
-    assert_eq!(goi.len(), 1);
-    assert_eq!(goi[0].1, "Target.getTargets");
-    assert!(goi.iter().all(|(_, m, _)| m != "Target.createTarget" && m != "Target.attachToTarget"));
+fn dong_tab_zalo_khac_bo_qua_loi_dong() {
+    let c = chrome_co(vec![target("T-A", "page", "https://chat.zalo.me/"), target("T-B", "page", "https://chat.zalo.me/")]);
+    c.tra_loi_khi("Target.closeTarget", |p| p["targetId"] == "T-A", Err("không có target".into()));
+    assert_eq!(dong_tab_zalo_khac(&c, None).unwrap(), vec!["T-B".to_string()]);
 }
 
 #[test]
-fn tim_tab_bao_loi_cdp() {
+fn dong_tab_zalo_khac_bao_loi_cdp() {
     let c = ChromeGia::moi();
     c.tra_loi("Target.getTargets", Err("CDP Target.getTargets: hết giờ sau 10000 ms".into()));
-    assert!(tim_tab(&c).unwrap_err().contains("hết giờ"));
+    assert!(dong_tab_zalo_khac(&c, None).unwrap_err().contains("hết giờ"));
 }
 
 #[test]
-fn mo_tab_moi_nen() {
+fn la_tab_zalo_theo_url() {
+    assert!(la_tab_zalo("https://chat.zalo.me/"));
+    assert!(la_tab_zalo("https://id.zalo.me/account?continue=https%3A%2F%2Fchat.zalo.me%2F"));
+    assert!(!la_tab_zalo("https://id.zalo.me/account?continue=https%3A%2F%2Fzalo.me%2Fpc"));
+    assert!(!la_tab_zalo("https://chat.zalo.me.evil.example/"));
+    assert!(!la_tab_zalo("about:blank"));
+}
+
+#[test]
+fn mo_tab_rieng_dung_thu_tu() {
     let c = ChromeGia::moi();
     c.tra_loi("Target.createTarget", Ok(json!({"targetId": "T-MOI"})));
     c.tra_loi("Target.attachToTarget", Ok(json!({"sessionId": "S-MOI"})));
-    assert_eq!(mo_tab_moi(&c).unwrap(), TabZalo { target_id: "T-MOI".into(), phien: "S-MOI".into() });
+    assert_eq!(mo_tab_rieng(&c).unwrap(), TabZalo { target_id: "T-MOI".into(), phien: "S-MOI".into() });
     let goi = c.da_goi();
-    assert_eq!(goi[0], (None, "Target.createTarget".to_string(), json!({"url": "https://chat.zalo.me/", "background": true})));
-    assert_eq!(goi[1], (None, "Target.attachToTarget".to_string(), json!({"targetId": "T-MOI", "flatten": true})));
-    assert_eq!(goi.len(), 2);
+    assert_eq!(goi, vec![
+        (None, "Target.createTarget".to_string(), json!({"url": "about:blank", "background": true})),
+        (None, "Target.attachToTarget".to_string(), json!({"targetId": "T-MOI", "flatten": true})),
+        (Some("S-MOI".to_string()), "Page.enable".to_string(), json!({})),
+        (Some("S-MOI".to_string()), "Network.enable".to_string(), json!({})),
+        (Some("S-MOI".to_string()), "Page.navigate".to_string(), json!({"url": "https://chat.zalo.me/"})),
+    ]);
+}
+
+#[test]
+fn mo_tab_rieng_loi_tao_tab() {
+    let c = ChromeGia::moi();
+    c.tra_loi("Target.createTarget", Err("bị cấm".into()));
+    assert_eq!(mo_tab_rieng(&c).unwrap_err(), "bị cấm");
+    assert_eq!(c.da_goi().len(), 1);
 }
 
 fn tab() -> TabZalo {
