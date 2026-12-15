@@ -828,12 +828,14 @@ impl Phien {
         }
     }
 
-    /// Windows tắt máy / đăng xuất thật (WM_ENDSESSION). WinForms của bản Python biến việc này
+    /// Windows tắt máy / đăng xuất thật (WM_ENDSESSION): đóng tab Zalo của AutoZalo trước. WinForms của bản Python biến việc này
     /// thành `closing` rồi chuỗi tắt của `main` chạy tiếp (ghi ui.window, huỷ BOM, ngắt
     /// Tailscale); vòng sự kiện tao không có sự kiện đó, nên hệ cửa sổ gọi thẳng hàm này trên
     /// luồng giao diện — sau khi nó trả về Windows có thể giết tiến trình bất cứ lúc nào. Đang
     /// ẩn về khay thì dùng bản đã chụp lúc ẩn.
     pub fn khi_tat_may(&self, bom_dung: &dyn Fn(), tailscale_dong: &dyn Fn(&AppState)) {
+        // Tab Zalo của AutoZalo đóng trước tiên: Windows có thể giết tiến trình bất cứ lúc nào sau đó.
+        nuot(|| self.app.autozalo.dong_tab_rieng(self.app.he.epoch_ms()));
         if !self.an.load(Ordering::SeqCst) {
             on_closing(&self.tracker, &mut |s| khoa(&self.chup).push(s), Some(self.cua_so.as_ref()),
                        &*self.noi.bao_loi);

@@ -1409,6 +1409,25 @@ fn khi_tat_may_ghi_ui_window_huy_bom_roi_ngat_tailscale() {
     assert_eq!(t.ui_window(), Some(mong));
 }
 
+/// Windows tắt máy: đóng tab Zalo của AutoZalo trước mọi bước khác (sau đó Windows có thể giết tiến trình).
+#[test]
+fn khi_tat_may_dong_tab_zalo_truoc() {
+    let t = MoCuaSoTest::moi();
+    let c = common::ChromeGia::moi();
+    t.app.autozalo.dat_tab_cho_test(Arc::new(c.clone()), productplanner::autozalo::chrome::TabZalo {
+        target_id: "T-ZALO".into(), phien: "S-ZALO".into() });
+    let thu_tu: Arc<Mutex<Vec<String>>> = Arc::default();
+    let (tt, c2) = (thu_tu.clone(), c.clone());
+    t.mo(move |_w, p| {
+        let tt2 = tt.clone();
+        let c3 = c2.clone();
+        p.khi_tat_may(&|| tt.lock().unwrap().push(format!("bom, đã đóng tab: {}",
+                          c3.da_goi().iter().any(|(_, m, v)| m == "Target.closeTarget" && v["targetId"] == "T-ZALO"))),
+                      &|_: &AppState| tt2.lock().unwrap().push("ts".into()));
+    }, Mo::default());
+    assert_eq!(*thu_tu.lock().unwrap(), ["bom, đã đóng tab: true".to_string(), "ts".to_string()]);
+}
+
 /// Đang ẩn về khay: dùng hình học chụp lúc ẩn, không đọc lại cửa sổ; lỗi ở BOM / Tailscale không
 /// chặn bước sau.
 #[test]

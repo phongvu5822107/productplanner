@@ -220,7 +220,9 @@ pub fn stop(h: &ServerHandle) {
     h.app.dang_dong.store(true,Ordering::SeqCst);
     h.app.flow.dung_lich.store(true,Ordering::SeqCst);
     if let Some(thread)=h.app.flow.luong_lich.lock().unwrap_or_else(|e|e.into_inner()).take(){let _=thread.join();}
-    // AutoZalo: báo dừng, đóng kết nối CDP (lệnh đang chờ trả ngay) rồi chờ luồng ghi nốt lô — trước khi đóng DB.
+    // AutoZalo: đóng tab Zalo riêng trước (không để tab nhận tin khi không ai nghe), báo dừng, đóng kết nối CDP (lệnh
+    // đang chờ trả ngay) rồi chờ luồng ghi nốt lô — trước khi đóng DB.
+    h.app.autozalo.dong_tab_rieng(h.app.he.epoch_ms());
     h.app.autozalo.dung.store(true, Ordering::SeqCst);
     h.app.autozalo.dong_ket_noi();
     if let Some(luong) = h.app.autozalo.luong.lock().unwrap_or_else(|e| e.into_inner()).take() {

@@ -869,3 +869,25 @@ fn tien_trinh_dong_bo_va_xoa() {
     h.app.autozalo.xoa_tien_trinh();
     assert_eq!(h.app.autozalo.tien_trinh_dong_bo(), None);
 }
+
+#[test]
+fn stop_dong_tab_truoc_khi_ngat() {
+    let (_t, h) = app();
+    let c = chrome(true);
+    noi(&h, &c);
+    productplanner::server::stop(&h);
+    let dong: Vec<Value> = c.da_goi().into_iter().filter(|(_, m, _)| m == "Target.closeTarget").map(|(_, _, p)| p).collect();
+    assert_eq!(dong, vec![json!({"targetId": "T-ZALO"})]);
+}
+
+#[test]
+fn dong_tab_rieng_het_gio_2_giay() {
+    let (_t, h) = app();
+    let c = chrome(true);
+    noi(&h, &c);
+    c.cham(Duration::from_secs(10));
+    let bat_dau = std::time::Instant::now();
+    h.app.autozalo.dong_tab_rieng(0);
+    assert!(bat_dau.elapsed() < Duration::from_secs(3), "{:?}", bat_dau.elapsed());
+    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::ChuaDangNhap);
+}
