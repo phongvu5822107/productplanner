@@ -105,7 +105,10 @@ giải mã sự kiện chỉ nằm trong bộ nhớ.
   tự mở lại; bấm Kết nối để mở lại. Không còn tab nào nhận tin khi AutoZalo không nghe, nên không có tin lỡ: tin tới
   lúc app tắt nằm trong hàng đợi Zalo, tab mới mở thì Zalo Web tự xin về và AutoZalo lưu từng tin với dấu "Tin cũ:"
   (không ghi trùng). Bù tin lỡ theo mốc (P5) đã gỡ.
-- **Kết nối**: mở Chrome Automating nếu chưa mở (shortcut trong Cài đặt), mở tab Zalo riêng nếu chưa có. Mỗi lần chạy
+- **Kết nối**: mở Chrome Automating nếu chưa mở (shortcut trong Cài đặt), mở tab Zalo riêng nếu chưa có. Chrome vừa
+  được Kết nối mở thì Zalo chạy ngay trên tab trống Chrome mở sẵn (tab đang hiện; Zalo Web tải trong tab nền khi tab
+  hiện không phải Zalo thì đòi "Kích hoạt"); không có tab trống thì mở tab mới ở phía trước. Chrome đã chạy sẵn thì mở
+  tab nền. Mỗi lần chạy
   app, vòng nền tự mở tab riêng một lần khi Chrome Automating đang chạy (không tự mở Chrome). **Đăng nhập**: đưa tab
   lên trước để quét QR. **Bắt đầu nhận tin (tải lại tab Zalo)** chỉ hiện khi thiếu khoá: tải lại tab một lần để bắt
   khung khoá đầu tiên. App đang chạy thì

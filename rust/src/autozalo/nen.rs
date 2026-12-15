@@ -14,7 +14,7 @@ use serde_json::{json, Value};
 
 use super::cdp::{KenhChrome, KetNoiCdp, SuKienCdp};
 use super::chrome::{
-    dam_bao_chrome, danh_thuc_tab, dong_tab_zalo_khac, la_chat_zalo, la_tab_zalo, mo_tab_rieng, trang_thai_tab, CauHinhChrome, LoiChrome, TabZalo,
+    dam_bao_chrome, danh_thuc_tab, dong_tab_zalo_khac, la_chat_zalo, la_tab_zalo, mo_tab_rieng, mo_tab_tren_tab_trong, trang_thai_tab, CauHinhChrome, LoiChrome, TabZalo,
     TrangThaiTab,
 };
 use super::gioi_han::GioiHan;
@@ -102,6 +102,8 @@ struct Trong {
     dem_khung: VecDeque<SuKienCdp>,
     /// Tab Zalo lạ xuất hiện khi đang giữ tab riêng: vòng nền đóng.
     can_dong: Vec<String>,
+    /// Kênh hiện tại nối tới Chrome vừa được Kết nối mở: tab Zalo đầu tiên chạy trên tab trống mở sẵn.
+    chrome_vua_mo: bool,
 }
 
 /// Số khung WebSocket tối đa đệm khi chưa có bộ nghe (bỏ cũ nhất).
@@ -205,6 +207,7 @@ impl Trong {
 
     fn mat_chrome(&mut self, luc: i64) {
         self.mat_tab(luc);
+        self.chrome_vua_mo = false;
         if let Some(k) = self.kenh.take() {
             k.dong();
         }
@@ -266,6 +269,7 @@ impl Default for TrangThaiAutoZalo {
                 tu_mo: true,
                 dem_khung: VecDeque::new(),
                 can_dong: Vec::new(),
+                chrome_vua_mo: false,
             })),
             co_file,
             gioi_han: Arc::new(Mutex::new(None)),
@@ -709,6 +713,11 @@ impl TrangThaiAutoZalo {
     }
 
     #[doc(hidden)]
+    pub fn dat_chrome_vua_mo_cho_test(&self) {
+        self.khoa().chrome_vua_mo = true;
+    }
+
+    #[doc(hidden)]
     pub fn so_khung_dem(&self) -> usize {
         self.khoa().dem_khung.len()
     }
@@ -873,8 +882,8 @@ pub(crate) fn dam_bao_tab(app: &AppState, duoc_mo: bool, tao_tab: bool, luc: i64
         None => {
             let moi = dam_bao_chrome(app.he.as_ref(), &cau_hinh_chrome(app), duoc_mo)
                 .map_err(loi_chrome)
-                .and_then(|url| KetNoiCdp::noi(&url));
-            let moi = match moi {
+                .and_then(|san| KetNoiCdp::noi(&san.url).map(|k| (k, san.vua_mo)));
+            let (moi, vua_mo) = match moi {
                 Ok(m) => m,
                 Err(e) => {
                     az.khoa().mat_chrome(luc);
@@ -886,6 +895,7 @@ pub(crate) fn dam_bao_tab(app: &AppState, duoc_mo: bool, tao_tab: bool, luc: i64
             let mut t = az.khoa();
             t.mat_chrome(luc);
             t.kenh = Some(k.clone());
+            t.chrome_vua_mo = vua_mo;
             t.da_tu_tai_lai = false;
             t.lan_kiem_khoa = None;
             k
@@ -896,7 +906,10 @@ pub(crate) fn dam_bao_tab(app: &AppState, duoc_mo: bool, tao_tab: bool, luc: i64
         return Ok((kenh, t));
     }
     let tim = if tao_tab {
-        dong_tab_zalo_khac(kenh.as_ref(), None).and_then(|_| mo_tab_rieng(kenh.as_ref()))
+        let vua_mo = std::mem::take(&mut az.khoa().chrome_vua_mo);
+        dong_tab_zalo_khac(kenh.as_ref(), None).and_then(|_| {
+            if vua_mo { mo_tab_tren_tab_trong(kenh.as_ref()) } else { mo_tab_rieng(kenh.as_ref()) }
+        })
     } else {
         Err("Chưa kết nối tab Zalo: bấm Kết nối".to_string())
     };

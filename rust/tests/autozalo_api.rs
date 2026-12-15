@@ -974,3 +974,27 @@ fn han_cho_dong_bo_30_phut() {
     assert_eq!(han_cho_ham("uploadAttachment", &co_tep), han_cho_goi(&co_tep));
     assert_eq!(han_cho_ham("getOwnId", &json!({})), han_cho_goi(&json!({})));
 }
+
+/// Kết nối vừa mở Chrome Automating: Zalo chạy trên tab trống Chrome mở sẵn, không tạo tab nền.
+#[test]
+fn ket_noi_khi_vua_mo_chrome_dung_tab_mo_san() {
+    let (_t, h) = app();
+    let c = chrome_zalo();
+    h.app.autozalo.dat_kenh_cho_test(Arc::new(c.clone()));
+    h.app.autozalo.dat_chrome_vua_mo_cho_test();
+    c.tra_loi("Target.getTargets", Ok(json!({"targetInfos": [{"targetId": "T-NT", "type": "page", "url": "chrome://newtab/"}]})));
+    c.tra_loi("Target.attachToTarget", Ok(json!({"sessionId": "S-NT"})));
+    let _ = h.app.goi("autozalo_ket_noi", &json!({}));
+    let lenh: Vec<(String, Value)> = c.da_goi().into_iter().map(|(_, m, p)| (m, p)).collect();
+    assert!(lenh.iter().all(|(m, _)| m != "Target.createTarget"), "{lenh:?}");
+    assert!(lenh.contains(&("Target.attachToTarget".to_string(), json!({"targetId": "T-NT", "flatten": true}))));
+    // lần mở tab sau (Chrome đã chạy sẵn) quay về tab nền
+    c.day_su_kien(SuKienCdp { phien: None, method: "Target.targetDestroyed".into(), params: json!({"targetId": "T-NT"}) });
+    mot_vong(&h.app, &mut MayNen::moi(), 0);
+    c.tra_loi("Target.getTargets", Ok(json!({"targetInfos": []})));
+    c.tra_loi("Target.createTarget", Ok(json!({"targetId": "T-MOI"})));
+    c.tra_loi("Target.attachToTarget", Ok(json!({"sessionId": "S-MOI"})));
+    let _ = h.app.goi("autozalo_ket_noi", &json!({}));
+    let tao: Vec<Value> = c.da_goi().into_iter().filter(|(_, m, _)| m == "Target.createTarget").map(|(_, _, p)| p).collect();
+    assert_eq!(tao, vec![json!({"url": "about:blank", "background": true})]);
+}

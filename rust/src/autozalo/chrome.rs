@@ -42,11 +42,18 @@ pub enum LoiChrome {
     HetGio,
 }
 
-/// Có Chrome ở `ch.cong` thì trả địa chỉ WebSocket. Chưa có: `duoc_mo` sai → `ChuaChay` (không mở gì);
-/// đúng → mở shortcut một lần rồi thử lại mỗi 1 s tới `ch.cho_mo`.
-pub fn dam_bao_chrome(he: &dyn HeThong, ch: &CauHinhChrome, duoc_mo: bool) -> Result<String, LoiChrome> {
+/// Chrome Automating sẵn sàng: địa chỉ WebSocket của trình duyệt, và có phải vừa được mở bởi lời gọi này không.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChromeSan {
+    pub url: String,
+    pub vua_mo: bool,
+}
+
+/// Có Chrome ở `ch.cong` thì trả địa chỉ WebSocket (`vua_mo = false`). Chưa có: `duoc_mo` sai → `ChuaChay` (không
+/// mở gì); đúng → mở shortcut một lần rồi thử lại mỗi 1 s tới `ch.cho_mo` (`vua_mo = true`).
+pub fn dam_bao_chrome(he: &dyn HeThong, ch: &CauHinhChrome, duoc_mo: bool) -> Result<ChromeSan, LoiChrome> {
     if let Ok(url) = dia_chi_ws(ch.cong, Duration::from_secs(2)) {
-        return Ok(url);
+        return Ok(ChromeSan { url, vua_mo: false });
     }
     if !duoc_mo {
         return Err(LoiChrome::ChuaChay);
@@ -61,7 +68,7 @@ pub fn dam_bao_chrome(he: &dyn HeThong, ch: &CauHinhChrome, duoc_mo: bool) -> Re
         thread::sleep(con.min(NHIP_THU_LAI));
         let con = han.saturating_duration_since(Instant::now());
         if let Ok(url) = dia_chi_ws(ch.cong, con.clamp(Duration::from_millis(200), Duration::from_secs(2))) {
-            return Ok(url);
+            return Ok(ChromeSan { url, vua_mo: true });
         }
     }
 }
@@ -131,6 +138,34 @@ pub fn dong_tab_zalo_khac(k: &dyn KenhChrome, giu: Option<&str>) -> Result<Vec<S
 pub fn mo_tab_rieng(k: &dyn KenhChrome) -> Result<TabZalo, String> {
     let kq = k.lenh(None, "Target.createTarget", json!({"url": "about:blank", "background": true}), HET_GIO_LENH)?;
     let id = kq["targetId"].as_str().ok_or("Target.createTarget: thiếu targetId")?;
+    chay_zalo_tren(k, id)
+}
+
+/// URL của tab trống Chrome mở sẵn khi khởi động.
+fn la_tab_trong(url: &str) -> bool {
+    matches!(url, "about:blank" | "chrome://newtab/" | "chrome://new-tab-page/" | "chrome://new-tab-page-third-party/")
+}
+
+/// Kết nối vừa mở Chrome Automating: chạy Zalo ngay trên tab trống Chrome mở sẵn (đang hiện), vì Zalo Web tải trong
+/// tab nền khi tab đang hiện không phải Zalo thì đòi "Kích hoạt". Không có tab trống (Chrome khôi phục phiên cũ) thì
+/// mở tab mới ở phía trước. Không đụng tab khác.
+pub fn mo_tab_tren_tab_trong(k: &dyn KenhChrome) -> Result<TabZalo, String> {
+    let ds = k.lenh(None, "Target.getTargets", json!({}), HET_GIO_LENH)?;
+    let trong = ds["targetInfos"].as_array().and_then(|a| {
+        a.iter().find(|t| t["type"] == "page" && la_tab_trong(t["url"].as_str().unwrap_or("")))?["targetId"].as_str().map(str::to_owned)
+    });
+    let id = match trong {
+        Some(id) => id,
+        None => {
+            let kq = k.lenh(None, "Target.createTarget", json!({"url": "about:blank"}), HET_GIO_LENH)?;
+            kq["targetId"].as_str().ok_or("Target.createTarget: thiếu targetId")?.to_owned()
+        }
+    };
+    chay_zalo_tren(k, &id)
+}
+
+/// Gắn (flatten) vào target `id`, bật Page và Network rồi mới điều hướng tới `https://chat.zalo.me/`.
+fn chay_zalo_tren(k: &dyn KenhChrome, id: &str) -> Result<TabZalo, String> {
     let tab = gan(k, id)?;
     k.lenh(Some(&tab.phien), "Page.enable", json!({}), HET_GIO_LENH)?;
     k.lenh(Some(&tab.phien), "Network.enable", json!({}), HET_GIO_LENH)?;

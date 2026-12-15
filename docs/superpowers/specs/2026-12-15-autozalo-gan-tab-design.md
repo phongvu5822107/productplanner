@@ -61,6 +61,9 @@ của `BoNghe` vẫn phát `old_messages`/`old_reactions` như zca-js để gi�
 - Vòng nền: mỗi lần chạy app được tự mở **một lần** (khi Chrome Automating đang chạy; không mở Chrome). Mở được rồi thì
   hết quyền tự mở cho tới lần chạy app sau.
 - Kết nối / Đăng nhập: chưa có tab riêng → đóng tab Zalo khác, mở tab riêng (mở Chrome nếu cần, như cũ).
+  *Sửa 15/12/2026 sau nghiệm thu 8.6:* Kết nối vừa mở Chrome thì chạy Zalo trên tab trống Chrome mở sẵn (`about:blank`,
+  `chrome://newtab/`…), không có thì mở tab mới ở phía trước (`mo_tab_tren_tab_trong`) — tab nền tải Zalo Web khi tab
+  đang hiện không phải Zalo bị đòi "Kích hoạt". Chrome đã chạy sẵn thì giữ tab nền.
 - Mất tab (đóng tay, Chrome tắt): ngắt, trạng thái "chưa kết nối", không tự mở lại.
 
 **Giữ độc quyền.** Đang giữ tab riêng mà có target `page` khác vào `chat.zalo.me`/`id.zalo.me`

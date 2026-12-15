@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use common::{ChromeGia, HeThongGia, LanGoi};
 use productplanner::autozalo::chrome::{
-    dam_bao_chrome, danh_thuc_tab, dong_tab_zalo_khac, dua_tab_len, la_tab_zalo, mo_tab_rieng, trang_thai_tab, CauHinhChrome, LoiChrome, TabZalo,
+    dam_bao_chrome, danh_thuc_tab, dong_tab_zalo_khac, dua_tab_len, la_tab_zalo, mo_tab_rieng, mo_tab_tren_tab_trong, trang_thai_tab, CauHinhChrome, ChromeSan, LoiChrome, TabZalo,
     TrangThaiTab,
 };
 use serde_json::{json, Value};
@@ -69,8 +69,8 @@ fn chrome_dang_chay_thi_khong_mo() {
     let cong = cong_trong();
     chrome_len_sau(cong, Duration::ZERO);
     thread::sleep(Duration::from_millis(200));
-    let url = dam_bao_chrome(&he, &cau_hinh(cong, Duration::from_secs(2)), true).unwrap();
-    assert_eq!(url, format!("ws://127.0.0.1:{cong}/devtools/browser/b1"));
+    let san = dam_bao_chrome(&he, &cau_hinh(cong, Duration::from_secs(2)), true).unwrap();
+    assert_eq!(san, ChromeSan { url: format!("ws://127.0.0.1:{cong}/devtools/browser/b1"), vua_mo: false });
     assert!(lan_mo(&he).is_empty());
 }
 
@@ -81,8 +81,8 @@ fn mo_shortcut_mot_lan_khi_duoc_mo() {
     chrome_len_sau(cong, Duration::from_millis(1200));
     let ch = cau_hinh(cong, Duration::from_secs(10));
     let bat_dau = Instant::now();
-    let url = dam_bao_chrome(&he, &ch, true).unwrap();
-    assert_eq!(url, format!("ws://127.0.0.1:{cong}/devtools/browser/b1"));
+    let san = dam_bao_chrome(&he, &ch, true).unwrap();
+    assert_eq!(san, ChromeSan { url: format!("ws://127.0.0.1:{cong}/devtools/browser/b1"), vua_mo: true });
     assert_eq!(lan_mo(&he), vec![ch.shortcut.clone()]);
     assert!(bat_dau.elapsed() < Duration::from_secs(4), "thử lại mỗi 1 s: {:?}", bat_dau.elapsed());
 }
@@ -238,4 +238,46 @@ fn dua_tab_len_kich_hoat_target() {
     let c = ChromeGia::moi();
     dua_tab_len(&c, &tab()).unwrap();
     assert_eq!(c.da_goi(), vec![(None, "Target.activateTarget".to_string(), json!({"targetId": "T-ZALO"}))]);
+}
+
+/// Chrome vừa được Kết nối mở: Zalo chạy ngay trên tab trống Chrome mở sẵn (tab đang hiện) — tab nền mới mà tab hiện
+/// tại không phải Zalo thì Zalo Web đòi "Kích hoạt".
+#[test]
+fn mo_tab_tren_tab_trong_dung_tab_mo_san() {
+    let c = chrome_co(vec![
+        target("T-M", "page", "https://actapp.misa.vn/app/popup/INReport"),
+        target("T-SW", "service_worker", "https://chat.zalo.me/sw.js"),
+        target("T-NT", "page", "chrome://newtab/"),
+    ]);
+    c.tra_loi("Target.attachToTarget", Ok(json!({"sessionId": "S-NT"})));
+    assert_eq!(mo_tab_tren_tab_trong(&c).unwrap(), TabZalo { target_id: "T-NT".into(), phien: "S-NT".into() });
+    assert_eq!(c.da_goi(), vec![
+        (None, "Target.getTargets".to_string(), json!({})),
+        (None, "Target.attachToTarget".to_string(), json!({"targetId": "T-NT", "flatten": true})),
+        (Some("S-NT".to_string()), "Page.enable".to_string(), json!({})),
+        (Some("S-NT".to_string()), "Network.enable".to_string(), json!({})),
+        (Some("S-NT".to_string()), "Page.navigate".to_string(), json!({"url": "https://chat.zalo.me/"})),
+    ]);
+}
+
+#[test]
+fn mo_tab_tren_tab_trong_nhan_about_blank_va_new_tab_page() {
+    for url in ["about:blank", "chrome://new-tab-page/", "chrome://newtab/"] {
+        let c = chrome_co(vec![target("T-NT", "page", url)]);
+        c.tra_loi("Target.attachToTarget", Ok(json!({"sessionId": "S-NT"})));
+        assert_eq!(mo_tab_tren_tab_trong(&c).unwrap().target_id, "T-NT", "{url}");
+    }
+}
+
+/// Chrome khôi phục phiên cũ, không có tab trống: mở tab mới ở phía trước (không nền), không đụng tab khác.
+#[test]
+fn mo_tab_tren_tab_trong_khong_co_thi_mo_tab_truoc() {
+    let c = chrome_co(vec![target("T-M", "page", "https://actapp.misa.vn/")]);
+    c.tra_loi("Target.createTarget", Ok(json!({"targetId": "T-MOI"})));
+    c.tra_loi("Target.attachToTarget", Ok(json!({"sessionId": "S-MOI"})));
+    assert_eq!(mo_tab_tren_tab_trong(&c).unwrap().target_id, "T-MOI");
+    let tao: Vec<Value> = c.da_goi().into_iter().filter(|(_, m, _)| m == "Target.createTarget").map(|(_, _, p)| p).collect();
+    assert_eq!(tao, vec![json!({"url": "about:blank"})]);
+    assert!(c.da_goi().iter().all(|(_, m, p)| m != "Target.attachToTarget" || p["targetId"] == "T-MOI"));
+    assert!(c.da_goi().iter().all(|(_, m, _)| m != "Target.closeTarget"));
 }
