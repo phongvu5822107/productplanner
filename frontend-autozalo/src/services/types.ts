@@ -2,9 +2,7 @@
 export type TrangThaiNghe='tat'|'mat_chrome'|'chua_dang_nhap'|'thieu_khoa'|'dang_nghe'|'bi_da';
 export type Moc={commit:string;phien_ban:string};
 export type TrangThaiAz={chrome:boolean;tab:boolean;dang_nhap:boolean;nghe:TrangThaiNghe;chu:string;uid:string|null;ten:string|null;cong:number;moc:Moc;
- cap_nhat?:TomTatCapNhat|null;bu?:KetQuaBu|null};
-/** Lần bù tin lỡ gần nhất (P5): số tin, bày tỏ, trang đã lấy; hàng đợi Zalo đã bỏ bớt (`thieu`); lỗi. */
-export type KetQuaBu={luc:number;tin:number;bay_to:number;trang:number;thieu:string[];loi:string|null};
+ cap_nhat?:TomTatCapNhat|null};
 export type TrangThaiHam='chay'|'chua_port'|'khoa'|'chrome';
 export type Ham={ten:string;nhan:string;nhom:string;khoa:string;mo_ta:string;tham_so:string;endpoint:string[];phuong_thuc:string[];
  ma_hoa_tham_so:boolean;nguon:string;blob:string;trang_thai_ham:TrangThaiHam;ly_do_khoa:string|null;can_xac_nhan:boolean};
@@ -33,7 +31,7 @@ export type DongNhatKy={id:number;luc:number;ham:string;ket_qua:'ok'|'loi'|'khoa
  tham_so_rut_gon:string|null};
 export type NhomKhoaCaiDat={ma:string;nhan:string};
 export type CaiDat={mo_khoa:Record<string,boolean>;nhom_khoa:NhomKhoaCaiDat[];gioi_han:{moi_giay:number;don_toi_da:number;tra_sdt_moi_gio:number};
- chrome:{shortcut:string|null};luu_su_kien:boolean;bu:{bat:boolean;moc:Record<string,string>}};
+ chrome:{shortcut:string|null};luu_su_kien:boolean};
 /** Kiểm cập nhật zca-js (P4): một file nguồn lệch mốc và phần Rust cần port lại. */
 export type FileLech={duong:string;trang_thai:'đổi'|'mới'|'xoá';anh_huong:string;uu_tien:boolean};
 export type CommitMoi={sha:string;luc:string;tieu_de:string};

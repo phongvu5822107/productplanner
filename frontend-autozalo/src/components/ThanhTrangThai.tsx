@@ -1,14 +1,9 @@
-import {gioNgay} from '../lib/gio';
-import type {KetQuaBu,TrangThaiAz,TrangThaiNghe} from '../services/types';
+import type {TrangThaiAz,TrangThaiNghe} from '../services/types';
 
 const NGHE:Record<TrangThaiNghe,string>={tat:'tắt',mat_chrome:'mất Chrome',chua_dang_nhap:'chưa đăng nhập',
  thieu_khoa:'chờ tải lại tab Zalo',dang_nghe:'đang nghe',bi_da:'Zalo Web mở ở nơi khác'};
 
-/** Lần bù tin lỡ gần nhất, như dòng khay: `Bù tin lỡ gần nhất <giờ>: tin 3, bày tỏ 1, trang 2, đủ` (thiếu / lỗi thay "đủ"). */
-export const moTaBu=(b:KetQuaBu)=>`Bù tin lỡ gần nhất ${gioNgay(b.luc)}: tin ${b.tin}, bày tỏ ${b.bay_to}, trang ${b.trang}, ${
- b.loi?`lỗi: ${b.loi}`:b.thieu.length?`thiếu ${b.thieu.join(', ')}`:'đủ'}`;
-
-/** Thanh trên: chip Chrome (cổng CDP), Zalo (tên / uid), Nhận tin (di chuột: lần bù tin lỡ gần nhất), mốc zca-js; nút Kết
+/** Thanh trên: chip Chrome (cổng CDP), Zalo (tên / uid), Nhận tin, mốc zca-js; nút Kết
  *  nối, Đăng nhập, Bắt đầu nhận tin (chỉ khi thiếu khoá: tải lại tab Zalo một lần để bắt khung khoá), Cập nhật zca-js (kèm
  *  số file lệch của lần kiểm gần nhất), Đồng bộ (dữ liệu syncMessages đã lưu), Cài đặt. */
 export function ThanhTrangThai({tt,dangLam,loi,onKetNoi,onDangNhap,onBatDauNghe,onCapNhat,onDongBo,onCaiDat}:{tt:TrangThaiAz|null;dangLam:boolean;
@@ -20,7 +15,7 @@ export function ThanhTrangThai({tt,dangLam,loi,onKetNoi,onDangNhap,onBatDauNghe,
   {tt&&<>
    <span className="chip"><span className={`dot${tt.chrome?'':' tat'}`}/>Chrome {tt.cong} · {tt.chrome?'đã nối':'chưa nối'}</span>
    <span className="chip"><span className={`dot${tt.dang_nhap?'':' tat'}`}/>Zalo · {tt.dang_nhap?(tt.ten??`uid ${tt.uid??'?'}`):tabDong?'Tab đóng':'Chưa đăng nhập'}</span>
-   <span className="chip" title={tt.bu?moTaBu(tt.bu):undefined}><span className={`dot${tt.nghe==='dang_nghe'?'':' vang'}`}/>Nhận tin · {tabDong&&tt.nghe==='chua_dang_nhap'?'tab đóng':NGHE[tt.nghe]}</span>
+   <span className="chip"><span className={`dot${tt.nghe==='dang_nghe'?'':' vang'}`}/>Nhận tin · {tabDong&&tt.nghe==='chua_dang_nhap'?'tab đóng':NGHE[tt.nghe]}</span>
    <span className="chip" title={`Mốc port zca-js: ${tt.moc.commit}`}>zca-js {tt.moc.phien_ban}</span>
   </>}
   <span className="sp"/>
