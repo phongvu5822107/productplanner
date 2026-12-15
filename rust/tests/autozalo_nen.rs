@@ -146,7 +146,7 @@ fn nen_khong_mo_chrome_khong_tao_tab() {
     }
     assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::MatChrome);
     assert!(he.da_goi().iter().all(|g| !matches!(g, LanGoi::MoMacDinh(_))), "{:?}", he.da_goi());
-    // có Chrome nhưng không có tab Zalo: không tạo tab
+    // có Chrome, tab riêng đã mất: không tìm, không gắn, không tạo tab
     let c = chrome(true);
     noi(&h, &c);
     c.day_su_kien(su_kien_target("Target.targetDestroyed", json!({"targetId": "T-ZALO"})));
@@ -155,7 +155,7 @@ fn nen_khong_mo_chrome_khong_tao_tab() {
     for i in 0..5 {
         mot_vong(&h.app, &mut m, i * 30_000);
     }
-    assert!(dem(&c, "Target.getTargets") >= 4);
+    assert_eq!(dem(&c, "Target.getTargets"), 0);
     assert_eq!(dem(&c, "Target.createTarget"), 0);
     assert_eq!(dem(&c, "Target.attachToTarget"), 0);
     assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::ChuaDangNhap);
@@ -223,25 +223,138 @@ fn dang_xuat_trong_chrome_thanh_chua_dang_nhap() {
             "phải thử dựng lại ngữ cảnh");
 }
 
+/// Chrome giả có sẵn một tab Zalo cũ (T-CU) và cho tạo tab riêng T-MOI.
+fn chrome_co_tab_cu() -> ChromeGia {
+    let c = chrome(true);
+    c.tra_loi("Target.getTargets", Ok(json!({"targetInfos": [
+        {"targetId": "T-CU", "type": "page", "url": "https://chat.zalo.me/"},
+        {"targetId": "T-MISA", "type": "page", "url": "https://actapp.misa.vn/"},
+    ]})));
+    c.tra_loi("Target.createTarget", Ok(json!({"targetId": "T-MOI"})));
+    c.tra_loi("Target.attachToTarget", Ok(json!({"sessionId": "S-MOI"})));
+    c
+}
+
+fn da_dong(c: &ChromeGia) -> Vec<Value> {
+    c.da_goi().into_iter().filter(|(_, m, _)| m == "Target.closeTarget").map(|(_, _, p)| p["targetId"].clone()).collect()
+}
+
+fn target_zalo(method: &str, id: &str, url: &str) -> SuKienCdp {
+    su_kien_target(method, json!({"targetInfo": {"targetId": id, "type": "page", "url": url}}))
+}
+
 #[test]
-fn mat_tab_thi_gan_lai_khi_tab_xuat_hien() {
+fn tu_mo_tab_mot_lan_khi_khoi_dong() {
+    let (_t, h) = app();
+    let c = chrome_co_tab_cu();
+    h.app.autozalo.dat_kenh_cho_test(Arc::new(c.clone()));
+    let mut m = MayNen::moi();
+    mot_vong(&h.app, &mut m, 0);
+    assert_eq!(da_dong(&c), vec![json!("T-CU")], "đóng tab Zalo sót, không đụng MISA");
+    let tao: Vec<Value> = c.da_goi().into_iter().filter(|(_, m, _)| m == "Target.createTarget").map(|(_, _, p)| p).collect();
+    assert_eq!(tao, vec![json!({"url": "about:blank", "background": true})]);
+    // người dùng đóng tab riêng: không tự mở lại
+    c.day_su_kien(su_kien_target("Target.targetDestroyed", json!({"targetId": "T-MOI"})));
+    for i in 1..6 {
+        mot_vong(&h.app, &mut m, i * 30_000);
+    }
+    assert_eq!(dem(&c, "Target.createTarget"), 1);
+    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::ChuaDangNhap);
+}
+
+#[test]
+fn mat_tab_khong_tu_mo_lai() {
+    let (_t, h) = app();
+    let c = chrome_co_tab_cu();
+    noi(&h, &c);
+    c.day_su_kien(su_kien_target("Target.targetDestroyed", json!({"targetId": "T-ZALO"})));
+    let mut m = MayNen::moi();
+    for i in 0..5 {
+        mot_vong(&h.app, &mut m, i * 30_000);
+    }
+    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::ChuaDangNhap);
+    assert!(loai_su_kien(&h).contains(&"closed".to_string()));
+    assert_eq!(dem(&c, "Target.createTarget"), 0);
+    assert_eq!(dem(&c, "Target.attachToTarget"), 0);
+    assert!(da_dong(&c).is_empty());
+}
+
+#[test]
+fn khung_truoc_ngu_canh_duoc_nghe() {
+    let (_t, h) = app();
+    let c = chrome(true);
+    h.app.autozalo.dat_tab_cho_test(Arc::new(c.clone()), tab());
+    c.day_su_kien(khung_nhan("R1", &khung("1_1_1_khoa")));
+    c.day_su_kien(khung_nhan("R1", &khung("1_501_0_tieng_viet")));
+    let mut m = MayNen::moi();
+    mot_vong(&h.app, &mut m, 0);
+    assert!(loai_su_kien(&h).is_empty(), "chưa có ngữ cảnh: chỉ đệm");
+    assert_eq!(h.app.autozalo.so_khung_dem(), 2);
+    h.app.autozalo.dat_cho_test(Arc::new(c.clone()), tab(), nc());
+    assert_eq!(loai_su_kien(&h), vec!["cipher_key".to_string(), "message".to_string()]);
+    assert_eq!(h.app.autozalo.so_khung_dem(), 0);
+    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::DangNghe);
+}
+
+#[test]
+fn dem_khung_toi_da_5000() {
+    let (_t, h) = app();
+    let c = chrome(true);
+    h.app.autozalo.dat_tab_cho_test(Arc::new(c.clone()), tab());
+    for _ in 0..5010 {
+        c.day_su_kien(khung_nhan("R1", &khung("1_501_0_tieng_viet")));
+    }
+    mot_vong(&h.app, &mut MayNen::moi(), 0);
+    assert_eq!(h.app.autozalo.so_khung_dem(), 5000);
+}
+
+#[test]
+fn mat_tab_bo_khung_dem() {
+    let (_t, h) = app();
+    let c = chrome(true);
+    h.app.autozalo.dat_tab_cho_test(Arc::new(c.clone()), tab());
+    c.day_su_kien(khung_nhan("R1", &khung("1_1_1_khoa")));
+    c.day_su_kien(su_kien_target("Target.targetDestroyed", json!({"targetId": "T-ZALO"})));
+    mot_vong(&h.app, &mut MayNen::moi(), 0);
+    assert_eq!(h.app.autozalo.so_khung_dem(), 0);
+}
+
+#[test]
+fn dong_tab_zalo_la_khi_dang_giu() {
     let (_t, h) = app();
     let c = chrome(true);
     noi(&h, &c);
-    c.day_su_kien(su_kien_target("Target.targetDestroyed", json!({"targetId": "T-ZALO"})));
-    c.tra_loi("Target.getTargets", Ok(json!({"targetInfos": []})));
     let mut m = MayNen::moi();
+    c.day_su_kien(target_zalo("Target.targetCreated", "T-LA", "https://chat.zalo.me/"));
+    c.day_su_kien(target_zalo("Target.targetInfoChanged", "T-LA2", "https://id.zalo.me/account?continue=https%3A%2F%2Fchat.zalo.me%2F"));
+    c.day_su_kien(target_zalo("Target.targetCreated", "T-MISA", "https://actapp.misa.vn/"));
     mot_vong(&h.app, &mut m, 0);
-    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::ChuaDangNhap);
-    assert!(loai_su_kien(&h).contains(&"closed".to_string()));
+    assert_eq!(da_dong(&c), vec![json!("T-LA"), json!("T-LA2")]);
+    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::DangNghe);
+}
+
+#[test]
+fn khong_dong_tab_zalo_khi_khong_giu() {
+    let (_t, h) = app();
+    let c = chrome(true);
+    noi(&h, &c);
+    let mut m = MayNen::moi();
+    c.day_su_kien(su_kien_target("Target.targetDestroyed", json!({"targetId": "T-ZALO"})));
+    mot_vong(&h.app, &mut m, 0);
+    c.day_su_kien(target_zalo("Target.targetCreated", "T-LA", "https://chat.zalo.me/"));
     mot_vong(&h.app, &mut m, 30_000);
-    assert_eq!(dem(&c, "Target.attachToTarget"), 0);
-    c.tra_loi("Target.getTargets", Ok(json!({"targetInfos": [{"targetId": "T-MOI", "type": "page", "url": "https://chat.zalo.me/"}]})));
-    c.tra_loi("Target.attachToTarget", Ok(json!({"sessionId": "S-MOI"})));
-    mot_vong(&h.app, &mut m, 60_000);
-    let gan: Vec<Value> = c.da_goi().into_iter().filter(|(_, m, _)| m == "Target.attachToTarget").map(|(_, _, p)| p).collect();
-    assert_eq!(gan, vec![json!({"targetId": "T-MOI", "flatten": true})]);
-    assert_eq!(dem(&c, "Target.createTarget"), 0);
+    assert!(da_dong(&c).is_empty());
+}
+
+#[test]
+fn tab_rieng_sang_id_zalo_khong_bi_dong() {
+    let (_t, h) = app();
+    let c = chrome(true);
+    noi(&h, &c);
+    c.day_su_kien(target_zalo("Target.targetInfoChanged", "T-ZALO", "https://id.zalo.me/account?continue=https%3A%2F%2Fchat.zalo.me%2F"));
+    mot_vong(&h.app, &mut MayNen::moi(), 0);
+    assert!(da_dong(&c).is_empty());
+    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::ChuaDangNhap);
 }
 
 #[test]

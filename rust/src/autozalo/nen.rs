@@ -15,7 +15,7 @@ use serde_json::{json, Value};
 
 use super::cdp::{KenhChrome, KetNoiCdp, SuKienCdp};
 use super::chrome::{
-    dam_bao_chrome, danh_thuc_tab, dong_tab_zalo_khac, la_chat_zalo, mo_tab_rieng, trang_thai_tab, CauHinhChrome, LoiChrome, TabZalo,
+    dam_bao_chrome, danh_thuc_tab, dong_tab_zalo_khac, la_chat_zalo, la_tab_zalo, mo_tab_rieng, trang_thai_tab, CauHinhChrome, LoiChrome, TabZalo,
     TrangThaiTab,
 };
 use super::gioi_han::GioiHan;
@@ -104,7 +104,19 @@ struct Trong {
     dong_bo: VecDeque<(i64, Value)>,
     /// Tiến trình `syncMessages` mới nhất (`TayNghe::bao_tien_trinh`) cho `autozalo_poll`.
     tien_trinh: Option<Value>,
+    /// Vòng nền còn được tự mở tab riêng (một lần mỗi lần chạy app).
+    tu_mo: bool,
+    /// Khung WebSocket của tab riêng tới khi chưa có bộ nghe (trang đang tải, ngữ cảnh chưa dựng): bộ nghe mới xử lý
+    /// trước khung sống, để bắt khung khoá đầu tiên và câu trả lời hàng đợi Zalo Web tự xin lúc mở.
+    dem_khung: VecDeque<SuKienCdp>,
+    /// Tab Zalo lạ xuất hiện khi đang giữ tab riêng: vòng nền đóng.
+    can_dong: Vec<String>,
 }
+
+/// Số khung WebSocket tối đa đệm khi chưa có bộ nghe (bỏ cũ nhất).
+pub const DEM_KHUNG_TOI_DA: usize = 5000;
+/// Hạn đóng tab riêng khi tắt AutoZalo (không được làm treo việc thoát).
+pub const HET_GIO_DONG_TAB: Duration = Duration::from_secs(2);
 
 /// Giữ khung `file_done` trong bao lâu.
 const GIU_FILE_DONE_MS: i64 = 60_000;
@@ -181,9 +193,29 @@ impl Trong {
         self.bao.notify_all();
     }
 
+    /// Một sự kiện `Network.webSocket*` của tab riêng: có bộ nghe thì xử lý, chưa có thì đệm. `true` khi có `file_done`.
+    fn nghe_khung(&mut self, ev: &SuKienCdp, luc: i64) -> bool {
+        let Some(nghe) = self.nghe.as_mut() else {
+            if self.dem_khung.len() >= DEM_KHUNG_TOI_DA {
+                self.dem_khung.pop_front();
+            }
+            self.dem_khung.push_back(ev.clone());
+            return false;
+        };
+        let ds = nghe.xu_ly_cdp(ev, luc);
+        let tra_loi = nghe.lay_tra_loi();
+        let moc = nghe.lay_moc();
+        self.gop_moc(moc);
+        let co_file = ds.iter().any(|e| e.loai == "upload_attachment");
+        self.day(ds);
+        self.nhan_tra_loi(tra_loi);
+        co_file
+    }
+
     /// Tab rời chat.zalo.me (đăng xuất, đi trang khác): bỏ ngữ cảnh và bộ nghe, phát `closed`; lệnh WebSocket đang chờ
     /// báo lỗi ngay thay vì chờ hết giờ; giữ tab.
     fn roi_chat(&mut self, luc: i64) {
+        self.dem_khung.clear();
         if let Some(mut nghe) = self.nghe.take() {
             let ds = nghe.tab_roi_di(luc);
             self.nhan_tra_loi(nghe.lay_tra_loi());
@@ -265,6 +297,9 @@ impl Default for TrangThaiAutoZalo {
                 bu_gan_nhat: None,
                 dong_bo: VecDeque::new(),
                 tien_trinh: None,
+                tu_mo: true,
+                dem_khung: VecDeque::new(),
+                can_dong: Vec::new(),
             })),
             co_file,
             gioi_han: Arc::new(Mutex::new(None)),
@@ -726,17 +761,67 @@ impl TrangThaiAutoZalo {
         n
     }
 
+    /// Dựng bộ nghe cho ngữ cảnh `nc` rồi cho nó xử lý các khung đã đệm trước khung sống.
+    fn gan_nghe(&self, nc: &NguCanh, luc: i64) {
+        let co_file = {
+            let mut t = self.khoa();
+            t.nghe = Some(self.nghe_moi(nc));
+            t.nc = Some(nc.clone());
+            let dem = std::mem::take(&mut t.dem_khung);
+            let mut co_file = false;
+            for ev in &dem {
+                co_file |= t.nghe_khung(ev, luc);
+            }
+            co_file
+        };
+        if co_file {
+            self.co_file.notify_all();
+        }
+    }
+
     #[doc(hidden)]
-    pub fn dat_cho_test(&self, k: Arc<dyn KenhChrome>, tab: TabZalo, nc: NguCanh) {
+    pub fn dat_kenh_cho_test(&self, k: Arc<dyn KenhChrome>) {
+        self.khoa().kenh = Some(k);
+    }
+
+    /// Kênh và tab riêng, chưa có ngữ cảnh (như lúc trang Zalo đang tải); đã dùng quyền tự mở.
+    #[doc(hidden)]
+    pub fn dat_tab_cho_test(&self, k: Arc<dyn KenhChrome>, tab: TabZalo) {
         let mut t = self.khoa();
-        t.nghe = Some(self.nghe_moi(&nc));
+        if t.tab.as_ref() != Some(&tab) {
+            t.dem_khung.clear();
+        }
         t.kenh = Some(k);
         t.tab = Some(tab);
-        t.nc = Some(nc);
+        t.tu_mo = false;
         t.da_tu_tai_lai = false;
         t.lan_kiem_khoa = None;
         t.can_noi_ngay = false;
         t.quen_socket();
+    }
+
+    #[doc(hidden)]
+    pub fn dat_cho_test(&self, k: Arc<dyn KenhChrome>, tab: TabZalo, nc: NguCanh) {
+        self.dat_tab_cho_test(k, tab);
+        self.gan_nghe(&nc, 0);
+    }
+
+    #[doc(hidden)]
+    pub fn so_khung_dem(&self) -> usize {
+        self.khoa().dem_khung.len()
+    }
+
+    /// Đóng tab riêng (tắt AutoZalo: app thoát, Windows tắt máy) trước khi ngắt CDP. Hạn `HET_GIO_DONG_TAB`, lỗi
+    /// bỏ qua; xong thì coi như mất tab.
+    pub fn dong_tab_rieng(&self, luc: i64) {
+        let (k, tab) = {
+            let t = self.khoa();
+            (t.kenh.clone(), t.tab.clone())
+        };
+        if let (Some(k), Some(tab)) = (k, tab) {
+            let _ = k.lenh(None, "Target.closeTarget", json!({"targetId": tab.target_id}), HET_GIO_DONG_TAB);
+        }
+        self.khoa().mat_tab(luc);
     }
 
     /// Một sự kiện CDP: vòng đời tab (Target.*) và khung WebSocket của tab Zalo.
@@ -747,6 +832,17 @@ impl TrangThaiAutoZalo {
         match ev.method.as_str() {
             "Target.targetDestroyed" if p["targetId"] == tab.target_id.as_str() => t.mat_tab(luc),
             "Target.detachedFromTarget" if p["sessionId"] == tab.phien.as_str() => t.mat_tab(luc),
+            "Target.targetCreated" | "Target.targetInfoChanged"
+                if p["targetInfo"]["targetId"] != tab.target_id.as_str()
+                    && p["targetInfo"]["type"] == "page"
+                    && la_tab_zalo(p["targetInfo"]["url"].as_str().unwrap_or("")) =>
+            {
+                if let Some(id) = p["targetInfo"]["targetId"].as_str() {
+                    if !t.can_dong.iter().any(|x| x == id) {
+                        t.can_dong.push(id.to_owned());
+                    }
+                }
+            }
             "Target.targetInfoChanged" if p["targetInfo"]["targetId"] == tab.target_id.as_str() => {
                 if la_chat_zalo(p["targetInfo"]["url"].as_str().unwrap_or("")) {
                     if t.nc.is_none() {
@@ -757,17 +853,8 @@ impl TrangThaiAutoZalo {
                 }
             }
             m if m.starts_with("Network.webSocket") && ev.phien.as_deref() == Some(tab.phien.as_str()) => {
-                if let Some(nghe) = t.nghe.as_mut() {
-                    let ds = nghe.xu_ly_cdp(ev, luc);
-                    let tra_loi = nghe.lay_tra_loi();
-                    let moc = nghe.lay_moc();
-                    t.gop_moc(moc);
-                    let co_file = ds.iter().any(|e| e.loai == "upload_attachment");
-                    t.day(ds);
-                    t.nhan_tra_loi(tra_loi);
-                    if co_file {
-                        self.co_file.notify_all();
-                    }
+                if t.nghe_khung(ev, luc) {
+                    self.co_file.notify_all();
                 }
             }
             _ => {}
@@ -870,9 +957,9 @@ fn loi_chrome(e: LoiChrome) -> String {
     }
 }
 
-/// Kênh CDP và tab Zalo: dùng cái đang có; chưa có thì nối Chrome (mở shortcut khi `duoc_mo`) và gắn tab Zalo có
-/// sẵn (mở tab nền khi `tao_tab`). Vòng nền gọi với hai cờ tắt: không mở Chrome, không tạo tab. AutoZalo đang tắt
-/// thì không nối gì (mọi đường nối Chrome đi qua đây).
+/// Kênh CDP và tab riêng: dùng cái đang có; chưa có thì nối Chrome (mở shortcut khi `duoc_mo`) và, khi `tao_tab`,
+/// đóng tab Zalo khác rồi mở tab riêng (`mo_tab_rieng`). Không bao giờ gắn vào tab người dùng tự mở. Vòng nền không
+/// mở Chrome, chỉ tạo tab khi còn quyền tự mở. AutoZalo đang tắt thì không nối gì (mọi đường nối Chrome đi qua đây).
 pub(crate) fn dam_bao_tab(app: &AppState, duoc_mo: bool, tao_tab: bool, luc: i64) -> Result<(Arc<dyn KenhChrome>, TabZalo), String> {
     let az = &app.autozalo;
     if !az.bat() {
@@ -923,6 +1010,8 @@ pub(crate) fn dam_bao_tab(app: &AppState, duoc_mo: bool, tao_tab: bool, luc: i64
     let _ = kenh.lenh(Some(&tab.phien), "Page.enable", json!({}), HET_GIO_LENH);
     let mut t = az.khoa();
     t.tab = Some(tab.clone());
+    t.tu_mo = false;
+    t.dem_khung.clear();
     t.da_tu_tai_lai = false;
     t.lan_kiem_khoa = None;
     Ok((kenh, tab))
@@ -951,12 +1040,8 @@ pub(crate) fn dam_bao_ngu_canh(
             let nc = dung_ngu_canh(kenh.as_ref(), &tab, app.he.as_ref())?;
             let bu_bat = app.run_locked(|c| kho::doc_cai_dat(c).bu_bat);
             az.bu_bat.store(bu_bat, Ordering::SeqCst);
-            {
-                let mut t = az.khoa();
-                t.nghe = Some(az.nghe_moi(&nc));
-                t.nc = Some(nc.clone());
-            }
             let _ = kenh.lenh(Some(&tab.phien), "Network.enable", json!({}), HET_GIO_LENH);
+            az.gan_nghe(&nc, luc);
             Ok((kenh, tab, nc))
         }
         TrangThaiTab::MatTab => {
@@ -969,9 +1054,24 @@ pub(crate) fn dam_bao_ngu_canh(
     }
 }
 
-/// Vòng nền: nối Chrome (không mở), gắn tab Zalo có sẵn (không tạo), dựng ngữ cảnh khi tab đã đăng nhập.
+/// Vòng nền: nối Chrome (không mở); chưa có tab riêng thì mở một lần mỗi lần chạy app (đóng tab Zalo khác trước);
+/// dựng ngữ cảnh khi tab đã đăng nhập.
 fn thu_noi(app: &AppState, luc: i64) {
-    let _ = dam_bao_ngu_canh(app, false, false, luc);
+    let tu_mo = app.autozalo.khoa().tu_mo;
+    let _ = dam_bao_ngu_canh(app, false, tu_mo, luc);
+}
+
+/// Đóng các tab Zalo lạ đã ghi nhận khi đang giữ tab riêng (ngoài khoá `Trong`).
+fn dong_tab_la(app: &AppState) {
+    let (k, ds) = {
+        let mut t = app.autozalo.khoa();
+        let ds = std::mem::take(&mut t.can_dong);
+        (t.kenh.clone(), ds)
+    };
+    let Some(k) = k else { return };
+    for id in ds {
+        let _ = k.lenh(None, "Target.closeTarget", json!({"targetId": id}), HET_GIO_LENH);
+    }
 }
 
 /// Đánh thức tab (Chrome thu nhỏ lâu làm tab đóng băng) và kiểm tab vẫn ở chat.zalo.me.
@@ -1036,6 +1136,7 @@ pub fn mot_vong(app: &AppState, may: &mut MayNen, bay_gio_ms: i64) {
         return;
     }
     bom_su_kien(app, bay_gio_ms);
+    dong_tab_la(app);
     let (dang_noi, so_cho_ghi, noi_ngay) = {
         let mut t = az.khoa();
         let noi = t.kenh.as_ref().is_some_and(|k| k.con_song()) && t.tab.is_some() && t.nc.is_some();

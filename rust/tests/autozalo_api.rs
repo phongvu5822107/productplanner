@@ -398,7 +398,7 @@ fn ket_noi_mo_tab_moi_khi_chua_co() {
     let (kq, _) = h.app.goi("autozalo_ket_noi", &json!({}));
     assert!(kq["error"].is_string(), "chưa đăng nhập được thì báo lỗi: {kq}");
     let tao: Vec<Value> = c.da_goi().into_iter().filter(|(_, m, _)| m == "Target.createTarget").map(|(_, _, p)| p).collect();
-    assert_eq!(tao, vec![json!({"url": "https://chat.zalo.me/", "background": true})]);
+    assert_eq!(tao, vec![json!({"url": "about:blank", "background": true})]);
     let (tt, _) = h.app.goi("autozalo_trang_thai", &json!({}));
     assert_eq!((tt["chrome"].clone(), tt["tab"].clone(), tt["dang_nhap"].clone()), (json!(true), json!(true), json!(false)));
     // nút Đăng nhập đưa tab lên trước; nút Bắt đầu nhận tin tải lại tab
