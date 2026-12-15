@@ -76,8 +76,8 @@ sách `can_sua` trước khi dùng. Kênh email và thiết lập SMTP không đ
 
 **Cắt chuyển từng workflow:** tắt các lịch vừa nhập ở app mới, tắt lịch tương ứng bên cũ rồi
 mới bật bên mới. Theo dõi hai lần chạy và so log. Dùng ổn định một tuần trước khi gỡ
-FlowDeck cũ; giữ bản dữ liệu cũ ít nhất một tháng. Checklist và chỗ ghi bằng chứng:
-[`docs/flowdeck-cutover.md`](docs/flowdeck-cutover.md).
+FlowDeck cũ; giữ bản dữ liệu cũ ít nhất một tháng. Kết quả kiểm chứng và cắt chuyển (hoàn tất 18/11/2026): mục cuối của
+[`docs/superpowers/plans/2026-11-13-flowdeck-rust.md`](docs/superpowers/plans/2026-11-13-flowdeck-rust.md).
 
 **Workflow tồn kho MISA — `Clone định kỳ` (chạy tự động từ 04/12/2026 16:00).** Tên có chữ "Clone" nhưng không phải
 nút Clone của Product Planner: workflow chạy máy bơm tồn kho (`fetch_misa_stock.py` → `sync_spreadsheets.py` rồi
@@ -168,7 +168,7 @@ Thiết kế và lộ trình: `docs/superpowers/specs/2026-12-04-autozalo-design
 `docs/superpowers/plans/2026-12-05-autozalo-p0-p2.md`, `docs/superpowers/plans/2026-12-08-autozalo-p3.md`
 (P3: 167/171 hàm đã port; chưa port `listen`, `login`, `loginQR` do Chrome đảm nhiệm, và `syncMessages`),
 `docs/superpowers/plans/2026-12-10-autozalo-p4.md` (P4: kiểm cập nhật zca-js), `docs/superpowers/plans/2026-12-11-autozalo-p5.md`
-(P5: kênh gửi WebSocket, `syncMessages`; tiến độ ở `docs/autozalo-p5-tien-do.md`),
+(P5: kênh gửi WebSocket, `syncMessages`; tiến độ và kết quả nghiệm thu ở hai mục cuối plan),
 `docs/superpowers/specs/2026-12-15-autozalo-gan-tab-design.md` (gắn tab Zalo, bỏ bù tin lỡ).
 
 ## Clone dữ liệu

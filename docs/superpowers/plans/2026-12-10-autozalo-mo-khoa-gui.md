@@ -160,3 +160,17 @@ Expected: cargo test đạt hết; dòng `chrome thật: 165 hàm, 342 ca`; ba f
     - khoá lại nhóm không dùng; đạt thì merge fast-forward vào `main`.
 
 Expected: hai tệp nằm trong `productplanner\outputs\` trên máy người dùng.
+
+---
+
+## Kết quả nghiệm thu
+
+*Tóm tắt 15/12/2026 từ `outputs/autozalo-r11-nghiem-thu.md` (bản gốc đã bỏ).* **Đạt; merge fast-forward `main` = `1dc1673`
+(10/12/2026), đã push.**
+
+- Nhóm Gửi tin/file mở được trong Cài đặt như các nhóm khác (gõ đúng tên); mở đủ 6 nhóm thì bộ lọc Đang khoá còn 0 hàm.
+- Chạy thật có kiểm soát, người dùng xác nhận 11/12 đủ 9 hàm: `sendMessage` (chữ, và kèm tệp — lần đầu thử `file_done`
+  thật), `uploadAttachment`, `sendSticker`, `addReaction`, `undo`, `setMute` (tắt rồi bật thông báo), `keepAlive`, `custom`
+  (`/api/social/profile/me-v2`). Không báo lỗi.
+- Khoá lại: cả 6 nhóm ghi khoá (`mo_khoa.gui = false`, 98 hàm khoá).
+- Test Windows (lần chạy P4 trên `bc6fad1`, chứa toàn bộ R11): chỉ hỏng 2 test `bom_that`; Chrome thật 165 hàm, 342 ca.

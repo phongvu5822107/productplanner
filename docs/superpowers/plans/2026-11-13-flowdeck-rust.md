@@ -766,3 +766,41 @@ Không chạy cùng một workflow ở cả hai app: script có tác dụng ph�
 - [ ] Đường dẫn dữ liệu FlowDeck trên máy là `%APPDATA%\FlowDeck\data` (suy từ `productName`; chưa mở thư mục kiểm chứng).
 
 **Đã chốt (13/11/2026):** bỏ hẳn kênh email; cắt chuyển từng workflow một, không chạy song song; `assets/icon.png` đã khôi phục; 5 chỗ khác bản spec đầu đã duyệt và spec đã sửa.
+
+## Kết quả kiểm chứng và cắt chuyển (17–18/11/2026)
+
+*Gộp từ `docs/flowdeck-verification.md` và `docs/flowdeck-cutover.md` ngày 15/12/2026 (hai file đã bỏ).*
+
+**Kiểm chứng tự động trước cắt chuyển (17/11, nhánh `flow-p1`).**
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Rust toàn bộ trên Windows | 1.085 đạt / 2 lỗi |
+| Tiến trình Windows chạy riêng | 18/18 |
+| BOM API, unit, node nghiệp vụ sau sửa huỷ | 5 + 39 + 9 |
+| FlowDeck frontend / Product Planner frontend | 43/43 · 428/428 |
+| Chuyển app và khôi phục | 7/7 |
+| Build hai frontend, Rust release Windows, `git diff --check` | Đạt |
+
+- **Hai test hỏng sẵn** `test_chint_khop_23_tren_23`, `test_testbaogia_bang_moc` (`bom_that`): mỗi bộ lệch hai mã trên dữ liệu
+  thật; exe cũ cho đúng bốn sai khác đó (`thu-bom-that`, exit 1). Không sửa dữ liệu hay nới đáp án. Đây là căn cứ cho
+  ngoại lệ "trừ hai test `bom_that`" ở các plan sau.
+- Exe release 12.136.448 byte, tăng 702.976 byte so với exe cũ (yêu cầu < 16,4 MB, tăng < 5 MB): đạt.
+- Nhập thử dữ liệu FlowDeck cũ (`%APPDATA%\FlowDeck\data`) vào thư mục kiểm tra: 1 workflow 10 node, 1 lịch, 200 lần chạy,
+  2.919 dòng log giữ nguyên; mã băm 204 file nguồn và 4 DB nghiệp vụ trước/sau không đổi.
+- Sửa trong lúc kiểm: huỷ BOM truyền `run_id` (kiểm id và bật cờ huỷ dưới cùng khoá); thông báo khay không giữ worker.
+- Tự review (không subagent), không thay cho reviewer độc lập.
+
+**Cắt chuyển hoàn tất 18/11/2026.** Build và thay exe; sao lưu `data/` và `%APPDATA%\FlowDeck\data`;
+`ProductPlanner.exe nhap-flowdeck`; chuyển hai chiều qua dropdown; chạy lịch trên bản mới; gỡ FlowDeck cũ (Electron) và
+mã nguồn. Sửa hai lỗi khi dùng thật (commit `dcdf775`): node App/lệnh báo `os error 123` khi để trống thư mục làm việc;
+dropdown FlowDeck bị cắt và lộn ngược.
+
+**Quyết định lệch plan/spec.**
+- Bỏ giai đoạn theo dõi một tuần: người dùng đã thử lịch trên bản mới. Đánh đổi: lỗi của lịch thưa có thể chưa lộ.
+- Không giữ đường quay lại: đã xoá FlowDeck cũ và bản sao lưu `backup_flowdeck_20261118-0843`; sự cố thì sửa bản mới.
+- 23/11/2026: gỡ workflow Clone định kỳ, lịch 8h–16h và node `pp_clone`; clone chỉ chạy khi bấm nút trong app. Tác vụ
+  Task Scheduler cũ nếu còn: `Unregister-ScheduledTask -TaskName "ProductPlanner Clone" -Confirm:$false`.
+
+**Chưa nghiệm thu riêng:** node nghiệp vụ `pp_*` chi tiết, node Claude với tài khoản đã đăng nhập, tự khởi động cùng
+Windows, thông báo khay. `flow.db` sao lưu cùng `data/` (thoát hẳn app rồi chép cả thư mục).

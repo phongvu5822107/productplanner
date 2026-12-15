@@ -336,7 +336,7 @@ Sửa test cũ theo luật mới, không nới khẳng định: `test_du_khi_kha
 - Modify: `README.md` (mục "Một màn hình, tám khung" → bảy; bảng khung: Review thay Đặt hàng + P&L; thanh trên bỏ nút Tra nhiều mã; truy cập từ xa: Review chạy được, P&L / Đặt hàng thì không; mục điện thoại: nút chọn khung)
 - Modify: `web/` (build lại)
 
-- [ ] **Step 1: Chạy toàn bộ test Rust** — `cd rust && cargo test`. Sửa bất biến nào trỏ tới file đã bỏ. Expected: PASS hết (trừ hai test `bom_that` phụ thuộc dữ liệu thật chỉ chạy trên Windows, đã ghi trong `docs/flowdeck-verification.md`).
+- [ ] **Step 1: Chạy toàn bộ test Rust** — `cd rust && cargo test`. Sửa bất biến nào trỏ tới file đã bỏ. Expected: PASS hết (trừ hai test `bom_that` phụ thuộc dữ liệu thật chỉ chạy trên Windows, đã ghi ở mục "Kết quả kiểm chứng và cắt chuyển" của `2026-11-13-flowdeck-rust.md`).
 - [ ] **Step 2: Chạy toàn bộ giao diện** — `cd frontend && npx tsc -b && npm test -- --maxWorkers=1`. Expected: PASS.
 - [ ] **Step 3: Build** — `cd frontend && npx vite build` (ra `web/`); bỏ file asset cũ không còn được `web/index.html` dùng.
 - [ ] **Step 4: Kiểm bằng trình duyệt thật** (server `ProductPlanner server` trên dữ liệu thử + Chrome headless, màn 1400px và 360px):

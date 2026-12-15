@@ -152,6 +152,8 @@ khi đang giữ tab, đóng tab riêng khi tắt. Câu trả lời 510/511/610/6
 
 **Files:** `README.md`, `docs/autozalo-p5-tien-do.md`, `docs/superpowers/specs/2026-12-04-autozalo-design.md` (ghi chú đổi hướng),
 trên máy: `outputs/autozalo-p5-nghiem-thu.md`, `docs/autozalo-p5-lenh-cmd.md`, `docs/autozalo-p5-viec-can-lam.md`.
+*(15/12/2026: `docs/autozalo-p5-tien-do.md` đã gộp vào plan P5; phiếu nghiệm thu và hai file hướng dẫn trên máy đã bỏ sau
+nghiệm thu — kết quả ở mục "Kết quả nghiệm thu" của plan P5.)*
 
 - [ ] Step 1: Bỏ mô tả bù/cổng mốc; thêm luật gắn tab; phiếu nghiệm thu: mục 2.4/2.5/4.x ghi "Bỏ — đổi hướng 2026-12-15",
   thêm mục nghiệm thu gắn tab (khởi động tự mở tab, đóng tab → ngắt không mở lại, Kết nối đóng tab lạ, Thoát hẳn đóng tab,
@@ -163,3 +165,11 @@ trên máy: `outputs/autozalo-p5-nghiem-thu.md`, `docs/autozalo-p5-lenh-cmd.md`,
 
 - [ ] `cargo test` toàn bộ, `npm test` → PASS; so với baseline (`/tmp/baseline.log`).
 - [ ] Bundle → máy theo quy trình cũ (file xoá chuyển vào `to_delete/p6-xoa/`, lock vào `to_delete/git-lock/`).
+
+---
+
+## Kết quả nghiệm thu
+
+Ghi chung ở mục "Kết quả nghiệm thu" của plan `2026-12-11-autozalo-p5.md` (phần "Gắn tab Zalo"): đạt các mục còn hiệu lực,
+kèm hai bản sửa sau nghiệm thu `4f9d177` (Zalo chạy trên tab mở sẵn khi Kết nối vừa mở Chrome) và `0beb278` (trạng thái
+"đang kết nối Zalo Web" / "cần kích hoạt"); 8.6, 8.7 bỏ ngày 15/12/2026.
