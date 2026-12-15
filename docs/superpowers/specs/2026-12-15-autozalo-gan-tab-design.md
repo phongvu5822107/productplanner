@@ -64,6 +64,10 @@ của `BoNghe` vẫn phát `old_messages`/`old_reactions` như zca-js để gi�
   *Sửa 15/12/2026 sau nghiệm thu 8.6:* Kết nối vừa mở Chrome thì chạy Zalo trên tab trống Chrome mở sẵn (`about:blank`,
   `chrome://newtab/`…), không có thì mở tab mới ở phía trước (`mo_tab_tren_tab_trong`) — tab nền tải Zalo Web khi tab
   đang hiện không phải Zalo bị đòi "Kích hoạt". Chrome đã chạy sẵn thì giữ tab nền.
+- *Thêm 15/12/2026:* tab có ngữ cảnh mà chưa có socket Zalo → trạng thái `dang_ket_noi` (trước đây báo nhầm "đang
+  nghe"). Vòng nền dò hộp Kích hoạt 5 s một lần khi chưa có socket (`.zl-modal` đang hiện, nút
+  `.zl-modal__footer__button` "Kích hoạt", lời "Tab khác"/"quá lâu"; soi trên Zalo Web thật 15/12) → `can_kich_hoat`.
+  App không tự bấm.
 - Mất tab (đóng tay, Chrome tắt): ngắt, trạng thái "chưa kết nối", không tự mở lại.
 
 **Giữ độc quyền.** Đang giữ tab riêng mà có target `page` khác vào `chat.zalo.me`/`id.zalo.me`

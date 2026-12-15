@@ -1,7 +1,8 @@
 import type {TrangThaiAz,TrangThaiNghe} from '../services/types';
 
 const NGHE:Record<TrangThaiNghe,string>={tat:'tắt',mat_chrome:'mất Chrome',chua_dang_nhap:'chưa đăng nhập',
- thieu_khoa:'chờ tải lại tab Zalo',dang_nghe:'đang nghe',bi_da:'Zalo Web mở ở nơi khác'};
+ thieu_khoa:'chờ tải lại tab Zalo',dang_nghe:'đang nghe',bi_da:'Zalo Web mở ở nơi khác',dang_ket_noi:'đang kết nối Zalo Web',
+ can_kich_hoat:'cần kích hoạt'};
 
 /** Thanh trên: chip Chrome (cổng CDP), Zalo (tên / uid), Nhận tin, mốc zca-js; nút Kết
  *  nối, Đăng nhập, Bắt đầu nhận tin (chỉ khi thiếu khoá: tải lại tab Zalo một lần để bắt khung khoá), Cập nhật zca-js (kèm
@@ -15,7 +16,8 @@ export function ThanhTrangThai({tt,dangLam,loi,onKetNoi,onDangNhap,onBatDauNghe,
   {tt&&<>
    <span className="chip"><span className={`dot${tt.chrome?'':' tat'}`}/>Chrome {tt.cong} · {tt.chrome?'đã nối':'chưa nối'}</span>
    <span className="chip"><span className={`dot${tt.dang_nhap?'':' tat'}`}/>Zalo · {tt.dang_nhap?(tt.ten??`uid ${tt.uid??'?'}`):tabDong?'Tab đóng':'Chưa đăng nhập'}</span>
-   <span className="chip"><span className={`dot${tt.nghe==='dang_nghe'?'':' vang'}`}/>Nhận tin · {tabDong&&tt.nghe==='chua_dang_nhap'?'tab đóng':NGHE[tt.nghe]}</span>
+   <span className="chip" title={tt.nghe==='can_kich_hoat'?'Zalo Web đang chờ bấm "Kích hoạt" trong tab Zalo (nút Đăng nhập đưa tab lên trước)':undefined}>
+    <span className={`dot${tt.nghe==='dang_nghe'?'':' vang'}`}/>Nhận tin · {tabDong&&tt.nghe==='chua_dang_nhap'?'tab đóng':NGHE[tt.nghe]}</span>
    <span className="chip" title={`Mốc port zca-js: ${tt.moc.commit}`}>zca-js {tt.moc.phien_ban}</span>
   </>}
   <span className="sp"/>

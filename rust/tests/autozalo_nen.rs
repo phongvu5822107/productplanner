@@ -205,7 +205,7 @@ fn dang_xuat_trong_chrome_thanh_chua_dang_nhap() {
     let (_t, h) = app();
     let c = chrome(true);
     noi(&h, &c);
-    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::DangNghe);
+    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::DangKetNoi);
     let id = "https://id.zalo.me/account?continue=https%3A%2F%2Fchat.zalo.me%2F";
     c.tra_loi("Target.getTargetInfo", Ok(json!({"targetInfo": {"targetId": "T-ZALO", "type": "page", "url": id}})));
     c.day_su_kien(su_kien_target("Target.targetInfoChanged", json!({"targetInfo": {"targetId": "T-ZALO", "type": "page", "url": id}})));
@@ -330,7 +330,7 @@ fn dong_tab_zalo_la_khi_dang_giu() {
     c.day_su_kien(target_zalo("Target.targetCreated", "T-MISA", "https://actapp.misa.vn/"));
     mot_vong(&h.app, &mut m, 0);
     assert_eq!(da_dong(&c), vec![json!("T-LA"), json!("T-LA2")]);
-    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::DangNghe);
+    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::DangKetNoi, "vẫn giữ tab riêng");
 }
 
 #[test]
@@ -369,7 +369,7 @@ fn dong_khay_khong_bi_chan_khi_cho_cdp() {
     let t = Instant::now();
     let s = h.app.autozalo.dong_khay();
     assert!(t.elapsed() < Duration::from_millis(50), "{:?}", t.elapsed());
-    assert_eq!(s, "AutoZalo: đang nghe");
+    assert_eq!(s, "AutoZalo: đang kết nối Zalo Web");
     luong.join().unwrap();
 }
 
@@ -401,10 +401,12 @@ fn dong_khay_theo_trang_thai() {
     assert_eq!(az.dong_khay(), "AutoZalo: mất Chrome");
     let c = chrome(true);
     noi(&h, &c);
-    assert_eq!(az.dong_khay(), "AutoZalo: đang nghe");
-    // khoá rồi mã 3000 (Zalo Web mở ở nơi khác)
+    assert_eq!(az.dong_khay(), "AutoZalo: đang kết nối Zalo Web");
+    // có khoá → đang nghe; rồi mã 3000 (Zalo Web mở ở nơi khác)
     let mut m = MayNen::moi();
     c.day_su_kien(khung_nhan("R1", &khung("1_1_1_khoa")));
+    mot_vong(&h.app, &mut m, 0);
+    assert_eq!(az.dong_khay(), "AutoZalo: đang nghe");
     c.day_su_kien(khung_nhan("R1", &khung("1_3000_0")));
     mot_vong(&h.app, &mut m, 0);
     assert_eq!(az.trang_thai(), TrangThaiChung::BiDa);
@@ -867,4 +869,103 @@ fn dong_tab_rieng_het_gio_2_giay() {
     h.app.autozalo.dong_tab_rieng(0);
     assert!(bat_dau.elapsed() < Duration::from_secs(3), "{:?}", bat_dau.elapsed());
     assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::ChuaDangNhap);
+}
+
+// ---- Hộp "Kích hoạt" của Zalo Web (Zalo mở ở tab khác hoặc không dùng quá lâu) ----
+
+fn la_kiem_kich_hoat(p: &Value) -> bool {
+    p["expression"].as_str().unwrap_or("").contains("zl-modal")
+}
+
+fn co_hop_kich_hoat(c: &ChromeGia, co: bool) {
+    c.tra_loi_khi("Runtime.evaluate", la_kiem_kich_hoat, Ok(json!({"result": {"type": "boolean", "value": co}})));
+}
+
+fn so_lan_kiem_kich_hoat(c: &ChromeGia) -> usize {
+    c.da_goi().iter().filter(|(_, m, p)| m == "Runtime.evaluate" && la_kiem_kich_hoat(p)).count()
+}
+
+/// Tab đã có ngữ cảnh nhưng chưa có socket Zalo nào: không được báo "đang nghe".
+#[test]
+fn chua_co_socket_thi_dang_ket_noi() {
+    let (_t, h) = app();
+    let c = chrome(true);
+    co_hop_kich_hoat(&c, false);
+    noi(&h, &c);
+    mot_vong(&h.app, &mut MayNen::moi(), 0);
+    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::DangKetNoi);
+    assert_eq!(h.app.autozalo.dong_khay(), "AutoZalo: đang kết nối Zalo Web");
+    assert_eq!(TrangThaiChung::DangKetNoi.ma(), "dang_ket_noi");
+}
+
+#[test]
+fn co_hop_kich_hoat_thi_can_kich_hoat() {
+    let (_t, h) = app();
+    let c = chrome(true);
+    co_hop_kich_hoat(&c, true);
+    noi(&h, &c);
+    mot_vong(&h.app, &mut MayNen::moi(), 0);
+    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::CanKichHoat);
+    assert_eq!(h.app.autozalo.dong_khay(), "AutoZalo: cần kích hoạt Zalo Web");
+    assert_eq!(TrangThaiChung::CanKichHoat.ma(), "can_kich_hoat");
+    let bt = c.da_goi().into_iter().find(|(_, m, p)| m == "Runtime.evaluate" && la_kiem_kich_hoat(p)).unwrap().2;
+    let bt = bt["expression"].as_str().unwrap();
+    assert!(bt.contains("zl-modal__footer__button") && bt.contains("Kích hoạt") && bt.contains("Tab khác") && bt.contains("quá lâu"), "{bt}");
+}
+
+#[test]
+fn kiem_kich_hoat_moi_5_giay() {
+    let (_t, h) = app();
+    let c = chrome(true);
+    co_hop_kich_hoat(&c, false);
+    noi(&h, &c);
+    let mut m = MayNen::moi();
+    for luc in [0, 1_000, 4_999] {
+        mot_vong(&h.app, &mut m, luc);
+    }
+    assert_eq!(so_lan_kiem_kich_hoat(&c), 1);
+    mot_vong(&h.app, &mut m, 5_000);
+    assert_eq!(so_lan_kiem_kich_hoat(&c), 2);
+}
+
+#[test]
+fn dang_nghe_khong_kiem_kich_hoat() {
+    let (_t, h) = app();
+    let (c, mut m) = dang_nghe(&h, &khoa_gia(5));
+    for i in 1..4 {
+        mot_vong(&h.app, &mut m, i * 10_000);
+    }
+    assert_eq!(so_lan_kiem_kich_hoat(&c), 0);
+    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::DangNghe);
+}
+
+/// Người dùng bấm Kích hoạt: Zalo Web nối socket mới, app bắt khoá → đang nghe, không cần Kết nối lại.
+#[test]
+fn kich_hoat_xong_thi_dang_nghe() {
+    let (_t, h) = app();
+    let c = chrome(true);
+    c.co_socket_zalo(URL_WS);
+    co_hop_kich_hoat(&c, true);
+    noi(&h, &c);
+    let mut m = MayNen::moi();
+    mot_vong(&h.app, &mut m, 0);
+    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::CanKichHoat);
+    c.day_su_kien(nhan("R1", &khung_khoa(&khoa_gia(5))));
+    mot_vong(&h.app, &mut m, 1_000);
+    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::DangNghe);
+}
+
+#[test]
+fn mat_tab_xoa_trang_thai_kich_hoat() {
+    let (_t, h) = app();
+    let c = chrome(true);
+    co_hop_kich_hoat(&c, true);
+    noi(&h, &c);
+    mot_vong(&h.app, &mut MayNen::moi(), 0);
+    c.day_su_kien(su_kien_target("Target.targetDestroyed", json!({"targetId": "T-ZALO"})));
+    mot_vong(&h.app, &mut MayNen::moi(), 0);
+    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::ChuaDangNhap);
+    noi(&h, &c);
+    co_hop_kich_hoat(&c, false);
+    assert_eq!(h.app.autozalo.trang_thai(), TrangThaiChung::DangKetNoi, "tab mới chưa kiểm thì không mang trạng thái cũ");
 }

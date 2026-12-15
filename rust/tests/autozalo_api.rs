@@ -420,9 +420,9 @@ fn trang_thai_va_poll() {
     h.app.autozalo.dat_cho_test(Arc::new(chrome_zalo()), tab(), nc(&khoa_gia(), "imei-gia"));
     let (tt, _) = h.app.goi("autozalo_trang_thai", &json!({}));
     assert_eq!((tt["chrome"].clone(), tt["dang_nhap"].clone(), tt["nghe"].clone(), tt["uid"].clone()),
-               (json!(true), json!(true), json!("dang_nghe"), json!(UID)));
+               (json!(true), json!(true), json!("dang_ket_noi"), json!(UID)), "có ngữ cảnh, chưa có socket Zalo");
     let (p, _) = h.app.goi("autozalo_poll", &json!({"since": 0}));
-    assert_eq!((p["events"].clone(), p["next"].clone(), p["trang_thai"].clone()), (json!([]), json!(0), json!("dang_nghe")));
+    assert_eq!((p["events"].clone(), p["next"].clone(), p["trang_thai"].clone()), (json!([]), json!(0), json!("dang_ket_noi")));
     h.app.autozalo.tat();
     assert_eq!(h.app.goi("autozalo_trang_thai", &json!({})).0["nghe"], "tat");
 }
@@ -659,7 +659,7 @@ fn huy_thi_ham_nhieu_buoc_khong_gui_tiep() {
     }
     let fetch = c.cac_fetch();
     assert!(!fetch.iter().any(|f| f.contains("account/logout") || f.contains("setsid")), "{fetch:?}");
-    assert_eq!(h.app.goi("autozalo_trang_thai", &json!({})).0["nghe"], "dang_nghe", "chưa đăng xuất thì không dừng nghe");
+    assert_eq!(h.app.goi("autozalo_trang_thai", &json!({})).0["nghe"], "dang_ket_noi", "chưa đăng xuất thì không dừng nghe");
 }
 
 #[test]
@@ -679,7 +679,7 @@ fn logout_qua_route_dung_nghe() {
                       Ok(json!({"result": {"type": "object", "value": {"status": 200, "text": text}}})));
     }
     h.app.autozalo.dat_cho_test(Arc::new(c), tab(), nc(&khoa_gia(), "imei-gia"));
-    assert_eq!(h.app.goi("autozalo_trang_thai", &json!({})).0["nghe"], "dang_nghe");
+    assert_eq!(h.app.goi("autozalo_trang_thai", &json!({})).0["nghe"], "dang_ket_noi");
     let (kq, ma) = h.app.goi("autozalo_goi", &json!({"ham": "logout", "tham_so": {}, "xac_nhan": "logout"}));
     assert_eq!((ma, kq["ket_qua"].clone()), (200, json!({"status": true})), "{kq}");
     let tt = h.app.goi("autozalo_trang_thai", &json!({})).0;

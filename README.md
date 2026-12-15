@@ -108,7 +108,9 @@ giải mã sự kiện chỉ nằm trong bộ nhớ.
 - **Kết nối**: mở Chrome Automating nếu chưa mở (shortcut trong Cài đặt), mở tab Zalo riêng nếu chưa có. Chrome vừa
   được Kết nối mở thì Zalo chạy ngay trên tab trống Chrome mở sẵn (tab đang hiện; Zalo Web tải trong tab nền khi tab
   hiện không phải Zalo thì đòi "Kích hoạt"); không có tab trống thì mở tab mới ở phía trước. Chrome đã chạy sẵn thì mở
-  tab nền. Mỗi lần chạy
+  tab nền. Tab Zalo chưa có socket thì chip Nhận tin vàng "đang kết nối Zalo Web"; trang hiện hộp "Bạn đang mở Zalo trên
+  một Tab khác hoặc không sử dụng Zalo quá lâu" (app dò 5 s một lần, chỉ đọc, không bấm) thì "cần kích hoạt": bấm
+  Kích hoạt trong tab (nút Đăng nhập đưa tab lên trước), app tự nhận khoá và chuyển "đang nghe". Mỗi lần chạy
   app, vòng nền tự mở tab riêng một lần khi Chrome Automating đang chạy (không tự mở Chrome). **Đăng nhập**: đưa tab
   lên trước để quét QR. **Bắt đầu nhận tin (tải lại tab Zalo)** chỉ hiện khi thiếu khoá: tải lại tab một lần để bắt
   khung khoá đầu tiên. App đang chạy thì

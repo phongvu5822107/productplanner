@@ -1,6 +1,8 @@
 import {test,expect,afterEach,vi} from 'vitest';
 import {render,screen,fireEvent,waitFor,act,within} from '@testing-library/react';
 import App from '../App';
+import {ThanhTrangThai} from '../components/ThanhTrangThai';
+import type {TrangThaiAz} from '../services/types';
 import {usePoll} from '../hooks/usePoll';
 import {CAI_DAT,UID,giaApi,trangThai} from './giaApi';
 afterEach(()=>{
@@ -169,4 +171,16 @@ test('loi_ket_noi_tu_xoa_khi_ba_chip_xanh',async()=>{
  tt=trangThai('dang_nghe');
  expect(await screen.findByText('Nhận tin · đang nghe')).toBeInTheDocument();
  await waitFor(()=>expect(screen.queryByRole('alert')).toBeNull());
+});
+
+test('chip_nhan_tin_dang_ket_noi_va_can_kich_hoat',()=>{
+ const khong=()=>{};
+ const ve=(nghe:string)=>render(<ThanhTrangThai tt={trangThai(nghe) as TrangThaiAz} dangLam={false} loi='' onKetNoi={khong}
+  onDangNhap={khong} onBatDauNghe={khong} onCapNhat={khong} onDongBo={khong} onCaiDat={khong}/>);
+ const a=ve('dang_ket_noi');
+ expect(screen.getByText('Nhận tin · đang kết nối Zalo Web')).toBeTruthy();a.unmount();
+ ve('can_kich_hoat');
+ const chip=screen.getByText('Nhận tin · cần kích hoạt');
+ expect(chip.getAttribute('title')).toBe('Zalo Web đang chờ bấm "Kích hoạt" trong tab Zalo (nút Đăng nhập đưa tab lên trước)');
+ expect(chip.querySelector('.dot.vang')).toBeTruthy();
 });

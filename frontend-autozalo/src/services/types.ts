@@ -1,5 +1,5 @@
 /** Kiểu dữ liệu của các route `autozalo_*` (xem rust/src/autozalo/api.rs). Số nguyên > 2^53 server đã đổi thành chuỗi. */
-export type TrangThaiNghe='tat'|'mat_chrome'|'chua_dang_nhap'|'thieu_khoa'|'dang_nghe'|'bi_da';
+export type TrangThaiNghe='tat'|'mat_chrome'|'chua_dang_nhap'|'thieu_khoa'|'dang_nghe'|'bi_da'|'dang_ket_noi'|'can_kich_hoat';
 export type Moc={commit:string;phien_ban:string};
 export type TrangThaiAz={chrome:boolean;tab:boolean;dang_nhap:boolean;nghe:TrangThaiNghe;chu:string;uid:string|null;ten:string|null;cong:number;moc:Moc;
  cap_nhat?:TomTatCapNhat|null};

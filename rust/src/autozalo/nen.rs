@@ -50,6 +50,10 @@ pub enum TrangThaiChung {
     ThieuKhoa,
     DangNghe,
     BiDa,
+    /// Tab đã ở chat.zalo.me, chưa có socket Zalo nào (trang đang nối).
+    DangKetNoi,
+    /// Zalo Web hiện hộp "Kích hoạt" (đang mở ở tab khác hoặc không dùng quá lâu): socket đã đóng, chờ người bấm.
+    CanKichHoat,
 }
 
 impl TrangThaiChung {
@@ -62,6 +66,8 @@ impl TrangThaiChung {
             TrangThaiChung::ThieuKhoa => "thieu_khoa",
             TrangThaiChung::DangNghe => "dang_nghe",
             TrangThaiChung::BiDa => "bi_da",
+            TrangThaiChung::DangKetNoi => "dang_ket_noi",
+            TrangThaiChung::CanKichHoat => "can_kich_hoat",
         }
     }
 }
@@ -104,6 +110,9 @@ struct Trong {
     can_dong: Vec<String>,
     /// Kênh hiện tại nối tới Chrome vừa được Kết nối mở: tab Zalo đầu tiên chạy trên tab trống mở sẵn.
     chrome_vua_mo: bool,
+    /// Lần kiểm hộp "Kích hoạt" gần nhất có thấy hộp không (chỉ xét khi chưa có socket Zalo).
+    can_kich_hoat: bool,
+    lan_kiem_kich_hoat: Option<i64>,
 }
 
 /// Số khung WebSocket tối đa đệm khi chưa có bộ nghe (bỏ cũ nhất).
@@ -182,6 +191,9 @@ impl Trong {
         };
         let ds = nghe.xu_ly_cdp(ev, luc);
         let tra_loi = nghe.lay_tra_loi();
+        if nghe.trang_thai() == TrangThaiNghe::DangNghe {
+            self.can_kich_hoat = false;
+        }
         let co_file = ds.iter().any(|e| e.loai == "upload_attachment");
         self.day(ds);
         self.nhan_tra_loi(tra_loi);
@@ -192,6 +204,8 @@ impl Trong {
     /// báo lỗi ngay thay vì chờ hết giờ; giữ tab.
     fn roi_chat(&mut self, luc: i64) {
         self.dem_khung.clear();
+        self.can_kich_hoat = false;
+        self.lan_kiem_kich_hoat = None;
         if let Some(mut nghe) = self.nghe.take() {
             let ds = nghe.tab_roi_di(luc);
             self.nhan_tra_loi(nghe.lay_tra_loi());
@@ -270,6 +284,8 @@ impl Default for TrangThaiAutoZalo {
                 dem_khung: VecDeque::new(),
                 can_dong: Vec::new(),
                 chrome_vua_mo: false,
+                can_kich_hoat: false,
+                lan_kiem_kich_hoat: None,
             })),
             co_file,
             gioi_han: Arc::new(Mutex::new(None)),
@@ -578,7 +594,9 @@ impl TrangThaiAutoZalo {
         match t.nghe.as_ref().map(BoNghe::trang_thai) {
             Some(TrangThaiNghe::BiDa) => TrangThaiChung::BiDa,
             Some(TrangThaiNghe::ThieuKhoa) => TrangThaiChung::ThieuKhoa,
-            _ => TrangThaiChung::DangNghe,
+            Some(TrangThaiNghe::DangNghe) => TrangThaiChung::DangNghe,
+            _ if t.can_kich_hoat => TrangThaiChung::CanKichHoat,
+            _ => TrangThaiChung::DangKetNoi,
         }
     }
 
@@ -589,6 +607,8 @@ impl TrangThaiAutoZalo {
                 return "AutoZalo: đang nghe".into();
             }
             TrangThaiChung::ChuaDangNhap => "AutoZalo: chưa đăng nhập",
+            TrangThaiChung::DangKetNoi => "AutoZalo: đang kết nối Zalo Web",
+            TrangThaiChung::CanKichHoat => "AutoZalo: cần kích hoạt Zalo Web",
             TrangThaiChung::MatChrome => "AutoZalo: mất Chrome",
             TrangThaiChung::Tat => "AutoZalo: tắt",
             TrangThaiChung::ThieuKhoa => "AutoZalo: chờ tải lại tab Zalo",
@@ -700,6 +720,8 @@ impl TrangThaiAutoZalo {
         t.kenh = Some(k);
         t.tab = Some(tab);
         t.tu_mo = false;
+        t.can_kich_hoat = false;
+        t.lan_kiem_kich_hoat = None;
         t.da_tu_tai_lai = false;
         t.lan_kiem_khoa = None;
         t.can_noi_ngay = false;
@@ -927,6 +949,8 @@ pub(crate) fn dam_bao_tab(app: &AppState, duoc_mo: bool, tao_tab: bool, luc: i64
     t.tab = Some(tab.clone());
     t.tu_mo = false;
     t.dem_khung.clear();
+    t.can_kich_hoat = false;
+    t.lan_kiem_kich_hoat = None;
     t.da_tu_tai_lai = false;
     t.lan_kiem_khoa = None;
     Ok((kenh, tab))
@@ -972,6 +996,45 @@ pub(crate) fn dam_bao_ngu_canh(
 fn thu_noi(app: &AppState, luc: i64) {
     let tu_mo = app.autozalo.khoa().tu_mo;
     let _ = dam_bao_ngu_canh(app, false, tu_mo, luc);
+}
+
+/// Nhịp kiểm hộp "Kích hoạt" khi tab chưa có socket Zalo.
+const NHIP_KIEM_KICH_HOAT_MS: i64 = 5_000;
+
+/// Biểu thức (chỉ đọc DOM) dò hộp "Kích hoạt" của Zalo Web: `.zl-modal` đang hiện có nút
+/// `.zl-modal__footer__button` chữ đúng "Kích hoạt" và lời nhắn "…Tab khác hoặc không sử dụng Zalo quá lâu".
+const JS_HOP_KICH_HOAT: &str = r#"(() => {
+  const hien = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  for (const m of document.querySelectorAll('.zl-modal')) {
+    if (!hien(m)) continue;
+    const nut = [...m.querySelectorAll('.zl-modal__footer__button')].some(b => b.textContent.trim() === 'Kích hoạt');
+    const chu = m.textContent;
+    if (nut && (chu.includes('Tab khác') || chu.includes('quá lâu'))) return true;
+  }
+  return false;
+})()"#;
+
+/// Tab riêng đã có ngữ cảnh mà chưa có socket Zalo: 5 s một lần xem trang có hộp "Kích hoạt" không. Không bấm gì.
+fn kiem_kich_hoat(app: &AppState, luc: i64) {
+    let viec = {
+        let mut t = app.autozalo.khoa();
+        let chua_noi = t.nghe.as_ref().is_some_and(|n| n.trang_thai() == TrangThaiNghe::ChuaNoi);
+        let den_luc = t.lan_kiem_kich_hoat.is_none_or(|l| !(0..NHIP_KIEM_KICH_HOAT_MS).contains(&(luc - l)));
+        match (t.kenh.clone(), t.tab.clone()) {
+            (Some(k), Some(tab)) if chua_noi && t.nc.is_some() && den_luc => {
+                t.lan_kiem_kich_hoat = Some(luc);
+                Some((k, tab))
+            }
+            _ => None,
+        }
+    };
+    let Some((k, tab)) = viec else { return };
+    if let Ok(v) = super::vanchuyen::chay_trong_tab(k.as_ref(), &tab, JS_HOP_KICH_HOAT, HET_GIO_LENH) {
+        let mut t = app.autozalo.khoa();
+        if t.tab.as_ref() == Some(&tab) {
+            t.can_kich_hoat = v == json!(true);
+        }
+    }
 }
 
 /// Đóng các tab Zalo lạ đã ghi nhận khi đang giữ tab riêng (ngoài khoá `Trong`).
@@ -1046,6 +1109,7 @@ pub fn mot_vong(app: &AppState, may: &mut MayNen, bay_gio_ms: i64) {
     }
     bom_su_kien(app, bay_gio_ms);
     dong_tab_la(app);
+    kiem_kich_hoat(app, bay_gio_ms);
     let (dang_noi, so_cho_ghi, noi_ngay) = {
         let mut t = az.khoa();
         let noi = t.kenh.as_ref().is_some_and(|k| k.con_song()) && t.tab.is_some() && t.nc.is_some();
