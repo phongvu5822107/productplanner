@@ -185,7 +185,7 @@ fn moi_ham_co_module_rust() {
     assert_eq!(rust_cua("getGroupInfo"), ["autozalo/ham/nhom.rs"]);
     assert_eq!(rust_cua("sendMessage"), ["autozalo/ham/tin_nhan.rs"]);
     assert_eq!(rust_cua("loginQR"), ["autozalo/phien.rs"]);
-    assert_eq!(rust_cua("listen"), ["autozalo/nghe.rs", "autozalo/kenh_ws.rs", "autozalo/bu_tin.rs"]);
+    assert_eq!(rust_cua("listen"), ["autozalo/nghe.rs", "autozalo/kenh_ws.rs"]);
     assert_eq!(rust_cua("requestOldMessages"), ["autozalo/ham/tin_cu.rs"]);
     assert_eq!(rust_cua("syncMessages"), ["autozalo/ham/dong_bo.rs"]);
 }
@@ -212,7 +212,7 @@ fn moi_file_loi_co_nguon_rust() {
 
 #[test]
 fn hai_ham_listener() {
-    for (ten, cmd, nhan) in [("requestOldMessages", "510/511", "Bù tin lỡ (tin)"), ("requestOldReactions", "610/611", "Bù tin lỡ (bày tỏ)")] {
+    for (ten, cmd, nhan) in [("requestOldMessages", "510/511", "Tin cũ (tin)"), ("requestOldReactions", "610/611", "Tin cũ (bày tỏ)")] {
         let h = tim_ham(ten).unwrap_or_else(|| panic!("{ten} chưa có trong danh mục"));
         assert_eq!(h["nhan"], nhan);
         assert_eq!(h["nhom"], "Tin nhắn");

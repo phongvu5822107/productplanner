@@ -748,49 +748,11 @@ fn tay_nghe_gui_ws_va_gui_ws_thang() {
     assert_eq!(KhongNghe.cho_luot("x", Duration::ZERO), Ok(()));
 }
 
-// ---- P5 Task 8: mốc, chống trùng, công tắc bù ----
+// ---- Chống trùng, câu trả lời hàng đợi ----
 
-fn goi_501(msg_id: &str, moc: Option<&str>) -> String {
-    let mut g = json!({"error_code": 0, "error_message": "", "data": {"msgs": [{"msgId": msg_id, "uidFrom": "8123456789012345678",
-        "idTo": "0", "content": "x", "msgType": "webchat", "ts": "1733300000123"}]}});
-    if let Some(m) = moc {
-        g["data"]["lastActionId"] = json!(m);
-    }
-    g.to_string()
-}
-
-fn so_dong(h: &ServerHandle, bang: &str) -> i64 {
-    h.app.run_locked(|c| c.query_row(&format!("SELECT COUNT(*) FROM az.{bang}"), [], |r| r.get(0)).unwrap())
-}
-
-#[test]
-fn moc_ghi_cung_lo() {
-    let (_t, h) = app();
-    let k = khoa_gia(5);
-    let (c, mut m) = dang_nghe(&h, &k);
-    c.day_su_kien(nhan("R1", &khung_ma_hoa(&k, 501, 0, &goi_501("1000000000201", Some("123")))));
-    mot_vong(&h.app, &mut m, 1_000);
-    mot_vong(&h.app, &mut m, 3_000);
-    let moc = h.app.run_locked(|c| productplanner::autozalo::kho::doc_moc(c));
-    assert_eq!(moc.get("510_1").map(String::as_str), Some("123"), "{moc:?}");
-}
-
-#[test]
-fn luu_su_kien_tat_khong_ghi_moc() {
-    let (_t, h) = app();
-    let k = khoa_gia(5);
-    let (c, mut m) = dang_nghe(&h, &k);
-    assert_eq!(h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "luu_su_kien", "gia_tri": false})).1, 200);
-    c.day_su_kien(nhan("R1", &khung_ma_hoa(&k, 501, 0, &goi_501("1000000000202", Some("124")))));
-    mot_vong(&h.app, &mut m, 1_000);
-    mot_vong(&h.app, &mut m, 3_000);
-    assert!(h.app.run_locked(|c| productplanner::autozalo::kho::doc_moc(c)).is_empty());
-    assert_eq!(so_dong(&h, "su_kien"), 0);
-    // bật lại: mốc cũ không được ghi bù
-    assert_eq!(h.app.goi("autozalo_cai_dat_set", &json!({"khoa": "luu_su_kien", "gia_tri": true})).1, 200);
-    mot_vong(&h.app, &mut m, 5_000);
-    mot_vong(&h.app, &mut m, 7_000);
-    assert!(h.app.run_locked(|c| productplanner::autozalo::kho::doc_moc(c)).is_empty());
+fn goi_501(msg_id: &str) -> String {
+    json!({"error_code": 0, "error_message": "", "data": {"msgs": [{"msgId": msg_id, "uidFrom": "8123456789012345678",
+        "idTo": "0", "content": "x", "msgType": "webchat", "ts": "1733300000123"}]}}).to_string()
 }
 
 #[test]
@@ -798,9 +760,8 @@ fn khong_ghi_trung_ca_dang_cho() {
     let (_t, h) = app();
     let k = khoa_gia(5);
     let (c, mut m) = dang_nghe(&h, &k);
-    h.app.autozalo.dat_bu(true);
     let x = "1000000000203";
-    c.day_su_kien(nhan("R1", &khung_ma_hoa(&k, 501, 0, &goi_501(x, None))));
+    c.day_su_kien(nhan("R1", &khung_ma_hoa(&k, 501, 0, &goi_501(x))));
     let bu = json!({"error_code": 0, "error_message": "", "data": {"reqId": "web_9", "lastActionId": "5", "msgs": [
         {"msgId": x, "uidFrom": "8123456789012345678", "idTo": "0", "content": "x", "msgType": "webchat", "ts": "1733300000123"}]}});
     c.day_su_kien(nhan("R1", &khung_ma_hoa(&k, 510, 1, &bu.to_string())));
@@ -808,6 +769,22 @@ fn khong_ghi_trung_ca_dang_cho() {
     mot_vong(&h.app, &mut m, 3_000);
     let n: i64 = h.app.run_locked(|c| c.query_row("SELECT COUNT(*) FROM az.su_kien WHERE loai = 'message'", [], |r| r.get(0)).unwrap());
     assert_eq!(n, 1);
+}
+
+/// Tab riêng mở mới: Zalo Web tự xin hàng đợi 510; AutoZalo luôn lưu từng tin (không cần công tắc nào).
+#[test]
+fn tra_loi_hang_doi_cua_zalo_web_thanh_tin() {
+    let (_t, h) = app();
+    let k = khoa_gia(5);
+    let (c, mut m) = dang_nghe(&h, &k);
+    let goi = json!({"error_code": 0, "error_message": "", "data": {"reqId": "web_9", "lastActionId": "5", "msgs": [
+        {"msgId": "1000000000204", "uidFrom": "8123456789012345678", "idTo": "0", "content": "lúc app tắt", "msgType": "webchat", "ts": "1733300000123"}]}});
+    c.day_su_kien(nhan("R1", &khung_ma_hoa(&k, 510, 1, &goi.to_string())));
+    mot_vong(&h.app, &mut m, 1_000);
+    let (ds, _) = h.app.autozalo.su_kien_tu(0);
+    let tin: Vec<&Value> = ds.iter().map(|(_, v)| v).filter(|v| v["loai"] == "message").collect();
+    assert_eq!(tin.len(), 1, "{ds:?}");
+    assert_eq!(tin[0]["tom_tat"], "Tin cũ: lúc app tắt");
 }
 
 // ---- P5 Task 12: sự kiện đồng bộ cho syncMessages, tiến trình đồng bộ ----

@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use common::HeThongGia;
 use productplanner::autozalo::danh_muc::NhomKhoa;
-use productplanner::autozalo::kho::{attach, doc_cai_dat, doc_moc, don_dep, ghi_cai_dat, ghi_goi, ghi_lo, ghi_su_kien, khoa_trung, CaiDat};
+use productplanner::autozalo::kho::{attach, doc_cai_dat, don_dep, ghi_cai_dat, ghi_goi, ghi_lo, ghi_su_kien, khoa_trung, CaiDat};
 use productplanner::autozalo::nen::{HanhDongNen, MayNen};
 use productplanner::autozalo::nghe::SuKienZalo;
 use productplanner::paths::Paths;
@@ -76,7 +76,7 @@ fn attach_cung_bom_dh_flow() {
 fn cai_dat_mac_dinh() {
     let (_t, conn) = mo();
     let cd = doc_cai_dat(&conn);
-    assert_eq!(cd, CaiDat { mo_khoa: BTreeSet::new(), moi_giay: 1.0, don_toi_da: 3, tra_sdt_moi_gio: 10, shortcut: None, luu_su_kien: true, bu_bat: false });
+    assert_eq!(cd, CaiDat { mo_khoa: BTreeSet::new(), moi_giay: 1.0, don_toi_da: 3, tra_sdt_moi_gio: 10, shortcut: None, luu_su_kien: true });
     for (k, v) in [
         ("mo_khoa.rieng", json!(true)),
         ("mo_khoa.pha_huy", json!(true)),
@@ -86,7 +86,7 @@ fn cai_dat_mac_dinh() {
         ("gioi_han.tra_sdt_moi_gio", json!(4)),
         ("chrome.shortcut", json!("D:/Auto/Chrome.lnk")),
         ("luu_su_kien", json!(false)),
-        ("bu.bat", json!(true)),
+        ("bu.bat", json!(true)), // khoá của bù tin lỡ đã gỡ: còn trong DB cũ thì bỏ qua
     ] {
         ghi_cai_dat(&conn, k, &v).unwrap();
     }
@@ -95,7 +95,6 @@ fn cai_dat_mac_dinh() {
     assert_eq!((cd.moi_giay, cd.don_toi_da, cd.tra_sdt_moi_gio), (0.5, 5, 4));
     assert_eq!(cd.shortcut, Some(PathBuf::from("D:/Auto/Chrome.lnk")));
     assert!(!cd.luu_su_kien);
-    assert!(cd.bu_bat);
     // giá trị hỏng → mặc định; ghi lại cùng khoá thì đè
     ghi_cai_dat(&conn, "gioi_han.moi_giay", &json!("abc")).unwrap();
     ghi_cai_dat(&conn, "gioi_han.don_toi_da", &json!(0)).unwrap();
@@ -232,28 +231,14 @@ fn khoa_trung_theo_loai() {
 fn ghi_lo_khong_ghi_trung() {
     let (_t, conn) = mo();
     let lo = [tin(BAY_GIO, "100"), tin(BAY_GIO, "100"), tin(BAY_GIO, "101")];
-    assert_eq!(ghi_lo(&conn, &lo, &[], BAY_GIO).unwrap(), 2);
+    assert_eq!(ghi_lo(&conn, &lo, BAY_GIO).unwrap(), 2);
     assert_eq!(dem(&conn, "su_kien"), 2);
-    assert_eq!(ghi_lo(&conn, &[tin(BAY_GIO, "100")], &[], BAY_GIO).unwrap(), 0);
+    assert_eq!(ghi_lo(&conn, &[tin(BAY_GIO, "100")], BAY_GIO).unwrap(), 0);
     assert_eq!(dem(&conn, "su_kien"), 2);
     assert_eq!(dem(&conn, "da_thay"), 2);
     // sự kiện không có khoá trùng luôn được ghi
-    assert_eq!(ghi_lo(&conn, &[su_kien(BAY_GIO, 1), su_kien(BAY_GIO, 1)], &[], BAY_GIO).unwrap(), 2);
+    assert_eq!(ghi_lo(&conn, &[su_kien(BAY_GIO, 1), su_kien(BAY_GIO, 1)], BAY_GIO).unwrap(), 2);
     assert_eq!(dem(&conn, "su_kien"), 4);
-}
-
-#[test]
-fn ghi_lo_moc_lon_nhat() {
-    let (_t, conn) = mo();
-    let m = |h: &str, v: &str| (h.to_string(), v.to_string());
-    ghi_lo(&conn, &[], &[m("510_1", "99"), m("510_1", "100"), m("510_1", "7"), m("511_1", "5")], BAY_GIO).unwrap();
-    assert_eq!(doc_moc(&conn), [m("510_1", "100"), m("511_1", "5")].into_iter().collect());
-    // nhỏ hơn thì bỏ; so số chứ không so chuỗi ("9" > "100" theo chuỗi); chuỗi không phải số bị bỏ
-    ghi_lo(&conn, &[], &[m("510_1", "9"), m("510_1", "abc"), m("511_1", ""), m("511_1", "12x"), m("610_1", "0")], BAY_GIO).unwrap();
-    assert_eq!(doc_moc(&conn), [m("510_1", "100"), m("511_1", "5"), m("610_1", "0")].into_iter().collect());
-    ghi_lo(&conn, &[], &[m("510_1", "7161991069879535952"), m("510_1", "0100")], BAY_GIO).unwrap();
-    assert_eq!(doc_moc(&conn)["510_1"], "7161991069879535952");
-    assert_eq!(dem(&conn, "su_kien"), 0);
 }
 
 #[test]

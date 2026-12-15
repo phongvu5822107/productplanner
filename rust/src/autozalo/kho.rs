@@ -1,8 +1,7 @@
 //! `data/autozalo.db`, ATTACH vào kết nối chính với schema `az` (cùng cách `bom`, `dh`, `flow`): cài đặt, sự kiện
 //! (ghi theo lô, giữ 30 ngày / 50.000 dòng), nhật ký gọi (2.000 dòng), lịch sử cập nhật zca-js. Không lưu cookie,
 //! `zpw_enk`, `imei`.
-use std::cmp::Ordering;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use rusqlite::{params, Connection, OptionalExtension};
@@ -167,36 +166,9 @@ pub fn khoa_trung(e: &SuKienZalo) -> Option<String> {
     }
 }
 
-fn la_so(s: &str) -> bool {
-    !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())
-}
-
-/// So hai chuỗi số không dấu không giới hạn độ rộng: bỏ số 0 đầu, so độ dài rồi so từng ký tự.
-pub fn so_sanh_so(a: &str, b: &str) -> Ordering {
-    let (a, b) = (a.trim_start_matches('0'), b.trim_start_matches('0'));
-    a.len().cmp(&b.len()).then_with(|| a.cmp(b))
-}
-
-/// Mốc đã lưu cho từng hàng đợi (`bu.moc.<hàng đợi>` trong `az.cai_dat`).
-pub fn doc_moc(conn: &Connection) -> BTreeMap<String, String> {
-    let mut ra = BTreeMap::new();
-    let Ok(mut st) = conn.prepare("SELECT key, value FROM az.cai_dat WHERE key LIKE 'bu.moc.%'") else { return ra };
-    let Ok(dong) = st.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?))) else { return ra };
-    for (khoa, gia_tri) in dong.flatten() {
-        let v: Option<String> = gia_tri.and_then(|s| serde_json::from_str::<Value>(&s).ok()).and_then(|v| v.as_str().map(str::to_owned));
-        if let (Some(hang_doi), Some(v)) = (khoa.strip_prefix("bu.moc."), v) {
-            if la_so(&v) {
-                ra.insert(hang_doi.to_owned(), v);
-            }
-        }
-    }
-    ra
-}
-
-/// Ghi một lô sự kiện và các mốc trong một giao dịch. Sự kiện có khoá trùng đã thấy (`az.da_thay`) bị bỏ; mốc chỉ ghi
-/// khi lớn hơn mốc đang có (so số; chuỗi không phải số bị bỏ). Trả số sự kiện đã ghi.
-pub fn ghi_lo(conn: &Connection, ds: &[SuKienZalo], moc: &[(String, String)], bay_gio_ms: i64) -> rusqlite::Result<usize> {
-    if ds.is_empty() && moc.is_empty() {
+/// Ghi một lô sự kiện trong một giao dịch. Sự kiện có khoá trùng đã thấy (`az.da_thay`) bị bỏ. Trả số sự kiện đã ghi.
+pub fn ghi_lo(conn: &Connection, ds: &[SuKienZalo], bay_gio_ms: i64) -> rusqlite::Result<usize> {
+    if ds.is_empty() {
         return Ok(0);
     }
     let tx = conn.unchecked_transaction()?;
@@ -214,16 +186,6 @@ pub fn ghi_lo(conn: &Connection, ds: &[SuKienZalo], moc: &[(String, String)], ba
             }
             them.execute(params![e.luc, e.loai, e.thread_id, e.thread_type, e.tu_uid, e.tom_tat, e.du_lieu.to_string()])?;
             da_ghi += 1;
-        }
-    }
-    let mut hien = doc_moc(&tx);
-    for (hang_doi, m) in moc {
-        if !la_so(m) || hang_doi.is_empty() {
-            continue;
-        }
-        if hien.get(hang_doi).is_none_or(|cu| so_sanh_so(m, cu) == Ordering::Greater) {
-            ghi_cai_dat(&tx, &format!("bu.moc.{hang_doi}"), &json!(m))?;
-            hien.insert(hang_doi.clone(), m.clone());
         }
     }
     tx.commit()?;
@@ -266,13 +228,11 @@ pub struct CaiDat {
     pub tra_sdt_moi_gio: u32,
     pub shortcut: Option<PathBuf>,
     pub luu_su_kien: bool,
-    /// Tự bù tin lỡ (`bu.bat`).
-    pub bu_bat: bool,
 }
 
 impl Default for CaiDat {
     fn default() -> Self {
-        Self { mo_khoa: BTreeSet::new(), moi_giay: 1.0, don_toi_da: 3, tra_sdt_moi_gio: 10, shortcut: None, luu_su_kien: true, bu_bat: false }
+        Self { mo_khoa: BTreeSet::new(), moi_giay: 1.0, don_toi_da: 3, tra_sdt_moi_gio: 10, shortcut: None, luu_su_kien: true }
     }
 }
 
@@ -294,7 +254,6 @@ pub fn doc_cai_dat(conn: &Connection) -> CaiDat {
             "gioi_han.tra_sdt_moi_gio" => cd.tra_sdt_moi_gio = so_nguyen(&v).unwrap_or(cd.tra_sdt_moi_gio),
             "chrome.shortcut" => cd.shortcut = v.as_str().filter(|s| !s.trim().is_empty()).map(PathBuf::from),
             "luu_su_kien" => cd.luu_su_kien = v.as_bool().unwrap_or(true),
-            "bu.bat" => cd.bu_bat = v.as_bool().unwrap_or(false),
             k => {
                 if let Some(nhom) = k.strip_prefix("mo_khoa.").and_then(NhomKhoa::tu_chuoi) {
                     if v.as_bool() == Some(true) {

@@ -127,8 +127,8 @@
   "removeReminder": "Xoá nhắc hẹn",
   "removeUnreadMark": "Bỏ đánh dấu chưa đọc",
   "removeUserFromGroup": "Mời ra khỏi nhóm",
-  "requestOldMessages": "Bù tin lỡ (tin)",
-  "requestOldReactions": "Bù tin lỡ (bày tỏ)",
+  "requestOldMessages": "Tin cũ (tin)",
+  "requestOldReactions": "Tin cũ (bày tỏ)",
   "resetHiddenConversPin": "Đặt lại mã PIN hội thoại ẩn",
   "reuseAvatar": "Dùng lại ảnh đại diện cũ",
   "reviewPendingMemberRequest": "Duyệt thành viên chờ",
@@ -194,13 +194,13 @@
    "nhom": "Tin nhắn",
    "khoa": "phien",
    "tham_so": "threadType: ThreadType, lastMsgId: string | null = null",
-   "mo_ta": "Bù tin lỡ: tin sau mốc lastMsgId của mọi hội thoại cùng loại (cmd 510/511)"
+   "mo_ta": "Tin cũ: tin sau mốc lastMsgId của mọi hội thoại cùng loại (cmd 510/511)"
   },
   "requestOldReactions": {
    "nhom": "Tin nhắn",
    "khoa": "phien",
    "tham_so": "threadType: ThreadType, lastMsgId: string | null = null",
-   "mo_ta": "Bù tin lỡ: bày tỏ sau mốc lastMsgId của mọi hội thoại cùng loại (cmd 610/611)"
+   "mo_ta": "Tin cũ: bày tỏ sau mốc lastMsgId của mọi hội thoại cùng loại (cmd 610/611)"
   }
  },
  "zalo_da_bo": {
@@ -249,8 +249,7 @@
   ],
   "src/apis/listen.ts": [
    "autozalo/nghe.rs",
-   "autozalo/kenh_ws.rs",
-   "autozalo/bu_tin.rs"
+   "autozalo/kenh_ws.rs"
   ]
  }
 }

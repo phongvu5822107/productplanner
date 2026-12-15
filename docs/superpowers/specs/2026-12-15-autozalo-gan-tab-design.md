@@ -52,9 +52,10 @@ trong bộ đệm (tối đa 5000); dựng xong ngữ cảnh thì cho bộ nghe 
 được khung khoá đầu tiên và câu trả lời hàng đợi Zalo Web tự xin lúc mở. Mất tab / rời chat thì bỏ bộ đệm. Tự tải lại
 khi thiếu khoá giữ làm dự phòng.
 
-**Câu trả lời 510/511/610/611.** Luôn tách thành sự kiện `message`/`undo`/`reaction` từng cái (chống trùng như mọi
-sự kiện), đánh dấu `du_lieu.tin_cu = true`, tóm tắt tiền tố `Tin cũ: `. Bỏ nhánh `old_messages`/`old_reactions`
-và mọi theo dõi mốc. Hàm port `requestOldMessages`/`requestOldReactions` giữ nguyên (đồng bộ với zca-js).
+**Câu trả lời 510/511/610/611.** App luôn tách thành sự kiện `message`/`undo`/`reaction` từng cái (chống trùng như
+mọi sự kiện), đánh dấu `du_lieu.tin_cu = true`, tóm tắt tiền tố `Tin cũ: ` (`BoNghe::dat_tach_tin_cu(true)`; mặc định
+của `BoNghe` vẫn phát `old_messages`/`old_reactions` như zca-js để giữ test đối chiếu). Bỏ mọi theo dõi mốc. Hàm port
+`requestOldMessages`/`requestOldReactions` giữ nguyên (đồng bộ với zca-js), nhãn đổi "Tin cũ (…)".
 
 **Khi nào mở tab.**
 - Vòng nền: mỗi lần chạy app được tự mở **một lần** (khi Chrome Automating đang chạy; không mở Chrome). Mở được rồi thì

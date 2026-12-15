@@ -11,7 +11,7 @@ use common::khung_ws::{khoa_gia, khung_khoa, khung_ma_hoa, nhan};
 use productplanner::autozalo::cdp::SuKienCdp;
 use productplanner::autozalo::mahoa::dung_khung;
 use productplanner::autozalo::nghe::{
-    quyet_dinh_tai_lai, BoDem, BoNghe, HanhDongTaiLai, SuKienZalo, TraLoiWs, TrangThaiNghe, LOI_SOCKET_DONG, TIEN_TO_BU,
+    quyet_dinh_tai_lai, BoDem, BoNghe, HanhDongTaiLai, SuKienZalo, TraLoiWs, TrangThaiNghe, LOI_SOCKET_DONG, TIEN_TO_TIN_CU,
 };
 use serde_json::{json, Value};
 
@@ -323,7 +323,7 @@ fn khop_tra_loi_theo_id() {
     bn.dang_cho(510, "az_1");
     let goi = tra_loi_510(Some("az_1"));
     let ev = bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 510, 1, &goi.to_string())), 10);
-    assert!(ev.is_empty(), "câu trả lời của AutoZalo là bù, không phát old_messages (mảng rỗng → không sự kiện)");
+    assert!(ev.is_empty(), "câu trả lời của AutoZalo tách từng tin, không phát old_messages (mảng rỗng → không sự kiện)");
     let tl = bn.lay_tra_loi();
     assert_eq!(tl, vec![TraLoiWs { id: "az_1".into(), cmd: 510, ket_qua: Ok(goi.clone()) }]);
     assert_eq!(tl[0].ket_qua.as_ref().unwrap()["error_code"], 0);
@@ -448,7 +448,7 @@ fn goi_510(msgs: Vec<Value>) -> String {
 }
 
 #[test]
-fn tra_loi_cua_autozalo_thanh_su_kien_bu() {
+fn tra_loi_cua_autozalo_thanh_su_kien_tin_cu() {
     let k = khoa_gia(5);
     let mut bn = bo_nghe_san(Some(&k));
     bn.dang_cho(510, "az_1");
@@ -459,38 +459,38 @@ fn tra_loi_cua_autozalo_thanh_su_kien_bu() {
     let ev = bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 510, 1, &goi_510(msgs))), 10);
     assert_eq!(loai(&ev), vec!["message", "undo"]);
     for e in &ev {
-        assert_eq!(e.du_lieu["bu"], json!(true));
-        assert!(e.tom_tat.starts_with(TIEN_TO_BU), "{}", e.tom_tat);
+        assert_eq!(e.du_lieu["tin_cu"], json!(true));
+        assert!(e.tom_tat.starts_with(TIEN_TO_TIN_CU), "{}", e.tom_tat);
         assert!(e.tom_tat.chars().count() <= 120);
     }
-    assert_eq!(ev[0].tom_tat, "Bù: xin chào");
+    assert_eq!(ev[0].tom_tat, "Tin cũ: xin chào");
     assert_eq!(bn.lay_tra_loi().len(), 1);
 }
 
 #[test]
-fn bu_tat_thi_tra_loi_zalo_web_giu_old_messages() {
+fn mac_dinh_tra_loi_zalo_web_giu_old_messages() {
     let k = khoa_gia(5);
     let mut bn = bo_nghe_san(Some(&k));
     let goi = json!({"error_code": 0, "error_message": "", "data": {"reqId": "web_9", "lastActionId": "5", "msgs": [tin_bu("1", json!("a"))]}});
     let ev = bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 510, 1, &goi.to_string())), 10);
     assert_eq!(loai(&ev), vec!["old_messages"]);
-    assert!(ev[0].du_lieu.get("bu").is_none());
+    assert!(ev[0].du_lieu.get("tin_cu").is_none());
 }
 
 #[test]
-fn bu_bat_thi_tra_loi_zalo_web_cung_tach() {
+fn tach_tin_cu_thi_tra_loi_zalo_web_cung_tach() {
     let k = khoa_gia(5);
     let mut bn = bo_nghe_san(Some(&k));
-    bn.dat_bu(true);
+    bn.dat_tach_tin_cu(true);
     let goi = json!({"error_code": 0, "error_message": "", "data": {"reqId": "web_9", "lastActionId": "5", "msgs": [tin_bu("1", json!("a"))]}});
     let ev = bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 510, 1, &goi.to_string())), 10);
     assert_eq!(loai(&ev), vec!["message"]);
-    assert_eq!(ev[0].du_lieu["bu"], json!(true));
-    assert!(ev[0].tom_tat.starts_with("Bù: "));
+    assert_eq!(ev[0].du_lieu["tin_cu"], json!(true));
+    assert!(ev[0].tom_tat.starts_with("Tin cũ: "));
 }
 
 #[test]
-fn bay_to_cu_thanh_reaction_bu() {
+fn bay_to_cu_thanh_reaction_tin_cu() {
     let k = khoa_gia(5);
     let mut bn = bo_nghe_san(Some(&k));
     bn.dang_cho(611, "az_2");
@@ -500,40 +500,8 @@ fn bay_to_cu_thanh_reaction_bu() {
     let goi = json!({"error_code": 0, "error_message": "", "data": {"reqId": "az_2", "lastActionId": "99", "reactGroups": [r], "reacts": []}});
     let ev = bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 611, 1, &goi.to_string())), 10);
     assert_eq!(loai(&ev), vec!["reaction"]);
-    assert_eq!(ev[0].du_lieu["bu"], json!(true));
-    assert_eq!(ev[0].tom_tat, "Bù: Bày tỏ /-heart");
-    assert_eq!(bn.lay_moc(), vec![("611_1".to_string(), "99".to_string())]);
-}
-
-#[test]
-fn moc_tu_khung_truc_tiep_va_tra_loi() {
-    let k = khoa_gia(5);
-    let mut bn = bo_nghe_san(Some(&k));
-    let m = |h: &str, v: &str| (h.to_string(), v.to_string());
-    let mut goi = serde_json::from_str::<Value>(&tin_501("1000000000091", "x")).unwrap();
-    goi["data"]["lastActionId"] = json!("111");
-    bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 501, 0, &goi.to_string())), 10);
-    let mut g511 = json!({"error_code": 0, "error_message": "", "data": {"lastActionId": "222", "groupMsgs": [tin_bu("2", json!("g"))]}});
-    bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 521, 0, &g511.to_string())), 11);
-    assert_eq!(bn.lay_moc(), vec![m("510_1", "111"), m("511_1", "222")]);
-    assert!(bn.lay_moc().is_empty(), "lay_moc xoá danh sách");
-    // câu trả lời (của Zalo Web cũng tính)
-    g511["data"]["lastActionId"] = json!("333");
-    bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 511, 1, &g511.to_string())), 12);
-    assert_eq!(bn.lay_moc(), vec![m("511_1", "333")]);
-}
-
-#[test]
-fn moc_bo_qua_gia_tri_khong_phai_so() {
-    let k = khoa_gia(5);
-    let mut bn = bo_nghe_san(Some(&k));
-    for v in [json!("abc"), json!(""), json!("12a"), json!(null), json!(-5), json!(1.5)] {
-        let mut goi = serde_json::from_str::<Value>(&tin_501("1000000000092", "x")).unwrap();
-        goi["data"]["lastActionId"] = v;
-        bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 501, 0, &goi.to_string())), 10);
-    }
-    bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 501, 0, &tin_501("1000000000093", "x"))), 11); // không có trường
-    assert!(bn.lay_moc().is_empty());
+    assert_eq!(ev[0].du_lieu["tin_cu"], json!(true));
+    assert_eq!(ev[0].tom_tat, "Tin cũ: Bày tỏ /-heart");
 }
 
 #[test]
@@ -547,6 +515,6 @@ fn bay_to_cu_content_la_doi_tuong() {
     let goi = json!({"error_code": 0, "error_message": "", "data": {"reqId": "az_2", "lastActionId": "99", "reactGroups": [r], "reacts": []}});
     let ev = bn.xu_ly_cdp(&nhan("R1", &khung_ma_hoa(&k, 611, 1, &goi.to_string())), 10);
     assert_eq!(loai(&ev), vec!["reaction"]);
-    assert_eq!(ev[0].du_lieu["bu"], json!(true));
+    assert_eq!(ev[0].du_lieu["tin_cu"], json!(true));
     assert_eq!(ev[0].du_lieu["data"]["content"], nd);
 }

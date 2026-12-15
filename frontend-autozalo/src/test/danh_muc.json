@@ -2526,8 +2526,7 @@
       "blob": "7a893db6602b71ed0fb4b5b61ae3735d4d4ac07e",
       "rust": [
         "autozalo/nghe.rs",
-        "autozalo/kenh_ws.rs",
-        "autozalo/bu_tin.rs"
+        "autozalo/kenh_ws.rs"
       ],
       "trang_thai_ham": "chrome",
       "ly_do_khoa": "Chrome đảm nhiệm: dùng ô Đăng nhập / Nhận tin",
@@ -3964,10 +3963,10 @@
     },
     {
       "ten": "requestOldMessages",
-      "nhan": "Bù tin lỡ (tin)",
+      "nhan": "Tin cũ (tin)",
       "nhom": "Tin nhắn",
       "khoa": "phien",
-      "mo_ta": "Bù tin lỡ: tin sau mốc lastMsgId của mọi hội thoại cùng loại (cmd 510/511)",
+      "mo_ta": "Tin cũ: tin sau mốc lastMsgId của mọi hội thoại cùng loại (cmd 510/511)",
       "tham_so": "threadType: ThreadType, lastMsgId: string | null = null",
       "endpoint": [],
       "phuong_thuc": [
@@ -3985,10 +3984,10 @@
     },
     {
       "ten": "requestOldReactions",
-      "nhan": "Bù tin lỡ (bày tỏ)",
+      "nhan": "Tin cũ (bày tỏ)",
       "nhom": "Tin nhắn",
       "khoa": "phien",
-      "mo_ta": "Bù tin lỡ: bày tỏ sau mốc lastMsgId của mọi hội thoại cùng loại (cmd 610/611)",
+      "mo_ta": "Tin cũ: bày tỏ sau mốc lastMsgId của mọi hội thoại cùng loại (cmd 610/611)",
       "tham_so": "threadType: ThreadType, lastMsgId: string | null = null",
       "endpoint": [],
       "phuong_thuc": [
