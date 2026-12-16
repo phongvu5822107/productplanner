@@ -12,6 +12,8 @@ export type KetQuaGoi={ok:true;ket_qua:unknown};
 export type YeuCauGoi={ham:string;tham_so:Record<string,unknown>;xac_nhan?:string;id_goi?:string};
 export type SuKien={so?:number;id?:number;loai:string;luc:number;thread_id:string|null;thread_type:string|null;tu_uid:string|null;
  tom_tat:string|null;du_lieu:unknown};
+/** Tên nhóm (bảng trong Cài đặt), lưu ở `ui_settings` khoá `ui.azTenNhom`: groupID → tên và lúc lấy (ms). */
+export type TenNhom=Record<string,{ten:string;luc:number}>;
 /** Thống kê tin nhận cho dashboard (route `autozalo_thong_ke`): chỉ tin nhận, theo giờ gửi, ngày theo giờ máy. */
 export type ThongKe={hom_nay:{ngay:string;so_tin:number};tong:{so_tin:number;tu_ngay:string|null;hoi_thoai_ca_nhan:number;hoi_thoai_nhom:number};
  theo_ngay:{ngay:string;so_tin:number}[];nhom:{thread_id:string;so_tin:number}[];su_kien:{loai:string;so:number}[];so_dong_su_kien:number;

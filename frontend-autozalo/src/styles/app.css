@@ -179,3 +179,4 @@ h1.mono{font-size:20px}
 .dau-lop-phu{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--vach)}
 .dau-lop-phu h2{margin:0;font-size:15px}
 .lop-phu-ham>.main{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);grid-template-columns:290px minmax(280px,1fr) 360px;overflow:auto}
+.bang-ten-nhom{margin-top:8px}.bang-ten-nhom td:nth-child(3),.bang-ten-nhom th:nth-child(3){text-align:right}

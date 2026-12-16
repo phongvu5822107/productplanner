@@ -18,8 +18,9 @@ import {useThongKe} from './hooks/useThongKe';
 import {az} from './services/api';
 import {dungThamSo,tachThamSo,type GiaTriTep} from './lib/thamSo';
 import type {HanhDongKetNoi} from './lib/ketNoi';
+import {docTenNhom} from './services/tenNhom';
 import {docTrangThai,luuTrangThai,trangThaiRong,type TrangThai} from './services/trangThai';
-import type {DanhMuc,Poll,SuKien as MotSuKien,TienTrinhDongBo,TrangThaiAz,TrangThaiNghe} from './services/types';
+import type {DanhMuc,Poll,SuKien as MotSuKien,TenNhom,TienTrinhDongBo,TrangThaiAz,TrangThaiNghe} from './services/types';
 
 const moiIdGoi=()=>`g-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`;
 /** Số sự kiện giữ trên giao diện (server giữ 2.000 cho poll, lưu đủ trong autozalo.db). */
@@ -43,6 +44,7 @@ export default function App(){
  const [hamMo,setHamMo]=useState(false);
  // đổi thì đọc lại thống kê (≤ 5 s): có tin nhắn mới qua poll, hay vừa đóng Cài đặt (có thể đã đổi Lưu sự kiện)
  const [doiTk,setDoiTk]=useState(0);const {tk,loi:loiTk}=useThongKe(doiTk);
+ const [tenNhom,setTenNhom]=useState<TenNhom>({});
  const [nen,setNen]=useState<'light'|'dark'>(()=>document.documentElement.dataset.theme==='dark'?'dark':'light');
  // đóng lớp phủ thì trả focus về nút Hàm zca-js sau khi vẽ lại (lúc đó thanh trên đã hết `inert`)
  const nutHam=useRef<HTMLButtonElement>(null);const traFocus=useRef(false);
@@ -63,7 +65,7 @@ export default function App(){
  const taiDanhMuc=()=>az.danhMuc().then(d=>{setDm(d);setLoiTai('')},(e:Error)=>setLoiTai(e.message));
  useEffect(()=>{
   void taiDanhMuc();void taiTrangThai();
-  az.uiSettings().then(r=>{const n=r.values['ui.theme'];apDungNen(n);if(n==='dark'||n==='light')setNen(n)},()=>{});
+  az.uiSettings().then(r=>{const n=r.values['ui.theme'];apDungNen(n);if(n==='dark'||n==='light')setNen(n);setTenNhom(docTenNhom(r.values))},()=>{});
  },[]);
  usePoll('autozalo_poll',data=>{
   const p=data as Poll;
@@ -99,6 +101,8 @@ export default function App(){
  };
 
  const soFile=trangThai?.cap_nhat?.so_file??0;
+ // map tên nhóm lưu ở ui_settings; server trả lại mọi setting đã chuẩn hoá (tên đã cắt khoảng trắng)
+ const luuTenNhom=async(m:TenNhom)=>{const r=await az.uiSettingsSet({'ui.azTenNhom':m});setTenNhom('ui.azTenNhom' in r.values?docTenNhom(r.values):m)};
  const dongHam=()=>{traFocus.current=true;setHamMo(false)};
 
  return <KhungBaLop nen={nen}>
@@ -109,7 +113,7 @@ export default function App(){
    <section className="o-ket-noi noi" aria-label="Kết nối">
     <OKetNoi tt={trangThai} dangLam={dangLam} loi={loiThanh} soDongSuKien={tk?.so_dong_su_kien??null} luuSuKien={tk?.luu_su_kien??null} onHanhDong={h=>void hanhDong(h)}/>
    </section>
-   <div className="o-phai"><OTinTheoNgay tk={tk}/></div>
+   <div className="o-phai"><OTinTheoNgay tk={tk} tenNhom={tenNhom}/></div>
    <section className="o-su-kien noi" aria-label="Sự kiện trực tiếp">
     <SuKien ds={suKien} loai={dm?.su_kien.map(s=>s.ten)??[]} uid={trangThai?.uid??null} an={tt.locSuKien}
      onAn={an=>setTt(t=>({...t,locSuKien:an}))}/>
@@ -130,7 +134,8 @@ export default function App(){
    </section>
    <aside className="col" aria-label="Kết quả"><KetQua chay={chay} phienNhatKy={phienNhatKy} tienTrinh={tienTrinh}/></aside>
   </LopPhuHam>
-  {caiDatMo&&<CaiDat dm={dm} cong={trangThai?.cong} onDong={()=>{setCaiDatMo(false);setDoiTk(n=>n+1)}} onDoiKhoa={()=>void taiDanhMuc()}/>}
+  {caiDatMo&&<CaiDat dm={dm} cong={trangThai?.cong} onDong={()=>{setCaiDatMo(false);setDoiTk(n=>n+1)}} onDoiKhoa={()=>void taiDanhMuc()}
+   nhom={tk?.nhom??[]} tenNhom={tenNhom} dangNhap={!!trangThai?.tab&&!!trangThai.dang_nhap} onTenNhom={luuTenNhom}/>}
   {capNhatMo&&<CapNhatZca onDong={()=>setCapNhatMo(false)} onDaKiem={()=>void taiTrangThai()}/>}
   {dongBoMo&&<DongBo onDong={()=>setDongBoMo(false)}/>}
  </KhungBaLop>;

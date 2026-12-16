@@ -1,15 +1,17 @@
 import {useEffect,useState} from 'react';
 import {az} from '../services/api';
-import type {CaiDat as CaiDatAz,DanhMuc} from '../services/types';
+import type {CaiDat as CaiDatAz,DanhMuc,TenNhom} from '../services/types';
+import {BangTenNhom} from './BangTenNhom';
 
 /** Hộp Cài đặt: khoá theo nhóm (Đọc luôn mở; mọi nhóm ghi, cả Gửi tin/file từ R11, mở bằng cách gõ đúng tên nhóm, so
  *  theo NFC để bộ gõ kiểu tổ hợp cũng khớp; khoá lại không cần gõ), giới hạn tần suất, shortcut Chrome Automating, lưu sự kiện,
- *  và nút Xoá dữ liệu đồng bộ (bấm hai lần). Đổi khoá thì gọi
+ *  nút Xoá dữ liệu đồng bộ (bấm hai lần), và mục Tên nhóm (bảng groupID → tên, lấy bằng getGroupInfo). Đổi khoá thì gọi
  *  `onDoiKhoa` để tải lại danh mục (trạng thái từng hàm đổi theo). */
 /** Chuẩn hoá chuỗi gõ tay để so tên nhóm: bỏ khoảng trắng hai đầu, dạng NFC. */
 const nfc=(s:string)=>s.trim().normalize('NFC');
 
-export function CaiDat({dm,cong,onDong,onDoiKhoa}:{dm:DanhMuc|null;cong:number|undefined;onDong:()=>void;onDoiKhoa:()=>void}){
+export function CaiDat({dm,cong,onDong,onDoiKhoa,nhom,tenNhom,dangNhap,onTenNhom}:{dm:DanhMuc|null;cong:number|undefined;onDong:()=>void;
+ onDoiKhoa:()=>void;nhom:{thread_id:string;so_tin:number}[];tenNhom:TenNhom;dangNhap:boolean;onTenNhom:(m:TenNhom)=>Promise<void>}){
  const [cd,setCd]=useState<CaiDatAz|null>(null);const [loi,setLoi]=useState('');
  const [dangGo,setDangGo]=useState<string|null>(null);const [go,setGo]=useState('');
  const [xacNhanXoa,setXacNhanXoa]=useState(false);const [daXoa,setDaXoa]=useState('');
@@ -80,6 +82,8 @@ export function CaiDat({dm,cong,onDong,onDoiKhoa}:{dm:DanhMuc|null;cong:number|u
     </div>
     {daXoa&&<div className="muted">{daXoa}</div>}
    </>}
+   <h2 className="muc">Tên nhóm</h2>
+   <BangTenNhom nhom={nhom} map={tenNhom} dangNhap={dangNhap} onLuu={onTenNhom}/>
    <div className="nut-cuoi"><button type="button" className="btn" onClick={onDong}>Đóng</button></div>
   </div>
  </div>;
