@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Map, Value};
+use sha2::{Digest, Sha256};
 
 use super::danh_muc::NhomKhoa;
 use super::nghe::SuKienZalo;
@@ -152,21 +153,69 @@ pub fn ghi_su_kien(conn: &Connection, ds: &[SuKienZalo]) -> rusqlite::Result<()>
     tx.commit()
 }
 
-/// Khoá chống trùng của sự kiện: tin / thu hồi theo `msgId`, bày tỏ theo `actionId`; thiếu hoặc loại khác → `None`.
-pub fn khoa_trung(e: &SuKienZalo) -> Option<String> {
-    let chuoi = |v: &Value| match v {
+/// Chuỗi id (chuỗi khác rỗng hoặc số); còn lại `None`.
+fn chuoi(v: &Value) -> Option<String> {
+    match v {
         Value::String(s) if !s.is_empty() => Some(s.clone()),
         Value::Number(n) => Some(n.to_string()),
-        _ => None,
-    };
-    match e.loai {
-        "message" | "undo" => chuoi(&e.du_lieu["data"]["msgId"]).map(|id| format!("tin:{id}")),
-        "reaction" => chuoi(&e.du_lieu["data"]["actionId"]).map(|id| format!("bay_to:{id}")),
         _ => None,
     }
 }
 
-/// Ghi một lô sự kiện trong một giao dịch. Sự kiện có khoá trùng đã thấy (`az.da_thay`) bị bỏ. Trả số sự kiện đã ghi.
+/// JSON gọn, khoá object sắp tăng dần ở mọi tầng. `serde_json` bật `preserve_order` (giữ thứ tự như lúc nhận), nên
+/// hai lần Zalo giao lại cùng một tệp/ảnh với thứ tự khoá khác vẫn ra cùng một chuỗi.
+pub fn json_chuan(v: &Value) -> String {
+    fn sap(v: &Value) -> Value {
+        match v {
+            Value::Object(m) => {
+                let mut khoa: Vec<&String> = m.keys().collect();
+                khoa.sort();
+                Value::Object(khoa.into_iter().map(|k| (k.clone(), sap(&m[k]))).collect())
+            }
+            Value::Array(a) => Value::Array(a.iter().map(sap).collect()),
+            khac => khac.clone(),
+        }
+    }
+    sap(v).to_string()
+}
+
+/// Khoá nội dung của một tin: người gửi `data.uidFrom` + giờ gửi `data.ts` (ms; chuỗi hay số đều về số nguyên) + sha256
+/// của `data.content` đã chuẩn hoá. Thiếu (hoặc sai kiểu) một trong ba thì `None`.
+pub fn khoa_noi_dung(du_lieu: &Value) -> Option<String> {
+    let d = &du_lieu["data"];
+    let uid = chuoi(&d["uidFrom"])?;
+    let ts = match &d["ts"] {
+        Value::String(s) => s.trim().parse::<i64>().ok()?,
+        Value::Number(n) => n.as_i64()?,
+        _ => return None,
+    };
+    let nd = &d["content"];
+    if nd.is_null() {
+        return None;
+    }
+    let bam: String = Sha256::digest(json_chuan(nd).as_bytes()).iter().map(|b| format!("{b:02x}")).collect();
+    Some(format!("noi_dung:{uid}:{ts}:{bam}"))
+}
+
+/// Các khoá chống trùng của một sự kiện: tin theo `msgId` và theo nội dung (`khoa_noi_dung`), thu hồi theo `msgId`, bày
+/// tỏ theo `actionId`; thiếu dữ liệu thì bớt khoá đó; loại khác không có khoá.
+pub fn khoa_cua(loai: &str, du_lieu: &Value) -> Vec<String> {
+    let d = &du_lieu["data"];
+    match loai {
+        "message" => chuoi(&d["msgId"]).map(|id| format!("tin:{id}")).into_iter().chain(khoa_noi_dung(du_lieu)).collect(),
+        "undo" => chuoi(&d["msgId"]).map(|id| format!("tin:{id}")).into_iter().collect(),
+        "reaction" => chuoi(&d["actionId"]).map(|id| format!("bay_to:{id}")).into_iter().collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// `khoa_cua` của sự kiện `e`.
+pub fn khoa_trung(e: &SuKienZalo) -> Vec<String> {
+    khoa_cua(e.loai, &e.du_lieu)
+}
+
+/// Ghi một lô sự kiện trong một giao dịch. Sự kiện có **một** khoá trùng đã thấy (`az.da_thay`, kể cả khoá vừa thêm
+/// trong cùng lô) bị bỏ; sự kiện được ghi thì thêm mọi khoá của nó. Trả số sự kiện đã ghi.
 pub fn ghi_lo(conn: &Connection, ds: &[SuKienZalo], bay_gio_ms: i64) -> rusqlite::Result<usize> {
     if ds.is_empty() {
         return Ok(0);
@@ -177,12 +226,17 @@ pub fn ghi_lo(conn: &Connection, ds: &[SuKienZalo], bay_gio_ms: i64) -> rusqlite
         let mut them = tx.prepare_cached(
             "INSERT INTO az.su_kien(luc, loai, thread_id, thread_type, tu_uid, tom_tat, du_lieu_json) VALUES(?,?,?,?,?,?,?)",
         )?;
+        let mut co = tx.prepare_cached("SELECT EXISTS(SELECT 1 FROM az.da_thay WHERE khoa = ?)")?;
         let mut thay = tx.prepare_cached("INSERT OR IGNORE INTO az.da_thay(khoa, luc) VALUES(?, ?)")?;
-        for e in ds {
-            if let Some(khoa) = khoa_trung(e) {
-                if thay.execute(params![khoa, bay_gio_ms])? == 0 {
-                    continue;
+        'su_kien: for e in ds {
+            let khoa = khoa_trung(e);
+            for k in &khoa {
+                if co.query_row([k], |r| r.get::<_, bool>(0))? {
+                    continue 'su_kien;
                 }
+            }
+            for k in &khoa {
+                thay.execute(params![k, bay_gio_ms])?;
             }
             them.execute(params![e.luc, e.loai, e.thread_id, e.thread_type, e.tu_uid, e.tom_tat, e.du_lieu.to_string()])?;
             da_ghi += 1;

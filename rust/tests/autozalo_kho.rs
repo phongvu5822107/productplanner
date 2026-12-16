@@ -9,7 +9,8 @@ use std::sync::Arc;
 
 use common::HeThongGia;
 use productplanner::autozalo::danh_muc::NhomKhoa;
-use productplanner::autozalo::kho::{attach, doc_cai_dat, don_dep, ghi_cai_dat, ghi_goi, ghi_lo, ghi_su_kien, khoa_trung, CaiDat};
+use productplanner::autozalo::kho::{attach, doc_cai_dat, don_dep, ghi_cai_dat, ghi_goi, ghi_lo, ghi_su_kien, json_chuan, khoa_noi_dung, khoa_trung,
+                                    CaiDat};
 use productplanner::autozalo::nen::{HanhDongNen, MayNen};
 use productplanner::autozalo::nghe::SuKienZalo;
 use productplanner::paths::Paths;
@@ -211,20 +212,64 @@ fn attach_len_v1_len_ban_2() {
 
 #[test]
 fn khoa_trung_theo_loai() {
-    assert_eq!(khoa_trung(&tin(1, "123")), Some("tin:123".into()));
+    assert_eq!(khoa_trung(&tin(1, "123")), vec!["tin:123".to_string()]);
     let mut u = tin(1, "5");
     u.loai = "undo";
-    assert_eq!(khoa_trung(&u), Some("tin:5".into()));
+    assert_eq!(khoa_trung(&u), vec!["tin:5".to_string()]);
     let mut r = tin(1, "5");
     r.loai = "reaction";
     r.du_lieu = json!({"data": {"actionId": "77"}});
-    assert_eq!(khoa_trung(&r), Some("bay_to:77".into()));
+    assert_eq!(khoa_trung(&r), vec!["bay_to:77".to_string()]);
     r.du_lieu = json!({"data": {}});
-    assert_eq!(khoa_trung(&r), None);
+    assert!(khoa_trung(&r).is_empty());
     let mut k = tin(1, "5");
     k.loai = "typing";
-    assert_eq!(khoa_trung(&k), None);
-    assert_eq!(khoa_trung(&su_kien(1, 1)), None);
+    assert!(khoa_trung(&k).is_empty());
+    assert!(khoa_trung(&su_kien(1, 1)).is_empty());
+}
+
+// ---- 16/12: tin trùng theo nội dung + giờ gửi + người gửi ----
+
+fn hex_sha256(s: &str) -> String {
+    use sha2::{Digest, Sha256};
+    Sha256::digest(s.as_bytes()).iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn tin_du(msg_id: &str, uid: &str, ts: serde_json::Value, content: serde_json::Value) -> SuKienZalo {
+    SuKienZalo { loai: "message", luc: BAY_GIO, thread_id: Some("1".into()), thread_type: Some("user"), tu_uid: Some(uid.into()),
+                 tom_tat: "tin".into(), du_lieu: json!({"data": {"msgId": msg_id, "uidFrom": uid, "ts": ts, "content": content}}) }
+}
+
+#[test]
+fn json_chuan_sap_khoa() {
+    assert_eq!(json_chuan(&json!({"b": 1, "a": {"d": 2, "c": [{"y": 1, "x": 2}]}})), r#"{"a":{"c":[{"x":2,"y":1}],"d":2},"b":1}"#);
+}
+
+#[test]
+fn khoa_noi_dung_ba_truong() {
+    let k = khoa_noi_dung(&json!({"data": {"uidFrom": "8123", "ts": "1797327114504", "content": "ok"}})).unwrap();
+    assert_eq!(k, format!("noi_dung:8123:1797327114504:{}", hex_sha256("\"ok\"")));
+    assert_eq!(khoa_noi_dung(&json!({"data": {"uidFrom": "8123", "ts": 1797327114504_i64, "content": "ok"}})), Some(k));
+    assert_eq!(khoa_noi_dung(&json!({"data": {"uidFrom": "8123", "content": "ok"}})), None);
+    assert_eq!(khoa_noi_dung(&json!({"data": {"uidFrom": "8123", "ts": "abc", "content": "ok"}})), None);
+    // tin có đủ ba trường: hai khoá
+    assert_eq!(khoa_trung(&tin_du("9", "8123", json!("1797327114504"), json!("ok"))).len(), 2);
+}
+
+#[test]
+fn ghi_lo_gop_tin_trung_noi_dung() {
+    let (_t, conn) = mo();
+    let ts = json!("1797327114504");
+    let lo = [tin_du("1", "8123", ts.clone(), json!("ok")),
+              tin_du("2", "8123", ts.clone(), json!("ok")),                     // trùng nội dung: bỏ
+              tin_du("3", "8123", json!("1797327114505"), json!("ok")),         // lệch 1 ms: giữ
+              tin_du("4", "9999", ts.clone(), json!("ok")),                     // khác người gửi: giữ
+              tin_du("5", "8123", ts.clone(), json!({"href": "a", "title": "t"})),
+              tin_du("6", "8123", ts.clone(), json!({"title": "t", "href": "a"}))]; // khoá đảo: bỏ
+    assert_eq!(ghi_lo(&conn, &lo, BAY_GIO).unwrap(), 4);
+    assert_eq!(dem(&conn, "su_kien"), 4);
+    // lô sau: cùng nội dung với tin "1" nhưng msgId mới → vẫn bỏ
+    assert_eq!(ghi_lo(&conn, &[tin_du("7", "8123", json!(1797327114504_i64), json!("ok"))], BAY_GIO).unwrap(), 0);
 }
 
 #[test]
