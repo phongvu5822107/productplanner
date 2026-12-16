@@ -2,7 +2,7 @@
 //! tab Zalo có sẵn, dựng ngữ cảnh phiên, nghe sự kiện WebSocket của tab, ghi lô vào `az.su_kien`, dọn dẹp mỗi ngày.
 //! Trạng thái nằm trong một Mutex nhưng không bao giờ giữ Mutex khi chờ Chrome (dòng khay đọc không bị chặn).
 //! P5: gửi lệnh lên WebSocket của tab rồi chờ câu trả lời (`gui_va_cho`), chờ lượt giới hạn tần suất (`cho_luot`).
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
 use std::sync::mpsc::Sender;
@@ -79,6 +79,9 @@ struct Trong {
     nghe: Option<BoNghe>,
     bo_dem: BoDem,
     cho_ghi: Vec<SuKienZalo>,
+    /// Khoá chống trùng đã thấy trong lần chạy này: tin Zalo giao lại không vào poll lẫn hàng chờ ghi. DB vẫn chặn trùng
+    /// qua các lần chạy (`az.da_thay`).
+    da_thay_gan: KhoaGan,
     /// Đã tự tải lại tab để bắt khoá trong lần nối này.
     da_tu_tai_lai: bool,
     lan_kiem_khoa: Option<i64>,
@@ -113,6 +116,33 @@ struct Trong {
     /// Lần kiểm hộp "Kích hoạt" gần nhất có thấy hộp không (chỉ xét khi chưa có socket Zalo).
     can_kich_hoat: bool,
     lan_kiem_kich_hoat: Option<i64>,
+}
+
+/// Số khoá chống trùng giữ trong bộ nhớ (`KhoaGan`, bỏ khoá cũ nhất khi đầy).
+const GIU_KHOA_GAN: usize = 20_000;
+
+/// Khoá chống trùng (`kho::khoa_trung`) đã thấy, có thứ tự để bỏ khoá cũ nhất.
+#[derive(Default)]
+struct KhoaGan {
+    tap: HashSet<String>,
+    thu_tu: VecDeque<String>,
+}
+
+impl KhoaGan {
+    fn co(&self, khoa: &str) -> bool {
+        self.tap.contains(khoa)
+    }
+
+    fn them(&mut self, khoa: String) {
+        if self.tap.insert(khoa.clone()) {
+            self.thu_tu.push_back(khoa);
+            while self.thu_tu.len() > GIU_KHOA_GAN {
+                if let Some(cu) = self.thu_tu.pop_front() {
+                    self.tap.remove(&cu);
+                }
+            }
+        }
+    }
 }
 
 /// Số khung WebSocket tối đa đệm khi chưa có bộ nghe (bỏ cũ nhất).
@@ -155,6 +185,13 @@ impl Trong {
             self.bao.notify_all();
         }
         for e in ds {
+            let khoa = kho::khoa_trung(&e);
+            if khoa.iter().any(|k| self.da_thay_gan.co(k)) {
+                continue;
+            }
+            for k in khoa {
+                self.da_thay_gan.them(k);
+            }
             self.bo_dem.them(e.clone());
             self.cho_ghi.push(e);
         }
@@ -269,6 +306,7 @@ impl Default for TrangThaiAutoZalo {
                 nghe: None,
                 bo_dem: BoDem::moi(BO_DEM),
                 cho_ghi: Vec::new(),
+                da_thay_gan: KhoaGan::default(),
                 da_tu_tai_lai: false,
                 lan_kiem_khoa: None,
                 can_noi_ngay: false,

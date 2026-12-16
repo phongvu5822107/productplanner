@@ -440,6 +440,23 @@ fn su_kien_vao_bo_dem_va_ghi_lo() {
 }
 
 #[test]
+fn tin_trung_trong_mot_lan_chay_khong_vao_poll() {
+    // Zalo giao lại cùng một tin (nối lại, hàng đợi): poll chỉ hiện một lần, DB chỉ ghi một lần.
+    let (_t, h) = app();
+    let c = chrome(true);
+    noi(&h, &c);
+    let mut m = MayNen::moi();
+    c.day_su_kien(khung_nhan("R1", &khung("1_1_1_khoa")));
+    c.day_su_kien(khung_nhan("R1", &khung("1_501_0_tieng_viet")));
+    c.day_su_kien(khung_nhan("R1", &khung("1_501_0_tieng_viet")));
+    mot_vong(&h.app, &mut m, 0);
+    assert_eq!(loai_su_kien(&h), ["cipher_key", "message"]);
+    mot_vong(&h.app, &mut m, 2_000);
+    let n: i64 = h.app.run_locked(|c| c.query_row("SELECT COUNT(*) FROM az.su_kien", [], |r| r.get(0)).unwrap());
+    assert_eq!(n, 2);
+}
+
+#[test]
 fn vong_nen_khong_tai_lai_tab_o_trang_loi_mang() {
     // Chỉ nút Kết nối mới tải lại tab ở trang lỗi mạng; vòng nền mà tải lại thì lúc mất mạng sẽ tải lại liên tục.
     let (_t, h) = app();
