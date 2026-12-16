@@ -1,7 +1,7 @@
 //! `data/autozalo.db`, ATTACH vào kết nối chính với schema `az` (cùng cách `bom`, `dh`, `flow`): cài đặt, sự kiện
 //! (ghi theo lô, giữ 30 ngày / 50.000 dòng), nhật ký gọi (2.000 dòng), lịch sử cập nhật zca-js. Không lưu cookie,
 //! `zpw_enk`, `imei`.
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 
 use rusqlite::{params, Connection, OptionalExtension};
@@ -11,7 +11,8 @@ use sha2::{Digest, Sha256};
 use super::danh_muc::NhomKhoa;
 use super::nghe::SuKienZalo;
 
-pub const SCHEMA_VERSION: i64 = 2;
+/// Bản 3 (16/12/2026): gộp tin trùng nội dung, khoá chống trùng `noi_dung:…` (`nang_cap_v3`).
+pub const SCHEMA_VERSION: i64 = 3;
 const NGAY_MS: i64 = 86_400_000;
 const GIU_NGAY: i64 = 30;
 const GIU_SU_KIEN: i64 = 50_000;
@@ -108,12 +109,84 @@ fn attach_thu(conn: &Connection, path: &Path) -> Result<(), String> {
     conn.execute("ATTACH DATABASE ? AS az", [path.to_string_lossy()]).map_err(s)?;
     let tx = conn.unchecked_transaction().map_err(s)?;
     tx.execute_batch(SCHEMA).map_err(s)?;
+    // DB mới thì ghi bản hiện tại; DB cũ giữ số cũ tới khi `nang_cap_v3` sao lưu rồi gộp xong.
+    tx.execute("INSERT OR IGNORE INTO az.meta(key, value) VALUES('schema_version', ?)", [SCHEMA_VERSION.to_string()]).map_err(s)?;
+    tx.commit().map_err(s)
+}
+
+/// Kết quả `nang_cap_v3`: bản sao vừa tạo (không nâng thì `None`) và số dòng tin đã gộp.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NangCapV3 {
+    pub ban_sao: Option<PathBuf>,
+    pub da_gop: usize,
+}
+
+/// Nâng `autozalo.db` lên bản 3 (16/12/2026). Đã ở bản 3 thì không làm gì. Trước hết sao lưu ra
+/// `thu_muc_sao_luu/autozalo-YYYYMMDD-HHMMSS.db` (`VACUUM az INTO`, trùng tên thì thêm `-1`, `-2`…); sao lưu lỗi thì
+/// trả lỗi, không gộp, giữ số phiên bản cũ (lần mở sau thử lại). Rồi trong một giao dịch: gộp các dòng `message` trùng
+/// `khoa_noi_dung` (giữ id nhỏ nhất), điền mọi khoá chống trùng của tin còn lại vào `da_thay` (lúc = `luc` của dòng),
+/// ghi `schema_version = 3`.
+pub fn nang_cap_v3(conn: &Connection, thu_muc_sao_luu: &Path, gio: chrono::NaiveDateTime) -> Result<NangCapV3, String> {
+    let s = crate::db::loi_sqlite;
+    let phien_ban: Option<i64> = conn
+        .query_row("SELECT value FROM az.meta WHERE key = 'schema_version'", [], |r| r.get::<_, String>(0))
+        .optional()
+        .map_err(s)?
+        .and_then(|v| v.trim().parse().ok());
+    if phien_ban.is_none_or(|v| v >= 3) {
+        return Ok(NangCapV3 { ban_sao: None, da_gop: 0 });
+    }
+    if !conn.is_autocommit() {
+        return Err("autozalo.db đang trong một giao dịch: chưa sao lưu được".into());
+    }
+    std::fs::create_dir_all(thu_muc_sao_luu).map_err(|e| crate::clone::loi_os(&e, &thu_muc_sao_luu.to_string_lossy()))?;
+    let goc = format!("autozalo-{}", gio.format("%Y%m%d-%H%M%S"));
+    let mut ban_sao = thu_muc_sao_luu.join(format!("{goc}.db"));
+    let mut n = 1;
+    while ban_sao.exists() {
+        ban_sao = thu_muc_sao_luu.join(format!("{goc}-{n}.db"));
+        n += 1;
+    }
+    conn.execute("VACUUM az INTO ?", [ban_sao.to_string_lossy().as_ref()]).map_err(s)?;
+
+    let tx = rusqlite::Transaction::new_unchecked(conn, rusqlite::TransactionBehavior::Immediate).map_err(s)?;
+    let dong: Vec<(i64, i64, Option<String>)> = tx
+        .prepare("SELECT id, luc, du_lieu_json FROM az.su_kien WHERE loai = 'message' ORDER BY id")
+        .map_err(s)?
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+        .map_err(s)?
+        .collect::<Result<_, _>>()
+        .map_err(s)?;
+    let mut da_thay = HashSet::new();
+    let mut bo = Vec::new();
+    let mut giu = Vec::new();
+    for (id, luc, tho) in dong {
+        let du_lieu: Value = tho.and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null);
+        if khoa_noi_dung(&du_lieu).is_some_and(|k| !da_thay.insert(k)) {
+            bo.push(id);
+        } else {
+            giu.push((luc, du_lieu));
+        }
+    }
+    {
+        let mut xoa = tx.prepare("DELETE FROM az.su_kien WHERE id = ?").map_err(s)?;
+        for id in &bo {
+            xoa.execute([id]).map_err(s)?;
+        }
+        let mut thay = tx.prepare("INSERT OR IGNORE INTO az.da_thay(khoa, luc) VALUES(?, ?)").map_err(s)?;
+        for (luc, du_lieu) in &giu {
+            for k in khoa_cua("message", du_lieu) {
+                thay.execute(params![k, luc]).map_err(s)?;
+            }
+        }
+    }
     tx.execute(
         "INSERT INTO az.meta(key, value) VALUES('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
         [SCHEMA_VERSION.to_string()],
     )
     .map_err(s)?;
-    tx.commit().map_err(s)
+    tx.commit().map_err(s)?;
+    Ok(NangCapV3 { ban_sao: Some(ban_sao), da_gop: bo.len() })
 }
 
 /// ATTACH autozalo.db AS az và dựng bảng. Không lỗi: hỏng → `{"error"}` và gỡ schema `az`.

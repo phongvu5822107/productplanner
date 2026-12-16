@@ -10,7 +10,7 @@ use std::sync::Arc;
 use common::HeThongGia;
 use productplanner::autozalo::danh_muc::NhomKhoa;
 use productplanner::autozalo::kho::{attach, doc_cai_dat, don_dep, ghi_cai_dat, ghi_goi, ghi_lo, ghi_su_kien, json_chuan, khoa_noi_dung, khoa_trung,
-                                    CaiDat};
+                                    nang_cap_v3, CaiDat};
 use productplanner::autozalo::nen::{HanhDongNen, MayNen};
 use productplanner::autozalo::nghe::SuKienZalo;
 use productplanner::paths::Paths;
@@ -46,7 +46,7 @@ fn attach_tao_9_bang_schema_az() {
     let bang: Vec<String> = st.query_map([], |r| r.get(0)).unwrap().map(Result::unwrap).collect();
     assert_eq!(bang, ["cai_dat", "cap_nhat", "da_thay", "dong_bo", "dong_bo_hoi_thoai", "dong_bo_tin", "goi", "meta", "su_kien"]);
     let ver: String = conn.query_row("SELECT value FROM az.meta WHERE key = 'schema_version'", [], |r| r.get(0)).unwrap();
-    assert_eq!(ver, "2");
+    assert_eq!(ver, "3");
     // attach lại (mở lần hai) không lỗi, giữ dữ liệu
     ghi_su_kien(&conn, &[su_kien(BAY_GIO, 1)]).unwrap();
     assert_eq!(attach(&conn, &t.path().join("autozalo.db")).get("ok"), Some(&json!(true)));
@@ -196,7 +196,7 @@ fn tin(luc: i64, msg_id: &str) -> SuKienZalo {
 }
 
 #[test]
-fn attach_len_v1_len_ban_2() {
+fn attach_db_cu_giu_phien_ban_toi_khi_nang_cap() {
     let t = tempfile::tempdir().unwrap();
     let tep = t.path().join("autozalo.db");
     {
@@ -205,9 +205,103 @@ fn attach_len_v1_len_ban_2() {
     }
     let conn = productplanner::db::open_db(&t.path().join("productplanner.db")).unwrap();
     assert_eq!(attach(&conn, &tep).get("ok"), Some(&json!(true)));
-    let ver: String = conn.query_row("SELECT value FROM az.meta WHERE key = 'schema_version'", [], |r| r.get(0)).unwrap();
-    assert_eq!(ver, "2");
+    assert_eq!(phien_ban(&conn), "1", "attach không tự nâng: chờ nang_cap_v3 sao lưu trước");
     assert_eq!(dem(&conn, "da_thay"), 0);
+    let kq = nang_cap_v3(&conn, &t.path().join("_backup"), gio()).unwrap();
+    assert!(kq.ban_sao.unwrap().exists());
+    assert_eq!((kq.da_gop, phien_ban(&conn)), (0, "3".to_string()));
+}
+
+// ---- 16/12: nâng schema 3 — sao lưu rồi gộp tin trùng cũ ----
+
+fn gio() -> chrono::NaiveDateTime {
+    chrono::NaiveDate::from_ymd_opt(2026, 12, 16).unwrap().and_hms_opt(10, 0, 0).unwrap()
+}
+
+fn phien_ban(conn: &Connection) -> String {
+    conn.query_row("SELECT value FROM az.meta WHERE key = 'schema_version'", [], |r| r.get(0)).unwrap()
+}
+
+fn ids(conn: &Connection) -> Vec<i64> {
+    conn.prepare("SELECT id FROM az.su_kien ORDER BY id").unwrap().query_map([], |r| r.get(0)).unwrap().map(Result::unwrap).collect()
+}
+
+fn co_khoa(conn: &Connection, khoa: &str) -> bool {
+    conn.query_row("SELECT EXISTS(SELECT 1 FROM az.da_thay WHERE khoa = ?)", [khoa], |r| r.get(0)).unwrap()
+}
+
+fn dem_khoa_noi_dung(conn: &Connection) -> i64 {
+    conn.query_row("SELECT COUNT(*) FROM az.da_thay WHERE khoa LIKE 'noi_dung:%'", [], |r| r.get(0)).unwrap()
+}
+
+/// autozalo.db schema 2: `meta`, `su_kien` như SCHEMA, 4 dòng: A1, A2 (cùng nội dung/giờ gửi/người gửi với A1, ghi sau
+/// 1 phút), B1, một typing.
+fn db_v2(t: &tempfile::TempDir) -> PathBuf {
+    let tep = t.path().join("autozalo.db");
+    let c = Connection::open(&tep).unwrap();
+    c.execute_batch(
+        "CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);
+         CREATE TABLE su_kien(id INTEGER PRIMARY KEY AUTOINCREMENT, luc INTEGER NOT NULL, loai TEXT NOT NULL, thread_id TEXT,
+                              thread_type TEXT, tu_uid TEXT, tom_tat TEXT, du_lieu_json TEXT);
+         INSERT INTO meta VALUES('schema_version', '2');",
+    )
+    .unwrap();
+    let them = |luc: i64, loai: &str, uid: &str, du_lieu: serde_json::Value| {
+        c.execute("INSERT INTO su_kien(luc, loai, thread_id, thread_type, tu_uid, tom_tat, du_lieu_json) VALUES(?, ?, '1', 'user', ?, 'x', ?)",
+                  rusqlite::params![luc, loai, uid, du_lieu.to_string()]).unwrap();
+    };
+    them(BAY_GIO, "message", "111", json!({"data": {"msgId": "A1", "uidFrom": "111", "ts": "1797327114504", "content": "chào"}}));
+    them(BAY_GIO + 60_000, "message", "111", json!({"data": {"msgId": "A2", "uidFrom": "111", "ts": "1797327114504", "content": "chào"}}));
+    them(BAY_GIO, "message", "222", json!({"data": {"msgId": "B1", "uidFrom": "222", "ts": "1797327114600", "content": "ok"}}));
+    them(BAY_GIO, "typing", "111", json!({}));
+    tep
+}
+
+#[test]
+fn nang_cap_v3_gop_tin_trung_va_sao_luu() {
+    let t = tempfile::tempdir().unwrap();
+    let tep = db_v2(&t);
+    let conn = productplanner::db::open_db(&t.path().join("productplanner.db")).unwrap();
+    assert_eq!(attach(&conn, &tep).get("ok"), Some(&json!(true)));
+    assert_eq!(phien_ban(&conn), "2");
+    let kq = nang_cap_v3(&conn, &t.path().join("_backup"), gio()).unwrap();
+    assert_eq!(kq.da_gop, 1);
+    let ban_sao = kq.ban_sao.unwrap();
+    assert_eq!(ban_sao, t.path().join("_backup").join("autozalo-20261216-100000.db"));
+    let trong_ban_sao: i64 = Connection::open(&ban_sao).unwrap().query_row("SELECT COUNT(*) FROM su_kien", [], |r| r.get(0)).unwrap();
+    assert_eq!(trong_ban_sao, 4, "bản sao chụp trước khi gộp");
+    assert_eq!(ids(&conn), [1, 3, 4]);
+    assert_eq!(phien_ban(&conn), "3");
+    assert!(co_khoa(&conn, "tin:A1") && co_khoa(&conn, "tin:B1"));
+    assert_eq!(dem_khoa_noi_dung(&conn), 2);
+    // chạy lại: không sao lưu, không gộp thêm
+    let lai = nang_cap_v3(&conn, &t.path().join("_backup"), gio()).unwrap();
+    assert_eq!((lai.ban_sao, lai.da_gop), (None, 0));
+    assert_eq!(std::fs::read_dir(t.path().join("_backup")).unwrap().count(), 1);
+    // tin A giao lại sau nâng cấp vẫn bị chặn (khoá nội dung đã có trong da_thay)
+    let lai_a = SuKienZalo { loai: "message", luc: BAY_GIO, thread_id: Some("1".into()), thread_type: Some("user"), tu_uid: Some("111".into()),
+                             tom_tat: "x".into(), du_lieu: json!({"data": {"msgId": "A9", "uidFrom": "111", "ts": 1797327114504_i64, "content": "chào"}}) };
+    assert_eq!(ghi_lo(&conn, &[lai_a], BAY_GIO).unwrap(), 0);
+}
+
+#[test]
+fn nang_cap_v3_sao_luu_loi_thi_khong_gop() {
+    let t = tempfile::tempdir().unwrap();
+    let tep = db_v2(&t);
+    let conn = productplanner::db::open_db(&t.path().join("productplanner.db")).unwrap();
+    assert_eq!(attach(&conn, &tep).get("ok"), Some(&json!(true)));
+    std::fs::write(t.path().join("_backup"), "x").unwrap(); // thư mục sao lưu là một FILE → không tạo được
+    assert!(nang_cap_v3(&conn, &t.path().join("_backup"), gio()).is_err());
+    assert_eq!((phien_ban(&conn), dem(&conn, "su_kien")), ("2".to_string(), 4));
+}
+
+#[test]
+fn db_moi_khong_can_nang_cap() {
+    let (t, conn) = mo();
+    assert_eq!(phien_ban(&conn), "3");
+    let kq = nang_cap_v3(&conn, &t.path().join("_backup"), gio()).unwrap();
+    assert_eq!((kq.ban_sao, kq.da_gop), (None, 0));
+    assert!(!t.path().join("_backup").exists());
 }
 
 #[test]

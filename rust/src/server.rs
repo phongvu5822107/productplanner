@@ -144,6 +144,17 @@ pub fn build(port: u16, paths: Paths, he: Arc<dyn HeThong>, mac_dinh: bool) -> R
     let kq = crate::autozalo::kho::attach(&conn, &duong_az);
     if let Some(e) = kq.get("error").and_then(|v| v.as_str()) {
         canh_bao.push(format!("Không mở được autozalo.db ({}): {e}", py::path_str(&duong_az.to_string_lossy())));
+    } else {
+        // Bản 3 (16/12): sao lưu rồi gộp tin trùng cũ, một lần; lỗi thì để lần mở sau thử lại.
+        match crate::autozalo::kho::nang_cap_v3(&conn, &paths.data.join("_backup"), chrono::Local::now().naive_local()) {
+            Ok(n) if n.da_gop > 0 => eprintln!(
+                "AutoZalo: đã gộp {} tin trùng; bản sao: {}",
+                n.da_gop,
+                n.ban_sao.as_deref().map(|p| p.display().to_string()).unwrap_or_default()
+            ),
+            Ok(_) => {}
+            Err(e) => canh_bao.push(format!("Chưa nâng autozalo.db lên bản 3 (sẽ thử lại lần mở sau): {e}")),
+        }
     }
     for c in &canh_bao {
         eprintln!("{c}");
