@@ -88,3 +88,12 @@ test('poll_co_tin_nhan_hay_dong_cai_dat_thi_doc_lai',async()=>{
  fireEvent.click(within(screen.getByRole('dialog',{name:'Cài đặt AutoZalo'})).getByRole('button',{name:'Đóng'}));
  await qua(5000);expect(dem()).toBe(3); // đóng Cài đặt (có thể vừa đổi Lưu sự kiện): đọc lại
 });
+
+test('luoi_hai_o_so_khong_trung_lop_voi_o_nhap_so_cua_cai_dat',async()=>{
+ // lớp .o-so là ô nhập số của Cài đặt (rộng 110px): lưới hai ô số của dashboard không được dùng chung lớp nào với nó
+ giaApi();render(<App/>);
+ const luoi=(await screen.findByRole('region',{name:'Tin hôm nay'})).parentElement!;
+ fireEvent.click(screen.getByRole('button',{name:'Cài đặt'}));
+ const o=await within(await screen.findByRole('dialog',{name:'Cài đặt AutoZalo'})).findByRole('spinbutton',{name:/mỗi giây/});
+ expect([...luoi.classList].filter(c=>o.classList.contains(c))).toEqual([]);
+});

@@ -6,7 +6,7 @@ import type {ThongKe} from '../services/types';
 export function OSoLieu({tk,loi=''}:{tk:ThongKe|null;loi?:string}){
  const phu=!tk?(loi?`Không đọc được thống kê: ${loi}`:'Đang đọc…')
   :tk.tong.tu_ngay?`Tổng ${soVi(tk.tong.so_tin)} tin nhận từ ${ngayNgan(tk.tong.tu_ngay)}`:'Chưa có tin nhận';
- return <div className="o-so">
+ return <div className="hai-o-so">
   <section className="o-the noi" aria-label="Tin hôm nay">
    <h2>{tk?`Tin hôm nay · ${ngayNgan(tk.hom_nay.ngay)}`:'Tin hôm nay'}</h2>
    <b className="so-lon">{tk?soVi(tk.hom_nay.so_tin):'—'}</b>

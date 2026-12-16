@@ -8,8 +8,9 @@ export function LopPhuHam({mo,moc,soFileLech,onDong,onCapNhat,children}:{mo:bool
  soFileLech:number;onDong:()=>void;onCapNhat:()=>void;children:ReactNode}){
  const ref=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(mo)ref.current?.focus()},[mo]);
- return <div ref={ref} className="lop-phu-ham noi" role="dialog" aria-label="Hàm zca-js" hidden={!mo} tabIndex={-1}
+ return <div ref={ref} className="lop-phu-ham" role="dialog" aria-label="Hàm zca-js" hidden={!mo} tabIndex={-1}
   onKeyDown={e=>{if(e.key==='Escape'&&!e.nativeEvent.isComposing){e.stopPropagation();onDong()}}}>
+  <div className="khung-ham noi">
   <div className="dau-lop-phu">
    <h2>Hàm zca-js</h2>
    {moc&&<span className="chip" title={`Mốc port zca-js: ${moc.commit}`}>zca-js {moc.phien_ban}</span>}
@@ -18,5 +19,6 @@ export function LopPhuHam({mo,moc,soFileLech,onDong,onCapNhat,children}:{mo:bool
    <button type="button" className="btn" onClick={onDong}>Đóng</button>
   </div>
   <div className="main">{children}</div>
+  </div>
  </div>;
 }

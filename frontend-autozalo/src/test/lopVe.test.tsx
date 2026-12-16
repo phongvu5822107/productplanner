@@ -19,4 +19,25 @@ test('lop_kim_loai_khong_chan_bam_va_token_hai_nen',()=>{
  expect(c).toMatch(/:root\{[^}]*--noi-1:#eef1ed/);
  expect(c).toMatch(/\[data-theme=dark\]\{[^}]*--noi-1:#262a31/);
  expect(c).toMatch(/\.noi-dung\{[^}]*padding:36px/);
+ // cửa sổ hẹp (spec mục 2): dưới 1100px còn 2 cột, Kết nối chiếm cả hàng đầu; dưới 760px còn 1 cột, Kết nối đứng đầu
+ expect(c).toMatch(/@media\(max-width:1100px\)\{[^@]*\.bento\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+ expect(c).toMatch(/@media\(max-width:1100px\)\{[^@]*\.o-ket-noi\{[^}]*grid-column:1\/-1/);
+ expect(c).toMatch(/@media\(max-width:760px\)\{[^@]*\.bento\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
+ expect(c).toMatch(/@media\(max-width:760px\)\{[^@]*\.o-ket-noi\{[^}]*order:-1/);
+ // thanh trên vẫn ở trên cùng khi ô Kết nối được kéo lên
+ expect(c).toMatch(/\.thanh-tren\{[^}]*order:-2/);
+});
+
+test('thu_tu_xep_chong_va_tuong_phan_nen_toi',()=>{
+ const c=css();
+ // menu chuyển app (z-index 30) ở trong ngữ cảnh xếp chồng của lưới: nằm dưới lớp phủ Hàm zca-js (10) và hộp thoại (20)
+ expect(c).toMatch(/\.bento\{[^}]*isolation:isolate/);
+ // lớp phủ che kín vùng nội dung (cả khe 36px quanh bảng), không lộ dashboard phía sau
+ expect(c).toMatch(/\.lop-phu-ham\{[^}]*inset:0/);
+ // chữ nút nguy hiểm trên nền tối đủ tương phản (#c62828 trên nền tối chỉ khoảng 2,5:1)
+ expect(c).toMatch(/\[data-theme=dark\]\.btn\.nguy\{[^}]*color:#ff9c94/);
+ // nền lớp phủ đục (chữ dashboard phía sau không lộ qua khe quanh bảng)
+ expect(c).toMatch(/\.lop-phu-ham\{[^}]*background:linear-gradient\(180deg,var\(--nen-1\),var\(--nen-2\)\)/);
+ // nút chính trên nền tối: chữ tối trên nền lavender (chữ trắng chỉ khoảng 1,8:1)
+ expect(c).toMatch(/\[data-theme=dark\]\.btn\.chinh\{[^}]*color:var\(--chu-tren-nhan\)/);
 });

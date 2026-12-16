@@ -10,13 +10,15 @@ nhập, không gộp mã trùng. **Cài đặt** có năm thiết kế: Kính ho
 và Cơ bản (nền lưới). Số tồn kho lấy từ **MISA CRM** từ 04/12/2026 (xem *Nguồn số tồn* ở mục Clone dữ liệu).
 Đã chuyển hẳn từ bản Python ngày 10/11/2026, kiểm trên dữ liệu thật. **Mã Python cũ đã gỡ khỏi project, không
 còn chạy được và không dùng tiếp** — chỉ còn trong lịch sử git (commit `7543b32` trở về trước).
+**16/12/2026:** chuyển giữa Product Planner, FlowDeck và AutoZalo bằng icon góc trái (bỏ dropdown tên ứng dụng);
+AutoZalo thành dashboard thống kê tin nhận (xem mục AutoZalo).
 
 | Phần | Công nghệ | Chỗ |
 |---|---|---|
 | Backend | Rust — một file chạy `ProductPlanner.exe`: cửa sổ WebView2 + icon khay + server HTTP `127.0.0.1:8760` | `rust/` |
 | Giao diện Product Planner | React + TypeScript (Vite) | `frontend/` → `web/` |
 | Giao diện FlowDeck | React 18 + ReactFlow 11 + TypeScript (Vite) | `frontend-flowdeck/` → `web-flowdeck/`, đường dẫn `/flowdeck/` |
-| Giao diện AutoZalo | React 19 + TypeScript (Vite) | `frontend-autozalo/` → `web-autozalo/`, đường dẫn `/autozalo/` |
+| Giao diện AutoZalo | React 19 + TypeScript (Vite), three.js (lớp nền và viền kim loại) | `frontend-autozalo/` → `web-autozalo/`, đường dẫn `/autozalo/` |
 | Dữ liệu | SQLite + file xuất — chỉ nằm trên máy, không vào git | `data/`, `outputs/` |
 
 - **File Excel là dữ liệu gốc. Tool chỉ đọc, không bao giờ ghi vào nó.**
@@ -90,7 +92,8 @@ README của `automation_erp`, mục 5.
 
 ## AutoZalo
 
-Mục thứ ba của dropdown tên ứng dụng (chỉ tại máy). Bảng điều khiển cho **173 hàm**: 171 hàm của zca-js 2.4.0
+Ứng dụng thứ ba của menu chuyển app (bấm icon góc trái; chỉ tại máy). Trang chính là **dashboard**: luôn nghe và
+ghi sự kiện Zalo, thống kê tin nhận theo cá nhân / nhóm. Lớp phủ **Hàm zca-js** là bàn thử **173 hàm**: 171 hàm của zca-js 2.4.0
 (commit mốc `7d514b9`; zca-js có 174 hàm, bỏ `getCloseFriends`, `getFriendOnlines`, `getGroupChatHistory` vì
 Zalo Web đã gỡ endpoint, trả 404; lịch sử chat nhóm dùng `getCloudMessage`) cộng 2 hàm gọi tay của listener
 (`requestOldMessages`, `requestOldReactions`). Chạy hàm qua **Zalo Web trong tab `chat.zalo.me` của Chrome Automating**
@@ -98,6 +101,25 @@ Zalo Web đã gỡ endpoint, trả 404; lịch sử chat nhóm dùng `getCloudMe
 không tự đăng nhập, không nối thẳng tới Zalo, không giữ cookie; khoá phiên (`zpw_enk`), imei và khoá
 giải mã sự kiện chỉ nằm trong bộ nhớ.
 
+- **Dashboard** (16/12/2026): lưới bento Soft UI ba lớp (nền và viền kim loại vẽ bằng three.js; máy không có WebGL thì
+  chỉ còn nền CSS), sáng/tối theo `ui.theme`. Thanh trên: icon chuyển app, nút **Đồng bộ**, **Hàm zca-js** (kèm số file
+  zca-js lệch), **Cài đặt**. Ô trái: **Tin hôm nay** và **Hội thoại có tin** (chỉ tin nhận, không tính tin tự gửi, theo
+  giờ gửi thật `data.ts`, ngày theo giờ máy), **Sự kiện đã ghi** (mọi dòng kể cả tin gửi đi: 5 loại nhiều nhất và "khác",
+  cỡ `autozalo.db`, giờ ghi gần nhất). Giữa: nút **Kết nối** lớn, nhãn đổi theo trạng thái (Kết nối / Đăng nhập / Kích
+  hoạt / Bắt đầu nhận tin / Đang nghe), ba dòng Chrome · Đăng nhập Zalo · Nhận tin. Phải: **Tin theo ngày** (14 ngày) và
+  **Top 3 nhóm**. Dưới: **Sự kiện trực tiếp** (cột Giờ gửi — giờ ghi in nghiêng khi sự kiện không có giờ gửi —, Loại,
+  Hội thoại theo tên, Tóm tắt; nút **Lọc**). Số liệu lấy từ route `autozalo_thong_ke`: khi mở trang, khi có tin mới
+  (chậm nhất 5 s) và mỗi 60 s. Cửa sổ dưới 1100px còn 2 cột, dưới 760px còn 1 cột.
+- **Ngắt**: đang nghe thì bấm nút lớn → hộp "Ngắt nghe và đóng tab Zalo?" (focus ở Huỷ, Esc = Huỷ) → **Ngắt**: đóng tab
+  Zalo riêng, giữ kết nối Chrome, vòng nền không tự mở lại; bấm Kết nối để nghe lại (route `autozalo_ngat`). Có tab mà
+  chưa nghe (kẹt Kích hoạt, thiếu khoá…) thì có thêm hai nút chữ **Mở tab Zalo** và **Ngắt**.
+- **Gộp tin trùng**: tin trùng cả nội dung + giờ gửi + người gửi chỉ ghi một lần (khoá `noi_dung:` trong `da_thay`, bên
+  cạnh luật `msgId` cũ). `autozalo.db` lên schema 3: lần mở đầu sau nâng cấp sao lưu
+  `data/_backup/autozalo-YYYYMMDD-HHMMSS.db` rồi gộp các dòng trùng đã có (giữ dòng cũ nhất); sao lưu lỗi thì không gộp,
+  app vẫn chạy và thử lại ở lần mở sau.
+- **Tên nhóm**: DB chỉ lưu groupID. **Cài đặt → Tên nhóm** liệt kê mọi nhóm có tin nhận; **Lấy tên nhóm từ Zalo** gọi
+  `getGroupInfo` (lô 50 nhóm, qua giới hạn tần suất và nhật ký như mọi lời gọi; cần đang đăng nhập) cho nhóm chưa có tên,
+  **Lấy lại tất cả** cho mọi nhóm. Map lưu ở `ui_settings` (khoá `ui.azTenNhom`), dùng cho Top 3 nhóm và cột Hội thoại.
 - **Tab Zalo gắn với AutoZalo** (15/12/2026): tab `chat.zalo.me` chỉ do AutoZalo mở (tab nền riêng; mở `about:blank`,
   bật nghe rồi mới vào Zalo nên bắt được từ khung đầu tiên). Mở tab riêng thì đóng mọi tab Zalo khác (sót sau crash,
   tự mở tay); đang giữ tab mà có tab Zalo khác mở ra thì đóng ngay (hai tab Zalo Web đá nhau). Thoát hẳn app hoặc
@@ -108,16 +130,16 @@ giải mã sự kiện chỉ nằm trong bộ nhớ.
 - **Kết nối**: mở Chrome Automating nếu chưa mở (shortcut trong Cài đặt), mở tab Zalo riêng nếu chưa có. Chrome vừa
   được Kết nối mở thì Zalo chạy ngay trên tab trống Chrome mở sẵn (tab đang hiện; Zalo Web tải trong tab nền khi tab
   hiện không phải Zalo thì đòi "Kích hoạt"); không có tab trống thì mở tab mới ở phía trước. Chrome đã chạy sẵn thì mở
-  tab nền. Tab Zalo chưa có socket thì chip Nhận tin vàng "đang kết nối Zalo Web"; trang hiện hộp "Bạn đang mở Zalo trên
+  tab nền. Tab Zalo chưa có socket thì dòng Nhận tin ghi "đang kết nối Zalo Web"; trang hiện hộp "Bạn đang mở Zalo trên
   một Tab khác hoặc không sử dụng Zalo quá lâu" (app dò 5 s một lần, chỉ đọc, không bấm) thì "cần kích hoạt": bấm
-  Kích hoạt trong tab (nút Đăng nhập đưa tab lên trước), app tự nhận khoá và chuyển "đang nghe". Mỗi lần chạy
-  app, vòng nền tự mở tab riêng một lần khi Chrome Automating đang chạy (không tự mở Chrome). **Đăng nhập**: đưa tab
-  lên trước để quét QR. **Bắt đầu nhận tin (tải lại tab Zalo)** chỉ hiện khi thiếu khoá: tải lại tab một lần để bắt
+  Kích hoạt trong tab (nút lớn thành **Kích hoạt**, bấm thì đưa tab lên trước), app tự nhận khoá và chuyển "đang nghe". Mỗi lần chạy
+  app, vòng nền tự mở tab riêng một lần khi Chrome Automating đang chạy (không tự mở Chrome). Chưa đăng nhập thì nút lớn thành **Đăng nhập**: đưa tab
+  lên trước để quét QR. Thiếu khoá thì nút thành **Bắt đầu nhận tin**: tải lại tab một lần để bắt
   khung khoá đầu tiên. App đang chạy thì
   tự nối lại 30 s một lần (không tự mở Chrome); tab đang ẩn mà thiếu khoá thì tự tải lại tab một lần
   mỗi lần nối (tab đang hiện thì chờ người bấm, không tải lại khi đang dùng). Tab Zalo đang ở trang lỗi mạng của
   Chrome (vd. máy vừa ngủ dậy chưa có mạng) thì Kết nối tự tải lại tab; tab đang tải thì app tự nối khi tải xong.
-  Dòng lỗi của nút bấm tự xoá khi ba chip Chrome, Zalo, Nhận tin chuyển xanh.
+  Dòng lỗi dưới nút tự xoá khi chuyển sang Đang nghe.
 - **Khoá theo nhóm (mức B)**: Đọc 70 hàm luôn mở và đều chạy được (nghiệm thu cổng đọc P3, 09/12/2026; hàm ra
   lỗi nghiệp vụ của Zalo, vd. tài khoản thường không có catalog, vẫn tính là chạy); Gửi tin/file 9, Ghi riêng tư 17, Ghi công khai 51, Phá huỷ 18, Phiên 2, Nâng cao 1
   mở trong **Cài đặt** bằng cách gõ đúng tên nhóm (so theo NFC, bộ gõ kiểu tổ hợp cũng khớp; Phá huỷ còn hỏi lại tên
@@ -147,14 +169,14 @@ giải mã sự kiện chỉ nằm trong bộ nhớ.
   vào `autozalo.db` (đồng bộ lại thì ghi đè, không nhân đôi), route chỉ trả bản tóm tắt; xem lại bằng nút **Đồng bộ**
   trên thanh trên (hội thoại → tin), xoá bằng **Xoá dữ liệu đồng bộ** trong Cài đặt (bấm hai lần). Mỗi lúc một lần đồng
   bộ, hạn tổng 30 phút.
-- **Cập nhật zca-js** (nút trên thanh trên): so `main` của zca-js với mốc đã port bằng `curl` (tối đa 3 lời gọi GitHub
+- **Cập nhật zca-js** (nút ở đầu lớp phủ Hàm zca-js): so `main` của zca-js với mốc đã port bằng `curl` (tối đa 3 lời gọi GitHub
   và 1 lời gọi npm, không token), liệt kê commit mới và file nguồn lệch kèm module Rust cần port lại (file lõi ưu tiên).
   Tự kiểm mỗi ngày: lần đầu vòng nền chạy sau 08:00 mà hôm nay chưa kiểm được; lỗi thì thử lại sau 1 giờ; nút
-  **Kiểm tra ngay** chạy lúc nào cũng được. Khay báo một lần cho mỗi commit mới có file nguồn đổi; nút hiện số file
+  **Kiểm tra ngay** chạy lúc nào cũng được. Khay báo một lần cho mỗi commit mới có file nguồn đổi; nút Cập nhật zca-js và nút Hàm zca-js (thanh trên) hiện số file
   lệch. **Lập phiếu port** ghi `outputs/autozalo_port_<YYMMDD>.md` (commit, link so sánh, bảng file, diff). Port xong
   thì sửa `MOC`, `PHIEN_BAN` trong `rust/cong-cu/autozalo/gen_danh_muc.py` rồi sinh lại `danh_muc.json`; test
   `moc_khop_gen_danh_muc` giữ hai nơi khớp nhau. Bộ thử GitHub thật: `cargo test --test autozalo_cap_nhat_that -- --ignored`.
-- **Dữ liệu** `data/autozalo.db`: sự kiện (giữ 30 ngày / 50.000 dòng, tắt lưu được trong Cài đặt),
+- **Dữ liệu** `data/autozalo.db`: sự kiện (giữ 30 ngày / 50.000 dòng, tin trùng tự gộp, tắt lưu được trong Cài đặt),
   nhật ký gọi 2.000 dòng gần nhất (chỉ tên tham số và độ dài, không có số điện thoại hay nội dung), lần kiểm zca-js có
   thay đổi (100 dòng gần nhất), dữ liệu đồng bộ từ điện thoại (`dong_bo`, `dong_bo_hoi_thoai`,
   `dong_bo_tin`; giữ tới khi xoá), cài đặt.
@@ -169,7 +191,9 @@ Thiết kế và lộ trình: `docs/superpowers/specs/2026-12-04-autozalo-design
 (P3: 167/171 hàm đã port; chưa port `listen`, `login`, `loginQR` do Chrome đảm nhiệm, và `syncMessages`),
 `docs/superpowers/plans/2026-12-10-autozalo-p4.md` (P4: kiểm cập nhật zca-js), `docs/superpowers/plans/2026-12-11-autozalo-p5.md`
 (P5: kênh gửi WebSocket, `syncMessages`; tiến độ và kết quả nghiệm thu ở hai mục cuối plan),
-`docs/superpowers/specs/2026-12-15-autozalo-gan-tab-design.md` (gắn tab Zalo, bỏ bù tin lỡ).
+`docs/superpowers/specs/2026-12-15-autozalo-gan-tab-design.md` (gắn tab Zalo, bỏ bù tin lỡ),
+`docs/superpowers/specs/2026-12-16-autozalo-dashboard-design.md` và `docs/superpowers/plans/2026-12-16-autozalo-dashboard.md`
+(dashboard, ngắt, gộp tin trùng, tên nhóm).
 
 ## Clone dữ liệu
 
@@ -308,6 +332,7 @@ khung Review. Nút **Excel|Clone**, Xuất file, BOM, P&L, Đặt hàng và côn
 | Workflow, lịch, lịch sử chạy và cài đặt FlowDeck | `data/flow.db` | **Không** |
 | Sự kiện, nhật ký gọi và cài đặt AutoZalo | `data/autozalo.db` | **Không** (sự kiện chỉ giữ 30 ngày) |
 | Dữ liệu đồng bộ từ điện thoại của AutoZalo (`syncMessages`) | `data/autozalo.db` (bảng `dong_bo*`) | **Không** (điện thoại không còn tin thì không lấy lại được) |
+| Bản sao `autozalo.db` trước khi gộp tin trùng (tạo một lần khi lên schema 3) | `data/_backup/autozalo-<yyyymmdd-HHMMSS>.db` | Chỉ để khôi phục; xoá được khi dashboard đã chạy ổn |
 | Bản sao `flow.db` trước khi gỡ clone định kỳ (tạo một lần khi nâng cấp) | `data/_backup/flow-<yyyymmdd-HHMMSS>.db` | Chỉ để khôi phục; xoá được khi FlowDeck đã chạy ổn |
 | File đã xuất | `outputs/`: `ketqua-`, `BOM_<tên>_`, `DNMH_TrinhChieu_`, `DNMH_TrinhKy_`, `check_ERP_`, `PL_` + `YYMMDD.xlsx` (trùng tên thì thêm `-2`, `-3`, không ghi đè) | — |
 

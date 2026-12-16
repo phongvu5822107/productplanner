@@ -21,7 +21,7 @@ khi trang tải.
 
 ## Không làm
 
-- Không thêm nút bật/tắt AutoZalo mới.
+- Không thêm nút bật/tắt AutoZalo mới. (16/12: đã duyệt nút ngắt — xem `2026-12-16-autozalo-dashboard-design.md`)
 - Không mở Chrome tự động (giữ luật cũ: chỉ mở khi bấm Kết nối/Đăng nhập).
 - Không đọc IndexedDB của tab, không dùng `syncMessages` để bù.
 - Không xoá dữ liệu cũ trong DB: khoá `bu.bat`, `bu.moc.*` còn sót thì bỏ qua.
