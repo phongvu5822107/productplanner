@@ -116,7 +116,7 @@ export default function App(){
    <div className="o-phai"><OTinTheoNgay tk={tk} tenNhom={tenNhom}/></div>
    <section className="o-su-kien noi" aria-label="Sự kiện trực tiếp">
     <SuKien ds={suKien} loai={dm?.su_kien.map(s=>s.ten)??[]} uid={trangThai?.uid??null} an={tt.locSuKien}
-     onAn={an=>setTt(t=>({...t,locSuKien:an}))}/>
+     onAn={an=>setTt(t=>({...t,locSuKien:an}))} tenNhom={tenNhom}/>
    </section>
   </div>
   <LopPhuHam mo={hamMo} moc={trangThai?.moc??null} soFileLech={soFile} onDong={dongHam} onCapNhat={()=>setCapNhatMo(true)}>

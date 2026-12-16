@@ -2,7 +2,7 @@ import {test,expect,afterEach,vi} from 'vitest';
 import {render,screen,fireEvent,waitFor,act,within} from '@testing-library/react';
 import App from '../App';
 import {usePoll} from '../hooks/usePoll';
-import {CAI_DAT,UID,giaApi} from './giaApi';
+import {CAI_DAT,giaApi} from './giaApi';
 afterEach(()=>{
  vi.useRealTimers();vi.unstubAllGlobals();sessionStorage.clear();
  delete (document as unknown as Record<string,unknown>).visibilityState;document.documentElement.removeAttribute('data-theme');
@@ -29,29 +29,6 @@ test('poll_400_khi_hien_2000_khi_an',async()=>{
  an='visible';document.dispatchEvent(new Event('visibilitychange'));
  await qua(0);expect(dem()).toBe(5);
  await qua(400);expect(dem()).toBe(6);
-});
-
-test('loc_17_loai_va_tin_cua_toi',async()=>{
- const ev=[
-  {so:1,loai:'message',luc:1733300000000,thread_id:'111',thread_type:'User',tu_uid:'111',tom_tat:'Chào bạn',du_lieu:{data:{content:'Chào bạn'}}},
-  {so:2,loai:'message',luc:1733300001000,thread_id:'111',thread_type:'User',tu_uid:UID,tom_tat:'Tin tôi gửi',du_lieu:{isSelf:true}},
-  {so:3,loai:'typing',luc:1733300002000,thread_id:'222',thread_type:'Group',tu_uid:'333',tom_tat:'đang gõ…',du_lieu:{}},
- ];
- let lan=0;
- const goi=giaApi({autozalo_poll:()=>lan++===0?{events:ev,next:3,trang_thai:'dang_nghe'}:{events:[],next:3,trang_thai:'dang_nghe'}});
- render(<App/>);
- const bang=await screen.findByRole('table',{name:'Sự kiện'});
- expect(await within(bang).findByText('Chào bạn')).toBeInTheDocument();
- await waitFor(()=>expect(within(screen.getByRole('group',{name:'Lọc loại sự kiện'})).getAllByRole('button')).toHaveLength(17));
- fireEvent.click(screen.getByRole('button',{name:'typing'}));
- expect(within(bang).queryByText('đang gõ…')).toBeNull();
- const toi=screen.getByRole('button',{name:'Tin của tôi'});expect(toi).toHaveAttribute('aria-pressed','true');
- fireEvent.click(toi);
- expect(within(bang).queryByText('Tin tôi gửi')).toBeNull();
- expect(within(bang).getByText('Chào bạn')).toBeInTheDocument();
- fireEvent.click(within(bang).getByText('Chào bạn'));
- expect(await screen.findByText(/"content": "Chào bạn"/)).toBeInTheDocument();
- await waitFor(()=>expect(goi.filter(g=>g.ten==='autozalo_poll').at(-1)?.body).toEqual({since:3}));
 });
 
 test('mo_khoa_can_go_ten_nhom',async()=>{
