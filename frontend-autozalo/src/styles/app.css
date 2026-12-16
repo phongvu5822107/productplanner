@@ -119,7 +119,33 @@ h1.mono{font-size:20px}
 .thanh-tren .btn,.dau-lop-phu .btn{border:0;background:linear-gradient(145deg,var(--noi-1),var(--noi-2));box-shadow:var(--bong-noi-nho);
  border-radius:12px;padding:8px 14px;font-weight:600;color:var(--chu)}
 .o-trai,.o-ket-noi,.o-phai{grid-column:span 4;min-width:0}
-.o-ket-noi{padding:18px;display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:8px}
+.o-ket-noi{padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+/* Ô Kết nối (spec mục 3): nút tròn 184px trong vòng lõm 236px; đang nghe thì xanh, vòng sáng lan */
+.khoi-nut{position:relative}
+.vong-ket-noi{width:236px;height:236px;border-radius:50%;display:grid;place-items:center;background:var(--lom);box-shadow:var(--bong-lom)}
+.nut-ket-noi{width:184px;height:184px;border-radius:50%;border:0;cursor:pointer;font:inherit;font-size:19px;font-weight:700;
+ color:var(--chu-tren-nhan);background:linear-gradient(145deg,var(--nhan-1),var(--nhan-2));box-shadow:var(--bong-noi);transition:filter .15s,transform .15s}
+.nut-ket-noi:hover:not([disabled]),.nut-ket-noi:focus-visible{filter:brightness(1.1) saturate(1.1)}
+.nut-ket-noi:focus-visible{outline:3px solid var(--vien-focus);outline-offset:8px}
+.nut-ket-noi:active:not([disabled]){transform:scale(.98)}
+.nut-ket-noi[disabled]{cursor:progress;color:var(--chu-phu);background:linear-gradient(145deg,var(--noi-1),var(--noi-2))}
+.nut-ket-noi.dang-nghe{background:linear-gradient(145deg,var(--nghe-1),var(--nghe-2));animation:lan-sang 2.4s ease-out infinite}
+@keyframes lan-sang{0%{box-shadow:var(--bong-noi),0 0 0 0 color-mix(in srgb,var(--nghe) 50%,transparent)}
+ 100%{box-shadow:var(--bong-noi),0 0 0 24px color-mix(in srgb,var(--nghe) 0%,transparent)}}
+@media (prefers-reduced-motion:reduce){.nut-ket-noi.dang-nghe{animation:none}}
+.hoi-ngat{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:3;width:250px;padding:12px 14px;border-radius:14px}
+.hoi-ngat p{margin:0 0 10px;font-weight:600}.nut-hoi{display:flex;gap:8px;justify-content:center}
+.ghi-chu{margin:0;color:var(--chu-phu);font-size:12.5px}
+.nut-phu{display:flex;gap:14px}
+.nut-chu{background:none;border:0;padding:3px 4px;font:inherit;font-weight:600;color:var(--nhan-1);cursor:pointer;
+ text-decoration:underline;text-underline-offset:3px}
+.nut-chu[disabled]{color:var(--chu-phu);cursor:not-allowed}
+.tt-dong{width:100%;max-width:320px;display:grid;gap:6px;text-align:left}
+.tt-dong>div{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:12px;background:var(--lom);box-shadow:var(--bong-lom)}
+.tt-dong>div>span:nth-child(2){flex:1;color:var(--chu-phu)}.tt-dong b{font-weight:600;color:var(--chu);text-align:right}
+.dot.chua{background:var(--chu-phu);opacity:.6}
+.canh-bao{margin:0;padding:6px 12px;border-radius:10px;font-size:12.5px;color:var(--chu);background:color-mix(in srgb,var(--rieng) 18%,transparent)}
+[data-theme=dark] .loi-nho,[data-theme=dark] .loi{color:#ff9c94}
 .o-su-kien{grid-column:1/-1;display:flex;flex-direction:column;height:380px;overflow:hidden}
 /* Lớp phủ Hàm zca-js: trong khung (cùng đệm 36px), dưới lớp kim loại, trên các ô; hộp thoại (.lop, z 20) nằm trên nó */
 .lop-phu-ham{position:fixed;inset:36px;z-index:10;display:flex;flex-direction:column;overflow:hidden}

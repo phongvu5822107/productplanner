@@ -7,12 +7,13 @@ import {DanhSachHam} from './components/DanhSachHam';
 import {KetQua,type TrangThaiChay} from './components/KetQua';
 import {KhungBaLop} from './components/KhungBaLop';
 import {LopPhuHam} from './components/LopPhuHam';
+import {OKetNoi} from './components/OKetNoi';
 import {SuKien} from './components/SuKien';
-import {ThanhTrangThai} from './components/ThanhTrangThai';
 import {ThanhTren} from './components/ThanhTren';
 import {usePoll} from './hooks/usePoll';
 import {az} from './services/api';
 import {dungThamSo,tachThamSo,type GiaTriTep} from './lib/thamSo';
+import type {HanhDongKetNoi} from './lib/ketNoi';
 import {docTrangThai,luuTrangThai,trangThaiRong,type TrangThai} from './services/trangThai';
 import type {DanhMuc,Poll,SuKien as MotSuKien,TienTrinhDongBo,TrangThaiAz,TrangThaiNghe} from './services/types';
 
@@ -31,7 +32,7 @@ export default function App(){
  const [dm,setDm]=useState<DanhMuc|null>(null);const [loiTai,setLoiTai]=useState('');
  const [chay,setChay]=useState<TrangThaiChay>({loai:'cho'});const [phienNhatKy,setPhienNhatKy]=useState(0);
  const [trangThai,setTrangThai]=useState<TrangThaiAz|null>(null);
- const [dangLam,setDangLam]=useState(false);const [loiThanh,setLoiThanh]=useState('');
+ const [dangLam,setDangLam]=useState<'ket_noi'|'ngat'|null>(null);const [loiThanh,setLoiThanh]=useState('');
  const [suKien,setSuKien]=useState<MotSuKien[]>([]);const [caiDatMo,setCaiDatMo]=useState(false);
  const [capNhatMo,setCapNhatMo]=useState(false);const [dongBoMo,setDongBoMo]=useState(false);
  const [tienTrinh,setTienTrinh]=useState<TienTrinhDongBo|null>(null);
@@ -82,9 +83,12 @@ export default function App(){
   }finally{setPhienNhatKy(n=>n+1)}
  };
  const huy=()=>{if(chay.loai==='dang_chay')az.huy(chay.id).catch(()=>{/* lời gọi đã xong trước khi huỷ */})};
- const lam=async(viec:()=>Promise<unknown>)=>{
-  setDangLam(true);setLoiThanh('');
-  try{await viec()}catch(e){setLoiThanh((e as Error).message)}finally{setDangLam(false);void taiTrangThai()}
+ /** Nút của ô Kết nối: một lời gọi mỗi lần; lỗi hiện dưới nút; xong thì đọc lại trạng thái. */
+ const hanhDong=async(h:HanhDongKetNoi)=>{
+  if(dangLam)return;
+  setDangLam(h==='ngat'?'ngat':'ket_noi');setLoiThanh('');
+  const viec={ket_noi:az.ketNoi,dang_nhap:az.dangNhap,bat_dau_nghe:az.batDauNghe,ngat:az.ngat}[h];
+  try{await viec()}catch(e){setLoiThanh((e as Error).message)}finally{setDangLam(null);void taiTrangThai()}
  };
 
  const soFile=trangThai?.cap_nhat?.so_file??0;
@@ -96,8 +100,7 @@ export default function App(){
     onCaiDat={()=>setCaiDatMo(true)} nutHamRef={nutHam}/>
    <div className="o-trai"/>
    <section className="o-ket-noi noi" aria-label="Kết nối">
-    <ThanhTrangThai tt={trangThai} dangLam={dangLam} loi={loiThanh} onKetNoi={()=>void lam(az.ketNoi)} onDangNhap={()=>void lam(az.dangNhap)}
-     onBatDauNghe={()=>void lam(az.batDauNghe)}/>
+    <OKetNoi tt={trangThai} dangLam={dangLam} loi={loiThanh} soDongSuKien={null} luuSuKien={null} onHanhDong={h=>void hanhDong(h)}/>
    </section>
    <div className="o-phai"/>
    <section className="o-su-kien noi" aria-label="Sự kiện trực tiếp">

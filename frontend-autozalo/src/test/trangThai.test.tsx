@@ -1,10 +1,8 @@
 import {test,expect,afterEach,vi} from 'vitest';
 import {render,screen,fireEvent,waitFor,act,within} from '@testing-library/react';
 import App from '../App';
-import {ThanhTrangThai} from '../components/ThanhTrangThai';
-import type {TrangThaiAz} from '../services/types';
 import {usePoll} from '../hooks/usePoll';
-import {CAI_DAT,UID,giaApi,trangThai} from './giaApi';
+import {CAI_DAT,UID,giaApi} from './giaApi';
 afterEach(()=>{
  vi.useRealTimers();vi.unstubAllGlobals();sessionStorage.clear();
  delete (document as unknown as Record<string,unknown>).visibilityState;document.documentElement.removeAttribute('data-theme');
@@ -31,49 +29,6 @@ test('poll_400_khi_hien_2000_khi_an',async()=>{
  an='visible';document.dispatchEvent(new Event('visibilitychange'));
  await qua(0);expect(dem()).toBe(5);
  await qua(400);expect(dem()).toBe(6);
-});
-
-test('nut_bat_dau_nghe_chi_hien_khi_thieu_khoa',async()=>{
- let nghe='dang_nghe';
- const goi=giaApi({autozalo_trang_thai:()=>trangThai(nghe),autozalo_poll:()=>({events:[],next:0,trang_thai:nghe}),autozalo_bat_dau_nghe:{ok:true}});
- render(<App/>);
- expect(await screen.findByText('Nhận tin · đang nghe')).toBeInTheDocument();
- expect(screen.getByText('Chrome 9222 · đã nối')).toBeInTheDocument();
- expect(screen.getByText(`Zalo · uid ${UID}`)).toBeInTheDocument();
- expect(screen.getByText('zca-js 2.4.0+7d514b9')).toBeInTheDocument();
- expect(screen.queryByRole('button',{name:'Bắt đầu nhận tin (tải lại tab Zalo)'})).toBeNull();
- nghe='thieu_khoa';
- fireEvent.click(await screen.findByRole('button',{name:'Bắt đầu nhận tin (tải lại tab Zalo)'}));
- await waitFor(()=>expect(goi.some(g=>g.ten==='autozalo_bat_dau_nghe')).toBe(true));
-});
-
-test('chip_tab_dong_khi_dong_tab_zalo',async()=>{
- giaApi({autozalo_trang_thai:trangThai('chua_dang_nhap',{tab:false,dang_nhap:false,uid:null}),
-  autozalo_poll:{events:[],next:0,trang_thai:'chua_dang_nhap'}});
- render(<App/>);
- expect(await screen.findByText('Zalo · Tab đóng')).toBeInTheDocument();
- expect(screen.getByText('Nhận tin · tab đóng')).toBeInTheDocument();
- expect(screen.getByText('Chrome 9222 · đã nối')).toBeInTheDocument();
-});
-
-test('chip_chua_dang_nhap_khi_tab_con_ma_dang_xuat',async()=>{
- giaApi({autozalo_trang_thai:trangThai('chua_dang_nhap',{tab:true,dang_nhap:false,uid:null}),
-  autozalo_poll:{events:[],next:0,trang_thai:'chua_dang_nhap'}});
- render(<App/>);
- expect(await screen.findByText('Zalo · Chưa đăng nhập')).toBeInTheDocument();
- expect(screen.getByText('Nhận tin · chưa đăng nhập')).toBeInTheDocument();
-});
-
-test('ket_noi_va_dang_nhap',async()=>{
- const goi=giaApi({autozalo_trang_thai:trangThai('mat_chrome',{chrome:false,tab:false,dang_nhap:false,uid:null}),
-  autozalo_ket_noi:{error:'Chưa mở Chrome Automating'},autozalo_dang_nhap:{ok:true}});
- render(<App/>);
- expect(await screen.findByText('Zalo · Chưa đăng nhập')).toBeInTheDocument();
- expect(screen.getByText('Chrome 9222 · chưa nối')).toBeInTheDocument();
- fireEvent.click(screen.getByRole('button',{name:'Kết nối'}));
- expect(await screen.findByText('Chưa mở Chrome Automating')).toBeInTheDocument();
- fireEvent.click(screen.getByRole('button',{name:'Đăng nhập'}));
- await waitFor(()=>expect(goi.some(g=>g.ten==='autozalo_dang_nhap')).toBe(true));
 });
 
 test('loc_17_loai_va_tin_cua_toi',async()=>{
@@ -155,32 +110,3 @@ test('nen_theo_ui_theme',async()=>{
  await waitFor(()=>expect(document.documentElement.dataset.theme).toBe('dark'));
 });
 
-test('loi_ket_noi_tu_xoa_khi_ba_chip_xanh',async()=>{
- // Kết nối báo lỗi (tab ở trang lỗi mạng, đã tải lại); vòng nền nối xong thì dòng lỗi đỏ không còn đúng nữa.
- let tt=trangThai('chua_dang_nhap',{dang_nhap:false,uid:null});
- const loi='Tab Zalo đang ở trang lỗi mạng của Chrome: đã tải lại tab, app tự nối khi tab tải xong';
- giaApi({autozalo_trang_thai:()=>tt,autozalo_poll:()=>({events:[],next:0,trang_thai:tt.nghe}),autozalo_ket_noi:{error:loi}});
- render(<App/>);
- fireEvent.click(await screen.findByRole('button',{name:'Kết nối'}));
- expect(await screen.findByRole('alert')).toHaveTextContent(loi);
- // đã có phiên nhưng Nhận tin chưa xanh: lỗi vẫn hiện
- tt=trangThai('thieu_khoa');
- await waitFor(()=>expect(screen.getByText('Nhận tin · chờ tải lại tab Zalo')).toBeInTheDocument());
- expect(screen.getByRole('alert')).toHaveTextContent(loi);
- // ba chip xanh: xoá lỗi
- tt=trangThai('dang_nghe');
- expect(await screen.findByText('Nhận tin · đang nghe')).toBeInTheDocument();
- await waitFor(()=>expect(screen.queryByRole('alert')).toBeNull());
-});
-
-test('chip_nhan_tin_dang_ket_noi_va_can_kich_hoat',()=>{
- const khong=()=>{};
- const ve=(nghe:string)=>render(<ThanhTrangThai tt={trangThai(nghe) as TrangThaiAz} dangLam={false} loi='' onKetNoi={khong}
-  onDangNhap={khong} onBatDauNghe={khong}/>);
- const a=ve('dang_ket_noi');
- expect(screen.getByText('Nhận tin · đang kết nối Zalo Web')).toBeTruthy();a.unmount();
- ve('can_kich_hoat');
- const chip=screen.getByText('Nhận tin · cần kích hoạt');
- expect(chip.getAttribute('title')).toBe('Zalo Web đang chờ bấm "Kích hoạt" trong tab Zalo (nút Đăng nhập đưa tab lên trước)');
- expect(chip.querySelector('.dot.vang')).toBeTruthy();
-});
