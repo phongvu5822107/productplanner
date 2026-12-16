@@ -1,5 +1,5 @@
 import {test,expect,afterEach,vi} from 'vitest';
-import {render,screen,fireEvent,within} from '@testing-library/react';
+import {render,screen,fireEvent,within,waitFor} from '@testing-library/react';
 import App from '../App';
 import {giaApi,trangThai} from './giaApi';
 afterEach(()=>{vi.unstubAllGlobals();sessionStorage.clear()});
@@ -31,4 +31,15 @@ test('dau_lop_phu_co_moc_zca_js_nut_dong_tra_focus',async()=>{
  expect(within(lop).getByRole('button',{name:'Cập nhật zca-js'})).toBeInTheDocument();
  fireEvent.click(within(lop).getByRole('button',{name:'Đóng'}));
  expect(screen.queryByRole('dialog',{name:'Hàm zca-js'})).toBeNull();expect(nut).toHaveFocus();
+});
+
+test('nut_doi_nen_sang_toi_luu_ui_theme',async()=>{
+ const goi=giaApi({ui_settings:{values:{'ui.theme':'light'}},ui_settings_set:(b:{values:unknown})=>b});
+ render(<App/>);
+ const nut=await screen.findByRole('button',{name:'Chuyển sang nền tối'});
+ fireEvent.click(nut);
+ expect(document.documentElement.dataset.theme).toBe('dark');
+ expect(await screen.findByRole('button',{name:'Chuyển sang nền sáng'})).toBeInTheDocument();
+ await waitFor(()=>expect(goi.find(g=>g.ten==='ui_settings_set')?.body).toEqual({values:{'ui.theme':'dark'}}));
+ document.documentElement.removeAttribute('data-theme');
 });

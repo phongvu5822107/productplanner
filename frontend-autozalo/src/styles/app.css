@@ -221,3 +221,4 @@ h1.mono{font-size:20px}
  .khung-ham>.main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,35%) minmax(0,1fr) minmax(0,35%)}
  .khung-ham>.main>.col.trai{border-right:0;border-bottom:1px solid var(--line)}
 }
+.thanh-tren .nut-nen{display:inline-grid;place-items:center;width:38px;padding:8px 0}

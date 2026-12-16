@@ -104,11 +104,13 @@ export default function App(){
  // map tên nhóm lưu ở ui_settings; server trả lại mọi setting đã chuẩn hoá (tên đã cắt khoảng trắng)
  const luuTenNhom=async(m:TenNhom)=>{const r=await az.uiSettingsSet({'ui.azTenNhom':m});setTenNhom('ui.azTenNhom' in r.values?docTenNhom(r.values):m)};
  const dongHam=()=>{traFocus.current=true;setHamMo(false)};
+ /** Nút sáng/tối: đổi ngay, lưu `ui.theme` (dùng chung với Product Planner); lưu lỗi thì giữ nền vừa chọn cho phiên này. */
+ const doiNen=()=>{const n=nen==='dark'?'light':'dark';apDungNen(n);setNen(n);az.uiSettingsSet({'ui.theme':n}).catch(()=>{})};
 
  return <KhungBaLop nen={nen} dungNen={hamMo}>
   <div className="bento" inert={hamMo}>
    <ThanhTren soFileLech={soFile} truocKhiDi={()=>luuTrangThai(tt)} onDongBo={()=>setDongBoMo(true)} onHam={()=>setHamMo(true)}
-    onCaiDat={()=>setCaiDatMo(true)} nutHamRef={nutHam}/>
+    onCaiDat={()=>setCaiDatMo(true)} nutHamRef={nutHam} nen={nen} onDoiNen={doiNen}/>
    <div className="o-trai"><OSoLieu tk={tk} loi={loiTk}/><OSuKienDaGhi tk={tk}/></div>
    <section className="o-ket-noi noi" aria-label="Kết nối">
     <OKetNoi tt={trangThai} dangLam={dangLam} loi={loiThanh} soDongSuKien={tk?.so_dong_su_kien??null} luuSuKien={tk?.luu_su_kien??null} onHanhDong={h=>void hanhDong(h)}/>
