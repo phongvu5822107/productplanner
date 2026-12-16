@@ -2,7 +2,7 @@
 //! `app/ui_settings.py`. Một chỗ duy nhất biết khoá nào hợp lệ và giá trị nào chấp nhận
 //! được (giá trị đi thẳng vào biến CSS và kích thước cửa sổ lúc khởi động).
 use rusqlite::Connection;
-use serde_json::{Map, Number, Value};
+use serde_json::{json, Map, Number, Value};
 
 use crate::columns as c;
 use crate::db;
@@ -31,10 +31,15 @@ pub const DRUM_FIELDS: [&str; 4] = ["W", "H", "P", "ANG"];
 /// (trường, là bool?) theo đúng thứ tự Python kiểm.
 const WINDOW_FIELDS: [(&str, bool); 5] = [("x", false), ("y", false), ("width", false), ("height", false), ("maximized", true)];
 pub const MIN_WINDOW_SIDE: i64 = 200;
+/// Bảng tên nhóm AutoZalo (16/12): groupID (chỉ chữ số) → `{ten, luc}`. Tên chỉ nằm ở đây, autozalo.db chỉ lưu groupID.
+pub const AZ_TEN_NHOM_KEY: &str = "ui.azTenNhom";
+const AZ_TEN_NHOM_TOI_DA: usize = 2000;
+const AZ_TEN_TOI_DA: usize = 200;
+const AZ_ID_TOI_DA: usize = 40;
 
 /// Mọi khoá giao diện ghi được (thứ tự không quan trọng — Python là frozenset).
-pub const FRONTEND_KEYS: [&str; 12] = ["ui.app", "ui.theme", "ui.bomModel", "ui.bomEffort", "ui.panelOp", "ui.bgBlur", "ui.bomClaude",
-                                       "ui.dhNguoiDeNghi", "ui.drum", EXPORT_COLS_KEY, "ui.design", "ui.wheelSpeed"];
+pub const FRONTEND_KEYS: [&str; 13] = ["ui.app", "ui.theme", "ui.bomModel", "ui.bomEffort", "ui.panelOp", "ui.bgBlur", "ui.bomClaude",
+                                       "ui.dhNguoiDeNghi", "ui.drum", EXPORT_COLS_KEY, "ui.design", "ui.wheelSpeed", AZ_TEN_NHOM_KEY];
 
 pub fn la_khoa(key: &str) -> bool {
     key == WINDOW_KEY || FRONTEND_KEYS.contains(&key)
@@ -129,6 +134,27 @@ pub fn validate(key: &str, value: &Value) -> Result<Value, String> {
             }
         }
         return Ok(Value::Array(ra));
+    }
+    if key == AZ_TEN_NHOM_KEY {
+        let Some(o) = value.as_object() else {
+            return Err(format!("{key} phải là dict groupID → {{ten, luc}}, nhận {}", py::repr_json(value)));
+        };
+        if o.len() > AZ_TEN_NHOM_TOI_DA {
+            return Err(format!("{key} tối đa {AZ_TEN_NHOM_TOI_DA} nhóm"));
+        }
+        let mut ra = Map::new();
+        for (id, v) in o {
+            if id.is_empty() || id.len() > AZ_ID_TOI_DA || !id.bytes().all(|b| b.is_ascii_digit()) {
+                return Err(format!("{key}: groupID phải là 1–{AZ_ID_TOI_DA} chữ số, nhận {}", py::repr_str(id)));
+            }
+            let sai = || format!("{key}.{id} phải có đúng hai trường ten (chuỗi 1–{AZ_TEN_TOI_DA} ký tự) và luc (số nguyên ≥ 0)");
+            let Some(m) = v.as_object().filter(|m| m.len() == 2) else { return Err(sai()) };
+            let ten = m.get("ten").and_then(Value::as_str).map(py::strip)
+                .filter(|t| !t.is_empty() && t.chars().count() <= AZ_TEN_TOI_DA).ok_or_else(sai)?;
+            let luc = m.get("luc").and_then(Value::as_u64).ok_or_else(sai)?;
+            ra.insert(id.clone(), json!({"ten": ten, "luc": luc}));
+        }
+        return Ok(Value::Object(ra));
     }
     // ui.window
     let sai_hinh = || format!("ui.window phải có đúng các trường {}",

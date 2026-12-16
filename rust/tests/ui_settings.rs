@@ -283,3 +283,26 @@ fn chuoi_nguoi_de_nghi_cat_hai_dau_toi_da_60() {
     assert!(u::validate("ui.bomClaude", &json!(1)).is_err());
     assert_eq!(u::validate("ui.bomClaude", &json!(true)).unwrap(), json!(true));
 }
+
+// ---- 16/12: bảng tên nhóm AutoZalo (groupID → tên), khoá ui.azTenNhom ----
+
+#[test]
+fn ten_nhom_hop_le_va_cat_khoang_trang() {
+    let v = json!({"1001": {"ten": "  Nhóm A ", "luc": 1}});
+    assert_eq!(u::validate("ui.azTenNhom", &v).unwrap(), json!({"1001": {"ten": "Nhóm A", "luc": 1}}));
+    assert!(u::FRONTEND_KEYS.contains(&"ui.azTenNhom"));
+    assert_eq!(u::validate("ui.azTenNhom", &json!({})).unwrap(), json!({}));
+}
+
+#[test]
+fn ten_nhom_sai_hinh_bi_tu_choi() {
+    for v in [json!([]), json!({"abc": {"ten": "x", "luc": 1}}), json!({"1": {"ten": " ", "luc": 1}}),
+              json!({"1": {"ten": "x".repeat(201), "luc": 1}}), json!({"1": {"ten": "x", "luc": -1}}),
+              json!({"1": {"ten": "x", "luc": 1.5}}), json!({"1": {"ten": "x", "luc": 1, "them": 0}}), json!({"1": {"ten": "x"}}),
+              json!({"1": "x"}), json!({"1".repeat(41): {"ten": "x", "luc": 1}})] {
+        assert!(u::validate("ui.azTenNhom", &v).is_err(), "{v}");
+    }
+    let nhieu: Map<String, Value> = (0..2001).map(|i| (i.to_string(), json!({"ten": "x", "luc": 1}))).collect();
+    assert!(u::validate("ui.azTenNhom", &Value::Object(nhieu)).is_err());
+    assert!(loi("ui.azTenNhom", json!({"abc": {"ten": "x", "luc": 1}})).contains("ui.azTenNhom"));
+}
