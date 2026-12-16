@@ -1101,6 +1101,7 @@ static ROUTES: &[(&str, Route)] = &[
     ("autozalo_huy", crate::autozalo::api::huy),
     ("autozalo_poll", crate::autozalo::api::poll),
     ("autozalo_su_kien_list", crate::autozalo::api::su_kien_list),
+    ("autozalo_thong_ke", crate::autozalo::api::thong_ke_route),
     ("autozalo_su_kien_xoa", crate::autozalo::api::su_kien_xoa),
     ("autozalo_nhat_ky", crate::autozalo::api::nhat_ky),
     ("autozalo_cai_dat_get", crate::autozalo::api::cai_dat_get),
@@ -1135,7 +1136,7 @@ pub const LOCAL_DB: &[&str] = &["set_source", "export",
     "bom_open", "bom_history_delete", "bom_lesson_delete", "bom_lesson_add", "bom_learn", "bom_codes",
     "dat_hang_review", "dat_hang_xuat", "dat_hang_lich_su", "dat_hang_mo", "dat_hang_xoa_lan",
     "pl_tinh", "pl_xuat", "pl_mo",
-    "autozalo_su_kien_list", "autozalo_su_kien_xoa", "autozalo_nhat_ky", "autozalo_cai_dat_get", "autozalo_cai_dat_set",
+    "autozalo_su_kien_list", "autozalo_thong_ke", "autozalo_su_kien_xoa", "autozalo_nhat_ky", "autozalo_cai_dat_get", "autozalo_cai_dat_set",
     "autozalo_cap_nhat_lich_su", "autozalo_phieu_port",
     "autozalo_dong_bo_list", "autozalo_dong_bo_tin", "autozalo_dong_bo_xoa"];
 

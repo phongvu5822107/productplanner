@@ -17,4 +17,5 @@ pub mod mo_hinh;
 pub mod nen;
 pub mod nghe;
 pub mod phien;
+pub mod thong_ke;
 pub mod vanchuyen;

@@ -429,6 +429,16 @@ fn ngat_dong_tab_giu_chrome_khong_tu_mo_lai() {
 }
 
 #[test]
+fn thong_ke_route_co_kich_thuoc_db() {
+    let (_t, h) = app();
+    let (kq, ma) = h.app.goi("autozalo_thong_ke", &json!({}));
+    assert_eq!(ma, 200, "{kq}");
+    assert!(kq["db"]["kich_thuoc"].as_i64().is_some_and(|n| n > 0), "{kq}");
+    assert_eq!(kq["theo_ngay"].as_array().map(Vec::len), Some(14));
+    assert_eq!(kq["luu_su_kien"], json!(true));
+}
+
+#[test]
 fn trang_thai_va_poll() {
     let (_t, h) = app();
     let (tt, ma) = h.app.goi("autozalo_trang_thai", &json!({}));
@@ -451,10 +461,10 @@ fn moi_route_autozalo_chi_tai_may() {
     let (_t, h) = app();
     let thread = common::chay_server(&h);
     let ten: Vec<&str> = api::routes().iter().map(|(t, _)| *t).filter(|t| t.starts_with("autozalo_")).collect();
-    assert_eq!(ten.len(), 20);
+    assert_eq!(ten.len(), 21);
     let only = ten.iter().filter(|t| api::LOCAL_ONLY.contains(t)).count();
     let db = ten.iter().filter(|t| api::LOCAL_DB.contains(t)).count();
-    assert_eq!((only, db), (10, 10));
+    assert_eq!((only, db), (10, 11));
     for t in ten {
         assert_eq!(post(h.addr, t, &json!({}), &[("Tailscale-User-Login", "test@example.com")]).ma, 403, "{t}");
     }

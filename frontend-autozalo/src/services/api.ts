@@ -1,7 +1,7 @@
 /** Client cho route AutoZalo: POST `/api/<tên>` JSON (đường dẫn tuyệt đối — trang nằm ở /autozalo/). Lỗi của server
  *  (`{error, khoa?, cho_ms?, chua_port?, can_xac_nhan?, ma_loi?}`, HTTP 400/500), lỗi mạng và JSON hỏng đều thành
  *  `LoiApi`, giữ các trường đi kèm để giao diện báo đúng loại lỗi. */
-import type {CaiDat,DanhMuc,DanhSachDongBo,DongNhatKy,KetQuaCapNhat,KetQuaGoi,LichSuCapNhat,Poll,SuKien,TrangThaiAz,TrangTinDongBo,
+import type {CaiDat,DanhMuc,DanhSachDongBo,DongNhatKy,KetQuaCapNhat,KetQuaGoi,LichSuCapNhat,Poll,SuKien,ThongKe,TrangThaiAz,TrangTinDongBo,
  YeuCauGoi} from './types';
 export type ChiTietLoi={khoa?:string;cho_ms?:number;chua_port?:boolean;can_xac_nhan?:boolean;ma_loi?:number};
 export class LoiApi extends Error {
@@ -44,6 +44,7 @@ export const az={
  poll:(since:number)=>goiApi<Poll>('autozalo_poll',{since}),
  suKienList:(loc:{loai?:string;tu?:number;gioi_han?:number}={})=>goiApi<{items:SuKien[]}>('autozalo_su_kien_list',loc),
  suKienXoa:()=>goiApi<Ok&{da_xoa:number}>('autozalo_su_kien_xoa'),
+ thongKe:()=>goiApi<ThongKe>('autozalo_thong_ke'),
  nhatKy:()=>goiApi<{items:DongNhatKy[]}>('autozalo_nhat_ky'),
  caiDatGet:()=>goiApi<CaiDat>('autozalo_cai_dat_get'),
  caiDatSet:(khoa:string,gia_tri:unknown,xac_nhan?:string)=>goiApi<CaiDat>('autozalo_cai_dat_set',{khoa,gia_tri,xac_nhan}),

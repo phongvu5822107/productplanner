@@ -1,5 +1,5 @@
 //! Route AutoZalo (`autozalo_*`), đều chỉ-tại-máy: 10 route LOCAL_ONLY (chạy ngoài khoá DB, đọc/ghi DB bằng
-//! `run_locked` ngắn, không giữ khoá DB khi chờ Chrome hay mạng) và 10 route LOCAL_DB. Thứ tự cho mọi lời gọi hàm Zalo:
+//! `run_locked` ngắn, không giữ khoá DB khi chờ Chrome hay mạng) và 11 route LOCAL_DB. Thứ tự cho mọi lời gọi hàm Zalo:
 //! tìm hàm → kiểm khoá → giới hạn tần suất → đã port chưa → sau cùng mới nối Chrome.
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
@@ -480,6 +480,22 @@ pub fn su_kien_list(ctx: &mut Ctx, p: &Value) -> Result<Value, Fail> {
         .collect::<Result<Vec<_>, _>>()
         .map_err(sq)?;
     Ok(json!({"items": items}))
+}
+
+/// `{}` → thống kê tin nhận cho dashboard (`thong_ke::thong_ke`, múi giờ của máy) kèm `db.kich_thuoc`: dung lượng
+/// autozalo.db cộng file `-wal` nếu có (không đọc được thì `null`).
+pub fn thong_ke_route(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    let c = conn(ctx)?;
+    let lech_phut = chrono::Local::now().offset().local_minus_utc() / 60;
+    let mut v = super::thong_ke::thong_ke(c, ctx.app.he.epoch_ms(), lech_phut).map_err(sq)?;
+    let duong = ctx.app.az_path.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    let kich_thuoc = duong.and_then(|p| {
+        let goc = std::fs::metadata(&p).ok()?.len();
+        let wal = std::fs::metadata(format!("{}-wal", p.display())).map(|m| m.len()).unwrap_or(0);
+        Some(goc + wal)
+    });
+    v["db"]["kich_thuoc"] = json!(kich_thuoc);
+    Ok(v)
 }
 
 /// `{}` → xoá hết sự kiện đã lưu.
