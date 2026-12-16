@@ -101,22 +101,22 @@ Zalo Web đã gỡ endpoint, trả 404; lịch sử chat nhóm dùng `getCloudMe
 không tự đăng nhập, không nối thẳng tới Zalo, không giữ cookie; khoá phiên (`zpw_enk`), imei và khoá
 giải mã sự kiện chỉ nằm trong bộ nhớ.
 
-- **Dashboard** (16/12/2026): lưới bento Soft UI ba lớp (nền và viền kim loại vẽ bằng three.js; máy không có WebGL thì
-  chỉ còn nền CSS), sáng/tối theo `ui.theme`. Thanh trên: icon chuyển app, nút **Đồng bộ**, **Hàm zca-js** (kèm số file
+- **Dashboard** (16/12/2026): lưới bento Soft UI ba lớp (nền và viền kim loại vẽ bằng three.js, tối đa 15 / 30 khung/giây, dừng khi
+  trang ẩn; máy không có WebGL hoặc chỉ có WebGL chạy bằng phần mềm thì chỉ còn nền CSS), sáng/tối theo `ui.theme`. Thanh trên: icon chuyển app, nút **Đồng bộ**, **Hàm zca-js** (kèm số file
   zca-js lệch), **Cài đặt**. Ô trái: **Tin hôm nay** và **Hội thoại có tin** (chỉ tin nhận, không tính tin tự gửi, theo
   giờ gửi thật `data.ts`, ngày theo giờ máy), **Sự kiện đã ghi** (mọi dòng kể cả tin gửi đi: 5 loại nhiều nhất và "khác",
   cỡ `autozalo.db`, giờ ghi gần nhất). Giữa: nút **Kết nối** lớn, nhãn đổi theo trạng thái (Kết nối / Đăng nhập / Kích
   hoạt / Bắt đầu nhận tin / Đang nghe), ba dòng Chrome · Đăng nhập Zalo · Nhận tin. Phải: **Tin theo ngày** (14 ngày) và
-  **Top 3 nhóm**. Dưới: **Sự kiện trực tiếp** (cột Giờ gửi — giờ ghi in nghiêng khi sự kiện không có giờ gửi —, Loại,
+  **Top 3 nhóm** (số tin, thanh tỷ trọng so với nhóm đầu). Dưới: **Sự kiện trực tiếp** (cột Giờ gửi — giờ ghi in nghiêng khi sự kiện không có giờ gửi —, Loại,
   Hội thoại theo tên, Tóm tắt; nút **Lọc**). Số liệu lấy từ route `autozalo_thong_ke`: khi mở trang, khi có tin mới
   (chậm nhất 5 s) và mỗi 60 s. Cửa sổ dưới 1100px còn 2 cột, dưới 760px còn 1 cột.
 - **Ngắt**: đang nghe thì bấm nút lớn → hộp "Ngắt nghe và đóng tab Zalo?" (focus ở Huỷ, Esc = Huỷ) → **Ngắt**: đóng tab
   Zalo riêng, giữ kết nối Chrome, vòng nền không tự mở lại; bấm Kết nối để nghe lại (route `autozalo_ngat`). Có tab mà
   chưa nghe (kẹt Kích hoạt, thiếu khoá…) thì có thêm hai nút chữ **Mở tab Zalo** và **Ngắt**.
-- **Gộp tin trùng**: tin trùng cả nội dung + giờ gửi + người gửi chỉ ghi một lần (khoá `noi_dung:` trong `da_thay`, bên
-  cạnh luật `msgId` cũ). `autozalo.db` lên schema 3: lần mở đầu sau nâng cấp sao lưu
-  `data/_backup/autozalo-YYYYMMDD-HHMMSS.db` rồi gộp các dòng trùng đã có (giữ dòng cũ nhất); sao lưu lỗi thì không gộp,
-  app vẫn chạy và thử lại ở lần mở sau.
+- **Gộp tin trùng**: tin trùng cả nội dung + giờ gửi + người gửi trong cùng hội thoại chỉ ghi một lần (khoá `noi_dung:`
+  trong `da_thay`, bên cạnh luật `msgId` cũ; tin chuyển tiếp vào nhiều hội thoại vẫn giữ đủ). `autozalo.db` lên schema 3: lần mở đầu sau nâng cấp sao lưu
+  `data/_backup/autozalo-YYYYMMDD-HHMMSS.db` rồi gộp các dòng trùng đã có (giữ dòng cũ nhất); sao lưu lỗi (vd. đầy đĩa) thì không gộp, không để lại tệp
+  sao lưu dở, app vẫn chạy và thử lại ở lần mở sau.
 - **Tên nhóm**: DB chỉ lưu groupID. **Cài đặt → Tên nhóm** liệt kê mọi nhóm có tin nhận; **Lấy tên nhóm từ Zalo** gọi
   `getGroupInfo` (lô 50 nhóm, qua giới hạn tần suất và nhật ký như mọi lời gọi; cần đang đăng nhập) cho nhóm chưa có tên,
   **Lấy lại tất cả** cho mọi nhóm. Map lưu ở `ui_settings` (khoá `ui.azTenNhom`), dùng cho Top 3 nhóm và cột Hội thoại.

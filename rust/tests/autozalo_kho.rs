@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use common::HeThongGia;
 use productplanner::autozalo::danh_muc::NhomKhoa;
-use productplanner::autozalo::kho::{attach, doc_cai_dat, don_dep, ghi_cai_dat, ghi_goi, ghi_lo, ghi_su_kien, json_chuan, khoa_noi_dung, khoa_trung,
+use productplanner::autozalo::kho::{attach, doc_cai_dat, don_dep, ghi_cai_dat, ghi_goi, ghi_lo, ghi_su_kien, json_chuan, khoa_noi_dung, khoa_trung, sao_luu_az, sao_luu_bang,
                                     nang_cap_v3, CaiDat};
 use productplanner::autozalo::nen::{HanhDongNen, MayNen};
 use productplanner::autozalo::nghe::SuKienZalo;
@@ -234,8 +234,8 @@ fn dem_khoa_noi_dung(conn: &Connection) -> i64 {
     conn.query_row("SELECT COUNT(*) FROM az.da_thay WHERE khoa LIKE 'noi_dung:%'", [], |r| r.get(0)).unwrap()
 }
 
-/// autozalo.db schema 2: `meta`, `su_kien` như SCHEMA, 4 dòng: A1, A2 (cùng nội dung/giờ gửi/người gửi với A1, ghi sau
-/// 1 phút), B1, một typing.
+/// autozalo.db schema 2: `meta`, `su_kien` như SCHEMA, 5 dòng: A1, A2 (cùng hội thoại/nội dung/giờ gửi/người gửi với A1,
+/// ghi sau 1 phút), B1, một typing, A3 (như A1 nhưng ở hội thoại khác: tin chuyển tiếp nhiều nơi, không phải trùng).
 fn db_v2(t: &tempfile::TempDir) -> PathBuf {
     let tep = t.path().join("autozalo.db");
     let c = Connection::open(&tep).unwrap();
@@ -250,10 +250,11 @@ fn db_v2(t: &tempfile::TempDir) -> PathBuf {
         c.execute("INSERT INTO su_kien(luc, loai, thread_id, thread_type, tu_uid, tom_tat, du_lieu_json) VALUES(?, ?, '1', 'user', ?, 'x', ?)",
                   rusqlite::params![luc, loai, uid, du_lieu.to_string()]).unwrap();
     };
-    them(BAY_GIO, "message", "111", json!({"data": {"msgId": "A1", "uidFrom": "111", "ts": "1797327114504", "content": "chào"}}));
-    them(BAY_GIO + 60_000, "message", "111", json!({"data": {"msgId": "A2", "uidFrom": "111", "ts": "1797327114504", "content": "chào"}}));
-    them(BAY_GIO, "message", "222", json!({"data": {"msgId": "B1", "uidFrom": "222", "ts": "1797327114600", "content": "ok"}}));
+    them(BAY_GIO, "message", "111", json!({"threadId": "1", "data": {"msgId": "A1", "uidFrom": "111", "ts": "1797327114504", "content": "chào"}}));
+    them(BAY_GIO + 60_000, "message", "111", json!({"threadId": "1", "data": {"msgId": "A2", "uidFrom": "111", "ts": "1797327114504", "content": "chào"}}));
+    them(BAY_GIO, "message", "222", json!({"threadId": "1", "data": {"msgId": "B1", "uidFrom": "222", "ts": "1797327114600", "content": "ok"}}));
     them(BAY_GIO, "typing", "111", json!({}));
+    them(BAY_GIO, "message", "111", json!({"threadId": "2", "data": {"msgId": "A3", "uidFrom": "111", "ts": "1797327114504", "content": "chào"}}));
     tep
 }
 
@@ -269,18 +270,18 @@ fn nang_cap_v3_gop_tin_trung_va_sao_luu() {
     let ban_sao = kq.ban_sao.unwrap();
     assert_eq!(ban_sao, t.path().join("_backup").join("autozalo-20261216-100000.db"));
     let trong_ban_sao: i64 = Connection::open(&ban_sao).unwrap().query_row("SELECT COUNT(*) FROM su_kien", [], |r| r.get(0)).unwrap();
-    assert_eq!(trong_ban_sao, 4, "bản sao chụp trước khi gộp");
-    assert_eq!(ids(&conn), [1, 3, 4]);
+    assert_eq!(trong_ban_sao, 5, "bản sao chụp trước khi gộp");
+    assert_eq!(ids(&conn), [1, 3, 4, 5], "A2 gộp vào A1; A3 ở hội thoại khác nên giữ");
     assert_eq!(phien_ban(&conn), "3");
-    assert!(co_khoa(&conn, "tin:A1") && co_khoa(&conn, "tin:B1"));
-    assert_eq!(dem_khoa_noi_dung(&conn), 2);
+    assert!(co_khoa(&conn, "tin:A1") && co_khoa(&conn, "tin:B1") && co_khoa(&conn, "tin:A3"));
+    assert_eq!(dem_khoa_noi_dung(&conn), 3);
     // chạy lại: không sao lưu, không gộp thêm
     let lai = nang_cap_v3(&conn, &t.path().join("_backup"), gio()).unwrap();
     assert_eq!((lai.ban_sao, lai.da_gop), (None, 0));
     assert_eq!(std::fs::read_dir(t.path().join("_backup")).unwrap().count(), 1);
     // tin A giao lại sau nâng cấp vẫn bị chặn (khoá nội dung đã có trong da_thay)
     let lai_a = SuKienZalo { loai: "message", luc: BAY_GIO, thread_id: Some("1".into()), thread_type: Some("user"), tu_uid: Some("111".into()),
-                             tom_tat: "x".into(), du_lieu: json!({"data": {"msgId": "A9", "uidFrom": "111", "ts": 1797327114504_i64, "content": "chào"}}) };
+                             tom_tat: "x".into(), du_lieu: json!({"threadId": "1", "data": {"msgId": "A9", "uidFrom": "111", "ts": 1797327114504_i64, "content": "chào"}}) };
     assert_eq!(ghi_lo(&conn, &[lai_a], BAY_GIO).unwrap(), 0);
 }
 
@@ -292,7 +293,39 @@ fn nang_cap_v3_sao_luu_loi_thi_khong_gop() {
     assert_eq!(attach(&conn, &tep).get("ok"), Some(&json!(true)));
     std::fs::write(t.path().join("_backup"), "x").unwrap(); // thư mục sao lưu là một FILE → không tạo được
     assert!(nang_cap_v3(&conn, &t.path().join("_backup"), gio()).is_err());
-    assert_eq!((phien_ban(&conn), dem(&conn, "su_kien")), ("2".to_string(), 4));
+    assert_eq!((phien_ban(&conn), dem(&conn, "su_kien")), ("2".to_string(), 5));
+}
+
+#[test]
+fn sao_luu_loi_giua_chung_khong_de_lai_tep_do() {
+    // Đầy đĩa giữa lúc VACUUM INTO: không được để lại tệp dở mang tên như một bản sao tốt (giữ chỗ đĩa, người khôi phục dễ
+    // lấy nhầm). Ghi vào tệp tạm rồi mới đổi tên; lỗi thì dọn tệp tạm và -journal, kể cả tệp tạm còn sót của lần trước.
+    let t = tempfile::tempdir().unwrap();
+    let tep = db_v2(&t);
+    let conn = productplanner::db::open_db(&t.path().join("productplanner.db")).unwrap();
+    assert_eq!(attach(&conn, &tep).get("ok"), Some(&json!(true)));
+    let thu_muc = t.path().join("_backup");
+    std::fs::create_dir_all(&thu_muc).unwrap();
+    std::fs::write(thu_muc.join("autozalo-20261215-090000.db.tmp"), "dở").unwrap();
+    std::fs::write(thu_muc.join("autozalo-20261215-090000.db.tmp-journal"), "dở").unwrap();
+    let ten = |d: &std::path::Path| -> Vec<String> {
+        let mut v: Vec<String> = std::fs::read_dir(d).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+        v.sort();
+        v
+    };
+    let loi = sao_luu_bang(&conn, &thu_muc, gio(), |_, tam| {
+        std::fs::write(tam, vec![0u8; 4096]).unwrap();
+        std::fs::write(format!("{}-journal", tam.display()), "j").unwrap();
+        Err("disk I/O error".to_string())
+    });
+    assert_eq!(loi, Err("disk I/O error".to_string()));
+    assert!(ten(&thu_muc).is_empty(), "còn tệp dở: {:?}", ten(&thu_muc));
+    // ghi được: đổi tên thành bản sao thật, không còn tệp tạm
+    let ban_sao = sao_luu_az(&conn, &thu_muc, gio()).unwrap();
+    assert_eq!(ban_sao, thu_muc.join("autozalo-20261216-100000.db"));
+    assert_eq!(ten(&thu_muc), ["autozalo-20261216-100000.db"]);
+    let n: i64 = Connection::open(&ban_sao).unwrap().query_row("SELECT COUNT(*) FROM su_kien", [], |r| r.get(0)).unwrap();
+    assert_eq!(n, 5);
 }
 
 #[test]
@@ -329,9 +362,13 @@ fn hex_sha256(s: &str) -> String {
     Sha256::digest(s.as_bytes()).iter().map(|b| format!("{b:02x}")).collect()
 }
 
+fn tin_ht(hoi_thoai: &str, msg_id: &str, uid: &str, ts: serde_json::Value, content: serde_json::Value) -> SuKienZalo {
+    SuKienZalo { loai: "message", luc: BAY_GIO, thread_id: Some(hoi_thoai.into()), thread_type: Some("user"), tu_uid: Some(uid.into()),
+                 tom_tat: "tin".into(), du_lieu: json!({"threadId": hoi_thoai, "data": {"msgId": msg_id, "uidFrom": uid, "ts": ts, "content": content}}) }
+}
+
 fn tin_du(msg_id: &str, uid: &str, ts: serde_json::Value, content: serde_json::Value) -> SuKienZalo {
-    SuKienZalo { loai: "message", luc: BAY_GIO, thread_id: Some("1".into()), thread_type: Some("user"), tu_uid: Some(uid.into()),
-                 tom_tat: "tin".into(), du_lieu: json!({"data": {"msgId": msg_id, "uidFrom": uid, "ts": ts, "content": content}}) }
+    tin_ht("1", msg_id, uid, ts, content)
 }
 
 #[test]
@@ -340,13 +377,15 @@ fn json_chuan_sap_khoa() {
 }
 
 #[test]
-fn khoa_noi_dung_ba_truong() {
-    let k = khoa_noi_dung(&json!({"data": {"uidFrom": "8123", "ts": "1797327114504", "content": "ok"}})).unwrap();
-    assert_eq!(k, format!("noi_dung:8123:1797327114504:{}", hex_sha256("\"ok\"")));
-    assert_eq!(khoa_noi_dung(&json!({"data": {"uidFrom": "8123", "ts": 1797327114504_i64, "content": "ok"}})), Some(k));
-    assert_eq!(khoa_noi_dung(&json!({"data": {"uidFrom": "8123", "content": "ok"}})), None);
-    assert_eq!(khoa_noi_dung(&json!({"data": {"uidFrom": "8123", "ts": "abc", "content": "ok"}})), None);
-    // tin có đủ ba trường: hai khoá
+fn khoa_noi_dung_bon_truong() {
+    let k = khoa_noi_dung(&json!({"threadId": "5001", "data": {"uidFrom": "8123", "ts": "1797327114504", "content": "ok"}})).unwrap();
+    assert_eq!(k, format!("noi_dung:5001:8123:1797327114504:{}", hex_sha256("\"ok\"")));
+    assert_eq!(khoa_noi_dung(&json!({"threadId": "5001", "data": {"uidFrom": "8123", "ts": 1797327114504_i64, "content": "ok"}})), Some(k));
+    assert_eq!(khoa_noi_dung(&json!({"threadId": "5001", "data": {"uidFrom": "8123", "content": "ok"}})), None);
+    assert_eq!(khoa_noi_dung(&json!({"threadId": "5001", "data": {"uidFrom": "8123", "ts": "abc", "content": "ok"}})), None);
+    // thiếu hội thoại: không có khoá nội dung, chỉ còn luật msgId
+    assert_eq!(khoa_noi_dung(&json!({"data": {"uidFrom": "8123", "ts": "1797327114504", "content": "ok"}})), None);
+    // tin có đủ bốn trường: hai khoá
     assert_eq!(khoa_trung(&tin_du("9", "8123", json!("1797327114504"), json!("ok"))).len(), 2);
 }
 
@@ -359,9 +398,10 @@ fn ghi_lo_gop_tin_trung_noi_dung() {
               tin_du("3", "8123", json!("1797327114505"), json!("ok")),         // lệch 1 ms: giữ
               tin_du("4", "9999", ts.clone(), json!("ok")),                     // khác người gửi: giữ
               tin_du("5", "8123", ts.clone(), json!({"href": "a", "title": "t"})),
-              tin_du("6", "8123", ts.clone(), json!({"title": "t", "href": "a"}))]; // khoá đảo: bỏ
-    assert_eq!(ghi_lo(&conn, &lo, BAY_GIO).unwrap(), 4);
-    assert_eq!(dem(&conn, "su_kien"), 4);
+              tin_du("6", "8123", ts.clone(), json!({"title": "t", "href": "a"})),  // khoá đảo: bỏ
+              tin_ht("2", "8", "8123", ts.clone(), json!("ok"))];                // cùng tin nhưng hội thoại khác (chuyển tiếp nhiều nơi): giữ
+    assert_eq!(ghi_lo(&conn, &lo, BAY_GIO).unwrap(), 5);
+    assert_eq!(dem(&conn, "su_kien"), 5);
     // lô sau: cùng nội dung với tin "1" nhưng msgId mới → vẫn bỏ
     assert_eq!(ghi_lo(&conn, &[tin_du("7", "8123", json!(1797327114504_i64), json!("ok"))], BAY_GIO).unwrap(), 0);
 }

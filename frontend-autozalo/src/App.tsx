@@ -105,7 +105,7 @@ export default function App(){
  const luuTenNhom=async(m:TenNhom)=>{const r=await az.uiSettingsSet({'ui.azTenNhom':m});setTenNhom('ui.azTenNhom' in r.values?docTenNhom(r.values):m)};
  const dongHam=()=>{traFocus.current=true;setHamMo(false)};
 
- return <KhungBaLop nen={nen}>
+ return <KhungBaLop nen={nen} dungNen={hamMo}>
   <div className="bento" inert={hamMo}>
    <ThanhTren soFileLech={soFile} truocKhiDi={()=>luuTrangThai(tt)} onDongBo={()=>setDongBoMo(true)} onHam={()=>setHamMo(true)}
     onCaiDat={()=>setCaiDatMo(true)} nutHamRef={nutHam}/>

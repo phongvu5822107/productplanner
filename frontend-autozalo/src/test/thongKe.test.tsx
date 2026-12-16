@@ -31,8 +31,16 @@ test('bieu_do_14_cot_va_top_3',async()=>{
  giaApi();render(<App/>);
  const cot=within(await screen.findByRole('list',{name:'Tin nhận theo ngày'})).getAllByRole('listitem');
  expect(cot).toHaveLength(14);expect(cot[13]).toHaveTextContent('16/12');expect(cot[13]).toHaveTextContent('2');
+ // spec mục 8: tiêu đề phụ của biểu đồ có khoảng ngày (nhãn cột chỉ ghi ngày)
+ expect(screen.getByText('tin nhận theo giờ gửi · 03/12–16/12')).toBeInTheDocument();
  const bang=screen.getByRole('table',{name:'Top 3 nhóm'});
- expect(within(bang).getAllByRole('row').slice(1).map(r=>r.textContent)).toEqual([expect.stringContaining('1002'),expect.stringContaining('1001')]);
+ expect(within(bang).getAllByRole('columnheader').map(c=>c.textContent)).toEqual(['#','Nhóm','Số tin','Tỷ trọng']);
+ const dong=within(bang).getAllByRole('row').slice(1);
+ expect(dong.map(r=>r.textContent)).toEqual([expect.stringContaining('1002'),expect.stringContaining('1001')]);
+ expect(within(dong[0]!).getAllByRole('cell')[0]).toHaveTextContent('1');
+ // thanh tỷ trọng so với nhóm đứng đầu
+ expect(dong.map(r=>r.querySelector<HTMLElement>('.thanh-ty-trong')?.style.width)).toEqual(['100%','50%']);
+ expect(screen.getByText('2 nhóm · 3 tin')).toBeInTheDocument();
 });
 
 test('cac_o_rong',async()=>{

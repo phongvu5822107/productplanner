@@ -18,7 +18,13 @@ test('lop_kim_loai_khong_chan_bam_va_token_hai_nen',()=>{
  expect(c).toMatch(/\.lop-kim-loai\{[^}]*pointer-events:none/);
  expect(c).toMatch(/:root\{[^}]*--noi-1:#eef1ed/);
  expect(c).toMatch(/\[data-theme=dark\]\{[^}]*--noi-1:#262a31/);
- expect(c).toMatch(/\.noi-dung\{[^}]*padding:36px/);
+ // khung cuộn nằm trong mép trong của dải kim loại (6px + 16px): thanh cuộn và chữ không bao giờ nằm dưới dải;
+ // nội dung vẫn cách mép cửa sổ 36px (22 + 14)
+ expect(c).toMatch(/\.noi-dung\{[^}]*inset:22px[^}]*padding:14px/);
+ expect(c).toMatch(/\.noi-dung\{[^}]*border-radius:18px/);
+ // thanh cuộn và ô nhập theo nền của app, không theo nền của Windows
+ expect(c).toMatch(/:root\{[^}]*color-scheme:light/);
+ expect(c).toMatch(/\[data-theme=dark\]\{[^}]*color-scheme:dark/);
  // cửa sổ hẹp (spec mục 2): dưới 1100px còn 2 cột, Kết nối chiếm cả hàng đầu; dưới 760px còn 1 cột, Kết nối đứng đầu
  expect(c).toMatch(/@media\(max-width:1100px\)\{[^@]*\.bento\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  expect(c).toMatch(/@media\(max-width:1100px\)\{[^@]*\.o-ket-noi\{[^}]*grid-column:1\/-1/);
@@ -40,4 +46,13 @@ test('thu_tu_xep_chong_va_tuong_phan_nen_toi',()=>{
  expect(c).toMatch(/\.lop-phu-ham\{[^}]*background:linear-gradient\(180deg,var\(--nen-1\),var\(--nen-2\)\)/);
  // nút chính trên nền tối: chữ tối trên nền lavender (chữ trắng chỉ khoảng 1,8:1)
  expect(c).toMatch(/\[data-theme=dark\]\.btn\.chinh\{[^}]*color:var\(--chu-tren-nhan\)/);
+});
+
+test('nhip_sang_dang_nghe_chi_dung_transform_opacity',()=>{
+ // box-shadow động bắt vẽ lại mỗi khung suốt lúc đang nghe; transform/opacity trên ::after do compositor làm
+ const c=css();
+ const kf=c.match(/@keyframeslan-sang\{.*?\}\}/)?.[0]??'';
+ expect(kf).toMatch(/transform/);expect(kf).not.toMatch(/box-shadow/);
+ expect(c).toMatch(/\.nut-ket-noi\.dang-nghe::after\{[^}]*animation:lan-sang/);
+ expect(c).not.toMatch(/\.nut-ket-noi\.dang-nghe\{[^}]*animation/);
 });

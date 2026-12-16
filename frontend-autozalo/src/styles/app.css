@@ -3,7 +3,7 @@
    data-theme trên <html>. */
 /* Token Soft UI (spec 2026-12-16 mục 14; mẫu artifact Main/Dark). Biến cũ (--bg, --panel, --tx…) của bàn thử hàm và các
    hộp thoại trỏ sang token mới nên đổi màu theo. */
-:root{--nen-1:#e8ece7;--nen-2:#dbe1dc;--noi-1:#eef1ed;--noi-2:#e1e5e0;
+:root{color-scheme:light;--nen-1:#e8ece7;--nen-2:#dbe1dc;--noi-1:#eef1ed;--noi-2:#e1e5e0;
 --bong-noi:9px 9px 20px rgba(150,162,152,.45),-9px -9px 20px rgba(255,255,255,.85);
 --bong-noi-nho:4px 4px 10px rgba(150,162,152,.45),-4px -4px 10px rgba(255,255,255,.9);
 --lom:#e3e7e2;--bong-lom:inset 4px 4px 9px rgba(150,162,152,.45),inset -4px -4px 9px rgba(255,255,255,.9);
@@ -11,18 +11,20 @@
 --nghe:#2f7d57;--nghe-1:#3e9a6d;--nghe-2:#236346;--chon:rgba(38,54,79,.08);--vach:rgba(140,152,142,.28);--vien-focus:#26364f;
 --bg:var(--lom);--panel:var(--noi-1);--line:var(--vach);--tx:var(--chu);--tx2:var(--chu-phu);--acc:#26364f;--acc2:var(--chon);
 --doc:#1f8f4e;--gui:#c62828;--rieng:#b7791f;--cong_khai:#d9661f;--pha_huy:#8e1b1b;--phien:#6b46c1;--nang_cao:#4a5568;--chrome:#2b6cb0}
-[data-theme=dark]{--nen-1:#1c2026;--nen-2:#121418;--noi-1:#262a31;--noi-2:#1d2127;
+[data-theme=dark]{color-scheme:dark;--nen-1:#1c2026;--nen-2:#121418;--noi-1:#262a31;--noi-2:#1d2127;
 --bong-noi:9px 9px 22px rgba(0,0,0,.55),-7px -7px 18px rgba(255,255,255,.035);
 --bong-noi-nho:4px 4px 10px rgba(0,0,0,.5),-3px -3px 8px rgba(255,255,255,.04);
 --lom:#191c21;--bong-lom:inset 4px 4px 10px rgba(0,0,0,.6),inset -3px -3px 8px rgba(255,255,255,.035);
 --chu:#e6e9ee;--chu-phu:#9aa4b2;--nhan-1:#c9d8ff;--nhan-2:#7d97e0;--chu-tren-nhan:#0f1726;
 --nghe:#4cc38a;--nghe-1:#5fd39b;--nghe-2:#2f8f63;--chon:rgba(169,196,255,.12);--vach:rgba(255,255,255,.07);--vien-focus:#a9c4ff;
 --acc:#a9c4ff}
-/* Ba lớp: nền (three.js), nội dung (khung cuộn), viền kim loại (three.js, không chặn bấm). */
+/* Ba lớp: nền (three.js), nội dung (khung cuộn), viền kim loại (three.js, không chặn bấm). Khung cuộn nằm trong mép trong
+   của dải kim loại (cách mép cửa sổ 6px + dải 16px = 22px, bo 18px như mép trong): thanh cuộn và chữ cuộn qua không bao
+   giờ nằm dưới dải; đệm 14px để nội dung vẫn cách mép cửa sổ 36px. */
 .lop-nen,.lop-kim-loai{position:fixed;inset:0;width:100%;height:100%;display:block}
 .lop-nen{z-index:0}
 .lop-kim-loai{z-index:2;pointer-events:none}
-.noi-dung{position:fixed;inset:0;z-index:1;overflow:auto;padding:36px;box-sizing:border-box}
+.noi-dung{position:fixed;inset:22px;z-index:1;overflow:auto;padding:14px;box-sizing:border-box;border-radius:18px}
 .noi{background:linear-gradient(145deg,var(--noi-1),var(--noi-2));box-shadow:var(--bong-noi);border-radius:22px}
 .lom{background:var(--lom);box-shadow:var(--bong-lom)}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
@@ -127,15 +129,18 @@ h1.mono{font-size:20px}
 .khoi-nut{position:relative}
 .vong-ket-noi{width:236px;height:236px;border-radius:50%;display:grid;place-items:center;background:var(--lom);box-shadow:var(--bong-lom)}
 .nut-ket-noi{width:184px;height:184px;border-radius:50%;border:0;cursor:pointer;font:inherit;font-size:19px;font-weight:700;
- color:var(--chu-tren-nhan);background:linear-gradient(145deg,var(--nhan-1),var(--nhan-2));box-shadow:var(--bong-noi);transition:filter .15s,transform .15s}
+ color:var(--chu-tren-nhan);background:linear-gradient(145deg,var(--nhan-1),var(--nhan-2));box-shadow:var(--bong-noi);transition:filter .15s,transform .15s;
+ position:relative}
 .nut-ket-noi:hover:not([disabled]),.nut-ket-noi:focus-visible{filter:brightness(1.1) saturate(1.1)}
 .nut-ket-noi:focus-visible{outline:3px solid var(--vien-focus);outline-offset:8px}
 .nut-ket-noi:active:not([disabled]){transform:scale(.98)}
 .nut-ket-noi[disabled]{cursor:progress;color:var(--chu-phu);background:linear-gradient(145deg,var(--noi-1),var(--noi-2))}
-.nut-ket-noi.dang-nghe{background:linear-gradient(145deg,var(--nghe-1),var(--nghe-2));animation:lan-sang 2.4s ease-out infinite}
-@keyframes lan-sang{0%{box-shadow:var(--bong-noi),0 0 0 0 color-mix(in srgb,var(--nghe) 50%,transparent)}
- 100%{box-shadow:var(--bong-noi),0 0 0 24px color-mix(in srgb,var(--nghe) 0%,transparent)}}
-@media (prefers-reduced-motion:reduce){.nut-ket-noi.dang-nghe{animation:none}}
+.nut-ket-noi.dang-nghe{background:linear-gradient(145deg,var(--nghe-1),var(--nghe-2))}
+/* vòng sáng lan: chỉ transform/opacity trên ::after (compositor làm), không bắt vẽ lại nút mỗi khung */
+.nut-ket-noi.dang-nghe::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid var(--nghe);pointer-events:none;
+ animation:lan-sang 2.4s ease-out infinite}
+@keyframes lan-sang{from{transform:scale(1);opacity:.55}to{transform:scale(1.14);opacity:0}}
+@media (prefers-reduced-motion:reduce){.nut-ket-noi.dang-nghe::after{animation:none;opacity:0}}
 .hoi-ngat{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:3;width:250px;padding:12px 14px;border-radius:14px}
 .hoi-ngat p{margin:0 0 10px;font-weight:600}.nut-hoi{display:flex;gap:8px;justify-content:center}
 .ghi-chu{margin:0;color:var(--chu-phu);font-size:12.5px}
@@ -174,8 +179,12 @@ h1.mono{font-size:20px}
 .bieu-do .cot{width:100%;max-width:18px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--nhan-1),var(--nhan-2))}
 .bieu-do .so-cot,.bieu-do .ngay-cot{font-size:10.5px;color:var(--chu-phu);font-variant-numeric:tabular-nums}
 .top-nhom td,.top-nhom th{border-bottom:1px solid var(--vach);background:none}.top-nhom th{white-space:nowrap}
-.top-nhom td:last-child,.top-nhom th:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.top-nhom td:first-child{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top-nhom td:first-child,.top-nhom th:first-child{width:1.5em;color:var(--chu-phu);font-variant-numeric:tabular-nums}
+.top-nhom td:nth-child(2){max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top-nhom td:nth-child(3),.top-nhom th:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}
+.top-nhom td.ty-trong{width:96px;vertical-align:middle}
+.thanh-ty-trong{display:block;height:8px;min-width:3px;border-radius:4px;background:linear-gradient(90deg,var(--nhan-1),var(--nhan-2))}
+.dau-o{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}.dau-o small{color:var(--chu-phu);font-size:12px}
 .o-su-kien{grid-column:1/-1;display:flex;flex-direction:column;overflow:hidden}
 /* bảng cao tối thiểu 11 dòng (11 × 31px + dòng tiêu đề), cuộn bên trong; màn cao thì giãn theo cửa sổ */
 .o-su-kien .bang{flex:none;height:max(372px,calc(100vh - 600px));min-height:372px;overflow:auto}

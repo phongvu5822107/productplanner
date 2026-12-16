@@ -129,7 +129,8 @@ thống kê và dữ liệu cho agent sau này không bị lặp.
 - **Lớp 1 — nền**: `<canvas>` `position: fixed; inset: 0; z-index: 0`. three.js: `OrthographicCamera`, một
   `PlaneGeometry` phủ màn, `ShaderMaterial`. Nền chuyển màu dọc và ba vệt sáng mờ trôi chậm. Shader mẫu là
   `FS_BG` trong `project/Main.dc.html` (sáng) và `project/Dark.dc.html` (tối) của artifact.
-- **Lớp 2 — nội dung**: DOM React, `z-index: 1`, nằm trong một khung cuộn `inset: 0` có `padding: 36px` để nội
+- **Lớp 2 — nội dung** (16/12, sau review: khung cuộn đặt `inset: 22px` — mép trong của dải kim loại — với
+  `padding: 14px` và bo 18px, vì `padding` không đẩy được thanh cuộn ra khỏi dải): DOM React, `z-index: 1`, nằm trong một khung cuộn `inset: 0` có `padding: 36px` để nội
   dung và thanh cuộn không bao giờ nằm dưới dải kim loại.
 - **Lớp 3 — kim loại**: `<canvas>` `position: fixed; inset: 0; z-index: 2; pointer-events: none`. Viền kim loại
   xước dày 16px quanh cửa sổ (cách mép 6px, bo 30px), có gờ sáng/tối theo hướng sáng trên trái, vệt sáng chạy
@@ -232,6 +233,12 @@ Chỉ đếm **tin nhận**: `loai = 'message'` và `isSelf = false`. Mỗi tin 
 ### 7. Lưu sự kiện: gộp tin trùng
 
 **Luật**: hai dòng `message` là trùng khi giống nhau cả ba thứ:
+
+> **16/12, sau review cuối (anh duyệt):** thêm thứ tư là **cùng hội thoại** (`threadId`). Một tin được chuyển tiếp
+> vào nhiều hội thoại cùng lúc có thể cùng người gửi, giờ gửi, nội dung; nếu không xét hội thoại, bản ở các hội thoại
+> sau bị bỏ và Top nhóm đếm thiếu. Zalo giao lại một tin thì luôn cùng hội thoại, nên không đổi kết quả gộp: đo trên
+> `autozalo.db` thật lúc 16/12, 1.921 dòng tin còn 1.546 dù có hay không xét hội thoại (gộp 375). Khoá thành
+> `noi_dung:{threadId}:{uidFrom}:{ts}:{sha256(content chuẩn hoá)}`.
 
 - người gửi `data.uidFrom`;
 - giờ gửi `data.ts`, so **đúng đến mili giây** (tôi quyết). Nếu so đến phút thì hai lần nhắn "ok" trong cùng

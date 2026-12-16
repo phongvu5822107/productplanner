@@ -870,3 +870,74 @@ test('hoi_thoai_nhom_theo_map',()=>{ /* thread_type 'group', thread_id '1002', m
      nghe lại.
   3. Cài đặt → Tên nhóm → Lấy tên nhóm từ Zalo: các nhóm có tên, Top 3 hiện tên.
   4. Sáng/tối (đổi ở Product Planner), cửa sổ hẹp, để yên 1 phút: CPU tab dưới 5%. Lớp kim loại không chặn bấm.
+
+## Kết quả thực hiện (16/12/2026)
+
+- 14/14 task làm trực tiếp trên `main` (anh yêu cầu), từ `38a2fd9`; cuối cùng là một commit sửa theo review.
+- Kiểm: frontend 15 file / 97 test, `tsc -b` sạch. Rust: 95 file test, 1.446 test qua; 15 lỗi có sẵn ở bản sao trên
+  cloud vì thiếu git và tài nguyên (`giao_dien.rs`, `paths.rs`), y hệt trước khi làm. Review cuối chạy lại trên bản
+  clone đủ: các bộ Rust đã đổi 219/219 qua, `web-autozalo/` dựng lại khớp từng byte.
+- Xem thử bằng máy chủ giả `/api` + Chrome (có thanh cuộn, sáng/tối, 1440/1366/1000/700 px) bắt và sửa: lớp `.o-so`
+  trùng ô nhập số của Cài đặt, menu chuyển app đè lớp phủ, khe quanh lớp phủ, tương phản nền tối.
+- Review cuối (một agent): "With fixes", không lỗi Critical. Đã sửa 5 lỗi Important (test hỏng trước):
+  - khoá gộp tin thêm **cùng hội thoại** (anh duyệt);
+  - sao lưu qua tệp tạm, không để lại tệp dở khi đầy đĩa (thử đầy đĩa thật);
+  - khung cuộn nằm trong mép trong của viền kim loại;
+  - phần còn thiếu của mục 8;
+  - giảm tải vẽ: không MSAA, nền 15 khung/giây, viền 30, dừng khi lớp phủ che, nhịp sáng chỉ dùng transform/opacity.
+  Thêm hai lỗi nhỏ sửa luôn: giảm chuyển động vẽ lại khi đổi cỡ; thanh cuộn theo nền của app.
+
+### Quyết định khi làm (lệch plan, có lý do)
+
+- Làm trên `main`; lock file của git chuyển vào `to_delete/git-rac/` (máy ảo không xoá được file).
+- `attach` giữ số phiên bản cũ (INSERT OR IGNORE) để `nang_cap_v3` luôn sao lưu trước khi gộp, kể cả DB bản 1.
+- Hội thoại có `thread_type` khác `group` tính là cá nhân.
+- `tests/api.rs` đếm 21 route AutoZalo (plan bỏ sót test này).
+- Cài three.js ở bản sao Linux, chỉ chép `package.json`/`package-lock.json` về repo: trên Windows cần `npm ci` ở
+  `frontend-autozalo` trước khi dev/build.
+- Đóng lớp phủ trả focus về nút Hàm zca-js; lưới dashboard `inert` khi lớp phủ mở; lớp phủ phủ kín bằng nền đục.
+- Ô Kết nối:
+  - dòng Đăng nhập Zalo ưu tiên "tab đóng"; dòng Nhận tin khi tab đóng ghi "tắt";
+  - nút phụ Mở tab Zalo / Ngắt hiện theo trạng thái thật;
+  - hộp xác nhận ngắt tự đóng khi hết thứ để ngắt hoặc khi bấm ra ngoài;
+  - lời gọi Đăng nhập / Bắt đầu nhận tin đang chờ cũng hiện "Đang kết nối…".
+- Màu nền tối: chữ lỗi, nút "Ngắt", nút "Chạy" đổi màu để đạt tương phản.
+- Thống kê đọc lại khi đóng Cài đặt (theo kịp công tắc Lưu sự kiện).
+- Biểu đồ chỉ ghi ngày dưới cột; tháng ở tiêu đề phụ.
+- Lấy tên nhóm:
+  - lô bị giới hạn tần suất thì chờ `cho_ms` rồi gọi lại (tối đa 3 lần);
+  - tên cắt khoảng trắng, tối đa 200 ký tự;
+  - nút cần tab Zalo mở và đã đăng nhập.
+- Sự kiện trực tiếp:
+  - giờ gửi khác hôm nay thì kèm ngày;
+  - tin cá nhân đến dùng `dName` cho mọi loại sự kiện;
+  - bảng cao tối thiểu 11 dòng, giãn theo màn;
+  - nút Lọc có số mục đang ẩn.
+- Cửa sổ hẹp: thanh trên luôn ở trên cùng; lớp phủ Hàm zca-js đổi bố cục dưới 1100px / 760px.
+- Chưa sửa (để kiểm tay):
+  - ẩn xuống khay có thể không dừng vẽ (tầng desktop dùng chung ba app);
+  - `failIfMajorPerformanceCaveat` chưa thử được trên máy không GPU thật.
+
+### Lỗi nhỏ để lại
+
+- Chống trùng trên poll chỉ trong một lần chạy app: mở lại app, tin Zalo giao lại vẫn hiện ở Sự kiện trực tiếp. DB và
+  số liệu vẫn đúng.
+- Kết quả nâng cấp schema 3 chỉ in ra stderr (exe không có console).
+- GroupID chưa lọc chữ số trước khi lưu tên nhóm.
+- Tên nhóm (trong `ui_settings`) đi theo trang Product Planner ra Tailscale.
+- Dòng "Đăng nhập Zalo" xuống dòng khi chỉ có uid 19 chữ số.
+- `thong_ke` khoảng 100 ms ở mức 50.000 dòng; một `du_lieu_json` hỏng làm cả route lỗi.
+- `nang_cap_v3` giữ mọi tin đã đọc trong bộ nhớ (nặng ở mức trần 50.000 dòng).
+- "Đã điền n/m tên" không báo có lô lỗi.
+
+### Kiểm tay trên app thật (anh làm, sau `npm ci` ở `frontend-autozalo` nếu cần và `build.bat`)
+
+1. Mở app lần đầu: có `data/_backup/autozalo-….db`. Dashboard "Tổng … tin nhận" khớp `SELECT` kiểm tay. Đo trước
+   khi build: 1.921 dòng tin, gộp còn 1.546.
+2. Đang nghe → bấm nút → Huỷ: vẫn nghe. Bấm → Ngắt: tab Zalo đóng, nút thành Kết nối, không tự mở lại. Bấm Kết nối:
+   nghe lại.
+3. Cài đặt → Tên nhóm → Lấy tên nhóm từ Zalo: các nhóm có tên, Top 3 hiện tên.
+4. Thấy viền kim loại và nền động. Nếu không thấy, WebView2 đang vẽ WebGL bằng phần mềm nên app tự tắt hai lớp này.
+5. Sáng/tối (đổi ở Product Planner), cửa sổ hẹp, để yên 1 phút: CPU dưới 5%. Ẩn xuống khay 1 phút: CPU gần 0.
+   Lớp kim loại không chặn bấm; thanh cuộn nằm trong viền.
+

@@ -121,9 +121,63 @@ pub struct NangCapV3 {
     pub da_gop: usize,
 }
 
-/// Nâng `autozalo.db` lên bản 3 (16/12/2026). Đã ở bản 3 thì không làm gì. Trước hết sao lưu ra
-/// `thu_muc_sao_luu/autozalo-YYYYMMDD-HHMMSS.db` (`VACUUM az INTO`, trùng tên thì thêm `-1`, `-2`…); sao lưu lỗi thì
-/// trả lỗi, không gộp, giữ số phiên bản cũ (lần mở sau thử lại). Rồi trong một giao dịch: gộp các dòng `message` trùng
+/// Sao lưu schema `az` ra `thu_muc/autozalo-YYYYMMDD-HHMMSS.db` (trùng tên thì thêm `-1`, `-2`…) bằng `VACUUM az INTO`.
+pub fn sao_luu_az(conn: &Connection, thu_muc: &Path, gio: chrono::NaiveDateTime) -> Result<PathBuf, String> {
+    sao_luu_bang(conn, thu_muc, gio, |c, tam| {
+        c.execute("VACUUM az INTO ?", [tam.to_string_lossy().as_ref()]).map(|_| ()).map_err(crate::db::loi_sqlite)
+    })
+}
+
+/// Khung của `sao_luu_az` với bước ghi `ghi` (test thay bước ghi để giả lỗi giữa chừng). Ghi vào `<tên>.tmp` rồi mới đổi
+/// tên, nên tệp mang tên bản sao luôn là bản sao đủ. Ghi lỗi (vd. đầy đĩa) thì dọn tệp tạm và `-journal` của nó để không
+/// giữ chỗ đĩa; tệp tạm còn sót của lần trước (app tắt giữa lúc sao lưu) cũng được dọn trước khi ghi.
+#[doc(hidden)]
+pub fn sao_luu_bang(
+    conn: &Connection,
+    thu_muc: &Path,
+    gio: chrono::NaiveDateTime,
+    ghi: impl FnOnce(&Connection, &Path) -> Result<(), String>,
+) -> Result<PathBuf, String> {
+    std::fs::create_dir_all(thu_muc).map_err(|e| crate::clone::loi_os(&e, &thu_muc.to_string_lossy()))?;
+    if let Ok(ds) = std::fs::read_dir(thu_muc) {
+        for e in ds.flatten() {
+            let ten = e.file_name().to_string_lossy().into_owned();
+            if ten.starts_with("autozalo-") && (ten.ends_with(".db.tmp") || ten.ends_with(".db.tmp-journal")) {
+                let _ = std::fs::remove_file(e.path());
+            }
+        }
+    }
+    let goc = format!("autozalo-{}", gio.format("%Y%m%d-%H%M%S"));
+    let mut ban_sao = thu_muc.join(format!("{goc}.db"));
+    let mut n = 1;
+    while ban_sao.exists() {
+        ban_sao = thu_muc.join(format!("{goc}-{n}.db"));
+        n += 1;
+    }
+    let them = |duoi: &str| {
+        let mut s = ban_sao.clone().into_os_string();
+        s.push(duoi);
+        PathBuf::from(s)
+    };
+    let (tam, nhat_ky) = (them(".tmp"), them(".tmp-journal"));
+    let don = || {
+        let _ = std::fs::remove_file(&tam);
+        let _ = std::fs::remove_file(&nhat_ky);
+    };
+    if let Err(e) = ghi(conn, &tam) {
+        don();
+        return Err(e);
+    }
+    if let Err(e) = std::fs::rename(&tam, &ban_sao) {
+        don();
+        return Err(crate::clone::loi_os(&e, &ban_sao.to_string_lossy()));
+    }
+    let _ = std::fs::remove_file(&nhat_ky);
+    Ok(ban_sao)
+}
+
+/// Nâng `autozalo.db` lên bản 3 (16/12/2026). Đã ở bản 3 thì không làm gì. Trước hết sao lưu (`sao_luu_az`); sao lưu
+/// lỗi thì trả lỗi, không gộp, giữ số phiên bản cũ (lần mở sau thử lại). Rồi trong một giao dịch: gộp các dòng `message` trùng
 /// `khoa_noi_dung` (giữ id nhỏ nhất), điền mọi khoá chống trùng của tin còn lại vào `da_thay` (lúc = `luc` của dòng),
 /// ghi `schema_version = 3`.
 pub fn nang_cap_v3(conn: &Connection, thu_muc_sao_luu: &Path, gio: chrono::NaiveDateTime) -> Result<NangCapV3, String> {
@@ -139,15 +193,7 @@ pub fn nang_cap_v3(conn: &Connection, thu_muc_sao_luu: &Path, gio: chrono::Naive
     if !conn.is_autocommit() {
         return Err("autozalo.db đang trong một giao dịch: chưa sao lưu được".into());
     }
-    std::fs::create_dir_all(thu_muc_sao_luu).map_err(|e| crate::clone::loi_os(&e, &thu_muc_sao_luu.to_string_lossy()))?;
-    let goc = format!("autozalo-{}", gio.format("%Y%m%d-%H%M%S"));
-    let mut ban_sao = thu_muc_sao_luu.join(format!("{goc}.db"));
-    let mut n = 1;
-    while ban_sao.exists() {
-        ban_sao = thu_muc_sao_luu.join(format!("{goc}-{n}.db"));
-        n += 1;
-    }
-    conn.execute("VACUUM az INTO ?", [ban_sao.to_string_lossy().as_ref()]).map_err(s)?;
+    let ban_sao = sao_luu_az(conn, thu_muc_sao_luu, gio)?;
 
     let tx = rusqlite::Transaction::new_unchecked(conn, rusqlite::TransactionBehavior::Immediate).map_err(s)?;
     let dong: Vec<(i64, i64, Option<String>)> = tx
@@ -252,9 +298,12 @@ pub fn json_chuan(v: &Value) -> String {
     sap(v).to_string()
 }
 
-/// Khoá nội dung của một tin: người gửi `data.uidFrom` + giờ gửi `data.ts` (ms; chuỗi hay số đều về số nguyên) + sha256
-/// của `data.content` đã chuẩn hoá. Thiếu (hoặc sai kiểu) một trong ba thì `None`.
+/// Khoá nội dung của một tin: hội thoại `threadId` + người gửi `data.uidFrom` + giờ gửi `data.ts` (ms; chuỗi hay số đều
+/// về số nguyên) + sha256 của `data.content` đã chuẩn hoá. Có hội thoại (16/12, anh duyệt sau review) để một tin được
+/// chuyển tiếp vào nhiều hội thoại cùng lúc không bị gộp làm một; Zalo giao lại thì vẫn cùng hội thoại. Thiếu (hoặc sai
+/// kiểu) một trong bốn thì `None`.
 pub fn khoa_noi_dung(du_lieu: &Value) -> Option<String> {
+    let hoi_thoai = chuoi(&du_lieu["threadId"])?;
     let d = &du_lieu["data"];
     let uid = chuoi(&d["uidFrom"])?;
     let ts = match &d["ts"] {
@@ -267,7 +316,7 @@ pub fn khoa_noi_dung(du_lieu: &Value) -> Option<String> {
         return None;
     }
     let bam: String = Sha256::digest(json_chuan(nd).as_bytes()).iter().map(|b| format!("{b:02x}")).collect();
-    Some(format!("noi_dung:{uid}:{ts}:{bam}"))
+    Some(format!("noi_dung:{hoi_thoai}:{uid}:{ts}:{bam}"))
 }
 
 /// Các khoá chống trùng của một sự kiện: tin theo `msgId` và theo nội dung (`khoa_noi_dung`), thu hồi theo `msgId`, bày
