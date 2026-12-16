@@ -22,7 +22,21 @@ test('ba_muc_chon_autozalo',async()=>{
  vi.spyOn(state,'laTaiMay').mockReturnValue(true);const events:string[]=[];vi.spyOn(dieuHuong,'assign').mockImplementation(url=>{events.push(url)});
  vi.stubGlobal('fetch',vi.fn(async(_url:string,init:RequestInit)=>{events.push(String(init.body));return new Response('{}')}));
  render(<AppSwitch hienTai="planner" truocKhiDi={()=>{}}/>);fireEvent.click(screen.getByRole('button',{name:/Product Planner/}));
- expect(screen.getAllByRole('menuitemradio').map(b=>b.textContent)).toEqual(['✓ Product Planner','FlowDeck','AutoZalo']);
+ const muc=screen.getAllByRole('menuitemradio');expect(muc).toHaveLength(3);
+ expect(muc[0]).toHaveAccessibleName('Product Planner');expect(muc[0]).toHaveAttribute('aria-checked','true');
+ expect(muc[1]).toHaveAccessibleName('FlowDeck');expect(muc[1]).toHaveAccessibleDescription('Workflow dạng node');expect(muc[1]).toHaveAttribute('aria-checked','false');
+ expect(muc[2]).toHaveAccessibleName('AutoZalo');expect(muc[2]).toHaveAccessibleDescription('Sự kiện Zalo · thống kê');
+ for(const m of muc)expect(m.querySelector('img,svg')).not.toBeNull();
  fireEvent.click(screen.getByRole('menuitemradio',{name:'AutoZalo'}));await act(async()=>{});
  expect(events).toEqual(['{"values":{"ui.app":"autozalo"}}','/autozalo/']);
+});
+test('nut_chuyen_app_la_icon_ung_dung',()=>{
+ vi.spyOn(state,'laTaiMay').mockReturnValue(true);const {container}=render(<AppSwitch hienTai="planner" truocKhiDi={()=>{}}/>);
+ const nut=screen.getByRole('button',{name:'Chuyển ứng dụng (đang ở Product Planner)'});
+ expect(nut).toHaveAttribute('aria-haspopup','menu');expect(nut.querySelector('img')).toHaveAttribute('src',expect.stringMatching(/logo\.png$/));
+ expect(container.textContent).not.toContain('Product Planner');
+});
+test('tu_xa_van_hien_icon_nhung_khong_bam_duoc',()=>{
+ vi.spyOn(state,'laTaiMay').mockReturnValue(false);const {container}=render(<AppSwitch hienTai="planner" truocKhiDi={()=>{}}/>);
+ expect(screen.queryByRole('button')).toBeNull();expect(container.querySelector('img')).toHaveAttribute('src',expect.stringMatching(/logo\.png$/));
 });

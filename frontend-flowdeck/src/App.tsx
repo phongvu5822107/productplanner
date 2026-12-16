@@ -644,8 +644,8 @@ function Editor() {
       {/* Top toolbar */}
       <header className="fd-toolbar">
         <div className="fd-brand">
-          <span className="fd-logo">⬢</span>
           <AppSwitch hienTai="flowdeck" truocKhiDi={truocKhiDi}/>
+          <span className="fd-brand-name">FlowDeck</span>
         </div>
 
         <input aria-label="Tên workflow" className="fd-wfname" value={wfName} onChange={(e) => setWfName(e.target.value)} />

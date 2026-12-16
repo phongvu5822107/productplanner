@@ -39,10 +39,8 @@ export function AppShell({ query, onQuery, children }: Props) {
       <header className="top">
         <div className="top__row">
           <div className="mark">
-            <img className="mark__g" src="./logo.png" alt="" aria-hidden="true" />
-            <span className={laTaiMay() ? 'mark__n mark__n--app' : 'mark__n'}>
-              {laTaiMay()?<AppSwitch hienTai="planner" truocKhiDi={luuCuon}/>:<>Product Planner</>} <span>/ {status ? count(status.total) : '…'} SKU</span>
-            </span>
+            <AppSwitch hienTai="planner" truocKhiDi={luuCuon}/>
+            <span className="mark__n">Product Planner <span>/ {status ? count(status.total) : '…'} SKU</span></span>
           </div>
 
           <div className="search">

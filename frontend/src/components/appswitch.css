@@ -1,21 +1,39 @@
-/* Dropdown chuyển Product Planner / FlowDeck / AutoZalo ở chữ thương hiệu. Màu lấy từ tokens.css
-   (nền sáng/tối đổi theo), không viết cứng. */
-.app-switch { position: relative; display: inline-block; font: inherit; color: inherit; z-index: 100; }
-.app-switch > button {
-  color: inherit; background: transparent; border: 0; cursor: pointer;
-  font: inherit; padding: 4px; border-radius: 6px;
+/* Nút chuyển Product Planner / FlowDeck / AutoZalo: icon của app đang mở, chấm mũi tên ở góc báo bấm được.
+   Màu lấy từ tokens.css (nền sáng/tối và năm thiết kế đổi theo), không viết cứng. */
+.app-switch { position: relative; display: inline-flex; flex: none; z-index: 100; }
+.app-switch__nut {
+  position: relative; display: grid; place-items: center;
+  width: 34px; height: 34px; padding: 0; border: 0; border-radius: 9px;
+  background: transparent; color: inherit; cursor: pointer;
+  transition: background .15s var(--ease);
 }
-.app-switch > button:hover { background: var(--sakura-dim); }
+.app-switch__nut:hover, .app-switch__nut[aria-expanded=true] { background: var(--sakura-dim); }
+.app-switch__nut:focus-visible { outline: 2px solid var(--sakura); outline-offset: 2px; }
+.app-switch__icon { display: block; width: 27px; height: 27px; object-fit: contain; }
+.app-switch__mui {
+  position: absolute; right: -2px; bottom: -2px; width: 14px; height: 14px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--sakura-btn); color: var(--sakura-ink);
+  box-shadow: 0 0 0 2px var(--raise);
+}
+.app-switch__mui svg { width: 9px; height: 9px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 .app-switch [role=menu] {
-  position: absolute; left: 0; top: calc(100% + 8px); min-width: 190px; padding: 5px;
+  position: absolute; left: 0; top: calc(100% + 8px); width: 264px; padding: 6px;
+  display: flex; flex-direction: column; gap: 2px;
   border: 1px solid var(--line-2); border-radius: var(--r);
   background: var(--raise); color: var(--tx); box-shadow: var(--shadow);
 }
 .app-switch [role=menuitemradio] {
-  display: block; width: 100%; text-align: left; border: 0; background: transparent; color: inherit;
-  padding: 10px 12px; border-radius: 6px; font: inherit; cursor: pointer;
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  border: 0; background: transparent; color: inherit; padding: 8px 10px; border-radius: 7px;
+  font: inherit; cursor: pointer;
 }
-.app-switch [role=menuitemradio]:hover,
-.app-switch [role=menuitemradio]:focus-visible { background: var(--sakura-dim); }
+.app-switch [role=menuitemradio][aria-checked=true],
+.app-switch [role=menuitemradio]:hover { background: var(--sakura-dim); }
+.app-switch [role=menuitemradio]:focus-visible { outline: 2px solid var(--sakura); outline-offset: -2px; }
 .app-switch [role=menuitemradio]:disabled { cursor: default; opacity: .6; }
+.app-switch__icon-nho { width: 26px; height: 26px; flex: none; object-fit: contain; }
+.app-switch__chu { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.app-switch__ten { font-size: 13.5px; font-weight: 600; }
+.app-switch__mo-ta { font-size: 12px; color: var(--tx-3); }
+.app-switch__dau { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--sakura); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .app-switch p { margin: 0; padding: 4px 8px; font-size: 12px; color: var(--err); }

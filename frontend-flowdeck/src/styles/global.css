@@ -183,13 +183,6 @@ body {
 }
 
 .fd-brand { display: flex; align-items: center; gap: 8px; }
-.fd-logo {
-  font-size: 22px;
-  color: var(--accent);
-  filter: drop-shadow(0 0 8px rgba(99, 102, 241, 0.6));
-  animation: spin-slow 14s linear infinite;
-}
-@keyframes spin-slow { to { transform: rotate(360deg); } }
 .fd-brand-name {
   font-weight: 700;
   font-size: 16px;

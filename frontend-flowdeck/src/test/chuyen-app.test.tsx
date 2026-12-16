@@ -31,7 +31,17 @@ test('ba_muc_chon_autozalo',async()=>{
  const events:string[]=[];const assign=vi.spyOn(dieuHuong,'assign').mockImplementation(url=>{events.push(url)});
  vi.stubGlobal('fetch',vi.fn(async(_url:string,init:RequestInit)=>{events.push(String(init.body));return {ok:true,json:async()=>({})}}));
  render(<AppSwitch hienTai="flowdeck" truocKhiDi={()=>{}}/>);fireEvent.click(screen.getByRole('button',{name:/FlowDeck/}));
- expect(screen.getAllByRole('menuitemradio').map(b=>b.textContent)).toEqual(['Product Planner','✓ FlowDeck','AutoZalo']);
+ const muc=screen.getAllByRole('menuitemradio');expect(muc).toHaveLength(3);
+ expect(muc[0]).toHaveAccessibleName('Product Planner');expect(muc[0]).toHaveAccessibleDescription('Danh mục · tồn kho · BOM');expect(muc[0]).toHaveAttribute('aria-checked','false');
+ expect(muc[0]?.querySelector('img')).toHaveAttribute('src',expect.stringMatching(/logo-planner\.png$/));
+ expect(muc[1]).toHaveAccessibleName('FlowDeck');expect(muc[1]).toHaveAttribute('aria-checked','true');
+ expect(muc[2]).toHaveAccessibleName('AutoZalo');
  fireEvent.click(screen.getByRole('menuitemradio',{name:'AutoZalo'}));await act(async()=>{});
  expect(events).toEqual(['{"values":{"ui.app":"autozalo"}}','/autozalo/']);assign.mockRestore();vi.unstubAllGlobals();
+});
+test('nut_chuyen_app_la_icon_ung_dung',()=>{
+ const {container}=render(<AppSwitch hienTai="flowdeck" truocKhiDi={()=>{}}/>);
+ const nut=screen.getByRole('button',{name:'Chuyển ứng dụng (đang ở FlowDeck)'});
+ expect(nut).toHaveAttribute('aria-haspopup','menu');expect(nut.querySelector('svg')).not.toBeNull();
+ expect(container.textContent).not.toContain('FlowDeck');
 });
