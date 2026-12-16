@@ -37,6 +37,7 @@ export const az={
  ketNoi:()=>goiApi<TrangThaiAz>('autozalo_ket_noi'),
  dangNhap:()=>goiApi<Ok>('autozalo_dang_nhap'),
  batDauNghe:()=>goiApi<Ok>('autozalo_bat_dau_nghe'),
+ ngat:()=>goiApi<TrangThaiAz>('autozalo_ngat'),
  danhMuc:()=>goiApi<DanhMuc>('autozalo_danh_muc'),
  goi:(yc:YeuCauGoi)=>goiApi<KetQuaGoi>('autozalo_goi',yc),
  huy:(id_goi:string)=>goiApi<Ok&{da_huy:boolean}>('autozalo_huy',{id_goi}),

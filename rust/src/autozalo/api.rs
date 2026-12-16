@@ -1,5 +1,5 @@
-//! Route AutoZalo (`autozalo_*`), đều chỉ-tại-máy: 9 route LOCAL_ONLY (chạy ngoài khoá DB, đọc/ghi DB bằng
-//! `run_locked` ngắn, không giữ khoá DB khi chờ Chrome hay mạng) và 7 route LOCAL_DB. Thứ tự cho mọi lời gọi hàm Zalo:
+//! Route AutoZalo (`autozalo_*`), đều chỉ-tại-máy: 10 route LOCAL_ONLY (chạy ngoài khoá DB, đọc/ghi DB bằng
+//! `run_locked` ngắn, không giữ khoá DB khi chờ Chrome hay mạng) và 10 route LOCAL_DB. Thứ tự cho mọi lời gọi hàm Zalo:
 //! tìm hàm → kiểm khoá → giới hạn tần suất → đã port chưa → sau cùng mới nối Chrome.
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
@@ -86,6 +86,13 @@ pub fn dang_nhap(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
         Ok(()) => json!({"ok": true}),
         Err(e) => loi(e),
     })
+}
+
+/// `{}` → ngắt (16/12): đóng tab Zalo riêng của AutoZalo như lúc app thoát, bỏ ngữ cảnh và bộ nghe, **giữ** kết nối CDP
+/// tới Chrome để Kết nối mở lại tab ngay. Vòng nền không tự mở lại tab (quyền tự mở chỉ dùng một lần mỗi lần chạy app).
+pub fn ngat(ctx: &mut Ctx, _: &Value) -> Result<Value, Fail> {
+    ctx.app.autozalo.dong_tab_rieng(ctx.app.he.epoch_ms());
+    Ok(trang_thai_json(ctx))
 }
 
 /// `{}` → tải lại tab Zalo (nút "Bắt đầu nhận tin": bắt khung khoá đầu tiên của WebSocket).

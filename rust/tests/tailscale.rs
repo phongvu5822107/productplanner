@@ -304,7 +304,7 @@ fn test_ba_route_chi_dung_tai_may() {
     let mut lo: Vec<&str> = api::LOCAL_ONLY.to_vec();
     lo.sort();
     assert_eq!(lo, ["autozalo_bat_dau_nghe", "autozalo_cap_nhat_kiem", "autozalo_dang_nhap", "autozalo_danh_muc", "autozalo_goi", "autozalo_huy",
-                    "autozalo_ket_noi", "autozalo_poll", "autozalo_trang_thai",
+                    "autozalo_ket_noi", "autozalo_ngat", "autozalo_poll", "autozalo_trang_thai",
                     "bom_check", "bom_claude_login",
                     "flow_autostart_get", "flow_autostart_set", "flow_pick_file", "flow_pick_folder", "flow_poll",
                     "flow_stop", "flow_system_info",

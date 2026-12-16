@@ -410,6 +410,25 @@ fn ket_noi_mo_tab_moi_khi_chua_co() {
 }
 
 #[test]
+fn ngat_dong_tab_giu_chrome_khong_tu_mo_lai() {
+    let (_t, h) = app();
+    let c = chrome_zalo();
+    h.app.autozalo.dat_cho_test(Arc::new(c.clone()), tab(), nc(&khoa_gia(), "imei-gia"));
+    let (kq, ma) = h.app.goi("autozalo_ngat", &json!({}));
+    assert_eq!(ma, 200, "{kq}");
+    assert_eq!((kq["chrome"].clone(), kq["tab"].clone(), kq["dang_nhap"].clone()), (json!(true), json!(false), json!(false)));
+    let dong: Vec<Value> = c.da_goi().into_iter().filter(|(_, m, _)| m == "Target.closeTarget").map(|(_, _, p)| p).collect();
+    assert_eq!(dong, vec![json!({"targetId": "T-ZALO"})]);
+    mot_vong(&h.app, &mut MayNen::moi(), 100_000);
+    assert!(!c.da_goi().iter().any(|(_, m, _)| m == "Target.createTarget"), "vòng nền không tự mở lại tab");
+    c.tra_loi("Target.getTargets", Ok(json!({"targetInfos": []})));
+    c.tra_loi("Target.createTarget", Ok(json!({"targetId": "T-MOI"})));
+    c.tra_loi("Target.attachToTarget", Ok(json!({"sessionId": "S-MOI"})));
+    h.app.goi("autozalo_ket_noi", &json!({}));
+    assert!(c.da_goi().iter().any(|(_, m, _)| m == "Target.createTarget"), "Kết nối mở tab mới");
+}
+
+#[test]
 fn trang_thai_va_poll() {
     let (_t, h) = app();
     let (tt, ma) = h.app.goi("autozalo_trang_thai", &json!({}));
@@ -432,10 +451,10 @@ fn moi_route_autozalo_chi_tai_may() {
     let (_t, h) = app();
     let thread = common::chay_server(&h);
     let ten: Vec<&str> = api::routes().iter().map(|(t, _)| *t).filter(|t| t.starts_with("autozalo_")).collect();
-    assert_eq!(ten.len(), 19);
+    assert_eq!(ten.len(), 20);
     let only = ten.iter().filter(|t| api::LOCAL_ONLY.contains(t)).count();
     let db = ten.iter().filter(|t| api::LOCAL_DB.contains(t)).count();
-    assert_eq!((only, db), (9, 10));
+    assert_eq!((only, db), (10, 10));
     for t in ten {
         assert_eq!(post(h.addr, t, &json!({}), &[("Tailscale-User-Login", "test@example.com")]).ma, 403, "{t}");
     }

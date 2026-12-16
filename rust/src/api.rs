@@ -1095,6 +1095,7 @@ static ROUTES: &[(&str, Route)] = &[
     ("autozalo_ket_noi", crate::autozalo::api::ket_noi),
     ("autozalo_dang_nhap", crate::autozalo::api::dang_nhap),
     ("autozalo_bat_dau_nghe", crate::autozalo::api::bat_dau_nghe),
+    ("autozalo_ngat", crate::autozalo::api::ngat),
     ("autozalo_danh_muc", crate::autozalo::api::danh_muc_route),
     ("autozalo_goi", crate::autozalo::api::goi),
     ("autozalo_huy", crate::autozalo::api::huy),
@@ -1121,7 +1122,7 @@ pub fn routes() -> &'static [(&'static str, Route)] {
 pub const LOCAL_ONLY: &[&str] = &["tailscale_status", "tailscale_on", "tailscale_off", "bom_check", "bom_claude_login",
                                   "open_export", "source_pick", "flow_stop", "flow_poll", "flow_autostart_get", "flow_autostart_set", "flow_pick_file", "flow_pick_folder", "flow_system_info",
                                   // AutoZalo: chờ Chrome hay mạng thì không giữ khoá DB (đọc/ghi DB bằng run_locked ngắn)
-                                  "autozalo_trang_thai", "autozalo_ket_noi", "autozalo_dang_nhap", "autozalo_bat_dau_nghe",
+                                  "autozalo_trang_thai", "autozalo_ket_noi", "autozalo_dang_nhap", "autozalo_bat_dau_nghe", "autozalo_ngat",
                                   "autozalo_danh_muc", "autozalo_goi", "autozalo_huy", "autozalo_poll", "autozalo_cap_nhat_kiem"];
 
 /// Route chỉ-máy-tính CÓ đụng DB: chặn như LOCAL_ONLY rồi chạy dưới khoá.
