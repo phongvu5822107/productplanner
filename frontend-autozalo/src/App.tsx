@@ -8,9 +8,13 @@ import {KetQua,type TrangThaiChay} from './components/KetQua';
 import {KhungBaLop} from './components/KhungBaLop';
 import {LopPhuHam} from './components/LopPhuHam';
 import {OKetNoi} from './components/OKetNoi';
+import {OSoLieu} from './components/OSoLieu';
+import {OSuKienDaGhi} from './components/OSuKienDaGhi';
+import {OTinTheoNgay} from './components/OTinTheoNgay';
 import {SuKien} from './components/SuKien';
 import {ThanhTren} from './components/ThanhTren';
 import {usePoll} from './hooks/usePoll';
+import {useThongKe} from './hooks/useThongKe';
 import {az} from './services/api';
 import {dungThamSo,tachThamSo,type GiaTriTep} from './lib/thamSo';
 import type {HanhDongKetNoi} from './lib/ketNoi';
@@ -37,6 +41,8 @@ export default function App(){
  const [capNhatMo,setCapNhatMo]=useState(false);const [dongBoMo,setDongBoMo]=useState(false);
  const [tienTrinh,setTienTrinh]=useState<TienTrinhDongBo|null>(null);
  const [hamMo,setHamMo]=useState(false);
+ // đổi thì đọc lại thống kê (≤ 5 s): có tin nhắn mới qua poll, hay vừa đóng Cài đặt (có thể đã đổi Lưu sự kiện)
+ const [doiTk,setDoiTk]=useState(0);const {tk,loi:loiTk}=useThongKe(doiTk);
  const [nen,setNen]=useState<'light'|'dark'>(()=>document.documentElement.dataset.theme==='dark'?'dark':'light');
  // đóng lớp phủ thì trả focus về nút Hàm zca-js sau khi vẽ lại (lúc đó thanh trên đã hết `inert`)
  const nutHam=useRef<HTMLButtonElement>(null);const traFocus=useRef(false);
@@ -62,6 +68,7 @@ export default function App(){
  usePoll('autozalo_poll',data=>{
   const p=data as Poll;
   if(p.events.length)setSuKien(ds=>[...[...p.events].reverse(),...ds].slice(0,SU_KIEN_TOI_DA));
+  if(p.events.some(e=>e.loai==='message'))setDoiTk(n=>n+1);
   since.current=p.next;
   setTienTrinh(p.dong_bo??null);
   if(p.trang_thai!==ngheCu.current){ngheCu.current=p.trang_thai;void taiTrangThai()}
@@ -98,11 +105,11 @@ export default function App(){
   <div className="bento" inert={hamMo}>
    <ThanhTren soFileLech={soFile} truocKhiDi={()=>luuTrangThai(tt)} onDongBo={()=>setDongBoMo(true)} onHam={()=>setHamMo(true)}
     onCaiDat={()=>setCaiDatMo(true)} nutHamRef={nutHam}/>
-   <div className="o-trai"/>
+   <div className="o-trai"><OSoLieu tk={tk} loi={loiTk}/><OSuKienDaGhi tk={tk}/></div>
    <section className="o-ket-noi noi" aria-label="Kết nối">
-    <OKetNoi tt={trangThai} dangLam={dangLam} loi={loiThanh} soDongSuKien={null} luuSuKien={null} onHanhDong={h=>void hanhDong(h)}/>
+    <OKetNoi tt={trangThai} dangLam={dangLam} loi={loiThanh} soDongSuKien={tk?.so_dong_su_kien??null} luuSuKien={tk?.luu_su_kien??null} onHanhDong={h=>void hanhDong(h)}/>
    </section>
-   <div className="o-phai"/>
+   <div className="o-phai"><OTinTheoNgay tk={tk}/></div>
    <section className="o-su-kien noi" aria-label="Sự kiện trực tiếp">
     <SuKien ds={suKien} loai={dm?.su_kien.map(s=>s.ten)??[]} uid={trangThai?.uid??null} an={tt.locSuKien}
      onAn={an=>setTt(t=>({...t,locSuKien:an}))}/>
@@ -123,7 +130,7 @@ export default function App(){
    </section>
    <aside className="col" aria-label="Kết quả"><KetQua chay={chay} phienNhatKy={phienNhatKy} tienTrinh={tienTrinh}/></aside>
   </LopPhuHam>
-  {caiDatMo&&<CaiDat dm={dm} cong={trangThai?.cong} onDong={()=>setCaiDatMo(false)} onDoiKhoa={()=>void taiDanhMuc()}/>}
+  {caiDatMo&&<CaiDat dm={dm} cong={trangThai?.cong} onDong={()=>{setCaiDatMo(false);setDoiTk(n=>n+1)}} onDoiKhoa={()=>void taiDanhMuc()}/>}
   {capNhatMo&&<CapNhatZca onDong={()=>setCapNhatMo(false)} onDaKiem={()=>void taiTrangThai()}/>}
   {dongBoMo&&<DongBo onDong={()=>setDongBoMo(false)}/>}
  </KhungBaLop>;

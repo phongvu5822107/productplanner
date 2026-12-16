@@ -146,6 +146,31 @@ h1.mono{font-size:20px}
 .dot.chua{background:var(--chu-phu);opacity:.6}
 .canh-bao{margin:0;padding:6px 12px;border-radius:10px;font-size:12.5px;color:var(--chu);background:color-mix(in srgb,var(--rieng) 18%,transparent)}
 [data-theme=dark] .loi-nho,[data-theme=dark] .loi{color:#ff9c94}
+.chi-doc{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Ô trái (spec mục 4, 5): hai ô số trên, Sự kiện đã ghi dưới, giãn bằng chiều cao hàng */
+.o-trai{display:flex;flex-direction:column;gap:22px}
+.o-so{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.o-the{padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.o-the h2,.o-ghi h2,.o-ngay h2{margin:0;font-size:12.5px;font-weight:600;color:var(--chu-phu)}
+.so-lon{font-size:34px;line-height:1.1;font-weight:700;color:var(--chu);font-variant-numeric:tabular-nums}
+.o-the small{color:var(--chu-phu);font-size:12px}
+.o-ghi{flex:1;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.o-loai{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.o-loai li{border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.o-loai b{font-size:18px;color:var(--chu);font-variant-numeric:tabular-nums}
+.o-loai span{color:var(--chu-phu);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.o-loai small{color:var(--chu-phu);font-size:11px}
+.chan-o{margin:auto 0 0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--chu-phu);font-size:12px}
+/* Ô phải (spec mục 8): biểu đồ 14 ngày + Top 3 nhóm */
+.o-phai>.o-ngay{height:100%}
+.o-ngay{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.bieu-do{list-style:none;margin:0;padding:0;height:150px;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}
+.bieu-do li{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:0}
+.bieu-do .cot{width:100%;max-width:18px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--nhan-1),var(--nhan-2))}
+.bieu-do .so-cot,.bieu-do .ngay-cot{font-size:10.5px;color:var(--chu-phu);font-variant-numeric:tabular-nums}
+.top-nhom td,.top-nhom th{border-bottom:1px solid var(--vach);background:none}
+.top-nhom td:last-child,.top-nhom th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.top-nhom td:first-child{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .o-su-kien{grid-column:1/-1;display:flex;flex-direction:column;height:380px;overflow:hidden}
 /* Lớp phủ Hàm zca-js: trong khung (cùng đệm 36px), dưới lớp kim loại, trên các ô; hộp thoại (.lop, z 20) nằm trên nó */
 .lop-phu-ham{position:fixed;inset:36px;z-index:10;display:flex;flex-direction:column;overflow:hidden}

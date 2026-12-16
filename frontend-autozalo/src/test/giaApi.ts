@@ -11,6 +11,12 @@ export const CAI_DAT={mo_khoa:{gui:false,rieng:false,cong_khai:false,pha_huy:fal
   {ma:'cong_khai',nhan:'Ghi công khai'},{ma:'pha_huy',nhan:'Phá huỷ'},{ma:'phien',nhan:'Phiên'},
   {ma:'nang_cao',nhan:'Nâng cao'}],
  gioi_han:{moi_giay:1,don_toi_da:3,tra_sdt_moi_gio:10},chrome:{shortcut:null},luu_su_kien:true};
+/** Thống kê mẫu như route `autozalo_thong_ke`: đúng số của test Rust `thong_ke_chi_tin_nhan_theo_gio_gui`, thêm cỡ DB. */
+export const TK_MAU={hom_nay:{ngay:'2026-12-16',so_tin:2},tong:{so_tin:6,tu_ngay:'2026-11-26',hoi_thoai_ca_nhan:3,hoi_thoai_nhom:2},
+ theo_ngay:Array.from({length:14},(_,i)=>({ngay:`2026-12-${String(3+i).padStart(2,'0')}`,so_tin:({13:2,14:1,16:2} as Record<number,number>)[3+i]??0})),
+ nhom:[{thread_id:'1002',so_tin:2},{thread_id:'1001',so_tin:1}],
+ su_kien:[{loai:'message',so:8},{loai:'reaction',so:1},{loai:'typing',so:1}],so_dong_su_kien:10,
+ db:{kich_thuoc:3244032,ghi_gan_nhat:1797390000000},luu_su_kien:true};
 /** Thay `fetch`: POST `/api/<ten>` trả `traLoi[ten]` (giá trị, Promise, hay hàm của body); không có thì mặc định
  *  (danh mục mẫu, nhật ký rỗng…). Giá trị có `error` → HTTP 400 như server. Trả danh sách lần gọi để kiểm. */
 export function giaApi(traLoi:Record<string,unknown>={}):LanGoi[]{
@@ -18,7 +24,7 @@ export function giaApi(traLoi:Record<string,unknown>={}):LanGoi[]{
  const macDinh:Record<string,unknown>={
   autozalo_danh_muc:danhMuc,autozalo_nhat_ky:{items:[]},autozalo_huy:{ok:true,da_huy:true},
   autozalo_trang_thai:trangThai('dang_nghe'),autozalo_poll:{events:[],next:0,trang_thai:'dang_nghe'},ui_settings:{values:{}},
-  autozalo_cai_dat_get:CAI_DAT,
+  autozalo_cai_dat_get:CAI_DAT,autozalo_thong_ke:TK_MAU,
   autozalo_cap_nhat_lich_su:{moc:trangThai('dang_nghe').moc,lan_kiem:null,moi_nhat:null,cac_lan:[]},
  };
  vi.stubGlobal('fetch',vi.fn(async(url:string,init?:RequestInit)=>{
