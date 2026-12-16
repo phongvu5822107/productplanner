@@ -176,7 +176,7 @@ test('loi_ket_noi_tu_xoa_khi_ba_chip_xanh',async()=>{
 test('chip_nhan_tin_dang_ket_noi_va_can_kich_hoat',()=>{
  const khong=()=>{};
  const ve=(nghe:string)=>render(<ThanhTrangThai tt={trangThai(nghe) as TrangThaiAz} dangLam={false} loi='' onKetNoi={khong}
-  onDangNhap={khong} onBatDauNghe={khong} onCapNhat={khong} onDongBo={khong} onCaiDat={khong}/>);
+  onDangNhap={khong} onBatDauNghe={khong}/>);
  const a=ve('dang_ket_noi');
  expect(screen.getByText('Nhận tin · đang kết nối Zalo Web')).toBeTruthy();a.unmount();
  ve('can_kich_hoat');

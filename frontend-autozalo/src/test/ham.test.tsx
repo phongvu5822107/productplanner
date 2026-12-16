@@ -4,7 +4,7 @@ import App from '../App';
 import {giaApi} from './giaApi';
 import danhMuc from './danh_muc.json';
 afterEach(()=>{vi.unstubAllGlobals();sessionStorage.clear()});
-async function moApp(traLoi:Record<string,unknown>={}){const goi=giaApi(traLoi);render(<App/>);await screen.findByText(/^173 hàm/);return goi}
+async function moApp(traLoi:Record<string,unknown>={}){const goi=giaApi(traLoi);render(<App/>);fireEvent.click(await screen.findByRole('button',{name:/^Hàm zca-js/}));await screen.findByText(/^173 hàm/);return goi}
 const chonHam=(ten:string)=>fireEvent.click(screen.getByRole('option',{name:new RegExp(`^${ten}\\b`)}));
 /** Số hàm theo trạng thái trong mẫu danh mục (đầu ra thật của route; P3 port dần nên không ghi số cố định). */
 const dem=(tt:string)=>danhMuc.ham.filter(h=>h.trang_thai_ham===tt).length;

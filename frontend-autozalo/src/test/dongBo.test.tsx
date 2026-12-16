@@ -51,7 +51,7 @@ test('ket_qua_hien_tien_trinh_dong_bo',async()=>{
  let tienTrinh:unknown={loai:'dien_thoai',trang_thai:3,chu:'Hãy xác nhận trên điện thoại'};
  giaApi({autozalo_danh_muc:dm,autozalo_goi:new Promise(()=>{}),
   autozalo_poll:()=>({events:[],next:0,trang_thai:'dang_nghe',dong_bo:tienTrinh})});
- render(<App/>);await screen.findByText(/^173 hàm/);
+ render(<App/>);fireEvent.click(await screen.findByRole('button',{name:/^Hàm zca-js/}));await screen.findByText(/^173 hàm/);
  fireEvent.click(screen.getByRole('option',{name:/^syncMessages\b/}));
  fireEvent.click(screen.getByRole('button',{name:'Chạy'}));
  expect(await screen.findByText('Hãy xác nhận trên điện thoại',{},{timeout:3000})).toBeInTheDocument();

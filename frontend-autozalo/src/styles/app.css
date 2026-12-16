@@ -25,9 +25,9 @@
 .noi{background:linear-gradient(145deg,var(--noi-1),var(--noi-2));box-shadow:var(--bong-noi);border-radius:22px}
 .lom{background:var(--lom);box-shadow:var(--bong-lom)}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
-body{font:13.5px/1.45 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--tx);display:flex;flex-direction:column}
+/* nền CSS dưới lớp 1: còn lại khi không có WebGL */
+body{font:13.5px/1.45 "Segoe UI",system-ui,sans-serif;background:linear-gradient(180deg,var(--nen-1),var(--nen-2)) fixed;color:var(--tx);display:flex;flex-direction:column}
 code,.mono{font-family:Consolas,"Cascadia Mono",monospace;font-size:12.5px}
-.top{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--tx2);white-space:nowrap}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--doc)}.dot.vang{background:var(--rieng)}
 .sp{flex:1}.btn{border:1px solid var(--line);background:var(--panel);color:var(--tx);border-radius:7px;padding:5px 11px;cursor:pointer}
@@ -57,8 +57,7 @@ h1{font-size:20px;margin:0 0 4px}h2{font-size:14px;margin:0 0 10px}
 .tab{display:flex;border-bottom:1px solid var(--line)}.tab button{background:none;border:0;padding:9px 14px;cursor:pointer;color:var(--tx2);font:inherit}
 .tab button.on{color:var(--acc);border-bottom:2px solid var(--acc);font-weight:600}
 pre{margin:0;padding:12px;overflow:auto;flex:1;white-space:pre-wrap;word-break:break-word}
-.duoi{height:230px;background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column}
-.duoi .dau{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.o-su-kien .dau{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .ev{font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;cursor:pointer;color:var(--tx2);background:var(--panel)}
 .ev.on{background:var(--acc2);color:var(--acc);border-color:var(--acc)}
 table{border-collapse:collapse;width:100%}td,th{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -74,8 +73,6 @@ th{color:var(--tx2);font-weight:600;font-size:12px;position:sticky;top:0;backgro
 
 /* Khung React: #root lấp đầy body (body là cột flex trong mẫu). */
 #root{flex:1;display:flex;flex-direction:column;min-height:0}
-.khung{flex:1;display:flex;flex-direction:column;min-height:0}
-.khung>.main{flex:1}
 
 /* Phần React thêm vào mẫu */
 button.nhom{width:100%;background:none;border:0;font:inherit;font-size:12px;text-align:left}
@@ -113,3 +110,21 @@ h1.mono{font-size:20px}
 .ds-tin{overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
 .tin-db{padding:6px 0;border-bottom:1px solid var(--line);white-space:pre-wrap;word-break:break-word}.tin-db:last-of-type{border-bottom:0}
 .ds-tin .btn{margin-top:8px}
+
+/* Dashboard (spec 2026-12-16 mục 2): lưới bento 12 cột, khoảng cách 22px, rộng tối đa 1360px */
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:22px;max-width:1360px;margin:0 auto}
+.thanh-tren{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:12px 18px;flex-wrap:wrap}
+.ten-app{display:flex;flex-direction:column;line-height:1.25}.ten-app b{font-size:17px;color:var(--chu)}
+.ten-app span{font-size:12.5px;color:var(--chu-phu)}
+.thanh-tren .btn,.dau-lop-phu .btn{border:0;background:linear-gradient(145deg,var(--noi-1),var(--noi-2));box-shadow:var(--bong-noi-nho);
+ border-radius:12px;padding:8px 14px;font-weight:600;color:var(--chu)}
+.o-trai,.o-ket-noi,.o-phai{grid-column:span 4;min-width:0}
+.o-ket-noi{padding:18px;display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:8px}
+.o-su-kien{grid-column:1/-1;display:flex;flex-direction:column;height:380px;overflow:hidden}
+/* Lớp phủ Hàm zca-js: trong khung (cùng đệm 36px), dưới lớp kim loại, trên các ô; hộp thoại (.lop, z 20) nằm trên nó */
+.lop-phu-ham{position:fixed;inset:36px;z-index:10;display:flex;flex-direction:column;overflow:hidden}
+.lop-phu-ham[hidden]{display:none}
+.lop-phu-ham:focus{outline:none}
+.dau-lop-phu{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--vach)}
+.dau-lop-phu h2{margin:0;font-size:15px}
+.lop-phu-ham>.main{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);grid-template-columns:290px minmax(280px,1fr) 360px;overflow:auto}

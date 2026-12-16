@@ -23,6 +23,7 @@ const LICH_SU={moc:MOC_AZ,lan_kiem:LAN_KIEM,moi_nhat:MOI_NHAT,
 const TOM_TAT={luc:1,gio:'2026-11-05T09:30:00',ok:true,tu_dong:true,loi:null,head:HEAD,so_file:3};
 
 const moKhung=async()=>{
+ fireEvent.click(await screen.findByRole('button',{name:/^Hàm zca-js/}));
  fireEvent.click(await screen.findByRole('button',{name:/^Cập nhật zca-js/}));
  return screen.findByRole('dialog',{name:'Cập nhật zca-js'});
 };
@@ -37,6 +38,7 @@ test('nut_cap_nhat_bao_so_file_lech',async()=>{
   giaApi({autozalo_trang_thai:trangThai('dang_nghe',them)});
   const {unmount}=render(<App/>);
   await screen.findByText('zca-js 2.4.0+7d514b9');
+  fireEvent.click(screen.getByRole('button',{name:/^Hàm zca-js/}));
   expect(screen.getByRole('button',{name:nhan})).toBeInTheDocument();
   unmount();
  }

@@ -1,13 +1,15 @@
 import {useEffect,useRef,useState} from 'react';
-import {AppSwitch} from './components/AppSwitch';
 import {CaiDat} from './components/CaiDat';
 import {CapNhatZca} from './components/CapNhatZca';
 import {DongBo} from './components/DongBo';
 import {ChiTietHam} from './components/ChiTietHam';
 import {DanhSachHam} from './components/DanhSachHam';
 import {KetQua,type TrangThaiChay} from './components/KetQua';
+import {KhungBaLop} from './components/KhungBaLop';
+import {LopPhuHam} from './components/LopPhuHam';
 import {SuKien} from './components/SuKien';
 import {ThanhTrangThai} from './components/ThanhTrangThai';
+import {ThanhTren} from './components/ThanhTren';
 import {usePoll} from './hooks/usePoll';
 import {az} from './services/api';
 import {dungThamSo,tachThamSo,type GiaTriTep} from './lib/thamSo';
@@ -21,8 +23,9 @@ const SU_KIEN_TOI_DA=500;
 /** Nền sáng/tối theo `ui.theme` của Product Planner. */
 export function apDungNen(nen:unknown){if(nen==='dark'||nen==='light')document.documentElement.dataset.theme=nen}
 
-/** Khung AutoZalo như trang mẫu: thanh trên (chuyển app, trạng thái), ba cột (danh sách hàm · chi tiết và form ·
- *  kết quả / nhật ký), sự kiện trực tiếp ở dưới. Trạng thái giao diện giữ qua lần chuyển app. */
+/** Dashboard AutoZalo (spec 2026-12-16): khung ba lớp; lưới bento gồm thanh trên, ô trái, ô Kết nối, ô phải, Sự kiện
+ *  trực tiếp; bàn thử hàm ba cột (danh sách hàm · chi tiết và form · kết quả / nhật ký) nằm trong lớp phủ Hàm zca-js,
+ *  luôn mount để giữ state và lời gọi đang chạy. Trạng thái giao diện giữ qua lần chuyển app. */
 export default function App(){
  const [tt,setTt]=useState<TrangThai>(()=>docTrangThai()??trangThaiRong());
  const [dm,setDm]=useState<DanhMuc|null>(null);const [loiTai,setLoiTai]=useState('');
@@ -32,6 +35,11 @@ export default function App(){
  const [suKien,setSuKien]=useState<MotSuKien[]>([]);const [caiDatMo,setCaiDatMo]=useState(false);
  const [capNhatMo,setCapNhatMo]=useState(false);const [dongBoMo,setDongBoMo]=useState(false);
  const [tienTrinh,setTienTrinh]=useState<TienTrinhDongBo|null>(null);
+ const [hamMo,setHamMo]=useState(false);
+ const [nen,setNen]=useState<'light'|'dark'>(()=>document.documentElement.dataset.theme==='dark'?'dark':'light');
+ // đóng lớp phủ thì trả focus về nút Hàm zca-js sau khi vẽ lại (lúc đó thanh trên đã hết `inert`)
+ const nutHam=useRef<HTMLButtonElement>(null);const traFocus=useRef(false);
+ useEffect(()=>{if(!hamMo&&traFocus.current){traFocus.current=false;nutHam.current?.focus()}},[hamMo]);
  const since=useRef(0);const ngheCu=useRef<TrangThaiNghe|null>(null);const xanhCu=useRef<boolean|null>(null);
  // ô tệp: chỉ trong bộ nhớ (không vào sessionStorage cùng `tt`); đổi hàm hay xoá form thì bỏ
  const [tep,setTep]=useState<Record<string,GiaTriTep>>({});const [phienTep,setPhienTep]=useState(0);
@@ -48,7 +56,7 @@ export default function App(){
  const taiDanhMuc=()=>az.danhMuc().then(d=>{setDm(d);setLoiTai('')},(e:Error)=>setLoiTai(e.message));
  useEffect(()=>{
   void taiDanhMuc();void taiTrangThai();
-  az.uiSettings().then(r=>apDungNen(r.values['ui.theme']),()=>{});
+  az.uiSettings().then(r=>{const n=r.values['ui.theme'];apDungNen(n);if(n==='dark'||n==='light')setNen(n)},()=>{});
  },[]);
  usePoll('autozalo_poll',data=>{
   const p=data as Poll;
@@ -79,14 +87,25 @@ export default function App(){
   try{await viec()}catch(e){setLoiThanh((e as Error).message)}finally{setDangLam(false);void taiTrangThai()}
  };
 
- return <div className="khung">
-  <header className="top">
-   <AppSwitch hienTai="autozalo" truocKhiDi={()=>luuTrangThai(tt)}/>
-   <ThanhTrangThai tt={trangThai} dangLam={dangLam} loi={loiThanh} onKetNoi={()=>void lam(az.ketNoi)} onDangNhap={()=>void lam(az.dangNhap)}
-    onBatDauNghe={()=>void lam(az.batDauNghe)} onCapNhat={()=>setCapNhatMo(true)} onDongBo={()=>setDongBoMo(true)}
-    onCaiDat={()=>setCaiDatMo(true)}/>
-  </header>
-  <div className="main">
+ const soFile=trangThai?.cap_nhat?.so_file??0;
+ const dongHam=()=>{traFocus.current=true;setHamMo(false)};
+
+ return <KhungBaLop nen={nen}>
+  <div className="bento" inert={hamMo}>
+   <ThanhTren soFileLech={soFile} truocKhiDi={()=>luuTrangThai(tt)} onDongBo={()=>setDongBoMo(true)} onHam={()=>setHamMo(true)}
+    onCaiDat={()=>setCaiDatMo(true)} nutHamRef={nutHam}/>
+   <div className="o-trai"/>
+   <section className="o-ket-noi noi" aria-label="Kết nối">
+    <ThanhTrangThai tt={trangThai} dangLam={dangLam} loi={loiThanh} onKetNoi={()=>void lam(az.ketNoi)} onDangNhap={()=>void lam(az.dangNhap)}
+     onBatDauNghe={()=>void lam(az.batDauNghe)}/>
+   </section>
+   <div className="o-phai"/>
+   <section className="o-su-kien noi" aria-label="Sự kiện trực tiếp">
+    <SuKien ds={suKien} loai={dm?.su_kien.map(s=>s.ten)??[]} uid={trangThai?.uid??null} an={tt.locSuKien}
+     onAn={an=>setTt(t=>({...t,locSuKien:an}))}/>
+   </section>
+  </div>
+  <LopPhuHam mo={hamMo} moc={trangThai?.moc??null} soFileLech={soFile} onDong={dongHam} onCapNhat={()=>setCapNhatMo(true)}>
    <aside className="col trai" aria-label="Danh sách hàm">
     {dm?<DanhSachHam ham={dm.ham} chon={tt.ham} onChon={ten=>{if(ten!==tt.ham)boTep();setTt(t=>t.ham===ten?t:{...t,ham:ten,form:{}})}}
       cuon={tt.cuon.ds??0} onCuon={y=>setTt(t=>({...t,cuon:{...t.cuon,ds:y}}))}/>
@@ -100,13 +119,9 @@ export default function App(){
      :tt.ham&&!dm?<p className="muted">Đang tải {tt.ham}…</p>:<p className="muted">Chọn một hàm ở cột trái.</p>}
    </section>
    <aside className="col" aria-label="Kết quả"><KetQua chay={chay} phienNhatKy={phienNhatKy} tienTrinh={tienTrinh}/></aside>
-  </div>
-  <section className="duoi" aria-label="Sự kiện trực tiếp">
-   <SuKien ds={suKien} loai={dm?.su_kien.map(s=>s.ten)??[]} uid={trangThai?.uid??null} an={tt.locSuKien}
-    onAn={an=>setTt(t=>({...t,locSuKien:an}))}/>
-  </section>
+  </LopPhuHam>
   {caiDatMo&&<CaiDat dm={dm} cong={trangThai?.cong} onDong={()=>setCaiDatMo(false)} onDoiKhoa={()=>void taiDanhMuc()}/>}
   {capNhatMo&&<CapNhatZca onDong={()=>setCapNhatMo(false)} onDaKiem={()=>void taiTrangThai()}/>}
   {dongBoMo&&<DongBo onDong={()=>setDongBoMo(false)}/>}
- </div>;
+ </KhungBaLop>;
 }
