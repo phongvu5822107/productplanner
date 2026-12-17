@@ -90,8 +90,8 @@ test('poll_co_tin_nhan_hay_dong_cai_dat_thi_doc_lai',async()=>{
  const dem=()=>goi.filter(g=>g.ten==='autozalo_thong_ke').length;
  const qua=async(ms:number)=>{await act(async()=>{await vi.advanceTimersByTimeAsync(ms)})};
  render(<App/>);await qua(0);expect(dem()).toBe(1);
- ev=[{...tin,loai:'typing'}];await qua(400);await qua(5000);expect(dem()).toBe(1); // chỉ có typing: không đọc lại
- ev=[tin];await qua(400);await qua(5000);expect(dem()).toBe(2); // có tin nhắn: đọc lại trong 5 s
+ ev=[{...tin,so:2,loai:'typing'}];await qua(400);await qua(5000);expect(dem()).toBe(1); // chỉ có typing: không đọc lại
+ ev=[{...tin,so:3}];await qua(400);await qua(5000);expect(dem()).toBe(2); // có tin nhắn: đọc lại trong 5 s
  fireEvent.click(screen.getByRole('button',{name:'Cài đặt'}));await qua(0);
  fireEvent.click(within(screen.getByRole('dialog',{name:'Cài đặt AutoZalo'})).getByRole('button',{name:'Đóng'}));
  await qua(5000);expect(dem()).toBe(3); // đóng Cài đặt (có thể vừa đổi Lưu sự kiện): đọc lại
