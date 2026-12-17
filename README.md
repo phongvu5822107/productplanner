@@ -4,7 +4,7 @@ Clone sheet `Master_Data` của file Excel đã chọn sang SQLite, ghi lại mo
 thêm/xoá và thay đổi ở các cột quan trọng, tra cứu nhanh toàn bộ danh mục — kèm các khung
 Tồn kho, Việc, BOM và Review (tra nhiều mã + P&L + Đặt hàng trên một bảng nhập).
 
-**Hiện trạng (04/12/2026).** App dùng backend Rust và giao diện React. Chọn file Excel nguồn và
+**Hiện trạng (17/12/2026).** App dùng backend Rust và giao diện React. Chọn file Excel nguồn và
 bấm Clone ngay trên thanh trên cùng; không còn clone định kỳ. Review và P&L giữ đúng thứ tự dòng
 nhập, không gộp mã trùng. **Cài đặt** có năm thiết kế: Kính hoa, Hoàng hôn, Vàng kim, Ánh trăng
 và Cơ bản (nền lưới). Số tồn kho lấy từ **MISA CRM** từ 04/12/2026 (xem *Nguồn số tồn* ở mục Clone dữ liệu).
@@ -59,7 +59,7 @@ Build lại khi `rust/` đổi (ví dụ sau `git pull`). `web/`, `web-flowdeck/
 
 ## FlowDeck
 
-Dropdown tên ứng dụng ở góc trên bên trái chuyển giữa **Product Planner** và **FlowDeck**.
+Bấm icon ở góc trên bên trái để chuyển giữa **Product Planner**, **FlowDeck** và **AutoZalo**.
 FlowDeck tự lưu workflow trước khi chuyển; mỗi giao diện khôi phục phần đang làm từ phiên
 cửa sổ. Engine, lịch và lịch sử chạy nằm trong cùng tiến trình nên chuyển trang không dừng workflow.
 FlowDeck và mọi API `flow_*` chỉ truy cập tại máy, không mở qua Tailscale.
@@ -72,7 +72,7 @@ gần nhất, mỗi run tối đa 20.000 dòng log (log quá lớn được cắ
 
 **Nhập FlowDeck cũ:** thoát hẳn ProductPlanner, sao lưu `data/` và `%APPDATA%\FlowDeck\data`,
 rồi chạy `ProductPlanner.exe nhap-flowdeck`. Có thể thêm đường dẫn thư mục data cũ làm
-tham số. Lệnh chỉ ghi `flow.db`, không sửa dữ liệu nguồn hay bốn DB nghiệp vụ. Chạy lại bỏ
+tham số. Lệnh chỉ ghi `flow.db`, không sửa dữ liệu nguồn hay các DB nghiệp vụ khác. Chạy lại bỏ
 qua các ID đã nhập. Node Codex/Macro hiện “Không còn hỗ trợ”; sửa các workflow trong danh
 sách `can_sua` trước khi dùng. Kênh email và thiết lập SMTP không được chuyển sang.
 
