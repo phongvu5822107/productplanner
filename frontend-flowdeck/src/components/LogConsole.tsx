@@ -18,7 +18,7 @@ export default function LogConsole({ logs, onClear, open, onToggle }: {logs:LogL
   }, [logs, open]);
 
   return (
-    <div className={`fd-console ${open ? "fd-console-open" : "fd-console-closed"}`}>
+    <div className={`fd-console ${open ? "fd-console-open" : "fd-console-closed"}`} data-vfx-khoi={open ? "4" : undefined}>
       <div className="fd-console-bar" onClick={onToggle}>
         <span className="fd-console-title">
           <span className="fd-console-led" /> Nhật ký chạy

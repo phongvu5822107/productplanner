@@ -9,7 +9,7 @@ export default function Palette() {
   };
 
   return (
-    <aside className="fd-palette">
+    <aside className="fd-palette" data-vfx-khoi="1" data-vfx-khoi-con="3">
       <div className="fd-palette-title">Kéo node vào canvas</div>
       {Object.entries(cats).map(([cat, defs]) => (
         <div key={cat} className="fd-palette-group">

@@ -1,6 +1,7 @@
 import {flow} from "./services/api";
 import {AppSwitch} from './components/AppSwitch';
 import {docTrangThai,luuTrangThai} from './services/trangThai';
+import {sanSang} from '@chung/chuyen-app';
 import type {FlowNode,FlowEdge,NodeData,Workflow,WorkflowSummary,Schedule,LogLine,Notification} from "./services/types";
 import type {ReactFlowInstance,Connection,Viewport} from "reactflow";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -196,7 +197,10 @@ function Editor() {
     setSchedules(scs);
   }, []);
 
-  useEffect(() => { refreshLists(); }, [refreshLists]);
+  // Hiệu ứng chuyển app: sẵn sàng khi danh sách đã về và workflow khôi phục (nếu có) đã nạp, node đã đo xong.
+  const [listsReady, setListsReady] = useState(false);
+  const [restoreDone, setRestoreDone] = useState(() => !restored.current?.workflowId);
+  useEffect(() => { void refreshLists().finally(() => setListsReady(true)); }, [refreshLists]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -631,8 +635,11 @@ function Editor() {
       setSelectedId(present.nodes.some(n=>n.id===state.nodeChon)?state.nodeChon:null);
       setConsoleOpen(state.bang==='log');setInspectorCollapsed(state.bang!=='inspector');
       if(state.bang==='lich'||state.bang==='lichSu')setModal(state.bang==='lich'?'schedule':'history');
-    }).catch(e=>showToast(String(e)));
+    }).catch(e=>showToast(String(e))).finally(()=>setRestoreDone(true));
   },[]);
+  useEffect(()=>{
+    if(listsReady&&restoreDone&&(nodesReady||nodes.length===0))sanSang();
+  },[listsReady,restoreDone,nodesReady,nodes.length]);
   const truocKhiDi=async()=>{
     if(nodes.length||hasSavedWorkflow){do{await save(true)}while(JSON.stringify(currentWorkflowRef.current())!==savedSnapshot.current)}
     luuTrangThai({v:1,workflowId:hasSavedWorkflow||nodes.length?wfId:null,viewport:rfRef.current?.getViewport()??{x:0,y:0,zoom:1},nodeChon:selectedId,
@@ -642,13 +649,13 @@ function Editor() {
   return (
     <div className="fd-app">
       {/* Top toolbar */}
-      <header className="fd-toolbar">
+      <header className="fd-toolbar" data-vfx-khoi="0">
         <div className="fd-brand">
           <AppSwitch hienTai="flowdeck" truocKhiDi={truocKhiDi}/>
           <span className="fd-brand-name">FlowDeck</span>
         </div>
 
-        <input aria-label="Tên workflow" className="fd-wfname" value={wfName} onChange={(e) => setWfName(e.target.value)} />
+        <input aria-label="Tên workflow" className="fd-wfname" value={wfName} onChange={(e) => setWfName(e.target.value)} data-vfx-khoi="5" />
         <span className={`fd-savestate fd-save-${saveState}`}>
           {saveState === "saving" ? "Đang lưu…" : saveState === "dirty" ? "Chưa lưu" : saveState==='error'?'Lưu lỗi':'Đã lưu'}
         </span>
@@ -693,7 +700,7 @@ function Editor() {
           </>
         )}
 
-        <div className={`fd-canvas-wrap${running ? " fd-canvas-running" : ""}`} ref={wrapperRef} onDrop={onDrop} onDragOver={onDragOver}>
+        <div className={`fd-canvas-wrap${running ? " fd-canvas-running" : ""}`} ref={wrapperRef} onDrop={onDrop} onDragOver={onDragOver} data-vfx-khoi="2">
           <ReactFlow
             nodes={nodesForFlow}
             edges={edgesForFlow}

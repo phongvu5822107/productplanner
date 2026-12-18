@@ -7,6 +7,11 @@
   --bg-soft: #0d1117;
   --panel: #11161f;
   --panel-2: #161c28;
+  /* Hiệu ứng chuyển app (frontend-chung/chuyen-app): màu skeleton, dựng từ token nên tự theo nền sáng/tối
+     (biến tính trên cùng thẻ <html> mang data-theme). */
+  --vfx-nen: var(--bg);
+  --vfx-khoi: var(--panel);
+  --vfx-khoi-trong: var(--panel-2);
   --border: #222b3a;
   --border-soft: #1b2330;
   --text: #e6edf6;

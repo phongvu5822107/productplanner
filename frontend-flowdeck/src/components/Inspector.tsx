@@ -290,7 +290,7 @@ export default function Inspector({node,workflowActive=false,allNodes=[],edges=[
 
   if (!node) {
     return (
-      <aside className="fd-inspector fd-inspector-empty">
+      <aside className="fd-inspector fd-inspector-empty" data-vfx-khoi="3">
         <div className="fd-inspector-emptybox">
           <div className="fd-inspector-emptyicon">⚙</div>
           <p>Chọn một node để cấu hình</p>
@@ -300,7 +300,7 @@ export default function Inspector({node,workflowActive=false,allNodes=[],edges=[
   }
 
   const def = NODE_DEFS[node.data.type];
-  if(!def)return <aside className="fd-inspector"><p>Không còn hỗ trợ</p><button className="fd-danger-btn" onClick={()=>onDelete(node.id)}>🗑 Xóa node</button></aside>;
+  if(!def)return <aside className="fd-inspector" data-vfx-khoi="3"><p>Không còn hỗ trợ</p><button className="fd-danger-btn" onClick={()=>onDelete(node.id)}>🗑 Xóa node</button></aside>;
   const config = node.data.config || {};
   const nodeType = node.data.type;
 
@@ -506,7 +506,7 @@ export default function Inspector({node,workflowActive=false,allNodes=[],edges=[
   const showBranchOrder = nodeType !== "condition" && outEdges.length >= 2;
 
   return (
-    <aside className="fd-inspector">
+    <aside className="fd-inspector" data-vfx-khoi="3" data-vfx-khoi-con="2">
       <div className="fd-inspector-head" style={{ "--accent": def.color }}>
         <span className="fd-inspector-icon" style={{ background: def.color }}>{def.icon}</span>
         <span className="fd-inspector-name">{def.label}</span>

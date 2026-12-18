@@ -28,7 +28,7 @@ function CustomNode({ id, data, selected }: NodeProps<NodeData>) {
   const stop = (e: React.MouseEvent) => e.stopPropagation();
 
   return (
-    <div className={statusClass} style={{ "--accent": accent, ...(resourceColor ? { "--res": resourceColor } : {}) }}>
+    <div className={statusClass} style={{ "--accent": accent, ...(resourceColor ? { "--res": resourceColor } : {}) }} data-vfx-khoi="trong">
       {/* Hover toolbar */}
       <div className="fd-node-toolbar" onClick={stop}>
         {supported && def?.runnable !== false && (

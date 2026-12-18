@@ -33,7 +33,7 @@ test('ba_muc_chon_autozalo',async()=>{
  render(<AppSwitch hienTai="flowdeck" truocKhiDi={()=>{}}/>);fireEvent.click(screen.getByRole('button',{name:/FlowDeck/}));
  const muc=screen.getAllByRole('menuitemradio');expect(muc).toHaveLength(3);
  expect(muc[0]).toHaveAccessibleName('Product Planner');expect(muc[0]).toHaveAccessibleDescription('Danh mục · tồn kho · BOM');expect(muc[0]).toHaveAttribute('aria-checked','false');
- expect(muc[0]?.querySelector('img')).toHaveAttribute('src',expect.stringMatching(/logo-planner\.png$/));
+ expect(muc[0]?.querySelector('svg')).not.toBeNull();expect(muc[0]?.querySelector('img')).toBeNull();
  expect(muc[1]).toHaveAccessibleName('FlowDeck');expect(muc[1]).toHaveAttribute('aria-checked','true');
  expect(muc[2]).toHaveAccessibleName('AutoZalo');
  fireEvent.click(screen.getByRole('menuitemradio',{name:'AutoZalo'}));await act(async()=>{});
@@ -42,6 +42,6 @@ test('ba_muc_chon_autozalo',async()=>{
 test('nut_chuyen_app_la_icon_ung_dung',()=>{
  const {container}=render(<AppSwitch hienTai="flowdeck" truocKhiDi={()=>{}}/>);
  const nut=screen.getByRole('button',{name:'Chuyển ứng dụng (đang ở FlowDeck)'});
- expect(nut).toHaveAttribute('aria-haspopup','menu');expect(nut.querySelector('svg')).not.toBeNull();
+ expect(nut).toHaveAttribute('aria-haspopup','menu');expect(nut.querySelector('svg')).not.toBeNull();expect(nut.querySelector('[data-vfx-icon-goc]')).not.toBeNull();
  expect(container.textContent).not.toContain('FlowDeck');
 });

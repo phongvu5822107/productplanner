@@ -3,6 +3,7 @@ import type {CSSProperties} from 'react';
 import {createPortal} from 'react-dom';
 import {laTaiMay} from '../services/trangThai';
 import {AppIcon} from './AppIcon';
+import {di} from '@chung/chuyen-app';
 import './appswitch.css';
 export const dieuHuong={assign:(url:string)=>window.location.assign(url)};
 // Cùng một mảng ở cả ba giao diện (Product Planner, FlowDeck, AutoZalo).
@@ -22,7 +23,7 @@ export function AppSwitch({hienTai,truocKhiDi}:{hienTai:typeof apps[number]['id'
   document.addEventListener('pointerdown',outside);window.addEventListener('resize',close);
   items().find(b=>b.getAttribute('aria-checked')==='true')?.focus({preventScroll:true});
   return()=>{document.removeEventListener('pointerdown',outside);window.removeEventListener('resize',close)}},[open]);
- if(!laTaiMay())return <span className="app-switch app-switch--tinh"><AppIcon id={hienTai} className="app-switch__icon"/></span>;
+ if(!laTaiMay())return <span className="app-switch app-switch--tinh"><AppIcon id={hienTai} className="app-switch__icon" goc/></span>;
  const toggle=()=>{
   if(!open){const r=button.current?.getBoundingClientRect();if(r)setViTri({position:'fixed',top:`${r.bottom+8}px`,left:`${r.left}px`})}
   setOpen(v=>!v);
@@ -31,12 +32,12 @@ export function AppSwitch({hienTai,truocKhiDi}:{hienTai:typeof apps[number]['id'
   if(app.id===hienTai){setOpen(false);return}if(busy)return;setBusy(true);setError('');
   try{await truocKhiDi()}catch(e){setError(`Không lưu được thay đổi: ${String(e)}`);setBusy(false);return}
   try{await fetch('/api/ui_settings_set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({values:{'ui.app':app.id}})})}catch{/* lựa chọn mở đầu có thể lưu lại ở lần sau */}
-  dieuHuong.assign(app.url);
+  await di('flowdeck',app.id,app.url,url=>dieuHuong.assign(url));
  };
  return <div className="app-switch" ref={root}>
   <button type="button" className="app-switch__nut" ref={button} aria-haspopup="menu" aria-expanded={open}
    aria-label={`Chuyển ứng dụng (đang ở ${apps.find(a=>a.id===hienTai)?.name})`} title="Chuyển ứng dụng" onClick={toggle}>
-   <AppIcon id={hienTai} className="app-switch__icon"/>
+   <AppIcon id={hienTai} className="app-switch__icon" goc/>
    <span className="app-switch__mui" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
   </button>
   {open&&createPortal(<div className="app-switch-menu" role="menu" aria-label="Chuyển ứng dụng" ref={menu} style={viTri} onKeyDown={e=>{
