@@ -28,6 +28,15 @@ test('f5_sau_khi_chuyen_la_khoi_dong',()=>{
 test('ban_ghi_cua_app_khac_bo_qua',()=>{
  ghiNoi(noi('autozalo'));expect(truocKhiTai('planner')?.nguon).toBe('khoi-dong');
 });
+test('chot_chan_go_lop_khi_app_khong_tai_duoc',()=>{
+ vi.useFakeTimers();
+ try{
+  document.body.innerHTML='<div id="root" inert aria-busy="true"></div>';ghiNoi(noi('planner'));truocKhiTai('planner');
+  vi.advanceTimersByTime(3499);expect(document.getElementById(ID_LOP)).not.toBeNull();
+  vi.advanceTimersByTime(1);expect(document.getElementById(ID_LOP)).toBeNull();expect(document.documentElement.hasAttribute('data-vfx')).toBe(false);
+  expect(document.getElementById('root')!.hasAttribute('inert')).toBe(false);
+ }finally{vi.useRealTimers()}
+});
 test('khong_duoc_chay_thi_khong_ve',()=>{
  ghiNoi(noi('planner'));
  window.matchMedia=((q:string)=>({matches:q==='(max-width: 700px)',media:q})) as unknown as typeof window.matchMedia;

@@ -79,3 +79,8 @@ test('quay_lai_tu_bfcache_go_lop',()=>{
  window.dispatchEvent(Object.assign(new Event('pageshow'),{persisted:true}));
  expect(lop()).toBeNull();expect(root().hasAttribute('inert')).toBe(false);
 });
+test('icon_goc_an_khi_bay_va_hien_lai_khi_go',()=>{
+ const ic=document.querySelector<HTMLElement>('[data-vfx-icon-goc]')!;
+ void di('planner','flowdeck','/flowdeck/',vi.fn());expect(ic.style.visibility).toBe('hidden');
+ vi.advanceTimersByTime(3500);expect(ic.style.visibility).toBe('');
+});

@@ -84,13 +84,13 @@ export function hopBay(iconGoc: DOMRect | null, vw: number, vh: number, co?: num
   return {trai: (vw - c) / 2, tren: (vh - c) / 2, co: c, bienGoc: `translate(${dx}px, ${dy}px) scale(${r.width / c})`}
 }
 
-/** Ẩn gốc app (#root) dưới lớp phủ tới khi cảnh in hiện nó. */
+/** Ẩn gốc app (#root) dưới lớp phủ tới khi cảnh in hiện nó; icon góc ẩn tới khi icon bay đáp xuống đúng chỗ nó. */
 export function anGoc(doc: Document = document): void {
   doc.documentElement.setAttribute('data-vfx', 'cho')
   if (doc.getElementById(ID_AN)) return
   const s = doc.createElement('style')
   s.id = ID_AN
-  s.textContent = 'html[data-vfx=cho] #root{opacity:0}'
+  s.textContent = 'html[data-vfx=cho] #root{opacity:0}html[data-vfx=cho] [data-vfx-icon-goc]{visibility:hidden}'
   ;(doc.head ?? doc.documentElement).append(s)
 }
 

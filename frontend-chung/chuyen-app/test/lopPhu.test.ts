@@ -31,6 +31,10 @@ test('hop_bay_co_san_thi_thu_theo_icon_that',()=>{
  const h=hopBay({left:12,top:10,width:28,height:28} as DOMRect,1280,800,140.4);
  expect(h.co).toBe(140.4);expect(h.bienGoc).toContain(`scale(${28/140.4})`);
 });
+test('an_icon_goc_toi_khi_hien_goc',()=>{
+ document.body.innerHTML='<button><span data-vfx-icon-goc></span></button>';const ic=document.querySelector('[data-vfx-icon-goc]')!;
+ anGoc();expect(getComputedStyle(ic).visibility).toBe('hidden');hienGoc();expect(getComputedStyle(ic).visibility).not.toBe('hidden');
+});
 test('an_hien_goc',()=>{
  anGoc();expect(document.documentElement.dataset.vfx).toBe('cho');expect(document.getElementById('pp-chuyen-app-an')).not.toBeNull();
  hienGoc();expect(document.documentElement.hasAttribute('data-vfx')).toBe(false);expect(document.getElementById('pp-chuyen-app-an')).toBeNull();

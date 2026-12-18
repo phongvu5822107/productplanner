@@ -21,6 +21,7 @@ export function di(tu: AppId, den: AppId, url: string, diChuyen: (url: string) =
   if (dangChay) return Promise.resolve()
   dangChay = true
   const doc = document, html = doc.documentElement, root = doc.getElementById('root')
+  const iconGoc = doc.querySelector<HTMLElement>('[data-vfx-icon-goc]')
   let lop: LopPhu | null = null, moRoot: Animation | null = null, chu: {huy(): void} | null = null
   let gioChot = 0
   const quayLai = (e: Event) => { if ((e as PageTransitionEvent).persisted) thoi() }
@@ -33,6 +34,7 @@ export function di(tu: AppId, den: AppId, url: string, diChuyen: (url: string) =
     lop?.go()
     root?.removeAttribute('inert')
     root?.removeAttribute('aria-busy')
+    iconGoc?.style.removeProperty('visibility')
     dangChay = false
   }
   return new Promise<void>(xong => {
@@ -40,7 +42,7 @@ export function di(tu: AppId, den: AppId, url: string, diChuyen: (url: string) =
       const t0 = Date.now(), vw = innerWidth, vh = innerHeight
       const A = doSkeleton(doc, vw, vh), mauA = docMau(html, tu)
       const luu = docSkeleton(den), B = luu?.khoi ?? macDinh(den), mauB = luu?.mau ?? mauA
-      const h = hopBay(doc.querySelector('[data-vfx-icon-goc]')?.getBoundingClientRect() ?? null, vw, vh, CO_GIUA)
+      const h = hopBay(iconGoc?.getBoundingClientRect() ?? null, vw, vh, CO_GIUA)
       gioChot = window.setTimeout(thoi, CHOT_CHAN)
       root?.setAttribute('inert', '')
       root?.setAttribute('aria-busy', 'true')
@@ -52,6 +54,8 @@ export function di(tu: AppId, den: AppId, url: string, diChuyen: (url: string) =
       l.datHop(h)
       l.khungTron.style.opacity = '0'
       l.bay.style.transform = h.bienGoc
+      // Icon bay nằm đúng chỗ icon góc: ẩn icon góc để không thấy hai icon.
+      iconGoc?.style.setProperty('visibility', 'hidden')
 
       const [nd0, nd1] = MOC_OUT.noiDung
       moRoot = root?.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'scale(.97)'}],

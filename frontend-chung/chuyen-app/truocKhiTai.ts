@@ -4,7 +4,8 @@ import type {AppId, CuaSoVfx, TrangThaiCho} from './kieu'
 import {docNoi} from './noi'
 import {lyDoKhongChay} from './dieuKien'
 import {docMau, docSkeleton, macDinh} from './skeleton'
-import {anGoc, hopBay, taoLopPhu} from './lopPhu'
+import {anGoc, hienGoc, hopBay, taoLopPhu} from './lopPhu'
+import {CHOT_CHAN} from './nhip'
 
 export function truocKhiTai(app: AppId, w: Window = window): TrangThaiCho | null {
   const noi = docNoi(Date.now())
@@ -27,6 +28,16 @@ export function truocKhiTai(app: AppId, w: Window = window): TrangThaiCho | null
   lop.bay.style.transform = 'none'
   lop.khungTron.style.opacity = '1'
   anGoc(doc)
+  // Chốt chặn đặt ngay ở đây: bundle của app không tải được thì lớp phủ vẫn tự gỡ (spec mục 6).
+  const goc = lop.goc
+  w.setTimeout(() => {
+    if (!goc.isConnected) return
+    goc.remove()
+    hienGoc(doc)
+    const r = doc.getElementById('root')
+    r?.removeAttribute('inert')
+    r?.removeAttribute('aria-busy')
+  }, Math.max(0, tt.t0 + CHOT_CHAN - Date.now()))
   ;(w as CuaSoVfx).__ppVfx = tt
   return tt
 }
