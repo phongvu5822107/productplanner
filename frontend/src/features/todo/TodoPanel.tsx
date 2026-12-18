@@ -254,8 +254,8 @@ export function TodoPanel({ preset, onPresetDone, onOpenSku, escLocked = false, 
         <div className="panel__top">
           <IconKhung id="todo" />
           <h2 className="panel__t">Việc</h2>
-          <span className="panel__n">{summary?.open ?? 0}</span>
-          <span className="panel__sub">{summary ? `${summary.need} cần xử lý` : ''}</span>
+          <span className="panel__n" data-vfx="so">{summary?.open ?? 0}</span>
+          <span className="panel__sub" data-vfx="so">{summary ? `${summary.need} cần xử lý` : ''}</span>
           <input className="todo__q" type="search" value={text}
                  onChange={(e) => onText(e.target.value)}
                  placeholder="Lọc việc…" aria-label="Lọc việc" />

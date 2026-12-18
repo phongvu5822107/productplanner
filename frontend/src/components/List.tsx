@@ -6,6 +6,7 @@
  */
 import type { ReactNode } from 'react'
 import { count } from '@/services/format'
+import { Ma } from './Vfx'
 import type { SortDir } from '@/services/types'
 import './list.css'
 
@@ -46,9 +47,11 @@ export function ListHead({ left, right, mid, sort }: {
   )
 }
 
-export function Row({ color, title, sub, mid, value, tone, missing, ticked, onTick, onClick }: {
+export function Row({ color, title, ma, sub, mid, value, tone, missing, ticked, onTick, onClick }: {
   color?: string
   title: string
+  /** `title` là mã model: đánh dấu cho hiệu ứng chuyển app (đảo ký tự). */
+  ma?: boolean
   sub?: string | null
   /** Cột giữa (thông số). `undefined` = dòng không có cột giữa; '' = cột giữa trống. */
   mid?: string
@@ -73,7 +76,7 @@ export function Row({ color, title, sub, mid, value, tone, missing, ticked, onTi
       <span className="lrow__l">
         <span className="lrow__m">
           {color && <i aria-hidden="true" />}
-          {title}
+          {ma ? <Ma>{title}</Ma> : title}
         </span>
         {sub ? <span className="lrow__s">{sub}</span> : null}
       </span>

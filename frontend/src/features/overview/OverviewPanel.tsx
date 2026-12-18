@@ -5,6 +5,7 @@
  */
 import { useApp } from '@/app/store'
 import { Spinner } from '@/components/Bits'
+import { Ngay, So } from '@/components/Vfx'
 import { brandVar } from '@/services/brands'
 import { count, money, num, when } from '@/services/format'
 import { runSummary } from '@/services/runStatus'
@@ -48,7 +49,7 @@ export function OverviewPanel({ onOpenIssue, onStatus, onOpenTodo, onBrand }: {
       <div className="panel__hd">
         <div className="panel__top"><IconKhung id="overview" /><h2 className="panel__t">Tổng quan</h2></div>
         <span className="panel__sub">
-          {run ? `cập nhật ${when(run.started_at)}` : 'chưa clone lần nào'}
+          {run ? <>cập nhật <Ngay>{when(run.started_at)}</Ngay></> : 'chưa clone lần nào'}
         </span>
       </div>
 
@@ -56,12 +57,12 @@ export function OverviewPanel({ onOpenIssue, onStatus, onOpenTodo, onBrand }: {
         <div className="bento">
           <div className="btile btile--sum">
             <p className="btile__k">Tổng giá trị tồn kho</p>
-            <p className="btile__big mono" title={`${num(stock?.value_total ?? 0)} VNĐ`}>
+            <p className="btile__big mono" title={`${num(stock?.value_total ?? 0)} VNĐ`} data-vfx="so">
               {money(stock?.value_total)}
             </p>
             <p className="btile__sub">
-              {count(stock?.skus ?? 0)} SKU ·{' '}
-              {count((stock?.total_mb ?? 0) + (stock?.total_mn ?? 0))} sản phẩm
+              <So>{count(stock?.skus ?? 0)}</So> SKU ·{' '}
+              <So>{count((stock?.total_mb ?? 0) + (stock?.total_mn ?? 0))}</So> sản phẩm
             </p>
           </div>
 
@@ -70,10 +71,10 @@ export function OverviewPanel({ onOpenIssue, onStatus, onOpenTodo, onBrand }: {
             const than = (
               <>
                 <span className="btile__k"><i aria-hidden="true" />{b.brand}</span>
-                <span className="btile__v mono">{count(b.total)} mã</span>
+                <span className="btile__v mono"><So>{count(b.total)}</So> mã</span>
                 {/* Hãng không có ô tồn nào hiện '—', không phải '0 tỷ': ô trống
                     và không đồng là hai thứ khác nhau. */}
-                <span className="btile__m mono" title={`${num(b.stock_value)} VNĐ`}>
+                <span className="btile__m mono" title={`${num(b.stock_value)} VNĐ`} data-vfx="so">
                   {b.stock_value ? money(b.stock_value) : '—'}
                 </span>
               </>
@@ -107,12 +108,12 @@ export function OverviewPanel({ onOpenIssue, onStatus, onOpenTodo, onBrand }: {
               onClick={() => onOpenTodo(todo.need > 0 ? 'need' : todo.stale > 0 ? 'stale' : undefined)}
             >
               {/* Số to = quá hạn + đến hạn, đúng bằng hai số đầu ở dòng dưới. */}
-              <span className="btile__n mono">{count(todo.need)}</span>
+              <span className="btile__n mono" data-vfx="so">{count(todo.need)}</span>
               <span className="btile__b">
                 <span className="btile__t">Việc</span>
                 <span className="btile__d">
-                  {count(todo.overdue)} quá hạn · {count(todo.due)} đến hạn ·{' '}
-                  {count(todo.stale)} lâu không đụng
+                  <So>{count(todo.overdue)}</So> quá hạn · <So>{count(todo.due)}</So> đến hạn ·{' '}
+                  <So>{count(todo.stale)}</So> lâu không đụng
                 </span>
               </span>
             </button>
@@ -123,7 +124,7 @@ export function OverviewPanel({ onOpenIssue, onStatus, onOpenTodo, onBrand }: {
             style={{ ['--ac' as string]: 'var(--warn)' }}
             onClick={() => onOpenIssue('price')}
           >
-            <span className="btile__n mono">{count(miss.count)}</span>
+            <span className="btile__n mono" data-vfx="so">{count(miss.count)}</span>
             <span className="btile__b">
               <span className="btile__t">Chưa có Giá List</span>
               <span className="btile__d">
@@ -140,7 +141,7 @@ export function OverviewPanel({ onOpenIssue, onStatus, onOpenTodo, onBrand }: {
             style={{ ['--ac' as string]: 'var(--err)' }}
             onClick={() => onOpenIssue('dup')}
           >
-            <span className="btile__n mono">{count(dup.count)}</span>
+            <span className="btile__n mono" data-vfx="so">{count(dup.count)}</span>
             <span className="btile__b">
               <span className="btile__t">Dòng Excel trùng mã</span>
               <span className="btile__d">
@@ -153,7 +154,7 @@ export function OverviewPanel({ onOpenIssue, onStatus, onOpenTodo, onBrand }: {
 
           <div className="btile btile--strip">
             <span className="ostrip__dot" aria-hidden="true" />
-            <span>Clone <b>{run ? when(run.started_at) : '—'}</b></span>
+            <span>Clone <b data-vfx="ngay">{run ? when(run.started_at) : '—'}</b></span>
             <span>{run ? runSummary(run) : 'chưa có lần chạy nào'}</span>
           </div>
         </div>

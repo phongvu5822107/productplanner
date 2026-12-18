@@ -40,7 +40,7 @@ export function HistoryPanel() {
         <div className="panel__top">
           <IconKhung id="history" />
           <h2 className="panel__t">Lịch sử clone</h2>
-          <span className="panel__n">{count(runs.length)}</span>
+          <span className="panel__n" data-vfx="so">{count(runs.length)}</span>
         </div>
       </div>
 
@@ -60,7 +60,7 @@ export function HistoryPanel() {
                 onClick={() => setOpen(on ? null : r.run_id)}
                 aria-expanded={on}
               >
-                <span className="hrun__w mono">{when(r.started_at, true)}</span>
+                <span className="hrun__w mono" data-vfx="ngay">{when(r.started_at, true)}</span>
                 <StatusPill status={r.status} />
                 <span className="hrun__s">{runSummary(r)}</span>
               </button>

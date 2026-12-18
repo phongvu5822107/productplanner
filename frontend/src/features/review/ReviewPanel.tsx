@@ -17,6 +17,7 @@ import { DatHangKetQua } from '@/features/dathang/DatHangKetQua'
 import { PlKetQua } from '@/features/pl/PlKetQua'
 import type { ExportInput } from '@/features/search/useExport'
 import { when } from '@/services/format'
+import { Ngay } from '@/components/Vfx'
 import { load, save } from '@/services/storage'
 import { capNhatTrangThai, docTrangThai, laTaiMay, type NutReview } from '@/services/trangThai'
 import { useNarrow } from '@/services/useNarrow'
@@ -99,7 +100,7 @@ export function ReviewPanel({ active, onOpen, onExport }: Props) {
         <div className="panel__top">
           <IconKhung id="review" />
           <h2 className="panel__t">Review</h2>
-          <span className="panel__sub">{`Dữ liệu Master lúc ${when(status?.last_run?.finished_at)}`}</span>
+          <span className="panel__sub">Dữ liệu Master lúc <Ngay>{when(status?.last_run?.finished_at)}</Ngay></span>
         </div>
       </div>
 

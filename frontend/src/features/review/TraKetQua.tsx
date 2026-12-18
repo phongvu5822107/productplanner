@@ -19,6 +19,7 @@ import type { ExportInput } from '@/features/search/useExport'
 import { useTick } from '@/features/search/useTick'
 import { api, ApiError } from '@/services/api'
 import { count, num } from '@/services/format'
+import { So } from '@/components/Vfx'
 import type { LookupResult } from '@/services/types'
 import { useNarrow } from '@/services/useNarrow'
 import '@/components/ketqua.css'
@@ -104,14 +105,14 @@ export function TraKetQua({ lenh, nhap, onOpen, onExport }: Props) {
   return (
     <div className="rv kq" ref={root}>
       <div className="kq__dem">
-        {result && <span>{`${count(tong)} mã`}</span>}
-        {result && <span className="kq__nho">{`trên ${count(result.asked)} mã đã hỏi`}</span>}
+        {result && <span><So>{count(tong)}</So> mã</span>}
+        {result && <span className="kq__nho">trên <So>{count(result.asked)}</So> mã đã hỏi</span>}
         <button type="button" className="btn kq__btn" onClick={onClear} title="Bỏ kết quả Review, giữ bảng nhập">
           Xoá review
         </button>
         {result && tong > 0 && !narrow && (
           <button type="button" className="btn kq__btn" onClick={xuat} title="Xuất ra file Excel trong outputs/">
-            Xuất {count(tick.count > 0 ? tick.count : soXuat)}
+            Xuất <So>{count(tick.count > 0 ? tick.count : soXuat)}</So>
           </button>
         )}
       </div>
@@ -172,7 +173,7 @@ export function TraKetQua({ lenh, nhap, onOpen, onExport }: Props) {
                   {result.rows.map((r, i) => {
                     const sl = (
                       <td className={`n mono rv__sl${r.sl_loi ? ' is-loi' : ''}`}
-                          title={r.sl_loi ? 'SL không đọc được' : undefined}>
+                          title={r.sl_loi ? 'SL không đọc được' : undefined} data-vfx="so">
                         {r.sl === undefined ? '' : num(r.sl)}
                       </td>
                     )
@@ -203,13 +204,13 @@ export function TraKetQua({ lenh, nhap, onOpen, onExport }: Props) {
                           </td>
                         )}
                         <td className="rv__ma">
-                          <span className="rv__m">{p.model}</span>
+                          <span className="rv__m" data-vfx="ma">{p.model}</span>
                           <span className="rv__s">{(p.product_name as string) || (p.series as string)}</span>
                         </td>
-                        <td className={`n mono rv__g${gia ? '' : ' rv__warn'}`}>{gia ? num(gia) : 'chưa có giá'}</td>
-                        <td className="n mono rv__mb">{so(p.stock_mb)}</td>
-                        <td className="n mono rv__mn">{so(p.stock_mn)}</td>
-                        <td className="n mono rv__tong">{so(p.stock_total)}</td>
+                        <td className={`n mono rv__g${gia ? '' : ' rv__warn'}`} data-vfx="so">{gia ? num(gia) : 'chưa có giá'}</td>
+                        <td className="n mono rv__mb" data-vfx="so">{so(p.stock_mb)}</td>
+                        <td className="n mono rv__mn" data-vfx="so">{so(p.stock_mn)}</td>
+                        <td className="n mono rv__tong" data-vfx="so">{so(p.stock_total)}</td>
                         {sl}
                       </tr>
                     )

@@ -122,7 +122,8 @@ export function BangNhap({ cots, rows, onChange, nhanBang, ghep, huongDan, onXoa
 
   return (
     <div className="bn">
-      <div className="bn__bang" role="group" aria-label={nhanBang} ref={hop}>
+      {/* data-vfx-tinh: bảng nhập là chỗ người dùng đang gõ; hiệu ứng chuyển app không chạy số ở đây. */}
+      <div className="bn__bang" role="group" aria-label={nhanBang} ref={hop} data-vfx-tinh="">
         <div className="bn__bh" style={luoi} aria-hidden="true">
           <span className="n">#</span>
           {cots.map((c) => <span key={c.key} className={c.so ? 'so' : undefined}>{c.nhan}</span>)}

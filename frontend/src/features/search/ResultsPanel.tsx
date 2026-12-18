@@ -5,6 +5,7 @@ import { FilterBar, SEARCH_SORT } from '@/components/FilterBar'
 import { useNarrow } from '@/services/useNarrow'
 import { brandVar } from '@/services/brands'
 import { count, num } from '@/services/format'
+import { So } from '@/components/Vfx'
 import type { Product, SearchFilters, SortDir } from '@/services/types'
 import type { useTick } from './useTick'
 import { Panel } from '@/components/Panel'
@@ -53,7 +54,7 @@ export function ResultsPanel({
         <div className="panel__top">
           <IconKhung id="results" />
           <h2 className="panel__t">Kết quả</h2>
-          <span className="panel__n">{count(total)}</span>
+          <span className="panel__n" data-vfx="so">{count(total)}</span>
           <span className="panel__sub">{query ? `khớp “${query}”` : 'chưa tìm'}</span>
           {/* Xoá cả từ khoá lẫn bộ lọc, không chỉ xoá danh sách đang hiện. Xoá
               mỗi danh sách mà để bộ lọc nguyên thì lần gõ sau vẫn bị nó thu
@@ -62,7 +63,7 @@ export function ResultsPanel({
             <button type="button" className="panel__clear" onClick={onExport}
                     title="Xuất ra file Excel trong outputs/">
               <DownloadSimple size={13} aria-hidden="true" />
-              Xuất {tick.count > 0 ? count(tick.count) : count(total)}
+              Xuất <So>{tick.count > 0 ? count(tick.count) : count(total)}</So>
             </button>
           )}
           {active && (
@@ -114,9 +115,10 @@ export function ResultsPanel({
                     key={p.sku_id}
                     color={`var(${brandVar(p.brand as string)})`}
                     title={p.model}
+                    ma
                     sub={(p.product_name as string) || (p.series as string)}
                     mid={narrow ? undefined : thongSoGon(p.specs)}
-                    value={price ? num(price) : 'chưa có giá'}
+                    value={price ? <So>{num(price)}</So> : 'chưa có giá'}
                     tone={price ? 'plain' : 'warn'}
                     ticked={!narrow && tick.picked.has(p.sku_id)}
                     onTick={narrow ? undefined : () => tick.toggle(p.sku_id)}

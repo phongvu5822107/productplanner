@@ -7,6 +7,7 @@ import {laTaiMay,luuCuon} from '@/services/trangThai'
 import { count } from '@/services/format'
 import { useApp } from './store'
 import { sanSang } from '@chung/chuyen-app'
+import { So } from '@/components/Vfx'
 import './shell.css'
 
 interface Props {
@@ -44,7 +45,7 @@ export function AppShell({ query, onQuery, children }: Props) {
         <div className="top__row">
           <div className="mark">
             <AppSwitch hienTai="planner" truocKhiDi={luuCuon}/>
-            <span className="mark__n">Product Planner <span>/ {status ? count(status.total) : '…'} SKU</span></span>
+            <span className="mark__n">Product Planner <span>/ {status ? <So>{count(status.total)}</So> : '…'} SKU</span></span>
           </div>
 
           <div className="search" data-vfx-khoi="5">

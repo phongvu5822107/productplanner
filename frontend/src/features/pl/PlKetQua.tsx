@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useApp } from '@/app/store'
 import { api, ApiError } from '@/services/api'
 import { num } from '@/services/format'
+import { So } from '@/components/Vfx'
 import type { PlDongVao, PlKetQua as KetQua } from '@/services/types'
 import '@/components/ketqua.css'
 import './pl.css'
@@ -121,7 +122,7 @@ export function PlKetQua({ lenh, dong, onDang }: Props) {
       {kq && t && (
         <div className={`pl__kq${cu ? ' is-cu' : ''}`}>
           <div className="kq__dem">
-            <span>{`${kq.dong.length} dòng`}</span>
+            <span><So>{kq.dong.length}</So> dòng</span>
             {kq.chua_tinh > 0 && <span className="kq__nho">{`${kq.chua_tinh} dòng chưa tính`}</span>}
             <button type="button" className="btn kq__btn" onClick={xoaReview}
                     title="Bỏ kết quả P&L, giữ bảng nhập">Xoá review</button>
@@ -145,35 +146,35 @@ export function PlKetQua({ lenh, dong, onDang }: Props) {
               <tbody>
                 {kq.dong.map((x) => (
                   <tr key={x.stt} className={`pl__r${x.lo ? ' is-lo' : ''}${x.trang_thai !== 'tinh' ? ' is-chua' : ''}`}>
-                    <td className="n mono">{x.stt}</td>
+                    <td className="n mono" data-vfx-tinh="">{x.stt}</td>
                     <td>
                       <span className="pl__ma">
                         <span>{x.ma}</span>
-                        {x.model && x.model !== x.ma.trim() && <span className="pl__mm">→ <b>{x.model}</b></span>}
+                        {x.model && x.model !== x.ma.trim() && <span className="pl__mm">→ <b data-vfx="ma">{x.model}</b></span>}
                       </span>
                     </td>
-                    <td className="n mono">{num(x.sl)}</td>
-                    <td className="n mono">{tien(x.gia)}</td>
+                    <td className="n mono" data-vfx="so">{num(x.sl)}</td>
+                    <td className="n mono" data-vfx="so">{tien(x.gia)}</td>
                     {x.trang_thai === 'tinh' ? (
                       <>
-                        <td className="n mono">{tien(x.thanh_tien)}</td>
-                        <td className="n mono">{tien(x.gia_von)}</td>
-                        <td className="n mono">{tien(x.thanh_tien_von)}</td>
+                        <td className="n mono" data-vfx="so">{tien(x.thanh_tien)}</td>
+                        <td className="n mono" data-vfx="so">{tien(x.gia_von)}</td>
+                        <td className="n mono" data-vfx="so">{tien(x.thanh_tien_von)}</td>
                       </>
                     ) : <td colSpan={3} className="pl__gc">{x.ghi_chu}</td>}
                   </tr>
                 ))}
               </tbody>
               <tfoot>
-                <tr><th colSpan={4}>Tổng (chưa VAT)</th><td className="n mono">{tien(t.ban)}</td>
-                  <td /><td className="n mono">{tien(t.von)}</td></tr>
-                <tr><th colSpan={4}>{vat}</th><td className="n mono">{tien(t.vat_ban)}</td>
-                  <td /><td className="n mono">{tien(t.vat_von)}</td></tr>
-                <tr><th colSpan={4}>Tổng gồm VAT</th><td className="n mono">{tien(t.ban_gom_vat)}</td>
-                  <td /><td className="n mono">{tien(t.von_gom_vat)}</td></tr>
+                <tr><th colSpan={4}>Tổng (chưa VAT)</th><td className="n mono" data-vfx="so">{tien(t.ban)}</td>
+                  <td /><td className="n mono" data-vfx="so">{tien(t.von)}</td></tr>
+                <tr><th colSpan={4}>{vat}</th><td className="n mono" data-vfx="so">{tien(t.vat_ban)}</td>
+                  <td /><td className="n mono" data-vfx="so">{tien(t.vat_von)}</td></tr>
+                <tr><th colSpan={4}>Tổng gồm VAT</th><td className="n mono" data-vfx="so">{tien(t.ban_gom_vat)}</td>
+                  <td /><td className="n mono" data-vfx="so">{tien(t.von_gom_vat)}</td></tr>
                 <tr className="pl__profit"><th colSpan={4}>Profit (chưa VAT)</th>
-                  <td className="n mono">{tien(t.profit)}</td>
-                  <td colSpan={2} className="mono">{phanTram(t.pct)}</td></tr>
+                  <td className="n mono" data-vfx="so">{tien(t.profit)}</td>
+                  <td colSpan={2} className="mono" data-vfx="so">{phanTram(t.pct)}</td></tr>
               </tfoot>
             </table>
           </div>

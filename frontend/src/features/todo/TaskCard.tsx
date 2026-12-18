@@ -11,6 +11,7 @@ import { Flag, Lightning, PencilSimple, Trash, Trophy, type Icon } from '@phosph
 import type { Task, TaskStatus } from '@/services/types'
 import { ddmm, nhanNhac, TEN_TRANG_THAI } from './nhan'
 import { TaskForm, type TaskFormValues } from './TaskForm'
+import { Ngay, So } from '@/components/Vfx'
 
 /** Nhịp hiệu ứng Xong, tính từ lúc bấm (ms): card bắt đầu trượt ra ở `roi`, rời
  *  danh sách ở `xong`. Dòng điện lướt 0–0,7 s, dấu đóng xuống 0,6–1,05 s (todo.css).
@@ -108,15 +109,16 @@ export function TaskCard({ task, editing, saving, onEdit, onCancel, onSave, onDe
               <span className="todo__t">{task.title}</span>
             </div>
             <div className="todo__row todo__meta">
-              {nhan && <span className={`todo__chip todo__chip--${task.group}`}>{nhan}</span>}
+              {/* Nhãn có ngày ("Hạn 01/12", "Chờ sau ngày …"): chữ số lăn khi chuyển app, chữ giữ nguyên. */}
+              {nhan && <span className={`todo__chip todo__chip--${task.group}`} data-vfx="ngay">{nhan}</span>}
               {task.remind_date && task.group !== 'due' && task.group !== 'overdue' && (
-                <span className="todo__dim">Nhắc {ddmm(task.remind_date)}</span>
+                <span className="todo__dim">Nhắc <Ngay>{ddmm(task.remind_date)}</Ngay></span>
               )}
               {task.remind_after_due && <span className="todo__dim">Nhắc sau hạn chót</span>}
-              {task.skus.length > 0 && <span className="todo__chip">{task.skus.length} mã</span>}
+              {task.skus.length > 0 && <span className="todo__chip"><So>{task.skus.length}</So> mã</span>}
             </div>
             {task.last_log && (
-              <p className="todo__log">{ddmm(task.last_log.created_at)} · {task.last_log.text}</p>
+              <p className="todo__log"><Ngay>{ddmm(task.last_log.created_at)}</Ngay> · {task.last_log.text}</p>
             )}
           </div>
 

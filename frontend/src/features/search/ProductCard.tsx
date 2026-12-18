@@ -23,6 +23,7 @@ import { useNarrow } from '@/services/useNarrow'
 import { nhanNhac } from '@/features/todo/nhan'
 import { TaskSheet } from '@/features/todo/TaskSheet'
 import { CopyBtn } from '@/components/CopyBtn'
+import { Ma } from '@/components/Vfx'
 import './card.css'
 
 const HIDDEN_IN_HEAD = new Set(['brand', 'series', 'model', 'product_name', 'list_price'])
@@ -154,7 +155,7 @@ export function ProductCard({ meta, skuId, onClose, onOpenSku, onAddTodo }: {
                 {product.series ? <CopyBtn text={product.series as string} label="Series" /> : null}
               </span>
 
-              <p className="card__m mono">{product.model}<CopyBtn text={product.model} label="Model" /></p>
+              <p className="card__m mono"><Ma>{product.model}</Ma><CopyBtn text={product.model} label="Model" /></p>
               {product.product_name ? (
                 <p className="card__n">
                   {product.product_name as string}
@@ -166,7 +167,7 @@ export function ProductCard({ meta, skuId, onClose, onOpenSku, onAddTodo }: {
                 <span className="card__pl">Giá List</span>
                 {price ? (
                   <>
-                    <span className="card__pv mono">{num(price)}</span>
+                    <span className="card__pv mono" data-vfx="so">{num(price)}</span>
                     <span className="card__pu">VNĐ</span>
                     <CopyBtn text={num(price)} label="Giá List" />
                   </>
@@ -247,7 +248,7 @@ export function ProductCard({ meta, skuId, onClose, onOpenSku, onAddTodo }: {
                   <ul className="chist">
                     {history.slice(0, 20).map((h, i) => (
                       <li key={h.id ?? i}>
-                        <span className="chist__t mono">
+                        <span className="chist__t mono" data-vfx="ngay">
                           {when(h.started_at ?? h.changed_at, true)}
                         </span>
                         <Pill tone={changeTone(h.change_type)}>
@@ -273,7 +274,7 @@ export function ProductCard({ meta, skuId, onClose, onOpenSku, onAddTodo }: {
                   <ul className="chist">
                     {stockHist.slice(0, 20).map((h) => (
                       <li key={h.id}>
-                        <span className="chist__t mono">{when(h.started_at ?? h.changed_at, true)}</span>
+                        <span className="chist__t mono" data-vfx="ngay">{when(h.started_at ?? h.changed_at, true)}</span>
                         <span className="chist__d shist">
                           <Pair label="MB" a={h.old_mb} b={h.new_mb} />
                           <Pair label="MN" a={h.old_mn} b={h.new_mn} />

@@ -134,8 +134,9 @@ export function StockPanel({ onOpen, preset, onPresetDone }: {
         <div className="panel__top">
           <IconKhung id="stock" />
           <h2 className="panel__t">Tồn kho</h2>
-          <span className="panel__n">{count(loc ? total : s?.skus ?? 0)}</span>
-          <span className="panel__sub">
+          <span className="panel__n" data-vfx="so">{count(loc ? total : s?.skus ?? 0)}</span>
+          {/* Câu một số (đang lọc) chạy số cả câu; câu tóm tắt ba số giữ nguyên (một nút chữ chỉ chạy được một số). */}
+          <span className="panel__sub" data-vfx={loc ? 'so' : undefined}>
             {loc
               ? chiHang ? `${filters.brand}: ${count(total)} mã có ô tồn` : `${count(total)} mã khớp bộ lọc`
               : s ? `${count(s.skus)} SKU có hàng · Miền Bắc ${num(s.total_mb)} · Miền Nam ${num(s.total_mn)}` : ''}
@@ -206,10 +207,10 @@ export function StockPanel({ onOpen, preset, onPresetDone }: {
                       <i aria-hidden="true" style={{ ['--bc' as string]: `var(${brandVar(it.brand)})` }} />
                       <span className="stk__bn">{it.brand ?? '—'}</span>
                     </td>
-                    <td><span className="stk__m">{it.model}</span></td>
-                    <td className="n mono">{cell(it.stock_mb)}</td>
-                    <td className="n mono">{cell(it.stock_mn)}</td>
-                    <td className="n mono stk__t">{cell(it.stock_total)}</td>
+                    <td><span className="stk__m" data-vfx="ma">{it.model}</span></td>
+                    <td className="n mono" data-vfx="so">{cell(it.stock_mb)}</td>
+                    <td className="n mono" data-vfx="so">{cell(it.stock_mn)}</td>
+                    <td className="n mono stk__t" data-vfx="so">{cell(it.stock_total)}</td>
                   </tr>
                 ))}
               </tbody>

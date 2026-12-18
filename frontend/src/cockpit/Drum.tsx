@@ -246,7 +246,7 @@ export function Drum({
               <IconNut icon={f.icon} size={15} w={trongLuongIcon(tk.icon, i === cur)} />
               {f.label}
               {f.count !== undefined && (
-                <b className={f.tone ? `dnav__n--${f.tone}` : undefined}>{f.count}</b>
+                <b className={f.tone ? `dnav__n--${f.tone}` : undefined} data-vfx="so">{f.count}</b>
               )}
             </button>
           ))}

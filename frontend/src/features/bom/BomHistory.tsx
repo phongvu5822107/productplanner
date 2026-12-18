@@ -45,7 +45,7 @@ export function BomHistory({ items, onOpen, onDelete }: {
       <ul className="bom__his">
         {items.map((r) => (
           <li key={r.id} className="bom__hr">
-            <span className="bom__dim mono">{ngay(r.created_at)}</span>
+            <span className="bom__dim mono" data-vfx="ngay">{ngay(r.created_at)}</span>
             <span className="bom__in-name" title={r.input_name ?? ''}>{r.input_name ?? '—'}</span>
             {r.cham_toan_bo ? <Pill tone="muted">toàn bộ</Pill> : null}
             {r.status === 'failed' && <Pill tone="err">Lỗi</Pill>}

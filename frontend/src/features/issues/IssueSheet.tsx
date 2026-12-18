@@ -14,6 +14,7 @@ import { ErrorState, Spinner } from '@/components/Bits'
 import { Empty, ListHead, LoadMore, Note, Row } from '@/components/List'
 import { brandVar } from '@/services/brands'
 import { count, pct, when } from '@/services/format'
+import { Ngay, So } from '@/components/Vfx'
 import type { Duplicates, MissingItem } from '@/services/types'
 import { useBackClose } from '@/services/useBackClose'
 import { useNarrow } from '@/services/useNarrow'
@@ -102,13 +103,13 @@ export function IssueSheet({ kind, onOpen, onClose, escLocked = false }: {
           <div className="panel__hd">
             <div className="panel__top">
               <h2 className="panel__t">{TITLE[kind]}</h2>
-              <span className={`panel__n panel__n--${kind === 'price' ? 'warn' : 'err'}`}>
+              <span className={`panel__n panel__n--${kind === 'price' ? 'warn' : 'err'}`} data-vfx="so">
                 {count(total)}
               </span>
               <span className="panel__sub">
                 {kind === 'price'
-                  ? (overview ? pct(total, overview.totals.total) + ' danh mục' : '')
-                  : (dup?.started_at ? when(dup.started_at) : 'lần clone gần nhất')}
+                  ? (overview ? <><So>{pct(total, overview.totals.total)}</So> danh mục</> : '')
+                  : (dup?.started_at ? <Ngay>{when(dup.started_at)}</Ngay> : 'lần clone gần nhất')}
               </span>
             </div>
           </div>
@@ -130,6 +131,7 @@ export function IssueSheet({ kind, onOpen, onClose, escLocked = false }: {
                       key={it.sku_id}
                       color={`var(${brandVar(it.brand)})`}
                       title={it.model}
+                      ma
                       sub={it.product_name || it.series}
                       value={it.brand ?? '—'}
                       onClick={() => onOpen(it.sku_id)}

@@ -4,6 +4,7 @@
  *  aria-hidden — bảng dòng mới là thứ trình đọc màn hình và bàn phím dùng.
  */
 import { useState } from 'react'
+import { So } from '@/components/Vfx'
 import { count, money, num } from '@/services/format'
 import type { SearchFilters, StatusSlice } from '@/services/types'
 import { AN, iconOf, locCua, MIN_ICON, NHAN_TRONG, phanTram, tachAn } from './statusChartLogic'
@@ -28,7 +29,8 @@ export function StatusChart({ rows: tatCa, onPick }: {
       <div className="stc__hd">
         <p className="btile__k">Trạng thái tồn kho</p>
         <p className="stc__sum mono" title={`${num(tong)} VNĐ`}>
-          {count(sku)} SKU · {money(tong)}
+          {/* Mỗi số một nút chữ kèm chữ của nó: số chạy được mà chữ trên màn không đổi. */}
+          <span data-vfx="so">{`${count(sku)} SKU`}</span>{' '}<span data-vfx="so">{`· ${money(tong)}`}</span>
         </p>
       </div>
 
@@ -36,7 +38,7 @@ export function StatusChart({ rows: tatCa, onPick }: {
         <p className="stc__empty">Chưa có SKU nào có tổng tồn kho</p>
       ) : (
         <>
-          <div className="stc__bar" aria-hidden="true">
+          <div className="stc__bar" aria-hidden="true" data-vfx-thanh="x">
             {rows.map((r, i) => {
               const w = tong > 0 ? r.stock_value / tong : 0
               if (w <= 0) return null
@@ -73,13 +75,13 @@ export function StatusChart({ rows: tatCa, onPick }: {
                       <C size={16} />
                     </span>
                     <span className="stc__name">{ten(r)}</span>
-                    <span className="stc__n mono">{count(r.total)} SKU</span>
-                    <span className="stc__v mono" title={`${num(r.stock_value)} VNĐ`}>
+                    <span className="stc__n mono"><So>{count(r.total)}</So> SKU</span>
+                    <span className="stc__v mono" title={`${num(r.stock_value)} VNĐ`} data-vfx="so">
                       {money(r.stock_value)}
                     </span>
-                    <span className="stc__p mono">{pt}</span>
+                    <span className="stc__p mono" data-vfx="so">{pt}</span>
                     <span className="stc__mini" aria-hidden="true">
-                      <i style={{ width: `${w * 100}%` }} />
+                      <i style={{ width: `${w * 100}%` }} data-vfx-thanh="x" />
                     </span>
                   </button>
                 </li>
@@ -90,9 +92,8 @@ export function StatusChart({ rows: tatCa, onPick }: {
       )}
 
       {an.total > 0 && (
-        <p className="stc__foot">
-          Ẩn {AN.join(', ')} · {count(an.total)} SKU
-          {an.stock_value > 0 ? ` · ${money(an.stock_value)}` : ''}
+        <p className="stc__foot" data-vfx="so">
+          {`Ẩn ${AN.join(', ')} · ${count(an.total)} SKU${an.stock_value > 0 ? ` · ${money(an.stock_value)}` : ''}`}
         </p>
       )}
     </div>

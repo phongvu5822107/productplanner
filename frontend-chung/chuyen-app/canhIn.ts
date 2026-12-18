@@ -6,7 +6,7 @@ import {NARROW} from './dieuKien'
 import {docMau, doSkeleton, luuSkeleton} from './skeleton'
 import {CO_GIUA, ID_LOP, hienGoc, hopBay, taoLopPhu, type LopPhu} from './lopPhu'
 import {veNet} from './icon'
-import {chayChu} from './chu'
+import {KIEU_SO, chayChu} from './chu'
 import {chayThanh} from './thanh'
 
 let app: AppId | null = null
@@ -90,7 +90,7 @@ function chayCanhIn(k: number): void {
   if (r) {
     dangChay.push(r.animate([{opacity: 0, transform: 'scale(.985)'}, {opacity: 1, transform: 'none'}], hien))
     const [c0, c1] = MOC_IN.chu
-    chu = chayChu(r, 'vao', performance.now() + t(c0), t(c1 - c0))
+    chu = chayChu(r, 'vao', performance.now() + t(c0), t(c1 - c0), {kieu: app ? KIEU_SO[app] : 'vi'})
     dangChay.push(...chayThanh(r, t(c0), t(c1 - c0), vw, vh))
   }
   gioXong = window.setTimeout(ketThuc, t(IN))

@@ -277,11 +277,11 @@ export function DatHangKetQua({ lenh, text, thang, nguoi, active = false, onDang
                                  onChange={(e) => doiSua(x.khoa, { tick: e.target.checked })} />
                         )}
                       </td>
-                      <td className="n mono">{x.stt}</td>
+                      <td className="n mono" data-vfx-tinh="">{x.stt}</td>
                       <td>
                         <div className="dh__ma">
                           <span>{x.ma_nhap}</span>
-                          {x.model && x.model !== x.ma_nhap && <span className="dh__mm">→ <b>{x.model}</b></span>}
+                          {x.model && x.model !== x.ma_nhap && <span className="dh__mm">→ <b data-vfx="ma">{x.model}</b></span>}
                           {x.gop > 1 && <span className="dh__nho">{`gộp ${x.gop} dòng`}</span>}
                           {x.roi_master && <span className="dh__nho">đã rời Master</span>}
                           {moi && x.goi_y.length > 0 && (
@@ -303,11 +303,11 @@ export function DatHangKetQua({ lenh, text, thang, nguoi, active = false, onDang
                           {x.plan_cao && <Pill tone="warn">plan cao</Pill>}
                         </span>
                       </td>
-                      <td className="n mono">{num(x.plan)}</td>
-                      <td className="n mono">{moi ? '' : num(x.ton)}</td>
-                      <td className="n mono">{moi ? '' : num(x.dang_ve)}</td>
-                      <td className="n mono">{moi ? '' : num(x.giu)}</td>
-                      <td className="n mono">{moi ? '' : num(x.kha_dung)}</td>
+                      <td className="n mono" data-vfx="so">{num(x.plan)}</td>
+                      <td className="n mono" data-vfx="so">{moi ? '' : num(x.ton)}</td>
+                      <td className="n mono" data-vfx="so">{moi ? '' : num(x.dang_ve)}</td>
+                      <td className="n mono" data-vfx="so">{moi ? '' : num(x.giu)}</td>
+                      <td className="n mono" data-vfx="so">{moi ? '' : num(x.kha_dung)}</td>
                       <td>
                         {moi ? <span className="dh__nho">check_ERP</span> : (
                           <input className={`dh__so mono${tick && !(sl > 0) ? ' is-bad' : ''}`}
@@ -315,8 +315,9 @@ export function DatHangKetQua({ lenh, text, thang, nguoi, active = false, onDang
                                  onChange={(e) => doiSua(x.khoa, { sl: e.target.value })} />
                         )}
                       </td>
-                      {x.ban.map((b, i) => <td key={i} className="n mono">{num(b)}</td>)}
-                      <td className="mono">{lt ? `${num(lt.sl)} · ${ngayNgan(lt.ngay)}` : ''}</td>
+                      {x.ban.map((b, i) => <td key={i} className="n mono" data-vfx="so">{num(b)}</td>)}
+                      {/* SL và ngày chung một nút chữ: lăn từng chữ số (kiểu ngày). */}
+                      <td className="mono" data-vfx="ngay">{lt ? `${num(lt.sl)} · ${ngayNgan(lt.ngay)}` : ''}</td>
                       <td>
                         {!moi && (
                           <input className="dh__lydo" aria-label={`Lý do ${x.ma_nhap}`} maxLength={200}
@@ -381,7 +382,7 @@ export function DatHangKetQua({ lenh, text, thang, nguoi, active = false, onDang
       <ul>
         {lichSu.map((l) => (
           <li key={l.id}>
-            <span>
+            <span data-vfx="ngay">
               {`${ngayNgan(l.ngay_phieu)} · plan T${l.thang_plan} · ${l.so_dong} dòng`
                 + (l.so_moi ? ` · ${l.so_moi} mã mới` : '')}
             </span>

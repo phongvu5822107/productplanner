@@ -1,5 +1,5 @@
 import {test,expect,vi,afterEach} from 'vitest';
-import {tachSo,soTai,ngayTai,maVaoTai,maRaTai,BANG_MA,chayChu} from '../chu';
+import {tachSo,soTai,ngayTai,maVaoTai,maRaTai,BANG_MA,chayChu,KIEU_SO} from '../chu';
 
 afterEach(()=>{vi.restoreAllMocks();document.body.innerHTML=''});
 
@@ -64,3 +64,18 @@ test('huy_khong_de_chu_react_vua_doi',()=>{
  const h=chayChu(document,'ra',0,600,{bayGio:()=>f.t,khung:f.khung,r:()=>0});
  f.chay(600);m.firstChild!.nodeValue='MOI-1';h.huy();expect(m.textContent).toBe('MOI-1');
 });
+test('tach_so_en',()=>{
+ expect(tachSo('3,163,000','en')).toMatchObject({so:3163000,thapPhan:0});expect(tachSo('1,270','en')).toMatchObject({so:1270,thapPhan:0});
+ expect(tachSo('1.85 tỷ','en')).toEqual({truoc:'',so:1.85,thapPhan:2,sau:' tỷ'});expect(tachSo('88.2','en')).toMatchObject({so:88.2,thapPhan:1});
+ expect(tachSo('3,163,000')).toBeNull();
+});
+test('so_tai_en',()=>{
+ expect(soTai('3,163,000',.5,'en')).toBe('1,581,500');expect(soTai('2.40 tỷ',.5,'en')).toBe('1.20 tỷ');
+ expect(soTai('1598',.5,'en')).toBe('799');expect(soTai('3,163,000',1,'en')).toBe('3,163,000');
+});
+test('chay_chu_kieu_en',()=>{
+ const b=el('<b data-vfx="so">3,163,000</b>'),f=khung();
+ chayChu(document,'vao',0,1000,{bayGio:()=>f.t,khung:f.khung,kieu:'en'});
+ expect(b.textContent).toBe('0');f.chay(500);expect(b.textContent).toMatch(/^\d{1,3}(,\d{3})+$/);f.chay(1000);expect(b.textContent).toBe('3,163,000');
+});
+test('kieu_so_moi_app',()=>{expect(KIEU_SO).toEqual({planner:'en',flowdeck:'vi',autozalo:'vi'})});

@@ -102,3 +102,9 @@ test('cua_so_hep_khong_luu_skeleton',()=>{
 test('san_sang_goi_nhieu_lan_chi_lan_dau',()=>{
  moTrang();vi.advanceTimersByTime(1500);m.sanSang();const n=animate.mock.calls.length;m.sanSang();expect(animate.mock.calls.length).toBe(n);
 });
+test('so_cua_planner_doc_theo_kieu_en',()=>{
+ const b=document.createElement('b');b.setAttribute('data-vfx','so');b.textContent='3,163,000';root().append(b);
+ b.getBoundingClientRect=()=>({left:10,top:10,width:50,height:20,right:60,bottom:30,x:10,y:10,toJSON(){}}) as DOMRect;
+ moTrang();vi.advanceTimersByTime(500);m.sanSang();vi.advanceTimersByTime(150);
+ expect(b.textContent).toBe('0');
+});
