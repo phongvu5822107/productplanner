@@ -79,7 +79,11 @@ pub fn nhung_setting_voi(html: &str, values: &Map<String, Value>) -> String {
 
 /// `_nhung_setting`: setting hiện có (đọc dưới khoá DB) vào index.html.
 pub fn nhung_setting(app: &AppState, html: &str) -> String {
-    let values = app.run_locked(|c| ui_settings::read_all(c)).unwrap_or_default();
+    let mut values = app.run_locked(|c| ui_settings::read_all(c)).unwrap_or_default();
+    // Trang tải lúc cửa sổ còn ẩn (khởi động ẩn): báo để bỏ hiệu ứng chuyển app.
+    if app.vfx_an.load(std::sync::atomic::Ordering::SeqCst) {
+        values.insert("__vfxAn".into(), Value::Bool(true));
+    }
     nhung_setting_voi(html, &values)
 }
 

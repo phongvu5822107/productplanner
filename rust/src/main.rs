@@ -164,6 +164,7 @@ fn chay_desktop(cli: &Cli) -> ExitCode {
     let hidden = cli.hidden;
     let mo = move |app: &Arc<productplanner::api::AppState>, url: &str, geo: &desktop::HinhHoc, debug: bool| {
         app.flow.hidden.store(hidden, std::sync::atomic::Ordering::SeqCst);
+        app.vfx_an.store(hidden, std::sync::atomic::Ordering::SeqCst);
         desktop::mo_cua_so_that(app,url,geo,debug)
     };
     let ma = desktop::main(opts, &mo, &desktop::THONG_BAO, &desktop::TAILSCALE_DONG, &desktop::BOM_DUNG);

@@ -37,6 +37,9 @@ pub struct AppState {
     pub focus_hook: Mutex<Option<FocusHook>>,
     /// Cửa sổ đang đóng (lệnh bật Tailscale dở phải dừng) — Task 16.
     pub dang_dong: AtomicBool,
+    /// Khởi động ẩn và cửa sổ chưa hiện lần nào: trang tải lúc này không chạy hiệu ứng chuyển app
+    /// (`__vfxAn` trong `window.__ppSettings`, spec 2026-12-18 mục 7). Desktop xoá khi cửa sổ hiện.
+    pub vfx_an: AtomicBool,
     /// todo.db của lần attach gần nhất (= `todo._last_path`, cho câu báo lỗi).
     pub todo_path: Mutex<Option<std::path::PathBuf>>,
     /// dat_hang.db của lần attach gần nhất (= `dat_hang.kho._last_path`).
@@ -58,7 +61,7 @@ fn khoa<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 impl AppState {
     pub fn moi(paths: Paths, he: Arc<dyn HeThong>, conn: Connection) -> Arc<AppState> {
         Arc::new_cyclic(|tu_than| AppState { flow: Default::default(), tu_than:tu_than.clone(), paths, he, db: Mutex::new(Some(conn)), focus_hook: Mutex::new(None),
-                            dang_dong: AtomicBool::new(false), todo_path: Mutex::new(None), dh_path: Mutex::new(None),
+                            dang_dong: AtomicBool::new(false), vfx_an: AtomicBool::new(false), todo_path: Mutex::new(None), dh_path: Mutex::new(None),
                             bom_path: Mutex::new(None), flow_path: Mutex::new(None), autozalo: Default::default(),
                             az_path: Mutex::new(None), cham: Mutex::new(None) })
     }

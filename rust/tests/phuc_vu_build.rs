@@ -166,6 +166,22 @@ fn test_index_nhung_setting_hien_co() {
     assert!(html.contains("<script>window.__ppSettings = {\"ui.bgBlur\": 4, \"ui.theme\": \"dark\"}</script>"), "{html}");
 }
 
+/// Hiệu ứng chuyển app (spec 2026-12-18 mục 7): trang tải lúc cửa sổ còn ẩn (khởi động ẩn) thì không chạy hiệu ứng —
+/// server báo bằng `__vfxAn` trong `window.__ppSettings`, hiện cửa sổ lần đầu thì thôi báo.
+#[test]
+fn test_index_bao_cua_so_an_cho_hieu_ung() {
+    let n = web_setting();
+    n.h.app.vfx_an.store(true, std::sync::atomic::Ordering::SeqCst);
+    for duong in ["/", "/flowdeck/", "/autozalo/"] {
+        let html = get(n.h.addr, duong, &[]).chu();
+        if html.contains("__ppSettings") {
+            assert!(html.contains("\"__vfxAn\": true"), "{duong}: {html}");
+        }
+    }
+    n.h.app.vfx_an.store(false, std::sync::atomic::Ordering::SeqCst);
+    assert!(!get(n.h.addr, "/", &[]).chu().contains("__vfxAn"));
+}
+
 #[test]
 fn test_moi_dau_nho_hon_deu_bi_thoat() {
     let mut v = serde_json::Map::new();

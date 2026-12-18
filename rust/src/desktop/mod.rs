@@ -804,6 +804,8 @@ impl Phien {
     /// Mở lại (icon khay, /api/focus): hiện + đưa lên trước, cả chuỗi trên luồng giao diện.
     pub fn focus(&self) -> Result<(), String> {
         self.an.store(false, Ordering::SeqCst);
+        // Cửa sổ hiện: trang tải từ giờ chạy hiệu ứng chuyển app bình thường.
+        self.app.vfx_an.store(false, Ordering::SeqCst);
         let w = self.cua_so.clone();
         self.cua_so.tren_luong_giao_dien(Box::new(move || dua_len_truoc(w.as_ref())))
     }
