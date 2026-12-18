@@ -720,6 +720,12 @@ fn mot_diem_vao_desktop_co_debug() {
 
 /// = test_app_khong_con_cell_changes (mọi module, trừ db.rs nhắc tới để từ chối DB cũ).
 #[test]
+fn test_chuyen_app_cung_diem_ngat_700() {
+    let t = doc(&goc().join("frontend-chung/chuyen-app/dieuKien.ts"));
+    assert!(t.contains("'(max-width: 700px)'"), "module chuyển app lệch điểm ngắt 700px của useNarrow.ts");
+}
+
+#[test]
 fn test_app_khong_con_cell_changes() {
     for p in rglob(&Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), ".rs") {
         if ten(&p) == "db.rs" {

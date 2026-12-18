@@ -206,6 +206,10 @@ export function Drum({
                 data-near={dist === 1 ? '1' : '0'}
                 data-far={fades && dist >= FAR_DIST ? '1' : '0'}
                 data-slot={i}
+                // Vai trò skeleton của hiệu ứng chuyển app: mặt trước là vùng giữa, hai mặt kề (khi trống
+                // không bung) là vùng trái/phải. Mặt không ở trước là vùng tĩnh: số không chạy.
+                data-vfx-khoi={dist === 0 ? '2' : dist === 1 && !flat ? (i < cur ? '1' : '3') : undefined}
+                data-vfx-tinh={dist !== 0 ? '' : undefined}
                 // Lúc bung, các mặt kia bị mặt trước che kín. `inert` gỡ chúng
                 // khỏi cả chuột lẫn trình đọc màn hình cùng một lúc — dùng
                 // `pointer-events` không thôi thì Tab vẫn lọt vào một panel
@@ -227,7 +231,7 @@ export function Drum({
           phần tử lệch một bên sẽ đẩy thanh sang trái — lỗi nhỏ, thấy ngay. */}
       <div className="drum__foot">
         <span />
-        <nav className="drum__nav" aria-label="Chuyển khung">
+        <nav className="drum__nav" aria-label="Chuyển khung" data-vfx-khoi="4">
           {/* Màn hẹp: một nút chọn khung thay cho dãy tab (không đủ chỗ cho sáu nhãn). */}
           {narrow ? <ChonKhung faces={faces} cur={cur} onChon={goTo} design={design} /> : faces.map((f, i) => (
             <button

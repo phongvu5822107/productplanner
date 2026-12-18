@@ -18,7 +18,7 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "baseUrl": ".",
-    "paths": { "@/*": ["./src/*"] }
+    "paths": { "@/*": ["./src/*"], "@chung/*": ["../frontend-chung/*"] }
   },
   "include": ["src"]
 }

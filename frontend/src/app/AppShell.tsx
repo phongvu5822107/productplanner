@@ -6,6 +6,7 @@ import {AppSwitch} from '@/components/AppSwitch'
 import {laTaiMay,luuCuon} from '@/services/trangThai'
 import { count } from '@/services/format'
 import { useApp } from './store'
+import { sanSang } from '@chung/chuyen-app'
 import './shell.css'
 
 interface Props {
@@ -15,7 +16,7 @@ interface Props {
 }
 
 export function AppShell({ query, onQuery, children }: Props) {
-  const { status, theme, setTheme } = useApp()
+  const { status, theme, setTheme, booting } = useApp()
   const input = useRef<HTMLInputElement>(null)
 
   // Phím `/` nhảy vào ô tìm kiếm. Bỏ qua khi con trỏ đang trong một ô nhập
@@ -34,16 +35,19 @@ export function AppShell({ query, onQuery, children }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  // Hiệu ứng chuyển app: dữ liệu đầu đã về, khung chính vẽ xong (cảnh in còn chờ DOM yên).
+  useEffect(() => { if (!booting) sanSang() }, [booting])
+
   return (
     <div className="app">
-      <header className="top">
+      <header className="top" data-vfx-khoi="0">
         <div className="top__row">
           <div className="mark">
             <AppSwitch hienTai="planner" truocKhiDi={luuCuon}/>
             <span className="mark__n">Product Planner <span>/ {status ? count(status.total) : '…'} SKU</span></span>
           </div>
 
-          <div className="search">
+          <div className="search" data-vfx-khoi="5">
             <MagnifyingGlass size={15} aria-hidden="true" />
             <input
               ref={input} value={query} onChange={(e) => onQuery(e.target.value)}

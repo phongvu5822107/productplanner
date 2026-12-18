@@ -64,6 +64,11 @@
   --glass: rgba(255, 255, 255, .88);
   --raise: #ffffff;
   --raise-2: #f7f4fb;
+  /* Hiệu ứng chuyển app (frontend-chung/chuyen-app): màu skeleton. Dựng từ token nên tự đổi theo nền tối và
+     theo thiết kế (biến tính trên cùng thẻ <html>). Khối trong đậm hơn khối ngoài để thấy rõ trên khối. */
+  --vfx-nen: var(--ink-0);
+  --vfx-khoi: var(--raise);
+  --vfx-khoi-trong: color-mix(in srgb, var(--raise) 82%, var(--tx-3));
 
   --line:   rgba(45, 20, 45, .13);
   --line-2: rgba(45, 20, 45, .22);

@@ -9,7 +9,7 @@ export function Panel({ className, label, children }: {
   children: ReactNode
 }) {
   return (
-    <section className={className ? `panel ${className}` : 'panel'} aria-label={label}>
+    <section className={className ? `panel ${className}` : 'panel'} aria-label={label} data-vfx-khoi-con="8">
       <KhungTrangTri />
       {children}
     </section>

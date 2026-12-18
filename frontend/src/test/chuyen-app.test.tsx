@@ -33,10 +33,11 @@ test('ba_muc_chon_autozalo',async()=>{
 test('nut_chuyen_app_la_icon_ung_dung',()=>{
  vi.spyOn(state,'laTaiMay').mockReturnValue(true);const {container}=render(<AppSwitch hienTai="planner" truocKhiDi={()=>{}}/>);
  const nut=screen.getByRole('button',{name:'Chuyển ứng dụng (đang ở Product Planner)'});
- expect(nut).toHaveAttribute('aria-haspopup','menu');expect(nut.querySelector('img')).toHaveAttribute('src',expect.stringMatching(/logo\.png$/));
+ expect(nut).toHaveAttribute('aria-haspopup','menu');expect(nut.querySelector('svg')).not.toBeNull();expect(nut.querySelector('[data-vfx-icon-goc]')).not.toBeNull();
+ expect(nut.querySelector('img')).toBeNull();
  expect(container.textContent).not.toContain('Product Planner');
 });
 test('tu_xa_van_hien_icon_nhung_khong_bam_duoc',()=>{
  vi.spyOn(state,'laTaiMay').mockReturnValue(false);const {container}=render(<AppSwitch hienTai="planner" truocKhiDi={()=>{}}/>);
- expect(screen.queryByRole('button')).toBeNull();expect(container.querySelector('img')).toHaveAttribute('src',expect.stringMatching(/logo\.png$/));
+ expect(screen.queryByRole('button')).toBeNull();expect(container.querySelector('svg')).not.toBeNull();expect(container.querySelector('[data-vfx-icon-goc]')).not.toBeNull();
 });

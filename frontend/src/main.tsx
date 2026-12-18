@@ -4,6 +4,10 @@ import { App } from './app/App'
 import './styles/global.css'
 import { docThietKe } from './design/designs'
 import { taiThietKe } from './design/loader'
+import { khoiDong } from '@chung/chuyen-app'
+
+// Hiệu ứng chuyển app: nhận khung chờ do script đầu <body> vẽ (nếu có), trước mọi lần chờ khác.
+khoiDong('planner')
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Không tìm thấy #root')
