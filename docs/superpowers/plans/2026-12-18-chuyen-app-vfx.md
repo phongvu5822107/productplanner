@@ -554,3 +554,30 @@ function soBoSot(goc:Element){const ra:string[]=[];const w=document.createTreeWa
 - [ ] **Step 3: Chạy toàn bộ test** — Run: `cd frontend-chung && npm test`, ba `npm test` của app, `cd rust && cargo test` — Expected: tất cả passed.
 - [ ] **Step 4: Nghiệm thu tay trên máy (`ProductPlanner.exe --debug`)** — theo mục "Nghiệm thu tay" của spec: 6 chiều chuyển app × sáng/tối; Product Planner với từng khung đang mở và ít nhất 2 thiết kế; tổng ms in ra ở console (`pp-vfx-xong`) ≤ 3.000; không chớp ở chỗ nối; khởi động exe; F5; mở từ khay (không hiệu ứng); cửa sổ ≤ 700px; tắt "Hiệu ứng hoạt hình" của Windows; FlowDeck có thay đổi chưa lưu; bấm Clone ngay trước khi chuyển sang Product Planner; so số, ngày giờ, mã sau hiệu ứng với dữ liệu thật. Ghi kết quả vào cuối plan này.
 - [ ] **Step 5: Commit** — `git add README.md web web-flowdeck web-autozalo docs/superpowers/plans/2026-12-18-chuyen-app-vfx.md && git commit -m "feat: hiệu ứng chuyển app — build, tài liệu, nghiệm thu"`
+
+---
+
+## Kết quả nghiệm thu tay
+
+Trạng thái 18/12/2026: **chưa làm** — cần chạy `ProductPlanner.exe --debug` trên Windows (bản build trong nhánh
+`chuyen-app-vfx`: `web/`, `web-flowdeck/`, `web-autozalo/` đã build; exe cần `build.bat`). Tự động đã qua: test dùng
+chung, ba app, `cargo test` (gồm cờ `__vfxAn` của khởi động ẩn, Task 13 bước 3–5 làm luôn vì không chạy được WebView2
+trong môi trường phát triển).
+
+Ghi kết quả vào ô "Kết quả" (đạt / không đạt + ghi chú):
+
+| # | Kiểm | Kết quả |
+|---|---|---|
+| 1 | 6 chiều chuyển app (PP↔FD, PP↔AZ, FD↔AZ) × nền sáng/tối | |
+| 2 | Product Planner với từng khung đang mở (Tổng quan, Kết quả, Lịch sử, Tồn kho, Việc, BOM, Review) và ít nhất 2 thiết kế | |
+| 3 | Console `pp-vfx xong sau N ms` ≤ 3.000 | |
+| 4 | Không chớp nền / không thấy chỗ nối giữa trang cũ và trang mới; icon giữa cùng cỡ ở hai trang | |
+| 5 | Khởi động exe (cảnh in); F5 (cảnh in) | |
+| 6 | Mở từ khay, mở exe lần nữa: không hiệu ứng | |
+| 7 | `ProductPlanner.exe --hidden --debug`, trong 2 s mở từ khay: không thấy cảnh in; console có `pp-vfx bỏ qua: vfxAn` (hoặc `an`) | |
+| 8 | Cửa sổ ≤ 700px: không hiệu ứng, chuyển app ngay | |
+| 9 | Windows tắt "Hiệu ứng hoạt hình": không hiệu ứng | |
+| 10 | FlowDeck có thay đổi chưa lưu rồi chuyển app: workflow được lưu | |
+| 11 | Bấm Clone ngay trước khi chuyển sang Product Planner: số mới không bị hiệu ứng ghi đè | |
+| 12 | Số, ngày giờ, mã sau hiệu ứng khớp dữ liệu thật ở mọi khung (PP viết số kiểu 1,598 · 88.2) | |
+| 13 | Màu skeleton đủ tách khỏi nền ở cả ba app, sáng và tối (AutoZalo: pha màu chữ vào màu ô) | |

@@ -12,6 +12,8 @@ và Cơ bản (nền lưới). Số tồn kho lấy từ **MISA CRM** từ 04/12
 còn chạy được và không dùng tiếp** — chỉ còn trong lịch sử git (commit `7543b32` trở về trước).
 **16/12/2026:** chuyển giữa Product Planner, FlowDeck và AutoZalo bằng icon góc trái (bỏ dropdown tên ứng dụng);
 AutoZalo thành dashboard thống kê tin nhận (xem mục AutoZalo).
+**18/12/2026:** hiệu ứng chuyển app giữa ba ứng dụng, cả khi mở exe và F5 (xem mục Chuyển app); icon Product Planner
+vẽ lại bằng nét SVG như hai app kia, nút icon góc thành hình tròn.
 
 | Phần | Công nghệ | Chỗ |
 |---|---|---|
@@ -19,6 +21,7 @@ AutoZalo thành dashboard thống kê tin nhận (xem mục AutoZalo).
 | Giao diện Product Planner | React + TypeScript (Vite) | `frontend/` → `web/` |
 | Giao diện FlowDeck | React 18 + ReactFlow 11 + TypeScript (Vite) | `frontend-flowdeck/` → `web-flowdeck/`, đường dẫn `/flowdeck/` |
 | Giao diện AutoZalo | React 19 + TypeScript (Vite), three.js (lớp nền và viền kim loại) | `frontend-autozalo/` → `web-autozalo/`, đường dẫn `/autozalo/` |
+| Mã dùng chung ba giao diện | TypeScript, Web Animations, không thư viện | `frontend-chung/` (hiệu ứng chuyển app) |
 | Dữ liệu | SQLite + file xuất — chỉ nằm trên máy, không vào git | `data/`, `outputs/` |
 
 - **File Excel là dữ liệu gốc. Tool chỉ đọc, không bao giờ ghi vào nó.**
@@ -195,6 +198,39 @@ Thiết kế và lộ trình: `docs/superpowers/specs/2026-12-04-autozalo-design
 `docs/superpowers/specs/2026-12-16-autozalo-dashboard-design.md` và `docs/superpowers/plans/2026-12-16-autozalo-dashboard.md`
 (dashboard, ngắt, gộp tin trùng, tên nhóm).
 
+## Chuyển app
+
+Bấm icon góc trái rồi chọn app. Cả lượt không quá **3 giây**:
+
+1. **Cảnh out** (trang đang mở, 1,3 s): nội dung mờ và thu về skeleton (các khối xám theo bố cục app), mã model đảo
+   ký tự, icon bay từ góc ra giữa và to dần, nét icon thu về còn khung tròn, skeleton biến dạng sang bố cục app mới.
+2. Trang app mới tải. Script đầu `<body>` vẽ ngay đúng khung đó (skeleton + khung tròn), khối nhấp nháy tới khi app có
+   dữ liệu: không thấy chỗ nối giữa hai trang.
+3. **Cảnh in** (tối đa 1,55 s, rút ngắn nếu app tải chậm, còn dưới 0,62 s thì bỏ): nét icon app mới vẽ ra trên khung
+   tròn, icon bay về góc, skeleton tan thành nội dung thật; số chạy từ 0, ngày giờ lăn số, mã model đảo ký tự rồi chốt,
+   thanh và cột mọc lên. Hết hiệu ứng, mọi chữ và số đúng y như app vẽ.
+
+Mở exe và F5 chỉ có cảnh in. **Không có hiệu ứng** khi: mở từ khay, mở exe lần nữa (cửa sổ cũ hiện lại), khởi động ẩn
+(`--hidden`; server báo `__vfxAn` trong `window.__ppSettings`), cửa sổ ≤ 700px (bố cục điện thoại), Windows tắt
+"Hiệu ứng hoạt hình" (giảm chuyển động). Lỗi trong hiệu ứng: lớp hiệu ứng tự gỡ, app vẫn chuyển và hiện bình thường;
+lớp hiệu ứng luôn tự gỡ sau 3,5 s.
+
+Mã ở `frontend-chung/chuyen-app/`, ba app cùng dùng (alias `@chung`; plugin Vite `chuyenAppHtml` chèn script đầu
+`<body>`). App chỉ đánh dấu, không tự chạy hiệu ứng:
+
+| Thuộc tính | Nghĩa |
+|---|---|
+| `data-vfx="so"` · `"ngay"` · `"ma"` | số chạy từ 0 · ngày giờ lăn số · mã model đảo ký tự (phần tử chứa đúng một đoạn chữ) |
+| `data-vfx-thanh="x"` · `"y"` | thanh mọc ngang · cột mọc dọc |
+| `data-vfx-tinh` | vùng tĩnh: không chạy chữ (bảng nhập, mặt bên của trống, sự kiện trực tiếp AutoZalo) |
+| `data-vfx-khoi="0"`–`"5"` · `"trong"`, `data-vfx-khoi-con="n"`, `data-vfx-khoi-bo` | vai trò khối skeleton (thanh trên, trái, giữa, phải, dưới, tiêu đề; khối trong); lấy n con đầu làm khối trong; vùng không góp khối trong |
+| `data-vfx-icon-goc` | icon góc mà icon bay đáp vào |
+
+Màu skeleton là biến `--vfx-nen`, `--vfx-khoi`, `--vfx-khoi-trong` của từng app (Product Planner: `tokens.css`,
+FlowDeck: `global.css`, AutoZalo: `app.css`). Skeleton thật của mỗi app được đo và lưu (localStorage) mỗi lần app vẽ
+xong, để lần sau app khác biến dạng tới đúng bố cục. Console: `pp-vfx xong sau N ms`, `pp-vfx bỏ qua: <lý do>`.
+Spec: `docs/superpowers/specs/2026-12-18-chuyen-app-vfx-design.md`, plan: `docs/superpowers/plans/2026-12-18-chuyen-app-vfx.md`.
+
 ## Clone dữ liệu
 
 Bấm ngăn **Excel** cạnh nút **Clone** để chọn file nguồn `.xlsx` hoặc `.xlsm` ngay trên máy.
@@ -361,6 +397,7 @@ productplanner/
 ├── frontend-flowdeck/   mã nguồn FlowDeck (bộ phụ thuộc riêng)
 ├── web-flowdeck/        giao diện FlowDeck đã build
 ├── frontend-autozalo/   mã nguồn AutoZalo (bộ phụ thuộc riêng)
+├── frontend-chung/      mã dùng chung ba giao diện: hiệu ứng chuyển app (bộ phụ thuộc riêng, chỉ để test)
 ├── web-autozalo/        giao diện AutoZalo đã build
 ├── data/                DB — không vào git
 ├── outputs/             file đã xuất — không vào git
@@ -401,6 +438,7 @@ cd frontend-flowdeck && npm run dev     # cổng 5198; /api → 8760
 cd frontend-autozalo && npm ci && npm test
 cd frontend-autozalo && npm run build   # → web-autozalo/ (commit cả bản build)
 cd frontend-autozalo && npm run dev     # cổng 5197; /api → 8760
+cd frontend-chung && npm ci && npm test   # hiệu ứng chuyển app (dùng chung; build cùng từng app)
 ```
 
 AutoZalo đối chiếu với chính zca-js @7d514b9: `rust/cong-cu/autozalo/oracle/` dựng zca-js
@@ -432,6 +470,7 @@ LibreOffice.
 | AutoZalo: kênh gửi WebSocket · tab Zalo riêng · đồng bộ từ điện thoại | `rust/src/autozalo/kenh_ws.rs` · `chrome.rs`, `nen.rs` · `ham/dong_bo.rs`, `dong_bo_tab.rs` + `js/zproto.js` (libzproto trong tab), `dong_bo_proto.rs` (zstd, protobuf) |
 | AutoZalo: các hàm zca-js đã port · danh mục 173 hàm | `rust/src/autozalo/ham/` · `rust/src/autozalo/danh_muc.json` |
 | Giao diện AutoZalo | `frontend-autozalo/src/` |
+| Hiệu ứng chuyển app: nhịp, skeleton, số chạy, icon bay | `frontend-chung/chuyen-app/` (`nhip.ts` mốc thời gian, `canhOut.ts`, `canhIn.ts`); đánh dấu ở component từng app, `frontend/src/components/Vfx.tsx` |
 | Setting giao diện được lưu (`ui.*`: khoá nào, giá trị nào hợp lệ) | `rust/src/ui_settings.rs` |
 | Thiết kế giao diện: danh sách · màu từng thiết kế · token gốc | `frontend/src/design/`, `frontend/public/designs/`, `frontend/src/styles/tokens.css` |
 | Trống xoay, thanh chọn, lăn chuột, Cài đặt | `frontend/src/cockpit/` |
