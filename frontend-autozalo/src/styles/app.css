@@ -7,6 +7,9 @@
 --bong-noi:9px 9px 20px rgba(150,162,152,.45),-9px -9px 20px rgba(255,255,255,.85);
 --bong-noi-nho:4px 4px 10px rgba(150,162,152,.45),-4px -4px 10px rgba(255,255,255,.9);
 --lom:#e3e7e2;--bong-lom:inset 4px 4px 9px rgba(150,162,152,.45),inset -4px -4px 9px rgba(255,255,255,.9);
+/* Hiệu ứng chuyển app (frontend-chung/chuyen-app): màu skeleton từ màu nền, màu ô nổi và màu lõm, pha chút màu chữ để
+   khối tách khỏi nền khi không có bóng; tính trên <html> nên tự theo data-theme. */
+--vfx-nen:var(--nen-1);--vfx-khoi:color-mix(in srgb,var(--noi-1) 90%,var(--chu));--vfx-khoi-trong:color-mix(in srgb,var(--lom) 80%,var(--chu));
 --chu:#23303f;--chu-phu:#56616d;--nhan-1:#44597a;--nhan-2:#1f2d43;--chu-tren-nhan:#fff;
 --nghe:#2f7d57;--nghe-1:#3e9a6d;--nghe-2:#236346;--chon:rgba(38,54,79,.08);--vach:rgba(140,152,142,.28);--vien-focus:#26364f;
 --bg:var(--lom);--panel:var(--noi-1);--line:var(--vach);--tx:var(--chu);--tx2:var(--chu-phu);--acc:#26364f;--acc2:var(--chon);

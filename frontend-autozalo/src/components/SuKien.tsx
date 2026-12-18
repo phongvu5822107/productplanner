@@ -44,7 +44,7 @@ export function SuKien({ds,loai,uid,an,onAn,tenNhom}:{ds:MotSuKien[];loai:string
   </div>
   <div className="bang">
    <table aria-label="Sự kiện"><thead><tr><th style={{width:140}}>Giờ gửi</th><th style={{width:150}}>Loại</th><th style={{width:240}}>Hội thoại</th><th>Tóm tắt</th></tr></thead>
-    <tbody>{hien.map((e,i)=>{
+    <tbody data-vfx-khoi-con="4">{hien.map((e,i)=>{
      const g=gioGui(e);const ht=hoiThoai(e,tenNhom);
      return <tr key={e.so??`${e.luc}-${i}`} className="dong-su-kien" onClick={()=>setXem(e)}>
       <td className="mono gio">{g.laGioGhi?<i title="giờ ghi">{gio(g.ms)}</i>:gio(g.ms)}</td><td><code>{e.loai}</code></td>

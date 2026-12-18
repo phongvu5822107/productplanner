@@ -15,6 +15,7 @@ import {SuKien} from './components/SuKien';
 import {ThanhTren} from './components/ThanhTren';
 import {usePoll} from './hooks/usePoll';
 import {useThongKe} from './hooks/useThongKe';
+import {sanSang} from '@chung/chuyen-app';
 import {az} from './services/api';
 import {dungThamSo,tachThamSo,type GiaTriTep} from './lib/thamSo';
 import type {HanhDongKetNoi} from './lib/ketNoi';
@@ -44,6 +45,8 @@ export default function App(){
  const [hamMo,setHamMo]=useState(false);
  // đổi thì đọc lại thống kê (≤ 5 s): có tin nhắn mới qua poll, hay vừa đóng Cài đặt (có thể đã đổi Lưu sự kiện)
  const [doiTk,setDoiTk]=useState(0);const {tk,loi:loiTk}=useThongKe(doiTk);
+ // Hiệu ứng chuyển app: sẵn sàng khi thống kê đầu tiên về (hoặc đọc lỗi).
+ useEffect(()=>{if(tk||loiTk)sanSang()},[tk,loiTk]);
  const [tenNhom,setTenNhom]=useState<TenNhom>({});
  const [nen,setNen]=useState<'light'|'dark'>(()=>document.documentElement.dataset.theme==='dark'?'dark':'light');
  // đóng lớp phủ thì trả focus về nút Hàm zca-js sau khi vẽ lại (lúc đó thanh trên đã hết `inert`)
@@ -112,11 +115,12 @@ export default function App(){
    <ThanhTren soFileLech={soFile} truocKhiDi={()=>luuTrangThai(tt)} onDongBo={()=>setDongBoMo(true)} onHam={()=>setHamMo(true)}
     onCaiDat={()=>setCaiDatMo(true)} nutHamRef={nutHam} nen={nen} onDoiNen={doiNen}/>
    <div className="o-trai"><OSoLieu tk={tk} loi={loiTk}/><OSuKienDaGhi tk={tk}/></div>
-   <section className="o-ket-noi noi" aria-label="Kết nối">
+   <section className="o-ket-noi noi" aria-label="Kết nối" data-vfx-khoi="2">
     <OKetNoi tt={trangThai} dangLam={dangLam} loi={loiThanh} soDongSuKien={tk?.so_dong_su_kien??null} luuSuKien={tk?.luu_su_kien??null} onHanhDong={h=>void hanhDong(h)}/>
    </section>
-   <div className="o-phai"><OTinTheoNgay tk={tk} tenNhom={tenNhom}/></div>
-   <section className="o-su-kien noi" aria-label="Sự kiện trực tiếp">
+   <div className="o-phai" data-vfx-khoi="3"><OTinTheoNgay tk={tk} tenNhom={tenNhom}/></div>
+   {/* Sự kiện trực tiếp: dòng chảy liên tục, không chạy số (vùng tĩnh). */}
+   <section className="o-su-kien noi" aria-label="Sự kiện trực tiếp" data-vfx-khoi="4" data-vfx-tinh="">
     <SuKien ds={suKien} loai={dm?.su_kien.map(s=>s.ten)??[]} uid={trangThai?.uid??null} an={tt.locSuKien}
      onAn={an=>setTt(t=>({...t,locSuKien:an}))} tenNhom={tenNhom}/>
    </section>

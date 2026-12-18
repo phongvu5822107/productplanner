@@ -2,6 +2,7 @@ import {useEffect,useId,useRef,useState} from 'react';
 import {laTaiMay} from '../services/trangThai';
 import {az} from '../services/api';
 import {AppIcon} from './AppIcon';
+import {di} from '@chung/chuyen-app';
 import './appswitch.css';
 export const dieuHuong={assign:(url:string)=>window.location.assign(url)};
 // Cùng một mảng ở cả ba giao diện (Product Planner, FlowDeck, AutoZalo).
@@ -13,17 +14,17 @@ export function AppSwitch({hienTai,truocKhiDi}:{hienTai:typeof apps[number]['id'
  const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const root=useRef<HTMLDivElement>(null),button=useRef<HTMLButtonElement>(null),id=useId();
  useEffect(()=>{if(!open)return;const outside=(e:PointerEvent)=>{if(e.target instanceof Node&&!root.current?.contains(e.target))setOpen(false)};document.addEventListener('pointerdown',outside);root.current?.querySelector<HTMLButtonElement>('[role="menuitemradio"][aria-checked="true"]')?.focus();return()=>document.removeEventListener('pointerdown',outside)},[open]);
- if(!laTaiMay())return <span className="app-switch app-switch--tinh"><AppIcon id={hienTai} className="app-switch__icon"/></span>;
+ if(!laTaiMay())return <span className="app-switch app-switch--tinh"><AppIcon id={hienTai} className="app-switch__icon" goc/></span>;
  const choose=async(app:typeof apps[number])=>{
   if(app.id===hienTai){setOpen(false);return}if(busy)return;setBusy(true);setError('');
   try{await truocKhiDi()}catch(e){setError(`Không lưu được thay đổi: ${String(e)}`);setBusy(false);return}
   try{await az.uiSettingsSet({'ui.app':app.id})}catch{/* lựa chọn mở đầu có thể lưu lại ở lần sau */}
-  dieuHuong.assign(app.url);
+  await di('autozalo',app.id,app.url,url=>dieuHuong.assign(url));
  };
  return <div className="app-switch" ref={root}>
   <button type="button" className="app-switch__nut" ref={button} aria-haspopup="menu" aria-expanded={open}
    aria-label={`Chuyển ứng dụng (đang ở ${apps.find(a=>a.id===hienTai)?.name})`} title="Chuyển ứng dụng" onClick={()=>setOpen(v=>!v)}>
-   <AppIcon id={hienTai} className="app-switch__icon"/>
+   <AppIcon id={hienTai} className="app-switch__icon" goc/>
    <span className="app-switch__mui" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
   </button>
   {open&&<div role="menu" aria-label="Chuyển ứng dụng" onKeyDown={e=>{

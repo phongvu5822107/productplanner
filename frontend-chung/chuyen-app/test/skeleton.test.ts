@@ -67,9 +67,9 @@ test('nen_hien_tai_truoc_khi_app_dat_data_theme',()=>{
  delete (window as {__ppSettings?:unknown}).__ppSettings;expect(nenHienTai('flowdeck')).toBe('dark');
  localStorage.setItem('fd_theme','light');expect(nenHienTai('flowdeck')).toBe('light');
 });
-test('vung_tinh_khong_gop_khoi_trong',()=>{
- document.body.innerHTML='<div data-vfx-tinh><section data-vfx-khoi-con="2"><p>a</p><p>b</p></section></div><section id="truoc" data-vfx-khoi-con="2"><p>c</p></section>';
- for(const e of Array.from(document.querySelectorAll('section,p')))(e as HTMLElement).getBoundingClientRect=()=>({left:10,top:10,width:40,height:20,right:50,bottom:30,x:10,y:10,toJSON(){}}) as DOMRect;
+test('khoi_bo_khong_gop_khoi_trong_con_vung_tinh_van_gop',()=>{
+ document.body.innerHTML='<div data-vfx-khoi-bo><section data-vfx-khoi-con="2"><p>a</p><p>b</p></section></div><div data-vfx-tinh><table><tbody data-vfx-khoi-con="2"><tr><td>c</td></tr></tbody></table></div>';
+ for(const e of Array.from(document.querySelectorAll('section,p,tbody,tr')))(e as HTMLElement).getBoundingClientRect=()=>({left:10,top:10,width:40,height:20,right:50,bottom:30,x:10,y:10,toJSON(){}}) as DOMRect;
  const ds=doSkeleton(document,1000,800).filter(k=>k.o>0&&k.trong);
  expect(ds).toHaveLength(1);
 });

@@ -36,7 +36,11 @@ test('mat_ben_tinh', async () => {
   await boot()
   const mat = Array.from(document.querySelectorAll('.face'))
   expect(mat.length).toBeGreaterThan(1)
-  for (const f of mat) expect(f.hasAttribute('data-vfx-tinh')).toBe(!f.classList.contains('is-front'))
+  for (const f of mat) {
+    expect(f.hasAttribute('data-vfx-tinh')).toBe(!f.classList.contains('is-front'))
+    // Mặt không ở trước không góp khối trong cho skeleton (khối trong lấy ở panel đang xem).
+    expect(f.hasAttribute('data-vfx-khoi-bo')).toBe(!f.classList.contains('is-front'))
+  }
 })
 
 test('bung_khong_co_mat_ben', async () => {

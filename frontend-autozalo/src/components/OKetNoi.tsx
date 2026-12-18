@@ -30,7 +30,7 @@ export function OKetNoi({tt,dangLam,loi,soDongSuKien,luuSuKien,onHanhDong}:{tt:T
  return <>
   <div className="khoi-nut" ref={khoi}>
    <div className="vong-ket-noi">
-    <button type="button" className={`nut-ket-noi${nut.dangNghe?' dang-nghe':''}`} disabled={!nut.hanhDong} onClick={bam}
+    <button type="button" className={`nut-ket-noi${nut.dangNghe?' dang-nghe':''}`} disabled={!nut.hanhDong} onClick={bam} data-vfx-khoi="trong" data-vfx-tron=""
      aria-label={nut.dangNghe?'Đang nghe. Bấm để ngắt và đóng tab Zalo':undefined} title={nut.dangNghe?'Ngắt và đóng tab Zalo':undefined}
      aria-haspopup={nut.dangNghe?'dialog':undefined}>{nut.nhan}</button>
    </div>

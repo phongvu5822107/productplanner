@@ -12,9 +12,9 @@ const MAT_TROI=<svg width="16" height="16" viewBox="0 0 24 24" fill="none" strok
 export function ThanhTren({soFileLech,truocKhiDi,onDongBo,onHam,onCaiDat,nutHamRef,nen,onDoiNen}:{soFileLech:number;
  truocKhiDi:()=>void|Promise<void>;onDongBo:()=>void;onHam:()=>void;onCaiDat:()=>void;nutHamRef?:Ref<HTMLButtonElement>;
  nen:'light'|'dark';onDoiNen:()=>void}){
- return <header className="thanh-tren noi">
+ return <header className="thanh-tren noi" data-vfx-khoi="0">
   <AppSwitch hienTai="autozalo" truocKhiDi={truocKhiDi}/>
-  <div className="ten-app"><b>AutoZalo</b><span>Ghi sự kiện Zalo · thống kê</span></div>
+  <div className="ten-app" data-vfx-khoi="5"><b>AutoZalo</b><span>Ghi sự kiện Zalo · thống kê</span></div>
   <span className="sp"/>
   <button type="button" className="btn" onClick={onDongBo}>Đồng bộ</button>
   <button type="button" className="btn" ref={nutHamRef} onClick={onHam}

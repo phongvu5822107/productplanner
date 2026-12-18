@@ -43,7 +43,7 @@ function doKhoi(e: Element, vw: number, vh: number, trong: boolean): Khoi | null
 }
 
 /** Đo skeleton từ các phần tử đánh dấu `data-vfx-khoi` ("0"–"5", "trong") và `data-vfx-khoi-con="n"`
- *  (khối trong chỉ lấy ngoài vùng `data-vfx-tinh`). */
+ *  (khối trong không lấy trong vùng `data-vfx-khoi-bo`). */
 export function doSkeleton(goc: ParentNode, vw: number, vh: number): Khoi[] {
   const ngoai: (Khoi | null)[] = []
   for (let vt = 0; vt < SO_VAI_TRO; vt++) {
@@ -53,8 +53,8 @@ export function doSkeleton(goc: ParentNode, vw: number, vh: number): Khoi[] {
   const toiDa = SO_KHOI - SO_VAI_TRO, trong: Khoi[] = []
   for (const e of Array.from(goc.querySelectorAll('[data-vfx-khoi="trong"],[data-vfx-khoi-con]'))) {
     if (trong.length >= toiDa) break
-    // Vùng tĩnh (vd các mặt bên của trống) không góp khối trong: khối trong lấy từ phần đang xem.
-    if (e.closest('[data-vfx-tinh]')) continue
+    // Vùng `data-vfx-khoi-bo` (vd các mặt không ở trước của trống) không góp khối trong: khối trong lấy từ phần đang xem.
+    if (e.closest('[data-vfx-khoi-bo]')) continue
     if (e.getAttribute('data-vfx-khoi') === 'trong') {
       const k = doKhoi(e, vw, vh, true)
       if (k) trong.push(k)

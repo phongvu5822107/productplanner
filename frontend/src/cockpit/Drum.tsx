@@ -207,9 +207,11 @@ export function Drum({
                 data-far={fades && dist >= FAR_DIST ? '1' : '0'}
                 data-slot={i}
                 // Vai trò skeleton của hiệu ứng chuyển app: mặt trước là vùng giữa, hai mặt kề (khi trống
-                // không bung) là vùng trái/phải. Mặt không ở trước là vùng tĩnh: số không chạy.
+                // không bung) là vùng trái/phải. Mặt không ở trước là vùng tĩnh (số không chạy) và không góp khối
+                // trong cho skeleton.
                 data-vfx-khoi={dist === 0 ? '2' : dist === 1 && !flat ? (i < cur ? '1' : '3') : undefined}
                 data-vfx-tinh={dist !== 0 ? '' : undefined}
+                data-vfx-khoi-bo={dist !== 0 ? '' : undefined}
                 // Lúc bung, các mặt kia bị mặt trước che kín. `inert` gỡ chúng
                 // khỏi cả chuột lẫn trình đọc màn hình cùng một lúc — dùng
                 // `pointer-events` không thôi thì Tab vẫn lọt vào một panel
