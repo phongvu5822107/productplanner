@@ -5,6 +5,10 @@ import {SO_KHOI, TO} from './nhip'
 import {ICON_SVG, anNet, hienNet} from './icon'
 
 export const ID_LOP = 'pp-chuyen-app'
+/** Icon góc khi chưa đo được (trước khi app tải): icon 27px của Product Planner. */
+const ICON_GOC = {left: 12, top: 10, width: 27, height: 27}
+/** Cỡ icon ở giữa, chung cho cả ba app (icon góc 27–28px) để trang cũ và trang mới gặp nhau đúng một cỡ. */
+export const CO_GIUA = ICON_GOC.width * TO
 const ID_AN = 'pp-chuyen-app-an'
 
 export interface LopPhu {
@@ -74,7 +78,7 @@ export function taoLopPhu(doc: Document = document): LopPhu {
 /** Hộp của icon bay ở giữa cửa sổ, và transform đưa nó về đúng chỗ, đúng cỡ icon góc. */
 export function hopBay(iconGoc: DOMRect | null, vw: number, vh: number, co?: number):
   {trai: number; tren: number; co: number; bienGoc: string} {
-  const r = iconGoc ?? {left: 12, top: 10, width: 27, height: 27}
+  const r = iconGoc ?? ICON_GOC
   const c = co ?? r.width * TO
   const dx = r.left + r.width / 2 - vw / 2, dy = r.top + r.height / 2 - vh / 2
   return {trai: (vw - c) / 2, tren: (vh - c) / 2, co: c, bienGoc: `translate(${dx}px, ${dy}px) scale(${r.width / c})`}

@@ -82,6 +82,7 @@ export function chayChu(goc: ParentNode, huong: 'vao' | 'ra', batDau: number, th
     : huong === 'vao' ? maVaoTai(v.goc, e, r) : maRaTai(v.goc, e, r)
   const ghi = (v: Viec, chu: string) => { v.nut.nodeValue = chu; v.ghi = chu }
   if (huong === 'vao') for (const v of viec) ghi(v, tai(v, 0))
+  const tatCa = [...viec]
   let dung = false
   const buoc = () => {
     if (dung) return
@@ -98,9 +99,10 @@ export function chayChu(goc: ParentNode, huong: 'vao' | 'ra', batDau: number, th
   }
   if (viec.length) khung(buoc)
   return {
+    /** Dừng và trả chữ gốc cho mọi phần tử còn giữ chữ hiệu ứng viết (kể cả hướng ra đã chạy xong). */
     huy() {
       dung = true
-      if (huong === 'vao') for (const v of viec) if (v.nut.nodeValue === v.ghi) v.nut.nodeValue = v.goc
+      for (const v of tatCa) if (v.nut.nodeValue === v.ghi) ghi(v, v.goc)
       viec.length = 0
     },
   }

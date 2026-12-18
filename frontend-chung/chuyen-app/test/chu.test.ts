@@ -53,3 +53,14 @@ test('ngay_va_ma_vao_chot_dung_chu_goc',()=>{
  chayChu(document,'vao',0,1000,{bayGio:()=>f.t,khung:f.khung,r:()=>0});
  expect(d.textContent).toBe('00/00/0000 00:00');expect(m.textContent).toBe('AAAA-AA');f.chay(1000);expect(d.textContent).toBe('17/12/2026 08:31');expect(m.textContent).toBe('TGB1-63');
 });
+test('huy_ra_tra_chu_goc_ke_ca_khi_xong',()=>{
+ const m=el('<span data-vfx="ma">TGB1-63 3P 32A</span>'),f=khung();
+ const h=chayChu(document,'ra',0,600,{bayGio:()=>f.t,khung:f.khung,r:()=>0});
+ f.chay(600);expect(m.textContent).not.toBe('TGB1-63 3P 32A');
+ h.huy();expect(m.textContent).toBe('TGB1-63 3P 32A');
+});
+test('huy_khong_de_chu_react_vua_doi',()=>{
+ const m=el('<span data-vfx="ma">TGB1-63</span>'),f=khung();
+ const h=chayChu(document,'ra',0,600,{bayGio:()=>f.t,khung:f.khung,r:()=>0});
+ f.chay(600);m.firstChild!.nodeValue='MOI-1';h.huy();expect(m.textContent).toBe('MOI-1');
+});
