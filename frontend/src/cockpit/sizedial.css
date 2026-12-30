@@ -73,31 +73,11 @@
 /* Nhãn dài ("Lăn chuột đổi tab") và chữ bên phải là tên mức ("Rất nhanh"). */
 .dial__row--rong { grid-template-columns: 112px 1fr 64px; }
 
-/* Mục Thiết kế: nhóm (Sakura, Steampunk, rồi Cơ bản đứng riêng), mỗi lựa chọn là một nút
-   có ô màu xem trước. Màu ô lấy token --sw-<id>-* (có bản tối trong tokens.css). */
-.dial__tk { display: grid; gap: 7px; margin-bottom: 9px; }
-.dial__muc {
-  margin: 0; font-size: 10px; font-weight: 500; letter-spacing: .08em;
-  text-transform: uppercase; color: var(--tx-3);
-}
-.dial__grp { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 8px; }
-.dial__nhom { font-size: 10.5px; color: var(--tx-3); }
-.dial__seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.dial__seg button {
-  display: flex; flex-direction: column; align-items: stretch; gap: 5px;
-  padding: 6px 6px 7px;
-  border: 1px solid var(--line-2); border-radius: 10px;
-  background: var(--raise-2); color: var(--tx-2);
-  font: inherit; font-size: 11px; text-align: center;
-  cursor: pointer;
-  transition: border-color .16s var(--ease), color .16s var(--ease), background .16s var(--ease);
-}
-.dial__seg button:hover { border-color: var(--sakura); }
-.dial__seg button[aria-pressed="true"] {
-  border-color: var(--sakura); color: var(--sakura); background: var(--sakura-dim); font-weight: 600;
-}
+/* Dòng Thiết kế: nhãn, ô màu của thiết kế đang dùng, ô chọn (.fsel như mọi ô lọc của app).
+   Màu ô lấy token --sw-<id>-* (có bản tối trong tokens.css). */
+.dial__row--tk { grid-template-columns: 74px 22px minmax(0, 1fr); }
 .swt {
-  display: block; height: 22px; border-radius: 6px;
+  display: block; width: 22px; height: 22px; border-radius: 6px;
   border: 1px solid var(--swl);
   background: linear-gradient(160deg, var(--swa), var(--swb));
 }

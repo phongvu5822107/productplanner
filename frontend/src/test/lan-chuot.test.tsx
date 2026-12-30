@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { App } from '@/app/App'
 import { Drum, type Face } from '@/cockpit/Drum'
 import { LAN_DAU, MUC_LAN, buocLan, type MucLan } from '@/cockpit/lanChuot'
-import type { DesignId } from '@/design/designs'
+import { DESIGN_IDS, type DesignId } from '@/design/designs'
 import { installServer } from './server'
 import { setNarrow } from './narrow'
 
@@ -180,6 +180,8 @@ function CoCaiDat({ d0 = 'kinh', w0 = 4, onDesign, onWheelSpeed }: {
   )
 }
 const TEN_TK = ['Kính hoa', 'Hoàng hôn', 'Vàng kim', 'Ánh trăng', 'Cơ bản']
+type Hop = ReturnType<typeof within>
+const oChon = (pop: Hop) => pop.getByRole('combobox', { name: 'Thiết kế' }) as HTMLSelectElement
 
 describe('Cài đặt', () => {
   it('cai_dat_co_thiet_ke_va_toc_do', async () => {
@@ -191,27 +193,42 @@ describe('Cài đặt', () => {
     expect(mo).toHaveAttribute('title', 'Cài đặt')
     await user.click(mo)
     const pop = within(screen.getByRole('group', { name: 'Cài đặt' }))
-    const sakura = pop.getByText('Sakura')
-    const steam = pop.getByText('Steampunk')
-    expect(sakura.compareDocumentPosition(steam) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    const nut = TEN_TK.map((t) => pop.getByRole('button', { name: t }))
-    for (let i = 1; i < nut.length; i++) {
-      expect(nut[i - 1].compareDocumentPosition(nut[i]) & Node.DOCUMENT_POSITION_FOLLOWING, TEN_TK[i]).toBeTruthy()
-    }
-    expect(nut.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'false', 'false'])
-    await user.click(nut[2])
-    expect(onDesign).toHaveBeenCalledWith('dongthau')
-    expect(pop.getByRole('button', { name: 'Vàng kim' })).toHaveAttribute('aria-pressed', 'true')
+    // Một dòng: nhãn, ô màu của thiết kế đang dùng, ô chọn đủ mọi thiết kế theo nhóm; Cơ bản đứng riêng ở cuối.
+    const chon = oChon(pop)
+    expect([...chon.options].map((o) => o.text)).toEqual(TEN_TK)
+    expect([...chon.options].map((o) => o.value)).toEqual(DESIGN_IDS)
+    expect([...chon.children].map((c) => c instanceof HTMLOptGroupElement
+      ? [c.label, [...c.children].map((o) => (o as HTMLOptionElement).text)] : (c as HTMLOptionElement).text)).toEqual([
+      ['Sakura', ['Kính hoa', 'Hoàng hôn']], ['Steampunk', ['Vàng kim', 'Ánh trăng']], 'Cơ bản'])
+    expect(chon).toHaveValue('kinh')
+    const oMau = chon.parentElement!.querySelector('.swt')!
+    expect(oMau).toHaveClass('swt--kinh')
+    await user.selectOptions(chon, 'Vàng kim')
+    expect(onDesign.mock.calls).toEqual([['dongthau']])
+    expect(chon).toHaveValue('dongthau')
+    expect(oMau).toHaveClass('swt--dongthau')
 
     const lan = pop.getByLabelText(/^Lăn chuột đổi tab/) as HTMLInputElement
     expect([lan.min, lan.max, lan.step, lan.value]).toEqual(['1', '5', '1', '4'])
     expect(pop.getByText('Rất nhanh')).toBeInTheDocument()
     // Thiết kế đứng đầu, rồi tốc độ lăn, rồi bốn thanh hình học.
-    expect(nut[4].compareDocumentPosition(lan) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(chon.compareDocumentPosition(lan) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(lan.compareDocumentPosition(pop.getByLabelText(/^Rộng/)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     fireEvent.change(lan, { target: { value: '2' } })
     expect(onWheelSpeed).toHaveBeenCalledWith(2)
     expect(pop.getByText('Vừa')).toBeInTheDocument()
+  })
+
+  it('thiet_ke_tai_loi_thi_o_chon_giu_gia_tri_cu', async () => {
+    const user = userEvent.setup()
+    const onDesign = vi.fn(async () => false)
+    render(<CoCaiDat onDesign={onDesign} onWheelSpeed={() => {}} />)
+    await user.click(screen.getByRole('button', { name: 'Cài đặt' }))
+    const chon = oChon(within(screen.getByRole('group', { name: 'Cài đặt' })))
+    await user.selectOptions(chon, 'Hoàng hôn')
+    expect(onDesign).toHaveBeenCalledWith('hoanghon')
+    expect(chon).toHaveValue('kinh')
+    expect(chon.parentElement!.querySelector('.swt')).toHaveClass('swt--kinh')
   })
 
   it('cai_dat_mac_dinh_dua_ve_kinh_va_muc_4', async () => {
@@ -225,7 +242,7 @@ describe('Cài đặt', () => {
     await user.click(pop.getByRole('button', { name: 'Mặc định' }))
     expect(onDesign).toHaveBeenCalledWith('kinh')
     expect(onWheelSpeed).toHaveBeenCalledWith(4, { flush: true })
-    expect(pop.getByRole('button', { name: 'Kính hoa' })).toHaveAttribute('aria-pressed', 'true')
+    expect(oChon(pop)).toHaveValue('kinh')
     expect(pop.getByText('Rất nhanh')).toBeInTheDocument()
   })
 
@@ -237,7 +254,8 @@ describe('Cài đặt', () => {
     render(<CoCaiDat d0="dongthau" w0={2} onDesign={onDesign} onWheelSpeed={onWheelSpeed} />)
     await user.click(screen.getByRole('button', { name: 'Cài đặt' }))
     const pop = within(screen.getByRole('group', { name: 'Cài đặt' }))
-    for (const t of TEN_TK) expect(pop.getByRole('button', { name: t })).toBeInTheDocument()
+    expect([...oChon(pop).options].map((o) => o.text)).toEqual(TEN_TK)
+    expect(oChon(pop)).toHaveValue('dongthau')
     expect(pop.queryByLabelText(/^Lăn chuột đổi tab/)).toBeNull()
     for (const t of ['Rộng', 'Cao', 'Khoảng cách', 'Góc']) expect(pop.queryByText(t)).toBeNull()
     // Tốc độ lăn là cấu hình của máy tính (như hình học): Mặc định trên điện thoại không đụng.

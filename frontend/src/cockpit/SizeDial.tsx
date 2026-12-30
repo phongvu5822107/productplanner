@@ -205,22 +205,16 @@ export function SizeDial({
           </div>
 
           {onDesign && (
-            <div className="dial__tk" role="group" aria-labelledby="dial-tk">
-              <p className="dial__muc" id="dial-tk">Thiết kế</p>
-              {NHOM_CAI_DAT.map(({ nhom, ids }) => (
-                <div className="dial__grp" key={nhom || 'le'}>
-                  <span className="dial__nhom">{nhom}</span>
-                  <div className="dial__seg">
-                    {ids.map((id) => (
-                      <button type="button" key={id} aria-pressed={design === id}
-                              onClick={() => { if (id !== design) void onDesign(id) }}>
-                        <span className={`swt swt--${id}`} aria-hidden="true" />
-                        {DESIGNS[id].ten}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
+            <div className="dial__row dial__row--tk">
+              <label className="dial__lb" htmlFor="dial-tk">Thiết kế</label>
+              <span className={`swt swt--${design}`} aria-hidden="true" />
+              <select id="dial-tk" className="fsel" value={design}
+                      onChange={(e) => void onDesign(e.target.value as DesignId)}>
+                {NHOM_CAI_DAT.map(({ nhom, ids }) => {
+                  const muc = ids.map((id) => <option key={id} value={id}>{DESIGNS[id].ten}</option>)
+                  return nhom ? <optgroup key={nhom} label={nhom}>{muc}</optgroup> : muc
+                })}
+              </select>
             </div>
           )}
 

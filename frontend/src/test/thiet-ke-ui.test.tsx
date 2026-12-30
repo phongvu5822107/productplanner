@@ -256,7 +256,7 @@ describe('Ảnh nền theo thiết kế', () => {
     const ghiChu = 'Không áp dụng cho nền lưới'
     expect(screen.getByText(ghiChu)).toBeInTheDocument()
     expect(bg.querySelector('.bg__grid')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Kính hoa' }))
+    fireEvent.change(screen.getByRole('combobox', { name: 'Thiết kế' }), { target: { value: 'kinh' } })
     await act(async () => {
       document.querySelector('link[data-design-css="kinh"]')!.dispatchEvent(new Event('load'))
     })
