@@ -229,6 +229,16 @@ fn crate_cua_so_chi_trong_win_rs() {
     assert!(la.is_empty(), "crate cửa sổ ngoài desktop/win.rs: {la:?}");
 }
 
+/// Hồ sơ WebView2 đi qua `paths::ho_so_webview2`. Ghép thẳng từ thư mục tạm là lỗi trắng trang cũ quay lại, mà chỉ lộ ra
+/// sau hơn một tuần dùng nên không ai thấy lúc sửa.
+#[test]
+fn ho_so_webview2_khong_ghep_thang_tu_thu_muc_tam() {
+    let win = doc(&app_src().join("desktop/win.rs"));
+    assert!(win.contains("paths::ho_so_webview2("), "win.rs không lấy hồ sơ WebView2 từ paths::ho_so_webview2");
+    let ghep = file_dung(&re(r#"temp_dir\(\)\s*\.join\(\s*"ProductPlanner"#));
+    assert!(ghep.is_empty(), "hồ sơ WebView2 ghép thẳng từ thư mục tạm: {ghep:?}");
+}
+
 /// Windows không checkout được file mang tên thiết bị (`nul.csv`, `con.txt`, `aux`…),
 /// có ký tự `<>:"|?*` hoặc kết thúc bằng dấu chấm/khoảng trắng — `git pull` trên máy
 /// người dùng báo "invalid path" và dừng giữa chừng. Mọi file trong git phải tránh.

@@ -1,5 +1,6 @@
 //! Đường dẫn của app: gốc (thư mục chứa exe), data/, outputs/, web/, tài nguyên trong
 //! assets/. Một chỗ duy nhất biết các thư mục nằm đâu.
+use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Debug)]
@@ -59,6 +60,18 @@ impl Paths {
     /// `<data>/productplanner.db`.
     pub fn db(&self) -> PathBuf {
         self.data.join("productplanner.db")
+    }
+}
+
+/// Hồ sơ WebView2 (cache HTTP, localStorage) của cửa sổ app: `%LOCALAPPDATA%\ProductPlanner\WebView2`.
+///
+/// Không đặt trong thư mục tạm: Windows dọn %TEMP% xoá file cache lâu không đọc mà để lại chỉ mục, Chromium đọc trúng
+/// thì báo ERR_CACHE_READ_FAILURE chứ không hỏi lại server, JS và CSS đều hỏng, trang trắng. `LOCALAPPDATA` thiếu hay
+/// không phải đường dẫn tuyệt đối thì về thư mục tạm như trước: còn hơn không mở được cửa sổ.
+pub fn ho_so_webview2(local_app_data: Option<&OsStr>, tam: &Path) -> PathBuf {
+    match local_app_data.map(Path::new) {
+        Some(p) if p.is_absolute() => p.join("ProductPlanner").join("WebView2"),
+        _ => tam.join("ProductPlanner.WebView2"),
     }
 }
 

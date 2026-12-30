@@ -38,6 +38,7 @@ use wry::{WebContext, WebViewBuilder};
 
 use super::{CuaSo, Goc, HeCuaSo, Hinh, HinhHoc, MIN_SIZE, Phien, TrangThai, Viec};
 use crate::api::AppState;
+use crate::paths;
 
 /// Chờ luồng giao diện làm xong một việc tối đa bao lâu (cửa sổ treo thì bên gọi được trả lỗi).
 const CHO_GIAO_DIEN: Duration = Duration::from_secs(10);
@@ -327,9 +328,11 @@ impl HeCuaSo for HeWry {
 
     fn chay(&self, phien: &Arc<Phien>, kem: Viec, debug: bool) -> Result<(), String> {
         let w = self.cua_so.borrow().clone().ok_or_else(|| "chưa tạo cửa sổ".to_string())?;
-        // Dữ liệu WebView2 ở thư mục tạm (= private_mode của pywebview): không sinh thư mục
-        // "ProductPlanner.exe.WebView2" cạnh exe. Thiếu WebView2 Runtime → lỗi ở đây.
-        let mut ctx = WebContext::new(Some(std::env::temp_dir().join("ProductPlanner.WebView2")));
+        // Không để WebView2 tự chọn chỗ: nó sinh thư mục "ProductPlanner.exe.WebView2" cạnh exe. Tạo sẵn thư mục, lỗi thì
+        // để WebView2 báo. Thiếu WebView2 Runtime → lỗi ở đây.
+        let ho_so = paths::ho_so_webview2(std::env::var_os("LOCALAPPDATA").as_deref(), &std::env::temp_dir());
+        let _ = std::fs::create_dir_all(&ho_so);
+        let mut ctx = WebContext::new(Some(ho_so));
         let url = self.url.borrow().clone();
         let webview = WebViewBuilder::new_with_web_context(&mut ctx)
             .with_url(url)

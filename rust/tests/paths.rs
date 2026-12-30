@@ -1,5 +1,8 @@
 //! `paths` — gốc là thư mục chứa exe; data/, outputs/, web/ và tài nguyên assets/ nằm dưới gốc.
-use productplanner::paths::Paths;
+use std::ffi::OsStr;
+use std::path::Path;
+
+use productplanner::paths::{Paths, ho_so_webview2};
 
 fn goc_tam() -> tempfile::TempDir {
     let t = tempfile::tempdir().unwrap();
@@ -48,5 +51,22 @@ fn tai_nguyen_co_that_duoi_goc() {
     }
     for ten in ["cham.md", "doc.md"] {
         assert!(p.loi_dan_bom.join(ten).is_file(), "thiếu lời dặn {}", p.loi_dan_bom.join(ten).display());
+    }
+}
+
+/// Hồ sơ WebView2 (cache HTTP, localStorage) nằm ngoài thư mục tạm: Windows dọn %TEMP% xoá file cache đang dùng, đổi
+/// module là trắng trang (spec docs/superpowers/specs/2026-12-30-trang-man-va-thiet-ke-design.md, A1).
+#[test]
+fn ho_so_webview2_ngoai_thu_muc_tam() {
+    let (local, tam) = if cfg!(windows) {
+        (r"C:\Users\a\AppData\Local", r"C:\Users\a\AppData\Local\Temp")
+    } else {
+        ("/home/a/local", "/tmp")
+    };
+    let tam = Path::new(tam);
+    assert_eq!(ho_so_webview2(Some(OsStr::new(local)), tam), Path::new(local).join("ProductPlanner").join("WebView2"));
+    // LOCALAPPDATA thiếu, rỗng hay tương đối: về chỗ cũ, app vẫn mở được cửa sổ.
+    for hong in [None, Some(""), Some("AppData/Local")] {
+        assert_eq!(ho_so_webview2(hong.map(OsStr::new), tam), tam.join("ProductPlanner.WebView2"), "{hong:?}");
     }
 }
