@@ -161,8 +161,8 @@ Hai token mới, khai ở bảng gốc với đúng giá trị mọi thiết k�
 - `drum.css`, ba chỗ chỉ có tác dụng khi `--lamp-on: 0`, tức riêng Cơ bản: chữ khi rê nút chọn panel `--tx-2` → `--tx`, nền khi rê
   `--glass` → `--raise-2`, chữ nút chọn khung trên điện thoại `--tx-2` → `--tx`.
 - Ô màu trong Cài đặt (`--sw-coban-*`): trắng viền đen, đen viền trắng.
-- **Khung hình đầu đúng nền:** `main.tsx` đặt `data-theme` trước khi chờ file thiết kế, và đặt luôn `data-design` nếu là Cơ bản;
-  `store.tsx` đổi chỗ đặt `data-theme` từ `useEffect` sang `useLayoutEffect`. Hiện `data-theme` chỉ có sau lần vẽ đầu, với nền đen
+- **Khung hình đầu đúng nền:** script ngắn trong `<head>` của `index.html`, sau chỗ server nhúng setting, đặt `data-theme`, và đặt
+  luôn `data-design` nếu là Cơ bản; `store.tsx` đổi chỗ đặt `data-theme` từ `useEffect` sang `useLayoutEffect`. Hiện `data-theme` chỉ có sau lần vẽ đầu, với nền đen
   tuyệt đối sẽ thành một nháy trắng.
 - Giữ nguyên: icon Product Planner góc trái (nét hồng cố định trong `icon.ts`), icon ba app trong menu, mọi màu có nghĩa. Chấm mũi
   tên nhỏ ở góc icon là nút nên theo màu chữ.
@@ -282,6 +282,19 @@ Của người viết spec (chủ dự án xem lại):
 - Tên hai phiên bản: "Tinh vân" (tím) và "Lam tinh" (xanh biển). Mặc định vẫn là Kính hoa.
 - Không chép giao diện FlowDeck từ hồ sơ cũ sang (chỉ vài lựa chọn hiển thị, đặt lại một lần).
 - Mốc 5 s và 10 s, chữ trong thông báo.
+
+## Điều chỉnh lúc làm (30/12/2026)
+
+Đo từng khung hình trên Chrome thật cho thấy bản duyệt còn hở vài chỗ nháy sáng trên nền đen. Đã sửa thêm:
+- **Đặt nền trong `<head>`, không phải trong `main.tsx`** như bản duyệt ghi: trình duyệt vẽ ngay khi CSS về, trước khi JS chạy, nên đặt ở
+  `main.tsx` vẫn còn một, hai khung sáng. AutoZalo bị cùng lỗi, sửa cùng cách.
+- **Cửa sổ exe:** WebView2 tô trắng cho tới khung hình đầu của trang. Đang dùng nền tối thì `win.rs` đổi màu đó sang đen
+  (`desktop::nen_toi`); nền sáng không đổi gì.
+- **Khung khởi động khi chưa lưu skeleton** lấy màu theo nền đã chọn, không đọc biến CSS (lúc đó còn là bản sáng). Hồ sơ WebView2 mới
+  chưa có skeleton nên máy nào cũng gặp ca này một lần.
+- **`canhTai`:** file hỏng thì đặt ngay màu nền trang. Cờ chỉ xoá khi trang nạp xong (`load`), không xoá ngay lúc app lên, để CSS báo
+  hỏng muộn cũng không gây lặp. Bấm **Tải lại** thì xoá cờ, lượt sau được tự chữa lại từ đầu.
+- **App lên sau khi lớp phủ quá hạn** vẫn lưu skeleton.
 
 ## Để lại cho người làm
 

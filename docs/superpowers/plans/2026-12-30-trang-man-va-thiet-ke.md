@@ -64,9 +64,9 @@
 
 ### Task 4: Cơ bản đen và trắng tuyệt đối (spec B1)
 
-**Files:** Modify `frontend/src/styles/tokens.css`, `cockpit/drum.css`, `cockpit/sizedial.css`, `app/shell.css`, `components/toasts.css`, `features/{todo/todo,issues/issues,search/export,search/card}.css`, `app/store.tsx`, `main.tsx`. Test `frontend/src/test/thiet-ke-css.test.ts`, `thiet-ke.test.tsx`, `rust/tests/mau_sac.rs`.
+**Files:** Modify `frontend/src/styles/tokens.css`, `cockpit/drum.css`, `cockpit/sizedial.css`, `app/shell.css`, `components/toasts.css`, `features/{todo/todo,issues/issues,search/export,search/card}.css`, `app/store.tsx`, `frontend/index.html`, `frontend-autozalo/index.html`, `rust/src/desktop/{mod,win}.rs`. Test `frontend/src/test/thiet-ke-css.test.ts`, `thiet-ke.test.tsx`, `rust/tests/{desktop,quet_nguon}.rs`.
 
-- [ ] Test: khối `:root[data-design="coban"]` có `--ink-0`, `--panel-a`, `--panel-b`, `--raise` đúng trắng/đen, `--sakura` bằng `--tx`, mặt đục cùng số; tương phản của Cơ bản đọc từ khối này trên bốn bề mặt; `store.tsx` đặt `data-theme` trong `useLayoutEffect`; `main.tsx` đặt `data-theme` trước `await taiThietKe`. Chạy: đỏ.
+- [ ] Test: khối `:root[data-design="coban"]` có `--ink-0`, `--panel-a`, `--panel-b`, `--raise` đúng trắng/đen, `--sakura` bằng `--tx`, mặt đục cùng số; tương phản của Cơ bản đọc từ khối này trên bốn bề mặt; `store.tsx` đặt `data-theme` trong `useLayoutEffect`; script trong `<head>` của `index.html` đặt `data-theme` trước mọi file của app. Chạy: đỏ.
 - [ ] Thêm hai token gốc `--hover-fx`, `--nut-tx`, bốn khối Cơ bản, nối các nút phụ, ba chỗ ở `drum.css`, đặt nền sớm. Chạy: xanh. Commit `feat(frontend): …`.
 
 ### Task 5: Dropdown chọn thiết kế (spec B2)
