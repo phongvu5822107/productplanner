@@ -846,6 +846,17 @@ fn test_ui_window_hong_trong_db_thi_ve_mac_dinh() {
     assert_eq!(kq.tao_voi.hinh(), man(160, 90, 1600, 900));
 }
 
+/// Nền tối thì cửa sổ tô đen cho tới khi trang vẽ khung hình đầu; thiếu hay hỏng thì coi là nền sáng, như giao diện.
+#[test]
+fn nen_toi_doc_tu_ui_theme() {
+    let t = MoCuaSoTest::moi();
+    assert!(!desktop::nen_toi(&t.app), "chưa lưu gì");
+    for (gia_tri, mong) in [(r#""dark""#, true), (r#""light""#, false), ("1", false), ("{", false)] {
+        t.app.run_locked(|c| db::set_setting(c, "ui.theme", Some(gia_tri))).unwrap();
+        assert_eq!(desktop::nen_toi(&t.app), mong, "{gia_tri}");
+    }
+}
+
 #[test]
 fn test_ghi_db_loi_khong_nem() {
     let t = MoCuaSoTest::moi();

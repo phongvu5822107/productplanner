@@ -6,6 +6,14 @@
     <meta name="color-scheme" content="dark light" />
     <title>Product Planner</title>
     <meta name="pp-settings" content="" />
+    <script>
+      // Server thay thẻ trên bằng window.__ppSettings. Đặt nền ngay ở đây chứ không chờ main.tsx: trình duyệt vẽ khung hình
+      // đầu khi CSS vừa về, muộn hơn thì nền đen mở ra bằng một nháy sáng. Thiết kế có file riêng thì main.tsx tải và đặt.
+      (function (s, r) {
+        r.dataset.theme = s['ui.theme'] === 'dark' ? 'dark' : 'light'
+        if (s['ui.design'] === 'coban') r.dataset.design = 'coban'
+      })(window.__ppSettings || {}, document.documentElement)
+    </script>
   </head>
   <body>
     <div id="root"></div>

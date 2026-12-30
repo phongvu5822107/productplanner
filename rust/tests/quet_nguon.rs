@@ -239,6 +239,14 @@ fn ho_so_webview2_khong_ghep_thang_tu_thu_muc_tam() {
     assert!(ghep.is_empty(), "hồ sơ WebView2 ghép thẳng từ thư mục tạm: {ghep:?}");
 }
 
+/// WebView2 tô trắng cho tới khi trang vẽ khung hình đầu: nền tối mà không đặt màu thì mở app là một nháy trắng.
+#[test]
+fn cua_so_to_den_khi_dung_nen_toi() {
+    let win = doc(&app_src().join("desktop/win.rs"));
+    let (nen, mau) = (win.find("nen_toi(&phien.app)"), win.find(".with_background_color((0, 0, 0, 255))"));
+    assert!(nen.is_some() && nen < mau, "win.rs chưa tô đen cửa sổ khi nền tối");
+}
+
 /// Windows không checkout được file mang tên thiết bị (`nul.csv`, `con.txt`, `aux`…),
 /// có ký tự `<>:"|?*` hoặc kết thúc bằng dấu chấm/khoảng trắng — `git pull` trên máy
 /// người dùng báo "invalid path" và dừng giữa chừng. Mọi file trong git phải tránh.

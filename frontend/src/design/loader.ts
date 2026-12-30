@@ -7,8 +7,6 @@
  *  Mọi luật trong file thiết kế kẹp dưới `:root[data-design="<id>"]`, nên lúc hai link
  *  cùng nằm trong trang chỉ file khớp `data-design` có tác dụng.
  */
-import { load } from '@/services/storage'
-import type { Theme } from '@/services/types'
 import { DESIGNS, docThietKe, type DesignId } from './designs'
 
 const ATTR = 'data-design-css'
@@ -55,16 +53,6 @@ export function taiThietKe(id: DesignId, hetGio = 1500): Promise<boolean> {
   cho.set(id, p)
   document.head.appendChild(l)
   return p
-}
-
-/** Gọi trong main.tsx, trước khi chờ file thiết kế: nền sáng/tối đúng ngay từ khung hình đầu. Đặt sau lần vẽ đầu thì nền
- *  đen mở ra bằng một nháy trắng. Cơ bản không có file để chờ nên đặt luôn; thiết kế có file thì `kichHoatThietKe` đặt. */
-export function datNenSom(): void {
-  const r = document.documentElement
-  const theme = load<Theme>('theme', 'light')
-  r.dataset.theme = theme
-  r.style.colorScheme = theme
-  if (docThietKe() === 'coban') r.dataset.design = 'coban'
 }
 
 /** Đặt thiết kế lên <html>, gỡ link của mọi thiết kế khác. */

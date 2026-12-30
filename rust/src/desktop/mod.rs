@@ -642,6 +642,13 @@ fn doc_ui_window(app: &AppState) -> Option<Value> {
     ui_settings::validate(ui_settings::WINDOW_KEY, tat_ca.get(ui_settings::WINDOW_KEY)?).ok()
 }
 
+/// Đang dùng nền tối (`ui.theme`)? WebView2 tô trắng cho tới khi trang vẽ khung hình đầu, nên nền tối thì cửa sổ thật đổi
+/// màu đó sang đen. Thiếu hay không đọc được thì coi là nền sáng, như giao diện.
+pub fn nen_toi(app: &AppState) -> bool {
+    let g = khoa(&app.db);
+    g.as_ref().and_then(|c| ui_settings::read_all(c).ok()).is_some_and(|t| t.get("ui.theme") == Some(&json!("dark")))
+}
+
 // ---------------------------------------------------------------------------
 // Thu về khay
 // ---------------------------------------------------------------------------

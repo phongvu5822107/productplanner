@@ -4,7 +4,7 @@ import { act, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppProvider, useApp } from '@/app/store'
 import { DESIGN_IDS, DESIGNS, NHOM_CAI_DAT, docThietKe, trongLuongIcon } from '@/design/designs'
-import { daHong, datLaiLoader, datNenSom, kichHoatThietKe, taiThietKe } from '@/design/loader'
+import { daHong, datLaiLoader, kichHoatThietKe, taiThietKe } from '@/design/loader'
 import { load, seedSettings } from '@/services/storage'
 import { installServer } from './server'
 
@@ -107,29 +107,32 @@ describe('Nạp file thiết kế', () => {
 })
 
 describe('Khung hình đầu đúng nền', () => {
+  // Trình duyệt vẽ khung đầu khi CSS vừa về, trước khi main.tsx chạy: đặt nền trong JS của app thì nền đen mở ra bằng một
+  // nháy sáng. Nên việc này nằm ở script nhúng thẳng trong <head>, sau chỗ server thay bằng window.__ppSettings.
   const goc = document.documentElement
-  afterEach(() => { delete goc.dataset.theme; goc.style.colorScheme = '' })
+  const HTML = readFileSync('index.html', 'utf-8')
+  const [, ma] = /<meta name="pp-settings"[^>]*>\s*<script>([\s\S]*?)<\/script>/.exec(HTML) ?? []
+  const chay = (s?: Record<string, unknown>) => { window.__ppSettings = s; new Function(ma)() }
+  afterEach(() => { delete goc.dataset.theme; delete goc.dataset.design; delete window.__ppSettings })
 
-  it('dat_nen_som_theo_setting_va_dat_luon_co_ban', () => {
-    seedSettings({ 'ui.theme': 'dark', 'ui.design': 'coban' })
-    datNenSom()
-    expect(goc.dataset.theme).toBe('dark')
-    expect(goc.style.colorScheme).toBe('dark')
-    expect(goc.dataset.design).toBe('coban')
+  it('script_trong_head_truoc_file_cua_app', () => {
+    expect(ma).toBeTruthy()
+    expect(HTML.indexOf(ma)).toBeLessThan(HTML.indexOf('</head>'))
   })
 
-  it('thiet_ke_co_file_thi_cho_file_moi_dat_data_design', () => {
-    seedSettings({ 'ui.design': 'anhtrang' })
-    datNenSom()
-    expect(goc.dataset.theme).toBe('light')
-    expect(goc.dataset.design).toBeUndefined()
+  it('dat_nen_va_dat_luon_co_ban', () => {
+    chay({ 'ui.theme': 'dark', 'ui.design': 'coban' })
+    expect([goc.dataset.theme, goc.dataset.design]).toEqual(['dark', 'coban'])
   })
 
-  it('goi_truoc_khi_cho_file_va_store_dat_truoc_khi_ve', () => {
-    // Đặt nền sau lần vẽ đầu thì nền đen tuyệt đối mở ra bằng một nháy trắng.
-    const main = readFileSync('src/main.tsx', 'utf-8')
-    expect(main.indexOf('datNenSom()')).toBeGreaterThan(-1)
-    expect(main.indexOf('datNenSom()')).toBeLessThan(main.indexOf('await taiThietKe('))
+  it('chua_luu_gi_thi_nen_sang_va_cho_file_thiet_ke', () => {
+    chay({ 'ui.design': 'anhtrang' })
+    expect([goc.dataset.theme, goc.dataset.design]).toEqual(['light', undefined])
+    chay(undefined) // Vite dev: không có server nhúng setting
+    expect([goc.dataset.theme, goc.dataset.design]).toEqual(['light', undefined])
+  })
+
+  it('store_dat_truoc_khi_ve', () => {
     expect(readFileSync('src/app/store.tsx', 'utf-8')).toMatch(/useLayoutEffect\(\(\) => \{\s*document\.documentElement\.dataset\.theme = theme/)
   })
 })

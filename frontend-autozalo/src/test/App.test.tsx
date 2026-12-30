@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {test,expect,afterEach,vi} from 'vitest';
 import {render,screen,fireEvent} from '@testing-library/react';
 import App from '../App';
@@ -24,4 +25,12 @@ test('trang_thai_hong_thi_bat_dau_trong',async()=>{
  }
  sessionStorage.clear();giaApi();render(<App/>);fireEvent.click(await screen.findByRole('button',{name:'Hàm zca-js'}));
  expect(await screen.findByText(/Chọn một hàm ở cột trái/)).toBeInTheDocument();
+});
+test('nen_dat_ngay_trong_head_truoc_khung_hinh_dau',()=>{
+ // Trình duyệt vẽ khung đầu khi CSS vừa về, trước bundle: thiếu script này thì nền tối chớp sáng một nhịp.
+ const html=readFileSync('index.html','utf-8'),ma=/<meta name="pp-settings"[^>]*><script>([\s\S]*?)<\/script>/.exec(html)?.[1]??'';
+ expect(ma).not.toBe('');expect(html.indexOf(ma)).toBeLessThan(html.indexOf('</head>'));
+ const w=window as {__ppSettings?:unknown},goc=document.documentElement;
+ for(const [s,ra] of [[{'ui.theme':'dark'},'dark'],[{'ui.theme':'light'},'light'],[{},'light'],[undefined,'light']] as const){w.__ppSettings=s;new Function(ma)();expect(goc.dataset.theme).toBe(ra)}
+ delete w.__ppSettings;delete goc.dataset.theme;
 });

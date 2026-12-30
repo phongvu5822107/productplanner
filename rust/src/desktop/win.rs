@@ -334,11 +334,11 @@ impl HeCuaSo for HeWry {
         let _ = std::fs::create_dir_all(&ho_so);
         let mut ctx = WebContext::new(Some(ho_so));
         let url = self.url.borrow().clone();
-        let webview = WebViewBuilder::new_with_web_context(&mut ctx)
-            .with_url(url)
-            .with_devtools(debug)
-            .build(&w.window)
-            .map_err(|e| e.to_string())?;
+        let mut tao = WebViewBuilder::new_with_web_context(&mut ctx).with_url(url).with_devtools(debug);
+        if super::nen_toi(&phien.app) {
+            tao = tao.with_background_color((0, 0, 0, 255));
+        }
+        let webview = tao.build(&w.window).map_err(|e| e.to_string())?;
         let du_lieu = Box::into_raw(Box::new(TatMay { phien: Arc::downgrade(phien), bom_dung: self.bom_dung,
                                                       tailscale_dong: self.tailscale_dong }));
         // SAFETY: du_lieu sống tới khi gỡ subclass bên dưới.
