@@ -1,9 +1,10 @@
 /** Thiết kế giao diện: danh mục, nạp file thiết kế, trạng thái trong store (Task 1). */
+import { readFileSync } from 'node:fs'
 import { act, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppProvider, useApp } from '@/app/store'
 import { DESIGN_IDS, DESIGNS, docThietKe, trongLuongIcon } from '@/design/designs'
-import { daHong, datLaiLoader, kichHoatThietKe, taiThietKe } from '@/design/loader'
+import { daHong, datLaiLoader, datNenSom, kichHoatThietKe, taiThietKe } from '@/design/loader'
 import { load, seedSettings } from '@/services/storage'
 import { installServer } from './server'
 
@@ -95,6 +96,34 @@ describe('Nạp file thiết kế', () => {
     expect(document.documentElement.dataset.design).toBe('dongthau')
     expect(link('kinh')).toBeNull()
     expect(link('dongthau')).not.toBeNull()
+  })
+})
+
+describe('Khung hình đầu đúng nền', () => {
+  const goc = document.documentElement
+  afterEach(() => { delete goc.dataset.theme; goc.style.colorScheme = '' })
+
+  it('dat_nen_som_theo_setting_va_dat_luon_co_ban', () => {
+    seedSettings({ 'ui.theme': 'dark', 'ui.design': 'coban' })
+    datNenSom()
+    expect(goc.dataset.theme).toBe('dark')
+    expect(goc.style.colorScheme).toBe('dark')
+    expect(goc.dataset.design).toBe('coban')
+  })
+
+  it('thiet_ke_co_file_thi_cho_file_moi_dat_data_design', () => {
+    seedSettings({ 'ui.design': 'anhtrang' })
+    datNenSom()
+    expect(goc.dataset.theme).toBe('light')
+    expect(goc.dataset.design).toBeUndefined()
+  })
+
+  it('goi_truoc_khi_cho_file_va_store_dat_truoc_khi_ve', () => {
+    // Đặt nền sau lần vẽ đầu thì nền đen tuyệt đối mở ra bằng một nháy trắng.
+    const main = readFileSync('src/main.tsx', 'utf-8')
+    expect(main.indexOf('datNenSom()')).toBeGreaterThan(-1)
+    expect(main.indexOf('datNenSom()')).toBeLessThan(main.indexOf('await taiThietKe('))
+    expect(readFileSync('src/app/store.tsx', 'utf-8')).toMatch(/useLayoutEffect\(\(\) => \{\s*document\.documentElement\.dataset\.theme = theme/)
   })
 })
 

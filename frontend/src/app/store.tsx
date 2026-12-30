@@ -92,8 +92,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([])
   const toastId = useRef(0)
 
-  // -- theme lên thẻ <html>, để CSS và JS cùng đọc một nguồn -----------------
-  useEffect(() => {
+  // -- theme lên thẻ <html> TRƯỚC khi vẽ, để CSS và JS cùng đọc một nguồn --------
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
     document.documentElement.style.colorScheme = theme
   }, [theme])

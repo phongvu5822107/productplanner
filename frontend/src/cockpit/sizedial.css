@@ -11,7 +11,7 @@
 .dial__btn {
   width: 30px; height: 30px;
   display: grid; place-items: center;
-  color: var(--tx-3);
+  color: var(--nut-tx);
   background: var(--glass);
   border: 1px solid var(--line);
   border-radius: 100px;
@@ -56,7 +56,7 @@
 .dial__x {
   width: 18px; height: 18px;
   display: grid; place-items: center;
-  color: var(--tx-3);
+  color: var(--nut-tx);
   background: none; border: none; border-radius: 5px; cursor: pointer;
 }
 .dial__x:hover { background: var(--raise-2); color: var(--tx); }

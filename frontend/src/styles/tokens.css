@@ -1,10 +1,11 @@
 /* Hệ token Sakura, hai bảng màu.
  *
- * Đây là bảng của thiết kế **Cơ bản**. Bốn thiết kế còn lại (public/designs/<id>.css) chỉ
- * ĐỊNH NGHĨA LẠI token ở đây dưới :root[data-design="<id>"] — không thêm token mới, không
- * viết luật cho component. Token chỉ có nghĩa khi có thiết kế (--lamp-*, --rim-*, --orn*,
- * --bezel-*, --rivet-*, --panel-glow/sun) mang giá trị "tắt" ở đây: --lamp-on: 0 cho đèn nút
- * về đúng kiểu cũ, --panel-glow/sun: none. Xem README, mục "Thiết kế giao diện".
+ * Đây là bảng gốc, phần mọi thiết kế kế thừa. Mỗi thiết kế chỉ ĐỊNH NGHĨA LẠI token ở đây dưới
+ * :root[data-design="<id>"] — không thêm token mới, không viết luật cho component. Cơ bản có khối
+ * riêng ở cuối file này; các thiết kế còn lại mỗi cái một file public/designs/<id>.css. Token chỉ
+ * có nghĩa khi có thiết kế (--lamp-*, --rim-*, --orn*, --bezel-*, --rivet-*, --panel-glow/sun) mang
+ * giá trị "tắt" ở đây: --lamp-on: 0 cho đèn nút tắt, --panel-glow/sun: none. Xem README, mục
+ * "Thiết kế giao diện".
  *
  * Quy tắc: mọi màu khai báo ở :root (Washi, nền sáng, mặc định);
  * [data-theme="dark"] chỉ ĐỊNH NGHĨA LẠI token, không thêm token mới.
@@ -21,7 +22,7 @@
   color-scheme: light;
 
   /* -- Washi: nền sáng (mặc định) --------------------------------------------------- */
-  /* Nền Cơ bản sáng, HSL 262° 22% 90% */
+  /* Nền sáng, HSL 262° 22% 90% */
   --ink-0: #e4e0eb;
   --ink-1: #e6e1ee;
   --ink-2: #f2eff7;
@@ -78,6 +79,9 @@
   --grid-1: color-mix(in srgb, var(--tx) 6%, transparent);
   --grid-2: color-mix(in srgb, var(--tx) 11%, transparent);
   --press-shade: black;
+  /* Rê chuột nút chính; chữ và icon của nút phụ (Cài đặt, Xoá lọc, đóng…). Cơ bản đặt lại ở khối cuối file. */
+  --hover-fx: brightness(1.08);
+  --nut-tx: var(--tx-3);
   --tx-2: #4a4257;
   --tx-3: #635a70;
 
@@ -135,9 +139,8 @@
   --ease: cubic-bezier(.22, .61, .36, 1);
 
   /* -- Thiết kế giao diện (spec 2026-11-21) -------------------------------------
-   * Giá trị ở đây là của Cơ bản. File public/designs/<id>.css chỉ ĐỊNH NGHĨA LẠI các
-   * token này, không thêm token mới — test thiet-ke-css canh điều đó. Cơ bản không có
-   * file, nên file thiết kế lỗi thì app tự về đúng bộ giá trị này. */
+   * Giá trị ở đây là bản "tắt". File public/designs/<id>.css (Cơ bản: khối cuối file này)
+   * chỉ ĐỊNH NGHĨA LẠI các token này, không thêm token mới — test thiet-ke-css canh điều đó. */
   --panel-glow: none;
   --panel-sun: none;
   --shadow-rgb: 45 20 45;
@@ -181,7 +184,7 @@
   --sw-hoanghon-a: #fff3e8; --sw-hoanghon-b: #fbe4d6; --sw-hoanghon-line: #eda27f;
   --sw-dongthau-a: #fcf8e8; --sw-dongthau-b: #f2e8c6; --sw-dongthau-line: #d4af37;
   --sw-anhtrang-a: #f1f3f6; --sw-anhtrang-b: #dde3ea; --sw-anhtrang-line: #7d8a9c;
-  --sw-coban-a: #f4f1f8; --sw-coban-b: #ebe6f2; --sw-coban-line: #cdc5d9;
+  --sw-coban-a: #ffffff; --sw-coban-b: #ffffff; --sw-coban-line: #000000;
 
   /* -- Hình học trống xoay ----------------------------------------------
    * W    bề rộng panel, DÙNG CHUNG cho cả năm
@@ -221,7 +224,7 @@
   color-scheme: dark;
 
   /* -- Sumi: nền tối ---------------------------------------------------- */
-  /* Nền Cơ bản tối, HSL 257° 41% 10% */
+  /* Nền tối, HSL 257° 41% 10% */
   --ink-0: #150f24;
   --ink-1: #0f0c17;
   --ink-2: #171325;
@@ -287,7 +290,7 @@
   --veil-1: rgba(7, 5, 12, .34);
   --veil-2: rgba(7, 5, 12, .62);
 
-  /* Thiết kế: phần khác bản sáng của Cơ bản. */
+  /* Thiết kế: phần khác bản sáng. */
   --shadow-rgb: 0 0 0;
   --shadow-a: .62;
   --inset-rgb: 255 175 205;
@@ -300,7 +303,7 @@
   --sw-hoanghon-a: #361e1e; --sw-hoanghon-b: #180f1c; --sw-hoanghon-line: #8a4f3c;
   --sw-dongthau-a: #211d12; --sw-dongthau-b: #13110a; --sw-dongthau-line: #e6bf3e;
   --sw-anhtrang-a: #1a1d23; --sw-anhtrang-b: #0f1114; --sw-anhtrang-line: #8fa3bd;
-  --sw-coban-a: #181327; --sw-coban-b: #100d1b; --sw-coban-line: #3f3550;
+  --sw-coban-a: #000000; --sw-coban-b: #000000; --sw-coban-line: #ffffff;
 }
 
 /* Mặt ĐỤC bất kể thanh Trong suốt: card, popover chỉnh, tấm Lọc, lớp nổi.
@@ -315,6 +318,88 @@
 [data-theme='dark'] :is(.card, .dial__pop, .fsheet, .isheet) {
   --panel-a: rgb(24 19 39);
   --panel-b: rgb(16 13 27);
+}
+
+/* Cơ bản: đen và trắng tuyệt đối (chủ dự án, 30/12/2026). Nằm ngay trong tokens.css chứ không phải file riêng: file của
+ * thiết kế khác lỗi thì app rơi về đây, nên khối này không được phép tải hỏng. Bảng gốc ở trên chỉ còn là giá trị mà
+ * mọi thiết kế kế thừa. Nút, icon panel và viền cùng màu chữ; màu có nghĩa (trạng thái, hãng, card Việc) giữ nguyên. */
+:root[data-design="coban"] {
+  --ink-0: #ffffff;
+  --ink-1: #f2f2f2;
+  --ink-2: #f7f7f7;
+  --ink-3: #ffffff;
+  --panel-a: rgb(255 255 255 / var(--panel-op));
+  --panel-b: rgb(255 255 255 / var(--panel-op));
+  --glass: rgba(255, 255, 255, .92);
+  --raise: #ffffff;
+  --raise-2: #f0f0f0;
+  --line: rgba(0, 0, 0, .16);
+  --line-2: rgba(0, 0, 0, .32);
+  --line-3: rgba(0, 0, 0, .52);
+  --tx: #000000;
+  --tx-2: #333333;
+  --tx-3: #5c5c5c;
+  --nav-tx: var(--tx);
+  --nut-tx: var(--tx);
+  --sakura: #000000;
+  --sakura-dim: rgba(0, 0, 0, .09);
+  --sakura-btn: #000000;
+  --sakura-ink: #ffffff;
+  --hover-fx: opacity(.8);
+  --grid-1: rgba(0, 0, 0, .05);
+  --grid-2: rgba(0, 0, 0, .1);
+  --veil-1: rgba(255, 255, 255, .5);
+  --veil-2: rgba(255, 255, 255, .74);
+  --sheen: transparent;
+  --shadow-rgb: 0 0 0;
+  --shadow-a: .14;
+  --shadow: 0 18px 46px rgba(0, 0, 0, .18);
+  --float-shadow:
+    0 calc(7px * var(--lift)) calc(20px * var(--lift)) rgb(0 0 0 / calc(.18 * var(--lift))),
+    0 calc(1px * var(--lift)) calc(3px * var(--lift)) rgb(0 0 0 / calc(.14 * var(--lift)));
+  --vfx-khoi: #efefef;
+  --vfx-khoi-trong: #dadada;
+}
+:root[data-design="coban"][data-theme="dark"] {
+  --ink-0: #000000;
+  --ink-1: #0a0a0a;
+  --ink-2: #141414;
+  --ink-3: #1f1f1f;
+  --panel-a: rgb(0 0 0 / var(--panel-op));
+  --panel-b: rgb(0 0 0 / var(--panel-op));
+  --glass: rgba(0, 0, 0, .88);
+  --raise: #000000;
+  --raise-2: #1c1c1c;
+  --line: rgba(255, 255, 255, .2);
+  --line-2: rgba(255, 255, 255, .36);
+  --line-3: rgba(255, 255, 255, .56);
+  --tx: #ffffff;
+  --tx-2: #d0d0d0;
+  --tx-3: #a3a3a3;
+  --sakura: #ffffff;
+  --sakura-dim: rgba(255, 255, 255, .16);
+  --sakura-btn: #ffffff;
+  --sakura-ink: #000000;
+  --grid-1: rgba(255, 255, 255, .055);
+  --grid-2: rgba(255, 255, 255, .11);
+  --scrim: transparent;
+  --veil-1: rgba(0, 0, 0, .42);
+  --veil-2: rgba(0, 0, 0, .66);
+  --shadow-a: .6;
+  --shadow: 0 22px 64px rgba(0, 0, 0, .7);
+  --float-shadow: 0 0 0 rgb(0 0 0 / 0);
+  --inset-rgb: 255 255 255;
+  --inset: inset 0 1px 0 rgba(255, 255, 255, .09);
+  --vfx-khoi: #161616;
+  --vfx-khoi-trong: #2c2c2c;
+}
+:root[data-design="coban"] :is(.card, .dial__pop, .fsheet, .isheet) {
+  --panel-a: rgb(255 255 255);
+  --panel-b: rgb(255 255 255);
+}
+:root[data-design="coban"][data-theme="dark"] :is(.card, .dial__pop, .fsheet, .isheet) {
+  --panel-a: rgb(0 0 0);
+  --panel-b: rgb(0 0 0);
 }
 
 @media (max-width: 1400px) { :root { --W: 630px; --P: 1550px; } }

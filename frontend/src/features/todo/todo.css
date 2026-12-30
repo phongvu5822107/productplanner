@@ -59,7 +59,7 @@
 .todo__ib {
   display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0;
   border: 1px solid transparent; border-radius: 8px; background: none;
-  color: var(--tx-3); cursor: pointer;
+  color: var(--nut-tx); cursor: pointer;
 }
 .todo__ib:hover { color: var(--tx); border-color: var(--line); background: var(--raise-2); }
 .todo__btn {
@@ -69,7 +69,7 @@
 .todo__btn:hover:not(:disabled) { color: var(--tx); border-color: var(--line-3); }
 .todo__btn--pri { background: var(--sakura-btn); color: var(--sakura-ink); border-color: transparent; font-weight: 700; }
 /* Giữ chữ --sakura-ink: luật :hover của .todo__btn đổi chữ sang --tx (2,3:1 trên nền nút). */
-.todo__btn--pri:hover:not(:disabled) { color: var(--sakura-ink); filter: brightness(1.08); }
+.todo__btn--pri:hover:not(:disabled) { color: var(--sakura-ink); filter: var(--hover-fx); }
 .todo__btn--danger { color: var(--err); border-color: var(--err); }
 .todo__btn:disabled { opacity: .45; cursor: not-allowed; }
 

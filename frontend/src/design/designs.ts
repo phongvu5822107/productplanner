@@ -3,8 +3,9 @@
  *  Chỉ giữ thứ KHÔNG phải màu: tên, nhóm, file CSS, ảnh nền, loại hoạ tiết, loại chuyển
  *  động, khung kim loại, kiểu icon. Màu và thông số chuyển động nằm trong
  *  `public/designs/<id>.css` (định nghĩa lại token của `tokens.css`). Cơ bản không có
- *  file: giá trị trong `tokens.css` chính là Cơ bản, nên file thiết kế lỗi thì app tự
- *  rơi về Cơ bản. Spec: docs/superpowers/specs/2026-11-21-thiet-ke-giao-dien-design.md
+ *  file: màu của nó là khối `:root[data-design="coban"]` ngay trong `tokens.css`, luôn có
+ *  sẵn, nên file thiết kế lỗi thì app rơi về Cơ bản.
+ *  Spec: docs/superpowers/specs/2026-11-21-thiet-ke-giao-dien-design.md
  */
 import { load } from '@/services/storage'
 

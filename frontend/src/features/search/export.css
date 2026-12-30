@@ -24,7 +24,7 @@
 }
 .xp__x {
   width: 20px; height: 20px; display: grid; place-items: center;
-  border: none; background: none; color: var(--tx-3); cursor: pointer;
+  border: none; background: none; color: var(--nut-tx); cursor: pointer;
 }
 .xp__x:hover { color: var(--err); }
 

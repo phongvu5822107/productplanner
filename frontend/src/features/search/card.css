@@ -30,7 +30,7 @@
 .card__x {
   position: absolute; right: 12px; top: 12px; z-index: 2;
   width: 28px; height: 28px; display: grid; place-items: center;
-  border: 0; border-radius: 8px; background: var(--raise); color: var(--tx-3);
+  border: 0; border-radius: 8px; background: var(--raise); color: var(--nut-tx);
   cursor: pointer;
 }
 .card__x:hover { background: var(--raise-2); color: var(--tx); }

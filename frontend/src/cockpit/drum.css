@@ -240,9 +240,9 @@
 }
 .dnav:not(.is-on):hover {
   --lv: .62;
-  color: color-mix(in srgb, var(--tx) calc(var(--lamp-on) * 100%), var(--tx-2));
+  color: var(--tx);
   border-color: color-mix(in srgb, var(--lamp) calc(var(--lamp-on) * 50%), var(--line-2));
-  background: color-mix(in srgb, var(--lamp-hover-bg) calc(var(--lamp-on) * 100%), var(--glass));
+  background: color-mix(in srgb, var(--lamp-hover-bg) calc(var(--lamp-on) * 100%), var(--raise-2));
 }
 .dnav.is-on {
   --lv: 1;
@@ -282,7 +282,7 @@
   display: inline-flex; align-items: center; gap: 5px;
   height: 25px; padding: 0 10px;
   border: 1px solid var(--line-2); border-radius: 100px;
-  background: none; color: var(--tx-3);
+  background: none; color: var(--nut-tx);
   font-family: inherit; font-size: 11px;
   cursor: pointer; white-space: nowrap;
   transition: color .16s var(--ease), border-color .16s var(--ease),
@@ -328,7 +328,7 @@
   .drum__nav { min-width: 0; }
   .chon { position: relative; flex: 1; min-width: 0; display: flex; }
   /* Nút ghi khung đang mở = đèn đang bật (--lv: 1) của .dnav.is-on; ở --lamp-on: 0 về
-     đúng màu Cơ bản của nút này (chữ --tx-2, viền --line, nền --glass). */
+     đúng màu Cơ bản của nút này (chữ --tx, viền --line, nền --glass). */
   .chon__nut {
     --lv: 1;
     --L: calc(var(--lv) * var(--lamp-i) * var(--lamp-on));
@@ -347,7 +347,7 @@
       radial-gradient(130% 170% at 50% 120%,
         color-mix(in srgb, var(--lamp) calc(var(--lamp-on) * 85%), transparent) 0%, transparent 72%),
       color-mix(in srgb, var(--lamp-core) calc(var(--lamp-on) * 90%), var(--glass));
-    color: color-mix(in srgb, var(--lamp-ink) calc(var(--lamp-on) * 100%), var(--tx-2));
+    color: color-mix(in srgb, var(--lamp-ink) calc(var(--lamp-on) * 100%), var(--tx));
     text-shadow: var(--lamp-halo);
     font-weight: calc(400 + 200 * var(--lamp-on));
     font-family: inherit; font-size: 13px;

@@ -51,6 +51,29 @@ function tuongPhan(a: string, b: string): number {
   return (x + 0.05) / (y + 0.05)
 }
 
+/** Bộ token sau khi gộp bảng gốc với khối riêng của thiết kế, bản nền sáng hoặc tối. */
+function bang(id: DesignId, toi: boolean): Record<string, string> {
+  const css = DESIGNS[id].css ? docFile(id) : TOKENS
+  const g = `:root[data-design="${id}"]`
+  const goc = khoi(TOKENS, ':root')!
+  if (!toi) return { ...goc, ...khoi(css, g)! }
+  return { ...goc, ...khoi(TOKENS, "[data-theme='dark']")!, ...khoi(css, g)!, ...khoi(css, `${g}[data-theme="dark"]`)! }
+}
+const BE_MAT = ['--panel-a', '--panel-b', '--raise', '--raise-2']
+const CHU_CO_NGHIA = ['--ok', '--warn', '--err', '--kin', '--b-tengen', '--b-megmeet', '--b-shizuma', '--b-hao', '--b-other']
+/** Mọi chữ, gồm nhãn trạng thái và nhãn hãng, đọc được trên bốn bề mặt có chữ. */
+function kiemBonBeMat(id: DesignId) {
+  for (const toi of [false, true]) {
+    const t = bang(id, toi)
+    for (const chu of ['--tx', '--tx-2', '--tx-3', '--sakura', ...CHU_CO_NGHIA]) {
+      for (const nen of BE_MAT) {
+        expect(tuongPhan(t[chu], t[nen]), `${id} ${toi ? 'tối' : 'sáng'}: ${chu} trên ${nen}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+    expect(tuongPhan(t['--sakura-ink'], t['--sakura-btn']), `${id}: chữ nút chính`).toBeGreaterThanOrEqual(4.5)
+  }
+}
+
 describe('File thiết kế', () => {
   it('moi_thiet_ke_co_file_va_ba_khoi', () => {
     expect(COS).toEqual(['kinh', 'hoanghon', 'dongthau', 'anhtrang'])
@@ -100,15 +123,8 @@ describe('File thiết kế', () => {
   })
 
   it('tuong_phan_dat_4_5', () => {
-    const coBanSang = khoi(TOKENS, ':root')!
-    const coBanToi = { ...coBanSang, ...khoi(TOKENS, "[data-theme='dark']")! }
-    const bo: [string, Record<string, string>][] = [['coban sáng', coBanSang], ['coban tối', coBanToi]]
-    for (const id of COS) {
-      const css = docFile(id)
-      const sang = { ...coBanSang, ...khoi(css, `:root[data-design="${id}"]`)! }
-      const toi = { ...coBanToi, ...sang, ...khoi(css, `:root[data-design="${id}"][data-theme="dark"]`)! }
-      bo.push([`${id} sáng`, sang], [`${id} tối`, toi])
-    }
+    const bo = COS.flatMap((id) =>
+      [[`${id} sáng`, bang(id, false)], [`${id} tối`, bang(id, true)]] as [string, Record<string, string>][])
     for (const [ten, t] of bo) {
       for (const chu of ['--tx', '--tx-2', '--tx-3', '--sakura']) {
         for (const nen of ['--panel-b', '--raise']) {
@@ -141,7 +157,66 @@ describe('Chữ nằm thẳng trên ảnh nền', () => {
   })
 })
 
-describe('Token Cơ bản mới', () => {
+describe('Cơ bản đen và trắng tuyệt đối', () => {
+  const G = ':root[data-design="coban"]'
+
+  it('nen_panel_card_den_trang_va_nut_theo_mau_chu', () => {
+    for (const [toi, nen, chu] of [[false, '#ffffff', '#000000'], [true, '#000000', '#ffffff']] as const) {
+      const t = bang('coban', toi)
+      expect(t['--ink-0']).toBe(nen)
+      for (const m of ['--panel-a', '--panel-b', '--raise', '--sakura-ink']) expect(rgb(t[m]), m).toEqual(rgb(nen))
+      // Nút, icon panel, viền chọn cùng một màu với chữ.
+      for (const m of ['--tx', '--sakura', '--sakura-btn']) expect(t[m], m).toBe(chu)
+      expect(t['--nav-tx']).toBe('var(--tx)')
+      expect(t['--nut-tx']).toBe('var(--tx)')
+      expect(t['--scrim']).toBe('transparent')
+      expect(t['--sheen']).toBe('transparent')
+      expect(t['--hover-fx']).toBe('opacity(.8)')
+    }
+  })
+
+  it('card_va_hop_noi_duc_du_keo_thanh_trong_suot', () => {
+    const LOP = ':is(.card, .dial__pop, .fsheet, .isheet)'
+    for (const [dau, nen] of [[`${G} ${LOP}`, 'rgb(255 255 255)'], [`${G}[data-theme="dark"] ${LOP}`, 'rgb(0 0 0)']]) {
+      expect(khoi(TOKENS, dau), dau).toEqual({ '--panel-a': nen, '--panel-b': nen })
+    }
+  })
+
+  it('moi_chu_doc_duoc_tren_bon_be_mat', () => kiemBonBeMat('coban'))
+
+  it('o_mau_xem_truoc_trang_vien_den_va_den_vien_trang', () => {
+    const [s, t] = [bang('coban', false), bang('coban', true)]
+    expect([s['--sw-coban-a'], s['--sw-coban-b'], s['--sw-coban-line']]).toEqual(['#ffffff', '#ffffff', '#000000'])
+    expect([t['--sw-coban-a'], t['--sw-coban-b'], t['--sw-coban-line']]).toEqual(['#000000', '#000000', '#ffffff'])
+  })
+
+  it('bang_goc_giu_nguyen_cho_cac_thiet_ke_khac', () => {
+    // Khối Cơ bản nằm sau và tách khỏi bảng gốc; bốn thiết kế có file không thừa hưởng gì từ nó.
+    expect(TOKENS.indexOf(G)).toBeGreaterThan(TOKENS.indexOf("[data-theme='dark'] {"))
+    const r = khoi(TOKENS, ':root')!
+    expect(r['--hover-fx']).toBe('brightness(1.08)')
+    expect(r['--nut-tx']).toBe('var(--tx-3)')
+    for (const id of COS) for (const t of ['--hover-fx', '--nut-tx']) expect(docFile(id), `${id} ${t}`).not.toContain(`${t}:`)
+  })
+
+  it('nut_phu_va_nut_chinh_dung_token', () => {
+    const PHU: [string, string][] = [
+      ['cockpit/sizedial.css', '.dial__btn'], ['cockpit/sizedial.css', '.dial__x'], ['cockpit/drum.css', '.panel__clear'],
+      ['features/todo/todo.css', '.todo__ib'], ['app/shell.css', '.search__x'], ['components/toasts.css', '.toast__x'],
+      ['features/issues/issues.css', '.isheet__x'], ['features/search/export.css', '.xp__x'], ['features/search/card.css', '.card__x'],
+    ]
+    for (const [f, lop] of PHU) {
+      const than = luat(readFileSync(join(FE, 'src', f), 'utf-8')).find((l) => l.dau === lop)?.than
+      expect(than, `${f} ${lop}`).toMatch(/(^|[;\s])color: var\(--nut-tx\)/)
+    }
+    for (const [f, lop] of [['app/shell.css', '.btn--go'], ['features/todo/todo.css', '.todo__btn--pri']]) {
+      const than = luat(readFileSync(join(FE, 'src', f), 'utf-8')).find((l) => l.dau === `${lop}:hover:not(:disabled)`)?.than
+      expect(than, `${f} ${lop}`).toContain('filter: var(--hover-fx)')
+    }
+  })
+})
+
+describe('Token của bảng gốc', () => {
   it('token_moi_co_gia_tri_co_ban', () => {
     const r = khoi(TOKENS, ':root')!
     const can = ['--panel-glow', '--panel-sun', '--shadow-rgb', '--shadow-a', '--inset-rgb', '--inset-a', '--scrim',
@@ -156,7 +231,7 @@ describe('Token Cơ bản mới', () => {
     expect(r['--title-weight']).toBe('500')
     expect(r['--panel-glow']).toBe('none')
     const toi = khoi(TOKENS, "[data-theme='dark']")!
-    // Nền Cơ bản: sáng 90%, tối 10% (HSL). Lớp phủ tối cùng màu nền nên không kéo nền tối đi.
+    // Nền của bảng gốc: sáng 90%, tối 10% (HSL). Lớp phủ tối cùng màu nền nên không kéo nền tối đi.
     expect(r['--ink-0']).toBe('#e4e0eb')
     expect(toi['--ink-0']).toBe('#150f24')
     expect(toi['--scrim']).toBe('rgb(21 15 36 / .58)')
