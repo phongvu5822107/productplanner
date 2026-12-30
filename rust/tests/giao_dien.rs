@@ -327,7 +327,7 @@ fn test_asset_nen_nam_trong_git_va_khong_phinh() {
     let bg = fe().join("public/bg");
     let tracked: Vec<String> = git_ls(&["frontend/public/bg"]).split_whitespace().map(String::from).collect();
     // Trần rộng để còn chỗ đổi file, đủ chặt để chặn bản gốc (thêm file nền thì thêm dòng).
-    const TRAN: &[(&str, u64)] = &[("sakura.webp", 300_000), ("steampunk.webp", 300_000)];
+    const TRAN: &[(&str, u64)] = &[("sakura.webp", 300_000), ("steampunk.webp", 300_000), ("thienha.webp", 300_000)];
     for &(t, gioi_han) in TRAN {
         let f = bg.join(t);
         assert!(f.is_file(), "thiếu {t}");

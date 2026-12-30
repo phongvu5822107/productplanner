@@ -50,8 +50,8 @@ fn test_khong_con_khoa_bg_mode() {
 }
 
 #[test]
-fn test_design_chi_nhan_nam_thiet_ke() {
-    for id in ["kinh", "hoanghon", "dongthau", "anhtrang", "coban"] {
+fn test_design_chi_nhan_bay_thiet_ke() {
+    for id in ["kinh", "hoanghon", "dongthau", "anhtrang", "tinhvan", "lamtinh", "coban"] {
         assert_eq!(u::validate("ui.design", &json!(id)).unwrap(), json!(id));
     }
     for bad in [json!("giay"), json!(""), json!("Kinh"), json!(1), json!(true)] {
@@ -66,7 +66,7 @@ fn test_design_khop_danh_sach_giao_dien() {
     let ts = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../frontend/src/design/designs.ts")).unwrap();
     let dong = ts.lines().find(|l| l.contains("export const DESIGN_IDS")).expect("thiếu DESIGN_IDS");
     let ids: Vec<&str> = dong.split('\'').skip(1).step_by(2).collect();
-    assert_eq!(ids.len(), 5, "{dong}");
+    assert_eq!(ids.len(), 7, "{dong}");
     for id in ids {
         assert!(u::validate("ui.design", &json!(id)).is_ok(), "server chưa nhận thiết kế {id}");
     }

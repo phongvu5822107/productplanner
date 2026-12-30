@@ -9,15 +9,15 @@
  */
 import { load } from '@/services/storage'
 
-export type DesignId = 'kinh' | 'hoanghon' | 'dongthau' | 'anhtrang' | 'coban'
-export type HoaTiet = 'canh-hoa' | 'canh-roi' | 'banh-rang' | 'thien-van'
-export type ChuyenDong = 'canh-hoa-troi' | 'vet-sang' | 'co-khi'
+export type DesignId = 'kinh' | 'hoanghon' | 'dongthau' | 'anhtrang' | 'tinhvan' | 'lamtinh' | 'coban'
+export type HoaTiet = 'canh-hoa' | 'canh-roi' | 'banh-rang' | 'thien-van' | 'thien-ha' | 'lam-tinh'
+export type ChuyenDong = 'canh-hoa-troi' | 'sao-troi' | 'vet-sang' | 'co-khi'
 export type KieuIcon = 'dac-khi-chon' | 'regular' | 'duotone'
 
 export interface Design {
   id: DesignId
   ten: string
-  nhom: 'Sakura' | 'Steampunk' | null
+  nhom: 'Sakura' | 'Steampunk' | 'Thiên hà' | null
   /** Đường dẫn tương đối của file thiết kế; null = Cơ bản (không có file). */
   css: string | null
   /** Ảnh nền, tương đối với trang. */
@@ -31,6 +31,7 @@ export interface Design {
 
 const SAKURA = 'bg/sakura.webp'
 const STEAMPUNK = 'bg/steampunk.webp'
+const THIEN_HA = 'bg/thienha.webp'
 
 export const DESIGNS: Record<DesignId, Design> = {
   kinh: { id: 'kinh', ten: 'Kính hoa', nhom: 'Sakura', css: 'designs/kinh.css', nen: SAKURA,
@@ -41,12 +42,16 @@ export const DESIGNS: Record<DesignId, Design> = {
               hoaTiet: 'banh-rang', chuyenDong: 'co-khi', khungKimLoai: true, icon: 'duotone' },
   anhtrang: { id: 'anhtrang', ten: 'Ánh trăng', nhom: 'Steampunk', css: 'designs/anhtrang.css', nen: STEAMPUNK,
               hoaTiet: 'thien-van', chuyenDong: 'vet-sang', khungKimLoai: true, icon: 'regular' },
+  tinhvan: { id: 'tinhvan', ten: 'Tinh vân', nhom: 'Thiên hà', css: 'designs/tinhvan.css', nen: THIEN_HA,
+             hoaTiet: 'thien-ha', chuyenDong: 'vet-sang', khungKimLoai: false, icon: 'duotone' },
+  lamtinh: { id: 'lamtinh', ten: 'Lam tinh', nhom: 'Thiên hà', css: 'designs/lamtinh.css', nen: THIEN_HA,
+             hoaTiet: 'lam-tinh', chuyenDong: 'sao-troi', khungKimLoai: false, icon: 'dac-khi-chon' },
   coban: { id: 'coban', ten: 'Cơ bản', nhom: null, css: null, nen: null,
            hoaTiet: null, chuyenDong: null, khungKimLoai: false, icon: 'regular' },
 }
 
-/** Thứ tự như bảng "Năm thiết kế" của spec. */
-export const DESIGN_IDS: DesignId[] = ['kinh', 'hoanghon', 'dongthau', 'anhtrang', 'coban']
+/** Thứ tự trong ô chọn: ba cặp theo nhóm, rồi Cơ bản. Server chỉ nhận id có trong `ui.design` của ui_settings.rs. */
+export const DESIGN_IDS: DesignId[] = ['kinh', 'hoanghon', 'dongthau', 'anhtrang', 'tinhvan', 'lamtinh', 'coban']
 
 export const THIET_KE_MAC_DINH: DesignId = 'kinh'
 
@@ -54,6 +59,7 @@ export const THIET_KE_MAC_DINH: DesignId = 'kinh'
 export const NHOM_CAI_DAT: { nhom: string; ids: DesignId[] }[] = [
   { nhom: 'Sakura', ids: ['kinh', 'hoanghon'] },
   { nhom: 'Steampunk', ids: ['dongthau', 'anhtrang'] },
+  { nhom: 'Thiên hà', ids: ['tinhvan', 'lamtinh'] },
   { nhom: '', ids: ['coban'] },
 ]
 

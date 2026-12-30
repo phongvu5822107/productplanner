@@ -19,13 +19,20 @@
 }
 .orn--canh-hoa { right: 2px; top: 1px; width: 150px; height: 50px; }
 .orn--canh-roi { right: 8px; top: 4px; width: 120px; height: 44px; }
-.orn--banh-rang, .orn--thien-van { right: 8px; top: 0; width: 120px; height: 60px; }
+.orn--banh-rang, .orn--thien-van, .orn--thien-ha, .orn--lam-tinh { right: 8px; top: 0; width: 120px; height: 60px; }
 .orn .br { fill: none; stroke: var(--orn); stroke-linecap: round; }
 .orn .pt { fill: var(--orn-2); stroke: var(--orn); stroke-width: .5; }
 .orn .ctr { fill: var(--orn); }
 .orn .gr { fill: url(#pp-dong); stroke: var(--orn); stroke-width: .6; fill-rule: evenodd; }
 .orn .hub { fill: none; stroke: var(--orn); stroke-width: .8; }
 .orn .tick { stroke-width: 2.4; stroke-dasharray: .8 3.2; }
+
+/* Thiên hà: xoắn ốc nghiêng, hành tinh có vành; Lam tinh: hành tinh có mây, hai vệ tinh. */
+.orn .nen { fill: var(--orn-2); opacity: .22; }
+.orn .xoan { fill: none; stroke: var(--orn); stroke-width: 1.5; stroke-linecap: round; }
+.orn .than { fill: url(#pp-tinh); stroke: var(--orn); stroke-width: .5; }
+.orn .vanh { fill: none; stroke: var(--orn-2); stroke-width: 1.3; }
+.orn .may { fill: none; stroke: var(--rim-3); stroke-width: 1.5; stroke-linecap: round; opacity: .5; }
 
 /* Nhóm quay (bánh răng, vòng thiên văn): chỉ mặt trước, mặc định đứng yên. File thiết kế
    có chuyển động "cơ khí" bật animation-play-state: running. */

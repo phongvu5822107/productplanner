@@ -5,7 +5,8 @@
  *  .face (không nằm trong panel: .panel cắt tràn, quầng sáng cần loang ra ngoài mép).
  *
  *  - canh-hoa-troi (Kính hoa): viền tĩnh mờ + 4 cánh hoa chạy quanh mép.
- *  - vet-sang (Hoàng hôn, Ánh trăng): vệt sáng chạy quanh mép, kèm quầng làm mờ.
+ *  - sao-troi (Lam tinh): như canh-hoa-troi, bốn ngôi sao nhấp nháy thay cho cánh hoa.
+ *  - vet-sang (Hoàng hôn, Ánh trăng, Tinh vân): vệt sáng chạy quanh mép, kèm quầng làm mờ.
  *  - co-khi (Vàng kim): không thêm gì — bánh răng trong hoạ tiết quay (file thiết kế bật).
  *  - null (Cơ bản): không có. */
 import type { ChuyenDong } from '@/design/designs'
@@ -14,10 +15,11 @@ import './chuyendong.css'
 export function LopChuyenDong({ kieu }: { kieu: ChuyenDong | null }) {
   switch (kieu) {
     case 'canh-hoa-troi':
+    case 'sao-troi':
       return (
         <>
           <span className="cd cd--vien" aria-hidden="true" />
-          <span className="cd-canh" aria-hidden="true"><i /><i /><i /><i /></span>
+          <span className={kieu === 'sao-troi' ? 'cd-canh cd-canh--sao' : 'cd-canh'} aria-hidden="true"><i /><i /><i /><i /></span>
         </>
       )
     case 'vet-sang':

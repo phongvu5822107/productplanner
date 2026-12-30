@@ -179,7 +179,7 @@ function CoCaiDat({ d0 = 'kinh', w0 = 4, onDesign, onWheelSpeed }: {
           onWheelSpeed={(m, o) => { if (o) onWheelSpeed(m, o); else onWheelSpeed(m); setW(m) }} />
   )
 }
-const TEN_TK = ['Kính hoa', 'Hoàng hôn', 'Vàng kim', 'Ánh trăng', 'Cơ bản']
+const TEN_TK = ['Kính hoa', 'Hoàng hôn', 'Vàng kim', 'Ánh trăng', 'Tinh vân', 'Lam tinh', 'Cơ bản']
 type Hop = ReturnType<typeof within>
 const oChon = (pop: Hop) => pop.getByRole('combobox', { name: 'Thiết kế' }) as HTMLSelectElement
 
@@ -199,7 +199,8 @@ describe('Cài đặt', () => {
     expect([...chon.options].map((o) => o.value)).toEqual(DESIGN_IDS)
     expect([...chon.children].map((c) => c instanceof HTMLOptGroupElement
       ? [c.label, [...c.children].map((o) => (o as HTMLOptionElement).text)] : (c as HTMLOptionElement).text)).toEqual([
-      ['Sakura', ['Kính hoa', 'Hoàng hôn']], ['Steampunk', ['Vàng kim', 'Ánh trăng']], 'Cơ bản'])
+      ['Sakura', ['Kính hoa', 'Hoàng hôn']], ['Steampunk', ['Vàng kim', 'Ánh trăng']],
+      ['Thiên hà', ['Tinh vân', 'Lam tinh']], 'Cơ bản'])
     expect(chon).toHaveValue('kinh')
     const oMau = chon.parentElement!.querySelector('.swt')!
     expect(oMau).toHaveClass('swt--kinh')

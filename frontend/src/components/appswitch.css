@@ -1,5 +1,5 @@
 /* Nút chuyển Product Planner / FlowDeck / AutoZalo: icon của app đang mở, chấm mũi tên ở góc báo bấm được.
-   Màu lấy từ tokens.css (nền sáng/tối và năm thiết kế đổi theo), không viết cứng. */
+   Màu lấy từ tokens.css (nền sáng/tối và thiết kế đổi theo), không viết cứng. */
 .app-switch { position: relative; display: inline-flex; flex: none; z-index: 100; }
 .app-switch__nut {
   position: relative; display: grid; place-items: center;

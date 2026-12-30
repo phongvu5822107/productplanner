@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { act, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppProvider, useApp } from '@/app/store'
-import { DESIGN_IDS, DESIGNS, docThietKe, trongLuongIcon } from '@/design/designs'
+import { DESIGN_IDS, DESIGNS, NHOM_CAI_DAT, docThietKe, trongLuongIcon } from '@/design/designs'
 import { daHong, datLaiLoader, datNenSom, kichHoatThietKe, taiThietKe } from '@/design/loader'
 import { load, seedSettings } from '@/services/storage'
 import { installServer } from './server'
@@ -24,7 +24,8 @@ const moStore = () => render(<AppProvider><Probe /></AppProvider>)
 
 describe('Danh mục thiết kế', () => {
   it('danh_muc_dung_bang_spec', () => {
-    expect(DESIGN_IDS).toEqual(['kinh', 'hoanghon', 'dongthau', 'anhtrang', 'coban'])
+    expect(DESIGN_IDS).toEqual(['kinh', 'hoanghon', 'dongthau', 'anhtrang', 'tinhvan', 'lamtinh', 'coban'])
+    expect(NHOM_CAI_DAT.flatMap((n) => n.ids)).toEqual(DESIGN_IDS)
     expect(DESIGNS.kinh).toMatchObject({ ten: 'Kính hoa', nhom: 'Sakura', css: 'designs/kinh.css', nen: 'bg/sakura.webp',
       hoaTiet: 'canh-hoa', chuyenDong: 'canh-hoa-troi', khungKimLoai: false, icon: 'dac-khi-chon' })
     expect(DESIGNS.hoanghon).toMatchObject({ ten: 'Hoàng hôn', nhom: 'Sakura', css: 'designs/hoanghon.css', nen: 'bg/sakura.webp',
@@ -33,6 +34,10 @@ describe('Danh mục thiết kế', () => {
       hoaTiet: 'banh-rang', chuyenDong: 'co-khi', khungKimLoai: true, icon: 'duotone' })
     expect(DESIGNS.anhtrang).toMatchObject({ ten: 'Ánh trăng', nhom: 'Steampunk', css: 'designs/anhtrang.css', nen: 'bg/steampunk.webp',
       hoaTiet: 'thien-van', chuyenDong: 'vet-sang', khungKimLoai: true, icon: 'regular' })
+    expect(DESIGNS.tinhvan).toMatchObject({ ten: 'Tinh vân', nhom: 'Thiên hà', css: 'designs/tinhvan.css', nen: 'bg/thienha.webp',
+      hoaTiet: 'thien-ha', chuyenDong: 'vet-sang', khungKimLoai: false, icon: 'duotone' })
+    expect(DESIGNS.lamtinh).toMatchObject({ ten: 'Lam tinh', nhom: 'Thiên hà', css: 'designs/lamtinh.css', nen: 'bg/thienha.webp',
+      hoaTiet: 'lam-tinh', chuyenDong: 'sao-troi', khungKimLoai: false, icon: 'dac-khi-chon' })
     expect(DESIGNS.coban).toMatchObject({ ten: 'Cơ bản', nhom: null, css: null, nen: null,
       hoaTiet: null, chuyenDong: null, khungKimLoai: false, icon: 'regular' })
     expect(trongLuongIcon('dac-khi-chon', true)).toBe('fill')
@@ -45,6 +50,8 @@ describe('Danh mục thiết kế', () => {
     expect(docThietKe()).toBe('kinh')
     seedSettings({ 'ui.design': 'dongthau' })
     expect(docThietKe()).toBe('dongthau')
+    seedSettings({ 'ui.design': 'lamtinh' })
+    expect(docThietKe()).toBe('lamtinh')
     seedSettings({ 'ui.design': 'xyz' })
     expect(docThietKe()).toBe('kinh')
   })

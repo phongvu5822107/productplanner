@@ -32,6 +32,7 @@ describe('Vỏ panel và hoạ tiết', () => {
     // Định nghĩa SVG dùng chung chỉ có một bản trong trang.
     expect(document.querySelectorAll('#pp-canh')).toHaveLength(1)
     expect(document.querySelectorAll('#pp-dong')).toHaveLength(1)
+    expect(document.querySelectorAll('#pp-tinh')).toHaveLength(1)
   })
 
   it('hoa_tiet_theo_thiet_ke', async () => {
@@ -39,6 +40,8 @@ describe('Vỏ panel và hoạ tiết', () => {
       ['hoanghon', 'orn--canh-roi', false],
       ['dongthau', 'orn--banh-rang', true],
       ['anhtrang', 'orn--thien-van', true],
+      ['tinhvan', 'orn--thien-ha', false],
+      ['lamtinh', 'orn--lam-tinh', false],
       ['coban', null, false],
     ]
     for (const [id, lop, khung] of ca) {
@@ -49,6 +52,8 @@ describe('Vỏ panel và hoạ tiết', () => {
         expect(!!p.querySelector('.bezel') && !!p.querySelector('.rivets'), id).toBe(khung)
       }
       if (id === 'dongthau') expect(panels()[0].querySelectorAll('.orn--banh-rang .orn__quay')).toHaveLength(3)
+      if (id === 'tinhvan') expect(panels()[0].querySelectorAll('.orn--thien-ha .orn__quay')).toHaveLength(1)
+      if (id === 'lamtinh') expect(panels()[0].querySelectorAll('.orn--lam-tinh .orn__quay')).toHaveLength(2)
       unmount()
     }
   })
@@ -71,7 +76,7 @@ describe('Vỏ panel và hoạ tiết', () => {
     // `.spin` của nút Clone (shell.css) từng lọt vào nhóm bánh răng: mọi mặt bên quay 900ms.
     // Mọi tên lớp dùng trong hoạ tiết và khung chỉ được có luật trong khung.css.
     const ten = new Set<string>()
-    for (const id of ['kinh', 'hoanghon', 'dongthau', 'anhtrang']) {
+    for (const id of ['kinh', 'hoanghon', 'dongthau', 'anhtrang', 'tinhvan', 'lamtinh']) {
       const r = await boot(id)
       for (const el of document.querySelectorAll('.face .orn, .face .orn *, .face .bezel, .face .rivets')) {
         for (const c of el.classList) ten.add(c)
@@ -134,13 +139,18 @@ describe('Icon, đèn và chuyển động', () => {
     })
     unmount()
 
-    for (const [id, w] of [['dongthau', 'duotone'], ['coban', 'regular']] as const) {
+    for (const [id, w] of [['dongthau', 'duotone'], ['tinhvan', 'duotone'], ['coban', 'regular']] as const) {
       const r = await boot(id)
       const svgs = [...document.querySelectorAll('.drum__nav svg[data-icon], .panel__ic svg')]
       expect(svgs, id).toHaveLength(14)
       for (const svg of svgs) expect(svg.getAttribute('data-weight'), id).toBe(w)
       r.unmount()
     }
+
+    // Lam tinh tô đặc nút đang chọn, như Kính hoa.
+    await boot('lamtinh')
+    expect(nutThanh().map((b) => b.querySelector('svg')?.getAttribute('data-weight')))
+      .toEqual(['fill', ...Array(6).fill('regular')])
   })
 
   it('icon_trong_chon_khung', async () => {
@@ -182,6 +192,19 @@ describe('Icon, đèn và chuyển động', () => {
     expect(matTruoc().querySelectorAll('.cd--vet > i')).toHaveLength(2)
     expect(document.querySelector('.cd-canh')).toBeNull()
     expect(document.querySelectorAll('.face:not(.is-front) :is(.cd, .cd-canh, .cd-quang)')).toHaveLength(0)
+    r.unmount()
+
+    r = await boot('tinhvan')
+    expect(matTruoc().querySelectorAll('.cd--vet > i')).toHaveLength(2)
+    expect(document.querySelector('.cd-canh')).toBeNull()
+    r.unmount()
+
+    // Sao trôi: cùng đường chạy với cánh hoa, thêm lớp đổi hình.
+    r = await boot('lamtinh')
+    expect(matTruoc().querySelectorAll('.cd-canh.cd-canh--sao > i')).toHaveLength(4)
+    expect(matTruoc().querySelector('.cd--vien')).not.toBeNull()
+    expect(document.querySelectorAll('.cd-canh')).toHaveLength(1)
+    for (const el of document.querySelectorAll(LOP_CD)) expect(el).toHaveAttribute('aria-hidden', 'true')
     r.unmount()
 
     for (const id of ['dongthau', 'coban']) {
@@ -229,6 +252,7 @@ describe('Ảnh nền theo thiết kế', () => {
     const ca: [string, string][] = [
       ['kinh', 'bg/sakura.webp'], ['hoanghon', 'bg/sakura.webp'],
       ['dongthau', 'bg/steampunk.webp'], ['anhtrang', 'bg/steampunk.webp'],
+      ['tinhvan', 'bg/thienha.webp'], ['lamtinh', 'bg/thienha.webp'],
     ]
     for (const [id, nen] of ca) {
       const r = await boot(id)

@@ -13,12 +13,12 @@ pub const WINDOW_KEY: &str = "ui.window";
 pub const EXPORT_COLS_KEY: &str = "ui.exportCols";
 
 /// Khoá → các giá trị được nhận (khung BOM: model + effort gửi `claude -p`; `ui.design`:
-/// năm thiết kế giao diện — phải khớp `DESIGN_IDS` trong frontend/src/design/designs.ts).
+/// bảy thiết kế giao diện — phải khớp `DESIGN_IDS` trong frontend/src/design/designs.ts).
 const ENUM: [(&str, &[&str]); 5] = [("ui.app", &["planner", "flowdeck", "autozalo"]),
     ("ui.theme", &["light", "dark"]),
     ("ui.bomModel", &["haiku", "sonnet", "opus"]),
     ("ui.bomEffort", &["low", "medium", "high", "xhigh", "max"]),
-    ("ui.design", &["kinh", "hoanghon", "dongthau", "anhtrang", "coban"]),
+    ("ui.design", &["kinh", "hoanghon", "dongthau", "anhtrang", "tinhvan", "lamtinh", "coban"]),
 ];
 /// Công tắc bật/tắt (giá trị phải là bool thật).
 const BOOL: [&str; 1] = ["ui.bomClaude"];

@@ -1,0 +1,101 @@
+/* Lam tinh — Thiên hà.
+ *
+ * Chỉ ĐỊNH NGHĨA LẠI token của tokens.css (giá trị lấy từ Phụ lục A của spec
+ * 2026-12-30-trang-man-va-thiet-ke-design.md). Mọi luật kẹp dưới data-design, nên lúc
+ * đổi thiết kế, file cũ còn nằm trong trang cũng không có tác dụng. */
+
+:root[data-design="lamtinh"] {
+  color-scheme: light;
+  --panel-a: rgb(241 251 254 / var(--panel-op));
+  --panel-b: rgb(214 237 245 / var(--panel-op));
+  --panel-glow: linear-gradient(180deg, rgb(255 255 255 / calc(.55 * var(--panel-op))), transparent 90px);
+  --panel-sun: radial-gradient(circle at 100% 0%, rgb(84 200 226 / calc(.36 * var(--panel-op))), transparent 56%);
+  --line-2: rgba(12, 98, 128, .38);
+  --line: rgba(12, 98, 128, .19);
+  --line-3: rgba(12, 98, 128, .55);
+  --tx: #04202c;
+  --tx-2: #234a59;
+  --tx-3: #40616f;
+  /* Ảnh nền tối ở cả nền sáng: chữ thương hiệu góc trên trái (không có nền riêng) dùng chữ sáng. */
+  --mark-tx: #ecfaff;
+  --mark-tx-2: #a9cbd8;
+  --sakura: #0a617e;
+  --sakura-dim: rgba(10, 97, 126, .12);
+  --sakura-btn: #0a5871;
+  --sakura-ink: #ffffff;
+  --raise: #fbfeff;
+  --raise-2: #e6f5fa;
+  --veil-1: rgba(4, 16, 26, .30);
+  --veil-2: rgba(4, 16, 26, .56);
+  --sheen: transparent;
+  --shadow-rgb: 0 12 20;
+  --shadow-a: .55;
+  --orn: rgba(10, 97, 126, .75);
+  --orn-2: rgba(60, 176, 208, .65);
+  --rim-1: #2bbce4;
+  --rim-2: #7df0d8;
+  --rim-3: #ffffff;
+  --glass: rgba(241, 251, 254, .9);
+  --nav-tx: #234a59;
+  --ink-0: #04101a;
+  --ink-1: rgb(214 237 245);
+  --ink-2: #e6f5fa;
+  --ink-3: #fbfeff;
+  --lamp-on: 1;
+  --lamp: #4fd0ef;
+  --lamp-core: #dff8ff;
+  --lamp-ink: #04222d;
+  --lamp-i: .8;
+  --rim-s: 15s;
+  --rim-i: .9;
+  --title-font: var(--ui);
+  --title-size: 13px;
+  --title-weight: 600;
+}
+:root[data-design="lamtinh"][data-theme="dark"] {
+  color-scheme: dark;
+  --panel-a: rgb(8 36 53 / var(--panel-op));
+  --panel-b: rgb(4 15 28 / var(--panel-op));
+  --panel-glow: linear-gradient(180deg, rgb(90 214 244 / calc(.12 * var(--panel-op))), transparent 100px);
+  --panel-sun: radial-gradient(circle at 100% 0%, rgb(44 184 222 / calc(.24 * var(--panel-op))), transparent 56%);
+  --line-2: rgba(112, 208, 236, .32);
+  --line: rgba(112, 208, 236, .15);
+  --line-3: rgba(112, 208, 236, .47);
+  --tx: #ecfaff;
+  --tx-2: #b4d7e4;
+  --tx-3: #88b0c0;
+  --sakura: #62dcf7;
+  --sakura-dim: rgba(98, 220, 247, .15);
+  --sakura-btn: #4fd0ef;
+  --sakura-ink: #04222d;
+  --raise: #092638;
+  --raise-2: #0c2b3d;
+  --veil-1: rgba(1, 7, 13, .38);
+  --veil-2: rgba(1, 7, 13, .66);
+  --sheen: rgba(170, 236, 255, .05);
+  --shadow-rgb: 0 0 0;
+  --shadow-a: .7;
+  --orn: rgba(156, 232, 250, .8);
+  --orn-2: rgba(84, 190, 220, .6);
+  --rim-1: #2bbce4;
+  --rim-2: #7df0d8;
+  --rim-3: #ffffff;
+  --glass: rgba(5, 23, 36, .82);
+  --nav-tx: #b4d7e4;
+  --ink-0: #01060d;
+  --ink-1: rgb(4 15 28);
+  --ink-2: #0c2b3d;
+  --ink-3: #092638;
+  --scrim: rgb(1 8 16 / .24);
+}
+/* Mặt đục (card, popover, tấm lọc, tấm cảnh báo): cùng số với nền, bỏ độ trong suốt. */
+:root[data-design="lamtinh"] :is(.card, .dial__pop, .fsheet, .isheet) {
+  --panel-a: rgb(241 251 254);
+  --panel-b: rgb(214 237 245);
+}
+:root[data-design="lamtinh"][data-theme="dark"] :is(.card, .dial__pop, .fsheet, .isheet) {
+  --panel-a: rgb(8 36 53);
+  --panel-b: rgb(4 15 28);
+}
+/* Hai vệ tinh bay vòng quanh hành tinh ở mặt trước (máy tính); điện thoại không có chuyển động. */
+:root[data-design="lamtinh"] .drum:not(.is-narrow) .face.is-front .orn .orn__quay { animation-play-state: running; }

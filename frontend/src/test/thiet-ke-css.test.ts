@@ -76,7 +76,7 @@ function kiemBonBeMat(id: DesignId) {
 
 describe('File thiết kế', () => {
   it('moi_thiet_ke_co_file_va_ba_khoi', () => {
-    expect(COS).toEqual(['kinh', 'hoanghon', 'dongthau', 'anhtrang'])
+    expect(COS).toEqual(['kinh', 'hoanghon', 'dongthau', 'anhtrang', 'tinhvan', 'lamtinh'])
     for (const id of COS) {
       const css = docFile(id)
       const dau = luat(css).map((l) => l.dau)
@@ -157,6 +157,37 @@ describe('Chữ nằm thẳng trên ảnh nền', () => {
   })
 })
 
+describe('Nhóm Thiên hà', () => {
+  it('moi_chu_doc_duoc_tren_bon_be_mat', () => {
+    kiemBonBeMat('tinhvan')
+    kiemBonBeMat('lamtinh')
+  })
+
+  it('chu_thuong_hieu_doc_duoc_tren_anh_thien_ha', () => {
+    // Ảnh tối ở cả hai nền. Vùng chữ góc trên trái: phân vị 90 ở cửa sổ sáng nhất trong sáu cỡ đã đo.
+    const NEN = '#2c1e4a'
+    for (const id of ['tinhvan', 'lamtinh'] as DesignId[]) {
+      for (const toi of [false, true]) {
+        for (const t of ['--mark-tx', '--mark-tx-2']) {
+          expect(tuongPhan(bang(id, toi)[t], NEN), `${id} ${toi} ${t}`).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+    }
+  })
+
+  it('den_bat_va_hai_ban_khac_mau', () => {
+    const [tv, lt] = [bang('tinhvan', true), bang('lamtinh', true)]
+    for (const t of [tv, lt]) expect(t['--lamp-on']).toBe('1')
+    for (const ten of ['--lamp', '--sakura', '--rim-1', '--rim-s', '--panel-a']) expect(tv[ten], ten).not.toBe(lt[ten])
+    // Chỉ Tinh vân có nhịp thở; hoạ tiết của cả hai chỉ quay ở mặt trước, không quay trên điện thoại.
+    expect(docFile('tinhvan')).toContain('animation: pp-tho')
+    expect(docFile('lamtinh')).not.toContain('pp-tho')
+    for (const id of ['tinhvan', 'lamtinh'] as DesignId[]) {
+      expect(docFile(id)).toContain(`:root[data-design="${id}"] .drum:not(.is-narrow) .face.is-front .orn .orn__quay { animation-play-state: running; }`)
+    }
+  })
+})
+
 describe('Cơ bản đen và trắng tuyệt đối', () => {
   const G = ':root[data-design="coban"]'
 
@@ -191,7 +222,7 @@ describe('Cơ bản đen và trắng tuyệt đối', () => {
   })
 
   it('bang_goc_giu_nguyen_cho_cac_thiet_ke_khac', () => {
-    // Khối Cơ bản nằm sau và tách khỏi bảng gốc; bốn thiết kế có file không thừa hưởng gì từ nó.
+    // Khối Cơ bản nằm sau và tách khỏi bảng gốc; thiết kế có file riêng không thừa hưởng gì từ nó.
     expect(TOKENS.indexOf(G)).toBeGreaterThan(TOKENS.indexOf("[data-theme='dark'] {"))
     const r = khoi(TOKENS, ':root')!
     expect(r['--hover-fx']).toBe('brightness(1.08)')

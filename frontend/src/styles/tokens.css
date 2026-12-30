@@ -184,6 +184,8 @@
   --sw-hoanghon-a: #fff3e8; --sw-hoanghon-b: #fbe4d6; --sw-hoanghon-line: #eda27f;
   --sw-dongthau-a: #fcf8e8; --sw-dongthau-b: #f2e8c6; --sw-dongthau-line: #d4af37;
   --sw-anhtrang-a: #f1f3f6; --sw-anhtrang-b: #dde3ea; --sw-anhtrang-line: #7d8a9c;
+  --sw-tinhvan-a: #f7f5ff; --sw-tinhvan-b: #dcd6f8; --sw-tinhvan-line: #8f7dff;
+  --sw-lamtinh-a: #f0fafd; --sw-lamtinh-b: #c9e8f2; --sw-lamtinh-line: #22a9cf;
   --sw-coban-a: #ffffff; --sw-coban-b: #ffffff; --sw-coban-line: #000000;
 
   /* -- Hình học trống xoay ----------------------------------------------
@@ -303,6 +305,8 @@
   --sw-hoanghon-a: #361e1e; --sw-hoanghon-b: #180f1c; --sw-hoanghon-line: #8a4f3c;
   --sw-dongthau-a: #211d12; --sw-dongthau-b: #13110a; --sw-dongthau-line: #e6bf3e;
   --sw-anhtrang-a: #1a1d23; --sw-anhtrang-b: #0f1114; --sw-anhtrang-line: #8fa3bd;
+  --sw-tinhvan-a: #2a2466; --sw-tinhvan-b: #0c0d22; --sw-tinhvan-line: #8f7dff;
+  --sw-lamtinh-a: #0d4660; --sw-lamtinh-b: #05101e; --sw-lamtinh-line: #36c6ee;
   --sw-coban-a: #000000; --sw-coban-b: #000000; --sw-coban-line: #ffffff;
 }
 

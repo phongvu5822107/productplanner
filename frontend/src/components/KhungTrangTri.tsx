@@ -30,6 +30,19 @@ function starPath(r: number): string {
   return `M${pt(-90)} L${pt(30)} L${pt(150)} Z M${pt(90)} L${pt(210)} L${pt(330)} Z`
 }
 
+/** Hai nhánh xoắn của thiên hà, bán kính r: r(θ) tăng đều từ .16r tới r trong 1,15 vòng. */
+function xoanPath(r: number): string {
+  const nhanh = (lech: number) => Array.from({ length: 27 }, (_, i) => {
+    const t = i / 26, a = lech + t * Math.PI * 2.3, q = r * (0.16 + 0.84 * t)
+    return `${i ? 'L' : 'M'}${(q * Math.cos(a)).toFixed(2)} ${(q * Math.sin(a)).toFixed(2)}`
+  }).join(' ')
+  return `${nhanh(0)} ${nhanh(Math.PI)}`
+}
+
+/** Tia sao bốn cánh, bán kính r. */
+const tiaPath = (r: number) => `M0 ${-r}Q0 0 ${r} 0Q0 0 0 ${r}Q0 0 ${-r} 0Q0 0 0 ${-r}Z`
+
+const XOAN = xoanPath(17)
 const BANH_LON = gearPath(14, 21, 17, 5)
 const BANH_VUA = gearPath(9, 13.5, 10.5, 3.6)
 const BANH_NHO = gearPath(6, 8.5, 6.4, 2.2)
@@ -106,6 +119,45 @@ function HoaTietSvg({ kieu }: { kieu: HoaTiet }) {
           </g>
         </svg>
       )
+    case 'thien-ha':
+      return (
+        <svg className={cls} viewBox="0 0 120 60" aria-hidden="true" focusable="false">
+          <g transform="translate(47 33) rotate(-20) scale(1 .52)">
+            <g className="orn__quay" style={{ ['--k' as string]: 3 }}>
+              <circle className="nen" r="17" /><path className="xoan" d={XOAN} />
+            </g>
+            <circle className="ctr" r="3" />
+          </g>
+          <g transform="translate(93 25) rotate(-18)">
+            <path className="vanh" d="M-20 0A20 5.6 0 0 1 20 0" /><path className="vanh" d="M-16.4 0A16.4 4.3 0 0 1 16.4 0" />
+            <circle className="than" r="10.5" />
+            <path className="vanh" d="M-20 0A20 5.6 0 0 0 20 0" /><path className="vanh" d="M-16.4 0A16.4 4.3 0 0 0 16.4 0" />
+          </g>
+          <path className="ctr" d={tiaPath(4.2)} transform="translate(68 11)" />
+          <path className="ctr" d={tiaPath(2.8)} transform="translate(20 17)" />
+          <path className="ctr" d={tiaPath(2.6)} transform="translate(112 50)" />
+          <circle className="ctr" cx="79" cy="47" r=".9" /><circle className="ctr" cx="33" cy="9" r=".8" /><circle className="ctr" cx="10" cy="38" r=".7" />
+        </svg>
+      )
+    case 'lam-tinh':
+      return (
+        <svg className={cls} viewBox="0 0 120 60" aria-hidden="true" focusable="false">
+          <g transform="translate(88 29)">
+            <circle className="than" r="12" />
+            <path className="may" d="M-9.6-4.2C-6-6.6-2.4-3.4 1.6-5.4S7.6-7.4 8.6-6.6M-11-.4C-7.4-2-4.2 1.4.4-.4S7.4-1.6 10.6-1.6M-9.8 4.6C-6.2 3-3.4 6 1 4.4S6.2 3.4 9.6 4.4" />
+            <g className="orn__quay" style={{ ['--k' as string]: 1.1 }}>
+              <circle className="hub tick" r="19" /><circle className="ctr" cx="19" r="2.6" /><circle cx="-19" r="2.6" fill="none" />
+            </g>
+            <g className="orn__quay ccw" style={{ ['--k' as string]: 1.9 }}>
+              <circle className="hub" r="25.5" /><circle className="ctr" cy="-25.5" r="1.6" /><circle cy="25.5" r="1.6" fill="none" />
+            </g>
+          </g>
+          <path className="ctr" d={tiaPath(4)} transform="translate(46 14)" />
+          <path className="ctr" d={tiaPath(2.7)} transform="translate(54 43)" />
+          <path className="ctr" d={tiaPath(2.3)} transform="translate(26 32)" />
+          <circle className="ctr" cx="36" cy="49" r=".8" /><circle className="ctr" cx="14" cy="16" r=".7" />
+        </svg>
+      )
   }
 }
 
@@ -135,6 +187,11 @@ export function DinhNghiaSvg() {
           <stop offset=".45" style={{ stopColor: 'var(--bezel-2)' }} />
           <stop offset="1" style={{ stopColor: 'var(--bezel-1)' }} />
         </linearGradient>
+        <radialGradient id="pp-tinh" cx=".34" cy=".3" r=".85">
+          <stop offset="0" style={{ stopColor: 'var(--rim-3)' }} />
+          <stop offset=".38" style={{ stopColor: 'var(--rim-1)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--ink-0)' }} />
+        </radialGradient>
       </defs>
     </svg>
   )

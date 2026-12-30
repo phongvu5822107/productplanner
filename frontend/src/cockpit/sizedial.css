@@ -85,6 +85,8 @@
 .swt--hoanghon { --swa: var(--sw-hoanghon-a); --swb: var(--sw-hoanghon-b); --swl: var(--sw-hoanghon-line); }
 .swt--dongthau { --swa: var(--sw-dongthau-a); --swb: var(--sw-dongthau-b); --swl: var(--sw-dongthau-line); }
 .swt--anhtrang { --swa: var(--sw-anhtrang-a); --swb: var(--sw-anhtrang-b); --swl: var(--sw-anhtrang-line); }
+.swt--tinhvan  { --swa: var(--sw-tinhvan-a);  --swb: var(--sw-tinhvan-b);  --swl: var(--sw-tinhvan-line); }
+.swt--lamtinh  { --swa: var(--sw-lamtinh-a);  --swb: var(--sw-lamtinh-b);  --swl: var(--sw-lamtinh-line); }
 .swt--coban    { --swa: var(--sw-coban-a);    --swb: var(--sw-coban-b);    --swl: var(--sw-coban-line); }
 /* Steampunk: viền ô dày như khung kim loại. */
 .swt--dongthau, .swt--anhtrang { border-width: 2px; }
