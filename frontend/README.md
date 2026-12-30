@@ -22,8 +22,8 @@ npm test        # test Vitest (hành vi, hình học, điện thoại, thiết k
 | `src/components/` | phần dùng chung (vỏ Panel, hoạ tiết, nền ảnh hoặc lưới, bộ lọc, nút Excel\|Clone) |
 | `src/services/` | gọi API, lưu setting, định dạng số |
 | `src/design/` | danh sách thiết kế, nạp file thiết kế, icon khung |
-| `src/styles/tokens.css` | token màu gốc (thiết kế Cơ bản) |
-| `public/designs/` | màu của bốn thiết kế còn lại — xem mục *Thiết kế giao diện* trong `../README.md` |
+| `src/styles/tokens.css` | token màu gốc mọi thiết kế kế thừa, và khối màu của Cơ bản |
+| `public/designs/` | màu của các thiết kế còn lại — xem mục *Thiết kế giao diện* trong `../README.md` |
 | `public/bg/`, `public/fonts/` | ảnh nền, phông Playfair Display |
 
 Node chỉ cần lúc sửa giao diện. Dùng app thì không cần cài Node — bản đã build nằm sẵn

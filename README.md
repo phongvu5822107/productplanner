@@ -4,16 +4,18 @@ Clone sheet `Master_Data` của file Excel đã chọn sang SQLite, ghi lại mo
 thêm/xoá và thay đổi ở các cột quan trọng, tra cứu nhanh toàn bộ danh mục — kèm các khung
 Tồn kho, Việc, BOM và Review (tra nhiều mã + P&L + Đặt hàng trên một bảng nhập).
 
-**Hiện trạng (17/12/2026).** App dùng backend Rust và giao diện React. Chọn file Excel nguồn và
+**Hiện trạng (30/12/2026).** App dùng backend Rust và giao diện React. Chọn file Excel nguồn và
 bấm Clone ngay trên thanh trên cùng; không còn clone định kỳ. Review và P&L giữ đúng thứ tự dòng
-nhập, không gộp mã trùng. **Cài đặt** có năm thiết kế: Kính hoa, Hoàng hôn, Vàng kim, Ánh trăng
-và Cơ bản (nền lưới). Số tồn kho lấy từ **MISA CRM** từ 04/12/2026 (xem *Nguồn số tồn* ở mục Clone dữ liệu).
+nhập, không gộp mã trùng. **Cài đặt** có bảy thiết kế: Kính hoa, Hoàng hôn, Vàng kim, Ánh trăng,
+Tinh vân, Lam tinh và Cơ bản (đen trắng, nền lưới). Số tồn kho lấy từ **MISA CRM** từ 04/12/2026 (xem *Nguồn số tồn* ở mục Clone dữ liệu).
 Đã chuyển hẳn từ bản Python ngày 10/11/2026, kiểm trên dữ liệu thật. **Mã Python cũ đã gỡ khỏi project, không
 còn chạy được và không dùng tiếp** — chỉ còn trong lịch sử git (commit `7543b32` trở về trước).
 **16/12/2026:** chuyển giữa Product Planner, FlowDeck và AutoZalo bằng icon góc trái (bỏ dropdown tên ứng dụng);
 AutoZalo thành dashboard thống kê tin nhận (xem mục AutoZalo).
 **18/12/2026:** hiệu ứng chuyển app giữa ba ứng dụng, cả khi mở exe và F5 (xem mục Chuyển app); icon Product Planner
 vẽ lại bằng nét SVG như hai app kia, nút icon góc thành hình tròn.
+**30/12/2026:** hết lỗi đổi app ra màn hình trắng (hồ sơ WebView2 ra khỏi `%TEMP%`, trang tự chữa khi JS/CSS không tải
+được — xem mục Chuyển app); Cơ bản đen và trắng tuyệt đối; hai thiết kế nhóm Thiên hà; chọn thiết kế bằng ô chọn.
 
 | Phần | Công nghệ | Chỗ |
 |---|---|---|
@@ -21,7 +23,7 @@ vẽ lại bằng nét SVG như hai app kia, nút icon góc thành hình tròn.
 | Giao diện Product Planner | React + TypeScript (Vite) | `frontend/` → `web/` |
 | Giao diện FlowDeck | React 18 + ReactFlow 11 + TypeScript (Vite) | `frontend-flowdeck/` → `web-flowdeck/`, đường dẫn `/flowdeck/` |
 | Giao diện AutoZalo | React 19 + TypeScript (Vite), three.js (lớp nền và viền kim loại) | `frontend-autozalo/` → `web-autozalo/`, đường dẫn `/autozalo/` |
-| Mã dùng chung ba giao diện | TypeScript, Web Animations, không thư viện | `frontend-chung/` (hiệu ứng chuyển app) |
+| Mã dùng chung ba giao diện | TypeScript, Web Animations, không thư viện | `frontend-chung/` (hiệu ứng chuyển app, canh trang tải lỗi) |
 | Dữ liệu | SQLite + file xuất — chỉ nằm trên máy, không vào git | `data/`, `outputs/` |
 
 - **File Excel là dữ liệu gốc. Tool chỉ đọc, không bao giờ ghi vào nó.**
@@ -44,6 +46,9 @@ cài Python hay Node.
 - **Tắt thật: chuột phải icon khay → Thoát hẳn.** Windows tắt máy thì app tắt theo. Không dựng
   được icon khay thì X là tắt hẳn.
 - `ProductPlanner.exe --debug`: thêm cửa sổ console và DevTools (F12).
+- Cache của cửa sổ và lựa chọn hiển thị của FlowDeck nằm ở `%LOCALAPPDATA%\ProductPlanner\WebView2`. Không đặt trong
+  `%TEMP%`: Windows dọn mất file cache là đổi app ra trang trắng. Hồ sơ cũ `%TEMP%\ProductPlanner.WebView2` không dùng
+  nữa, xoá được.
 - Lối tắt Desktop: chuột phải `ProductPlanner.exe` → Send to → Desktop (create shortcut).
 - Cổng 8760 cố định; bị chương trình khác chiếm thì app báo rồi thoát.
 
@@ -213,10 +218,14 @@ Bấm icon góc trái rồi chọn app. Cả lượt không quá **3 giây**:
 Mở exe và F5 chỉ có cảnh in. **Không có hiệu ứng** khi: mở từ khay, mở exe lần nữa (cửa sổ cũ hiện lại), khởi động ẩn
 (`--hidden`; server báo `__vfxAn` trong `window.__ppSettings`), cửa sổ ≤ 700px (bố cục điện thoại), Windows tắt
 "Hiệu ứng hoạt hình" (giảm chuyển động). Lỗi trong hiệu ứng: lớp hiệu ứng tự gỡ, app vẫn chuyển và hiện bình thường;
-lớp hiệu ứng luôn tự gỡ sau 3,5 s.
+lớp hiệu ứng tự gỡ ở giây 3,5. App chưa vẽ gì thì lớp này ở lại tới khi có nội dung: gỡ ra chỉ còn trang trắng.
 
-Mã ở `frontend-chung/chuyen-app/`, ba app cùng dùng (alias `@chung`; plugin Vite `chuyenAppHtml` chèn script đầu
-`<body>`). App chỉ đánh dấu, không tự chạy hiệu ứng:
+**Trang không tải được.** Một script trong `<head>` canh các file JS/CSS của app. File hỏng (cache trên đĩa mất, đứt mạng
+lúc xem từ xa) thì nó lấy lại từ server rồi tự tải lại trang đúng một lần. Vẫn hỏng, hoặc sau 10 s app chưa vẽ gì, thì
+hiện thông báo có nút **Tải lại**; app lên muộn thì thông báo tự mất.
+
+Mã ở `frontend-chung/chuyen-app/`, ba app cùng dùng (alias `@chung`; plugin Vite `chuyenAppHtml` chèn script canh tải vào
+đầu `<head>`, script vẽ khung nối vào đầu `<body>`). App chỉ đánh dấu, không tự chạy hiệu ứng:
 
 | Thuộc tính | Nghĩa |
 |---|---|
@@ -298,7 +307,7 @@ Claude (`claude auth login`, không dùng API key), rồi bấm **Kiểm tra** t
 
 ## Thiết kế giao diện
 
-Nút **Cài đặt** (góc phải thanh đáy) chọn một trong năm thiết kế, mỗi cái có đủ nền sáng và tối:
+Nút **Cài đặt** (góc phải thanh đáy) có ô chọn một trong bảy thiết kế, mỗi cái có đủ nền sáng và tối:
 
 | Nhóm | Thiết kế | Nền | Điểm nhận ra |
 |---|---|---|---|
@@ -306,10 +315,12 @@ Nút **Cài đặt** (góc phải thanh đáy) chọn một trong năm thiết k
 | Sakura | **Hoàng hôn** | vườn anh đào | tông cam hoàng hôn (chữ nhấn, đèn nút, vệt sáng đều cam), cánh hoa rơi, vệt sáng chạy quanh viền |
 | Steampunk | **Vàng kim** | xưởng đồng thau | tông vàng kim: khung vàng có đinh tán, bánh răng quay, nút chính và đèn nút vàng, đèn thở chậm, chữ tiêu đề Playfair Display |
 | Steampunk | **Ánh trăng** | xưởng đồng thau | khung bạc, vòng thiên văn, vệt sáng chạy quanh viền, chữ tiêu đề Playfair Display |
-| | **Cơ bản** | lưới 24 px và 120 px | nền sáng 90%, nền tối 10% (độ sáng HSL); lưới đứng yên, giữ bóng panel và hiệu ứng xoay trống |
+| Thiên hà | **Tinh vân** | dải thiên hà | tông tím: thiên hà xoay và hành tinh có vành ở góc panel, vệt sáng chạy quanh viền, đèn thở chậm, icon hai tông |
+| Thiên hà | **Lam tinh** | dải thiên hà | tông xanh biển: hành tinh có hai vệ tinh ở góc panel, bốn ngôi sao trôi quanh viền |
+| | **Cơ bản** | lưới 24 px và 120 px | đen và trắng tuyệt đối: nền, panel, card cùng một màu, tách nhau bằng viền; nút và icon panel theo màu chữ, chỉ màu có nghĩa (trạng thái, hãng, card Việc) giữ nguyên |
 
 Id của thiết kế (giá trị `ui.design`, tên file trong `public/designs/`): `kinh`, `hoanghon`,
-`dongthau`, `anhtrang`, `coban`. **Vàng kim** dùng id `dongthau` của tên cũ *Đồng thau* (đổi tên
+`dongthau`, `anhtrang`, `tinhvan`, `lamtinh`, `coban`. **Vàng kim** dùng id `dongthau` của tên cũ *Đồng thau* (đổi tên
 ngày 23/11/2026) để thiết kế đã lưu không bị mất.
 
 Cùng trong Cài đặt: **Lăn chuột đổi tab** 5 mức (Chậm · Vừa · Nhanh · **Rất nhanh** (mặc định) ·
@@ -327,17 +338,19 @@ lăn — đó là cấu hình của máy tính). Thiết kế và mức lăn lư
   của `styles/tokens.css`, kẹp dưới `:root[data-design="<id>"]` (và `[data-theme="dark"]` cho
   nền tối). App chỉ tải file của thiết kế đang chọn; file hỏng hay tải quá 1,5 s thì báo lỗi và
   giữ thiết kế cũ (lúc mở app thì vẽ bằng Cơ bản).
+- Cơ bản không có file: màu của nó là khối `:root[data-design="coban"]` ở cuối `styles/tokens.css`, nằm trong CSS chính
+  nên luôn có sẵn để rơi về. Bảng ở đầu `tokens.css` là phần mọi thiết kế kế thừa.
 - Cơ chế (đèn nút, hoạ tiết, khung, lớp chuyển động) nằm trong CSS gốc, chạy theo token:
   `cockpit/drum.css` (đèn), `components/khung.css` + `KhungTrangTri.tsx` (hoạ tiết, khung kim
   loại), `cockpit/chuyendong.css` + `LopChuyenDong.tsx` (viền chuyển động), `design/icons.tsx`
   (icon bảy khung).
-- Ảnh nền ở `frontend/public/bg/` (`sakura.webp`, `steampunk.webp`); phông Playfair Display ở
+- Ảnh nền ở `frontend/public/bg/` (`sakura.webp`, `steampunk.webp`, `thienha.webp`); phông Playfair Display ở
   `frontend/public/fonts/` (giấy phép OFL kèm theo).
 
-**Thêm một thiết kế:** thêm một dòng vào `DESIGNS` (và vào `NHOM_CAI_DAT` để hiện trong Cài
-đặt) → tạo `public/designs/<id>.css` định nghĩa lại token cho nền sáng và tối, kể cả ba token
-ô màu xem trước `--sw-<id>-a/-b/-line` trong `tokens.css` (ảnh nền tối thì đặt cả `--mark-tx`,
-`--mark-tx-2` thành chữ sáng — chữ thương hiệu góc trên trái nằm thẳng trên ảnh) → thêm id vào
+**Thêm một thiết kế:** thêm một dòng vào `DESIGNS`, id vào `DESIGN_IDS` và `NHOM_CAI_DAT` (để hiện trong ô chọn)
+→ tạo `public/designs/<id>.css` định nghĩa lại token cho nền sáng và tối (ảnh nền tối thì đặt cả `--mark-tx`,
+`--mark-tx-2` thành chữ sáng — chữ thương hiệu góc trên trái nằm thẳng trên ảnh) → thêm ô màu xem trước: ba token
+`--sw-<id>-a/-b/-line` trong `tokens.css`, lớp `.swt--<id>` trong `cockpit/sizedial.css` → thêm id vào
 danh sách `ui.design` của server (`rust/src/ui_settings.rs`, rồi `build.bat`; thiếu thì chọn
 thiết kế đó không lưu được) → `npm test` và `cargo test`: test kiểm file có đủ khối, chỉ đè token
 đã khai báo, chữ đạt tương phản 4,5:1, không gọi mạng, server nhận đủ id.
@@ -397,7 +410,7 @@ productplanner/
 ├── frontend-flowdeck/   mã nguồn FlowDeck (bộ phụ thuộc riêng)
 ├── web-flowdeck/        giao diện FlowDeck đã build
 ├── frontend-autozalo/   mã nguồn AutoZalo (bộ phụ thuộc riêng)
-├── frontend-chung/      mã dùng chung ba giao diện: hiệu ứng chuyển app (bộ phụ thuộc riêng, chỉ để test)
+├── frontend-chung/      mã dùng chung ba giao diện: hiệu ứng chuyển app, canh trang tải lỗi (bộ phụ thuộc riêng, chỉ để test)
 ├── web-autozalo/        giao diện AutoZalo đã build
 ├── data/                DB — không vào git
 ├── outputs/             file đã xuất — không vào git
@@ -471,6 +484,7 @@ LibreOffice.
 | AutoZalo: các hàm zca-js đã port · danh mục 173 hàm | `rust/src/autozalo/ham/` · `rust/src/autozalo/danh_muc.json` |
 | Giao diện AutoZalo | `frontend-autozalo/src/` |
 | Hiệu ứng chuyển app: nhịp, skeleton, số chạy, icon bay | `frontend-chung/chuyen-app/` (`nhip.ts` mốc thời gian, `canhOut.ts`, `canhIn.ts`); đánh dấu ở component từng app, `frontend/src/components/Vfx.tsx` |
+| Trang không tải được: tự tải lại, thông báo · chỗ đặt hồ sơ WebView2 | `frontend-chung/chuyen-app/canhTai.ts` · `ho_so_webview2` trong `rust/src/paths.rs` |
 | Setting giao diện được lưu (`ui.*`: khoá nào, giá trị nào hợp lệ) | `rust/src/ui_settings.rs` |
 | Thiết kế giao diện: danh sách · màu từng thiết kế · token gốc | `frontend/src/design/`, `frontend/public/designs/`, `frontend/src/styles/tokens.css` |
 | Trống xoay, thanh chọn, lăn chuột, Cài đặt | `frontend/src/cockpit/` |
