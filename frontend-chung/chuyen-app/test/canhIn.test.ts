@@ -44,6 +44,19 @@ test('chua_san_sang_luc_con_620_thi_bo',()=>{
  vi.advanceTimersByTime(1);
  expect(lop()).toBeNull();expect(document.documentElement.hasAttribute('data-vfx')).toBe(false);expect(root().hasAttribute('inert')).toBe(false);
 });
+test('root_con_rong_thi_giu_lop_qua_ca_hai_moc_go',async()=>{
+ const noiDung=[...root().children];root().replaceChildren();moTrang();
+ await vi.advanceTimersByTimeAsync(2380);expect(lop()).not.toBeNull();
+ await vi.advanceTimersByTimeAsync(1120);expect(lop()).not.toBeNull();expect(document.documentElement.dataset.vfx).toBe('cho');
+ root().append(...noiDung);await vi.advanceTimersByTimeAsync(100);
+ expect(lop()).toBeNull();expect(document.documentElement.hasAttribute('data-vfx')).toBe(false);expect(root().hasAttribute('inert')).toBe(false);expect(daChay()).toBe(false);
+});
+test('app_ve_muon_roi_moi_san_sang_van_luu_skeleton',async()=>{
+ const noiDung=[...root().children];root().replaceChildren();moTrang();await vi.advanceTimersByTimeAsync(4000);
+ root().append(...noiDung);m.sanSang();expect(lop()).not.toBeNull();
+ await vi.advanceTimersByTimeAsync(100);expect(lop()).toBeNull();expect(localStorage.getItem(KHOA_SKELETON+'planner')).toBeNull();
+ await vi.advanceTimersByTimeAsync(150);expect(localStorage.getItem(KHOA_SKELETON+'planner')).not.toBeNull();
+});
 test('san_sang_cho_dom_yen_150',async()=>{
  moTrang();await vi.advanceTimersByTimeAsync(500);m.sanSang();
  await vi.advanceTimersByTimeAsync(100);root().append(document.createElement('p'));

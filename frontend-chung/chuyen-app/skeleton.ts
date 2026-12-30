@@ -109,9 +109,13 @@ export function nenHienTai(app?: AppId): 'dark' | 'light' {
   return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
+/** Màu mặc định theo nền đã chọn. Trước khi app chạy chỉ dùng được màu này: data-theme chưa đặt nên biến CSS còn là bản
+ *  nền sáng, đọc nó thì nền đen mở ra bằng một màn sáng. */
+export const mauTheoNen = (app?: AppId): Mau => nenHienTai(app) === 'dark' ? MAU_TOI : MAU_SANG
+
 /** Màu đọc từ biến CSS của app; biến nào thiếu thì lấy màu mặc định theo nền. */
 export function docMau(el: Element, app?: AppId): Mau {
-  const cs = getComputedStyle(el), m = nenHienTai(app) === 'dark' ? MAU_TOI : MAU_SANG
+  const cs = getComputedStyle(el), m = mauTheoNen(app)
   const v = (ten: string) => cs.getPropertyValue(ten).trim()
   return {nen: v('--vfx-nen') || m.nen, khoi: v('--vfx-khoi') || m.khoi, khoiTrong: v('--vfx-khoi-trong') || m.khoiTrong}
 }

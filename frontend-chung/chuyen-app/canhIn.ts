@@ -8,6 +8,7 @@ import {CO_GIUA, ID_LOP, hienGoc, hopBay, taoLopPhu, type LopPhu} from './lopPhu
 import {veNet} from './icon'
 import {KIEU_SO, chayChu} from './chu'
 import {chayThanh} from './thanh'
+import {khiRootCoNoiDung} from './choRoot'
 
 let app: AppId | null = null
 let tt: TrangThaiCho | null = null
@@ -17,6 +18,7 @@ let quanSat: MutationObserver | null = null
 let gioYen = 0, gioEp = 0, gioBo = 0, gioChot = 0, gioXong = 0, gioCo = 0
 let nhapNhay: Animation[] = [], dangChay: Animation[] = []
 let chu: {huy(): void} | null = null
+let choRoot: (() => void) | null = null
 
 const root = () => document.getElementById('root')
 const hep = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches
@@ -35,6 +37,8 @@ function goHet(): void {
   for (const id of [gioYen, gioEp, gioBo, gioChot, gioXong]) clearTimeout(id)
   quanSat?.disconnect()
   quanSat = null
+  choRoot?.()
+  choRoot = null
   for (const a of [...nhapNhay, ...dangChay]) try { a.cancel() } catch { /* bỏ qua */ }
   nhapNhay = []
   dangChay = []
@@ -46,6 +50,14 @@ function goHet(): void {
   const r = root()
   r?.removeAttribute('inert')
   r?.removeAttribute('aria-busy')
+}
+
+/** Tới mốc tự gỡ. #root còn rỗng (mạng chậm, app chưa vẽ) thì giữ lớp phủ, khối vẫn nhấp nháy, tới khi app có nội dung:
+ *  gỡ ngay chỉ còn trang trắng (spec 30/12, A2). */
+function goKhiCoNoiDung(): void {
+  choRoot?.()
+  // App báo sẵn sàng trước khi lớp phủ kịp gỡ: goHet huỷ luôn lượt chờ DOM yên, đặt lại để vẫn lưu skeleton.
+  choRoot = khiRootCoNoiDung(() => { goHet(); if (daSanSang) khiDomYen() })
 }
 
 function batDau(): void {
@@ -123,11 +135,11 @@ export function khoiDong(a: AppId): void {
       l.khungTron.animate([{opacity: 1}, {opacity: .62}, {opacity: 1}], nhip),
     ]
     const bayGio = Date.now()
-    gioBo = window.setTimeout(() => { if (!daBatDau) { daBatDau = true; goHet() } }, v.t0 + CAP - NGUONG_BO - bayGio)
-    gioChot = window.setTimeout(goHet, v.t0 + CHOT_CHAN - bayGio)
+    gioBo = window.setTimeout(() => { if (!daBatDau) { daBatDau = true; goKhiCoNoiDung() } }, v.t0 + CAP - NGUONG_BO - bayGio)
+    gioChot = window.setTimeout(goKhiCoNoiDung, v.t0 + CHOT_CHAN - bayGio)
   } catch (e) {
     console.debug('pp-vfx lỗi khi chờ:', e)
-    goHet()
+    goKhiCoNoiDung()
   }
 }
 
@@ -144,6 +156,11 @@ export function sanSang(): void {
       gioEp = window.setTimeout(batDau, R - IN)
     }
   }
+  khiDomYen()
+}
+
+/** DOM của app yên YEN_DOM: chạy cảnh in nếu còn chờ, không thì lưu skeleton. */
+function khiDomYen(): void {
   const yen = () => {
     quanSat?.disconnect()
     quanSat = null

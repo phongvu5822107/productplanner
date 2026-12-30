@@ -25,15 +25,33 @@ test('f5_sau_khi_chuyen_la_khoi_dong',()=>{
  ghiNoi(noi('planner'));truocKhiTai('planner');document.body.innerHTML='';hienGoc();
  expect(truocKhiTai('planner')).toMatchObject({app:'planner',nguon:'khoi-dong',t0:Math.round(performance.timeOrigin)});
 });
+test('chua_co_skeleton_luu_thi_mau_theo_nen_da_chon',()=>{
+ // Trước khi app chạy, data-theme chưa đặt nên biến CSS còn là bản nền sáng: đọc nó thì nền đen mở ra bằng một màn sáng.
+ document.documentElement.style.setProperty('--vfx-nen','#ffffff');(window as CuaSoVfx).__ppSettings={'ui.theme':'dark'};
+ try{expect(truocKhiTai('planner')?.nguon).toBe('khoi-dong');expect(document.getElementById(ID_LOP)!.style.backgroundColor).toBe('rgb(20, 22, 26)')}
+ finally{document.documentElement.style.removeProperty('--vfx-nen');delete (window as CuaSoVfx).__ppSettings}
+});
 test('ban_ghi_cua_app_khac_bo_qua',()=>{
  ghiNoi(noi('autozalo'));expect(truocKhiTai('planner')?.nguon).toBe('khoi-dong');
 });
-test('chot_chan_go_lop_khi_app_khong_tai_duoc',()=>{
+const mo=(root:string)=>{document.body.innerHTML=root;ghiNoi(noi('planner'));truocKhiTai('planner')};
+test('chot_chan_go_lop_dung_3500_khi_app_da_ve',()=>{
  vi.useFakeTimers();
  try{
-  document.body.innerHTML='<div id="root" inert aria-busy="true"></div>';ghiNoi(noi('planner'));truocKhiTai('planner');
+  mo('<div id="root" inert aria-busy="true"><main></main></div>');
   vi.advanceTimersByTime(3499);expect(document.getElementById(ID_LOP)).not.toBeNull();
   vi.advanceTimersByTime(1);expect(document.getElementById(ID_LOP)).toBeNull();expect(document.documentElement.hasAttribute('data-vfx')).toBe(false);
+  expect(document.getElementById('root')!.hasAttribute('inert')).toBe(false);
+ }finally{vi.useRealTimers()}
+});
+test('root_con_rong_thi_giu_lop_qua_chot_chan_toi_khi_app_ve',async()=>{
+ // App chưa vẽ gì mà gỡ lớp phủ thì chỉ còn trang trắng.
+ vi.useFakeTimers();
+ try{
+  mo('<div id="root" inert aria-busy="true"></div>');
+  await vi.advanceTimersByTimeAsync(9000);expect(document.getElementById(ID_LOP)).not.toBeNull();expect(document.documentElement.dataset.vfx).toBe('cho');
+  document.getElementById('root')!.append(document.createElement('main'));await vi.advanceTimersByTimeAsync(100);
+  expect(document.getElementById(ID_LOP)).toBeNull();expect(document.documentElement.hasAttribute('data-vfx')).toBe(false);
   expect(document.getElementById('root')!.hasAttribute('inert')).toBe(false);
  }finally{vi.useRealTimers()}
 });
