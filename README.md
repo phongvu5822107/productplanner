@@ -14,8 +14,11 @@ còn chạy được và không dùng tiếp** — chỉ còn trong lịch sử 
 AutoZalo thành dashboard thống kê tin nhận (xem mục AutoZalo).
 **18/12/2026:** hiệu ứng chuyển app giữa ba ứng dụng, cả khi mở exe và F5 (xem mục Chuyển app); icon Product Planner
 vẽ lại bằng nét SVG như hai app kia, nút icon góc thành hình tròn.
-**30/12/2026:** hết lỗi đổi app ra màn hình trắng (hồ sơ WebView2 ra khỏi `%TEMP%`, trang tự chữa khi JS/CSS không tải
-được — xem mục Chuyển app); Cơ bản đen và trắng tuyệt đối; hai thiết kế nhóm Thiên hà; chọn thiết kế bằng ô chọn.
+**30/12/2026:** sửa lỗi đổi app ra màn hình trắng: cache của cửa sổ dời từ `%TEMP%` sang `%LOCALAPPDATA%`, và trang tự tải
+lại khi JS/CSS hỏng (xem mục Chuyển app). Cơ bản thành đen và trắng tuyệt đối, thêm **Tinh vân** và **Lam tinh** (nhóm
+Thiên hà), chọn thiết kế bằng một ô chọn, nền tối mở ra không còn nháy sáng (xem mục Thiết kế giao diện). Đã build và kiểm
+trên máy thật: thiết kế đạt, cache nằm đúng chỗ mới. Lỗi trắng màn cũ chỉ lộ sau hơn 7 ngày không build lại, nên còn theo dõi
+tới 07/01/2027.
 
 | Phần | Công nghệ | Chỗ |
 |---|---|---|
@@ -239,6 +242,8 @@ Màu skeleton là biến `--vfx-nen`, `--vfx-khoi`, `--vfx-khoi-trong` của t�
 FlowDeck: `global.css`, AutoZalo: `app.css`). Skeleton thật của mỗi app được đo và lưu (localStorage) mỗi lần app vẽ
 xong, để lần sau app khác biến dạng tới đúng bố cục. Console: `pp-vfx xong sau N ms`, `pp-vfx bỏ qua: <lý do>`.
 Spec: `docs/superpowers/specs/2026-12-18-chuyen-app-vfx-design.md`, plan: `docs/superpowers/plans/2026-12-18-chuyen-app-vfx.md`.
+Phần trang không tải được: `docs/superpowers/specs/2026-12-30-trang-man-va-thiet-ke-design.md` (nguyên nhân, cách sửa),
+`docs/superpowers/plans/2026-12-30-trang-man-va-thiet-ke.md`.
 
 ## Clone dữ liệu
 
@@ -346,6 +351,9 @@ lăn — đó là cấu hình của máy tính). Thiết kế và mức lăn lư
   (icon bảy khung).
 - Ảnh nền ở `frontend/public/bg/` (`sakura.webp`, `steampunk.webp`, `thienha.webp`); phông Playfair Display ở
   `frontend/public/fonts/` (giấy phép OFL kèm theo).
+- Nền sáng/tối đặt bằng một script ngắn trong `<head>` của `frontend/index.html` và `frontend-autozalo/index.html`, ngay sau
+  chỗ server nhúng setting. Đừng dời vào JS của app: trình duyệt vẽ khung hình đầu khi CSS vừa về, muộn hơn là nền tối
+  nháy sáng. Cửa sổ exe cũng tô đen khi đang dùng nền tối (`nen_toi` trong `rust/src/desktop/mod.rs`).
 
 **Thêm một thiết kế:** thêm một dòng vào `DESIGNS`, id vào `DESIGN_IDS` và `NHOM_CAI_DAT` (để hiện trong ô chọn)
 → tạo `public/designs/<id>.css` định nghĩa lại token cho nền sáng và tối (ảnh nền tối thì đặt cả `--mark-tx`,
@@ -354,6 +362,9 @@ lăn — đó là cấu hình của máy tính). Thiết kế và mức lăn lư
 danh sách `ui.design` của server (`rust/src/ui_settings.rs`, rồi `build.bat`; thiếu thì chọn
 thiết kế đó không lưu được) → `npm test` và `cargo test`: test kiểm file có đủ khối, chỉ đè token
 đã khai báo, chữ đạt tương phản 4,5:1, không gọi mạng, server nhận đủ id.
+
+Spec: `docs/superpowers/specs/2026-11-21-thiet-ke-giao-dien-design.md` (cơ chế, Sakura, Steampunk),
+`docs/superpowers/specs/2026-12-30-trang-man-va-thiet-ke-design.md` (Cơ bản đen trắng, ô chọn, Thiên hà).
 
 ## Từ xa và điện thoại
 
@@ -383,6 +394,7 @@ khung Review. Nút **Excel|Clone**, Xuất file, BOM, P&L, Đặt hàng và côn
 | Dữ liệu đồng bộ từ điện thoại của AutoZalo (`syncMessages`) | `data/autozalo.db` (bảng `dong_bo*`) | **Không** (điện thoại không còn tin thì không lấy lại được) |
 | Bản sao `autozalo.db` trước khi gộp tin trùng (tạo một lần khi lên schema 3) | `data/_backup/autozalo-<yyyymmdd-HHMMSS>.db` | Chỉ để khôi phục; xoá được khi dashboard đã chạy ổn |
 | Bản sao `flow.db` trước khi gỡ clone định kỳ (tạo một lần khi nâng cấp) | `data/_backup/flow-<yyyymmdd-HHMMSS>.db` | Chỉ để khôi phục; xoá được khi FlowDeck đã chạy ổn |
+| Cache của cửa sổ, lựa chọn hiển thị của FlowDeck (nền, độ rộng hai cột, khung console) | `%LOCALAPPDATA%\ProductPlanner\WebView2`, ngoài thư mục project | Có: app tự tạo lại, FlowDeck về hiển thị mặc định |
 | File đã xuất | `outputs/`: `ketqua-`, `BOM_<tên>_`, `DNMH_TrinhChieu_`, `DNMH_TrinhKy_`, `check_ERP_`, `PL_` + `YYMMDD.xlsx` (trùng tên thì thêm `-2`, `-3`, không ghi đè) | — |
 
 **Sao lưu:** chuột phải icon khay → **Thoát hẳn**, rồi copy cả thư mục `data/` đi chỗ khác.
@@ -451,7 +463,7 @@ cd frontend-flowdeck && npm run dev     # cổng 5198; /api → 8760
 cd frontend-autozalo && npm ci && npm test
 cd frontend-autozalo && npm run build   # → web-autozalo/ (commit cả bản build)
 cd frontend-autozalo && npm run dev     # cổng 5197; /api → 8760
-cd frontend-chung && npm ci && npm test   # hiệu ứng chuyển app (dùng chung; build cùng từng app)
+cd frontend-chung && npm ci && npm test   # mã dùng chung; sửa ở đây thì build lại cả ba giao diện
 ```
 
 AutoZalo đối chiếu với chính zca-js @7d514b9: `rust/cong-cu/autozalo/oracle/` dựng zca-js
