@@ -29,7 +29,10 @@ export function useNoiDung(key:'bom') {
  useEffect(()=>{capNhatTrangThai({[key]:text})},[key,text])
  return [text,setText] as const
 }
+/** Đường dẫn CSS của phần tử, neo ở #root: lớp phủ của hiệu ứng chuyển app đứng cạnh #root trong <body>, tính từ <body>
+ *  thì mọi chỉ số lệch một lúc trang mới khôi phục vị trí cuộn. Phần tử ngoài #root vẫn neo ở <body>. */
 function duong(el:Element):string {
+ if(el.id==='root')return '#root'
  if(el===document.body)return 'body'
  const parent=el.parentElement;if(!parent)return ''
  return `${duong(parent)} > ${el.tagName.toLowerCase()}:nth-child(${Array.from(parent.children).indexOf(el)+1})`
