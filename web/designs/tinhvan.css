@@ -1,0 +1,103 @@
+/* Tinh vân — Thiên hà.
+ *
+ * Chỉ ĐỊNH NGHĨA LẠI token của tokens.css (giá trị lấy từ Phụ lục A của spec
+ * 2026-12-30-trang-man-va-thiet-ke-design.md). Mọi luật kẹp dưới data-design, nên lúc
+ * đổi thiết kế, file cũ còn nằm trong trang cũng không có tác dụng. */
+
+:root[data-design="tinhvan"] {
+  color-scheme: light;
+  --panel-a: rgb(247 245 255 / var(--panel-op));
+  --panel-b: rgb(230 226 250 / var(--panel-op));
+  --panel-glow: linear-gradient(180deg, rgb(255 255 255 / calc(.5 * var(--panel-op))), transparent 90px);
+  --panel-sun: radial-gradient(circle at 100% 0%, rgb(206 150 240 / calc(.38 * var(--panel-op))), transparent 56%);
+  --line-2: rgba(88, 72, 176, .38);
+  --line: rgba(88, 72, 176, .19);
+  --line-3: rgba(88, 72, 176, .55);
+  --tx: #15122c;
+  --tx-2: #3e3866;
+  --tx-3: #5a5383;
+  /* Ảnh nền tối ở cả nền sáng: chữ thương hiệu góc trên trái (không có nền riêng) dùng chữ sáng. */
+  --mark-tx: #f3f0ff;
+  --mark-tx-2: #b8b2dc;
+  --sakura: #5a41c0;
+  --sakura-dim: rgba(90, 65, 192, .12);
+  --sakura-btn: #4d36ad;
+  --sakura-ink: #ffffff;
+  --raise: #fdfcff;
+  --raise-2: #f0edfc;
+  --veil-1: rgba(12, 10, 34, .30);
+  --veil-2: rgba(12, 10, 34, .56);
+  --sheen: transparent;
+  --shadow-rgb: 4 4 22;
+  --shadow-a: .55;
+  --orn: rgba(88, 72, 176, .75);
+  --orn-2: rgba(196, 140, 232, .65);
+  --rim-1: #8f7dff;
+  --rim-2: #6fd6ff;
+  --rim-3: #ffffff;
+  --glass: rgba(247, 245, 255, .9);
+  --nav-tx: #3e3866;
+  --ink-0: #060718;
+  --ink-1: rgb(230 226 250);
+  --ink-2: #f0edfc;
+  --ink-3: #fdfcff;
+  --lamp-on: 1;
+  --lamp: #a48bff;
+  --lamp-core: #efeaff;
+  --lamp-ink: #150d38;
+  --lamp-i: .8;
+  --rim-s: 11s;
+  --rim-i: .85;
+  --title-font: var(--ui);
+  --title-size: 13px;
+  --title-weight: 600;
+}
+:root[data-design="tinhvan"][data-theme="dark"] {
+  color-scheme: dark;
+  --panel-a: rgb(25 23 58 / var(--panel-op));
+  --panel-b: rgb(11 12 32 / var(--panel-op));
+  --panel-glow: linear-gradient(180deg, rgb(137 119 226 / calc(.14 * var(--panel-op))), transparent 100px);
+  --panel-sun: radial-gradient(circle at 100% 0%, rgb(190 110 226 / calc(.26 * var(--panel-op))), transparent 56%);
+  --line-2: rgba(166, 154, 245, .32);
+  --line: rgba(166, 154, 245, .15);
+  --line-3: rgba(166, 154, 245, .47);
+  --tx: #f3f0ff;
+  --tx-2: #c8c2ea;
+  --tx-3: #9d97c8;
+  --sakura: #b9a8ff;
+  --sakura-dim: rgba(185, 168, 255, .16);
+  --sakura-btn: #a996ff;
+  --sakura-ink: #120c2e;
+  --raise: #1d1c44;
+  --raise-2: #24224e;
+  --veil-1: rgba(4, 5, 16, .38);
+  --veil-2: rgba(4, 5, 16, .66);
+  --sheen: rgba(190, 180, 255, .06);
+  --shadow-rgb: 0 0 0;
+  --shadow-a: .7;
+  --orn: rgba(196, 184, 255, .8);
+  --orn-2: rgba(226, 150, 230, .6);
+  --rim-1: #8f7dff;
+  --rim-2: #6fd6ff;
+  --rim-3: #ffffff;
+  --glass: rgba(15, 15, 41, .82);
+  --nav-tx: #c8c2ea;
+  --ink-0: #04051a;
+  --ink-1: rgb(11 12 32);
+  --ink-2: #24224e;
+  --ink-3: #1d1c44;
+  --scrim: rgb(4 5 18 / .24);
+}
+/* Mặt đục (card, popover, tấm lọc, tấm cảnh báo): cùng số với nền, bỏ độ trong suốt. */
+:root[data-design="tinhvan"] :is(.card, .dial__pop, .fsheet, .isheet) {
+  --panel-a: rgb(247 245 255);
+  --panel-b: rgb(230 226 250);
+}
+:root[data-design="tinhvan"][data-theme="dark"] :is(.card, .dial__pop, .fsheet, .isheet) {
+  --panel-a: rgb(25 23 58);
+  --panel-b: rgb(11 12 32);
+}
+/* Nhịp thở của đèn nút chọn panel: lớp quầng ::after (keyframes pp-tho nằm ở drum.css). */
+:root[data-design="tinhvan"] :is(.dnav, .chon__nut)::after { animation: pp-tho 4.6s ease-in-out infinite; }
+/* Thiên hà quay ở mặt trước (máy tính); điện thoại không có chuyển động. */
+:root[data-design="tinhvan"] .drum:not(.is-narrow) .face.is-front .orn .orn__quay { animation-play-state: running; }
